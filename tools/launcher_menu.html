@@ -1740,7 +1740,7 @@
 
           </svg>
 
-          <span data-i18n="btn_launch">保存并进入方舟</span>
+          <span data-i18n="btn_launch">保存并进入方舟</span><span id="auto-launch-countdown" style="margin-left:6px;opacity:0.9;font-size:12px;"></span>
 
         </button>
 
@@ -2790,6 +2790,8 @@
 
     function saveAndLaunch() {
 
+      cancelAutoLaunch();
+
       try {
 
         onCommanderInput();
@@ -3215,6 +3217,48 @@
       updateJsonPreview();
 
     })();
+
+    let autoLaunchTimer = null;
+    let autoLaunchRemaining = 3;
+    const autoLaunchEvents = ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'input', 'change', 'wheel', 'scroll'];
+
+    function updateAutoLaunchBadge() {
+      const badge = document.getElementById('auto-launch-countdown');
+      if (!badge) return;
+      badge.textContent = (autoLaunchTimer !== null && autoLaunchRemaining > 0) ? `(${autoLaunchRemaining}s)` : '';
+    }
+
+    function cancelAutoLaunch() {
+      if (autoLaunchTimer !== null) {
+        clearInterval(autoLaunchTimer);
+        autoLaunchTimer = null;
+      }
+      autoLaunchRemaining = 0;
+      updateAutoLaunchBadge();
+      autoLaunchEvents.forEach(evt => {
+        document.removeEventListener(evt, cancelAutoLaunch, true);
+      });
+    }
+
+    function startAutoLaunchCountdown() {
+      cancelAutoLaunch();
+      autoLaunchRemaining = 3;
+      autoLaunchEvents.forEach(evt => {
+        document.addEventListener(evt, cancelAutoLaunch, { capture: true, passive: true });
+      });
+      autoLaunchTimer = setInterval(() => {
+        autoLaunchRemaining -= 1;
+        if (autoLaunchRemaining <= 0) {
+          cancelAutoLaunch();
+          saveAndLaunch();
+          return;
+        }
+        updateAutoLaunchBadge();
+      }, 1000);
+      updateAutoLaunchBadge();
+    }
+
+    startAutoLaunchCountdown();
 
   </script>
 
