@@ -1,0 +1,54 @@
+{
+  "active": true,
+  "name": "scorponok_test_03_sp1_sp3_daze_ranged_miss",
+  "banner": "#3 Scorponok SP1(9.5s)/SP3(26s)目眩命中施加 + 敌方基础远程60%/特技远程100%失准",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "player_invincible": 1,
+  "dummy_invincible": 1,
+  "max_duration_ms": 24000,
+  "p0": {
+    "bid": "scorponok_bw_kabam",
+    "mana": 3.0
+  },
+  "p1": {
+    "bid": "ironhide_cin_rotf",
+    "mana": 2.0
+  },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 300 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 11500 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "WAIT", "duration_ms": 200 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 2200 },
+    { "action": "RANGED", "repeat": 8 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SET_MANA", "target": "P1", "mana": 2.0 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 15000 }
+  ],
+  "assertions": {
+    "must_hit_connected": [
+      { "attacker": "P0", "sp": 1, "min_count": 1 },
+      { "attacker": "P0", "sp": 3, "min_count": 1 }
+    ],
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "scorponok_sp1_daze", "min_count": 1 },
+      { "target": "P1", "mod_substr": "scorponok_sp3_daze", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "SCORPONOK: P0 SP1 hit -> applied scorponok_sp1_daze (9.5s) to P1", "min_count": 1 },
+      { "substr": "DAZE_RANGED_CHECK: P1 dazed (sp=0) -> MISSED", "min_count": 1 },
+      { "substr": "DAZE_RANGED_CHECK: P1 dazed (sp=1) -> MISSED", "min_count": 1 },
+      { "substr": "scorponok_sp3_daze (26.0s) to P1", "min_count": 1 }
+    ]
+  }
+}

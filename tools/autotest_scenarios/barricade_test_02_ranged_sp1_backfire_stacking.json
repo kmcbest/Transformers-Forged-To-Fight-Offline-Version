@@ -1,0 +1,49 @@
+{
+  "active": true,
+  "name": "barricade_test_02_ranged_sp1_backfire_stacking",
+  "banner": "#2 Barricade 远程普攻(命中/被防)20%逆火(10.2s) + SP1末击逆火(15.3s) + 坏警察叠加 & 对方放SP震击100%",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "player_invincible": 1,
+  "dummy_invincible": 1,
+  "max_duration_ms": 22000,
+  "p0": {
+    "bid": "barricade_cin_dotm",
+    "mana": 1.5
+  },
+  "p1": {
+    "bid": "optimusprime_cin_tf",
+    "mana": 2.0
+  },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 300 },
+    { "action": "RANGED", "repeat": 12 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SET_MANA", "target": "P0", "mana": 1.5 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 6000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 200 },
+    { "action": "BLOCK", "duration_ms": 3000 },
+    { "action": "WAIT", "duration_ms": 9500 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4000 }
+  ],
+  "assertions": {
+    "must_hit_connected": [
+      { "attacker": "P0", "sp": 1, "min_count": 1 }
+    ],
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "barricade_backfire_ranged", "min_count": 1 },
+      { "target": "P1", "mod_substr": "barricade_backfire_sp1", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "applied barricade_backfire_ranged (10.2s) to P1", "min_count": 1 },
+      { "substr": "BARRICADE: P0 SP1 last hit -> applied barricade_backfire_sp1 (15.3s) to P1", "min_count": 1 },
+      { "substr": "BARRICADE: Opponent P1 used SP1 -> Backfire", "min_count": 1 }
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "active": true,
+  "name": "windblade_test_01_blade_crit_resolution_and_bleed_stun",
+  "banner": "#1 Windblade 剑刃暴击率(+25%仅近战/S1/S2) + 决心觉醒(残血+暴击) + 暴击流血 + 远程流血眩晕",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "player_invincible": 1,
+  "dummy_invincible": 1,
+  "max_duration_ms": 24000,
+  "p0": {
+    "bid": "windblade_gs",
+    "mana": 0.0
+  },
+  "p1": {
+    "bid": "ironhide_gs_kabam",
+    "mana": 0.0
+  },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SET_HP", "target": "P1", "hp_ratio": 0.50 },
+    { "action": "RANGED", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "SET_HP", "target": "P1", "hp_ratio": 0.50 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "SET_HP", "target": "P1", "hp_ratio": 0.85 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "windblade_crit_bleed", "dur": 12.0, "stacks": 1 },
+    { "action": "RANGED", "repeat": 12 },
+    { "action": "WAIT", "duration_ms": 2000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 20000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "windblade_crit_bleed", "min_count": 2 },
+      { "target": "P1", "mod_substr": "windblade_bleed_remote_stun", "min_count": 1 }
+    ],
+    "must_dot_tick": [
+      { "target": "P1", "min_ticks": 3, "min_dmg": 1.0 }
+    ],
+    "must_crit": [
+      { "attacker": "P0", "sp": 0, "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "WINDBLADE_CRIT_MOD: P0 al=8 blade=0 res=+12.5%", "min_count": 1 },
+      { "substr": "WINDBLADE_CRIT_MOD: P0 al=1 blade=1 res=+1", "min_count": 1 },
+      { "substr": "WINDBLADE_BLEED: P0 applied 4s bleed on P1", "min_count": 1 },
+      { "substr": "WINDBLADE_STUN: P0 remote stunned bleeding P1 for 1.5s", "min_count": 1 }
+    ]
+  }
+}

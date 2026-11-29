@@ -1,0 +1,57 @@
+{
+  "active": true,
+  "name": "drift_test_01_focus_ladder_heavy_jump_and_reset",
+  "banner": "#1 Drift 集中阶梯(1-4蓄势->重击直跳5层集中->10层中度蓝->15层高度紫) + 受创清零",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "player_invincible": 1,
+  "dummy_invincible": 1,
+  "max_duration_ms": 23000,
+  "p0": {
+    "bid": "drift_cin_aoe",
+    "mana": 0.0
+  },
+  "p1": {
+    "bid": "optimusprime_cin_tf",
+    "mana": 0.0
+  },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 300 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 700 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 7000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 14500 },
+    { "action": "MEDIUM", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 4000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "drift_focus_warmup", "min_count": 2 },
+      { "target": "P0", "mod_substr": "drift_focus_crit_rate", "min_count": 5 },
+      { "target": "P0", "mod_substr": "drift_focus_crit_dmg", "min_count": 10 },
+      { "target": "P0", "mod_substr": "drift_focus_crit_dmg_stat", "min_count": 1 },
+      { "target": "P0", "mod_substr": "drift_focus_bleed_boost", "min_count": 15 }
+    ],
+    "must_log_substrings": [
+      { "substr": "DRIFT: P0 reached 5 combo -> Focus Level 1", "min_count": 1 },
+      { "substr": "DRIFT: P0 reached 10 combo -> Focus Level 2", "min_count": 1 },
+      { "substr": "DRIFT: P0 reached 15 combo -> Focus Level 3", "min_count": 1 },
+      { "substr": "combo reset from", "min_count": 1 }
+    ]
+  }
+}

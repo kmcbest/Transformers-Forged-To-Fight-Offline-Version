@@ -69,15 +69,15 @@ def build_bludgeon_abilities(base_hp: float = 40966.0, base_atk: float = 3245.0)
     total_bleed_dmg = float(round(base_atk * 1.20, 2))
 
     # -------------------------------------------------------------------------
-    # 1. 剑刃暴击流血 (常规 25% 几率，特殊技 85% 几率, 5 秒 120% ATK)
+    # 1. 剑刃暴击流血 (由 skill_bludgeon.c 二层收口判定：SP1 全部 & SP2/SP3 除末击外 85%；其余暴击 25%，5 秒 120% ATK)
     # -------------------------------------------------------------------------
     m_norm_bleed, a_norm_bleed = make_bleed_statmod(
         mod_id="bludgeon_normal_crit_bleed",
         duration=5.0,
         total_dmg=total_bleed_dmg,
         chance=0.25,
-        trigger="onCrit",
-        trigger_scope="level=Light,Medium,Heavy",
+        trigger="",
+        trigger_scope="",
         appr_id="appr_bludgeon_bleed",
         callout_text="流血",
         buff_id="dmg_bleed",
@@ -90,8 +90,8 @@ def build_bludgeon_abilities(base_hp: float = 40966.0, base_atk: float = 3245.0)
         duration=5.0,
         total_dmg=total_bleed_dmg,
         chance=0.85,
-        trigger="onCrit",
-        trigger_scope="level=Special1,Special2,Special3",
+        trigger="",
+        trigger_scope="",
         appr_id="appr_bludgeon_bleed",
         callout_text="流血",
         buff_id="dmg_bleed",
@@ -118,14 +118,14 @@ def build_bludgeon_abilities(base_hp: float = 40966.0, base_atk: float = 3245.0)
     appears.update(a_armor)
 
     # -------------------------------------------------------------------------
-    # 3. 重击 19% 眩晕 1.5 秒
+    # 3. 重击 19% 眩晕 1.5 秒 (由 skill_bludgeon.c 在非格挡命中时触发)
     # -------------------------------------------------------------------------
     m_heavy_stun, a_heavy_stun = make_stun_statmod(
         mod_id="bludgeon_heavy_stun",
         duration=1.5,
         chance=0.19,
-        trigger="onHit",
-        trigger_scope="level=Heavy",
+        trigger="",
+        trigger_scope="",
         appr_id="appr_bludgeon_heavy_stun",
         callout_text="眩晕",
     )

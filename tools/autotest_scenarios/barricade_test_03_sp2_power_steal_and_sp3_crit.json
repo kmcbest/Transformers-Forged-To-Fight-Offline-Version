@@ -1,0 +1,45 @@
+{
+  "active": true,
+  "name": "barricade_test_03_sp2_power_steal_and_sp3_crit",
+  "banner": "#3 Barricade SP2末击能量窃取36%(无图标红字) + SP3发动+25%暴击几率(25s)",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "player_invincible": 1,
+  "dummy_invincible": 1,
+  "max_duration_ms": 20000,
+  "p0": {
+    "bid": "barricade_cin_dotm",
+    "mana": 2.5
+  },
+  "p1": {
+    "bid": "optimusprime_cin_tf",
+    "mana": 3.0
+  },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 300 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3500 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "WAIT", "duration_ms": 250 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 18000 }
+  ],
+  "assertions": {
+    "must_hit_connected": [
+      { "attacker": "P0", "sp": 2, "min_count": 1 }
+    ],
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "barricade_sp2_power_steal", "min_count": 1 },
+      { "target": "P0", "mod_substr": "barricade_sp3_crit_rate", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "BARRICADE: P0 SP2 last hit stole 1.080 bars", "min_count": 1 },
+      { "substr": "BARRICADE: P0 SP3 activated -> barricade_sp3_crit_rate (+25%, 25.0s)", "min_count": 1 }
+    ]
+  }
+}

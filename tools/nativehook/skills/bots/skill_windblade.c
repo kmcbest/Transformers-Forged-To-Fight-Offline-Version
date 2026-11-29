@@ -27,9 +27,39 @@
 // ===========================================================================
 
 static int s_is_heavy_active[2] = {0, 0};
+static uint64_t s_heavy_start_ms[2] = {0, 0};
 static uint64_t s_heavy_end_ms[2] = {0, 0};
 static uint64_t s_pierce_end_ms[2] = {0, 0};
 static uint64_t s_sp1_last_shock_ms[2] = {0, 0};
+
+// [2907] 剑刃暴击率 (+25% 仅近战/SP1/SP2) + [2908] 决心觉醒 (最高+25% 全攻击)
+static int windblade_crit_chance_mod(int player_index, int atk_level, float* out_bonus) {
+    if (player_index < 0 || player_index >= 2 || !out_bonus) return 0;
+    const char* bid = skill_get_bot_id(player_index);
+    if (!bid || strstr(bid, "windblade") == NULL) return 0;
+
+    float bonus = 0.0f;
+    // 剑刃攻击：近战 (Light=1, Medium=2, Heavy=3/4/0x100) + SP1(16) + SP2(32)；排除远程(8)与 SP3(64)
+    int is_blade = (atk_level == 1 || atk_level == 2 || atk_level == 3 ||
+                    atk_level == 4 || atk_level == 0x100 || atk_level == 16 || atk_level == 32);
+    if (is_blade) {
+        bonus += 0.25f;
+    }
+
+    // 决心觉醒：随对手已损生命值最高 +25% 全攻击暴击率
+    int opp_idx = 1 - player_index;
+    float opp_hp = skill_get_hp_ratio(opp_idx);
+    if (opp_hp < 0.0f) opp_hp = 0.0f;
+    if (opp_hp > 1.0f) opp_hp = 1.0f;
+    float lost_hp = 1.0f - opp_hp;
+    float res_bonus = 0.25f * lost_hp;
+    bonus += res_bonus;
+
+    *out_bonus += bonus;
+    skill_log("WINDBLADE_CRIT_MOD: P%d al=%d blade=%d res=+%.1f%% (opp_hp=%.0f%%) -> total_bonus=+%.1f%%",
+              player_index, atk_level, is_blade, res_bonus * 100.0f, opp_hp * 100.0f, bonus * 100.0f);
+    return (bonus > 0.0f) ? 1 : 0;
+}
 
 static void windblade_on_hit_connected(SkillHitContext* ctx) {
     if (!ctx) return;
@@ -40,17 +70,26 @@ static void windblade_on_hit_connected(SkillHitContext* ctx) {
         int ap = ctx->attacker_player_index;
         int tp = ctx->target_player_index;
 
-        // 重击命中处理：重击已经命中，穿透保护随之结束，清除绿色图标
+        // 重击命中处理：重击已经命中，穿透保护随之结束，清除黄色图标
         if (ctx->is_heavy) {
             s_is_heavy_active[ap] = 0;
+            s_heavy_start_ms[ap] = 0;
             s_heavy_end_ms[ap] = 0;
             if (skill_has_buff(ap, "windblade_heavy_range_immune")) {
                 skill_consume_buff(ap, "windblade_heavy_range_immune", 99);
             }
         }
 
-        // --- [2905] 被动：近战暴击流血 66% 几率 4 秒 DOT (68% ATK) ---
-        if (ctx->is_crit && !ctx->is_ranged) {
+        // [2910] 护甲穿透增益生效中：无视对手 100% 护甲
+        if (now_ms < s_pierce_end_ms[ap] || skill_has_buff(ap, "windblade_sp2_armor_pierce")) {
+            if (ctx->armor_penetration < 1.0f) {
+                ctx->armor_penetration = 1.0f;
+            }
+            skill_log("WINDBLADE_ARMOR_PEN_ACTIVE: P%d attack bypassed 100%% armor on P%d", ap, tp);
+        }
+
+        // --- [2905] 被动：近战暴击流血 66% 几率 4 秒 DOT (68% ATK, 仅轻/中/重近战普攻) ---
+        if (!ctx->is_blocked && ctx->is_crit && ctx->is_melee) {
             float roll = skill_random_float();
             float chance = 0.66f;
             if (roll < chance) {
@@ -66,10 +105,9 @@ static void windblade_on_hit_connected(SkillHitContext* ctx) {
         }
 
         // --- [2920] 被动：流血远程眩晕 35% 几率 1.5 秒 ---
-        // 优先级门禁：对手处于特殊技(S1/S2/S3)或格挡/霸体等不可受击打断状态时，绝不触发眩晕！
-        // 只有在对手真正进入普通 HitStun 受击状态时才掷骰判定！
         if (ctx->is_ranged && skill_has_buff(tp, "bleed")) {
-            if (!skill_is_special_attacking(tp) && !skill_is_unstoppable(tp) && !ctx->is_blocked && ((ctx->hit_flags & 1) != 0)) {
+            if (!skill_is_special_attacking(tp) && !skill_is_unstoppable(tp) && !ctx->is_blocked &&
+                ((ctx->hit_flags & (HIT_FLAG_MISSED | HIT_FLAG_BLOCKED | 512u | 1024u)) == 0)) {
                 float roll = skill_random_float();
                 float chance = 0.35f;
                 if (roll < chance) {
@@ -88,8 +126,8 @@ static void windblade_on_hit_connected(SkillHitContext* ctx) {
             }
         }
 
-        // --- [2909] SP1：能量增益驱散并追加 80% 即时伤害 ---
-        if (ctx->special_index == 1) {
+        // --- [2909] SP1：若对手身上有能量增益，全部驱散并施加攻击力 80% 即时伤害 ---
+        if (!ctx->is_blocked && ctx->special_index == 1) {
             int power_stacks = 0;
             if (skill_has_buff(tp, "power_gain"))  power_stacks += skill_count_buffs(tp, "power_gain");
             if (skill_has_buff(tp, "power_flow"))  power_stacks += skill_count_buffs(tp, "power_flow");
@@ -98,19 +136,20 @@ static void windblade_on_hit_connected(SkillHitContext* ctx) {
                 skill_consume_buff(tp, "power_gain", power_stacks);
                 skill_consume_buff(tp, "power_flow", power_stacks);
                 skill_consume_buff(tp, "power_boost", power_stacks);
-                // 每个被驱散的能量增益追加相当于 80% 攻击力的直接伤害
-                float instant_burst = ctx->base_damage * (0.80f / 1.80f) * (float)power_stacks;
+                float atk = skill_get_attack(ap);
+                if (atk <= 0.0f) atk = 2583.0f;
+                float instant_burst = atk * 0.80f;
                 ctx->modified_damage += instant_burst;
-                skill_overlay("[%s] 能量驱散！驱散%d层能量并追加瞬伤！",
+                skill_apply_buff_dur(tp, "windblade_sp1_power_nullify", 0.5f);
+                skill_overlay("[%s] 能量驱散！驱散%d层能量并追加80%%攻击瞬伤！",
                               ap == 0 ? "风刃" : "敌方风刃", power_stacks);
-                skill_log("WINDBLADE_NULLIFY: P%d dispelled %d power buffs on P%d, bonus dmg=%.1f",
+                skill_log("WINDBLADE_NULLIFY: P%d dispelled %d power buffs on P%d, +80%% ATK bonus dmg=%.1f",
                           ap, power_stacks, tp, instant_burst);
             }
         }
 
         // --- [2921] SP1：最后一击风暴喷发 6.0 秒震击 (60% ATK) ---
-        // 严格单层保障：仅在收招最终击 (is_last_hit) 且本轮 SP1 间隔 >= 2000ms 时施加恰好 1 层震击
-        if (ctx->special_index == 1 && ctx->is_last_hit) {
+        if (!ctx->is_blocked && ctx->special_index == 1 && ctx->is_last_hit) {
             if (s_sp1_last_shock_ms[ap] == 0 || (now_ms >= s_sp1_last_shock_ms[ap] && now_ms - s_sp1_last_shock_ms[ap] >= 2000)) {
                 s_sp1_last_shock_ms[ap] = now_ms;
                 skill_apply_buff_dur(tp, "windblade_sp1_shock", 6.0f);
@@ -119,54 +158,62 @@ static void windblade_on_hit_connected(SkillHitContext* ctx) {
             }
         }
 
-        // --- [2910] SP2：最后一击护甲穿透 6.0 秒增益 ---
-        if (ctx->special_index == 2 && ctx->is_last_hit) {
+        // --- [2910] SP2：最后一击命中后获得护甲穿透 6.0 秒增益 ---
+        if (!ctx->is_blocked && ctx->special_index == 2 && ctx->is_last_hit) {
             s_pierce_end_ms[ap] = now_ms + 6000;
             skill_apply_buff_dur(ap, "windblade_sp2_armor_pierce", 6.0f);
             skill_overlay("[%s] SP2 护甲穿透！6秒内所有攻击无视100%%护甲！", ap == 0 ? "风刃" : "敌方风刃");
             skill_log("WINDBLADE_PIERCE: P%d gained 6s 100%% armor pierce", ap);
         }
-
-        // 护甲穿透增益生效中：无视格挡减伤与护甲防御
-        if (now_ms < s_pierce_end_ms[ap]) {
-            if (ctx->is_blocked) {
-                // 抵消格挡减免 (相当于 100% 真实穿透伤害)
-                ctx->modified_damage *= 1.45f;
-            }
-        }
-
-        // --- [2922] SP3：终极技完成后 35% 几率 3.0 秒眩晕 ---
-        if (ctx->special_index == 3 && ctx->is_last_hit) {
-            float roll = skill_random_float();
-            float chance = 0.35f;
-            if (roll < chance) {
-                skill_log("ROLL_DICE_PASS: [风刃] SP3终极眩晕 PASS! (Roll: %.1f%% < %.1f%%, mod=windblade_sp3_stun)",
-                          roll * 100.0f, chance * 100.0f);
-                skill_stun_player(tp, 3.0f);
-                skill_apply_buff_dur(tp, "windblade_sp3_stun", 3.0f);
-                skill_overlay("[%s] SP3 剑舞终结！造成3秒致命眩晕！", ap == 0 ? "风刃" : "敌方风刃");
-                skill_log("WINDBLADE_SP3_STUN: P%d stunned P%d for 3.0s", ap, tp);
-            } else {
-                skill_log("ROLL_DICE_FAIL: [风刃] SP3终极眩晕 FAIL (Roll: %.1f%% >= %.1f%%, mod=windblade_sp3_stun)",
-                          roll * 100.0f, chance * 100.0f);
-            }
-        }
     }
 }
 
-// --- [2919] 被动：重击全程远程穿透 (100% 规避远程普通与远程重击) ---
+// --- [2922] SP3：终极技完成(结束退出)时 35% 几率 3.0 秒眩晕 ---
+static void windblade_on_special_state(int player_index, int sp_level, int entered) {
+    if (player_index < 0 || player_index >= 2 || entered != 0 || sp_level != 3) return;
+    const char* bid = skill_get_bot_id(player_index);
+    if (!bid || strstr(bid, "windblade") == NULL) return;
+    int tp = 1 - player_index;
+    float roll = skill_random_float();
+    float chance = 0.35f;
+    if (roll < chance) {
+        skill_log("ROLL_DICE_PASS: [风刃] SP3终极眩晕 PASS! (Roll: %.1f%% < %.1f%%, mod=windblade_sp3_stun)",
+                  roll * 100.0f, chance * 100.0f);
+        skill_stun_player(tp, 3.0f);
+        skill_apply_buff_dur(tp, "windblade_sp3_stun", 3.0f);
+        skill_overlay("[%s] SP3 剑舞终结！造成3秒致命眩晕！", player_index == 0 ? "风刃" : "敌方风刃");
+        skill_log("WINDBLADE_SP3_STUN: P%d stunned P%d for 3.0s", player_index, tp);
+    } else {
+        skill_log("ROLL_DICE_FAIL: [风刃] SP3终极眩晕 FAIL (Roll: %.1f%% >= %.1f%%, mod=windblade_sp3_stun)",
+                  roll * 100.0f, chance * 100.0f);
+    }
+}
 
+// --- [2919] 被动：重击全程远程穿透 (100% 穿透远程普通与远程重击) ---
 static void windblade_on_attack_start(int player_index, int action_type) {
     if (player_index < 0 || player_index >= 2) return;
     const char* bid = skill_get_bot_id(player_index);
     if (!bid || strstr(bid, "windblade") == NULL) return;
-    if (action_type == 0x100 || action_type == 4) { // Heavy Attack (0x100)
+    if ((action_type == 0x100 || action_type == 4) &&
+        !s_is_heavy_active[player_index] &&
+        !skill_has_buff(player_index, "windblade_heavy_range_immune")) { // Heavy Attack (0x100)
         uint64_t now_ms = skill_now_ms();
         s_is_heavy_active[player_index] = 1;
+        s_heavy_start_ms[player_index] = now_ms;
         s_heavy_end_ms[player_index] = now_ms + 1500;
         skill_apply_buff_dur(player_index, "windblade_heavy_range_immune", 1.5f);
         skill_log("WINDBLADE_HEAVY_START: P%d started heavy attack, range penetration active", player_index);
     }
+}
+
+static int windblade_on_ranged_pierce_check(int player_index, int atk_level) {
+    if (player_index < 0 || player_index >= 2) return 0;
+    if (atk_level != 8 && atk_level != 4) return 0;
+    const char* bid = skill_get_bot_id(player_index);
+    if (!bid || strstr(bid, "windblade") == NULL) return 0;
+    return (s_is_heavy_active[player_index] ||
+            skill_is_heavy_attacking(player_index) ||
+            skill_has_buff(player_index, "windblade_heavy_range_immune")) ? 1 : 0;
 }
 
 static int windblade_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
@@ -176,12 +223,28 @@ static int windblade_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
     return 0;
 }
 
+static void windblade_on_attack_ended(SkillAttackEndContext* ctx) {
+    if (!ctx) return;
+    int ap = ctx->attacker_player_index;
+    if (ap >= 0 && ap < 2 && ctx->attacker_bot_id && strstr(ctx->attacker_bot_id, "windblade") != NULL &&
+        ctx->attack_level == 4) {
+        s_is_heavy_active[ap] = 0;
+        s_heavy_start_ms[ap] = 0;
+        s_heavy_end_ms[ap] = 0;
+        if (skill_has_buff(ap, "windblade_heavy_range_immune")) {
+            skill_consume_buff(ap, "windblade_heavy_range_immune", 99);
+        }
+    }
+}
+
 static void windblade_on_simulation_tick(uint64_t now_ms) {
     for (int p = 0; p < 2; p++) {
-        // 重击已结束：只要脱离重击动作或超时，立即清除绿色图标与穿透标记
+        // 重击已结束：等待 200ms 状态切入后，若脱离重击动作或超时，清除黄色图标与穿透标记
         if (s_is_heavy_active[p]) {
-            if (!skill_is_heavy_attacking(p) || now_ms >= s_heavy_end_ms[p]) {
+            int settled = (now_ms >= s_heavy_start_ms[p] && (now_ms - s_heavy_start_ms[p] >= 200ULL));
+            if (now_ms >= s_heavy_end_ms[p] || (settled && !skill_is_heavy_attacking(p))) {
                 s_is_heavy_active[p] = 0;
+                s_heavy_start_ms[p] = 0;
                 s_heavy_end_ms[p] = 0;
                 if (skill_has_buff(p, "windblade_heavy_range_immune")) {
                     skill_consume_buff(p, "windblade_heavy_range_immune", 99);
@@ -194,6 +257,7 @@ static void windblade_on_simulation_tick(uint64_t now_ms) {
 static void windblade_on_fight_reset(int player_index) {
     if (player_index >= 0 && player_index < 2) {
         s_is_heavy_active[player_index] = 0;
+        s_heavy_start_ms[player_index] = 0;
         s_heavy_end_ms[player_index] = 0;
         s_pierce_end_ms[player_index] = 0;
         s_sp1_last_shock_ms[player_index] = 0;
@@ -204,15 +268,20 @@ static void windblade_on_fight_reset(int player_index) {
 }
 
 BotSkillModule g_module_windblade = {
-    .bot_prefix         = "windblade",
-    .on_hit_connected   = windblade_on_hit_connected,
-    .on_buff_gated      = NULL,
-    .on_buff_applied    = NULL,
-    .on_evade_check     = windblade_on_evade_check,
-    .on_test_roll       = NULL,
-    .on_power_gain_rate = NULL,
-    .on_reflect_proj    = NULL,
-    .on_fight_reset     = windblade_on_fight_reset,
-    .on_simulation_tick = windblade_on_simulation_tick,
-    .on_attack_start    = windblade_on_attack_start,
+    .bot_prefix             = "windblade",
+    .display_name_zh        = "风刃",
+    .on_hit_connected       = windblade_on_hit_connected,
+    .on_buff_gated          = NULL,
+    .on_buff_applied        = NULL,
+    .on_evade_check         = windblade_on_evade_check,
+    .on_test_roll           = NULL,
+    .on_power_gain_rate     = NULL,
+    .on_reflect_proj        = NULL,
+    .on_fight_reset         = windblade_on_fight_reset,
+    .on_simulation_tick     = windblade_on_simulation_tick,
+    .on_attack_start        = windblade_on_attack_start,
+    .on_attack_ended        = windblade_on_attack_ended,
+    .on_special_state       = windblade_on_special_state,
+    .on_crit_chance_mod     = windblade_crit_chance_mod,
+    .on_ranged_pierce_check = windblade_on_ranged_pierce_check,
 };

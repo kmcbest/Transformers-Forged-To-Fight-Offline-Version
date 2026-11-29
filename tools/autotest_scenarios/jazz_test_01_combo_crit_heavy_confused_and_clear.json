@@ -1,0 +1,53 @@
+{
+  "active": true,
+  "name": "jazz_test_01_combo_crit_heavy_confused_and_clear",
+  "banner": "#1 Jazz 重击混乱(6s可刷新/禁规避) + 每5连击+6%暴击(受击清空) + 对方用SP结束混乱",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "player_invincible": 1,
+  "dummy_invincible": 1,
+  "max_duration_ms": 22000,
+  "p0": {
+    "bid": "jazz_gs_twm05",
+    "mana": 0.0
+  },
+  "p1": {
+    "bid": "bumblebee_cin_dotm",
+    "mana": 2.0
+  },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 300 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "MEDIUM", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 5 },
+    { "action": "MEDIUM", "repeat": 4 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 8000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 12500 },
+    { "action": "MEDIUM", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 3 },
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "SET_MANA", "target": "P1", "mana": 2.0 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "jazz_confused", "min_count": 2 },
+      { "target": "P0", "mod_substr": "jazz_combo_crit_rate", "min_count": 2 }
+    ],
+    "must_log_substrings": [
+      { "substr": "JAZZ_HEAVY: P0 hit P1 -> jazz_confused (6.0s", "min_count": 2 },
+      { "substr": "JAZZ_COMBO: P0 combo=5 -> +1 jazz_combo_crit_rate", "min_count": 1 },
+      { "substr": "JAZZ_COMBO: P0 combo=10 -> +1 jazz_combo_crit_rate", "min_count": 1 },
+      { "substr": "JAZZ_COMBO_RESET: P0 hit by P1 -> cleared combo crit stacks", "min_count": 1 },
+      { "substr": "JAZZ_CONFUSED_END: P1 used SP1 -> cleared jazz_confused", "min_count": 1 }
+    ]
+  }
+}

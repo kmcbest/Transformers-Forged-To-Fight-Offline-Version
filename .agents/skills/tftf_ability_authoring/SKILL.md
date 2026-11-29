@@ -314,6 +314,12 @@ $env:PYTHONIOENCODING="utf-8"; python tools/build_hook.py --autotest
 ## 5. 靶场实机验收流程与 MuMu 15 热部署 (Autotest Workflow)
 
 在提交真机重打包之前，应按 [AUTOTEST_SKILL_WORKFLOW.md](file:///e:/Agent/TFTF/re_notes/AUTOTEST_SKILL_WORKFLOW.md) 执行靶场验证：
+- **通用战斗表现验收基本要求（所有后续角色强制必检）**：
+  - **跑过的默认不重跑（增量复测）**：已经实机验证通过的剧本默认不再重跑；仅对失败修改项或直接受影响剧本用 `--only <indices>` 或单独指定 `.json` 增量复测，无关已过剧本仅靠全库离线门禁守护。
+  - **规避/闪避绿字 Callout**：凡拥有被动“近战规避”、“远程规避”或“全攻击规避”的角色，在 `on_evade_check` 成功规避时，**必须通过 `on_evade_triggered`（如 `skill_apply_buff_dur(evader_p, "gp_evade_callout", 1.0f)` 或专属无图标规避 Callout）在游戏界面弹出绿色“规避”飘字**，且靶场剧本 `must_apply_buffs` 必须显式校验 `gp_evade_callout` / 对应 Callout 的触发计数。
+  - **目眩等减益图标红字红标**：目眩属于减益（`mt="debuff"`），统一使用红色减益图标与配色方案，禁止误用非减益色。
+  - **SP3“技能完成后/结束时”控制计时起点**：必须在 `on_special_state(entered=0)`（SP3 结束退出时）才挂眩晕/计时，禁止在末击命中时提前挂晕消耗演出时长。
+  - **活 AI (`freeze_ai: 0`) 场景隔离**：常规交互验证保持 `freeze_ai: 1`；仅测试 AI 行为决策倾向（如混乱诱发 S 技）时才另设独立活 AI 专项剧本。
 - **默认工作流（先审后验）**：先从技能描述拆解出编号测试剧本表给用户审阅，确认后再转为 `tools/autotest_scenarios/<bot>_test_*.json` 逐条执行。
 - **特指工作流（先验后审）**：仅当用户明确要求时先自主生成 JSON 自测，严格遵守 **3 轮失败熔断**（连续 3 次修改后仍失败立即停止汇报）。
 - **秒级热部署执行**（无需重编 1.39GB APK）：

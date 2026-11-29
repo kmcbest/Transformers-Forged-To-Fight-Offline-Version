@@ -1710,24 +1710,9 @@ SIM_API int sim_attack(int attacker_idx, int action_type, int hit_index,
 
     // 暴击率构成计算 (Crit Rate Breakdown & Roll Dice)
     float base_crit = atker->crit_rate;
-    float blade_crit = 0.0f;
     float resolution_crit = 0.0f;
-    bool is_windblade = (strstr(atker->bot_id, "windblade") != NULL);
+    float blade_crit = 0.0f;
     bool is_thundercracker = (strstr(atker->bot_id, "thundercracker") != NULL);
-
-    if (is_windblade) {
-        // [2907] 剑刃攻击暴击率 +25% (近战或 SP1/SP2，远程射击不享受)
-        bool is_blade_attack = (!is_ranged) || (sp_idx == 1) || (sp_idx == 2);
-        if (is_blade_attack) {
-            blade_crit = 0.25f;
-        }
-        // [2908] 决心觉醒机制: 按敌方已损生命值百分比最高 +25%
-        float opp_max_hp = (victim->max_hp > 0.0f) ? victim->max_hp : 1.0f;
-        float opp_lost_ratio = 1.0f - (victim->hp / opp_max_hp);
-        if (opp_lost_ratio < 0.0f) opp_lost_ratio = 0.0f;
-        if (opp_lost_ratio > 1.0f) opp_lost_ratio = 1.0f;
-        resolution_crit = 0.25f * opp_lost_ratio;
-    }
 
     // 亡灵天尊重击暴击率：每层泰坦充能 +1%
     float necro_heavy_crit = 0.0f;
@@ -1759,6 +1744,7 @@ SIM_API int sim_attack(int attacker_idx, int action_type, int hit_index,
         if (s_authentic_mode) {
             crit_mult += sim_get_crit_damage_bonus_from_buffs(attacker_idx, raw_total_crit_rate);
         }
+        crit_mult += skill_dispatch_crit_damage_mod(attacker_idx, action_type);
         if (strstr(atker->bot_id, "necrotronus") != NULL && skill_has_buff(attacker_idx, "necrotronus_overwhelming_power")) {
             if (!s_authentic_mode || find_sim_mod_meta("necrotronus_overwhelming_power") == NULL ||
                 find_sim_mod_meta("necrotronus_overwhelming_power")->kind != SMOD_CRIT_DAMAGE) {

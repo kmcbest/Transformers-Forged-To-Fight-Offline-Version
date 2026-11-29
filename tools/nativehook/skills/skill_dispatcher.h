@@ -57,12 +57,18 @@ void skill_dispatch_special_state(int player_index, int sp_level, int entered);
 
 // 动态被动暴击率加权分发
 float skill_dispatch_crit_chance_mod(int player_index, int atk_level);
+// 动态被动暴击伤害加权分发
+float skill_dispatch_crit_damage_mod(int player_index, int atk_level);
 // 暴击判定结果分发 (在 GetDamageInflicted 计算暴击伤害倍率前调用)
 void skill_dispatch_crit_rolled(int player_index, int atk_level, int is_last_hit, int is_crit);
 // 远程穿透判定分发 (返回 1 表示前冲/重击期间穿透对方远程攻击，无视碰撞与伤害)
 int skill_dispatch_ranged_pierce_check(int player_index, int atk_level);
+// 目眩失准判定分发 (返回 1 表示攻击方因目眩导致本次远程攻击未命中)
+int skill_dispatch_daze_miss_check(int attacker_index, int sp_idx, int is_ranged_hit);
 // 攻击方动态不可防御判定分发 (返回 1 表示攻击无视对手格挡)
 int skill_dispatch_unblockable_check(int player_index);
+// AI 混乱/诱招特殊技加权判定分发 (返回 1 表示当前应提高 AI 施放特殊技倾向)
+int skill_dispatch_ai_special_bait_check(int player_index);
 
 #ifdef __cplusplus
 }

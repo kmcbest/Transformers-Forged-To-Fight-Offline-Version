@@ -77,15 +77,15 @@ def build_drift_abilities(base_hp: float = 40154.0, base_atk: float = 3062.0):
     buffs = {}
 
     # -------------------------------------------------------------------------
-    # 1. 剑刃暴击流血 (30% ATK 持续 2 秒, 65% 概率)
+    # 1. 剑刃暴击流血 (由 skill_drift.c 二层收口判定：65% 概率 30% ATK 2 秒，高度集中下延长 +150%)
     # -------------------------------------------------------------------------
     m_sword_bleed, a_sword_bleed = make_bleed_statmod(
         mod_id="drift_sword_crit_bleed",
         duration=2.0,
         total_dmg=float(round(base_atk * 0.30, 2)),
         chance=0.65,
-        trigger="onCrit",
-        trigger_scope="level=Light,Medium,Heavy,Ranged",
+        trigger="",
+        trigger_scope="",
         appr_id="appr_drift_sword_bleed",
         callout_text="流血",
         buff_id="dmg_bleed",
@@ -94,20 +94,63 @@ def build_drift_abilities(base_hp: float = 40154.0, base_atk: float = 3062.0):
     appears.update(a_sword_bleed)
 
     # -------------------------------------------------------------------------
-    # 2. 集中状态外观与修饰器 (由 skill_drift.c 在 5/10/15 连击时动态控制)
+    # 2. 集中状态统一计数器图标与阶段增益 (共用 passive/buff HUD 槽位，1..9 黄 -> 10..14 蓝 -> 15+ 紫)
     # -------------------------------------------------------------------------
-    # a) 集中状态 (黄色 5 连击): +35% 暴击几率
+    # 0) 连击蓄势 (1~4 层黄色计数器，无实际暴击/克规避效果，达 5 层切换集中状态)
+    appr_focus_warmup = make_statmod_appearance(
+        appr_id="appr_drift_focus_warmup",
+        callout_text="集中",
+        desc="连续命中累计集中层数，达到5层后正式进入集中状态。",
+        short_desc="集中蓄势",
+        pua_icon="\uE40D",
+        color=AbilityColor.YELLOW_STATUS,
+        show_callout=False,
+    )
+    mod_focus_warmup = {
+        "id": "drift_focus_warmup",
+        "t": "passive",
+        "tm": "",
+        "tr": [],
+        "uit": [],
+        "pri": 0,
+        "trm": 0.0,
+        "trs": "",
+        "trr": "repeat",
+        "c": 1.0,
+        "m": 0.0,
+        "d": -1.0,
+        "s": "none",
+        "ta": "self",
+        "mt": "buff",
+        "v": "",
+        "ms": "",
+        "st": 99,
+        "g": "drift_focus",
+        "gc": 0.0,
+        "gcv": "",
+        "rcv": "",
+        "ti": 0,
+        "a": ["appr_drift_focus_warmup"],
+        "au": [],
+        "rh": 0.0,
+        "ra": 0.0,
+    }
+    validate_statmod(mod_focus_warmup)
+    mods["drift_focus_warmup"] = mod_focus_warmup
+    appears["appr_drift_focus_warmup"] = appr_focus_warmup
+
+    # a) 集中状态 (黄色 5~9 连击): +35% 暴击几率 (on_crit_chance_mod 实时注入，图标堆叠显示连击计数)
     appr_focus_5 = make_statmod_appearance(
         appr_id="appr_drift_focus_yellow",
         callout_text="集中",
-        desc="连击数达到5次后进入集中，暴击几率提高35%，克制对手规避。",
+        desc="连击数达到5次后进入集中，暴击几率提高35%，降低对手85%规避几率。",
         short_desc="集中",
         pua_icon="\uE40D",
         color=AbilityColor.YELLOW_STATUS,
     )
     mod_focus_5 = {
         "id": "drift_focus_crit_rate",
-        "t": "crit_rate",
+        "t": "passive",
         "tm": "",
         "tr": [],
         "uit": [],
@@ -123,7 +166,7 @@ def build_drift_abilities(base_hp: float = 40154.0, base_atk: float = 3062.0):
         "mt": "buff",
         "v": "",
         "ms": "",
-        "st": 15,
+        "st": 99,
         "g": "drift_focus",
         "gc": 0.0,
         "gcv": "",
@@ -138,17 +181,50 @@ def build_drift_abilities(base_hp: float = 40154.0, base_atk: float = 3062.0):
     mods["drift_focus_crit_rate"] = mod_focus_5
     appears["appr_drift_focus_yellow"] = appr_focus_5
 
-    # b) 中度集中状态 (蓝色 10 连击): +45% 暴击伤害
+    # b) 中度集中状态 (蓝色 10~14 连击): 蓝色共享计数器图标 + 隐藏 +45% 暴伤属性修饰器
     appr_focus_10 = make_statmod_appearance(
         appr_id="appr_drift_focus_blue",
         callout_text="中度集中",
-        desc="连击数达到10次后进入中度集中，暴击伤害提升45%。",
+        desc="连击数达到10次后进入中度集中，保留全部集中收益并额外提升45%暴击伤害。",
         short_desc="中度集中",
         pua_icon="\uE40D",
         color=AbilityColor.BLUE_DEFENSE,
     )
     mod_focus_10 = {
         "id": "drift_focus_crit_dmg",
+        "t": "passive",
+        "tm": "",
+        "tr": [],
+        "uit": [],
+        "pri": 0,
+        "trm": 0.0,
+        "trs": "",
+        "trr": "repeat",
+        "c": 1.0,
+        "m": 0.45,
+        "d": -1.0,
+        "s": "none",
+        "ta": "self",
+        "mt": "buff",
+        "v": "",
+        "ms": "",
+        "st": 99,
+        "g": "drift_focus",
+        "gc": 0.0,
+        "gcv": "",
+        "rcv": "",
+        "ti": 0,
+        "a": ["appr_drift_focus_blue"],
+        "au": [],
+        "rh": 0.0,
+        "ra": 0.0,
+    }
+    validate_statmod(mod_focus_10)
+    mods["drift_focus_crit_dmg"] = mod_focus_10
+    appears["appr_drift_focus_blue"] = appr_focus_10
+
+    mod_focus_10_stat = {
+        "id": "drift_focus_crit_dmg_stat",
         "t": "crit_damage",
         "tm": "",
         "tr": [],
@@ -165,22 +241,21 @@ def build_drift_abilities(base_hp: float = 40154.0, base_atk: float = 3062.0):
         "mt": "buff",
         "v": "",
         "ms": "",
-        "st": 15,
-        "g": "drift_focus",
+        "st": 1,
+        "g": "drift_focus_cd_stat",
         "gc": 0.0,
         "gcv": "",
         "rcv": "",
         "ti": 0,
-        "a": ["appr_drift_focus_blue"],
+        "a": [],
         "au": [],
         "rh": 0.0,
         "ra": 0.0,
     }
-    validate_statmod(mod_focus_10)
-    mods["drift_focus_crit_dmg"] = mod_focus_10
-    appears["appr_drift_focus_blue"] = appr_focus_10
+    validate_statmod(mod_focus_10_stat)
+    mods["drift_focus_crit_dmg_stat"] = mod_focus_10_stat
 
-    # c) 高度集中状态 (紫色 15 连击): 流血时长增加 150%
+    # c) 高度集中状态 (紫色 15+ 连击): 流血时长增加 150%，保留集中与中度集中效果
     appr_focus_15 = make_statmod_appearance(
         appr_id="appr_drift_focus_purple",
         callout_text="高度集中",
@@ -207,7 +282,7 @@ def build_drift_abilities(base_hp: float = 40154.0, base_atk: float = 3062.0):
         "mt": "buff",
         "v": "",
         "ms": "",
-        "st": 15,
+        "st": 99,
         "g": "drift_focus",
         "gc": 0.0,
         "gcv": "",
@@ -267,15 +342,15 @@ def build_drift_abilities(base_hp: float = 40154.0, base_atk: float = 3062.0):
     appears["appr_drift_evade"] = appr_evade
 
     # -------------------------------------------------------------------------
-    # 4. SP1 每击 85% 流血 (45% ATK 持续 3.0 秒)
+    # 4. SP1 每击 85% 流血 (45% ATK 持续 3.0 秒，由 skill_drift.c 二层收口判定并兼容高度集中+150%)
     # -------------------------------------------------------------------------
     m_sp1_bleed, a_sp1_bleed = make_bleed_statmod(
         mod_id="drift_sp1_bleed",
         duration=3.0,
         total_dmg=float(round(base_atk * 0.45, 2)),
         chance=0.85,
-        trigger="onHit",
-        trigger_scope="level=Special1",
+        trigger="",
+        trigger_scope="",
         appr_id="appr_drift_sp1_bleed",
         callout_text="流血",
         buff_id="dmg_bleed",

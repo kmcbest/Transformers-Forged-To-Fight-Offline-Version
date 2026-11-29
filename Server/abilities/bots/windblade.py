@@ -112,8 +112,8 @@ def build_windblade_abilities(base_hp: float = 26794.0, base_atk: float = 2583.0
         duration=4.0,
         total_dmg=total_bleed_dmg,
         chance=0.66,
-        trigger="onCrit",
-        trigger_scope="level=Light,Medium,Heavy",
+        trigger="",
+        trigger_scope="",
         appr_id="appr_windblade_bleed",
         callout_text="流血",
         buff_id="dmg_bleed",
@@ -122,12 +122,12 @@ def build_windblade_abilities(base_hp: float = 26794.0, base_atk: float = 2583.0
     appears.update(a_bleed)
 
     # -------------------------------------------------------------------------
-    # 2. 被动：剑刃暴击率 (ID: 2907, PUA: 0xE40D) - 剑刃攻击暴击率增加 25%
+    # 2. 被动：剑刃暴击率 (ID: 2907, PUA: 0xE40D) - 近战/SP1/SP2 暴击率增加 25% (由 on_crit_chance_mod 精准注入)
     # -------------------------------------------------------------------------
     appr_blade_crit = make_statmod_appearance(
         appr_id="appr_windblade_blade_crit",
         callout_text="剑刃专注",
-        desc="使用剑刃攻击时暴击率增加25%",
+        desc="使用剑刃攻击时暴击率增加25%（包括所有近战攻击、SP1与SP2）",
         short_desc="剑刃暴击率",
         pua_icon="\uE40D",
         color=AbilityColor.ORANGE_DAMAGE,
@@ -136,7 +136,7 @@ def build_windblade_abilities(base_hp: float = 26794.0, base_atk: float = 2583.0
     )
     mod_blade_crit = {
         "id": "windblade_blade_crit_rate",
-        "t": "crit_rate",
+        "t": "passive",
         "tm": "",
         "tr": ["always"],
         "uit": ["always"],
@@ -290,22 +290,22 @@ def build_windblade_abilities(base_hp: float = 26794.0, base_atk: float = 2583.0
         short_desc="能量驱散",
         pua_icon="\uE950",
         color=AbilityColor.BLUE_DEFENSE,
-        show_callout=False,
+        show_callout=True,
         active_desc="驱散目标能量增益",
     )
     mod_sp1_nullify = {
         "id": "windblade_sp1_power_nullify",
-        "t": "remove",
+        "t": "passive",
         "tm": "power_gain",
-        "tr": ["onHit"],
-        "uit": ["onHit"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
-        "trs": "level=Special1",
+        "trs": "",
         "trr": "repeat",
         "c": 1.0,
         "m": sp1_nullify_dmg,
-        "d": 0.0,
+        "d": 0.5,
         "s": "none",
         "ta": "opponent",
         "mt": "debuff",
@@ -378,13 +378,13 @@ def build_windblade_abilities(base_hp: float = 26794.0, base_atk: float = 2583.0
         desc="所有攻击无视对方100%的护甲值，持续6秒",
         short_desc="护甲穿透",
         pua_icon="\uE409",
-        color={"tc": "F59E0B", "gt": "F59E0B", "gb": "D97706"},
+        color=AbilityColor.YELLOW_STATUS,
         show_callout=True,
         active_desc="护甲穿透生效中：所有攻击无视100%护甲",
     )
     mod_armor_pierce = {
         "id": "windblade_sp2_armor_pierce",
-        "t": "armor_pierce",
+        "t": "armor_pen",
         "tm": "",
         "tr": [],
         "uit": [],

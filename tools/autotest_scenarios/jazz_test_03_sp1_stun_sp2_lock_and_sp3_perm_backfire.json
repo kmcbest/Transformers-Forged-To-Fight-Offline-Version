@@ -1,0 +1,71 @@
+{
+  "active": true,
+  "name": "jazz_test_03_sp1_stun_sp2_lock_and_sp3_perm_backfire",
+  "banner": "#3 Jazz SP2混乱锁SP3 + SP1对混乱目标20%眩晕(3s可刷新) + SP3永久逆火多次触发100%震击",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "player_invincible": 1,
+  "dummy_invincible": 1,
+  "max_duration_ms": 30000,
+  "p0": {
+    "bid": "jazz_gs_twm05",
+    "mana": 3.0
+  },
+  "p1": {
+    "bid": "optimusprime_cin_tf",
+    "mana": 3.0
+  },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 300 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1400 },
+    { "action": "SET_MANA", "target": "P0", "mana": 1.0 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1100 },
+    { "action": "SET_MANA", "target": "P0", "mana": 1.0 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1100 },
+    { "action": "MEDIUM", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1200 },
+    { "action": "SET_MANA", "target": "P0", "mana": 1.0 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1100 },
+    { "action": "SET_MANA", "target": "P0", "mana": 1.0 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1200 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 10000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 21500 },
+    { "action": "SET_HP", "target": "P1", "hp": 1.0 },
+    { "action": "SET_MANA", "target": "P1", "mana": 1.0 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2200 },
+    { "action": "SET_MANA", "target": "P1", "mana": 1.0 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4000 }
+  ],
+  "assertions": {
+    "must_hit_connected": [
+      { "attacker": "P0", "sp": 2, "min_count": 1 },
+      { "attacker": "P0", "sp": 1, "min_count": 3 },
+      { "attacker": "P0", "sp": 3, "min_count": 1 }
+    ],
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "jazz_confused", "min_count": 1 },
+      { "target": "P1", "mod_substr": "jazz_sp2_disable_sp3", "min_count": 1 },
+      { "target": "P1", "mod_substr": "jazz_sp1_stun", "min_count": 1 },
+      { "target": "P1", "mod_substr": "jazz_sp3_permanent_backfire", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "JAZZ_SP2: P0 hit P1 -> jazz_confused + jazz_sp2_disable_sp3 (6.0s)", "min_count": 1 },
+      { "substr": "JAZZ_SP1_STUN: P0 hit confused P1 -> stunned 3.0s", "min_count": 1 },
+      { "substr": "JAZZ_PERM_BACKFIRE: P1 used SP1 -> dealt", "min_count": 2 }
+    ]
+  }
+}

@@ -198,10 +198,14 @@ typedef struct {
     int (*on_anti_evade_check)(int attacker_player_index, const SkillEvadeContext* ctx);
     // 动态被动暴击率加权回调 (返回 1 并累加到 *out_bonus; 返回 0 表示无加成)
     int (*on_crit_chance_mod)(int player_index, int atk_level, float* out_bonus);
+    // 动态被动暴击伤害加权回调 (返回 1 并累加到 *out_bonus; 返回 0 表示无加成)
+    int (*on_crit_damage_mod)(int player_index, int atk_level, float* out_bonus);
     // 暴击判定结果出炉回调 (在计算暴击伤害倍率前同步派发，用于暴击专属觉醒技如抹杀)
     void (*on_crit_rolled)(int player_index, int atk_level, int is_last_hit, int is_crit);
     // 远程穿透判定回调 (前冲/重击期间穿透敌方远程，返回 1 表示穿透无视碰撞与伤害)
     int (*on_ranged_pierce_check)(int player_index, int atk_level);
     // 攻击方动态不可防御判定回调 (返回 1 并输出 *out_unblockable = 1 表示本次攻击无视格挡且不挂战斗图标)
     int (*on_unblockable_check)(int attacker_player_index, int* out_unblockable);
+    // AI 混乱/诱招特殊技触发加权判定回调 (返回 1 表示敌方 AI 当前更倾向立刻施放特殊技)
+    int (*on_ai_special_bait_check)(int player_index);
 } BotSkillModule;

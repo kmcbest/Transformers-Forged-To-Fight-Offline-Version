@@ -1,0 +1,60 @@
+{
+  "active": true,
+  "name": "jazz_test_02_dodge_sp_evade_and_exhaust_stun",
+  "banner": "#2 Jazz 闪避SP第1击获6s规避(40%全攻击规避) + 觉醒耗竭闪避扣6%最大能量与跌格1s眩晕",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "player_invincible": 1,
+  "dummy_invincible": 1,
+  "max_duration_ms": 22000,
+  "p0": {
+    "bid": "jazz_gs_twm05",
+    "mana": 0.0
+  },
+  "p1": {
+    "bid": "optimusprime_cin_tf",
+    "mana": 2.5
+  },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 620 },
+    { "action": "DODGE", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 5800 },
+    { "action": "MEDIUM", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 900 },
+    { "action": "SET_MANA", "target": "P1", "mana": 1.05 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DODGE", "repeat": 6 },
+    { "action": "WAIT", "duration_ms": 5000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1800 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 8 },
+    { "action": "WAIT", "duration_ms": 3400 },
+    { "action": "MEDIUM", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 6 },
+    { "action": "RANGED", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 4000 }
+  ],
+  "assertions": {
+    "must_evade": [
+      { "target": "P0", "ranged": 0, "min_count": 1 }
+    ],
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "jazz_sp_evade", "min_count": 1 },
+      { "target": "P0", "mod_substr": "gp_evade_callout", "min_count": 1 },
+      { "target": "P1", "mod_substr": "jazz_confused", "min_count": 1 },
+      { "target": "P1", "mod_substr": "jazz_sig_exhaust_stun", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "JAZZ_SP_EVADE: P0 evaded opp SP1 1st hit", "min_count": 1 },
+      { "substr": "JAZZ_EVADE_MELEE: P0 -> EVADED (40%)", "min_count": 1 },
+      { "substr": "JAZZ_EXHAUST: P0 dodged", "min_count": 1 },
+      { "substr": "JAZZ_EXHAUST_STUN: P1 lost power bar", "min_count": 1 }
+    ]
+  }
+}

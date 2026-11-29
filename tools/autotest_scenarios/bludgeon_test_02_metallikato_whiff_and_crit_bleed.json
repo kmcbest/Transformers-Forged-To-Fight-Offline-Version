@@ -1,0 +1,94 @@
+{
+  "active": true,
+  "name": "bludgeon_test_02_metallikato_whiff_and_crit_bleed",
+  "banner": "#2 Bludgeon 钢铠法(近战落空+250%下次暴伤) + 剑刃暴击流血(常规25% / SP剑刃85%)",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "player_invincible": 1,
+  "dummy_invincible": 1,
+  "max_duration_ms": 34000,
+  "p0": {
+    "bid": "bludgeon_gs_rd20",
+    "mana": 0.0
+  },
+  "p1": {
+    "bid": "optimusprime_cin_tf",
+    "mana": 0.0
+  },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 800 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "SET_HP", "target": "P1", "hp_ratio": 1.00 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 900 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 900 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 900 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 900 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 900 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 900 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1000 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "SIDESTEP_LEFT", "repeat": 1 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "SIDESTEP_RIGHT", "repeat": 1 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "SIDESTEP_LEFT", "repeat": 1 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "SIDESTEP_RIGHT", "repeat": 1 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "SIDESTEP_LEFT", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 22000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "bludgeon_metallikato_crit_dmg", "min_count": 1 },
+      { "target": "P1", "mod_substr": "bludgeon_sp_crit_bleed", "min_count": 1 }
+    ],
+    "must_crit": [
+      { "attacker": "P0", "min_count": 1 }
+    ],
+    "must_dot_tick": [
+      { "target": "P1", "min_ticks": 3, "min_dmg": 1.0 }
+    ],
+    "must_log_substrings": [
+      { "substr": "granted Metallikato (+250% crit damage)", "min_count": 1 },
+      { "substr": "BLUDGEON: Metallikato consumed on critical hit by P0", "min_count": 1 },
+      { "substr": "BLUDGEON_CRIT_BLEED: P0 crit", "min_count": 1 }
+    ]
+  }
+}

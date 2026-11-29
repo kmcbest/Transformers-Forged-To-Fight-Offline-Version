@@ -24,7 +24,7 @@ Bot ID: scorponok_bw_kabam
 
 from ..core import (
     make_bleed_statmod,
-    make_attack_boost_statmod,
+    make_shock_statmod,
     validate_color_code,
     validate_statmod,
 )
@@ -38,15 +38,15 @@ def build_scorponok_abilities(base_hp: float = 30000.0, base_atk: float = 2350.0
     mods = {}
     appears = {}
 
-    # 1. 毒液充能 (ID: 3253): 满 1 格能量获 1 层 (+20% 攻击力，橙色图标，无倒计时)
+    # 1. 毒液充能 (ID: 3253): 充满一格能量时获得 1 层 (+20% 攻击力，橙色图标，无倒计时)
     validate_color_code("F97316", "venom_charge_tc")
     validate_color_code("C2410C", "venom_charge_gb")
     appr_charge = {
         "id": "appr_scorponok_venom_charge",
         "a": "毒液充能",
         "s": "",
-        "l": "每充盈一格能量获得一层充能，每层提升20%攻击力",
-        "ss": "毒液攻击提升",
+        "l": "每充满一格能量获得一层毒液充能，每层提升20%攻击力",
+        "ss": "毒液充能",
         "t": "\uE40A",
         "f": "",
         "st": "毒液充能",
@@ -60,21 +60,21 @@ def build_scorponok_abilities(base_hp: float = 30000.0, base_atk: float = 2350.0
         "id": "scorponok_venom_charge",
         "t": "attack_buff",
         "tm": "",
-        "tr": ["always"],
-        "uit": ["always"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",
         "trr": "repeat",
         "c": 1.0,
         "m": 0.20,
-        "d": 0.0,
+        "d": -1.0,
         "s": "none",
         "ta": "self",
         "mt": "buff",
         "v": "",
         "ms": "",
-        "st": 3,
+        "st": 10,
         "g": "venom_charge",
         "gc": 0.0,
         "gcv": "",
@@ -89,30 +89,30 @@ def build_scorponok_abilities(base_hp: float = 30000.0, base_atk: float = 2350.0
     mods["scorponok_venom_charge"] = mod_charge
     appears["appr_scorponok_venom_charge"] = appr_charge
 
-    # 2. SP1 目眩 (ID: 3264): 命中施加 9.5 秒目眩 (远程攻击失准)
-    validate_color_code("3B82F6", "daze_tc")
-    validate_color_code("1D4ED8", "daze_gb")
+    # 2. SP1 目眩 (ID: 3264): 技能命中时施加 9.5 秒目眩 (远程攻击失准，红色减益)
+    validate_color_code("EF4444", "daze_tc")
+    validate_color_code("B91C1C", "daze_gb")
     appr_daze1 = {
         "id": "appr_scorponok_sp1_daze",
         "a": "目眩",
         "s": "",
         "l": "基础远程攻击60%无法命中，特技远程100%无法命中",
-        "ss": "远程射击失准",
+        "ss": "目眩",
         "t": "\uE519",
         "f": "",
         "st": "目眩",
         "ps": "目眩",
         "pl": "目眩生效中",
-        "tc": "3B82F6",
-        "gt": "3B82F6",
-        "gb": "1D4ED8",
+        "tc": "EF4444",
+        "gt": "EF4444",
+        "gb": "B91C1C",
     }
     mod_daze1 = {
         "id": "scorponok_sp1_daze",
         "t": "debuff",
         "tm": "",
-        "tr": ["onSpecial1Activate"],
-        "uit": ["onSpecial1Activate"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",
@@ -140,7 +140,7 @@ def build_scorponok_abilities(base_hp: float = 30000.0, base_atk: float = 2350.0
     mods["scorponok_sp1_daze"] = mod_daze1
     appears["appr_scorponok_sp1_daze"] = appr_daze1
 
-    # 3. 被动毒液逆火 (ID: 3276): 重击将充能转逆火 12 秒
+    # 3. 被动毒液逆火 (ID: 3276): 重击命中将所有毒液充能转化为对应层数的逆火 12 秒
     validate_color_code("EF4444", "backfire_tc")
     validate_color_code("B91C1C", "backfire_gb")
     appr_bf = {
@@ -148,7 +148,7 @@ def build_scorponok_abilities(base_hp: float = 30000.0, base_atk: float = 2350.0
         "a": "逆火",
         "s": "",
         "l": "对手使用特殊技时，受到逆火反噬震击伤害",
-        "ss": "必杀技反噬震击",
+        "ss": "逆火",
         "t": "\uE901",
         "f": "",
         "st": "逆火",
@@ -162,11 +162,11 @@ def build_scorponok_abilities(base_hp: float = 30000.0, base_atk: float = 2350.0
         "id": "scorponok_venom_backfire_passive",
         "t": "debuff",
         "tm": "",
-        "tr": ["onHit"],
-        "uit": ["onHit"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
-        "trs": "level=Heavy",
+        "trs": "",
         "trr": "repeat",
         "c": 1.0,
         "m": 1.53,
@@ -176,7 +176,7 @@ def build_scorponok_abilities(base_hp: float = 30000.0, base_atk: float = 2350.0
         "mt": "debuff",
         "v": "",
         "ms": "",
-        "st": 3,
+        "st": 10,
         "g": "backfire",
         "gc": 0.0,
         "gcv": "",
@@ -191,7 +191,7 @@ def build_scorponok_abilities(base_hp: float = 30000.0, base_atk: float = 2350.0
     mods["scorponok_venom_backfire_passive"] = mod_bf_p
     appears["appr_scorponok_venom_backfire"] = appr_bf
 
-    # 4. SP2 毒液逆火 (ID: 3277): SP2 结束将充能转逆火 12 秒
+    # 4. SP2 毒液逆火 (ID: 3277): SP2 最后一击命中将所有毒液充能转化为对应层数的逆火 12 秒
     mod_bf_sp2 = {
         "id": "scorponok_venom_backfire_sp2",
         "t": "debuff",
@@ -210,7 +210,7 @@ def build_scorponok_abilities(base_hp: float = 30000.0, base_atk: float = 2350.0
         "mt": "debuff",
         "v": "",
         "ms": "",
-        "st": 3,
+        "st": 10,
         "g": "backfire",
         "gc": 0.0,
         "gcv": "",
@@ -224,28 +224,28 @@ def build_scorponok_abilities(base_hp: float = 30000.0, base_atk: float = 2350.0
     validate_statmod(mod_bf_sp2)
     mods["scorponok_venom_backfire_sp2"] = mod_bf_sp2
 
-    # 5. SP3 目眩 (ID: 3278): 命中施加 26 秒目眩
+    # 5. SP3 目眩 (ID: 3278): 技能命中时施加 26 秒目眩 (红色减益)
     appr_daze3 = {
         "id": "appr_scorponok_sp3_daze",
-        "a": "超长目眩",
+        "a": "目眩",
         "s": "",
         "l": "基础远程攻击60%无法命中，特技远程100%无法命中(持续26秒)",
-        "ss": "远程射击失准",
+        "ss": "目眩",
         "t": "\uE519",
         "f": "",
         "st": "目眩",
         "ps": "目眩",
         "pl": "目眩生效中",
-        "tc": "3B82F6",
-        "gt": "3B82F6",
-        "gb": "1D4ED8",
+        "tc": "EF4444",
+        "gt": "EF4444",
+        "gb": "B91C1C",
     }
     mod_daze3 = {
         "id": "scorponok_sp3_daze",
         "t": "debuff",
         "tm": "",
-        "tr": ["onSpecial3Activate"],
-        "uit": ["onSpecial3Activate"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",
@@ -273,7 +273,7 @@ def build_scorponok_abilities(base_hp: float = 30000.0, base_atk: float = 2350.0
     mods["scorponok_sp3_daze"] = mod_daze3
     appears["appr_scorponok_sp3_daze"] = appr_daze3
 
-# 6. [既有技能保留] 近战暴击流血 (ID: 3275): 40% 几率施加 4.0 秒流血 (60% ATK)
+    # 6. 近战暴击流血 (ID: 3275): 40% 概率触发 4.0 秒流血 (60% ATK)
     m_bleed, a_bleed = make_bleed_statmod(
         mod_id="scorponok_melee_crit_bleed",
         duration=4.0,
@@ -287,6 +287,21 @@ def build_scorponok_abilities(base_hp: float = 30000.0, base_atk: float = 2350.0
     )
     mods.update(m_bleed)
     appears.update(a_bleed)
+
+    # 7. >=3层逆火超时震击: 500% ATK 持续 4.0 秒
+    m_exp_shock, a_exp_shock = make_shock_statmod(
+        mod_id="scorponok_backfire_expire_shock",
+        duration=4.0,
+        total_dmg=float(round(base_atk * 5.00)),
+        chance=1.0,
+        trigger="",
+        trigger_scope="",
+        appr_id="appr_scorponok_backfire_expire_shock",
+        callout_text="震击",
+        stackable=True,
+    )
+    mods.update(m_exp_shock)
+    appears.update(a_exp_shock)
 
     return mods, appears
 

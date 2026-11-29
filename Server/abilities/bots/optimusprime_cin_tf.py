@@ -32,7 +32,7 @@ def build_optimusprime_cin_tf_abilities(base_hp: float = 29334.0, base_atk: floa
     mods = {}
     appears = {}
 
-    # 1. [被动] 护甲增益 (格挡进入 -> 100% -16.5% 护甲增益 7s)
+    # 1. [被动] 护甲增益 (格挡进入 -> 100% -16.5% 护甲增益 7s, 不可叠加)
     m_blk, a_blk = make_armor_up_statmod(
         mod_id="optimusprime_cin_tf_block_armor",
         duration=7.0,
@@ -45,6 +45,8 @@ def build_optimusprime_cin_tf_abilities(base_hp: float = 29334.0, base_atk: floa
         pua_icon="\uE517",
         color_hex=AbilityColor.BLUE_DEFENSE_TC,
         gradient_bottom=AbilityColor.BLUE_DEFENSE_GB,
+        stackable=False,
+        max_stacks=1,
     )
     mods.update(m_blk)
     appears.update(a_blk)

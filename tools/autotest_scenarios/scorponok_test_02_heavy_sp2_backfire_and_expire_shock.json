@@ -1,0 +1,61 @@
+{
+  "active": true,
+  "name": "scorponok_test_02_heavy_sp2_backfire_and_expire_shock",
+  "banner": "#2 Scorponok 重击/SP2转化毒液充能为逆火 + 对方放SP震击153% + >=3层到期500%震击",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "player_invincible": 1,
+  "dummy_invincible": 1,
+  "max_duration_ms": 30000,
+  "p0": {
+    "bid": "scorponok_bw_kabam",
+    "mana": 0.0
+  },
+  "p1": {
+    "bid": "optimusprime_cin_tf",
+    "mana": 2.0
+  },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 200 },
+    { "action": "SET_MANA", "target": "P0", "mana": 1.0 },
+    { "action": "WAIT", "duration_ms": 200 },
+    { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
+    { "action": "WAIT", "duration_ms": 200 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4800 },
+    { "action": "SET_MANA", "target": "P0", "mana": 0.0 },
+    { "action": "WAIT", "duration_ms": 250 },
+    { "action": "SET_MANA", "target": "P0", "mana": 1.0 },
+    { "action": "WAIT", "duration_ms": 200 },
+    { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
+    { "action": "WAIT", "duration_ms": 200 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "WAIT", "duration_ms": 250 },
+    { "action": "MEDIUM", "repeat": 1 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 18000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 4200 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 23000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "scorponok_venom_backfire_passive", "min_count": 2 },
+      { "target": "P1", "mod_substr": "scorponok_venom_backfire_sp2", "min_count": 3 },
+      { "target": "P1", "mod_substr": "scorponok_backfire_expire_shock", "min_count": 1 }
+    ],
+    "must_dot_tick": [
+      { "target": "P1", "min_ticks": 3, "min_dmg": 1.0 }
+    ],
+    "must_log_substrings": [
+      { "substr": "Heavy converted 2 venom charge(s) -> 2 backfire stack(s)", "min_count": 1 },
+      { "substr": "SCORPONOK: Opponent P1 used SP1 -> Backfire 2 stacks dealt", "min_count": 1 },
+      { "substr": "SP2 converted 3 venom charge(s) -> 3 backfire stack(s)", "min_count": 1 },
+      { "substr": "SCORPONOK: P1 expired 3 backfire stacks -> scorponok_backfire_expire_shock (4.0s)", "min_count": 1 }
+    ]
+  }
+}

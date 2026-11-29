@@ -70,6 +70,7 @@ extern BotSkillModule g_module_breakdown;
 extern BotSkillModule g_module_dragstrip;
 extern BotSkillModule g_module_galvatron;
 extern BotSkillModule g_module_grindor;
+extern BotSkillModule g_module_jazz;
 extern BotSkillModule g_module_shockwave;
 extern BotSkillModule g_module_soundwave;
 extern BotSkillModule g_module_swindle;
@@ -108,6 +109,7 @@ static const BotSkillModule* s_registry[] = {
     &g_module_dragstrip,
     &g_module_galvatron,
     &g_module_grindor,
+    &g_module_jazz,
     &g_module_shockwave,
     &g_module_soundwave,
     &g_module_swindle,
@@ -280,6 +282,10 @@ void skill_dispatch_buff_applied(SkillBuffAppliedContext* ctx) {
 
 int skill_dispatch_evade_check(SkillEvadeContext* ctx, int* out_evade) {
     if (!ctx || !out_evade) return 0;
+    if (skill_has_buff(ctx->player_index, "confused")) {
+        *out_evade = 0;
+        return 1;
+    }
     int attacker_idx = (ctx->player_index == 0) ? 1 : 0;
     const BotSkillModule* att_mod = find_module_by_bot(skill_get_bot_id(attacker_idx));
     if (att_mod && att_mod->on_anti_evade_check) {
@@ -353,15 +359,19 @@ extern char g_p0_bot_id[80];
 extern char g_p1_bot_id[80];
 
 float skill_dispatch_power_gain_rate_mod(int player_index) {
+    float mult = 1.0f;
+    if (skill_has_buff(player_index, "confused")) {
+        mult *= 0.70f;
+    }
     const char* bot_id = (player_index == 0) ? g_p0_bot_id : g_p1_bot_id;
     const BotSkillModule* mod = find_module_by_bot(bot_id);
     if (mod && mod->on_power_gain_rate) {
-        float mult = 1.0f;
-        if (mod->on_power_gain_rate(player_index, &mult)) {
-            return mult;
+        float m = 1.0f;
+        if (mod->on_power_gain_rate(player_index, &m)) {
+            mult *= m;
         }
     }
-    return 1.0f;
+    return mult;
 }
 
 int skill_dispatch_reflect_proj(int player_index, float* out_reflect_mod) {
@@ -442,7 +452,7 @@ void skill_dispatch_attack_start(int player_index, int action_type) {
             skill_prowl_finish_charge(player_index, "special attack start");
         }
 
-        // 规则 3: 逆火反噬机制 (Backfire: 有逆火减益的角色，放SP技会受到逆火伤害)
+        // 规则 3: 逆火反噬机制 (Slipstream 保留旧通道; 逆火三人组各自在 on_opponent_special_state 中按自身攻击力与层数精准结算)
         if (skill_has_buff(player_index, "slipstream_backfire")) {
             // 滑流逆火：反噬承受施加者 100% 攻击力伤害
             float atk = skill_get_attack(1 - player_index);
@@ -452,14 +462,6 @@ void skill_dispatch_attack_start(int player_index, int action_type) {
             skill_consume_buff(player_index, "slipstream_backfire", 99);
             skill_overlay("[%s] 遭受能量逆火反噬！承受 %.0f 点反噬伤害！", player_index == 0 ? "我方" : "敌方", dmg);
             skill_log("BACKFIRE: P%d cast SP under Slipstream Backfire! Suffered %.1f damage (atk=%.1f)", player_index, dmg, atk);
-        }
-        if (skill_has_buff(player_index, "scorponok_venom_backfire")) {
-            // 巨蝎逆火：反噬承受巨蝎 153% 攻击力伤害
-            float dmg = 3000.0f * 1.53f;
-            skill_deal_damage(player_index, dmg);
-            skill_consume_buff(player_index, "scorponok_venom_backfire", 99);
-            skill_overlay("[%s] 遭受巨蝎毒液逆火反噬！承受 %.0f 点反噬伤害！", player_index == 0 ? "我方" : "敌方", dmg);
-            skill_log("BACKFIRE: P%d cast SP under Scorponok Backfire! Suffered %.1f damage", player_index, dmg);
         }
     }
 
@@ -522,6 +524,19 @@ float skill_dispatch_crit_chance_mod(int player_index, int atk_level) {
     return 0.0f;
 }
 
+float skill_dispatch_crit_damage_mod(int player_index, int atk_level) {
+    if (player_index < 0 || player_index >= 2) return 0.0f;
+    const char* bot_id = (player_index == 0) ? g_p0_bot_id : g_p1_bot_id;
+    const BotSkillModule* mod = find_module_by_bot(bot_id);
+    if (mod && mod->on_crit_damage_mod) {
+        float bonus = 0.0f;
+        if (mod->on_crit_damage_mod(player_index, atk_level, &bonus)) {
+            return bonus;
+        }
+    }
+    return 0.0f;
+}
+
 void skill_dispatch_crit_rolled(int player_index, int atk_level, int is_last_hit, int is_crit) {
     if (player_index < 0 || player_index >= 2) return;
     const char* bot_id = (player_index == 0) ? g_p0_bot_id : g_p1_bot_id;
@@ -541,6 +556,17 @@ int skill_dispatch_ranged_pierce_check(int player_index, int atk_level) {
     return 0;
 }
 
+int skill_dispatch_daze_miss_check(int attacker_index, int sp_idx, int is_ranged_hit) {
+    if (attacker_index < 0 || attacker_index >= 2 || !is_ranged_hit) return 0;
+    if (!skill_has_buff(attacker_index, "daze")) return 0;
+    float chance = (sp_idx > 0) ? 1.0f : 0.60f;
+    float roll = skill_random_float();
+    int missed = (chance >= 1.0f || roll < chance) ? 1 : 0;
+    skill_log("DAZE_RANGED_CHECK: P%d dazed (sp=%d) -> %s (roll=%.2f < %.2f)",
+              attacker_index, sp_idx, missed ? "MISSED" : "HIT", roll, chance);
+    return missed;
+}
+
 int skill_dispatch_unblockable_check(int player_index) {
     if (player_index < 0 || player_index >= 2) return 0;
     const char* bot_id = (player_index == 0) ? g_p0_bot_id : g_p1_bot_id;
@@ -550,6 +576,22 @@ int skill_dispatch_unblockable_check(int player_index) {
         if (mod->on_unblockable_check(player_index, &out_unblockable) && out_unblockable) {
             return 1;
         }
+    }
+    return 0;
+}
+
+int skill_dispatch_ai_special_bait_check(int player_index) {
+    if (player_index < 0 || player_index >= 2) return 0;
+    int opp = 1 - player_index;
+    const char* opp_id = (opp == 0) ? g_p0_bot_id : g_p1_bot_id;
+    const BotSkillModule* opp_mod = find_module_by_bot(opp_id);
+    if (opp_mod && opp_mod->on_ai_special_bait_check) {
+        if (opp_mod->on_ai_special_bait_check(player_index)) return 1;
+    }
+    const char* bot_id = (player_index == 0) ? g_p0_bot_id : g_p1_bot_id;
+    const BotSkillModule* mod = find_module_by_bot(bot_id);
+    if (mod && mod->on_ai_special_bait_check) {
+        if (mod->on_ai_special_bait_check(player_index)) return 1;
     }
     return 0;
 }

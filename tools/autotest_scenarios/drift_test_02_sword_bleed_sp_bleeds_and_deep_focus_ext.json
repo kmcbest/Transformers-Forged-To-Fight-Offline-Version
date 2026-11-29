@@ -1,0 +1,69 @@
+{
+  "active": true,
+  "name": "drift_test_02_sword_bleed_sp_bleeds_and_deep_focus_ext",
+  "banner": "#2 Drift 剑刃暴击流血(65%/2s) + 15连击高度集中流血+150%(SP1 7.5s/SP2 25s/SP3 25s)",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "player_invincible": 1,
+  "dummy_invincible": 1,
+  "max_duration_ms": 28000,
+  "p0": {
+    "bid": "drift_cin_aoe",
+    "mana": 0.0
+  },
+  "p1": {
+    "bid": "optimusprime_cin_tf",
+    "mana": 0.0
+  },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 700 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2000 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2200 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2500 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 26000 }
+  ],
+  "assertions": {
+    "must_hit_connected": [
+      { "attacker": "P0", "sp": 1, "min_count": 2 },
+      { "attacker": "P0", "sp": 2, "min_count": 2 },
+      { "attacker": "P0", "sp": 3, "min_count": 2 }
+    ],
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "drift_sword_crit_bleed", "min_count": 1 },
+      { "target": "P1", "mod_substr": "drift_sp1_bleed", "min_count": 1 },
+      { "target": "P1", "mod_substr": "drift_sp2_bleed", "min_count": 1 },
+      { "target": "P1", "mod_substr": "drift_sp3_bleed_finisher", "min_count": 1 }
+    ],
+    "must_dot_tick": [
+      { "target": "P1", "min_ticks": 6, "min_dmg": 1.0 }
+    ],
+    "must_log_substrings": [
+      { "substr": "DRIFT: Sword crit applied drift_sword_crit_bleed (5.0s)", "min_count": 1 },
+      { "substr": "DRIFT: SP1", "min_count": 1 },
+      { "substr": "applied drift_sp1_bleed (7.5s)", "min_count": 1 },
+      { "substr": "DRIFT: SP2 lastHit applied drift_sp2_bleed (25.0s)", "min_count": 1 },
+      { "substr": "DRIFT: SP3 lastHit applied drift_sp3_bleed_finisher (25.0s)", "min_count": 1 }
+    ]
+  }
+}

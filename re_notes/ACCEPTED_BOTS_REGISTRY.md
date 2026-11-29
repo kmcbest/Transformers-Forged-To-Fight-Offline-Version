@@ -22,10 +22,16 @@
 | 7 | 电影大黄蜂 (Bumblebee DOTM) | `bumblebee_cin_dotm` | **双模校准切换规避 / 闪避可刷新增攻觉醒 / 击倒叠层与爆发 / SP1清甲 / SP2·SP3有护甲震击增伤** | 🔒 已验收锁定 | 2026-11-27 | 6 |
 | 8 | G1 威震天 (Megatron GS) | `megatron_gs_leader2015` | **融合炮重击过载 / M2刷新&重击永久融合 / SP1清甲破甲 / SP2减攻 / SP3震击 / 起身霸体 / 偷取Buff觉醒** | 🧪 阶段性自动化通过，待人工验收 *(未锁定)* | 2026-11-27 | 5 |
 | 9 | 恐龙勇士 (Dinobot BW) | `dinobot_bw_kabam` | **近战穿甲 / 即时格挡精通 / 格挡前冲反伤破甲 / 重击暴击流血 / SP3咬击段修复 / 觉醒破防Callout** | 🔒 已验收锁定 | 2026-11-28 | 5 |
-| 10 | 电影擎天柱 (Optimus MV) | `optimusprime_cin_tf` | **格挡护甲 / 普攻强击Buff / 意志力流血吸血与多流血净化回能 / <20%每局一次双buff / 失血增伤SP1流血** | 🧪 阶段性自动化通过，待人工验收 *(未锁定)* | 2026-11-28 | 3 |
+| 10 | 电影擎天柱 (Optimus MV) | `optimusprime_cin_tf` | **格挡护甲(单层不可叠加) / 普攻强击Buff / 意志力流血吸血与多流血净化回能 / <20%每局一次双buff / 失血增伤SP1流血** | 🧪 阶段性自动化通过，待人工验收 *(未锁定)* | 2026-11-29 | 3 |
 | 11 | 钢锁 (Grimlock) | `grimlock_gs_mp08` | **受击强击 / 恐龙之怒1秒真实净化+强击 / 重击霸体刷新全强击与燃烧 / SP1-3强击与末击燃烧** | 🧪 阶段性自动化通过，待人工验收 *(未锁定)* | 2026-11-28 | 3 |
 | 12 | 汽车大师 (Motormaster) | `motormaster_gs_voyager2015` | **远距离前冲霸体 / 重击随机减益 / 公路之王永久近战层数 / SP1烧能 / SP2 4.5s霸体 / SP3末击反伤留1血+6减益** | 🧪 阶段性自动化通过，待人工验收 *(未锁定)* | 2026-11-28 | 3 |
 | 13 | 碾碎器 (Grindor) | `grindor_cin_rotf` | **17%不可破天然护甲 / 受击护甲与暴击减益削减格挡精通 / 贯穿随敌能增伤 / 重击SP3暴击燃烧 / SP1-3白锁封印** | 🧪 阶段性自动化通过，待人工验收 *(未锁定)* | 2026-11-28 | 4 |
+| 14 | 雷震 (Bludgeon) | `bludgeon_gs_rd20` | **受击暴击护甲(60%/7s) / 重击刷新护甲层数+19%眩晕 / 钢铠法近战落空+250%暴伤 / 剑刃与SP1-3流血眩晕(SP3结束计时)** | 🧪 阶段性自动化通过，待人工验收 *(未锁定)* | 2026-11-29 | 3 |
+| 15 | 漂移 (Drift) | `drift_cin_aoe` | **集中阶梯(5/10/15层单图标换色·重击跳5层·受创清零) / 暴击暴伤克制85%规避 / 全流血+150%延长时间 / 近战规避绿字Callout** | 🧪 阶段性自动化通过，待人工验收 *(未锁定)* | 2026-11-29 | 3 |
+| 16 | 风刃 (Windblade) | `windblade_gs` | **剑刃+25%暴击(近战/SP1/SP2) / 决心残血+25%暴击 / 暴击流血+流血远程35%眩晕 / 重击全程远程穿透 / SP1驱散震击·SP2 100%穿甲·SP3结束眩晕** | 🧪 阶段性自动化通过，待人工验收 *(未锁定)* | 2026-11-29 | 3 |
+| 17 | 巨蝎勇士 (Scorponok BW) | `scorponok_bw_kabam` | **满格毒液充能(+20%ATK/层) / 重击与SP2结束转12s逆火(SP瞬间153%震击·>=3层到期500%震击) / 觉醒再生毒素(65%回血跳绿字) / 近战暴击流血 / SP1·SP3红色目眩减益** | 🧪 阶段性自动化通过，待人工验收 *(未锁定)* | 2026-11-29 | 3 |
+| 18 | 路障 (Barricade) | `barricade_cin_dotm` | **倒地起身85%双规避3s(绿字Callout)+40%暴击 / 对敌能量比例+144%近战暴伤 / 远程普攻与SP1叠加逆火(100%震击) / SP2末击偷取36%当前能量 / SP3+25%暴击** | 🧪 阶段性自动化通过，待人工验收 *(未锁定)* | 2026-11-29 | 3 |
+| 19 | 爵士 (Jazz G1) | `jazz_gs_twm05` | **重击·SP2混乱(-16%ATK·禁规避·降70%能量流·诱发AI放SP并解锁SP3) / 每5连击+6%暴击(受击清零) / 闪避SP获40%全规避6s / 觉醒耗竭扣6%max能+跌格晕 / SP1晕3s / SP3永久逆火** | 🧪 阶段性自动化通过，待人工验收 *(未锁定)* | 2026-11-29 | 4 |
 | — | *(预留代表位)* | — | 破甲 / 震撼 / 护甲减伤类代表 | 待验收 | — | — |
 | — | *(预留代表位)* | — | 治疗 / 净化 / 减益转化类代表 | 待验收 | — | — |
 | — | *(预留代表位)* | — | 聚气充能 / 双形态切换类代表 | 待验收 | — | — |
@@ -275,3 +281,88 @@ python tools/check_accepted_lock.py --run-device --serial 127.0.0.1:7555
   - [grindor_test_02_sig_perforate_sp1_sp2_and_block_prof.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/grindor_test_02_sig_perforate_sp1_sp2_and_block_prof.json)（#2 觉醒贯穿随敌方能量增伤 + 暴击减益削减 15%/层格挡精通 + SP1/SP2 减益与概率锁定）
   - [grindor_test_03_sp3_padlocks_both_sides_and_burn.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/grindor_test_03_sp3_padlocks_both_sides_and_burn.json)（#3 SP3 末击 +50% 暴击燃烧 + 永久暴击减益 + 10s SP2/SP3 锁定敌方视角）
   - [grindor_test_04_p1_sp3_locks_p0_padlocks.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/grindor_test_04_p1_sp3_locks_p0_padlocks.json)（#4 敌方碾碎器 SP3 锁定玩家 HUD：SP2/SP3 显示白色填充与白色小锁，SP1 保持可用并正常释放）
+
+---
+
+### 14. 雷震 (`bludgeon_gs_rd20`) —— *(未锁定，阶段性自动化通过，待人工验收)*
+
+- **当前状态**：`🧪 阶段性自动化通过，待人工验收`（未加入 `accepted_bots_lock.json` 哈希锁）
+- **自动化验证环境**：MuMu 15 (`127.0.0.1:7555`)，3/3 剧本全绿通过
+- **关联源码**：
+  - 技能定义：[bludgeon.py](file:///e:/Agent/TFTF/Server/abilities/bots/bludgeon.py)
+  - 运行时状态机：[skill_bludgeon.c](file:///e:/Agent/TFTF/tools/nativehook/skills/bots/skill_bludgeon.c)
+- **靶场验证剧本（3 条）**：
+  - [bludgeon_test_01_struck_armor_heavy_refresh_and_stun.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/bludgeon_test_01_struck_armor_heavy_refresh_and_stun.json)（#1 受击暴击护甲 60%/7s + 重击刷新全护甲倒计时保层数 + 重击 19% 眩晕 1.5s）
+  - [bludgeon_test_02_metallikato_whiff_and_crit_bleed.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/bludgeon_test_02_metallikato_whiff_and_crit_bleed.json)（#2 钢铠法近战落空 +250% 下次暴伤 + 剑刃暴击流血 25%/SP 剑刃 85%）
+  - [bludgeon_test_03_specials_bleed_and_stuns.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/bludgeon_test_03_specials_bleed_and_stuns.json)（#3 SP1 末击流血 50%/6s + SP2 末击眩晕 64%/2.5s + SP3 结束眩晕 90%/3.5s）
+
+---
+
+### 15. 漂移 (`drift_cin_aoe`) —— *(未锁定，阶段性自动化通过，待人工验收)*
+
+- **当前状态**：`🧪 阶段性自动化通过，待人工验收`（未加入 `accepted_bots_lock.json` 哈希锁）
+- **自动化验证环境**：MuMu 15 (`127.0.0.1:7555`)，3/3 剧本全绿通过
+- **关联源码**：
+  - 技能定义：[drift.py](file:///e:/Agent/TFTF/Server/abilities/bots/drift.py)
+  - 运行时状态机：[skill_drift.c](file:///e:/Agent/TFTF/tools/nativehook/skills/bots/skill_drift.c)
+- **靶场验证剧本（3 条）**：
+  - [drift_test_01_focus_ladder_heavy_jump_and_reset.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/drift_test_01_focus_ladder_heavy_jump_and_reset.json)（#1 集中阶梯 1-4 黄蓄势->重击直跳 5 集中->10 中度蓝->15 高度紫 + 受创清零）
+  - [drift_test_02_sword_bleed_sp_bleeds_and_deep_focus_ext.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/drift_test_02_sword_bleed_sp_bleeds_and_deep_focus_ext.json)（#2 剑刃暴击 65% 2s/5s 流血 + SP1 每击 85% + SP2 末击 100% + SP3 非末击/末击 + 高度集中全流血时长 +150%）
+  - [drift_test_03_focus_anti_evade_and_melee_evade.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/drift_test_03_focus_anti_evade_and_melee_evade.json)（#3 集中克制对手 85% 规避 + 对手流血下 10%-25% 近战规避绿图标与“规避” Callout）
+
+---
+
+### 16. 风刃 (`windblade_gs`) —— *(未锁定，阶段性自动化通过，待人工验收)*
+
+- **当前状态**：`🧪 阶段性自动化通过，待人工验收`（未加入 `accepted_bots_lock.json` 哈希锁）
+- **自动化验证环境**：MuMu 15 (`127.0.0.1:7555`)，3/3 剧本全绿通过
+- **关联源码**：
+  - 技能定义：[windblade.py](file:///e:/Agent/TFTF/Server/abilities/bots/windblade.py)
+  - 运行时状态机：[skill_windblade.c](file:///e:/Agent/TFTF/tools/nativehook/skills/bots/skill_windblade.c)
+- **靶场验证剧本（3 条）**：
+  - [windblade_test_01_blade_crit_resolution_and_bleed_stun.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/windblade_test_01_blade_crit_resolution_and_bleed_stun.json)（#1 剑刃 +25% 暴击率(近战/S1/S2 排除远程) + 决心残血最高 +25% 暴击率 + 暴击 66% 流血 + 远程命中流血 35% 眩晕 1.5s）
+  - [windblade_test_02_heavy_ranged_pierce.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/windblade_test_02_heavy_ranged_pierce.json)（#2 重击全程穿透远程普攻与远程重击，黄图标生效、结束清除）
+  - [windblade_test_03_specials_nullify_shock_pierce_stun.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/windblade_test_03_specials_nullify_shock_pierce_stun.json)（#3 SP1 驱散能量增益并 +80% 瞬伤与风暴喷发 6s 震击 + SP2 6s 100% 护甲穿透 + SP3 结束 35% 概率 3s 眩晕）
+
+---
+
+### 17. 巨蝎勇士 (`scorponok_bw_kabam`) —— *(未锁定，阶段性自动化通过，待人工验收)*
+
+- **当前状态**：`🧪 阶段性自动化通过，待人工验收`（未加入 `accepted_bots_lock.json` 哈希锁）
+- **自动化验证环境**：MuMu 15 (`127.0.0.1:7555`)，3/3 剧本全绿通过
+- **关联源码**：
+  - 技能定义：[scorponok.py](file:///e:/Agent/TFTF/Server/abilities/bots/scorponok.py)
+  - 运行时状态机：[skill_scorponok.c](file:///e:/Agent/TFTF/tools/nativehook/skills/bots/skill_scorponok.c)
+- **靶场验证剧本（3 条）**：
+  - [scorponok_test_01_venom_charges_regento_and_bleed.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/scorponok_test_01_venom_charges_regento_and_bleed.json)（#1 满格毒液充能 +20% ATK/层 + 觉醒再生毒素 65% 回血跳绿字 + 近战暴击流血）
+  - [scorponok_test_02_heavy_sp2_backfire_and_expire_shock.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/scorponok_test_02_heavy_sp2_backfire_and_expire_shock.json)（#2 重击与 SP2 结束转化毒液充能为 12s 逆火 + 对方放 SP 瞬间 153% 震击 + >=3 层逆火到期 500% 震击）
+  - [scorponok_test_03_sp1_sp3_daze_ranged_miss.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/scorponok_test_03_sp1_sp3_daze_ranged_miss.json)（#3 SP1(9.5s)/SP3(26s) 红色目眩减益命中施加 + 敌方基础远程 60%/特技远程 100% 失准）
+
+---
+
+### 18. 路障 (`barricade_cin_dotm`) —— *(未锁定，阶段性自动化通过，待人工验收)*
+
+- **当前状态**：`🧪 阶段性自动化通过，待人工验收`（未加入 `accepted_bots_lock.json` 哈希锁）
+- **自动化验证环境**：MuMu 15 (`127.0.0.1:7555`)，3/3 剧本全绿通过
+- **关联源码**：
+  - 技能定义：[barricade.py](file:///e:/Agent/TFTF/Server/abilities/bots/barricade.py)
+  - 运行时状态机：[skill_barricade.c](file:///e:/Agent/TFTF/tools/nativehook/skills/bots/skill_barricade.c)
+- **靶场验证剧本（3 条）**：
+  - [barricade_test_01_knockdown_evade_and_crit_dmg.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/barricade_test_01_knockdown_evade_and_crit_dmg.json)（#1 对敌高能近战 +144% 暴伤无图标 + 倒地起身 85% 近战/远程规避 3s 含绿字 Callout 与 40% 暴击几率 7.5s）
+  - [barricade_test_02_ranged_sp1_backfire_stacking.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/barricade_test_02_ranged_sp1_backfire_stacking.json)（#2 远程普攻命中/被防 20% 逆火 10.2s + SP1 末击逆火 15.3s + 坏警察叠加与敌放 SP 100% 震击）
+  - [barricade_test_03_sp2_power_steal_and_sp3_crit.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/barricade_test_03_sp2_power_steal_and_sp3_crit.json)（#3 SP2 末击窃取对手当前能量 36% 无图标红字 + SP3 发动 +25% 暴击几率 25s）
+
+---
+
+### 19. 爵士 (`jazz_gs_twm05`) —— *(未锁定，阶段性自动化通过，待人工验收)*
+
+- **当前状态**：`🧪 阶段性自动化通过，待人工验收`（未加入 `accepted_bots_lock.json` 哈希锁）
+- **自动化验证环境**：MuMu 15 (`127.0.0.1:7555`)，4/4 剧本全绿通过
+- **关联源码**：
+  - 技能定义：[jazz.py](file:///e:/Agent/TFTF/Server/abilities/bots/jazz.py)
+  - 运行时状态机：[skill_jazz.c](file:///e:/Agent/TFTF/tools/nativehook/skills/bots/skill_jazz.c)
+- **靶场验证剧本（4 条）**：
+  - [jazz_test_01_combo_crit_heavy_confused_and_clear.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/jazz_test_01_combo_crit_heavy_confused_and_clear.json)（#1 重击混乱 6s 可刷新/禁规避 + 每 5 连击 +6% 暴击受击清零 + 对方放 SP 结束混乱）
+  - [jazz_test_02_dodge_sp_evade_and_exhaust_stun.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/jazz_test_02_dodge_sp_evade_and_exhaust_stun.json)（#2 闪避 SP 第 1 击获 6s 40% 全攻击规避 + 觉醒耗竭闪避扣 6% 最大能量与跌格 1s 眩晕）
+  - [jazz_test_03_sp1_stun_sp2_lock_and_sp3_perm_backfire.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/jazz_test_03_sp1_stun_sp2_lock_and_sp3_perm_backfire.json)（#3 SP2 混乱锁 SP3 + SP1 对混乱目标 20% 眩晕 3s 可刷新 + SP3 永久逆火多次触发 100% 震击）
+  - [jazz_test_04_confused_ai_bait_live.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/jazz_test_04_confused_ai_bait_live.json)（#4 混乱状态下实时敌方 AI 提高 SP 释放率诱招实测，含 SP3 解锁联动）

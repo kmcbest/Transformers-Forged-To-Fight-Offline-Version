@@ -99,3 +99,23 @@
      python tools/deploy_autotest_mumu.py --serial 127.0.0.1:7555
      ```
      2~3 秒即完成 `.so`（全新 inode）+ `tftf_offline_payload.bin` 替换；**严禁动辄全量重打 APK**。
+
+---
+
+## 四、靶场实机验收强制规范（2026-11-29 增补固化）
+
+1. **跑过的默认不重跑（增量跳过铁律）**：
+   - 在一轮多剧本/多角色靶场验证中，**已经实机验证通过的剧本默认不再重跑**。
+   - 仅当修改影响了特定剧本对应代码、或仅针对之前失败/新增的剧本，使用 `--only <indices>` 或单独列出受影响 `.json` 进行增量复测。
+   - 涉及跨角色公共修改时，同样只针对受影响的典型剧本实机抽检 + 跑通全库离线门禁（`validate_bot_ability.py --all --strict`、`snapshot_abilities.py --check`、`check_accepted_lock.py --check`），不无故重跑无关已通过剧本。
+2. **被动规避必带绿色“规避”飘字（Callout）**：
+   - 凡拥有被动“近战规避”、“远程规避”或“全攻击规避”的角色，触发规避时**必须在游戏界面弹出绿色“规避”飘字**（通过 `on_evade_triggered` 挂载 `gp_evade_callout` 或专属无图标规避 Callout），且剧本 `must_apply_buffs` 必查其触发计数。
+3. **减益类状态图标配色规范（如“目眩”）**：
+   - 凡属于减益（Debuff）类的失准/弱化状态（如“目眩 Daze”），必须统一定义为 `mt="debuff"` 并使用**红色减益图标与配色**（`RED_DEBUFF_TC` / `RED_DEBUFF_GB`），禁止误用紫色控制/其他非减益配色。
+4. **SP3“技能完成后/结束时”控制计时起点**：
+   - 技能描述为“技能完成后 / 技能结束时施加眩晕”时，必须在 `on_special_state(entered=0)`（SP3 动画完全结束时）才施加控制效果并开始倒计时，严禁在最后一击命中瞬间提前挂晕导致演出期间空耗时长。
+5. **实机活 AI 场景编写隔离规范**：
+   - 常规机理与多段交互验证默认设 `freeze_ai: 1`，通过精确 `WAIT`/`BLOCK`/`DODGE` 保证确定性时序；严禁在需要“我方重击先命中后再吃对方 S 技反制”等机制的场景中使用未冻结活 AI（防止 AI 后闪拉开或 S 技无敌直接打断重击）。
+   - 仅当机制本身依赖 AI 决策（如爵士“混乱”提升 AI 释放 S 技概率）时，才另建独立的 `freeze_ai: 0` 专项剧本。
+6. **阶段通过台账登记与正式版发版边界**：
+   - 角色经多条靶场剧本全绿验证并获用户确认“OK / 标为阶段通过”后，登记至 [ACCEPTED_BOTS_REGISTRY.md](file:///e:/Agent/TFTF/re_notes/ACCEPTED_BOTS_REGISTRY.md) 标为 `🧪 阶段性自动化通过，待人工验收 *(未锁定)*`；正式 APK 编译使用 `python build_apk.py` 交付真机体验验收，不擅自静默安装到手机或提前锁定 SHA-256。

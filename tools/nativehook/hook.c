@@ -6463,6 +6463,28 @@ void hook_146(void* self, float dT, void* method){
                             flog("AI_COMBAT: P1 initiated clean range dash (dist=%.2f)", dist);
                         }
                     }
+
+                    // 6. Generic Special-Bait Hook (e.g. Confused): Raises AI SP trigger rate even in neutral on all AI difficulties
+                    if (skill_dispatch_ai_special_bait_check(1)) {
+                        static uint64_t s_p1_sp_bait_ms = 0;
+                        if (now_ms >= s_p1_sp_bait_ms + 650) {
+                            s_p1_sp_bait_ms = now_ms;
+                            int is_att_b = ((int(*)(void*,void*))(g_base + 0x11752C8))(player, NULL);
+                            int is_blk_b = ((int(*)(void*,void*))(g_base + 0x11737F8))(player, NULL);
+                            int can_act_b = ((int(*)(void*,void*))(g_base + 0x1175714))(player, NULL);
+                            float dist_b = ((float(*)(void*,void*))(g_base + 0x1175A28))(player, NULL);
+                            int sp_b = ((int(*)(void*,void*))(g_base + 0x1173FA4))(player, NULL);
+                            if (!in_hitreact && !is_att_b && !is_blk_b && can_act_b &&
+                                !g_p1_combo_committed && !g_p1_ai_special_cancel_pending &&
+                                sp_b >= 1 && dist_b < 35.0f && !skill_is_special_tier_locked(1, sp_b) &&
+                                (rand() % 100 < 40)) {
+                                int fired_b = ((int(*)(void*,int,void*))(g_base + 0x1179AF4))(player, 0x200, NULL);
+                                if (fired_b) {
+                                    flog("AI_BAIT: P1 cast SpecialAttack (tier=%d) under Special-Bait/Confused (diff=%d)", sp_b, ai_diff);
+                                }
+                            }
+                        }
+                    }
                 }
             } else if (pidx == 0 && input_enabled == 1 && is_p0) {
                 // Player 0 (AutoFight Friendly AI) - Upgraded to 六道狂乱 (Difficulty 3)!
@@ -8597,6 +8619,9 @@ float hook_179(void* self, float oppCritDamageResist) {
 
     // 在外层 PROTECT 之外顺序调用 Buff 遍历，严禁嵌套 PROTECT！
     float cd_bonus = (player_idx >= 0 && player_idx < 2) ? get_live_crit_damage_bonus(player_idx, owner) : 0.0f;
+    if (player_idx >= 0 && player_idx < 2) {
+        cd_bonus += skill_dispatch_crit_damage_mod(player_idx, s_last_atk_level);
+    }
     float fury_overflow = 0.0f;
 
     // 眩晕【无尽怒火】：当真实暴击率 > 100% 时，溢出的每 1% 暴击率按 1:1.5 转化为 +1.5% 暴击伤害增益
@@ -8861,6 +8886,7 @@ static int is_player0_bc(void* self) {
 
 // slot 186 (0x11785B8): PlayerController.RegisterHitResult(HitResultData hitResult)
 void* hook_186(void* this_pc, void* hitResult, void* method) {
+    int suppressed = 0;
     if (this_pc && obj_ok(this_pc) && hitResult && obj_ok(hitResult)) {
         PROTECT({
             int p_idx = *(int32_t*)((uintptr_t)this_pc + 0xF4);
@@ -9083,14 +9109,27 @@ void* hook_186(void* this_pc, void* hitResult, void* method) {
                 }
             }
 
-            // Generic Skill Module Ranged Penetration (穿透敌方远程普攻与远程重击):
+            // Generic Skill Module Ranged Penetration & Daze Ranged Miss:
+            // NOTE: In RegisterHitResult, this_pc (p_idx) is the ATTACKER; (1 - p_idx) is the DEFENDER.
+            int attacker_pidx = p_idx;
+            int sp_idx_hit = (attacker_pidx == 0) ? (g_p0_current_special_index > 0 ? g_p0_current_special_index : 0)
+                                                  : (g_p1_current_special_index > 0 ? g_p1_current_special_index : 0);
             int is_ranged_hit = (atk_level == 8 || hit_idx == 100 || (atk_level == 4 && skill_bot_has_ranged_heavy((p_idx == 0) ? g_p1_bot_id : g_p0_bot_id)));
             if (is_ranged_hit && skill_dispatch_ranged_pierce_check(p_idx, atk_level)) {
                 *(int32_t*)((uintptr_t)hitResult + 0x20) = 24; // HitResultFlags.Invulnerable (IgnoreDamage | IgnoreHitReaction)
                 *(float*)((uintptr_t)hitResult + 0x3C) = 0.0f;   // Damage = 0
                 flog("REG_HIT_RES: Skill module P%d penetrated incoming ranged attack (al=%d hit_idx=%d)!",
                      p_idx, atk_level, hit_idx);
-                return NULL;
+                suppressed = 1;
+                break;
+            }
+            if (is_ranged_hit && skill_dispatch_daze_miss_check(attacker_pidx, sp_idx_hit, is_ranged_hit)) {
+                *(int32_t*)((uintptr_t)hitResult + 0x20) = 24; // HitResultFlags.Invulnerable (IgnoreDamage | IgnoreHitReaction)
+                *(float*)((uintptr_t)hitResult + 0x3C) = 0.0f;   // Damage = 0
+                flog("REG_HIT_RES: Attacker P%d missed ranged attack due to Daze (sp=%d al=%d hit_idx=%d)!",
+                     attacker_pidx, sp_idx_hit, atk_level, hit_idx);
+                suppressed = 1;
+                break;
             }
             // Windblade Heavy Attack Ranged Penetration (穿透敌方远程普攻与远程重击):
             const char* victim_id = (p_idx == 0) ? g_p0_bot_id : g_p1_bot_id;
@@ -9102,7 +9141,8 @@ void* hook_186(void* this_pc, void* hitResult, void* method) {
                         *(float*)((uintptr_t)hitResult + 0x3C) = 0.0f;   // Damage = 0
                         flog("REG_HIT_RES: Windblade (P%d) penetrated incoming ranged attack (al=%d hit_idx=%d) during heavy!",
                              p_idx, atk_level, hit_idx);
-                        return NULL;
+                        suppressed = 1;
+                        break;
                     }
                 }
             }
@@ -9117,13 +9157,15 @@ void* hook_186(void* this_pc, void* hitResult, void* method) {
                 if (g_p0_after_heavy && atk_level == 8) {
                     flog("REG_HIT_RES: suppressed projectile hitResult on P0 during heavy attack (level=%d, flags=0x%x)",
                          atk_level, flags);
-                    return NULL;
+                    suppressed = 1;
+                    break;
                 }
             } else if (p_idx == 1) {
                 g_p1_controller = this_pc;
             }
         });
     }
+    if (suppressed) return NULL;
     typedef void* (*fn_reg_hit)(void*, void*, void*);
     return H[186].orig ? ((fn_reg_hit)H[186].orig)(this_pc, hitResult, method) : NULL;
 }
@@ -10756,8 +10798,6 @@ int hook_190(void* self) {
         chance = 0.54f; // 警车充能期间 54% 概率规避
     } else if (strstr(who, "bumblebee") != NULL) {
         chance = 0.32f;
-    } else if (strstr(who, "barricade") != NULL) {
-        chance = 0.85f;
     } else {
         PROTECT({
             void* stat_attr = *(void**)((uintptr_t)self + 0x1C0);
@@ -10848,8 +10888,6 @@ int hook_191(void* self) {
     float chance = 1.0f;
     if (charging) {
         chance = 0.54f; // 警车充能期间 54% 概率规避
-    } else if (strstr(who, "barricade") != NULL) {
-        chance = 0.85f;
     } else {
         PROTECT({
             void* stat_attr = *(void**)((uintptr_t)self + 0x1C8);

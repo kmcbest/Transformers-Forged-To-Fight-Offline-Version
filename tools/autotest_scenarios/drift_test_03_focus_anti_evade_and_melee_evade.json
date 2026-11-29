@@ -1,0 +1,70 @@
+{
+  "active": true,
+  "name": "drift_test_03_focus_anti_evade_and_melee_evade",
+  "banner": "#3 Drift 集中降低对手规避85% + 对手流血下近战规避(10%~25%绿图标与“规避”呼出)",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "player_invincible": 1,
+  "dummy_invincible": 1,
+  "max_duration_ms": 28000,
+  "p0": {
+    "bid": "drift_cin_aoe",
+    "mana": 3.0
+  },
+  "p1": {
+    "bid": "bumblebee_cin_dotm",
+    "mana": 0.0
+  },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 700 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1500 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 18000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 7200 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "drift_sp2_bleed", "dur": 22.0, "stacks": 1 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 200 },
+    { "action": "MEDIUM", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 200 },
+    { "action": "MEDIUM", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 200 },
+    { "action": "MEDIUM", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 200 },
+    { "action": "MEDIUM", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 200 },
+    { "action": "MEDIUM", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 200 },
+    { "action": "MEDIUM", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "drift_evade_buff", "min_count": 1 },
+      { "target": "P0", "mod_substr": "gp_evade_callout", "min_count": 1 }
+    ],
+    "must_evade": [
+      { "target": "P0", "ranged": 0, "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "DRIFT: P0 Focus suppressed P1 evade", "min_count": 1 },
+      { "substr": "DRIFT: P0 gained evade buff (opponent is bleeding)", "min_count": 1 },
+      { "substr": "DRIFT: P0 evaded melee vs bleeding opponent", "min_count": 1 }
+    ]
+  }
+}

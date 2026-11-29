@@ -1,0 +1,44 @@
+{
+  "active": true,
+  "name": "jazz_test_04_confused_ai_bait_live",
+  "banner": "#4 Jazz 混乱状态下实时敌方AI提高S技释放率诱招实测 (含SP3解锁联动)",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 0,
+  "player_invincible": 1,
+  "dummy_invincible": 1,
+  "max_duration_ms": 16000,
+  "p0": {
+    "bid": "jazz_gs_twm05",
+    "mana": 3.0
+  },
+  "p1": {
+    "bid": "optimusprime_cin_tf",
+    "mana": 0.0
+  },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 350 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1800 },
+    { "action": "SET_MANA", "target": "P1", "mana": 2.0 },
+    { "action": "WAIT", "duration_ms": 1500 },
+    { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1200 },
+    { "action": "SET_MANA", "target": "P1", "mana": 2.0 },
+    { "action": "WAIT", "duration_ms": 7500 }
+  ],
+  "p1_script": [],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "jazz_confused", "min_count": 1 },
+      { "target": "P1", "mod_substr": "jazz_sp2_disable_sp3", "min_count": 1 }
+    ],
+    "must_hit_connected": [
+      { "attacker": "P1", "sp": 2, "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "JAZZ_CONFUSED_END: P1 used SP", "min_count": 1 }
+    ]
+  }
+}
