@@ -9,8 +9,10 @@ import math
 import shutil
 from pathlib import Path
 
+import bmesh
 import bpy
-from mathutils import Matrix, Quaternion, Vector
+from io_scene_fbx import parse_fbx
+from mathutils import Euler, Matrix, Quaternion, Vector
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 DONOR_BP_JSON = ROOT_DIR / "tools/swoop/ramjet_78_authoritative_bindposes.json"
@@ -286,13 +288,24 @@ SWOOP_TO_RAMJET_BONES = {
 }
 
 # Remap vertex weights with hard-surface snap (w >= 0.65 -> 1.0)
+# Track pure wing bone ownership BEFORE remapping wings -> Spine1 so we can cleanly split out dynamic wing prop!
+WING_SRC_TO_PROP = {
+    "Bone_L_Wing_01(mirrored)": "hinge_l",
+    "Bone_L_Wing_02(mirrored)": "rocket_l",
+    "Bone_R_Wing_01": "hinge_r",
+    "Bone_R_Wing_02": "rocket_r",
+}
 old_vg_names = [vg.name for vg in swoop_mesh.vertex_groups]
 vert_weights = [{} for _ in range(len(swoop_mesh.data.vertices))]
+wing_vert_prop_weights = [{} for _ in range(len(swoop_mesh.data.vertices))]
 
 for v in swoop_mesh.data.vertices:
     for g in v.groups:
         if g.group < len(old_vg_names):
             vg_name = old_vg_names[g.group]
+            if vg_name in WING_SRC_TO_PROP and g.weight > 0.01:
+                pb_nm = WING_SRC_TO_PROP[vg_name]
+                wing_vert_prop_weights[v.index][pb_nm] = wing_vert_prop_weights[v.index].get(pb_nm, 0.0) + g.weight
             target_bone = SWOOP_TO_RAMJET_BONES.get(vg_name)
             if target_bone:
                 vert_weights[v.index][target_bone] = vert_weights[v.index].get(target_bone, 0.0) + g.weight
@@ -349,6 +362,223 @@ for p in swoop_mesh.data.polygons:
         uvl_body[li].uv = (0.004 + cu * (0.746 - 0.004), 0.254 + cv * (0.996 - 0.254))
 
 print("[✓] All body polygon UVs cleanly remapped and clamped into 2048 atlas tiles.")
+
+# =========================================================================
+# Split 420-triangle Wings into Dynamic Prop (swoop_wings_prop.fbx + SP2 curve JSON)
+# while removing them cleanly from wing-free Robot body (swoop_prepared.fbx)
+# =========================================================================
+wing_vert_indices = {
+    vi for vi, wd in enumerate(wing_vert_prop_weights) if sum(wd.values()) > 0.5
+}
+
+# Create Wings duplicate BEFORE deleting wing polys from swoop_mesh
+wings_mesh_data = swoop_mesh.data.copy()
+wings_obj = bpy.data.objects.new("cha_swoop_gs_wpns_wings", wings_mesh_data)
+bpy.context.scene.collection.objects.link(wings_obj)
+wings_obj.matrix_world = Matrix.Identity(4)
+
+for pn in ("COG", "hinge_r", "rocket_r", "hinge_l", "rocket_l"):
+    vg_w = wings_obj.vertex_groups.new(name=pn)
+    if pn != "COG":
+        for vi, wd in enumerate(wing_vert_prop_weights):
+            if pn in wd:
+                # Hard-surface snap on wing segments
+                best_pn = max(wd, key=wd.get)
+                if best_pn == pn:
+                    vg_w.add([vi], 1.0, 'REPLACE')
+
+# Delete non-wing faces from wings_obj
+bpy.context.view_layer.objects.active = wings_obj
+bpy.ops.object.mode_set(mode='EDIT')
+bm_w = bmesh.from_edit_mesh(wings_obj.data)
+non_wing_faces = [f for f in bm_w.faces if not all(v.index in wing_vert_indices for v in f.verts)]
+bmesh.ops.delete(bm_w, geom=non_wing_faces, context='FACES')
+loose_w = [v for v in bm_w.verts if len(v.link_faces) == 0]
+bmesh.ops.delete(bm_w, geom=loose_w, context='VERTS')
+bmesh.update_edit_mesh(wings_obj.data)
+bpy.ops.object.mode_set(mode='OBJECT')
+
+# Delete the 420 wing faces from swoop_mesh (wing-free body)
+bpy.context.view_layer.objects.active = swoop_mesh
+bpy.ops.object.mode_set(mode='EDIT')
+bm_b = bmesh.from_edit_mesh(swoop_mesh.data)
+wing_faces_body = [f for f in bm_b.faces if any(v.index in wing_vert_indices for v in f.verts)]
+bmesh.ops.delete(bm_b, geom=wing_faces_body, context='FACES')
+loose_b = [v for v in bm_b.verts if len(v.link_faces) == 0]
+bmesh.ops.delete(bm_b, geom=loose_b, context='VERTS')
+bmesh.update_edit_mesh(swoop_mesh.data)
+bpy.ops.object.mode_set(mode='OBJECT')
+
+print(f"[✓] Split dynamic wings prop: wings_polys={len(wings_obj.data.polygons)}, wing_free_body_polys={len(swoop_mesh.data.polygons)}")
+
+# Compute exact Wing Hinge pivots & 78-frame Unfold/Fold SP2 trajectories via parse_fbx
+elem_w, _ = parse_fbx.parse(str(FBX_SRC))
+objs_w = next(e for e in elem_w.elems if e.id == b'Objects')
+conns_w = next(e for e in elem_w.elems if e.id == b'Connections')
+p2c_w = {}
+for c in conns_w.elems:
+    if c.id == b'C' and len(c.props) >= 3:
+        p2c_w.setdefault(int(c.props[2]), []).append((int(c.props[1]), c.props[3].decode('utf-8', errors='replace') if len(c.props) >= 4 else ""))
+fbx_models_w = {}
+fbx_name_to_mid_w = {}
+for e in objs_w.elems:
+    if e.id == b'Model':
+        mid = int(e.props[0])
+        nm = e.props[1].split(b'\x00')[0].decode('utf-8', errors='replace')
+        p70 = next((s for s in e.elems if s.id == b'Properties70'), None)
+        tr = Vector((0, 0, 0)); rot = Vector((0, 0, 0)); pre = Vector((0, 0, 0)); post = Vector((0, 0, 0)); sca = Vector((1, 1, 1))
+        if p70:
+            for p in p70.elems:
+                pn = p.props[0].decode('utf-8', errors='replace')
+                if pn == 'Lcl Translation': tr = Vector((float(p.props[4]), float(p.props[5]), float(p.props[6])))
+                elif pn == 'Lcl Rotation': rot = Vector((float(p.props[4]), float(p.props[5]), float(p.props[6])))
+                elif pn == 'PreRotation': pre = Vector((float(p.props[4]), float(p.props[5]), float(p.props[6])))
+                elif pn == 'PostRotation': post = Vector((float(p.props[4]), float(p.props[5]), float(p.props[6])))
+                elif pn == 'Lcl Scaling': sca = Vector((float(p.props[4]), float(p.props[5]), float(p.props[6])))
+        fbx_models_w[mid] = {"name": nm, "T": tr, "R": rot, "Pre": pre, "Post": post, "S": sca}
+        fbx_name_to_mid_w[nm] = mid
+fbx_parent_w = {ch: pa for pa, cl in p2c_w.items() if pa in fbx_models_w for ch, _ in cl if ch in fbx_models_w}
+
+def _euler_xyz_deg(v):
+    return Euler([math.radians(a) for a in v], 'XYZ').to_matrix().to_4x4()
+
+def _get_fbx_mat(mid, override_r=None):
+    def m_loc(m_id):
+        m = fbx_models_w[m_id]
+        r = override_r.get(m["name"], m["R"]) if override_r else m["R"]
+        S = Matrix.Diagonal((m["S"].x, m["S"].y, m["S"].z, 1.0))
+        return Matrix.Translation(m["T"]) @ _euler_xyz_deg(m["Pre"]) @ _euler_xyz_deg(r) @ _euler_xyz_deg(m["Post"]).inverted() @ S
+    chain = []
+    cur = mid
+    while cur in fbx_models_w:
+        chain.append(cur)
+        cur = fbx_parent_w.get(cur)
+    M = Matrix.Identity(4)
+    for c in reversed(chain):
+        M = M @ m_loc(c)
+    return M
+
+m_mesh_fbx_w = _get_fbx_mat(fbx_name_to_mid_w["Swoop"])
+WING_OPEN_R = {
+    "Bone_L_Wing_01(mirrored)": Vector((180.0, 0.0, 12.0)),
+    "Bone_L_Wing_02(mirrored)": Vector((-3.0, 9.9, -13.3)),
+    "Bone_R_Wing_01": Vector((0.0, 0.0, 168.0)),
+    "Bone_R_Wing_02": Vector((3.0, -9.9, -13.3)),
+}
+WING_STATIC_R = {wn: fbx_models_w[fbx_name_to_mid_w[wn]]["R"] for wn in WING_OPEN_R}
+
+def _smoothstep(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3.0 - 2.0 * t)
+
+P4_B2U = Matrix((
+    (-1.0, 0.0,  0.0, 0.0),
+    ( 0.0, 0.0,  1.0, 0.0),
+    ( 0.0,-1.0,  0.0, 0.0),
+    ( 0.0, 0.0,  0.0, 1.0),
+))
+P4_B2U_T = P4_B2U.transposed()
+
+# Compute rest pivots and 78 frames in Unity World space
+wing_pivots_b = {}
+wing_rest_m_b = {}
+for src_bn, prop_bn in WING_SRC_TO_PROP.items():
+    M_r = mat_xform @ m_mesh_fbx_w.inverted() @ _get_fbx_mat(fbx_name_to_mid_w[src_bn], None)
+    wing_rest_m_b[src_bn] = M_r
+    wing_pivots_b[prop_bn] = M_r.to_translation()
+
+wings_frames_json = []
+for f in range(78):
+    if f <= 2:
+        u = 0.0
+    elif f <= 7:
+        u = _smoothstep((f - 2) / 5.0)
+    elif f <= 31:
+        u = 1.0
+    elif f <= 37:
+        u = 1.0 - _smoothstep((f - 31) / 6.0)
+    else:
+        u = 0.0
+    cur_r = {wn: WING_STATIC_R[wn] + (WING_OPEN_R[wn] - WING_STATIC_R[wn]) * u for wn in WING_OPEN_R}
+    frame_entry = {"frame": f, "unfold": round(u, 4), "bones": {}}
+    for src_bn, prop_bn in WING_SRC_TO_PROP.items():
+        M_o = mat_xform @ m_mesh_fbx_w.inverted() @ _get_fbx_mat(fbx_name_to_mid_w[src_bn], cur_r)
+        delta_b = M_o @ wing_rest_m_b[src_bn].inverted()
+        W_b = delta_b @ Matrix.Translation(wing_pivots_b[prop_bn])
+        pos_u = (-W_b.to_translation().x, W_b.to_translation().z, -W_b.to_translation().y)
+        M_u = P4_B2U @ W_b @ P4_B2U_T
+        q_u = M_u.to_quaternion().normalized()
+        frame_entry["bones"][prop_bn] = {
+            "pos": [pos_u[0], pos_u[1], pos_u[2]],
+            "rot": [q_u.x, q_u.y, q_u.z, q_u.w],
+        }
+    wings_frames_json.append(frame_entry)
+
+# Measure unfolded outer wingtip coordinates in Unity World (for fx_r_trail_kickback on Spine1!)
+wingtip_u = {}
+for src_bn, prop_bn in [("Bone_L_Wing_02(mirrored)", "rocket_l"), ("Bone_R_Wing_02", "rocket_r")]:
+    M_o = mat_xform @ m_mesh_fbx_w.inverted() @ _get_fbx_mat(fbx_name_to_mid_w[src_bn], WING_OPEN_R)
+    delta_b = M_o @ wing_rest_m_b[src_bn].inverted()
+    vg_idx = wings_obj.vertex_groups[prop_bn].index
+    pts = [delta_b @ v.co for v in wings_obj.data.vertices if any(g.group == vg_idx and g.weight > 0.5 for g in v.groups)]
+    tip_b = max(pts, key=lambda p: abs(p.x))
+    wingtip_u[prop_bn] = [round(-tip_b.x, 4), round(tip_b.z, 4), round(-tip_b.y, 4)]
+
+wings_anim_json_path = ROOT_DIR / "tools" / "swoop" / "swoop_wings_sp2_anim.json"
+wings_anim_json_path.write_text(json.dumps({"frames": wings_frames_json, "open_wingtips_unity": wingtip_u}, indent=2), encoding="utf-8")
+print(f"[✓] Exported 78-frame Wing Prop animation JSON -> {wings_anim_json_path} (open tips={wingtip_u})")
+
+# Export standalone swoop_wings_prop.fbx (with 5-bone prop armature COG -> hinge_l/r, rocket_l/r)
+w_arm_data = bpy.data.armatures.new("Swoop_Wings_Armature")
+w_arm = bpy.data.objects.new("Swoop_Wings_Prop_Root", w_arm_data)
+bpy.context.scene.collection.objects.link(w_arm)
+bpy.context.view_layer.objects.active = w_arm
+bpy.ops.object.mode_set(mode='EDIT')
+w_ebs = {}
+eb_cog = w_arm_data.edit_bones.new("COG")
+eb_cog.head = Vector((0.0, -0.1277, 8.5540))
+eb_cog.tail = eb_cog.head + Vector((0.0, 0.0, 0.2))
+w_ebs["COG"] = eb_cog
+for pn in ("hinge_r", "rocket_r", "hinge_l", "rocket_l"):
+    eb = w_arm_data.edit_bones.new(pn)
+    eb.head = wing_pivots_b[pn]
+    eb.tail = eb.head + Vector((0.0, 0.0, 0.2))
+    eb.parent = eb_cog
+    w_ebs[pn] = eb
+bpy.ops.object.mode_set(mode='OBJECT')
+
+wings_obj.modifiers.clear()
+w_mod = wings_obj.modifiers.new(name="Armature", type='ARMATURE')
+w_mod.object = w_arm
+wings_obj.parent = w_arm
+
+sp2_dir = UNITY_OUT_DIR / "SP2"
+sp2_dir.mkdir(parents=True, exist_ok=True)
+wings_fbx_path = sp2_dir / "swoop_wings_prop.fbx"
+bpy.ops.object.select_all(action='DESELECT')
+w_arm.select_set(True)
+wings_obj.select_set(True)
+bpy.context.view_layer.objects.active = w_arm
+bpy.ops.export_scene.fbx(
+    filepath=str(wings_fbx_path),
+    use_selection=True,
+    global_scale=1.0,
+    apply_unit_scale=True,
+    apply_scale_options='FBX_SCALE_ALL',
+    bake_space_transform=False,
+    object_types={'ARMATURE', 'MESH'},
+    use_mesh_modifiers=True,
+    mesh_smooth_type='FACE',
+    add_leaf_bones=False,
+    armature_nodetype='NULL',
+    axis_forward='-Z',
+    axis_up='Y',
+)
+print(f"[✓] Exported Swoop Wings Prop FBX -> {wings_fbx_path}")
+
+# Remove temporary wings_obj / w_arm from scene before joining Symbol_AB onto wing-free body
+bpy.data.objects.remove(wings_obj, do_unlink=True)
+bpy.data.objects.remove(w_arm, do_unlink=True)
 
 # Process Symbol_AB (Autobot Chest Emblem):
 # - Bind 100% to Spine1

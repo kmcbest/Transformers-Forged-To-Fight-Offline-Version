@@ -1,16 +1,17 @@
 # 《TFTF 鸟兽变型机器人与仿生动作移植工程规范（飞标 Swoop 实战全案）》
 ## Engineering Specification: Bird & Beast Transformation Pipeline, FBX Non-Unit Scale Rectification, Native Wing-Flap Extraction, and Combat Fireball Splicing in Transformers: Forged to Fight
 
-> **文档版本**：v1.0 (Production Revival Edition — Swoop Pteranodon Complete Specification)  
+> **文档版本**：v1.1 (Production Revival Edition — Swoop Pteranodon & Dynamic SP2 Wings Specification)  
 > **适用引擎**：Unity 5.5.x / 5.6.x (游戏真机底层) & Unity 2020.3.31f1 LTS (离线工具链与网格烘焙器)  
 > **对标角色**：飞标（Swoop，`swoop_gs_deluxe2008`，科技系 `tech`）  
 > **模具母体**：喷气机（Ramjet，`ramjet_gs_deluxe2008`，战机骨架 `cha_ramjet_gs_01` 29 骨）  
-> **特异性动作借用**：钢锁（Grimlock）霸王龙吐火重击（`grimlock_normal_attackHeavy` + `projectile_grimlock_fireball`）  
+> **特异性动作借用**：钢锁（Grimlock）霸王龙吐火弹道 + 红蜘蛛（Starscream）空中悬停重击；**SP2**：反冲（Kickback）SP2 旋风斩 + 喷气机（Ramjet）S1 双肩导弹无缝缝合  
 > **核心攻坚成果**：
 > 1. **Blender FBX 非单位 BindPose 缩放剥离暗坑破局**（Forward Kinematics 绝对矩阵重算与局部 LBS 烘焙，彻底解决断头悬空与颈部分离）。
 > 2. **Alliance 特殊手部结构（手套连体三指）与前臂刚体收纳**（Track B 拳头卷曲 + 前臂套合）。
 > 3. **翼龙载具原生 58 帧拍翅循环动画解构与 10 骨映射**（将源模型自带的拍翅动作无损转化为 TFTF 喷气机骨架动画）。
 > 4. **胸口兽头吐火发射点定位与跨角色投射物 Prefab 安全克隆**（严格遵守 `ORIGINAL_CHARACTER_CREATION_GUIDE.md` 序列化铁律）。
+> 5. **跨角缝合 SP2 与「平时收纳 / 旋风展开 / 导弹前折回」动态双翅 Prop 系统**（[`SwoopSp2Pipeline.cs`](file:///e:/Agent/TFTF-blender/toolchain/unity_build_project/Assets/Editor/SwoopSp2Pipeline.cs) + [`patch_swoop_sp2_move.py`](file:///e:/Agent/TFTF-blender/tools/swoop/patch_swoop_sp2_move.py)）。
 
 ---
 
@@ -34,6 +35,7 @@
    * 5.2 挂载点几何定位：从钢锁 `Head/Jaw` 转换到飞标胸口翼龙嘴部（`bird_Head/beak`）
    * 5.3 跨包克隆 Prefab 的序列化避坑铁律（防进战 SIGTRAP 崩溃）
 6. [全套资源生成与进游戏稳定性防爆门禁 Checklist](#6-全套资源生成与进游戏稳定性防爆门禁-checklist)
+7. [自定义缝合 SP2 与动态变形翅膀系统（`move_swoop_special_02` 实战档案）](#7-自定义缝合-sp2-与动态变形翅膀系统move_swoop_special_02-实战档案)
 
 ---
 
@@ -238,4 +240,44 @@ Alliance 飞标模型内部附带完整的载具待机动画剪辑：
 | **GATE-08** | **服务端注册与科技系属性** | `class_type: "tech"`, 职业克制（克制毁灭系 `demolition`），基底属性与本地化字典 `hero_name_swoop_gs_deluxe` 对齐。 | ⏳ PENDING |
 
 ---
-*文档归档于 `e:\Agent\TFTF-blender\re_notes\BIRD_BEAST_TRANSFORMATION_PIPELINE.md`，作为后续所有飞行动物/野兽金刚（如飞标 Swoop、双头龙 Hun-Gurrr、利爪 Razorclaw 等）移植的标准参考基准。*
+
+## 7. 自定义缝合 SP2 与动态变形翅膀系统（`move_swoop_special_02` 实战档案）
+
+> **核心代码入口**：[`build_aligned_swoop_robot.py`](file:///e:/Agent/TFTF-blender/tools/swoop/build_aligned_swoop_robot.py)、[`SwoopSp2Pipeline.cs`](file:///e:/Agent/TFTF-blender/toolchain/unity_build_project/Assets/Editor/SwoopSp2Pipeline.cs)、[`patch_swoop_sp2_move.py`](file:///e:/Agent/TFTF-blender/tools/swoop/patch_swoop_sp2_move.py)、[`generate_swoop_bundle.py`](file:///e:/Agent/TFTF-blender/tools/swoop/generate_swoop_bundle.py)、[`validate_swoop_bundle.py`](file:///e:/Agent/TFTF-blender/tools/swoop/validate_swoop_bundle.py)。
+
+### 7.1 跨角无缝缝合时间轴（78 帧 / `2.567s` @ 30 FPS）
+
+通过 Unity `PlayableGraph` + `HumanPoseHandler` 将**反冲（Kickback）SP2 旋风切割**与**喷气机（Ramjet）S1 双肩导弹齐射**无缝焊接为纯 Humanoid Clip `Swoop_G1_attackSpecial_02`（`typeID = 95`，写入 `Fight AOC slot[5]`）：
+
+| 帧区间 | 动作阶段 | 招式事件与伤害分配（`moves.assetbundle`） |
+| :--- | :--- | :--- |
+| **`f = 0..5`** | `Char_Idle` → 反冲旋风起手平滑过渡 | `f=0`: 包络（`AttackWindow d=74`, `Invulnerability d=60`, Tint/Vignette `d=66`）+ **`PlayPropAnimatorStateMoveEvent(pn="chest", sn="weaponAnim11")`**；`f=1`: 朝向锁定 |
+| **`f = 6..31`** | 移植反冲 SP2 `f=38..63` 高速旋风翼切割 | 8 次 `HitMoveEvent`（`idx 0..7`，单段 `dam=0.06, m=0.06`），**第 8 击强制 `db=False, kb=18`**（保证不击倒，衔接导弹）+ 双翼尖拖尾 `TrailMoveEvent` |
+| **`f = 32..39`** | 姿态过渡桥（方案 B：前倾腾空悬停） | `f=35`: 开启双腿喷射粒子 `fx_p_ramjet_jetfire_leg_sm`（`d=28`）；`f=36`: 二次锁定敌人 & `CameraModifierEvent` |
+| **`f = 40..57`** | 喷气机 S1 右/左肩双发导弹接力齐射 | `f=40/41` 右肩烟雾 + `ProjectileMoveEvent`（`dam=0.22, db=False, po=(3.49, 12.36, 2.59)`）；`f=55/56` 左肩烟雾 + 终结弹（`dam=0.30, db=True, po=(-3.88, 11.14, 3.62)`） |
+| **`f = 58..77`** | 滞空下落回正至 `Char_Idle` | 总计 `8×0.06 + 0.22 + 0.30 = 1.00` 伤害/充能归一化闭合 |
+
+### 7.2 翅膀拆分为 `chest` Generic Prop：平时折叠、旋风全开（翼尖 ±8.663）、导弹前收回
+
+早期版本将翅膀静默蒙皮进主网 `cha_swoop_gs_00` 的 `Spine1`，会导致旋风切割时翅膀依然贴背收拢，视觉上不够锋利；若直接把人形静态翼展改大，则待机/普攻全时段显得臃肿挡视线。最终采用**方案 2（动态 `chest` Prop 双轨分离）**：
+
+1. **纯净拓扑切割（零混合顶点）**：
+   * 在 [`build_aligned_swoop_robot.py`](file:///e:/Agent/TFTF-blender/tools/swoop/build_aligned_swoop_robot.py) 中识别源网纯翅膀多边形（`420` 面 / `484` 顶点，边界混合顶点 `0` 个），从 `swoop_prepared.fbx`（主体 `18808` 面）彻底剥离至 `Assets/Swoop/SP2/swoop_wings_prop.fbx`。
+   * 借用 `parse_fbx` `m_mesh_fbx.inverted() @ get_fbx_mat(...)` 从 `Swoop_pbr.fbx` 直接算出 78 帧双翅展开/折回关键帧 [`swoop_wings_sp2_anim.json`](file:///e:/Agent/TFTF-blender/tools/swoop/swoop_wings_sp2_anim.json)（`f=0..3` 收拢 -> `f=3..15` 展开至 `Z <= -0.99` -> `f=31..37` 平滑折回 -> `f=37..77` 保持闭合贴背，确保 `f=41/56` 肩炮射击时双翅已让开弹道）。
+2. **借用供体休眠 `chest` 五骨道具链**：
+   * 供体 `ramjet_gs_deluxe2008` 的 `_props["chest"]`（`InitFlags = -9`, `RootPath = "character_model/Reference/Hips/Spine/Spine1"`）原配 5 骨 Generic 子树 `Reference/COG -> {hinge_r, rocket_r, hinge_l, rocket_l}` 与 Mesh PID `-567710778907146301`。
+   * Unity [`SwoopSp2Pipeline.cs`](file:///e:/Agent/TFTF-blender/toolchain/unity_build_project/Assets/Editor/SwoopSp2Pipeline.cs) (`BuildWingsAndCompileSP2`) 基于 `f=0` 折叠世界位姿计算 Exact `bindposes`，生成无翅主网 `cha_swoop_gs_00.asset`、翅膀道具网 `cha_swoop_gs_wpns_wings.asset`、两条 Generic 剪辑 `Swoop_Wings_Idle.anim` / `Swoop_Wings_SP2.anim`，并导出 COG 局部 Rest 变换与 **Unity 实测展开翼尖 `Spine1` 局部坐标**（`L=(1.323, -8.663, -3.940)` / `R=(1.323, 8.663, -3.940)`）写入 [`swoop_wings_cog_rest.json`](file:///e:/Agent/TFTF-blender/tools/swoop/swoop_wings_cog_rest.json)。
+3. **注包隔离与控制槽位闭合（[`generate_swoop_bundle.py`](file:///e:/Agent/TFTF-blender/tools/swoop/generate_swoop_bundle.py)）**：
+   * **启用与精准清理**：保持 Main & `_lw` Prefab 的 `chest` 与 `cha_ramjet_gs_deluxe2008_wpns_chest`（`MAT_ROBOT_PID` 单槽）启用并同步写入 `hinge/rocket` 折叠态 Rest 变换；同时**裁剪 `_props["chest"]["_renderers"]` 剔除原版 `wpns_rockets`**，其余全部 `_wpns_*` 仍保持禁用零缩放。
+   * **全槽位防误触发**：向 `CHEST_AOC`（`-7199814496945827738`）注入两条 Generic Clip：
+     * `slot[86]`（`weaponAnim11`）→ `Swoop_Wings_SP2`（`7111222233334444565`）
+     * `slot[68, 69, 70, 71, 75, 80]`（含 `weaponIdle` 与原 Ramjet S1 `weaponAnim1`）→ 全部重置为 **`Swoop_Wings_Idle`**（`7111222233334444564`），防止释放 SP1 时触发原版胸甲掀翻。
+   * 将 `Swoop_Wings_Idle`、`Swoop_Wings_SP2`、`Swoop_G1_attackSpecial_02` 全部加入 `m_PreloadTable`，并将 [`patch_swoop_sp2_move.py`](file:///e:/Agent/TFTF-blender/tools/swoop/patch_swoop_sp2_move.py) 翼尖拖尾更新为展开态 `Spine1` 坐标 `(1.323, ±8.663, -3.940)`。
+
+### 7.3 SP2 与动态翅膀门禁（实机渲染 + 自动化校验）
+
+* **Unity 双输出实拍渲染**：在 `BuildAssetBundles` 之后**重新加载新 Bundle 句柄**，使用人体 `Animator` + `chest Animator` 双 `AnimationPlayableOutput` 联合评估并核验 [`sp2_dyn_f00_folded.png`](file:///e:/Agent/TFTF-blender/renders/swoop/sp2_dyn_f00_folded.png)（收拢）、[`sp2_dyn_f15_cyclone_open.png`](file:///e:/Agent/TFTF-blender/renders/swoop/sp2_dyn_f15_cyclone_open.png)（全展开旋风）、[`sp2_dyn_f35_foldback.png`](file:///e:/Agent/TFTF-blender/renders/swoop/sp2_dyn_f35_foldback.png)（回折）、[`sp2_dyn_f41_shot1.png`](file:///e:/Agent/TFTF-blender/renders/swoop/sp2_dyn_f41_shot1.png)（肩炮腾空发射无翅膀遮挡）。
+* **脚本门禁**：[`validate_swoop_bundle.py`](file:///e:/Agent/TFTF-blender/tools/swoop/validate_swoop_bundle.py) 强制校验：本体 `78` 骨 / 载具 `29` 骨 / 翅膀 Prop `5` 骨、`CHEST_AOC` 全部 7 个指定槽位、除 `wpns_chest` 外零残余激活 `_wpns_` 渲染器、`moves.assetbundle >= 945` 且含 `PlayPropAnimatorStateMoveEvent(pn="chest", sn="weaponAnim11")` 与展开态拖尾坐标。
+
+---
+*文档归档于 `e:\Agent\TFTF-blender\re_notes\BIRD_BEAST_TRANSFORMATION_PIPELINE.md`，作为后续所有飞行动物/野兽金刚（如飞标 Swoop、双头龙 Hun-Gurrr、利爪 Razorclaw 等）移植与动态道具级动作开发的标准参考基准。*

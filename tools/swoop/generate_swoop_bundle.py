@@ -6,6 +6,7 @@ if hasattr(sys.stderr, "reconfigure"):
 
 import copy
 import io
+import json
 from collections import deque
 from pathlib import Path
 from PIL import Image
@@ -20,6 +21,7 @@ TFTF_READ_ROOT = Path(r"E:\Agent\TFTF")
 DONOR_BUNDLE = TFTF_READ_ROOT / "extracted_apk" / "assets" / "assetpack" / "ramjet_gs_deluxe2008_odr" / "ramjet_gs_deluxe2008.assetbundle"
 GRIM_BUNDLE = TFTF_READ_ROOT / "extracted_apk" / "assets" / "assetpack" / "grimlock_gs_mp08_odr" / "grimlock_gs_mp08.assetbundle"
 MESH_BUNDLE = ROOT / "toolchain" / "unity_build_project" / "AssetBundles" / "swoop_mesh.assetbundle"
+SP2_CLIPS_BUNDLE = ROOT / "toolchain" / "unity_build_project" / "AssetBundles" / "swoop_sp2_clips.assetbundle"
 MOVES_BUNDLE = ROOT / "assets_redeco" / "moves.assetbundle"
 
 TEX_DIR = ROOT / "3rd-party-models" / "swoop" / "02_textures"
@@ -35,10 +37,30 @@ ROOT_LW_PID = -4280993829309278178
 # Donor Meshes in Ramjet
 MESH_ROBOT_PID = 8801638638334271379
 MESH_VEHICLE_PID = 733405694182770835
+CHEST_MESH_PID = -567710778907146301  # cha_ramjet_gs_deluxe2008_wpns_chest -> cha_swoop_gs_wpns_wings
 
-# Donor SMRs for _00 and _01 (main + lw)
+# Donor SMRs for _00, _01, and chest wings (main + lw)
 SMR_ROBOT_PIDS = (-3606013326717668247, 8363741050498555038)
 SMR_VEHICLE_PIDS = (-1331665652208216405, 4450385079657545705)
+SMR_CHEST_PIDS = (-1075113329366194397, 6758511202645233760)
+CHEST_GO_PIDS = (-7977216724722522908, -445210013695496757)
+CHEST_SMR_GO_PIDS = (8765595654358234709, 7189095595160138931)
+CHEST_PROPS_MB_PIDS = (-3866175533556581419, 7777427863799780346)
+CHEST_BONE_TR_PIDS = {
+    "main": {
+        "hinge_r": -8127391705529272090,
+        "rocket_r": -874914823128416470,
+        "hinge_l": -4919240681177300467,
+        "rocket_l": 7063618928044020941,
+    },
+    "lw": {
+        "hinge_r": -8574985482994188945,
+        "rocket_r": 4689085723822748042,
+        "hinge_l": -7050121598775610360,
+        "rocket_l": 917282774524553356,
+    },
+}
+CHEST_COG_REST_JSON = ROOT / "tools" / "swoop" / "swoop_wings_cog_rest.json"
 
 # Vehicle transformed/Reference Transforms (Main + LW) to uniformly scale Pteranodon 1.53x (matching Robot missile length!)
 VEHICLE_REF_TR_PIDS = (-6891910190203298850, -6726056130619506655)
@@ -60,6 +82,7 @@ MAT_VEHICLE_PID = 3520121911555544087       # 8A8977D16B6868C499019769B40F1FEDCC
 # Controllers & MoveSet
 FIGHT_AOC_PID = 6432204470035570307
 JET_AOC_PID = -6340484879223379266
+CHEST_AOC_PID = -7199814496945827738
 OCLIST_PID = -6569319870757306574
 MOVESET_PID = -2598790904785067877
 PREFABLIB_PID = -199056643045737730
@@ -80,6 +103,12 @@ SWOOP_WRAPPED_CAR_CLIPS = [
     (17, 8516921728443142186,  7111222233334444562, "Swoop_Vehicle_BattleIntro_transformed"),
 ]
 SWOOP_HEAVY_MOVE_PID = -7777777777777777701
+SWOOP_SP2_CLIP_PID = 7111222233334444563
+SWOOP_WINGS_IDLE_PID = 7111222233334444564
+SWOOP_WINGS_SP2_PID = 7111222233334444565
+SWOOP_SP2_MOVE_PID = -7777777777777777702
+FX_TRAIL_KICKBACK_PID = -3023499699155395231  # character_fx.assetbundle (m_FileID=3)
+FX_HIT_LARGE_LITE_PID = 5846517154461878008   # character_fx.assetbundle (m_FileID=3)
 
 # Cloned Fireball Projectile PIDs from Grimlock
 FIREBALL_GO_PID = 5433757232512100521
@@ -206,10 +235,11 @@ def patch_kabam_character_mat(
     ]
 
 
-def disable_wpns_subtrees(obj_map: dict, root_go_pid: int) -> int:
-    """Disable SMR, deactivate GO, and zero Transform scale on all *_wpns_* children in character prefab."""
+def disable_wpns_subtrees(obj_map: dict, root_go_pid: int, keep_go_pids: set = None) -> int:
+    """Disable SMR, deactivate GO, and zero Transform scale on all *_wpns_* children except keep_go_pids."""
     count = 0
     visited = set()
+    keep_go_pids = keep_go_pids or set()
 
     def walk(go_pid: int):
         nonlocal count
@@ -220,7 +250,7 @@ def disable_wpns_subtrees(obj_map: dict, root_go_pid: int) -> int:
         go_tt = go_obj.read_typetree()
         gname = go_tt.get("m_Name", "")
 
-        if "_wpns_" in gname.lower():
+        if "_wpns_" in gname.lower() and go_pid not in keep_go_pids:
             if go_tt.get("m_IsActive", True):
                 go_tt["m_IsActive"] = False
                 go_obj.save_typetree(go_tt)
@@ -255,22 +285,33 @@ def disable_wpns_subtrees(obj_map: dict, root_go_pid: int) -> int:
 
 
 def build_swoop_bundle():
-    for req in (DONOR_BUNDLE, GRIM_BUNDLE, MESH_BUNDLE, MOVES_BUNDLE):
-        assert req.is_file(), f"Missing required bundle: {req}"
+    for req in (DONOR_BUNDLE, GRIM_BUNDLE, MESH_BUNDLE, SP2_CLIPS_BUNDLE, MOVES_BUNDLE, CHEST_COG_REST_JSON):
+        assert req.is_file(), f"Missing required input: {req}"
+
+    print(f"Loading SP2 Clips Bundle: {SP2_CLIPS_BUNDLE}")
+    env_sp2 = UnityPy.load(str(SP2_CLIPS_BUNDLE))
+    sp2_objs = {obj.read_typetree().get("m_Name"): obj.read_typetree() for obj in env_sp2.objects if obj.type.name in ("AnimationClip", "Mesh")}
+    for req_sp2 in ("Swoop_G1_attackSpecial_02", "Swoop_Wings_Idle", "Swoop_Wings_SP2", "cha_swoop_gs_00", "cha_swoop_gs_wpns_wings"):
+        assert req_sp2 in sp2_objs, f"Missing '{req_sp2}' in SP2 clips bundle!"
+    sp2_clip_tt = sp2_objs["Swoop_G1_attackSpecial_02"]
+    sp2_tids = {b["typeID"] for b in sp2_clip_tt["m_ClipBindingConstant"]["genericBindings"]}
+    assert sp2_tids == {95}, f"SP2 clip must be pure Humanoid (typeID=95), got {sp2_tids}"
+    wings_idle_clip_tt = sp2_objs["Swoop_Wings_Idle"]
+    wings_sp2_clip_tt = sp2_objs["Swoop_Wings_SP2"]
 
     print(f"Loading Mesh Bundle: {MESH_BUNDLE}")
     env_mesh = UnityPy.load(str(MESH_BUNDLE))
     mesh_objs = {obj.read_typetree().get("m_Name"): obj for obj in env_mesh.objects if obj.type.name in ["Mesh", "AnimationClip"]}
 
-    assert "cha_swoop_gs_00" in mesh_objs, "Missing cha_swoop_gs_00 in mesh bundle!"
     assert "cha_swoop_gs_01" in mesh_objs, "Missing cha_swoop_gs_01 in mesh bundle!"
     assert "Swoop_Vehicle_WingFlap_transformed" in mesh_objs, "Missing Swoop_Vehicle_WingFlap_transformed in mesh bundle!"
     for _, _, _, cname in SWOOP_WRAPPED_CAR_CLIPS:
         assert cname in mesh_objs, f"Missing wrapped clip '{cname}' in mesh bundle!"
 
     swoop_meshes = {
-        "cha_swoop_gs_00": mesh_objs["cha_swoop_gs_00"].read_typetree(),
+        "cha_swoop_gs_00": sp2_objs["cha_swoop_gs_00"],
         "cha_swoop_gs_01": mesh_objs["cha_swoop_gs_01"].read_typetree(),
+        "cha_swoop_gs_wpns_wings": sp2_objs["cha_swoop_gs_wpns_wings"],
     }
     wing_flap_clip_tt = mesh_objs["Swoop_Vehicle_WingFlap_transformed"].read_typetree()
     wrapped_clip_tts = {
@@ -299,7 +340,7 @@ def build_swoop_bundle():
     # 1. Remap stream paths ONLY on untouched AudioClips / Textures / Meshes FIRST
     #    (Never touch replaced_pids after writing them, or read_typetree() from stream will overwrite!)
     replaced_pids = {
-        MESH_ROBOT_PID, MESH_VEHICLE_PID,
+        MESH_ROBOT_PID, MESH_VEHICLE_PID, CHEST_MESH_PID,
         TEX_ROBOT_DIFF_PID, TEX_ROBOT_NM_PID, TEX_ROBOT_RAOE_PID,
         TEX_VEHICLE_DIFF_PID, TEX_VEHICLE_NM_PID,
     }
@@ -324,10 +365,11 @@ def build_swoop_bundle():
     print(f"[*] Remapped external stream paths on {remapped_streams} untouched objects")
 
     # 2. Graft Meshes (preserve donor m_BoneNameHashes & m_RootBoneNameHash)
-    print("[*] Grafting Robot (_00) and Vehicle (_01) Meshes...")
+    print("[*] Grafting Robot (_00), Vehicle (_01), and Dynamic Wings (chest) Meshes...")
     for dst_pid, src_key, final_mesh_name, expected_submeshes in (
         (MESH_ROBOT_PID, "cha_swoop_gs_00", "cha_swoop_gs_00", 2),
         (MESH_VEHICLE_PID, "cha_swoop_gs_01", "cha_swoop_gs_01", 1),
+        (CHEST_MESH_PID, "cha_swoop_gs_wpns_wings", "cha_swoop_gs_wpns_wings", 1),
     ):
         src_tt = swoop_meshes[src_key]
         dst_obj = obj_map[dst_pid]
@@ -342,7 +384,8 @@ def build_swoop_bundle():
             f"{final_mesh_name} expected {expected_submeshes} submeshes, got {len(src_tt['m_SubMeshes'])}"
         )
         vcount = src_tt["m_VertexData"]["m_VertexCount"]
-        assert vcount > 1000, f"{final_mesh_name} vertexCount={vcount} too low!"
+        min_verts = 100 if dst_pid == CHEST_MESH_PID else 1000
+        assert vcount > min_verts, f"{final_mesh_name} vertexCount={vcount} too low!"
 
         dst_tt["m_Name"] = final_mesh_name
         for field in (
@@ -384,9 +427,55 @@ def build_swoop_bundle():
         smr["m_UpdateWhenOffscreen"] = True
         obj_map[pid].save_typetree(smr)
 
-    wpn_main_cnt = disable_wpns_subtrees(obj_map, ROOT_MAIN_PID)
-    wpn_lw_cnt = disable_wpns_subtrees(obj_map, ROOT_LW_PID)
-    print(f"  [+] Cleaned _00/_01 SMR material slots & disabled legacy Ramjet _wpns_ parts (main={wpn_main_cnt}, lw={wpn_lw_cnt})")
+    keep_chest_gos = set(CHEST_SMR_GO_PIDS)
+    wpn_main_cnt = disable_wpns_subtrees(obj_map, ROOT_MAIN_PID, keep_go_pids=keep_chest_gos)
+    wpn_lw_cnt = disable_wpns_subtrees(obj_map, ROOT_LW_PID, keep_go_pids=keep_chest_gos)
+
+    # Enable chest Prop & dynamic wings SMR on both Main & LW, and trim wpns_rockets from _props['chest']
+    for go_pid in CHEST_GO_PIDS + CHEST_SMR_GO_PIDS:
+        gtt = obj_map[go_pid].read_typetree()
+        gtt["m_IsActive"] = True
+        obj_map[go_pid].save_typetree(gtt)
+        for comp in gtt.get("m_Component", []):
+            co = obj_map.get(comp["component"]["m_PathID"])
+            if co and co.type.name == "Transform":
+                ctt = co.read_typetree()
+                ctt["m_LocalScale"] = {"x": 1.0, "y": 1.0, "z": 1.0}
+                co.save_typetree(ctt)
+
+    for smr_pid in SMR_CHEST_PIDS:
+        smr = obj_map[smr_pid].read_typetree()
+        smr["m_Enabled"] = True
+        smr["m_Materials"] = [{"m_FileID": 0, "m_PathID": MAT_ROBOT_PID}]
+        smr["m_AABB"] = generous_aabb
+        smr["m_UpdateWhenOffscreen"] = True
+        obj_map[smr_pid].save_typetree(smr)
+
+    smr_chest_set = set(SMR_CHEST_PIDS)
+    for mb_pid in CHEST_PROPS_MB_PIDS:
+        mb_tt = obj_map[mb_pid].read_typetree()
+        vals = mb_tt["_props"]["_serializedValues"]
+        for pr in vals:
+            if pr.get("Name") == "chest":
+                pr["_renderers"] = [r for r in pr["_renderers"] if r.get("m_PathID") in smr_chest_set]
+                assert len(pr["_renderers"]) == 1, f"Expected 1 chest SMR in _props MB {mb_pid}, got {pr['_renderers']}"
+        obj_map[mb_pid].save_typetree(mb_tt)
+
+    # Apply exact COG-local f=0 folded REST transforms to chest/Reference/COG/{hinge_r, rocket_r, hinge_l, rocket_l}
+    with open(CHEST_COG_REST_JSON, "r", encoding="utf-8") as f:
+        cog_rest = json.load(f)
+    rest_by_name = {b["name"]: b for b in cog_rest["bones"]}
+    for variant, bmap in CHEST_BONE_TR_PIDS.items():
+        for bname, tr_pid in bmap.items():
+            rb = rest_by_name[bname]
+            tr_tt = obj_map[tr_pid].read_typetree()
+            go_name = obj_map[tr_tt["m_GameObject"]["m_PathID"]].read_typetree().get("m_Name")
+            assert go_name == bname, f"Chest bone {variant}.{bname} tr {tr_pid} GO mismatch: {go_name}"
+            tr_tt["m_LocalPosition"] = {"x": rb["localPos"][0], "y": rb["localPos"][1], "z": rb["localPos"][2]}
+            tr_tt["m_LocalRotation"] = {"x": rb["localRot"][0], "y": rb["localRot"][1], "z": rb["localRot"][2], "w": rb["localRot"][3]}
+            obj_map[tr_pid].save_typetree(tr_tt)
+
+    print(f"  [+] Cleaned _00/_01 SMR slots, enabled chest dynamic wings (Main+LW), disabled {wpn_main_cnt}+{wpn_lw_cnt} other _wpns_ parts")
 
     # 4. Replace Textures using UnityPy t.set_image() (proper OpenGL flip + Format 4 RGBA32 / RGB24 RAOE)
     def set_texture(obj, img_path: Path, name: str, is_raoe: bool = False):
@@ -510,6 +599,28 @@ def build_swoop_bundle():
         w_reader.save_typetree(ctt)
         print(f"  [+] Injected {cname} as PID {new_pid}")
 
+    sp2_reader = copy.copy(clip_template)
+    sp2_reader.path_id = SWOOP_SP2_CLIP_PID
+    sp2_reader.type_id = 6
+    sf.objects[SWOOP_SP2_CLIP_PID] = sp2_reader
+    sp2_ctt = copy.deepcopy(sp2_clip_tt)
+    sp2_ctt["m_Name"] = "Swoop_G1_attackSpecial_02"
+    sp2_reader.save_typetree(sp2_ctt)
+    print(f"  [+] Injected Swoop_G1_attackSpecial_02 (len={sp2_ctt['m_MuscleClip']['m_StopTime']:.3f}s) as PID {SWOOP_SP2_CLIP_PID}")
+
+    for wpid, wname, wtt in (
+        (SWOOP_WINGS_IDLE_PID, "Swoop_Wings_Idle", wings_idle_clip_tt),
+        (SWOOP_WINGS_SP2_PID, "Swoop_Wings_SP2", wings_sp2_clip_tt),
+    ):
+        wr = copy.copy(clip_template)
+        wr.path_id = wpid
+        wr.type_id = 6
+        sf.objects[wpid] = wr
+        wctt = copy.deepcopy(wtt)
+        wctt["m_Name"] = wname
+        wr.save_typetree(wctt)
+        print(f"  [+] Injected {wname} (len={wctt['m_MuscleClip']['m_StopTime']:.3f}s) as PID {wpid}")
+
     # 7. Wire Controllers & MoveSet
     print("[*] Wiring AnimatorOverrideControllers & MoveSet...")
     # Jet AOC: wire idle/heavy/transformIdle (5,12,16) + all 7 transition/intro/hit/sp3 clips (4,10,11,13,14,15,17)
@@ -534,31 +645,61 @@ def build_swoop_bundle():
     obj_map[JET_AOC_PID].save_typetree(jet_aoc_tt)
     print(f"  [+] Wired Jet AOC slots [5,12,16]=WingFlap and [4,10,11,13,14,15,17]=Wrapped Swoop clips")
 
-    # Fight AOC: wire slot 58 (char_attackHeavy) to StarScream_Normal_attackHeavy (m_FileID=5 = character_anim_procedural.assetbundle!)
+    # Fight AOC:
+    # - slot 58 (char_attackHeavy) -> StarScream_Normal_attackHeavy (m_FileID=5 = character_anim_procedural.assetbundle)
+    # - slot 05 (char_attackSpecial_02) -> Swoop_G1_attackSpecial_02 (m_FileID=0, local stitched cyclone+missile clip)
     fight_aoc_tt = obj_map[FIGHT_AOC_PID].read_typetree()
     fight_clips = fight_aoc_tt["m_Clips"]
     assert fight_clips[58]["m_OriginalClip"]["m_PathID"] == -643812257501667161
     fight_clips[58]["m_OverrideClip"] = {"m_FileID": 5, "m_PathID": STARSCREAM_HEAVY_CLIP_PID}
+    assert fight_clips[5]["m_OriginalClip"]["m_PathID"] == 4730099292729452391
+    fight_clips[5]["m_OverrideClip"] = {"m_FileID": 0, "m_PathID": SWOOP_SP2_CLIP_PID}
     fight_aoc_tt["m_Clips"] = fight_clips
     obj_map[FIGHT_AOC_PID].save_typetree(fight_aoc_tt)
-    print(f"  [+] Wired Fight AOC slot 58 to StarScream_Normal_attackHeavy (FileID=5, PathID={STARSCREAM_HEAVY_CLIP_PID})")
+    print(f"  [+] Wired Fight AOC slot 58 -> StarScream Heavy & slot 05 -> Swoop_G1_attackSpecial_02 ({SWOOP_SP2_CLIP_PID})")
 
-    # Update OverrideControllerList Base.HeavyAttack metadata string to match StarScream_Normal_attackHeavy
+    # Chest AOC (-7199814496945827738): keep wings folded in Idle/SP1/Intro/Hit, unfold in weaponAnim11 (SP2)
+    chest_aoc_tt = obj_map[CHEST_AOC_PID].read_typetree()
+    chest_clips = chest_aoc_tt["m_Clips"]
+    expected_chest_origs = {
+        68: 5620803938405291589,
+        69: 3658090888164254241,
+        70: 1661097116018184003,
+        71: -131870695485524161,
+        75: 2075258798886912190,
+        80: 3404303725444322142,
+        86: -9078930580683367342,
+    }
+    for slot_idx, expected_orig in expected_chest_origs.items():
+        actual_orig = chest_clips[slot_idx]["m_OriginalClip"]["m_PathID"]
+        assert actual_orig == expected_orig, f"Chest AOC slot[{slot_idx}] orig {actual_orig} != {expected_orig}"
+        target_clip = SWOOP_WINGS_SP2_PID if slot_idx == 86 else SWOOP_WINGS_IDLE_PID
+        chest_clips[slot_idx]["m_OverrideClip"] = {"m_FileID": 0, "m_PathID": target_clip}
+    chest_aoc_tt["m_Clips"] = chest_clips
+    obj_map[CHEST_AOC_PID].save_typetree(chest_aoc_tt)
+    print(f"  [+] Wired Chest AOC slots [68..71,75,80]=Swoop_Wings_Idle ({SWOOP_WINGS_IDLE_PID}) & slot [86] weaponAnim11=Swoop_Wings_SP2 ({SWOOP_WINGS_SP2_PID})")
+
+    # Update OverrideControllerList metadata strings
     oclist_tt = obj_map[OCLIST_PID].read_typetree()
     for entry in oclist_tt.get("_overrideControllerList", []):
         if entry.get("StateUniqueName") == "Base.HeavyAttack":
             entry["OverrideClipName"] = "StarScream_Normal_attackHeavy"
+        elif entry.get("StateUniqueName") == "Base.SpecialAttack02":
+            entry["OverrideClipName"] = "Swoop_G1_attackSpecial_02"
     obj_map[OCLIST_PID].save_typetree(oclist_tt)
 
-    # MoveSet: wire slot 44 (Base.HeavyAttack) -> move_heavy_swoop
+    # MoveSet: slot 44 (Base.HeavyAttack) -> move_heavy_swoop, slot 07 (Base.SpecialAttack02) -> move_swoop_special_02
     moveset_tt = obj_map[MOVESET_PID].read_typetree()
     moves = moveset_tt["_moves"]
     assert moves[44]["_animStateName"] == "Base.HeavyAttack"
     moves[44]["_name"] = "move_heavy_swoop"
     moves[44]["_asset"] = {"m_FileID": 2, "m_PathID": SWOOP_HEAVY_MOVE_PID}
+    assert moves[7]["_animStateName"] == "Base.SpecialAttack02"
+    moves[7]["_name"] = "move_swoop_special_02"
+    moves[7]["_asset"] = {"m_FileID": 2, "m_PathID": SWOOP_SP2_MOVE_PID}
     moveset_tt["_moves"] = moves
     obj_map[MOVESET_PID].save_typetree(moveset_tt)
-    print(f"  [+] Wired MoveSet slot 44 to move_heavy_swoop (FileID=2, PathID={SWOOP_HEAVY_MOVE_PID})")
+    print(f"  [+] Wired MoveSet slot 44 -> move_heavy_swoop & slot 07 -> move_swoop_special_02 ({SWOOP_SP2_MOVE_PID})")
 
     # 8. Clone Fireball Projectile from Grimlock with strict type_id mapping
     print("[*] Cloning Fireball Projectile...")
@@ -584,8 +725,18 @@ def build_swoop_bundle():
     # 9. Add projectile_grimlock_fireball to Root PrefabLib
     root_plib_tt = obj_map[PREFABLIB_PID].read_typetree()
     plist = root_plib_tt.get("PrefabList", [])
-    if not any(item.get("Prefab", {}).get("m_PathID") == FIREBALL_GO_PID for item in plist):
-        plist.append({"Prefab": {"m_FileID": 0, "m_PathID": FIREBALL_GO_PID}, "Amount": 1})
+    extra_prefabs = [
+        (0, FIREBALL_GO_PID, 1, "projectile_grimlock_fireball"),
+        (3, FX_TRAIL_KICKBACK_PID, 2, "fx_r_trail_kickback"),
+        (3, FX_HIT_LARGE_LITE_PID, 1, "fx_p_hit_large_lite"),
+    ]
+    plib_changed = False
+    for fid, pid, amt, label in extra_prefabs:
+        if not any(item.get("Prefab", {}).get("m_FileID") == fid and item.get("Prefab", {}).get("m_PathID") == pid for item in plist):
+            plist.append({"Prefab": {"m_FileID": fid, "m_PathID": pid}, "Amount": amt})
+            plib_changed = True
+            print(f"  [+] Added {label} (fid={fid}, pid={pid}, amt={amt}) to Root PrefabLib")
+    if plib_changed:
         root_plib_tt["PrefabList"] = plist
         obj_map[PREFABLIB_PID].save_typetree(root_plib_tt)
         print(f"  [+] Added projectile_grimlock_fireball to Root PrefabLib (PID: {PREFABLIB_PID})")
@@ -617,7 +768,11 @@ def build_swoop_bundle():
     for cname, cinfo in ab_tree.get("m_Container", []):
         rpid = int(cinfo["asset"]["m_PathID"])
         if rpid == ROOT_MAIN_PID:
-            roots_to_collect = [ROOT_MAIN_PID, SWOOP_WING_FLAP_PID] + [x[2] for x in SWOOP_WRAPPED_CAR_CLIPS] + FIREBALL_PIDS
+            roots_to_collect = (
+                [ROOT_MAIN_PID, SWOOP_WING_FLAP_PID, SWOOP_SP2_CLIP_PID, SWOOP_WINGS_IDLE_PID, SWOOP_WINGS_SP2_PID]
+                + [x[2] for x in SWOOP_WRAPPED_CAR_CLIPS]
+                + FIREBALL_PIDS
+            )
         else:
             roots_to_collect = [rpid]
         _, closure_pptrs = collect_closure(sf, roots_to_collect)
