@@ -354,3 +354,38 @@ LIFELINE_DUAL_SWORD_GRIP = {
    - 动作曲线提取：[`tools/export_falcon_sp1_frames.py`](file:///d:/Agent/tftf/tools/export_falcon_sp1_frames.py)、[`tools/prepare_shockwave_flame_preview.py`](file:///d:/Agent/tftf/tools/prepare_shockwave_flame_preview.py)
    - Unity 本地视频渲染：[`unity_lifeline/Assets/Editor/RenderSwoopFalconSP1Video.cs`](file:///d:/Agent/tftf/unity_lifeline/Assets/Editor/RenderSwoopFalconSP1Video.cs)、[`unity_lifeline/Assets/Editor/RenderShockwaveFlameSP2Video.cs`](file:///d:/Agent/tftf/unity_lifeline/Assets/Editor/RenderShockwaveFlameSP2Video.cs)、[`unity_lifeline/Assets/Editor/RenderRodimusFlameSP2Video.cs`](file:///d:/Agent/tftf/unity_lifeline/Assets/Editor/RenderRodimusFlameSP2Video.cs)
    - 视频/动图合成：[`tools/encode_swoop_sp1_video.py`](file:///d:/Agent/tftf/tools/encode_swoop_sp1_video.py)、[`tools/encode_shockwave_flame_video.py`](file:///d:/Agent/tftf/tools/encode_shockwave_flame_video.py)、[`tools/encode_rodimus_flame_video.py`](file:///d:/Agent/tftf/tools/encode_rodimus_flame_video.py)
+
+---
+
+## 八、 TFTF 原生特技借招与跨角色粒子改造实战坑点（补天士 SP2 复盘）
+
+在补天士（`rodimusprime_gs_mp09`）SP2 改造实战中（以震荡波 SP2 `shockwave_gs_attackSpecial_02` 动作打底，改造为“橙红火环 + 左手扫射全屏长喷火 + 目标有限时间燃烧”，脚本见 [`tools/rodimus/generate_rodimus_sp2_bundle.py`](file:///E:/Agent/TFTF-blender/tools/rodimus/generate_rodimus_sp2_bundle.py)），踩过并验证收敛以下 **7 条实机坑点**：
+
+1. **多 `AnimatorOverrideController` 误配主战斗 AOC（播原版动作）**
+   - 角色包内常挂有多个部件控制器，例如补天士同时存在 `override_Rodimus_GS_chest`（`PID=-279366681995647577`，仅控制胸口部件）和主战斗控制器 **`override_RodimusPrime_GS_MP09_fight`**（`PID=7129687718218095671`）。
+   - 若脚本误只匹配包含 `chest` 的控制器，主角色在战斗中仍会播放原始 `char_attackSpecial_02` 覆盖片段（原汽车大师头锤），但 `moves.assetbundle` 的命中/火焰事件却已生效，形成“动作旧、伤害新”的割裂。
+   - **规范**：遍历后必须**显式断言包含 `"fight"` 的主战斗 AOC 已将 `char_attackSpecial_02`（`4730099292729452391`）重指为目标动作 Clip（`7142993212488886715`）。
+
+2. **`PrefabLibrary` 字段名为 `PrefabList`，非 `m_PrefabList`（新特效全灭）**
+   - `moves.assetbundle` 中粒子事件（`ParticleMoveEvent`）通过名称实例化特效时，依赖目标角色主 Prefab 上 `PrefabLibrary` 组件的预加载登记。
+   - 该组件 `TypeTree` 字段严格为 **`PrefabList`**，条目结构为 `{"Prefab": {"m_FileID": 0, "m_PathID": pid}, "Amount": amt}`；且包内子弹子预制体也带短 `PrefabList`（长度 3），只有长度 `> 10` 的那份才是主角色 `PrefabList`（如补天士 `MB -6666923394519915393`）。
+   - 若错写为 `m_PrefabList`，脚本虽不报错，实机却静默无法生成任何新增 `fx_p_rodimus_*` 特效。改造脚本必须校验并断言主 `PrefabList` 已更新。
+
+3. **禁止从角色包内部 `FX` 子节点克隆粒子（`-41.53m` 偏飞 + 拽入供体骨架）**
+   - 例如直接从 `shockwave_gs.assetbundle` 按名称查 `fx_p_shockwave_powerup`，抓到的是挂在角色子层级 `GO=FX` 下的实例化子节点（`m_Father != 0`，且带 `m_LocalPosition=(-41.53, 0, 0)`）。直接 `collect_closure` 会向上拽入 377 个供体无关对象，粒子也因大偏移飞离屏幕。
+   - **规范**：公共或标准角色粒子必须优先从 **`assets_redeco/character_fx.assetbundle`** 抓取纯净独立 Prefab（如 `fx_p_shockwave_powerup` `PID=8921219544835956990` 仅 41 个对象、`m_Father=0`），并在克隆后显式清零根节点的 `m_Father`、`m_LocalPosition` 与 `m_LocalRotation`。
+
+4. **Shader 开关 `EB_PARTICLE_TINT_EMISSIVE` 未开启导致改色变淡蓝/发白**
+   - 对 `fx_m_cloakingfield_glow` 这类原生发光材质，仅修改 `ParticleSystem` 的 `startColor`/`ColorModule` 或材质 `_emissive_intensity_col` 会失效——因为材质默认 `EB_PARTICLE_TINT_EMISSIVE = 0.0` 且 `_Color = (1,1,1,1)`，最终仍呈原底色甚至过曝发白/淡蓝。
+   - **规范**：改色函数 `recolor_particle_tree` 必须在目标材质上强制置位 **`EB_PARTICLE_TINT_EMISSIVE = 1.0`**，并同步覆写 `_Color`、`_TintColor`、`_EmissionColor` 与 `_emissive_intensity_col`。
+
+5. **事件模板残留 `"inf": true` 导致目标永久燃烧**
+   - 直接复用 `move_shockwave_special_02` 的命中火焰/冲击模板事件（如 `fx_p_shockwave_sp_projectile_impact` 原配 `"inf": true`）改写为 `fx_p_char_on_fire` 时，即使写了 `"d": 24`，`"inf": true` 仍会让对手在击飞站起后一直持续燃烧。
+   - **规范**：挂在受击者身上的持续状态特效（如 `fx_p_char_on_fire`）必须显式强制 **`"inf": false, "lp": 0, "d": 24`**。
+
+6. **末端武器/手部骨骼本地轴差异必须实机姿态核对**
+   - `LeftHand` 等手掌骨骼在各角色上的局部坐标方向各异。经 Unity 针对震荡波 SP2 关键窗口（`f=44, 52, 60`）实测，补天士 `LeftHand` 的 `-local_X` 恰好沿格斗 `+Z` 横向指向对手，对应配置为：`cos=True`、`ref={"r": "LeftHand", "t": 0}`、`atr={"r": "LeftHand", "t": 0}`、`po={"o": {"x": -1.1, "y": 0.0, "z": 0.0}, "s": 1}`、`ro={"o": {"x": 0.0, "y": 270.0, "z": 0.0}, "s": 1}`。
+
+7. **全屏喷火射程与拉伸参数经验值**
+   - 格斗场拉开距离后双方间距可达 35–50 世界单位，仅 `startSpeed=30~34` / `startLifetime=0.55~0.65` 只能喷过半场，碰不到被击飞的对手。
+   - **实机过关基准**：关闭 `LimitVelocityModule` 与 `VelocityModule` 限速，调至 **`startSpeed=76~86`**、**`startLifetime=0.62~0.72`**、**`rateOverTime=240`**、`maxNumParticles=600`、锥角 **`angle=5.5°`**、`startSize=3.4~4.2`；同时将 `ParticleSystemRenderer` 设作 `m_LengthScale=-0.85`、`m_VelocityScale=-0.32`、`m_MaxParticleSize=0.9`，可在保持焰体饱满不散开的前提下直接横穿全屏至右端对手。
