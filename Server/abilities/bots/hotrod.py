@@ -5,23 +5,30 @@ Bot Ability Implementation: 热破 (Hot Rod)
 Bot ID: hotrod_cin_tlk
 阵营: 汽车人 (Autobot) | 职业: 战士系 (Warrior)
 
-【官方技能真理源对照 (来自 Upstash KV 聚合 Priorities 清单)】：
+【官方技能真理源对照 (来自 character_abilities 数据库)】：
 -----------------------------------------------------------------------------
-1. [被动 - 眩晕] (ID: 2550, pua_icon: 0xe605)
-   - 官方描述: "重击暴击时有40%的概率造成眩晕，持续1.5秒"
-   - 实现方案: hotrod_heavy_stun: 触发 onCrit，限制 level=Heavy，40% 几率施加 1.5 秒眩晕。呼出文字: "眩晕"。
-2. [被动 - 能量功率减益] (ID: 2562, pua_icon: 0xe606)
-   - 减速中的对方无法规避；每层减速降低对手能量功率 27.2%。
-3. [SP2 - 减速] (ID: 2563, pua_icon: 0xe952)
-   - 远程攻击命中或被防御时，有60%的概率施加减速，持续3.2秒。
-4. [SP3 - 减速] (ID: 2564, pua_icon: 0xe952)
-   - 远程攻击命中或被防御时，有60%的概率施加减速，持续3.2秒。
+1. [被动 - 减速] (pua_icon: 0xe952):
+   - "远程攻击命中或被防御时，有60%的概率施加减速，持续3.2秒。减速状态下的对手无法触发任何规避。每层减速减益降低对手37.5%的能量功率（3层无法通过攻击获能）。"
+2. [被动 - 暴击几率增益] (pua_icon: 0xe40d):
+   - "成功施加1层减速，热破自己获得1层暴击几率增益，提升18%的暴击几率，持续2.8秒，可叠加。"
+3. [被动 - 眩晕] (pua_icon: 0xe605):
+   - "重击暴击时有40%的概率造成眩晕，持续1.5秒" & "重击命中有40%的概率眩晕，持续1.2秒"
+4. [觉醒技 - 加速] (pua_icon: 0xe952 / 0xe518):
+   - "任意特殊技发动瞬间：热破所有攻击能量功率增加120%，持续7秒。在此期间有30%几率规避远程攻击。"
+5. [SP1 - 暴击伤害] (pua_icon: 0xe906):
+   - "有76%的概率获得暴击伤害增益，增加75%的暴击伤害，持续4秒"
+6. [SP2 / SP3 - 减速] (pua_icon: 0xe952):
+   - SP2 最后1击命中施加减速 8 秒；SP3 最后1击命中施加减速 23.6 秒。
 -----------------------------------------------------------------------------
 """
 
 from ..core import (
+    AbilityColor,
+    make_statmod_appearance,
     make_stun_statmod,
-    validate_color_code,
+    make_crit_rate_statmod,
+    make_crit_damage_statmod,
+    make_evade_grant_statmod,
     validate_statmod,
 )
 from ..registry import register_bot
@@ -29,158 +36,179 @@ from ..registry import register_bot
 BOT_ID = "hotrod_cin_tlk"
 
 
-@register_bot(BOT_ID, name_zh="热破", desc="战士系时间停滞者，致命重击暴击眩晕，时空减速绝对封锁闪避并压制能量功率")
+@register_bot(BOT_ID, name_zh="热破", desc="战士系时间停滞者，远程/SP减速封锁规避并压制能量功率、施加减速叠加暴击、重击双判定眩晕与觉醒超频加速")
 def build_hotrod_abilities(base_hp: float = 29500.0, base_atk: float = 2420.0):
     mods = {}
     appears = {}
 
-    # 1. 致命重击眩晕 (ID: 2550): 重击暴击触发 1.5 秒眩晕 (40% 几率)
-    m_stun, a_stun = make_stun_statmod(
-        mod_id="hotrod_heavy_stun",
+    # 1. 重击眩晕 (重击暴击 40% 1.5s & 重击命中 40% 1.2s)
+    m_stun_crit, a_stun_crit = make_stun_statmod(
+        mod_id="hotrod_heavy_crit_stun",
         duration=1.5,
-        chance=0.40,
-        trigger="onCrit",
-        trigger_scope="level=Heavy",
-        appr_id="appr_hotrod_heavy_stun",
+        chance=1.0,
+        trigger="",
+        trigger_scope="",
+        appr_id="appr_hotrod_heavy_crit_stun",
         callout_text="眩晕",
         pua_icon="\uE605",
     )
-    mods.update(m_stun)
-    appears.update(a_stun)
+    mods.update(m_stun_crit)
+    appears.update(a_stun_crit)
 
-    # 2. 能量功率减益 / 禁规避 (ID: 2562): 减速中对手无法规避，能量功率 -27.2%
-    validate_color_code("3B82F6", "hotrod_pwr_tc")
-    validate_color_code("1D4ED8", "hotrod_pwr_gb")
-    appr_pwr = {
-        "id": "appr_hotrod_decel_power_rate_debuff",
-        "a": "时间停滞",
-        "s": "",
-        "l": "减速目标无法闪避规避，能量获取功率降低27.2%",
-        "ss": "时空封锁",
-        "t": "\uE606",
-        "f": "",
-        "st": "减速封锁",
-        "ps": "时间停滞",
-        "pl": "时间停滞生效中",
-        "tc": "3B82F6",
-        "gt": "3B82F6",
-        "gb": "1D4ED8",
-    }
-    mod_pwr = {
-        "id": "hotrod_decel_power_rate_debuff",
-        "t": "passive",
+    m_stun_hit, a_stun_hit = make_stun_statmod(
+        mod_id="hotrod_heavy_hit_stun",
+        duration=1.2,
+        chance=1.0,
+        trigger="",
+        trigger_scope="",
+        appr_id="appr_hotrod_heavy_hit_stun",
+        callout_text="眩晕",
+        pua_icon="\uE605",
+    )
+    mods.update(m_stun_hit)
+    appears.update(a_stun_hit)
+
+    # 2. 时空减速 (可叠加，每层降低 37.5% 能量功率并彻底封锁规避；3.2s / 8s / 23.6s)
+    appr_decel = make_statmod_appearance(
+        appr_id="appr_hotrod_deceleration",
+        callout_text="减速",
+        desc="",
+        short_desc="减速",
+        pua_icon="\uE952",
+        color=AbilityColor.LIGHT_PURPLE_POWER,
+        show_callout=True,
+        active_desc="无法规避且能量功率降低37.5%/层",
+    )
+    appr_decel["l"] = ""
+    appears["appr_hotrod_deceleration"] = appr_decel
+    mod_decel = {
+        "id": "hotrod_deceleration",
+        "t": "debuff",
         "tm": "",
-        "tr": ["always"],
-        "uit": ["always"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",
         "trr": "repeat",
         "c": 1.0,
-        "m": 0.272,
-        "d": 0.0,
-        "s": "none",
-        "ta": "self",
-        "mt": "passive",
-        "v": "",
-        "ms": "",
-        "st": 1,
-        "g": "deceleration_suppress",
-        "gc": 0.0,
-        "gcv": "",
-        "rcv": "",
-        "ti": 0,
-        "a": ["appr_hotrod_decel_power_rate_debuff"],
-        "au": [],
-        "rh": 0.0,
-        "ra": 0.0,
-    }
-    validate_statmod(mod_pwr)
-    mods["hotrod_decel_power_rate_debuff"] = mod_pwr
-    appears["appr_hotrod_decel_power_rate_debuff"] = appr_pwr
-
-    # 3. SP2 减速 (ID: 2563): 远程 60% 施加 3.2 秒减速
-    validate_color_code("06B6D4", "decel_tc")
-    validate_color_code("0891B2", "decel_gb")
-    appr_decel = {
-        "id": "appr_hotrod_sp2_deceleration",
-        "a": "减速",
-        "s": "",
-        "l": "使目标陷入时空减速，无法规避闪避，持续3.2秒",
-        "ss": "时空减速",
-        "t": "\uE952",
-        "f": "",
-        "st": "减速",
-        "ps": "减速",
-        "pl": "减速生效中",
-        "tc": "06B6D4",
-        "gt": "06B6D4",
-        "gb": "0891B2",
-    }
-    mod_decel2 = {
-        "id": "hotrod_sp2_deceleration",
-        "t": "debuff",
-        "tm": "",
-        "tr": ["onHit"],
-        "uit": ["onHit"],
-        "pri": 0,
-        "trm": 0.0,
-        "trs": "level=Special2",
-        "trr": "repeat",
-        "c": 0.60,
-        "m": 1.0,
+        "m": 0.375,
         "d": 3.2,
-        "s": "none",
+        "s": "stack",
         "ta": "opponent",
         "mt": "debuff",
         "v": "",
         "ms": "",
-        "st": 1,
+        "st": 5,
         "g": "deceleration",
         "gc": 0.0,
         "gcv": "",
         "rcv": "",
         "ti": 0,
-        "a": ["appr_hotrod_sp2_deceleration"],
+        "a": ["appr_hotrod_deceleration"],
         "au": [],
         "rh": 0.0,
         "ra": 0.0,
     }
-    validate_statmod(mod_decel2)
-    mods["hotrod_sp2_deceleration"] = mod_decel2
-    appears["appr_hotrod_sp2_deceleration"] = appr_decel
+    validate_statmod(mod_decel)
+    mods["hotrod_deceleration"] = mod_decel
 
-    # 4. SP3 减速 (ID: 2564): 远程 60% 施加 3.2 秒减速
-    mod_decel3 = {
-        "id": "hotrod_sp3_deceleration",
-        "t": "debuff",
+    # 3. 施加减速后自身获得 +18% 暴击几率增益 (2.8s, 可叠加)
+    m_crit, a_crit = make_crit_rate_statmod(
+        mod_id="hotrod_decel_crit_rate",
+        duration=2.8,
+        crit_bonus=0.18,
+        chance=1.0,
+        trigger="",
+        trigger_scope="",
+        appr_id="appr_hotrod_decel_crit",
+        callout_text="暴击率增益",
+        pua_icon="\uE40D",
+    )
+    m_crit["hotrod_decel_crit_rate"]["s"] = "stack"
+    m_crit["hotrod_decel_crit_rate"]["st"] = 10
+    mods.update(m_crit)
+    appears.update(a_crit)
+
+    # 4. 觉醒技 - 加速 (+120% 能量功率 7s + 30% 远程规避 7s)
+    appr_accel = make_statmod_appearance(
+        appr_id="appr_hotrod_accel_power",
+        callout_text="加速",
+        desc="",
+        short_desc="加速",
+        pua_icon="\uE952",
+        color=AbilityColor.LIGHT_PURPLE_POWER,
+        show_callout=True,
+        active_desc="能量功率+120%",
+    )
+    appr_accel["l"] = ""
+    appears["appr_hotrod_accel_power"] = appr_accel
+    mod_accel = {
+        "id": "hotrod_sig_accel_power",
+        "t": "power_rate",
         "tm": "",
-        "tr": ["onSpecial3Activate"],
-        "uit": ["onSpecial3Activate"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",
         "trr": "repeat",
-        "c": 0.60,
-        "m": 1.0,
-        "d": 3.2,
+        "c": 1.0,
+        "m": 1.20,
+        "d": 7.0,
         "s": "none",
-        "ta": "opponent",
-        "mt": "debuff",
+        "ta": "self",
+        "mt": "buff",
         "v": "",
         "ms": "",
         "st": 1,
-        "g": "deceleration",
+        "g": "hotrod_accel",
         "gc": 0.0,
         "gcv": "",
         "rcv": "",
         "ti": 0,
-        "a": ["appr_hotrod_sp2_deceleration"],
+        "a": ["appr_hotrod_accel_power"],
         "au": [],
         "rh": 0.0,
         "ra": 0.0,
     }
-    validate_statmod(mod_decel3)
-    mods["hotrod_sp3_deceleration"] = mod_decel3
+    validate_statmod(mod_accel)
+    mods["hotrod_sig_accel_power"] = mod_accel
+
+    m_accel_evade, a_accel_evade = make_evade_grant_statmod(
+        mod_id="hotrod_sig_accel_evade",
+        duration=7.0,
+        evade_chance=0.30,
+        trigger="",
+        trigger_scope="",
+        appr_id="appr_hotrod_accel_evade",
+        callout_text="远程规避",
+        pua_icon="\uE518",
+        color_hex=AbilityColor.GREEN_HEALTH_TC,
+        gradient_bottom=AbilityColor.GREEN_HEALTH_GB,
+    )
+    mods.update(m_accel_evade)
+    appears.update(a_accel_evade)
+
+    # 5. SP1 暴击伤害增益 (76% 概率 +75% 暴击伤害, 4s)
+    m_sp1_cd, a_sp1_cd = make_crit_damage_statmod(
+        mod_id="hotrod_sp1_crit_dmg",
+        duration=4.0,
+        crit_dmg_bonus=0.75,
+        chance=1.0,
+        trigger="",
+        trigger_scope="",
+        appr_id="appr_hotrod_sp1_crit_dmg",
+        callout_text="暴击伤害",
+        pua_icon="\uE906",
+        color_hex=AbilityColor.YELLOW_STATUS_TC,
+        gradient_bottom=AbilityColor.YELLOW_STATUS_GB,
+    )
+    mods.update(m_sp1_cd)
+    appears.update(a_sp1_cd)
+
+    for a_dict in (a_stun_crit, a_stun_hit, a_crit, a_accel_evade, a_sp1_cd):
+        for app in a_dict.values():
+            app["l"] = ""
 
     return mods, appears

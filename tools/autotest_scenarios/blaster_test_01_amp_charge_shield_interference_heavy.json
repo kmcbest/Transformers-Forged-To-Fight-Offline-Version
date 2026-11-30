@@ -1,0 +1,35 @@
+{
+  "active": true,
+  "name": "blaster_test_01_amp_charge_shield_interference_heavy",
+  "banner": "#1 Blaster: SP1/SP2 Amp Charge (+1/+4), Dynamic Block Shield, Ranged Interference & Heavy Shock",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": { "bid": "blaster_gs_leader2016", "mana": 3.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "freeze_ai": 1, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 22000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2000 },
+    { "action": "BACK", "repeat": 1 },
+    { "action": "RANGED", "repeat": 4 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "BLOCK", "duration_ms": 800 },
+    { "action": "WAIT", "duration_ms": 1800 }
+  ],
+  "p1_script": [ { "action": "WAIT", "duration_ms": 20000 } ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "blaster_amp_charge", "min_count": 4 },
+      { "target": "P1", "mod_substr": "blaster_heavy_shock", "min_count": 1 },
+      { "target": "P0", "mod_substr": "blaster_block_shield", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "BLASTER_AMP: P0 SP2 -> +4 Amp Charge", "min_count": 1 },
+      { "substr": "BLASTER_SHIELD: P0 released block -> shield remains", "min_count": 1 },
+      { "substr": "BLASTER_HEAVY: P0 shocked P1", "min_count": 1 }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "active": true,
+  "name": "bumblebee_g1_test_01_dodges_bee_brave_shield_break",
+  "banner": "#1 G1 Bumblebee: Back Dodge Evade, Sidestep Crit Consume, Close Bee Brave, Crit Shield Break",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": { "bid": "bumblebee_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "freeze_ai": 1, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 18000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "BACK", "repeat": 1 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1500 },
+    { "action": "LIGHT", "repeat": 5 },
+    { "action": "WAIT", "duration_ms": 1000 }
+  ],
+  "p1_script": [ { "action": "WAIT", "duration_ms": 17000 } ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "bumblebee_close_power", "min_count": 1 },
+      { "target": "P0", "mod_substr": "bumblebee_close_melee", "min_count": 1 }
+    ]
+  }
+}

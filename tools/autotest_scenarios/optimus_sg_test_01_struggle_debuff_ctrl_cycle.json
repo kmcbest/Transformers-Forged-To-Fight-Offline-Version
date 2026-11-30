@@ -1,0 +1,54 @@
+{
+  "active": true,
+  "name": "optimus_sg_test_01_struggle_debuff_ctrl_cycle",
+  "banner": "#1 SG Optimus: Struggle (+50% ATK), Debuff Control (Heavy -99% DoT / +300% dur), Passive Debuff Cycle",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": {
+    "bid": "optimusprime_sg_voyager2015",
+    "mana": 0.0,
+    "hp_ratio": 1.0,
+    "initial_buffs": [
+      { "id": "optimusprime_sg_cycle_bleed", "dur": 4.0, "stacks": 1 },
+      { "id": "optimusprime_sg_cycle_burn", "dur": 4.0, "stacks": 1 }
+    ]
+  },
+  "p1": {
+    "bid": "optimusprime_cin_tf",
+    "mana": 0.0,
+    "freeze_ai": 1,
+    "invincible_dummy": 1
+  },
+  "auto_fight": 0,
+  "max_duration_ms": 20000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 5 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 5 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 5 },
+    { "action": "WAIT", "duration_ms": 1500 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 19000 }
+  ],
+  "assertions": {
+    "must_hit_connected": [
+      { "attacker": "P0", "sp": 0, "min_count": 12 }
+    ],
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "optimusprime_sg_struggle_attack_buff", "min_count": 1 },
+      { "target": "P0", "mod_substr": "optimusprime_sg_debuff_control", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "SG_OP_CTRL: P0 Heavy hit -> reduced", "min_count": 1 }
+    ]
+  }
+}

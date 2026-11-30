@@ -9745,6 +9745,58 @@ int skill_accelerate_dots(int player_index, float accel_pct) {
     return count;
 }
 
+int skill_modify_active_dots(int player_index, float dmg_mult, float rem_dur_mult) {
+    if (player_index < 0 || player_index >= 2 || !g_base) return 0;
+    if (dmg_mult < 0.0f) dmg_mult = 0.0f;
+    if (rem_dur_mult <= 0.0f) rem_dur_mult = 1.0f;
+    void* pc = (player_index == 0) ? g_p0_controller : g_p1_controller;
+    if (!pc || !obj_ok(pc)) return 0;
+    void* bc = *(void**)((char*)pc + 0x88);
+    if (!bc || !obj_ok(bc)) return 0;
+    int count = 0;
+    PROTECT({
+        void* list = *(void**)((char*)bc + 0x40);
+        if (!list || !obj_ok(list)) list = *(void**)((char*)bc + 0x20);
+        if (list && obj_ok(list)) {
+            void* items = *(void**)((char*)list + 0x10);
+            int32_t size = *(int32_t*)((char*)list + 0x18);
+            void* ref_del = *(void**)((char*)bc + 0x30); // BuffRefreshed delegate
+            typedef void (*fn_action_buff_invoke)(void*, void*, void*);
+            fn_action_buff_invoke del_inv = (fn_action_buff_invoke)(g_base + 0x01539C40);
+            if (items && obj_ok(items) && size > 0 && size < 128) {
+                for (int i = 0; i < size; i++) {
+                    void* buff = *(void**)((char*)items + 0x20 + i * 8);
+                    if (!buff || !obj_ok(buff)) continue;
+                    if (*(uint8_t*)((char*)buff + 0x6C)) continue; // _isStopped
+                    void* bt_obj = *(void**)((char*)buff + 0x10);  // _buffType
+                    char bt[64] = {0};
+                    if (bt_obj && obj_ok(bt_obj)) read_str(bt_obj, bt, sizeof(bt));
+                    if (strncmp(bt, "dmg_", 4) != 0 && strcmp(bt, "acid") != 0) continue;
+                    float orig_dur = *(float*)((char*)buff + 0x4C);
+                    float dur = *(float*)((char*)buff + 0x48);
+                    float elapsed = *(float*)((char*)buff + 0x50);
+                    if (dur <= 0.0f || elapsed >= dur) continue;
+                    // Guard against re-scaling the same DoT instance if rem_dur_mult > 1.0
+                    if (rem_dur_mult > 1.05f && orig_dur > 0.0f && dur > orig_dur * 1.15f) continue;
+                    *(float*)((char*)buff + 0x40) *= dmg_mult; // _originalModifier
+                    *(float*)((char*)buff + 0x44) *= dmg_mult; // _amount
+                    float rem = dur - elapsed;
+                    *(float*)((char*)buff + 0x48) = elapsed + rem * rem_dur_mult;
+                    if (ref_del && obj_ok(ref_del) && del_inv) {
+                        del_inv(ref_del, buff, NULL);
+                    }
+                    count++;
+                }
+            }
+        }
+        if (count > 0) {
+            flog("SKILL_MODIFY_DOTS: P%d modified %d DOT buff(s) (dmg_mult=%.3f, rem_dur_mult=%.2f)",
+                 player_index, count, dmg_mult, rem_dur_mult);
+        }
+    });
+    return count;
+}
+
 uint64_t skill_get_block_enter_ms(int player_index) {
     return (player_index == 0) ? g_p0_block_enter_ms : g_p1_block_enter_ms;
 }

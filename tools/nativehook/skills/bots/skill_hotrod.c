@@ -2,72 +2,120 @@
 #include "../skill_env.h"
 #include <string.h>
 
-// ===========================================================================
-// 热破 (Hot Rod TLK) 技能模块
-// Bot ID: hotrod_cin_tlk
-// ===========================================================================
-// 1. [3086] 重击：眩晕 (Heavy Stun)
-// 2. [3089] 远程减速：能量获取率减益 (Deceleration Power Gain Rate Debuff)
-// 3. [3099] SP2：减速时间场 (SP2 Deceleration Bubble)
-// 4. [3100] SP3：超载减速 (SP3 Deceleration Bubble)
-//
-// 核心机制：减速 (Deceleration - 克制规避)
-// 当对手受到减速效果时，其时间流速被阻滞，绝对禁止闪避 (近战规避/远程规避均归零)。
-// ===========================================================================
+static int hotrod_is_self(const char* bid) {
+    return (bid != NULL && strstr(bid, "hotrod") != NULL);
+}
 
-static int      s_decel_active[2] = {0, 0};
-static uint64_t s_decel_end_ms[2] = {0, 0};
+static void hotrod_apply_decel(int attacker_p, int target_p, float dur_s, const char* src) {
+    skill_apply_buff_dur(target_p, "hotrod_deceleration", dur_s);
+    skill_apply_buff_dur(attacker_p, "hotrod_decel_crit_rate", 2.8f);
+    skill_log("HOTROD_DECEL: P%d (%s) applied Deceleration (%.1fs) to P%d -> +18%% crit rate (2.8s)",
+              attacker_p, src, dur_s, target_p);
+}
 
-static void hotrod_on_buff_applied(SkillBuffAppliedContext* ctx) {
-    if (!ctx || !ctx->modifier_id) return;
-    uint64_t now_ms = skill_now_ms();
+static void hotrod_on_special_state(int player_index, int sp_level, int entered) {
+    if (player_index < 0 || player_index >= 2) return;
+    if (!hotrod_is_self(skill_get_bot_id(player_index))) return;
 
-    // 减速 Debuff 激活检测
-    if (strstr(ctx->modifier_id, "decel") != NULL ||
-        strstr(ctx->modifier_id, "hotrod_sp2_deceleration") != NULL ||
-        strstr(ctx->modifier_id, "hotrod_sp3_deceleration") != NULL) {
-        int tp = ctx->target_player_index;
-        s_decel_active[tp] = 1;
-        float dur = (ctx->override_duration > 0.0f) ? ctx->override_duration : 6.0f;
-        s_decel_end_ms[tp] = now_ms + (uint64_t)(dur * 1000.0f);
-        skill_overlay("[%s] 陷入热破时间减速场！规避能力彻底封锁 (持续 %.1fs)",
-                      tp == 0 ? "我方" : "敌方", dur);
-        skill_log("HOTROD: Deceleration applied to P%d for %.1fs, evasion disabled", tp, dur);
+    if (entered && sp_level >= 1 && sp_level <= 3) {
+        // 觉醒技 加速：发动瞬间 +120% 能量功率 + 30% 远程规避 (7.0s)
+        skill_apply_buff_dur(player_index, "hotrod_sig_accel_power", 7.0f);
+        skill_apply_buff_dur(player_index, "hotrod_sig_accel_evade", 7.0f);
+        skill_log("HOTROD_SIG: P%d SP%d activated -> Acceleration (+120%% power rate, 30%% ranged evade, 7.0s)",
+                  player_index, sp_level);
+
+        // SP1: 76% 概率获得 +75% 暴击伤害增益 (4.0s)
+        if (sp_level == 1 && skill_random_float() < 0.76f) {
+            skill_apply_buff_dur(player_index, "hotrod_sp1_crit_dmg", 4.0f);
+            skill_log("HOTROD_SP1: P%d gained +75%% Crit Damage (4.0s)", player_index);
+        }
     }
+}
+
+static int hotrod_on_power_gain_rate(int player_index, float* out_mult) {
+    if (player_index < 0 || player_index >= 2 || !out_mult) return 0;
+
+    // 1. 热破自身处于觉醒加速状态 -> +120% 能量功率 (2.20x)
+    if (hotrod_is_self(skill_get_bot_id(player_index)) &&
+        skill_has_buff(player_index, "hotrod_sig_accel_power")) {
+        *out_mult = 2.20f;
+        return 1;
+    }
+
+    // 2. 对手处于热破减速状态 -> 每层 -37.5% 能量功率 (3层归零)
+    int decel_cnt = skill_count_buffs(player_index, "hotrod_deceleration");
+    if (decel_cnt > 0) {
+        float m = 1.0f - 0.375f * (float)decel_cnt;
+        if (m < 0.0f) m = 0.0f;
+        *out_mult = m;
+        return 1;
+    }
+    return 0;
 }
 
 static int hotrod_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
     if (!ctx || !out_evade) return 0;
-    uint64_t now_ms = skill_now_ms();
-
     int p = ctx->player_index;
-    if (s_decel_active[p]) {
-        if (now_ms < s_decel_end_ms[p]) {
-            // 减速压制：强行判定闪避失败！
-            *out_evade = 0;
-            skill_overlay("[%s] 减速压制！禁止闪避！", p == 0 ? "我方" : "敌方");
-            skill_log("HOTROD: Evade denied on P%d due to active deceleration bubble", p);
-            return 1; // 已接管并覆盖判定
-        } else {
-            s_decel_active[p] = 0;
+
+    // 1. 减速中的目标彻底禁止任何规避
+    if (skill_has_buff(p, "hotrod_deceleration")) {
+        *out_evade = 0;
+        skill_log("HOTROD: P%d evade denied due to Deceleration", p);
+        return 1;
+    }
+
+    // 2. 热破加速期间 30% 几率规避远程攻击
+    if (ctx->is_ranged && hotrod_is_self(ctx->bot_id) &&
+        skill_has_buff(p, "hotrod_sig_accel_evade")) {
+        if (skill_random_float() < 0.30f) {
+            *out_evade = 1;
+            skill_log("HOTROD_SIG: P%d evaded ranged attack during Acceleration!", p);
+            return 1;
         }
     }
     return 0;
 }
 
-static void hotrod_on_fight_reset(int player_index) {
-    if (player_index >= 0 && player_index < 2) {
-        s_decel_active[player_index] = 0;
-        s_decel_end_ms[player_index] = 0;
+static void hotrod_on_hit_connected(SkillHitContext* ctx) {
+    if (!ctx) return;
+    if (!hotrod_is_self(ctx->attacker_bot_id)) return;
+    int ap = ctx->attacker_player_index;
+    int tp = ctx->target_player_index;
+
+    // 1. 远程攻击命中或被防御时：60% 概率施加 3.2s 减速
+    if (ctx->is_ranged && skill_random_float() < 0.60f) {
+        hotrod_apply_decel(ap, tp, 3.2f, "ranged");
+    }
+
+    // 2. 非格挡命中判定
+    if (!ctx->is_blocked) {
+        // 重击暴击 40% 眩晕 1.5s + 重击命中 40% 眩晕 1.2s
+        if (ctx->is_heavy) {
+            if (ctx->is_crit && skill_random_float() < 0.40f) {
+                skill_apply_buff_dur(tp, "hotrod_heavy_crit_stun", 1.5f);
+                skill_stun_player(tp, 1.5f);
+                skill_log("HOTROD_HEAVY: P%d Heavy Crit stunned P%d (1.5s)", ap, tp);
+            } else if (skill_random_float() < 0.40f) {
+                skill_apply_buff_dur(tp, "hotrod_heavy_hit_stun", 1.2f);
+                skill_stun_player(tp, 1.2f);
+                skill_log("HOTROD_HEAVY: P%d Heavy Hit stunned P%d (1.2s)", ap, tp);
+            }
+        }
+
+        // SP2 最后1击施加减速 8.0s；SP3 最后1击施加减速 23.6s
+        if (ctx->special_index == 2 && ctx->is_last_hit) {
+            hotrod_apply_decel(ap, tp, 8.0f, "SP2");
+        } else if (ctx->special_index == 3 && ctx->is_last_hit) {
+            hotrod_apply_decel(ap, tp, 23.6f, "SP3");
+        }
     }
 }
 
 BotSkillModule g_module_hotrod = {
-    .bot_prefix       = "hotrod",
-    .on_hit_connected = NULL,
-    .on_buff_gated    = NULL,
-    .on_buff_applied  = hotrod_on_buff_applied,
-    .on_evade_check   = hotrod_on_evade_check,
-    .on_test_roll     = NULL,
-    .on_fight_reset   = hotrod_on_fight_reset,
+    .bot_prefix        = "hotrod",
+    .display_name_zh   = "热破",
+    .on_special_state  = hotrod_on_special_state,
+    .on_power_gain_rate = hotrod_on_power_gain_rate,
+    .on_evade_check    = hotrod_on_evade_check,
+    .on_hit_connected  = hotrod_on_hit_connected,
 };

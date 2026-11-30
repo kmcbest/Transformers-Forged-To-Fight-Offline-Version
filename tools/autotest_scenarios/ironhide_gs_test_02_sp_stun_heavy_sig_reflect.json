@@ -1,0 +1,47 @@
+{
+  "active": true,
+  "name": "ironhide_gs_test_02_sp_stun_heavy_sig_reflect",
+  "banner": "#2 G1 Ironhide: SP1/SP2/SP3, Armor-Consume Stun + Heavy +200% Dmg, Sig Trithyllium Reflect",
+  "qid": "1.1.1",
+  "player_invincible": 0,
+  "p0": {
+    "bid": "ironhide_gs_kabam",
+    "mana": 3.0,
+    "hp_ratio": 0.70
+  },
+  "p1": {
+    "bid": "optimusprime_cin_tf",
+    "mana": 0.0,
+    "freeze_ai": 1,
+    "invincible_dummy": 1
+  },
+  "auto_fight": 0,
+  "max_duration_ms": 26000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1000 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 6500 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 300 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 20000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "ironhide_gs_sig_melee_reflect", "min_count": 1 },
+      { "target": "P0", "mod_substr": "ironhide_sp2_unstoppable", "min_count": 1 },
+      { "target": "P0", "mod_substr": "ironhide_sp1_melee_buff", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "IRONHIDE_GS_SIG: P0 HP=", "min_count": 1 },
+      { "substr": "IRONHIDE_GS_SP2: P0 exited -> 7s Unstoppable", "min_count": 1 },
+      { "substr": "IRONHIDE_GS_SP1: P0 exited -> +35% melee buff", "min_count": 1 }
+    ]
+  }
+}

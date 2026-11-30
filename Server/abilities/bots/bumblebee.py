@@ -48,6 +48,7 @@ from ..core import (
     make_crit_damage_statmod,
     make_power_lock_statmod,
     make_attack_boost_statmod,
+    make_shock_statmod,
     validate_statmod,
     validate_appear,
     validate_color_code,
@@ -285,5 +286,26 @@ def build_bumblebee_abilities(base_hp: float = 30000.0, base_atk: float = 3000.0
     m_sp3_crit["bumblebee_sp3_crit_rate"]["st"] = 20
     mods.update(m_sp3_crit)
     appears.update(a_sp3_crit)
+
+    # -------------------------------------------------------------------------
+    # 7. 被动 - 护盾崩解 (暴击清除全部护盾并施加 90% ATK 震击 5 秒)
+    # -------------------------------------------------------------------------
+    m_sb_shock, a_sb_shock = make_shock_statmod(
+        mod_id="bumblebee_shield_break_shock",
+        duration=5.0,
+        total_dmg=float(round(base_atk * 0.90)),
+        chance=1.0,
+        trigger="",
+        trigger_scope="",
+        appr_id="appr_bumblebee_shield_break",
+        callout_text="护盾崩解",
+        pua_icon="\uE807",
+        stackable=True,
+        max_stacks=5,
+    )
+    for app in a_sb_shock.values():
+        app["l"] = ""
+    mods.update(m_sb_shock)
+    appears.update(a_sb_shock)
 
     return mods, appears, buffs

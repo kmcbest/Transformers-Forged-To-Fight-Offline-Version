@@ -80,8 +80,8 @@ def build_wheeljack_abilities(base_hp: float = 32402.0, base_atk: float = 2306.0
         mods.update(m_shock)
         appears.update(a_shock)
 
-        # 能量流失: 由 Native Hook 统一根据能量升级数量动态结算与精准施加
-        leak_drain = 1.0 if sp_key in ("sp2", "sp3") else 0.50
+        # 能量流失: 30% 基础几率, 3秒扣除1格能量的40% (由 Native Hook 动态结算)
+        leak_drain = 0.40
         m_leak, a_leak = make_power_leak_statmod(
             mod_id=f"wheeljack_{sp_key}_leak",
             duration=3.0,
@@ -311,7 +311,7 @@ def build_wheeljack_abilities(base_hp: float = 32402.0, base_atk: float = 2306.0
         "c": 1.0,
         "m": 0.20,
         "d": -1.0,
-        "s": "none",
+        "s": "stack",
         "ta": "self",
         "mt": "buff",
         "v": "",

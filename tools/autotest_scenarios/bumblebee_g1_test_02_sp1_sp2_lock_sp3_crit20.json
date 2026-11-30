@@ -1,0 +1,31 @@
+{
+  "active": true,
+  "name": "bumblebee_g1_test_02_sp1_sp2_lock_sp3_crit20",
+  "banner": "#2 G1 Bumblebee: SP1 +60% Crit Dmg, SP2 First Hit 10s Power Lock, SP3 20x Crit Rate Consume",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": { "bid": "bumblebee_gs_kabam", "mana": 3.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "freeze_ai": 1, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 24000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2000 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1500 }
+  ],
+  "p1_script": [ { "action": "WAIT", "duration_ms": 22000 } ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "bumblebee_sp3_crit_rate", "min_count": 10 },
+      { "target": "P1", "mod_substr": "bumblebee_sp2_power_lock", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "BUMBLEBEE_GS_SP3: P0 last hit -> 20x Crit Rate", "min_count": 1 },
+      { "substr": "BUMBLEBEE_GS_SP2: P0 first hit -> Power Lock 10s", "min_count": 1 }
+    ]
+  }
+}

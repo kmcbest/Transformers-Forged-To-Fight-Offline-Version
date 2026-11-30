@@ -1,0 +1,31 @@
+{
+  "active": true,
+  "name": "hound_test_02_heavy_sp1_sp2_sp3_sig",
+  "banner": "#2 Hound: Heavy Armor/CritRes, SP1 Burn, SP2 Bleed/Burn, SP3 Armor/CritRes, Sig Ballerina",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": { "bid": "hound_cin_tlk", "mana": 3.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "freeze_ai": 1, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 24000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1500 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2000 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1200 }
+  ],
+  "p1_script": [ { "action": "WAIT", "duration_ms": 22000 } ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "hound_sp1_burn", "min_count": 1 },
+      { "target": "P0", "mod_substr": "hound_armor_up", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "HOUND_SP1: P0 Inferno last hit -> Burn", "min_count": 1 }
+    ]
+  }
+}

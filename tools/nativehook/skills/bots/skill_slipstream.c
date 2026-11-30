@@ -89,7 +89,7 @@ static void slipstream_on_hit_connected(SkillHitContext* ctx) {
                                       skill_has_buff(ap, "dmg_shock") || skill_has_buff(ap, "shock") ||
                                       skill_has_buff(ap, "dmg_burn")  || skill_has_buff(ap, "burn");
             if (!self_has_dmg_debuff) {
-                float opp_mana = 0.0f; // 结合对方能量
+                float opp_mana = skill_get_mana(tp); // 结合对方当前能量 (0..3格)
                 float backstab_chance = 0.60f + 0.12f * opp_mana;
                 if (backstab_chance > 0.96f) backstab_chance = 0.96f;
                 float roll_bs = skill_random_float();
@@ -249,16 +249,33 @@ static void slipstream_on_fight_reset(int player_index) {
     }
 }
 
+static int slipstream_on_ranged_pierce_check(int player_index, int atk_level) {
+    if (player_index < 0 || player_index >= 2) return 0;
+    const char* bid = skill_get_bot_id(player_index);
+    if (!bid || strstr(bid, "slipstream") == NULL) return 0;
+    if ((atk_level == 8 || atk_level == 4) && (s_is_heavy_active[player_index] || skill_is_heavy_attacking(player_index))) {
+        return 1;
+    }
+    return 0;
+}
+
+static int slipstream_on_power_gain_rate(int player_index, float* out_mult) {
+    if (player_index < 0 || player_index >= 2 || !out_mult) return 0;
+    if (skill_has_buff(player_index, "slipstream_power_drain")) {
+        *out_mult = 0.70f;
+        return 1;
+    }
+    return 0;
+}
+
 BotSkillModule g_module_slipstream = {
-    .bot_prefix         = "slipstream",
-    .on_hit_connected   = slipstream_on_hit_connected,
-    .on_buff_gated      = NULL,
-    .on_buff_applied    = NULL,
-    .on_evade_check     = slipstream_on_evade_check,
-    .on_test_roll       = NULL,
-    .on_power_gain_rate = NULL,
-    .on_reflect_proj    = NULL,
-    .on_fight_reset     = slipstream_on_fight_reset,
-    .on_simulation_tick = slipstream_on_simulation_tick,
-    .on_attack_start    = slipstream_on_attack_start,
+    .bot_prefix             = "slipstream",
+    .display_name_zh        = "滑流",
+    .on_hit_connected       = slipstream_on_hit_connected,
+    .on_evade_check         = slipstream_on_evade_check,
+    .on_ranged_pierce_check = slipstream_on_ranged_pierce_check,
+    .on_power_gain_rate     = slipstream_on_power_gain_rate,
+    .on_fight_reset         = slipstream_on_fight_reset,
+    .on_simulation_tick     = slipstream_on_simulation_tick,
+    .on_attack_start        = slipstream_on_attack_start,
 };

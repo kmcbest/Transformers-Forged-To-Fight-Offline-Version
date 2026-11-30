@@ -112,6 +112,51 @@ def build_soundwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
     validate_appear(appr_sp2_power_flow)
     appears[appr_sp2_power_flow["id"]] = appr_sp2_power_flow
 
+    # 1.3 觉醒技 音波护盾外观 (蓝色防御图标)
+    appr_sonic_shield = make_statmod_appearance(
+        appr_id="appr_soundwave_sonic_shield",
+        callout_text="音波护盾",
+        desc="提升对能量攻击35%的抗性，并有90%的概率反射远程攻击造成140%伤害",
+        pua_icon="\uE911",
+        color=AbilityColor.BLUE_DEFENSE,
+        show_callout=True,
+    )
+    validate_appear(appr_sonic_shield)
+    appears[appr_sonic_shield["id"]] = appr_sonic_shield
+
+    # 1.4 觉醒技 音波护盾修饰器 (每充满1格能量由 Native Hook 触发 9 秒)
+    mod_sonic_shield = {
+        "id": "soundwave_sig_sonic_shield",
+        "t": "armor",
+        "tm": "",
+        "tr": [],
+        "uit": [],
+        "pri": 0,
+        "trm": 0.0,
+        "trs": "",
+        "trr": "repeat",
+        "c": 1.0,
+        "m": 0.35,
+        "d": 9.0,
+        "s": "none",
+        "ta": "self",
+        "mt": "buff",
+        "v": "",
+        "ms": "",
+        "st": 1,
+        "g": "sonic_shield",
+        "gc": 0.0,
+        "gcv": "",
+        "rcv": "",
+        "ti": 0,
+        "a": ["appr_soundwave_sonic_shield"],
+        "au": [],
+        "rh": 0.0,
+        "ra": 0.0,
+    }
+    validate_statmod(mod_sonic_shield)
+    mods[mod_sonic_shield["id"]] = mod_sonic_shield
+
     # =========================================================================
     # 2. 被动能力：重击震击与特殊能量涌动 (ID: 3395, 3396)
     # =========================================================================
@@ -163,20 +208,20 @@ def build_soundwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
     validate_statmod(mod_no_basic_mana)
     mods[mod_no_basic_mana["id"]] = mod_no_basic_mana
 
-    # 2.3 重击命中获得能量涌动: 每秒产生 5.7% 最大能量 (51.3 Mana/s) (ID: 3396)
+    # 2.3 重击命中获得能量涌动: 每秒产生 5.7% 最大能量，直到充满2格或释放特殊技 (无倒计时，由 Native Hook 驱动)
     mod_heavy_power_flow = {
         "id": "soundwave_heavy_power_flow",
         "t": "power_gain",
         "tm": "",
-        "tr": ["onHit"],
-        "uit": ["onHit"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
-        "trs": "level=Heavy",
+        "trs": "",
         "trr": "repeat",
         "c": 1.0,
         "m": 51.3,
-        "d": 12.0,
+        "d": -1.0,
         "s": "none",
         "ta": "self",
         "mt": "buff",
@@ -246,7 +291,7 @@ def build_soundwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
     mods.update(m_sp2_shock)
     appears.update(a_sp2_shock)
 
-    # 4.2 SP2 最后一击获得能量涌动: 每秒产生 6.7% 最大能量 (60.3 Mana/s) (ID: 3401)
+    # 4.2 SP2 最后一击获得能量涌动: 每秒产生 6.7% 最大能量，直到充满3格或释放特殊技 (无倒计时，由 Native Hook 驱动)
     mod_sp2_power_flow = {
         "id": "soundwave_sp2_power_flow",
         "t": "power_gain",
@@ -259,7 +304,7 @@ def build_soundwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         "trr": "repeat",
         "c": 1.0,
         "m": 60.3,
-        "d": 15.0,
+        "d": -1.0,
         "s": "none",
         "ta": "self",
         "mt": "buff",

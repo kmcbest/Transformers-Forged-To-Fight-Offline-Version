@@ -1,0 +1,37 @@
+{
+  "active": true,
+  "name": "mirage_test_01_power_flow_heavy_purify_shield",
+  "banner": "#1 Mirage: Power Flow (+30%), Heavy Range Pierce + Purify Burn, Opponent SP Shield (-90% Ranged/Crit)",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": {
+    "bid": "mirage_gs_deluxe2016",
+    "mana": 0.0,
+    "hp_ratio": 1.0,
+    "initial_buffs": [ { "id": "optimusprime_sg_cycle_burn", "dur": 10.0, "stacks": 1 } ]
+  },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 1.5, "freeze_ai": 1, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 18000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 2000 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 12000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "mirage_heavy_range_evade", "min_count": 1 },
+      { "target": "P0", "mod_substr": "mirage_special_shield", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "MIRAGE_HEAVY: P0 purified all burn debuffs", "min_count": 1 },
+      { "substr": "MIRAGE_SHIELD: P1 activated SP1", "min_count": 1 }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "active": true,
+  "name": "ironhide_gs_test_01_armor_melee_m2_purify",
+  "banner": "#1 G1 Ironhide: Opener 5x Armor, Struck Armor, Armor->Melee, M2 Refresh, Block 1.5s Purify",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": {
+    "bid": "ironhide_gs_kabam",
+    "mana": 0.0,
+    "hp_ratio": 1.0,
+    "initial_buffs": [
+      { "id": "arcee_headshot_dot", "dur": 15.0, "stacks": 2 }
+    ]
+  },
+  "p1": {
+    "bid": "arcee_gs_deluxe2014",
+    "mana": 0.0,
+    "freeze_ai": 1,
+    "invincible_dummy": 1
+  },
+  "auto_fight": 0,
+  "max_duration_ms": 20000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "BLOCK", "duration_ms": 2000 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "MEDIUM", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 1500 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 3500 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 14000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "ironhide_gs_passive_armor_up", "min_count": 5 },
+      { "target": "P0", "mod_substr": "ironhide_gs_block_purify", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "IRONHIDE_GS: P0 battle start -> applied 5x 4% armor", "min_count": 1 },
+      { "substr": "IRONHIDE_GS_PURIFY: P0 blocked 1.5s", "min_count": 1 },
+      { "substr": "IRONHIDE_GS_M2: P0 M2 hit", "min_count": 1 }
+    ]
+  }
+}

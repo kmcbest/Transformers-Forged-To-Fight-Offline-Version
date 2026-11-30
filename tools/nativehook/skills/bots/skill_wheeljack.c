@@ -11,7 +11,7 @@
 // ===========================================================================
 // 1. [特殊技 1/2/3 - 科技三合一]
 //    - 60% 基础几率施加震击 (200% ATK, 6秒，每个进攻升级+20%)
-//    - 能量流失 (SP1: 50% 基础几率; SP2/SP3: 100% 基础几率，每个能量升级+20%)
+//    - 能量流失 (30% 基础几率，3秒内扣除1格能量40%，每个能量升级+20%)
 //    - 10% 基础几率造成眩晕 (3秒，每个防御升级+20%)
 // 2. [觉醒技 - 力量护盾]
 //    - 生命值跌破 75%、50%、25% 时各触发一次 8 秒 100% 减伤力量护盾
@@ -155,8 +155,8 @@ static void wheeljack_on_hit_connected(SkillHitContext* ctx) {
                 skill_log("WHEELJACK_SHOCK: P%d applied %s on P%d (chance=%.2f)", ap, mod_shock, tp, shock_chance);
             }
 
-            // b) 能量流失: SP1 基础 50%, SP2/SP3 基础 100% + 每个能量升级 20%
-            float leak_chance = ((sp == 1) ? 0.50f : 1.0f) + (float)pow_up * 0.20f;
+            // b) 能量流失: 基础 30% + 每个能量升级 20%
+            float leak_chance = 0.30f + (float)pow_up * 0.20f;
             if (skill_random_float() < leak_chance) {
                 skill_apply_buff_dur(tp, mod_leak, 3.0f);
                 skill_apply_buff_dur(tp, "power_leak", 3.0f);

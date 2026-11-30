@@ -93,15 +93,14 @@ static void kickback_on_hit_connected(SkillHitContext* ctx) {
             }
         }
 
-        // 1.5. L4 / M2 踢击命中赋予暴击几率增益
+        // 1.5. L4 / M2 踢击命中提示
         if (!ctx->is_ranged && ctx->special_index == 0 && !ctx->is_heavy &&
-            (ctx->hit_index == 1 || ctx->hit_index >= 3 || ctx->is_last_hit)) {
+            ((ctx->action_type == 1 && ctx->hit_index == 3) || (ctx->action_type == 2 && ctx->hit_index == 1))) {
             skill_apply_buff_dur(ap, "kickback_crit_rate", 0.5f);
         }
 
-        // 2. 对手处于能量流失时，反冲近战攻击能量获取提升 50%
+        // 2. 对手处于能量流失时，反冲近战攻击能量获取提升 50% (由 on_power_gain_rate 驱动，此处仅挂提示)
         if (!ctx->is_ranged && ctx->special_index == 0 && skill_has_buff(tp, "power_leak")) {
-            skill_add_mana(ap, 0.05f * 0.50f); // 额外补充 50% 能量获取
             skill_apply_buff_dur(ap, "kickback_power_rate", 1.0f);
         }
 
@@ -142,8 +141,6 @@ static void kickback_on_hit_connected(SkillHitContext* ctx) {
                 for (int i = 0; i < leak_count && i < 5; i++) {
                     skill_apply_buff_dur(tp, "kickback_sp1_shock", 5.0f);
                 }
-                float extra_shock_dmg = ctx->base_damage * 0.40f * (float)leak_count;
-                ctx->modified_damage += extra_shock_dmg;
                 skill_overlay("[%s] SP1 伤口震击！对%d层能量流失触发感电！",
                               ap == 0 ? "反冲" : "敌方反冲", leak_count);
                 skill_log("KICKBACK_SP1_SHOCK: P%d applied %d stacks of shock on P%d", ap, leak_count, tp);
@@ -161,13 +158,14 @@ static void kickback_on_hit_connected(SkillHitContext* ctx) {
             }
         }
 
-        // 6. SP3：终极流失与修复
+        // 6. SP3：终极流失与修复 (每层能量流失 5 秒内修复 3% 最大生命值)
         if (ctx->special_index == 3 && ctx->is_last_hit) {
             int leak_count = skill_count_buffs(tp, "power_leak");
             if (leak_count > 0) {
+                float heal_amt = skill_get_max_hp(ap) * 0.03f;
                 for (int i = 0; i < leak_count && i < 5; i++) {
                     skill_apply_buff_dur(ap, "kickback_sp3_repair", 5.0f);
-                    skill_heal(ap, 500.0f); // 修复 3% HP
+                    skill_heal(ap, heal_amt);
                 }
                 skill_overlay("[%s] SP3 能量吸血修复！修复生命值！", ap == 0 ? "反冲" : "敌方反冲");
             }
@@ -175,20 +173,24 @@ static void kickback_on_hit_connected(SkillHitContext* ctx) {
     }
 }
 
-static void kickback_on_dodge_enter(int player_index) {
-    if (player_index < 0 || player_index >= 2) return;
-    uint64_t now_ms = skill_now_ms();
-    // 反冲前冲或闪避获得 2 秒 35% 近战规避增益
-    s_dash_evade_end_ms[player_index] = now_ms + 2000;
-    skill_apply_buff_dur(player_index, "kickback_dash_evade", 2.0f);
-    skill_log("KICKBACK_EVADE_GAIN: P%d gained 35%% melee evade for 2s", player_index);
+static void kickback_on_attack_ended(SkillAttackEndContext* ctx) {
+    if (!ctx) return;
+    int ap = ctx->attacker_player_index;
+    if (ap < 0 || ap >= 2) return;
+    if (!ctx->attacker_bot_id || strstr(ctx->attacker_bot_id, "kickback") == NULL) return;
+
+    // 反冲的攻击（前冲/近战）被对手闪避时，获得 2 秒 35% 近战规避增益
+    if (ctx->is_missed && (ctx->flags & HIT_FLAG_EVADED) != 0) {
+        s_dash_evade_end_ms[ap] = skill_now_ms() + 2000ULL;
+        skill_apply_buff_dur(ap, "kickback_dash_evade", 2.0f);
+        skill_log("KICKBACK_EVADE_GAIN: P%d attack evaded -> gained 35%% melee evade for 2s", ap);
+    }
 }
 
 static int kickback_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
     if (!ctx || !out_evade) return 0;
     if (ctx->bot_id && strstr(ctx->bot_id, "kickback") != NULL) {
         int p = ctx->player_index;
-        // 近战规避增益生效中：35% 几率闪避近战攻击
         if (!ctx->is_ranged && skill_has_buff(p, "kickback_dash_evade")) {
             float roll = skill_random_float();
             if (roll < 0.35f) {
@@ -201,12 +203,36 @@ static int kickback_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
     return 0;
 }
 
-static int kickback_on_test_roll(SkillTestRollContext* ctx, int* out_res) {
-    (void)out_res;
-    if (!ctx || !ctx->owner_bot_id || strstr(ctx->owner_bot_id, "kickback") == NULL) return 0;
-    if (!ctx->is_ranged && ctx->current_special_index == 0 && !ctx->is_heavy &&
-        (ctx->last_hit_index == 1 || ctx->last_hit_index >= 3) && ctx->p_chance) {
-        *ctx->p_chance += 0.30f;
+static int kickback_on_crit_chance_mod(int player_index, int atk_level, float* out_bonus) {
+    if (player_index < 0 || player_index >= 2 || !out_bonus) return 0;
+    const char* bid = skill_get_bot_id(player_index);
+    if (!bid || strstr(bid, "kickback") == NULL) return 0;
+
+    if ((atk_level == 1 && skill_get_combo_light_index(player_index) == 4) ||
+        (atk_level == 2 && skill_get_combo_medium_index(player_index) == 2)) {
+        *out_bonus += 0.30f;
+        return 1;
+    }
+    return 0;
+}
+
+static int kickback_on_power_gain_rate(int player_index, float* out_mult) {
+    if (player_index < 0 || player_index >= 2 || !out_mult) return 0;
+
+    // 1. 对手被挂 T-齿轮破坏 -> 能量功率 -30%
+    if (skill_has_buff(player_index, "kickback_tcog_disrupt")) {
+        *out_mult = 0.70f;
+        return 1;
+    }
+
+    // 2. 反冲自身攻击带有能量流失的对手 -> 近战能量功率 +50%
+    const char* bid = skill_get_bot_id(player_index);
+    if (bid && strstr(bid, "kickback") != NULL) {
+        int opp = 1 - player_index;
+        if (skill_has_buff(opp, "power_leak")) {
+            *out_mult = 1.50f;
+            return 1;
+        }
     }
     return 0;
 }
@@ -220,10 +246,12 @@ static void kickback_on_fight_reset(int player_index) {
 
 BotSkillModule g_module_kickback = {
     .bot_prefix         = "kickback",
+    .display_name_zh    = "反冲",
     .on_hit_connected   = kickback_on_hit_connected,
     .on_attack_start    = kickback_on_attack_start,
-    .on_dodge_enter     = kickback_on_dodge_enter,
+    .on_attack_ended    = kickback_on_attack_ended,
     .on_evade_check     = kickback_on_evade_check,
-    .on_test_roll       = kickback_on_test_roll,
+    .on_crit_chance_mod = kickback_on_crit_chance_mod,
+    .on_power_gain_rate = kickback_on_power_gain_rate,
     .on_fight_reset     = kickback_on_fight_reset,
 };

@@ -1,0 +1,30 @@
+{
+  "active": true,
+  "name": "hotrod_test_02_sig_accel_sp1_sp2",
+  "banner": "#2 Hot Rod: Sig Acceleration (+120% Power, 30% Ranged Evade 7s), SP1 Crit Dmg, SP2 8s Decel",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": { "bid": "hotrod_cin_tlk", "mana": 3.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "arcee_gs_deluxe2014", "mana": 0.0, "freeze_ai": 1, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 20000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2200 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1500 }
+  ],
+  "p1_script": [ { "action": "WAIT", "duration_ms": 19000 } ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "hotrod_sig_accel_power", "min_count": 1 },
+      { "target": "P0", "mod_substr": "hotrod_sig_accel_evade", "min_count": 1 },
+      { "target": "P1", "mod_substr": "hotrod_deceleration", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "HOTROD_SIG: P0 SP2 activated -> Acceleration", "min_count": 1 },
+      { "substr": "HOTROD_DECEL: P0 (SP2) applied Deceleration (8.0s)", "min_count": 1 }
+    ]
+  }
+}

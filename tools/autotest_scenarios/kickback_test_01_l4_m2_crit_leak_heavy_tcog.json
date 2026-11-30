@@ -1,0 +1,37 @@
+{
+  "active": true,
+  "name": "kickback_test_01_l4_m2_crit_leak_heavy_tcog",
+  "banner": "#1 Kickback: L4/M2 +30% Crit, Crit Power Leak, Heavy Cleanse/Dispel & T-Cog Sabotage",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": {
+    "bid": "kickback_gs_kabam",
+    "mana": 0.0,
+    "hp_ratio": 1.0,
+    "initial_buffs": [
+      { "id": "optimusprime_sg_cycle_shock", "dur": 10.0, "stacks": 1 }
+    ]
+  },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "freeze_ai": 1, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 20000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 5 },
+    { "action": "WAIT", "duration_ms": 1200 }
+  ],
+  "p1_script": [ { "action": "WAIT", "duration_ms": 19000 } ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "kickback_heavy_power_gain", "min_count": 1 },
+      { "target": "P0", "mod_substr": "kickback_crit_rate", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "KICKBACK_CLEANSE: P0 cleansed", "min_count": 1 }
+    ]
+  }
+}

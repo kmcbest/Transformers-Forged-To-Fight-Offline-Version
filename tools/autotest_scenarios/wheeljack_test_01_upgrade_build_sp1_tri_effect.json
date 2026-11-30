@@ -1,0 +1,30 @@
+{
+  "active": true,
+  "name": "wheeljack_test_01_upgrade_build_sp1_tri_effect",
+  "banner": "#1 Wheeljack: Heavy 4s Upgrade Build, SP1 Tri-Effect (Shock 200% / Power Leak 40% / Stun)",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": { "bid": "wheeljack_gs_mp20", "mana": 1.5, "hp_ratio": 1.0 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 2.0, "freeze_ai": 1, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 18000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4500 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 6000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 18000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "wheeljack_upgrade_building", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "WHEELJACK_UPGRADE: P0 gained", "min_count": 1 }
+    ]
+  }
+}

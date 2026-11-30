@@ -61,6 +61,9 @@ extern BotSkillModule g_module_bumblebee_g1;
 extern BotSkillModule g_module_chromia;
 extern BotSkillModule g_module_cliffjumper;
 extern BotSkillModule g_module_optimus_sg;
+extern BotSkillModule g_module_ironhide_gs;
+extern BotSkillModule g_module_hound;
+extern BotSkillModule g_module_mirage;
 extern BotSkillModule g_module_ratchet;
 extern BotSkillModule g_module_rodimus;
 extern BotSkillModule g_module_sunstreaker;
@@ -100,6 +103,9 @@ static const BotSkillModule* s_registry[] = {
     &g_module_chromia,
     &g_module_cliffjumper,
     &g_module_optimus_sg,
+    &g_module_ironhide_gs,
+    &g_module_hound,
+    &g_module_mirage,
     &g_module_ratchet,
     &g_module_rodimus,
     &g_module_sunstreaker,

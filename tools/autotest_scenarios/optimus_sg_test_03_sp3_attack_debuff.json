@@ -1,0 +1,39 @@
+{
+  "active": true,
+  "name": "optimus_sg_test_03_sp3_attack_debuff",
+  "banner": "#3 SG Optimus: SP3 Last Hit -30% Attack Debuff & Cleared on Opponent Special Hit",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": {
+    "bid": "optimusprime_sg_voyager2015",
+    "mana": 3.0,
+    "hp_ratio": 1.0
+  },
+  "p1": {
+    "bid": "optimusprime_cin_tf",
+    "mana": 1.5,
+    "freeze_ai": 1,
+    "invincible_dummy": 1
+  },
+  "auto_fight": 0,
+  "max_duration_ms": 22000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 15000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 10000 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 6000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "optimusprime_sg_sp3_attack_debuff", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "SG_OP_SP3: P0 last hit applied -30% Attack Debuff to P1", "min_count": 1 },
+      { "substr": "SG_OP_SP3: P1 landed SP1 on SG Optimus -> cleared SP3 Attack Debuff", "min_count": 1 }
+    ]
+  }
+}

@@ -158,8 +158,8 @@ def build_skywarp_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
         "id": "skywarp_teleport_charge_start",
         "t": "power",
         "tm": "",
-        "tr": ["onStart"],
-        "uit": ["onStart"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",
@@ -167,7 +167,7 @@ def build_skywarp_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
         "c": 1.0,
         "m": 1.0,
         "d": -1.0,
-        "s": "none",
+        "s": "stack",
         "ta": "self",
         "mt": "buff",
         "v": "",
@@ -186,21 +186,21 @@ def build_skywarp_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
     validate_statmod(mod_teleport_start)
     mods[mod_teleport_start["id"]] = mod_teleport_start
 
-    # 2.2 成功闪避特殊攻击获得1层传送充能
+    # 2.2 成功闪避特殊攻击获得1层传送充能 (由 Native Hook 在闪避特攻时触发)
     mod_teleport_dodge = {
         "id": "skywarp_teleport_charge_dodge",
         "t": "power",
         "tm": "",
-        "tr": ["onPlayerStateEnter"],
-        "uit": ["onPlayerStateEnter"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
-        "trs": "state=EvadeRanged,EvadeMelee,Dodge",
+        "trs": "",
         "trr": "repeat",
         "c": 1.0,
         "m": 1.0,
         "d": -1.0,
-        "s": "none",
+        "s": "stack",
         "ta": "self",
         "mt": "buff",
         "v": "",
@@ -236,7 +236,7 @@ def build_skywarp_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
         "c": 0.20,
         "m": -0.10,
         "d": 5.0,
-        "s": "none",
+        "s": "stack",
         "ta": "opponent",
         "mt": "debuff",
         "v": "",
@@ -269,7 +269,7 @@ def build_skywarp_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
         "c": 0.50,
         "m": -0.10,
         "d": 9.0,
-        "s": "none",
+        "s": "stack",
         "ta": "opponent",
         "mt": "debuff",
         "v": "",
@@ -291,13 +291,13 @@ def build_skywarp_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
     # =========================================================================
     # 4. 被动能力：传送攻击增强与克制 (ID: 3325)
     # =========================================================================
-    # 4.1 传送攻击暴击率增加27%
+    # 4.1 传送攻击暴击率增加27% (仅拥有传送充能时由 Native Hook 触发)
     mod_teleport_crit = {
         "id": "skywarp_teleport_crit_rate",
         "t": "crit_rate",
         "tm": "",
-        "tr": ["onSpecial1Activate", "onSpecial2Activate"],
-        "uit": ["onSpecial1Activate", "onSpecial2Activate"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",
@@ -324,13 +324,13 @@ def build_skywarp_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
     validate_statmod(mod_teleport_crit)
     mods[mod_teleport_crit["id"]] = mod_teleport_crit
 
-    # 4.2 传送攻击不可防御 (Unblockable)
+    # 4.2 传送攻击不可防御 (Unblockable，仅拥有传送充能时由 Native Hook 触发)
     mod_teleport_unblockable = {
         "id": "skywarp_teleport_unblockable",
         "t": "unblockable",
         "tm": "",
-        "tr": ["onSpecial1Activate", "onSpecial2Activate"],
-        "uit": ["onSpecial1Activate", "onSpecial2Activate"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",
@@ -357,32 +357,36 @@ def build_skywarp_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
     validate_statmod(mod_teleport_unblockable)
     mods[mod_teleport_unblockable["id"]] = mod_teleport_unblockable
 
-    # 4.3 传送攻击50%概率施加8秒能量锁定
+    # 4.3 传送攻击50%概率施加8秒能量锁定 (仅拥有传送充能时由 Native Hook 触发)
     m_tele_lock, a_tele_lock = make_power_lock_statmod(
         mod_id="skywarp_teleport_power_lock",
         duration=8.0,
-        chance=0.50,
-        trigger="onHit",
-        trigger_scope="level=Special1,Special2",
+        chance=1.0,
+        trigger="",
+        trigger_scope="",
         appr_id="appr_skywarp_power_lock",
         callout_text="能量锁定",
         pua_icon="\uE523",
     )
+    m_tele_lock["skywarp_teleport_power_lock"]["tr"] = []
+    m_tele_lock["skywarp_teleport_power_lock"]["uit"] = []
     mods.update(m_tele_lock)
     appears.update(a_tele_lock)
 
-    # 4.4 传送攻击100%概率净化所有震击减益
+    # 4.4 传送攻击100%概率净化所有震击减益 (仅拥有传送充能时由 Native Hook 触发)
     m_cleanse, a_cleanse = make_remove_statmod(
         mod_id="skywarp_cleanse_shock",
         target_mod_id="dmg_shock",
-        trigger="onSpecialActivate",
-        trigger_scope="level=Special1,Special2",
+        trigger="",
+        trigger_scope="",
         callout_text="净化",
         appr_id="appr_skywarp_cleanse",
         pua_icon="\uE509",
         color_hex="10B981",
         gradient_bottom="059669",
     )
+    m_cleanse["skywarp_cleanse_shock"]["tr"] = []
+    m_cleanse["skywarp_cleanse_shock"]["uit"] = []
     mods.update(m_cleanse)
     appears.update(a_cleanse)
 
@@ -422,19 +426,19 @@ def build_skywarp_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
     validate_statmod(mod_sp1_burn_state)
     mods[mod_sp1_burn_state["id"]] = mod_sp1_burn_state
 
-    # 5.2 状态期间普通远程和远程重击命中扣除对手最大能量的8% (72 Mana)
+    # 5.2 状态期间普通远程和远程重击命中扣除对手最大能量的8% (由 Native Hook 在能量燃烧状态期间触发)
     mod_sp1_burn_drain = {
         "id": "skywarp_sp1_burn_drain",
         "t": "power_gain",
         "tm": "",
-        "tr": ["onHit"],
-        "uit": ["onHit"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
-        "trs": "level=Ranged,Heavy",
+        "trs": "",
         "trr": "repeat",
         "c": 1.0,
-        "m": -72.0,
+        "m": -0.24,
         "d": 0.5,
         "s": "none",
         "ta": "opponent",

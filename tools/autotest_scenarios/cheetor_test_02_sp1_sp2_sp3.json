@@ -1,0 +1,30 @@
+{
+  "active": true,
+  "name": "cheetor_test_02_sp1_sp2_sp3",
+  "banner": "#2 Cheetor: SP1 Heal Block + 8s Bleed, SP2 Low-Power Dmg + Power Rate, SP3 Power Lock & Burn",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": { "bid": "cheetor_bw_transmetal", "mana": 3.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 1.0, "freeze_ai": 1, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 24000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1600 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2000 }
+  ],
+  "p1_script": [ { "action": "WAIT", "duration_ms": 22000 } ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "cheetor_sp1_bleed", "min_count": 1 },
+      { "target": "P1", "mod_substr": "cheetor_sp1_heal_block", "min_count": 1 },
+      { "target": "P0", "mod_substr": "cheetor_sp2_power_buff", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "CHEETOR_SP1: P0 applied heal block", "min_count": 1 },
+      { "substr": "CHEETOR_SP2: P0", "min_count": 1 }
+    ]
+  }
+}
