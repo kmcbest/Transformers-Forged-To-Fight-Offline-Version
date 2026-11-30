@@ -9,11 +9,11 @@
     "mana": 0.0,
     "hp_ratio": 1.0,
     "initial_buffs": [
-      { "id": "arcee_headshot_dot", "dur": 12.0, "stacks": 2 }
+      { "id": "optimusprime_cin_tf_sp1_bleed", "dur": 12.0, "stacks": 2 }
     ]
   },
   "p1": {
-    "bid": "ironhide_gs_kabam",
+    "bid": "optimusprime_cin_tf",
     "mana": 0.0,
     "freeze_ai": 1,
     "invincible_dummy": 1
@@ -26,7 +26,7 @@
     { "action": "LIGHT", "repeat": 5 },
     { "action": "HEAVY", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 500 },
-    { "action": "BACK", "repeat": 1 },
+    { "action": "DODGE", "repeat": 1 },
     { "action": "RANGED", "repeat": 6 },
     { "action": "WAIT", "duration_ms": 1500 }
   ],

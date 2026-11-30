@@ -307,6 +307,25 @@ int skill_accelerate_dots(int player_index, float accel_pct) {
     return count;
 }
 
+int skill_modify_active_dots(int player_index, float dmg_mult, float rem_dur_mult) {
+    if (player_index < 0 || player_index >= 2) return 0;
+    if (dmg_mult < 0.0f) dmg_mult = 0.0f;
+    if (rem_dur_mult <= 0.0f) rem_dur_mult = 1.0f;
+    SimCombatant* c = &g_players[player_index];
+    int count = 0;
+    for (int i = 0; i < c->buff_count; i++) {
+        const char* id = c->buffs[i].mod_id;
+        if ((strstr(id, "bleed") || strstr(id, "burn") || strstr(id, "shock") || strstr(id, "acid") ||
+             strstr(id, "poison") || strstr(id, "corrode")) &&
+            c->buffs[i].remaining_ms > 0) {
+            c->buffs[i].dot_damage_per_sec *= dmg_mult;
+            c->buffs[i].remaining_ms = (int64_t)((float)c->buffs[i].remaining_ms * rem_dur_mult);
+            count++;
+        }
+    }
+    return count;
+}
+
 static int sim_match_buff_category(const char* b_id, int want_melee, int want_armor) {
     if (!b_id || !b_id[0]) return 0;
     if (strstr(b_id, "debuff") != NULL || strstr(b_id, "break") != NULL ||

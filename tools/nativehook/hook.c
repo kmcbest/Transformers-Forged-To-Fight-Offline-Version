@@ -760,6 +760,8 @@ static volatile uint64_t s_p0_last_melee_ms = 0;
 static volatile uint64_t s_p0_last_sidestep_ms = 0;
 
 static volatile uint64_t s_last_direct_hit_ms[2] = {0, 0};
+static volatile int g_p0_l4_active = 0;
+static volatile int g_p1_l4_active = 0;
 static volatile int g_p0_m2_active = 0;
 static volatile int g_p1_m2_active = 0;
 static volatile uint64_t g_p0_true_dash_enter_ms = 0;
@@ -902,7 +904,7 @@ static int g_overlay_head = 0;
 static pthread_mutex_t g_overlay_lock = PTHREAD_MUTEX_INITIALIZER;
 
 static void combat_overlay_show_hud(const char* text) {
-    if (!text || !text[0]) return;
+    if (!text || !text[0] || s_hud_hidden || autotest_should_hide_hud()) return;
     if (!g_active_hud_screen) {
         flog("OVERLAY_HUD: g_active_hud_screen is NULL, text='%s'", text);
         return;
@@ -6674,6 +6676,7 @@ static void reset_player_attack_chain(void* pc) {
     if (p_idx == 0) {
         g_p0_controller = pc;
         g_p0_last_attack_ms = 0;                 // the idle window restarts from the next attack
+        g_p0_l4_active = 0;
         g_p0_m2_active = 0;
         *(uint32_t*)((uintptr_t)pc + 0x1c0) = 0; // _lightAttackIndex = 0
         *(uint32_t*)((uintptr_t)pc + 0x1c4) = 0; // _mediumAttackIndex = 0
@@ -6681,6 +6684,7 @@ static void reset_player_attack_chain(void* pc) {
         flog("RESET_ATTACK_CHAIN on p0 pc=%p (caller=%p)", pc, __builtin_return_address(0));
     } else if (p_idx == 1) {
         g_p1_controller = pc;
+        g_p1_l4_active = 0;
         g_p1_m2_active = 0;
         *(uint32_t*)((uintptr_t)pc + 0x1c0) = 0; // _lightAttackIndex = 0
         *(uint32_t*)((uintptr_t)pc + 0x1c4) = 0; // _mediumAttackIndex = 0
@@ -6952,12 +6956,16 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
             // If AI spams attacks during recovery, suppress the action.
             uint32_t p1_l = *(uint32_t*)((uintptr_t)self + 0x1c0);
             uint32_t p1_m = *(uint32_t*)((uintptr_t)self + 0x1c4);
+            pre_l = p1_l;
+            pre_m = p1_m;
             if (action == 1 || action == 32) {
                 if (g_p1_combo_ended || p1_m >= 2 || p1_l >= 4) {
                     int can_act = ((int(*)(void*,void*))(g_base + 0x1175714))(self, NULL);
                     int can_att = ((int(*)(void*,void*))(g_base + 0x11737B4))(self, NULL);
                     if (can_act && can_att) {
                         reset_player_attack_chain(self);
+                        pre_l = 0;
+                        pre_m = 0;
                         g_p1_combo_ended = 0;
                     } else {
                         // AI attempted to attack while in recovery from previous combo: suppress!
@@ -7085,6 +7093,11 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
             if (post_p1_l >= 4 || post_p1_m >= 2) {
                 g_p1_combo_ended = 1;
             }
+            if (action == 1 && (post_p1_l >= 4 || (post_p1_l == 0 && pre_l >= 3))) {
+                g_p1_l4_active = 1;
+            } else if (action_ok && (action == 32 || action == 0x100 || action == 0x200 || (action == 1 && post_p1_l >= 1 && post_p1_l <= 3))) {
+                g_p1_l4_active = 0;
+            }
         }
         if (g_p0_force_dodge_after_block && action_ok &&
             (self == g_p0_controller || (obj_ok(self) && *(int32_t*)((uintptr_t)self + 0xF4) == 0))) {
@@ -7135,6 +7148,9 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
             // how M2 ends the medium chain, confirmed by the M1,M2,L1 test giving L1 afterwards).
             if (!did_reset && (post_l >= 4 || post_m >= 2 || post_l < pre_l || post_m < pre_m)) {
                 g_p0_combo_ended = 1;
+                if (action == 1 && (post_l >= 4 || (post_l < pre_l && pre_l >= 3))) {
+                    g_p0_l4_active = 1;
+                }
                 if (action == 32 && (post_m >= 2 || (post_m < pre_m && pre_m >= 1))) {
                     g_p0_m2_active = 1;
                 }
@@ -7142,8 +7158,14 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
                      action, pre_l, pre_m, post_l, post_m);
             } else if (action_ok && (action == 1 || action == 0x100 || action == 0x200)) {
                 g_p0_m2_active = 0;
-            } else if (action_ok && action == 32 && post_m == 1) {
-                g_p0_m2_active = 0;
+                if (action != 1 || (post_l >= 1 && post_l <= 3)) {
+                    g_p0_l4_active = 0;
+                }
+            } else if (action_ok && action == 32) {
+                g_p0_l4_active = 0;
+                if (post_m == 1) {
+                    g_p0_m2_active = 0;
+                }
             }
         }
     });
@@ -9633,22 +9655,42 @@ void skill_deal_damage(int target_player_index, float damage) {
     if (pc && obj_ok(pc)) {
         void* attr = *(void**)((char*)pc + 0x80);
         if (attr && obj_ok(attr) && g_base) {
-            typedef float (*fn_get_hp)(void*, void*);
-            fn_get_hp get_hp = (fn_get_hp)(g_base + 0xDAC660);
-            typedef float (*fn_get_max)(void*, void*);
-            fn_get_max get_max = (fn_get_max)(g_base + 0xDAC628);
-            typedef void (*fn_set_norm)(void*, float, void*);
-            fn_set_norm set_norm = (fn_set_norm)(g_base + 0xDAC6B0);
-            float cur = get_hp(attr, NULL);
-            float max_val = get_max(attr, NULL);
-            if (max_val > 0.0f) {
-                float next_hp = cur - damage;
-                if (next_hp < 0.0f) next_hp = 0.0f;
-                set_norm(attr, next_hp / max_val, NULL);
-                combat_overlay_push("%s -%.0f (招架反伤)", target_player_index == 0 ? "P0" : "P1", damage);
-                flog("SKILL_DEAL_DAMAGE: Player %d took -%.1f reflected damage (HP: %.1f -> %.1f / %.1f)",
-                     target_player_index, damage, cur, next_hp, max_val);
-            }
+            PROTECT({
+                typedef float (*fn_get_hp)(void*, void*);
+                fn_get_hp get_hp = (fn_get_hp)(g_base + 0xDAC660);
+                typedef float (*fn_get_max)(void*, void*);
+                fn_get_max get_max = (fn_get_max)(g_base + 0xDAC628);
+                typedef void (*fn_set_norm)(void*, float, void*);
+                fn_set_norm set_norm = (fn_set_norm)(g_base + 0xDAC6B0);
+                float cur = get_hp(attr, NULL);
+                float max_val = get_max(attr, NULL);
+                if (max_val > 0.0f) {
+                    float min_hp = (target_player_index == 1 && autotest_is_dummy_invincible()) ? 200.0f : 0.0f;
+                    if (min_hp > max_val) min_hp = max_val;
+                    float next_hp = cur - damage;
+                    if (next_hp < min_hp) next_hp = min_hp;
+                    set_norm(attr, next_hp / max_val, NULL);
+
+                    // 驱动角色头顶红色伤害跳字 (FloatingText_BuffEffect.Play @ 0x00DC7D18, style 7 = Damage)
+                    typedef void (*fn_play_float)(float value, void* pc, int32_t style, void* method);
+                    fn_play_float play_float = (fn_play_float)(g_base + 0x00DC7D18);
+                    play_float(damage, pc, 7, NULL);
+
+                    // 战斗统计缓存 (PlayerController.IncrementCachedValue("_ftd", damage))
+                    if (g_strnew) {
+                        typedef void (*fn_inc_cached)(void*, void*, float, void*);
+                        fn_inc_cached inc_cached = (fn_inc_cached)(g_base + 0x01173B14);
+                        void* ftd_key = g_strnew("_ftd");
+                        if (ftd_key) {
+                            inc_cached(pc, ftd_key, damage, NULL);
+                        }
+                    }
+
+                    combat_overlay_push("%s -%.0f (招架反伤)", target_player_index == 0 ? "P0" : "P1", damage);
+                    flog("SKILL_DEAL_DAMAGE: Player %d took -%.1f reflected damage (HP: %.1f -> %.1f / %.1f)",
+                         target_player_index, damage, cur, next_hp, max_val);
+                }
+            });
         }
     }
 }
@@ -9753,6 +9795,12 @@ int skill_modify_active_dots(int player_index, float dmg_mult, float rem_dur_mul
     if (!pc || !obj_ok(pc)) return 0;
     void* bc = *(void**)((char*)pc + 0x88);
     if (!bc || !obj_ok(bc)) return 0;
+    static struct {
+        void* buff;
+        float mod_dur;
+        float mod_elapsed;
+    } s_dot_scaled[32];
+    static int s_dot_scaled_next = 0;
     int count = 0;
     PROTECT({
         void* list = *(void**)((char*)bc + 0x40);
@@ -9772,16 +9820,42 @@ int skill_modify_active_dots(int player_index, float dmg_mult, float rem_dur_mul
                     char bt[64] = {0};
                     if (bt_obj && obj_ok(bt_obj)) read_str(bt_obj, bt, sizeof(bt));
                     if (strncmp(bt, "dmg_", 4) != 0 && strcmp(bt, "acid") != 0) continue;
-                    float orig_dur = *(float*)((char*)buff + 0x4C);
                     float dur = *(float*)((char*)buff + 0x48);
                     float elapsed = *(float*)((char*)buff + 0x50);
                     if (dur <= 0.0f || elapsed >= dur) continue;
-                    // Guard against re-scaling the same DoT instance if rem_dur_mult > 1.0
-                    if (rem_dur_mult > 1.05f && orig_dur > 0.0f && dur > orig_dur * 1.15f) continue;
+                    // Guard against re-scaling the exact same extended DoT instance (works even when applied with overrideDuration)
+                    if (rem_dur_mult > 1.05f) {
+                        int already_scaled = 0;
+                        for (int k = 0; k < 32; k++) {
+                            if (s_dot_scaled[k].buff == buff) {
+                                float dd = dur - s_dot_scaled[k].mod_dur;
+                                if (dd < 0.0f) dd = -dd;
+                                if (dd < 0.05f && elapsed >= s_dot_scaled[k].mod_elapsed) {
+                                    already_scaled = 1;
+                                    break;
+                                }
+                            }
+                        }
+                        if (already_scaled) continue;
+                    }
                     *(float*)((char*)buff + 0x40) *= dmg_mult; // _originalModifier
                     *(float*)((char*)buff + 0x44) *= dmg_mult; // _amount
                     float rem = dur - elapsed;
-                    *(float*)((char*)buff + 0x48) = elapsed + rem * rem_dur_mult;
+                    float new_dur = elapsed + rem * rem_dur_mult;
+                    *(float*)((char*)buff + 0x48) = new_dur;
+                    if (rem_dur_mult > 1.05f) {
+                        int slot = -1;
+                        for (int k = 0; k < 32; k++) {
+                            if (s_dot_scaled[k].buff == buff) { slot = k; break; }
+                        }
+                        if (slot < 0) {
+                            slot = s_dot_scaled_next;
+                            s_dot_scaled_next = (s_dot_scaled_next + 1) % 32;
+                        }
+                        s_dot_scaled[slot].buff = buff;
+                        s_dot_scaled[slot].mod_dur = new_dur;
+                        s_dot_scaled[slot].mod_elapsed = elapsed;
+                    }
                     if (ref_del && obj_ok(ref_del) && del_inv) {
                         del_inv(ref_del, buff, NULL);
                     }
@@ -10278,6 +10352,10 @@ int skill_get_combo_light_index(int player_index) {
     if (!pc || !obj_ok(pc)) return 0;
     int l = 0;
     PROTECT({ l = *(int32_t*)((uintptr_t)pc + 0x1c0); });
+    if (l == 0) {
+        if (player_index == 0 && g_p0_l4_active) return 4;
+        if (player_index == 1 && g_p1_l4_active) return 4;
+    }
     return l;
 }
 
@@ -14193,8 +14271,15 @@ static void* hooked_HudScreenSetupWindow(void* self, void* a1, void* a2, void* a
         s_last_touch_frame_ms = 0;
         flog("HUD_SCREEN_SETUP_WINDOW: captured g_active_hud_screen=%p", self);
     }
-    if (orig_HudScreenSetupWindow) return orig_HudScreenSetupWindow(self, a1, a2, a3, a4, a5, a6, a7);
-    return NULL;
+    void* r = orig_HudScreenSetupWindow ? orig_HudScreenSetupWindow(self, a1, a2, a3, a4, a5, a6, a7) : NULL;
+    if (self && obj_ok(self) && autotest_should_hide_hud()) {
+        s_hud_hidden = 1;
+        typedef void (*fn_set_visible)(void*, int);
+        fn_set_visible set_vis = (fn_set_visible)(g_base + 0x00FEC11C);
+        set_vis(self, 0);
+        flog("HUD_SCREEN_SETUP_WINDOW: autotest hide_hud=1 -> hid HUD (%p)", self);
+    }
+    return r;
 }
 
 // -----------------------------------------------------------------------------

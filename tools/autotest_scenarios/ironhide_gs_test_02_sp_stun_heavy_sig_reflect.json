@@ -18,9 +18,9 @@
   "auto_fight": 0,
   "max_duration_ms": 26000,
   "p0_script": [
-    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "WAIT", "duration_ms": 2800 },
     { "action": "SP2", "repeat": 1 },
-    { "action": "WAIT", "duration_ms": 1000 },
+    { "action": "WAIT", "duration_ms": 1500 },
     { "action": "HEAVY", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 6500 },
     { "action": "SP1", "repeat": 1 },
@@ -40,6 +40,7 @@
     ],
     "must_log_substrings": [
       { "substr": "IRONHIDE_GS_SIG: P0 HP=", "min_count": 1 },
+      { "substr": "IRONHIDE_GS_SIG: P0 reflected", "min_count": 1 },
       { "substr": "IRONHIDE_GS_SP2: P0 exited -> 7s Unstoppable", "min_count": 1 },
       { "substr": "IRONHIDE_GS_SP1: P0 exited -> +35% melee buff", "min_count": 1 }
     ]

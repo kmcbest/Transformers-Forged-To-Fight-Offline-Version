@@ -199,21 +199,22 @@ static void sunstreaker_on_hit_connected(SkillHitContext* ctx) {
     int ap = ctx->attacker_player_index;
     if (!sunstreaker_is_self(ctx->attacker_bot_id)) return;
 
-    // 1. L4 (action_type==1 && hit_index==3) 或 M2 (action_type==2 && hit_index==1) 命中 -> 5% 最大能量
-    if ((ctx->action_type == 1 && ctx->hit_index == 3) ||
-        (ctx->action_type == 2 && ctx->hit_index == 1)) {
+    // 1. L4 或 M2 命中 -> 5% 最大能量
+    int is_l4 = (ctx->action_type == 1 && (skill_get_combo_light_index(ap) >= 4 || ctx->hit_index == 3));
+    int is_m2 = (ctx->action_type == 2 && (skill_get_combo_medium_index(ap) >= 2 || ctx->hit_index == 1));
+    if (is_l4 || is_m2) {
         skill_add_mana(ap, 0.15f); // 5% of 3.0 bars = 0.15
         skill_apply_buff_dur(ap, "sunstreaker_combo_power_gain", 1.0f);
         skill_log("SUNSTREAKER_POWER: P%d %s hit -> +5%% max power",
-                  ap, (ctx->action_type == 1) ? "L4" : "M2");
+                  ap, is_l4 ? "L4" : "M2");
     }
 
     // 2. 远程攻击命中时，20% 概率净化自身 1 个减益
     if (ctx->is_ranged && skill_random_float() < 0.20f) {
         static const char* const debuffs[] = {
-            "bleed", "burn", "shock", "acid", "poison", "armor_break", "attack_debuff", "stun"
+            "bleed", "burn", "shock", "acid", "poison", "armor_break", "attack_debuff", "stun", "headshot"
         };
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 9; i++) {
             if (skill_has_buff(ap, debuffs[i])) {
                 skill_consume_buff(ap, debuffs[i], 1);
                 skill_apply_buff_dur(ap, "sunstreaker_purify", 1.5f);

@@ -9,6 +9,8 @@ static int      s_block_holding[2]     = {0, 0};
 static int      s_block_switched[2]    = {0, 0};
 static uint64_t s_block_switch_ms[2]   = {0, 0};
 static int      s_sp3_cd_started[2]    = {0, 0};
+static int      s_ranged_burst_idx[2]  = {0, 0};
+static uint64_t s_last_ranged_hit_ms[2] = {0, 0};
 
 static int hound_is_self(const char* bid) {
     return (bid != NULL && strstr(bid, "hound") != NULL);
@@ -32,6 +34,8 @@ static void hound_on_fight_reset(int player_index) {
     s_block_switched[player_index]  = 0;
     s_block_switch_ms[player_index] = 0;
     s_sp3_cd_started[player_index]  = 0;
+    s_ranged_burst_idx[player_index] = 0;
+    s_last_ranged_hit_ms[player_index] = 0;
 }
 
 static void hound_on_block_state(int player_index, int entered) {
@@ -157,21 +161,34 @@ static void hound_on_hit_connected(SkillHitContext* ctx) {
 
     if (!hound_is_self(ctx->attacker_bot_id)) return;
 
-    // 1. 远程连射命中或被防都能触发的效果
-    if (ctx->is_ranged) {
+    // 1. 远程连射命中或被防都能触发的效果 (IL2CPP 远程 hit_index 固定为 100，按连射时间窗统计第 1/2/3 发)
+    if (ctx->special_index == 0 && ctx->is_ranged) {
+        uint64_t now_ms = skill_now_ms();
+        int shot_idx = 0;
+        if (ctx->hit_index >= 0 && ctx->hit_index <= 2) {
+            shot_idx = ctx->hit_index;
+        } else {
+            if (s_last_ranged_hit_ms[ap] == 0 || now_ms < s_last_ranged_hit_ms[ap] || (now_ms - s_last_ranged_hit_ms[ap]) > 800ULL) {
+                s_ranged_burst_idx[ap] = 0;
+            } else {
+                s_ranged_burst_idx[ap] = (s_ranged_burst_idx[ap] + 1) % 3;
+            }
+            s_last_ranged_hit_ms[ap] = now_ms;
+            shot_idx = s_ranged_burst_idx[ap];
+        }
         if (s_ammo_mode[ap] == 0) {
-            // 地狱弹药：第3发(hit_index==2) 100% 刷新对手身上所有燃烧和流血
-            if (ctx->hit_index == 2) {
+            // 地狱弹药：第3发(shot_idx==2) 100% 刷新对手身上所有燃烧和流血
+            if (shot_idx == 2) {
                 skill_refresh_target_debuffs(tp);
                 skill_log("HOUND_INFERNO: P%d 3rd shot refreshed debuffs on P%d", ap, tp);
             }
         } else {
             // 精准弹药：第2发 60% / 第3发 80% 驱散护盾类增益
-            float dispel_ch = (ctx->hit_index == 1) ? 0.60f : ((ctx->hit_index == 2) ? 0.80f : 0.0f);
+            float dispel_ch = (shot_idx == 1) ? 0.60f : ((shot_idx == 2) ? 0.80f : 0.0f);
             if (dispel_ch > 0.0f && skill_random_float() < dispel_ch) {
                 char buf[64] = {0};
                 if (skill_dispel_random_buff_by_category(tp, 0, 1, buf, sizeof(buf))) {
-                    skill_log("HOUND_PRECISION: P%d shot %d dispelled shield '%s' on P%d", ap, ctx->hit_index + 1, buf, tp);
+                    skill_log("HOUND_PRECISION: P%d shot %d dispelled shield '%s' on P%d", ap, shot_idx + 1, buf, tp);
                 }
             }
         }

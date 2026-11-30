@@ -9,8 +9,7 @@
     "mana": 0.0,
     "hp_ratio": 1.0,
     "initial_buffs": [
-      { "id": "optimusprime_sg_cycle_bleed", "dur": 4.0, "stacks": 1 },
-      { "id": "optimusprime_sg_cycle_burn", "dur": 4.0, "stacks": 1 }
+      { "id": "optimusprime_cin_tf_sp1_bleed", "dur": 8.0, "stacks": 2 }
     ]
   },
   "p1": {

@@ -24302,8 +24302,8 @@
         "appr_optimusprime_sg_acid": {
           "a": "酸液",
           "f": "",
-          "gb": "059669",
-          "gt": "10B981",
+          "gb": "B91C1C",
+          "gt": "EF4444",
           "id": "appr_optimusprime_sg_acid",
           "l": "",
           "pl": "酸液生效中",
@@ -24311,8 +24311,8 @@
           "s": "",
           "ss": "",
           "st": "酸液",
-          "t": "",
-          "tc": "10B981"
+          "t": "",
+          "tc": "EF4444"
         },
         "appr_optimusprime_sg_bleed": {
           "a": "流血",
@@ -24377,8 +24377,8 @@
         "appr_optimusprime_sg_sp1_acid": {
           "a": "酸液",
           "f": "",
-          "gb": "059669",
-          "gt": "10B981",
+          "gb": "B91C1C",
+          "gt": "EF4444",
           "id": "appr_optimusprime_sg_sp1_acid",
           "l": "",
           "pl": "酸液生效中",
@@ -24386,8 +24386,8 @@
           "s": "",
           "ss": "",
           "st": "酸液",
-          "t": "",
-          "tc": "10B981"
+          "t": "",
+          "tc": "EF4444"
         },
         "appr_optimusprime_sg_sp1_bleed": {
           "a": "流血",

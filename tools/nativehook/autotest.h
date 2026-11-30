@@ -65,6 +65,7 @@ typedef struct {
     int freeze_enemy_ai; // -1 = use user_settings, 0 = off, 1 = on
     int dummy_invincible;
     int player_invincible;
+    int hide_hud;
     int max_duration_ms;
     int initial_buff_count;
     AutotestInitBuff initial_buffs[AUTOTEST_MAX_INITIAL_BUFFS];
@@ -80,6 +81,7 @@ const char* autotest_get_p0_bid(void);
 const char* autotest_get_p1_bid(void);
 int autotest_override_freeze_enemy_ai(void);
 int autotest_override_player_invincible(void);
+int autotest_should_hide_hud(void);
 int autotest_is_dummy_invincible(void);
 int autotest_is_block_holding(int pidx);
 
@@ -112,6 +114,7 @@ static inline const char* autotest_get_p0_bid(void) { return NULL; }
 static inline const char* autotest_get_p1_bid(void) { return NULL; }
 static inline int autotest_override_freeze_enemy_ai(void) { return -1; }
 static inline int autotest_override_player_invincible(void) { return -1; }
+static inline int autotest_should_hide_hud(void) { return 0; }
 static inline int autotest_is_dummy_invincible(void) { return 0; }
 static inline int autotest_is_block_holding(int pidx) { (void)pidx; return 0; }
 static inline void autotest_log_append(const char* line) { (void)line; }

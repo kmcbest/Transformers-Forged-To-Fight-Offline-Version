@@ -10,7 +10,7 @@
   "max_duration_ms": 20000,
   "p0_script": [
     { "action": "WAIT", "duration_ms": 400 },
-    { "action": "BACK", "repeat": 1 },
+    { "action": "DODGE", "repeat": 1 },
     { "action": "RANGED", "repeat": 3 },
     { "action": "BLOCK", "duration_ms": 900 },
     { "action": "RANGED", "repeat": 3 },

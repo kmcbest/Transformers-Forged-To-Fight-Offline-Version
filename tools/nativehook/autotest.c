@@ -295,6 +295,7 @@ static void set_default_scenario(AutotestScenario* sc) {
     sc->freeze_enemy_ai = 0;
     sc->dummy_invincible = 0;
     sc->player_invincible = 0;
+    sc->hide_hud = 0;
     sc->max_duration_ms = 25000;
 }
 
@@ -401,6 +402,7 @@ static void parse_scenario_json_into(const char* json, size_t len, AutotestScena
     if ((v = find_json_val(start, end, "freeze_enemy_ai"))) parse_jint(v, end, &sc->freeze_enemy_ai);
     if ((v = find_json_val(start, end, "dummy_invincible"))) parse_jint(v, end, &sc->dummy_invincible);
     if ((v = find_json_val(start, end, "player_invincible"))) parse_jint(v, end, &sc->player_invincible);
+    if ((v = find_json_val(start, end, "hide_hud"))) parse_jint(v, end, &sc->hide_hud);
     if ((v = find_json_val(start, end, "max_duration_ms"))) parse_jint(v, end, &sc->max_duration_ms);
 
     if ((v = find_json_val(start, end, "p0")) && *v == '{') {
@@ -503,6 +505,11 @@ int autotest_override_freeze_enemy_ai(void) {
 int autotest_override_player_invincible(void) {
     if (!s_sc_initialized) autotest_init();
     return s_sc.active ? s_sc.player_invincible : -1;
+}
+
+int autotest_should_hide_hud(void) {
+    if (!s_sc_initialized) autotest_init();
+    return (s_sc.active && s_sc.hide_hud) ? 1 : 0;
 }
 
 int autotest_is_dummy_invincible(void) {
@@ -1296,10 +1303,12 @@ void autotest_on_simulate_tick(void* player_pc, int pidx) {
     uint64_t elapsed = now_ms - s_combat_start_ms;
     if (!s_banner_shown && elapsed >= 600) {
         s_banner_shown = 1;
-        char bbuf[160];
-        snprintf(bbuf, sizeof(bbuf), "[AUTOTEST] %s", s_sc.banner[0] ? s_sc.banner : s_sc.name);
-        skill_hud_banner(bbuf);
-        AT_LOG("[AUTOTEST] HUD_BANNER text=%s", bbuf);
+        if (!s_sc.hide_hud) {
+            char bbuf[160];
+            snprintf(bbuf, sizeof(bbuf), "[AUTOTEST] %s", s_sc.banner[0] ? s_sc.banner : s_sc.name);
+            skill_hud_banner(bbuf);
+            AT_LOG("[AUTOTEST] HUD_BANNER text=%s", bbuf);
+        }
     }
     if (now_ms - s_last_snap_ms >= 500) {
         s_last_snap_ms = now_ms;

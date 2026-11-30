@@ -54,9 +54,9 @@ static void ironhide_gs_refresh_all_armor(int p) {
 
 static int ironhide_gs_has_any_debuff(int p) {
     static const char* const debuffs[] = {
-        "bleed", "burn", "shock", "acid", "poison", "armor_break", "attack_debuff", "stun"
+        "bleed", "burn", "shock", "acid", "poison", "armor_break", "attack_debuff", "stun", "headshot"
     };
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 9; i++) {
         if (skill_has_buff(p, debuffs[i])) return 1;
     }
     return 0;
@@ -64,9 +64,9 @@ static int ironhide_gs_has_any_debuff(int p) {
 
 static void ironhide_gs_purify_one_debuff(int p) {
     static const char* const debuffs[] = {
-        "bleed", "burn", "shock", "acid", "poison", "armor_break", "attack_debuff", "stun"
+        "bleed", "burn", "shock", "acid", "poison", "armor_break", "attack_debuff", "stun", "headshot"
     };
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 9; i++) {
         if (skill_has_buff(p, debuffs[i])) {
             skill_consume_buff(p, debuffs[i], 1);
             return;
@@ -225,7 +225,8 @@ static void ironhide_gs_on_hit_connected(SkillHitContext* ctx) {
     // B. G1 铁皮作为攻击方
     if (ap >= 0 && ap < 2 && ironhide_gs_is_self(ctx->attacker_bot_id) && !ctx->is_blocked) {
         // 1. M2 命中：若护甲 < 5 层则获得 1 层 2% 护甲，并刷新所有护甲倒计时
-        if (ctx->action_type == 2 && ctx->hit_index == 1) {
+        if (ctx->action_type == 2 &&
+            (skill_get_combo_medium_index(ap) >= 2 || ctx->hit_index == 1)) {
             int arm_cnt = ironhide_gs_count_armor(ap);
             if (arm_cnt < 5) {
                 skill_apply_buff_dur(ap, "ironhide_gs_m2_armor_up", 10.0f);

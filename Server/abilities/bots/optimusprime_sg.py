@@ -384,9 +384,7 @@ def build_optimusprime_sg_abilities(base_hp: float = 34850.0, base_atk: float = 
         trigger_scope="",
         appr_id="appr_optimusprime_sg_acid",
         callout_text="酸液",
-        pua_icon="\uE936",
-        color_hex="10B981",
-        gradient_bottom="059669",
+        pua_icon="\uE524",
         stackable=False,
         max_stacks=1,
     )
@@ -452,9 +450,7 @@ def build_optimusprime_sg_abilities(base_hp: float = 34850.0, base_atk: float = 
         trigger_scope="",
         appr_id="appr_optimusprime_sg_sp1_acid",
         callout_text="酸液",
-        pua_icon="\uE936",
-        color_hex="10B981",
-        gradient_bottom="059669",
+        pua_icon="\uE524",
         stackable=False,
         max_stacks=1,
     )
