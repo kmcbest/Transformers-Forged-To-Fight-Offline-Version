@@ -52,6 +52,7 @@ Bot ID: cliffjumper_gs_kabam
 from ..core import (
     AbilityColor,
     make_crit_rate_statmod,
+    make_ranged_boost_statmod,
     make_statmod_appearance,
     validate_statmod,
     validate_appear,
@@ -139,7 +140,7 @@ def build_cliffjumper_abilities(base_hp: float = 34850.0, base_atk: float = 3485
         "c": 1.0,
         "m": 0.05,
         "d": 8.0,
-        "s": "none",
+        "s": "stack",
         "ta": "opponent",
         "mt": "debuff",
         "v": "",
@@ -161,17 +162,17 @@ def build_cliffjumper_abilities(base_hp: float = 34850.0, base_atk: float = 3485
     mods[mod_ranged_glass_gas["id"]] = mod_ranged_glass_gas
 
     # -------------------------------------------------------------------------
-    # 2. [ID: 3548] 被动 - 重击刷新 (重击命中刷新所有玻璃瓦斯减益倒计时)
+    # 2. [ID: 3548] 被动 - 重击刷新 (重击命中刷新所有玻璃瓦斯减益倒计时，由 C 精确刷新)
     # -------------------------------------------------------------------------
     mod_heavy_refresh = {
         "id": "cliffjumper_heavy_refresh_glass_gas",
         "t": "glass_gas",
         "tm": "cliffjumper_ranged_glass_gas",
-        "tr": ["onHit"],
+        "tr": [],
         "uit": [],
         "pri": 0,
         "trm": 0.0,
-        "trs": "level=Heavy",
+        "trs": "",
         "trr": "repeat",
         "c": 1.0,
         "m": 0.05,
@@ -253,13 +254,13 @@ def build_cliffjumper_abilities(base_hp: float = 34850.0, base_atk: float = 3485
         color=AbilityColor.GRAY_LOCKED,
         show_callout=True,
     )
-    # (1) 施加 1 层永久玻璃瓦斯减益
+    # (1) 施加永久玻璃瓦斯减益 (最多 20 层，与倒计时玻璃瓦斯分两个图标)
     mod_sp1_perm = {
         "id": "cliffjumper_sp1_perm_glass_gas",
         "t": "glass_gas_perm",
         "tm": "",
-        "tr": ["onSpecial1Hit"],
-        "uit": ["onSpecial1Hit"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",
@@ -267,7 +268,7 @@ def build_cliffjumper_abilities(base_hp: float = 34850.0, base_atk: float = 3485
         "c": 1.0,
         "m": 0.05,
         "d": -1.0,  # 永久常驻
-        "s": "none",
+        "s": "stack",
         "ta": "opponent",
         "mt": "debuff",
         "v": "",
@@ -288,12 +289,12 @@ def build_cliffjumper_abilities(base_hp: float = 34850.0, base_atk: float = 3485
     appears[appr_perm_glass_gas["id"]] = appr_perm_glass_gas
     mods[mod_sp1_perm["id"]] = mod_sp1_perm
 
-    # (2) 刷新所有带倒计时的玻璃瓦斯
+    # (2) 刷新所有带倒计时的玻璃瓦斯 (由 C 控制)
     mod_sp1_refresh = {
         "id": "cliffjumper_sp1_refresh_glass_gas",
         "t": "glass_gas",
         "tm": "cliffjumper_ranged_glass_gas",
-        "tr": ["onSpecial1Hit"],
+        "tr": [],
         "uit": [],
         "pri": 0,
         "trm": 0.0,
@@ -370,13 +371,13 @@ def build_cliffjumper_abilities(base_hp: float = 34850.0, base_atk: float = 3485
     # -------------------------------------------------------------------------
     # 6. [ID: 3550] 特殊技 3 - 5层永久瓦斯、转化永久与最后一击暴击几率+60%
     # -------------------------------------------------------------------------
-    # (1) 施加 5 层永久玻璃瓦斯减益
+    # (1) 施加 5 层永久玻璃瓦斯减益 (由 C 驱动)
     mod_sp3_perm_5 = {
         "id": "cliffjumper_sp3_perm_glass_gas_5",
         "t": "glass_gas_perm",
         "tm": "",
-        "tr": ["onSpecial3Hit"],
-        "uit": ["onSpecial3Hit"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",
@@ -384,7 +385,7 @@ def build_cliffjumper_abilities(base_hp: float = 34850.0, base_atk: float = 3485
         "c": 1.0,
         "m": 0.25,  # 5 层效果 (5 * 5% = 25%)
         "d": -1.0,
-        "s": "none",
+        "s": "stack",
         "ta": "opponent",
         "mt": "debuff",
         "v": "",
@@ -403,12 +404,12 @@ def build_cliffjumper_abilities(base_hp: float = 34850.0, base_atk: float = 3485
     validate_statmod(mod_sp3_perm_5)
     mods[mod_sp3_perm_5["id"]] = mod_sp3_perm_5
 
-    # (2) 将所有带倒计时的玻璃瓦斯转化为永久
+    # (2) 将所有带倒计时的玻璃瓦斯转化为永久 (由 C 驱动)
     mod_sp3_convert = {
         "id": "cliffjumper_sp3_convert_perm_glass_gas",
         "t": "glass_gas_perm",
         "tm": "cliffjumper_ranged_glass_gas",
-        "tr": ["onSpecial3Hit"],
+        "tr": [],
         "uit": [],
         "pri": 0,
         "trm": 0.0,
@@ -452,5 +453,120 @@ def build_cliffjumper_abilities(base_hp: float = 34850.0, base_atk: float = 3485
     )
     mods.update(m_sp3_crit)
     appears.update(a_sp3_crit)
+
+    # -------------------------------------------------------------------------
+    # 7. [觉醒技 - 身先士卒 (First to Fight)]
+    # -------------------------------------------------------------------------
+    # 7.1 先击中对方：获得 30% 永久暴击几率增益
+    m_sig_crit, a_sig_crit = make_crit_rate_statmod(
+        mod_id="cliffjumper_sig_first_crit",
+        duration=-1.0,
+        crit_bonus=0.30,
+        chance=1.0,
+        trigger="",
+        trigger_scope="",
+        appr_id="appr_cliffjumper_sig_crit",
+        callout_text="暴击几率",
+        pua_icon="\uE40D",
+        color_hex=AbilityColor.ORANGE_DAMAGE_TC,
+        gradient_bottom=AbilityColor.ORANGE_DAMAGE_GB,
+    )
+    mods.update(m_sig_crit)
+    appears.update(a_sig_crit)
+
+    # 7.2 被对方先击中：获得 15% 永久远程射速增益
+    m_sig_rng, a_sig_rng = make_ranged_boost_statmod(
+        mod_id="cliffjumper_sig_ranged_speed",
+        duration=-1.0,
+        damage_bonus=0.0,
+        speed_bonus=0.15,
+        trigger="",
+        trigger_scope="",
+        appr_id="appr_cliffjumper_sig_ranged",
+        callout_text="远程增益",
+        pua_icon="\uE41B",
+        color_hex=AbilityColor.ORANGE_DAMAGE_TC,
+        gradient_bottom=AbilityColor.ORANGE_DAMAGE_GB,
+    )
+    mods.update(m_sig_rng)
+    appears.update(a_sig_rng)
+
+    # 7.3 觉醒增益被驱散后 10 秒恢复冷却图标
+    appr_sig_cd = make_statmod_appearance(
+        appr_id="appr_cliffjumper_sig_cd",
+        callout_text="身先士卒",
+        desc="身先士卒增益将在10秒后恢复",
+        pua_icon="\uE306",
+        color=AbilityColor.GRAY_COOLDOWN,
+        show_callout=False,
+    )
+    validate_appear(appr_sig_cd)
+    appears[appr_sig_cd["id"]] = appr_sig_cd
+    mod_sig_cd = {
+        "id": "cliffjumper_sig_cooldown",
+        "t": "cooldown",
+        "tm": "",
+        "tr": [],
+        "uit": [],
+        "pri": 0,
+        "trm": 0.0,
+        "trs": "",
+        "trr": "repeat",
+        "c": 1.0,
+        "m": 1.0,
+        "d": 10.0,
+        "s": "none",
+        "ta": "self",
+        "mt": "buff",
+        "v": "",
+        "ms": "",
+        "st": 1,
+        "g": "cliffjumper_sig_cd",
+        "gc": 0.0,
+        "gcv": "",
+        "rcv": "",
+        "ti": 0,
+        "a": ["appr_cliffjumper_sig_cd"],
+        "au": [],
+        "rh": 0.0,
+        "ra": 0.0,
+    }
+    validate_statmod(mod_sig_cd)
+    mods[mod_sig_cd["id"]] = mod_sig_cd
+
+    # -------------------------------------------------------------------------
+    # 8. [SP2] 对手 >= 3 层玻璃瓦斯时本技能内 +20% 特殊技伤害
+    # -------------------------------------------------------------------------
+    mod_sp2_dmg = {
+        "id": "cliffjumper_sp2_gas_special_dmg",
+        "t": "attack_buff",
+        "tm": "",
+        "tr": [],
+        "uit": [],
+        "pri": 0,
+        "trm": 0.0,
+        "trs": "",
+        "trr": "repeat",
+        "c": 1.0,
+        "m": 0.20,
+        "d": 3.5,
+        "s": "none",
+        "ta": "self",
+        "mt": "buff",
+        "v": "",
+        "ms": "",
+        "st": 1,
+        "g": "sp2_gas_dmg",
+        "gc": 0.0,
+        "gcv": "",
+        "rcv": "",
+        "ti": 0,
+        "a": ["appr_cliffjumper_clean_sp"],
+        "au": [],
+        "rh": 0.0,
+        "ra": 0.0,
+    }
+    validate_statmod(mod_sp2_dmg)
+    mods[mod_sp2_dmg["id"]] = mod_sp2_dmg
 
     return mods, appears, buffs

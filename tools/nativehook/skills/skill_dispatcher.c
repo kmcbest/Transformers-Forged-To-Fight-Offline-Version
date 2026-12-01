@@ -601,3 +601,23 @@ int skill_dispatch_ai_special_bait_check(int player_index) {
     }
     return 0;
 }
+
+float skill_dispatch_filter_damage(int target_player_index, float final_damage) {
+    if (target_player_index < 0 || target_player_index >= 2) return final_damage;
+    const char* bot_id = (target_player_index == 0) ? g_p0_bot_id : g_p1_bot_id;
+    const BotSkillModule* mod = find_module_by_bot(bot_id);
+    if (mod && mod->on_filter_damage) {
+        return mod->on_filter_damage(target_player_index, final_damage);
+    }
+    return final_damage;
+}
+
+int skill_dispatch_invulnerable_check(int victim_player_index) {
+    if (victim_player_index < 0 || victim_player_index >= 2) return 0;
+    const char* bot_id = (victim_player_index == 0) ? g_p0_bot_id : g_p1_bot_id;
+    const BotSkillModule* mod = find_module_by_bot(bot_id);
+    if (mod && mod->on_invulnerable_check) {
+        return mod->on_invulnerable_check(victim_player_index) ? 1 : 0;
+    }
+    return 0;
+}

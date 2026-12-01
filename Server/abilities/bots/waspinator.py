@@ -34,10 +34,12 @@ Bot ID: waspinator_gs_deluxe
 """
 
 from ..core import (
+    AbilityColor,
     make_burn_statmod,
     make_ranged_boost_statmod,
     make_armor_break_statmod,
     make_crit_rate_statmod,
+    make_heal_statmod,
     validate_color_code,
     validate_statmod,
     validate_appear,
@@ -75,7 +77,7 @@ def build_waspinator_abilities(base_hp: float = 29598.0, base_atk: float = 2191.
     # -------------------------------------------------------------------------
     m_sig_rng, a_sig_rng = make_ranged_boost_statmod(
         mod_id="waspinator_sig_ranged_speed",
-        duration=0.0,
+        duration=-1.0,
         speed_bonus=0.50,
         trigger="",
         trigger_scope="",
@@ -93,7 +95,7 @@ def build_waspinator_abilities(base_hp: float = 29598.0, base_atk: float = 2191.
     # -------------------------------------------------------------------------
     m_pass_rng, a_pass_rng = make_ranged_boost_statmod(
         mod_id="waspinator_passive_ranged_speed",
-        duration=0.0,
+        duration=-1.0,
         speed_bonus=0.50,
         trigger="",
         trigger_scope="",
@@ -140,7 +142,7 @@ def build_waspinator_abilities(base_hp: float = 29598.0, base_atk: float = 2191.
         "trs": "",
         "trr": "repeat",
         "c": 1.0,
-        "m": 1.30,
+        "m": 0.0,
         "d": -1.0,
         "s": "none",
         "ta": "self",
@@ -287,5 +289,26 @@ def build_waspinator_abilities(base_hp: float = 29598.0, base_atk: float = 2191.
     )
     mods.update(m_sp2_res)
     appears.update(a_sp2_res)
+
+    # -------------------------------------------------------------------------
+    # 9. 觉醒技 - 复活「不死鸟黄蜂勇士！」(被打至空血时慢动作倒地并无敌站起回血)
+    # -------------------------------------------------------------------------
+    m_revive, a_revive = make_heal_statmod(
+        mod_id="waspinator_sig_revive",
+        duration=3.0,
+        heal_amount=0.0,
+        chance=1.0,
+        trigger="",
+        trigger_scope="",
+        appr_id="appr_waspinator_sig_revive",
+        callout_text="不死鸟黄蜂勇士！",
+        pua_icon="\uE90C",
+        color_hex=AbilityColor.GREEN_HEALTH_TC,
+        gradient_bottom=AbilityColor.GREEN_HEALTH_GB,
+        stackable=False,
+        max_stacks=1,
+    )
+    mods.update(m_revive)
+    appears.update(a_revive)
 
     return mods, appears, buffs

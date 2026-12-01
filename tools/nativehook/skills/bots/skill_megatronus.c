@@ -35,33 +35,46 @@ static uint64_t        s_last_tick_ms[2]       = {0, 0};
 static int             s_last_power_bar[2]     = {0, 0};
 static int             s_combat_started[2]     = {0, 0};
 
-static int             s_immortality_used[2]   = {0, 0};
-static int             s_immortality_active[2] = {0, 0};
-static uint64_t        s_immortality_end_ms[2] = {0, 0};
+static int             s_immortality_used[2]      = {0, 0};
+static int             s_immortality_active[2]    = {0, 0};
+static uint64_t        s_immortality_end_ms[2]    = {0, 0};
+static uint64_t        s_obedience_end_ms[2]      = {0, 0};
+static int             s_sp_level[2]              = {0, 0};
+static int             s_direct_hit_in_progress[2] = {0, 0};
+
+static int megatronus_is_bot(const char* bid) {
+    return bid && strstr(bid, "megatronus") != NULL;
+}
 
 static void megatronus_on_fight_reset(int player_index) {
     if (player_index < 0 || player_index >= 2) return;
     const char* bid = skill_get_bot_id(player_index);
-    if (!bid || strstr(bid, "megatronus") == NULL) {
-        s_active_relic[player_index]       = MEGATRONUS_RELIC_NONE;
-        s_last_tick_ms[player_index]       = 0;
-        s_last_power_bar[player_index]     = 0;
-        s_immortality_used[player_index]   = 0;
-        s_immortality_active[player_index] = 0;
-        s_immortality_end_ms[player_index] = 0;
-    skill_consume_buff(player_index, "megatronus_relic_fury_vfx", 99);
-    skill_consume_buff(player_index, "megatronus_relic_preservation_vfx", 99);
-    skill_consume_buff(player_index, "megatronus_relic_immortality_vfx", 99);
+    if (!megatronus_is_bot(bid)) {
+        s_active_relic[player_index]         = MEGATRONUS_RELIC_NONE;
+        s_last_tick_ms[player_index]         = 0;
+        s_last_power_bar[player_index]       = 0;
+        s_immortality_used[player_index]     = 0;
+        s_immortality_active[player_index]   = 0;
+        s_immortality_end_ms[player_index]   = 0;
+        s_obedience_end_ms[player_index]     = 0;
+        s_sp_level[player_index]             = 0;
+        s_direct_hit_in_progress[player_index] = 0;
+        skill_consume_buff(player_index, "megatronus_relic_fury_vfx", 99);
+        skill_consume_buff(player_index, "megatronus_relic_preservation_vfx", 99);
+        skill_consume_buff(player_index, "megatronus_relic_immortality_vfx", 99);
         return;
     }
 
-    s_active_relic[player_index]       = MEGATRONUS_RELIC_FURY; // 开局处于狂怒遗迹状态
-    s_last_tick_ms[player_index]       = 0; // 重置时钟，由正式开战的首个 tick 初始化
-    s_last_power_bar[player_index]     = 0;
-    s_combat_started[player_index]     = 0; // 标记未开战 (从天而降动画期间绝不充能)
-    s_immortality_used[player_index]   = 0;
-    s_immortality_active[player_index] = 0;
-    s_immortality_end_ms[player_index] = 0;
+    s_active_relic[player_index]         = MEGATRONUS_RELIC_FURY; // 开局处于狂怒遗迹状态
+    s_last_tick_ms[player_index]         = 0; // 重置时钟，由正式开战的首个 tick 初始化
+    s_last_power_bar[player_index]       = 0;
+    s_combat_started[player_index]       = 0; // 标记未开战 (从天而降动画期间绝不充能)
+    s_immortality_used[player_index]     = 0;
+    s_immortality_active[player_index]   = 0;
+    s_immortality_end_ms[player_index]   = 0;
+    s_obedience_end_ms[player_index]     = 0;
+    s_sp_level[player_index]             = 0;
+    s_direct_hit_in_progress[player_index] = 0;
     skill_consume_buff(player_index, "megatronus_relic_fury_vfx", 99);
     skill_consume_buff(player_index, "megatronus_relic_preservation_vfx", 99);
     skill_consume_buff(player_index, "megatronus_relic_immortality_vfx", 99);
@@ -183,9 +196,24 @@ static void megatronus_on_simulation_tick(uint64_t now_ms) {
                           p, cur_mana, cur_bar);
             }
             s_last_power_bar[p] = cur_bar;
+
+            // 觉醒技「顺从遗迹」: 每充满 1 格能量有 65% 概率施加 7 秒顺从遗迹，阻止获益与施减益
+            if (skill_random_float() < 0.65f) {
+                int opp = 1 - p;
+                s_obedience_end_ms[p] = now_ms + 7000ULL;
+                skill_apply_buff_dur(opp, "megatronus_relic_obedience", 7.0f);
+                skill_overlay("[%s] 顺从遗迹！7秒内阻止对手获得增益与施加减益！",
+                              p == 0 ? "震天尊" : "敌方震天尊");
+                skill_log("MEGATRONUS_OBEDIENCE: P%d bar %d -> applied 7.0s Relic of Obedience to P%d",
+                          p, cur_bar, opp);
+            }
         } else if (cur_bar < s_last_power_bar[p]) {
             // 释放技能消耗了能量，同步当前 bar 记录
             s_last_power_bar[p] = cur_bar;
+        }
+
+        if (s_obedience_end_ms[p] > 0 && now_ms >= s_obedience_end_ms[p]) {
+            s_obedience_end_ms[p] = 0;
         }
 
         // 3. 不朽遗迹倒计时管理: 8 秒到期自动解除
@@ -209,6 +237,61 @@ static void megatronus_on_simulation_tick(uint64_t now_ms) {
     }
 }
 
+static int megatronus_on_buff_gated(SkillBuffGateContext* ctx) {
+    if (!ctx || !ctx->modifier_id) return 0;
+    if (strstr(ctx->modifier_id, "megatronus_") != NULL) return 0;
+
+    uint64_t now_ms = skill_now_ms();
+    for (int m = 0; m < 2; m++) {
+        if (!megatronus_is_bot(skill_get_bot_id(m))) continue;
+        int opp = 1 - m;
+        int ob_active = (s_obedience_end_ms[m] > 0 && now_ms < s_obedience_end_ms[m]) ||
+                        skill_has_buff(opp, "megatronus_relic_obedience");
+        if (!ob_active) continue;
+
+        if (ctx->target_player_index == m) {
+            ctx->allow_application = false;
+            skill_log("MEGATRONUS_OBEDIENCE_GATE: P%d blocked incoming debuff '%s'", m, ctx->modifier_id);
+            return 1;
+        }
+        if (ctx->target_player_index == opp && strstr(ctx->modifier_id, "stun_self") == NULL) {
+            ctx->allow_application = false;
+            skill_log("MEGATRONUS_OBEDIENCE_GATE: blocked opponent buff '%s' on P%d", ctx->modifier_id, opp);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int megatronus_on_crit_chance_mod(int player_index, int atk_level, float* out_bonus) {
+    if (player_index < 0 || player_index >= 2 || !out_bonus) return 0;
+    if (!megatronus_is_bot(skill_get_bot_id(player_index))) return 0;
+    if ((atk_level == 1 || atk_level == 2) && skill_is_current_hit_last()) {
+        *out_bonus = 0.40f;
+        skill_log("MEGATRONUS: L4/M2 finisher +40%% native crit chance on P%d", player_index);
+        return 1;
+    }
+    return 0;
+}
+
+static void megatronus_on_special_state(int player_index, int sp_level, int entered) {
+    if (player_index < 0 || player_index >= 2) return;
+    if (!megatronus_is_bot(skill_get_bot_id(player_index))) return;
+    s_sp_level[player_index] = entered ? sp_level : 0;
+}
+
+static int megatronus_on_unblockable_check(int attacker_player_index, int* out_unblockable) {
+    if (attacker_player_index < 0 || attacker_player_index >= 2 || !out_unblockable) return 0;
+    if (!megatronus_is_bot(skill_get_bot_id(attacker_player_index))) return 0;
+    if (s_sp_level[attacker_player_index] == 2 &&
+        skill_is_special_attacking(attacker_player_index) &&
+        skill_is_current_hit_last()) {
+        *out_unblockable = 1;
+        return 1;
+    }
+    return 0;
+}
+
 static void megatronus_on_hit_connected(SkillHitContext* ctx) {
     if (!ctx) return;
     uint64_t now_ms = skill_now_ms();
@@ -218,6 +301,9 @@ static void megatronus_on_hit_connected(SkillHitContext* ctx) {
     // =======================================================================
     if (ctx->target_bot_id && strstr(ctx->target_bot_id, "megatronus") != NULL) {
         int tp = ctx->target_player_index;
+        if (tp >= 0 && tp < 2) {
+            s_direct_hit_in_progress[tp] = 1;
+        }
 
         // 1. 不朽遗迹绝对免伤: 持续时间内免除 100% 伤害
         if (s_immortality_active[tp]) {
@@ -269,7 +355,17 @@ static void megatronus_on_hit_connected(SkillHitContext* ctx) {
             }
         }
 
-        // 2. 暴击几率: L4 (act=1, last=1) 与 M2 (act=2, last=1) 提升 40% 暴击率
+        // 1.b 觉醒「顺从遗迹」常驻效果: 全程降低对手 20% 护甲等增益强度
+        if (tp >= 0 && tp < 2 &&
+            (skill_has_buff(tp, "armor_up") || skill_has_buff(tp, "block_armor") || skill_has_buff(tp, "armor"))) {
+            ctx->armor_penetration += 0.20f;
+            if (ctx->armor_penetration > 1.0f) ctx->armor_penetration = 1.0f;
+            skill_log("MEGATRONUS_OBEDIENCE_PASSIVE: P%d reduced opponent armor buff potency by 20%% (apen=%.2f)",
+                      ap, ctx->armor_penetration);
+        }
+
+        // 2. 暴击几率: L4 (act=1, last=1) 与 M2 (act=2, last=1) 提升 40% 暴击率 (Android 由 on_crit_chance_mod 结算)
+#ifndef __ANDROID__
         if ((ctx->action_type == 1 || ctx->action_type == 2) && ctx->is_last_hit) {
             if (!ctx->is_crit) {
                 float roll = skill_random_float();
@@ -280,13 +376,14 @@ static void megatronus_on_hit_connected(SkillHitContext* ctx) {
                 }
             }
         }
+#endif
 
         // 3. 黑暗燃烧: 重击最后一击 100% 造成 40% ATK 即时能量伤害
         if ((ctx->action_type == 4 || ctx->is_heavy) && ctx->is_last_hit) {
             float atk = skill_get_attack(ap);
             float burn_dmg = atk * 0.40f;
             skill_deal_damage(tp, burn_dmg);
-            skill_apply_buff(tp, "megatronus_dark_burn");
+            skill_apply_buff_dur(tp, "megatronus_heavy_dark_burn", 0.6f);
             skill_overlay("[%s] 重击触发黑暗燃烧！造成 %.0f 点即时能量伤害！",
                           ap == 0 ? "震天尊" : "敌方震天尊", burn_dmg);
             skill_log("MEGATRONUS: Heavy Dark Burn dealt %.1f instant dmg to P%d", burn_dmg, tp);
@@ -294,15 +391,15 @@ static void megatronus_on_hit_connected(SkillHitContext* ctx) {
 
         // 4. 特殊技 SP1 (action_type == 16 || special_index == 1)
         if (ctx->special_index == 1 || ctx->action_type == 16) {
-            // b) 狂怒遗迹生效时，第一击 100% 窃取对手 35% 现有能量 (必须第一击命中且未被防御)
-            if (ctx->hit_index == 0 && !ctx->is_blocked && s_active_relic[ap] == MEGATRONUS_RELIC_FURY) {
+            // b) 狂怒遗迹生效时，最后一击 100% 窃取对手 35% 现有能量 (立即结算，红图标出现在对方侧)
+            if (ctx->is_last_hit && !ctx->is_blocked && s_active_relic[ap] == MEGATRONUS_RELIC_FURY) {
                 float opp_mana = skill_get_mana(tp);
                 if (opp_mana > 0.0f) {
                     float stolen = opp_mana * 0.35f;
                     skill_add_mana(tp, -stolen);
                     skill_add_mana(ap, stolen);
-                    skill_apply_buff_dur(tp, "megatronus_power_steal", 1.0f);
-                    skill_overlay("[%s] 狂怒窃电！首击夺取对手 %.2f 格能量！", ap == 0 ? "震天尊" : "敌方震天尊", stolen);
+                    skill_apply_buff_dur(tp, "megatronus_sp1_power_steal", 0.6f);
+                    skill_overlay("[%s] 狂怒窃电！末击夺取对手 %.2f 格能量！", ap == 0 ? "震天尊" : "敌方震天尊", stolen);
                     skill_log("MEGATRONUS: SP1 Power Steal transferred %.2f mana from P%d to P%d", stolen, tp, ap);
                 }
             }
@@ -328,6 +425,7 @@ static void megatronus_on_hit_connected(SkillHitContext* ctx) {
                     ctx->is_blocked = false;
                     ctx->modified_damage *= 2.0f; // 抵消格挡 50% 减伤，实现真实破防贯穿
                 }
+                skill_apply_buff_dur(ap, "megatronus_sp2_unblockable", 0.6f);
                 skill_overlay("[%s] SP2 终结不可防御！", ap == 0 ? "震天尊" : "敌方震天尊");
                 skill_log("MEGATRONUS: SP2 final hit penetrated block on P%d", ap);
             }
@@ -337,7 +435,7 @@ static void megatronus_on_hit_connected(SkillHitContext* ctx) {
                 float steal_amount = max_hp * 0.175f;
                 skill_deal_damage(tp, steal_amount);
                 skill_heal(ap, steal_amount);
-                skill_apply_buff_dur(tp, "megatronus_life_steal", 1.0f);
+                skill_apply_buff_dur(tp, "megatronus_sp2_life_steal", 0.6f);
                 skill_overlay("[%s] 守护汲取！首击生命窃取 %.0f 点！", ap == 0 ? "震天尊" : "敌方震天尊", steal_amount);
                 skill_log("MEGATRONUS: SP2 Life Steal drained %.1f HP from P%d to P%d", steal_amount, tp, ap);
             }
@@ -350,7 +448,7 @@ static void megatronus_on_hit_connected(SkillHitContext* ctx) {
                 float atk = skill_get_attack(ap);
                 float burn_dmg = atk * 2.00f;
                 skill_deal_damage(tp, burn_dmg);
-                skill_apply_buff(tp, "megatronus_dark_burn");
+                skill_apply_buff_dur(tp, "megatronus_sp3_dark_burn", 0.6f);
                 skill_overlay("[%s] SP3 终极黑暗燃烧！造成 %.0f 点即时能量伤害！",
                               ap == 0 ? "震天尊" : "敌方震天尊", burn_dmg);
                 skill_log("MEGATRONUS: SP3 Dark Burn dealt %.1f instant dmg to P%d", burn_dmg, tp);
@@ -366,7 +464,7 @@ static void megatronus_on_hit_connected(SkillHitContext* ctx) {
                             float stolen = opp_mana * 0.35f;
                             skill_add_mana(tp, -stolen);
                             skill_add_mana(ap, stolen);
-                            skill_apply_buff_dur(tp, "megatronus_power_steal", 1.0f);
+                            skill_apply_buff_dur(tp, "megatronus_sp3_power_steal", 0.6f);
                             skill_overlay("[%s] SP3 狂怒窃电！夺取对手 %.2f 格能量！", ap == 0 ? "震天尊" : "敌方震天尊", stolen);
                             skill_log("MEGATRONUS: SP3 Power Steal transferred %.2f mana from P%d to P%d", stolen, tp, ap);
                         }
@@ -380,7 +478,7 @@ static void megatronus_on_hit_connected(SkillHitContext* ctx) {
                         float steal_amount = max_hp * 0.175f;
                         skill_deal_damage(tp, steal_amount);
                         skill_heal(ap, steal_amount);
-                        skill_apply_buff_dur(tp, "megatronus_life_steal", 1.0f);
+                        skill_apply_buff_dur(tp, "megatronus_sp3_life_steal", 0.6f);
                         skill_overlay("[%s] SP3 守护汲取！生命窃取 %.0f 点！", ap == 0 ? "震天尊" : "敌方震天尊", steal_amount);
                         skill_log("MEGATRONUS: SP3 Life Steal drained %.1f HP from P%d to P%d", steal_amount, tp, ap);
                     }
@@ -411,6 +509,16 @@ float skill_megatronus_filter_damage(int target_player_index, float final_damage
     if (target_player_index < 0 || target_player_index >= 2) return final_damage;
     const char* bid = skill_get_bot_id(target_player_index);
     if (!bid || strstr(bid, "megatronus") == NULL) return final_damage;
+
+    int is_direct_hit = s_direct_hit_in_progress[target_player_index];
+    s_direct_hit_in_progress[target_player_index] = 0;
+
+    // 觉醒「顺从遗迹」常驻效果: 降低对手施加给震天尊的持续伤害/减益伤害强度 20%
+    if (!is_direct_hit && final_damage > 0.0f) {
+        final_damage *= 0.80f;
+        skill_log("MEGATRONUS_OBEDIENCE_PASSIVE: P%d reduced incoming DoT/debuff dmg by 20%% -> %.1f",
+                  target_player_index, final_damage);
+    }
 
     uint64_t now_ms = skill_now_ms();
 
@@ -474,19 +582,23 @@ int skill_is_megatronus_immortal(int player_index) {
 }
 
 BotSkillModule g_module_megatronus = {
-    .bot_prefix          = "megatronus",
-    .on_hit_connected    = megatronus_on_hit_connected,
-    .on_buff_gated       = NULL,
-    .on_buff_applied     = NULL,
-    .on_evade_check      = NULL,
-    .on_test_roll        = NULL,
-    .on_power_gain_rate  = megatronus_on_power_gain_rate,
-    .on_reflect_proj     = NULL,
-    .on_projectile_speed = NULL,
-    .on_fight_reset      = megatronus_on_fight_reset,
-    .on_simulation_tick  = megatronus_on_simulation_tick,
-    .on_block_state      = NULL,
-    .on_dodge_enter      = NULL,
-    .on_hitreact_enter   = NULL,
-    .on_attack_start     = megatronus_on_attack_start,
+    .bot_prefix           = "megatronus",
+    .display_name_zh      = "震天尊",
+    .on_hit_connected     = megatronus_on_hit_connected,
+    .on_buff_gated        = megatronus_on_buff_gated,
+    .on_buff_applied      = NULL,
+    .on_evade_check       = NULL,
+    .on_test_roll         = NULL,
+    .on_power_gain_rate   = megatronus_on_power_gain_rate,
+    .on_reflect_proj      = NULL,
+    .on_projectile_speed  = NULL,
+    .on_fight_reset       = megatronus_on_fight_reset,
+    .on_simulation_tick   = megatronus_on_simulation_tick,
+    .on_block_state       = NULL,
+    .on_dodge_enter       = NULL,
+    .on_hitreact_enter    = NULL,
+    .on_attack_start      = megatronus_on_attack_start,
+    .on_special_state     = megatronus_on_special_state,
+    .on_crit_chance_mod   = megatronus_on_crit_chance_mod,
+    .on_unblockable_check = megatronus_on_unblockable_check,
 };

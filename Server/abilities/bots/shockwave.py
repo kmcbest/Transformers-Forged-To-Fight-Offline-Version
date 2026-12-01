@@ -94,13 +94,13 @@ def build_shockwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
     # =========================================================================
     # 1. 通用外观 (StatModAppearances)
     # =========================================================================
-    # 1.1 能量充能外观 (浅紫色能量图标)
+    # 1.1 能量充能外观 (蓝色充能图标)
     appr_energy_charge = make_statmod_appearance(
         appr_id="appr_shockwave_energy_charge",
         callout_text="能量充能",
         desc="格挡远程能量攻击或激活特殊技获得能量充能，提升防御并为震击充能",
         pua_icon="\uE914",
-        color=AbilityColor.LIGHT_PURPLE_POWER,
+        color=AbilityColor.BLUE_DEFENSE,
         show_callout=True,
     )
     validate_appear(appr_energy_charge)
@@ -157,26 +157,26 @@ def build_shockwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
     # =========================================================================
     # 2. 被动能力：格挡能量充能与伤害吸收 (ID: 3277)
     # =========================================================================
-    # 格挡远程能量攻击获得1层能量充能，持续6秒，最多3层
+    # 格挡远程能量攻击获得1层能量充能，持续6秒，最多3层 (由 skill_shockwave.c 精确驱动)
     mod_block_charge = {
         "id": "shockwave_block_energy_charge",
         "t": "power",
         "tm": "",
-        "tr": ["onPlayerStateEnter"],
-        "uit": ["onPlayerStateEnter"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
-        "trs": "state=Block",
+        "trs": "",
         "trr": "repeat",
         "c": 1.0,
         "m": 1.0,
         "d": 6.0,
-        "s": "none",
+        "s": "stack",
         "ta": "self",
         "mt": "buff",
         "v": "",
         "ms": "",
-        "st": 3,
+        "st": 10,
         "g": "energy_charge",
         "gc": 0.0,
         "gcv": "",
@@ -190,20 +190,20 @@ def build_shockwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
     validate_statmod(mod_block_charge)
     mods[mod_block_charge["id"]] = mod_block_charge
 
-    # 充能少于3个时格挡承受0伤害 (高额护甲格挡防御加成)
+    # 充能少于3个时格挡远程能量攻击承受0伤害 (视觉/状态占位，免伤由 skill_shockwave.c 精确控制)
     mod_block_absorb = {
         "id": "shockwave_block_absorb",
         "t": "armor",
         "tm": "",
-        "tr": ["onPlayerStateEnter"],
-        "uit": ["onPlayerStateEnter"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
-        "trs": "state=Block",
+        "trs": "",
         "trr": "repeat",
         "c": 1.0,
-        "m": 1.0,
-        "d": 1.5,
+        "m": 0.0,
+        "d": 0.5,
         "s": "none",
         "ta": "self",
         "mt": "buff",
@@ -226,19 +226,19 @@ def build_shockwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
     # =========================================================================
     # 3. 觉醒技：回溯 (ID: 3283)
     # =========================================================================
-    # 每充满一格能量时，35%概率激活回溯，持续4秒，结束时修复4秒内受到的伤害
+    # 每充满一格能量时，35%概率激活回溯，持续4秒，结束时修复4秒内受到的伤害 (由 skill_shockwave.c 精确追踪恢复)
     mod_sig_undo = {
         "id": "shockwave_sig_undo",
         "t": "heal",
         "tm": "",
-        "tr": ["onHit"],
-        "uit": ["onHit"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",
         "trr": "repeat",
-        "c": 0.35,
-        "m": float(round(base_hp * 0.15, 2)),
+        "c": 1.0,
+        "m": 0.0,
         "d": 4.0,
         "s": "none",
         "ta": "self",
@@ -262,33 +262,37 @@ def build_shockwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
     # =========================================================================
     # 4. 被动：重击/远程震击与能量流失 (ID: 3300)
     # =========================================================================
-    # 4.1 重击震击: 85% ATK, 4.0s
+    # 4.1 重击震击: 85% ATK, 4.0s (按能量充能层数叠加，由 skill_shockwave.c 触发)
     m_heavy_shock, a_heavy_shock = make_shock_statmod(
         mod_id="shockwave_heavy_shock",
         duration=4.0,
         total_dmg=float(round(base_atk * 0.85)),
         chance=1.0,
-        trigger="onHit",
-        trigger_scope="level=Heavy",
+        trigger="",
+        trigger_scope="",
         appr_id="appr_shockwave_shock",
         callout_text="震击",
         pua_icon="\uE914",
     )
+    m_heavy_shock["shockwave_heavy_shock"]["s"] = "stack"
+    m_heavy_shock["shockwave_heavy_shock"]["st"] = 10
     mods.update(m_heavy_shock)
     appears.update(a_heavy_shock)
 
-    # 4.2 普通远程震击: 85% ATK, 4.0s
+    # 4.2 普通远程震击: 85% ATK, 4.0s (消耗1层能量充能触发，由 skill_shockwave.c 控制)
     m_ranged_shock, a_ranged_shock = make_shock_statmod(
         mod_id="shockwave_ranged_shock",
         duration=4.0,
         total_dmg=float(round(base_atk * 0.85)),
         chance=1.0,
-        trigger="onHit",
-        trigger_scope="level=Ranged",
+        trigger="",
+        trigger_scope="",
         appr_id="appr_shockwave_shock",
         callout_text="震击",
         pua_icon="\uE914",
     )
+    m_ranged_shock["shockwave_ranged_shock"]["s"] = "stack"
+    m_ranged_shock["shockwave_ranged_shock"]["st"] = 10
     mods.update(m_ranged_shock)
     appears.update(a_ranged_shock)
 
@@ -298,8 +302,8 @@ def build_shockwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         duration=4.0,
         drain_bars=0.1044,
         chance=1.0,
-        trigger="onHit",
-        trigger_scope="level=Heavy,Ranged",
+        trigger="",
+        trigger_scope="",
         appr_id="appr_shockwave_power_leak",
         callout_text="能量流失",
         pua_icon="\uE607",
@@ -315,8 +319,8 @@ def build_shockwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         "id": "shockwave_sp1_charge",
         "t": "power",
         "tm": "",
-        "tr": ["onSpecial1Activate"],
-        "uit": ["onSpecial1Activate"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",
@@ -324,7 +328,7 @@ def build_shockwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         "c": 1.0,
         "m": 3.0,
         "d": 6.0,
-        "s": "none",
+        "s": "stack",
         "ta": "self",
         "mt": "buff",
         "v": "",
@@ -343,7 +347,7 @@ def build_shockwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
     validate_statmod(mod_sp1_charge)
     mods[mod_sp1_charge["id"]] = mod_sp1_charge
 
-    # 5.2 SP1 最后一击施加震击: 85% ATK, 4.0s (ID: 3302)
+    # 5.2 SP1 最后一击施加震击: 85% ATK, 4.0s (ID: 3302，按充能层数叠加)
     m_sp1_shock, a_sp1_shock = make_shock_statmod(
         mod_id="shockwave_sp1_shock",
         duration=4.0,
@@ -355,6 +359,8 @@ def build_shockwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         callout_text="震击",
         pua_icon="\uE914",
     )
+    m_sp1_shock["shockwave_sp1_shock"]["s"] = "stack"
+    m_sp1_shock["shockwave_sp1_shock"]["st"] = 10
     mods.update(m_sp1_shock)
     appears.update(a_sp1_shock)
 
@@ -399,8 +405,8 @@ def build_shockwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         "id": "shockwave_sp2_charge",
         "t": "power",
         "tm": "",
-        "tr": ["onSpecial2Activate"],
-        "uit": ["onSpecial2Activate"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",
@@ -408,7 +414,7 @@ def build_shockwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         "c": 1.0,
         "m": 3.0,
         "d": 6.0,
-        "s": "none",
+        "s": "stack",
         "ta": "self",
         "mt": "buff",
         "v": "",
@@ -468,8 +474,8 @@ def build_shockwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         "id": "shockwave_sp3_charge",
         "t": "power",
         "tm": "",
-        "tr": ["onSpecial3Activate"],
-        "uit": ["onSpecial3Activate"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",
@@ -477,7 +483,7 @@ def build_shockwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         "c": 1.0,
         "m": 5.0,
         "d": 7.0,
-        "s": "none",
+        "s": "stack",
         "ta": "self",
         "mt": "buff",
         "v": "",
@@ -496,7 +502,7 @@ def build_shockwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
     validate_statmod(mod_sp3_charge)
     mods[mod_sp3_charge["id"]] = mod_sp3_charge
 
-    # 7.2 SP3 完成后施加震击: 85% ATK, 4.0s (ID: 3308)
+    # 7.2 SP3 完成后施加震击: 85% ATK, 4.0s (ID: 3308，按充能层数叠加)
     m_sp3_shock, a_sp3_shock = make_shock_statmod(
         mod_id="shockwave_sp3_shock",
         duration=4.0,
@@ -508,6 +514,8 @@ def build_shockwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         callout_text="震击",
         pua_icon="\uE914",
     )
+    m_sp3_shock["shockwave_sp3_shock"]["s"] = "stack"
+    m_sp3_shock["shockwave_sp3_shock"]["st"] = 10
     mods.update(m_sp3_shock)
     appears.update(a_sp3_shock)
 

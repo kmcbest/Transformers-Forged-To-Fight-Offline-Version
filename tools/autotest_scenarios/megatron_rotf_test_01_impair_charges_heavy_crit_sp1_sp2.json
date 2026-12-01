@@ -1,0 +1,35 @@
+{
+  "active": true,
+  "name": "megatron_rotf_test_01_impair_charges_heavy_crit_sp1_sp2",
+  "banner": "电影威震天 #1：受伤/重击/SP1聚能叠层、重击耗层暴击与SP2后+40%远程",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": { "bid": "megatron_cin_rotf", "mana": 3.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "freeze_ai": 1, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 22000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 3 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2500 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2000 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 22000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "megatron_rotf_hit_impair_charge", "min_count": 10 },
+      { "target": "P0", "mod_substr": "megatron_rotf_sp2_ranged_boost", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "MEGATRON_ROTF: P0 SP1 lastHit applied 10 impair charges", "min_count": 1 },
+      { "substr": "MEGATRON_ROTF: P0 SP2 ended -> +40% ranged", "min_count": 1 }
+    ]
+  }
+}

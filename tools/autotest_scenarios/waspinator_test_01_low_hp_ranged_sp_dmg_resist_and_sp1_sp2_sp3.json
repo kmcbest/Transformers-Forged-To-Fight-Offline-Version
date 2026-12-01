@@ -1,0 +1,36 @@
+{
+  "active": true,
+  "name": "waspinator_test_01_low_hp_ranged_sp_dmg_resist_and_sp1_sp2_sp3",
+  "banner": "黄蜂勇士 #1：残血<50%射速/<25%特伤、远程重击减抗与SP1/2/3特效",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": { "bid": "waspinator_gs_deluxe", "mana": 3.0, "hp_ratio": 0.22 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "freeze_ai": 1, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 24000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "RANGED", "repeat": 1 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1200 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3000 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3500 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 24000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "waspinator_passive_ranged_speed", "min_count": 1 },
+      { "target": "P0", "mod_substr": "waspinator_low_hp_sp_dmg", "min_count": 1 },
+      { "target": "P1", "mod_substr": "waspinator_ranged_resist_debuff", "min_count": 1 },
+      { "target": "P1", "mod_substr": "waspinator_sp1_anti_evade", "min_count": 1 },
+      { "target": "P1", "mod_substr": "waspinator_s3_burn", "min_count": 1 }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "active": true,
+  "name": "mixmaster_test_02_5s_charge_sp_consume_sp1_sp2_sp3",
+  "banner": "搅拌者 #2：5秒灰标转特伤/暴伤蓄能、SP末击耗层与SP1/2/3酸液燃烧",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 28000,
+  "p0": { "bid": "mixmaster_cin_rotf", "mana": 1.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 11200 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3000 },
+    { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3500 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5500 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 28000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "mixmaster_charge_cd", "min_count": 2 },
+      { "target": "P0", "mod_substr": "mixmaster_special_dmg_buff", "min_count": 2 },
+      { "target": "P1", "mod_substr": "mixmaster_sp3_acid", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "MIXMASTER_CHARGE: P0 +1 special_dmg", "min_count": 2 },
+      { "substr": "MIXMASTER_CONSUME: P0 consumed", "min_count": 1 }
+    ]
+  }
+}

@@ -34,11 +34,16 @@ Bot ID: rhinox_gs_voyager2014
 """
 
 from ..core import (
+    AbilityColor,
     make_bleed_statmod,
     make_nullify_statmod,
     make_armor_up_statmod,
     make_attack_boost_statmod,
     make_shock_statmod,
+    make_power_lock_statmod,
+    make_statmod_appearance,
+    validate_statmod,
+    validate_appear,
 )
 from ..registry import register_bot
 
@@ -88,19 +93,21 @@ def build_rhinox_abilities(base_hp: float = 37703.0, base_atk: float = 2187.0):
     mods.update(m_null)
     appears.update(a_null)
 
-    # 3. SP1 驱散转流血：SP1 命中移除增益时触发 14 秒 120% ATK 强力流血
+    # 3. SP1 驱散转流血：SP1 命中每移除 1 个增益触发 1 层 14 秒 120% ATK 流血 (由 skill_rhinox.c 按驱散数量精确施加)
     m_nb, a_nb = make_bleed_statmod(
         mod_id="rhinox_sp1_nullify_bleed",
         duration=14.0,
         total_dmg=float(round(base_atk * 1.20)),
         chance=1.0,
-        trigger="onSpecial1Hit",
+        trigger="",
         trigger_scope="",
         appr_id="appr_rhinox_nullify_bleed",
         callout_text="流血",
         pua_icon="\uE401",
         buff_id="dmg_bleed",
     )
+    m_nb["rhinox_sp1_nullify_bleed"]["s"] = "stack"
+    m_nb["rhinox_sp1_nullify_bleed"]["st"] = 10
     mods.update(m_nb)
     appears.update(a_nb)
 
@@ -120,13 +127,13 @@ def build_rhinox_abilities(base_hp: float = 37703.0, base_atk: float = 2187.0):
     mods.update(m_sp2)
     appears.update(a_sp2)
 
-    # 5. 被动 - 护盾增益 (ID: 2769): 6 层护盾提供减伤保护
+    # 5. 被动 - 护盾增益 (ID: 2769): 开局 6 层护盾由 skill_rhinox.c 精确维护上限与消耗充能
     m_shield, a_shield = make_armor_up_statmod(
         mod_id="rhinox_shield_buff",
         duration=-1.0,
-        armor_bonus=0.20,
+        armor_bonus=0.0,
         chance=1.0,
-        trigger="always",
+        trigger="",
         trigger_scope="",
         appr_id="appr_rhinox_shield_buff",
         callout_text="护盾",
@@ -138,6 +145,64 @@ def build_rhinox_abilities(base_hp: float = 37703.0, base_atk: float = 2187.0):
     )
     mods.update(m_shield)
     appears.update(a_shield)
+
+    # 5.1 被动 - 护盾 8 秒充能倒计时 (全部消耗完后进入 8s 灰色倒计时)
+    appr_shield_cd = make_statmod_appearance(
+        appr_id="appr_rhinox_shield_recharge",
+        callout_text="护盾",
+        desc="护盾全消耗后进入8秒充能倒计时，结束后重新获得6个护盾",
+        pua_icon="\uE515",
+        color=AbilityColor.GRAY_COOLDOWN,
+        show_callout=False,
+    )
+    validate_appear(appr_shield_cd)
+    appears[appr_shield_cd["id"]] = appr_shield_cd
+
+    mod_shield_cd = {
+        "id": "rhinox_shield_recharge",
+        "t": "cooldown",
+        "tm": "",
+        "tr": [],
+        "uit": [],
+        "pri": 0,
+        "trm": 0.0,
+        "trs": "",
+        "trr": "repeat",
+        "c": 1.0,
+        "m": 1.0,
+        "d": 8.0,
+        "s": "none",
+        "ta": "self",
+        "mt": "buff",
+        "v": "",
+        "ms": "",
+        "st": 1,
+        "g": "rhinox_shield_cd",
+        "gc": 0.0,
+        "gcv": "",
+        "rcv": "",
+        "ti": 0,
+        "a": ["appr_rhinox_shield_recharge"],
+        "au": [],
+        "rh": 0.0,
+        "ra": 0.0,
+    }
+    validate_statmod(mod_shield_cd)
+    mods[mod_shield_cd["id"]] = mod_shield_cd
+
+    # 5.2 被动 - 重击能量锁定 (ID: 2776): 重击命中 4 秒能量锁定并即时扣 12% 最大能量 (16秒内降频至 30%)
+    m_lock, a_lock = make_power_lock_statmod(
+        mod_id="rhinox_heavy_power_lock",
+        duration=4.0,
+        chance=1.0,
+        trigger="",
+        trigger_scope="",
+        appr_id="appr_rhinox_heavy_power_lock",
+        callout_text="能量锁定",
+        pua_icon="\uE523",
+    )
+    mods.update(m_lock)
+    appears.update(a_lock)
 
     # 6. 被动 - 流血增伤 (ID: 2774): 近战对流血目标造成 20% 额外近战伤害 (由 skill_rhinox.c 精确触发)
     m_extra_dmg, a_extra_dmg = make_attack_boost_statmod(
@@ -163,7 +228,7 @@ def build_rhinox_abilities(base_hp: float = 37703.0, base_atk: float = 2187.0):
         trigger="",
         trigger_scope="",
         appr_id="appr_rhinox_overclock_shock",
-        callout_text="超频震击",
+        callout_text="震击",
         pua_icon="\uE914",
         color_hex="EF4444",
         gradient_bottom="B91C1C",

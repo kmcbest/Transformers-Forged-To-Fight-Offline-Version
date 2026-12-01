@@ -1,0 +1,35 @@
+{
+  "active": true,
+  "name": "megatron_rotf_test_02_unstoppable_whiff_sp3_and_sig_repair",
+  "banner": "电影威震天 #2：血线霸体、重击落空+40%攻、SP3加层暴伤与残血回血",
+  "qid": "1.1.1",
+  "player_invincible": 0,
+  "p0": { "bid": "megatron_cin_rotf", "mana": 3.0, "hp_ratio": 0.43 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "freeze_ai": 0, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 22000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4500 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 12000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 4000 },
+    { "action": "MEDIUM", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 14000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "megatron_rotf_hit_impair_charge", "min_count": 10 },
+      { "target": "P0", "mod_substr": "megatron_rotf_hp_unstoppable", "min_count": 1 },
+      { "target": "P0", "mod_substr": "megatron_rotf_sp3_crit_damage", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "MEGATRON_ROTF: P0 SP3 hit 0 applied 20 impair charges", "min_count": 1 },
+      { "substr": "MEGATRON_ROTF: P0 SP3 lastHit consumed", "min_count": 1 }
+    ]
+  }
+}

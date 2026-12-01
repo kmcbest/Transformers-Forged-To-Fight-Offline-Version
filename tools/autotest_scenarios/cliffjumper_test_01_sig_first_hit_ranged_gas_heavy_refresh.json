@@ -1,0 +1,33 @@
+{
+  "active": true,
+  "name": "cliffjumper_test_01_sig_first_hit_ranged_gas_heavy_refresh",
+  "banner": "飞过山 #1：觉醒先发+30%暴击、远程玻璃毒气叠层与重击刷新",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": { "bid": "cliffjumper_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "freeze_ai": 1, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 18000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "RANGED", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 4500 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 18000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "cliffjumper_sig_first_crit", "min_count": 1 },
+      { "target": "P1", "mod_substr": "cliffjumper_ranged_glass_gas", "min_count": 3 }
+    ],
+    "must_log_substrings": [
+      { "substr": "CLIFFJUMPER_SIG: P0 hit first -> +30% crit", "min_count": 1 },
+      { "substr": "CLIFFJUMPER_GAS: P0 ranged applied 8s glass gas", "min_count": 3 },
+      { "substr": "CLIFFJUMPER_REFRESH: refreshed", "min_count": 1 }
+    ]
+  }
+}

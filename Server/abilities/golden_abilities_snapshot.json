@@ -6740,12 +6740,10 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "cliffjumper_ranged_glass_gas",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Heavy",
+          "trs": "",
           "uit": [],
           "v": ""
         },
@@ -6767,10 +6765,104 @@
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
+          "s": "stack",
           "st": 20,
           "t": "glass_gas",
           "ta": "opponent",
+          "ti": 0,
+          "tm": "",
+          "tr": [],
+          "trm": 0.0,
+          "trr": "repeat",
+          "trs": "",
+          "uit": [],
+          "v": ""
+        },
+        "cliffjumper_sig_cooldown": {
+          "a": [
+            "appr_cliffjumper_sig_cd"
+          ],
+          "au": [],
+          "c": 1.0,
+          "d": 10.0,
+          "g": "cliffjumper_sig_cd",
+          "gc": 0.0,
+          "gcv": "",
+          "id": "cliffjumper_sig_cooldown",
+          "m": 1.0,
+          "ms": "",
+          "mt": "buff",
+          "pri": 0,
+          "ra": 0.0,
+          "rcv": "",
+          "rh": 0.0,
+          "s": "none",
+          "st": 1,
+          "t": "cooldown",
+          "ta": "self",
+          "ti": 0,
+          "tm": "",
+          "tr": [],
+          "trm": 0.0,
+          "trr": "repeat",
+          "trs": "",
+          "uit": [],
+          "v": ""
+        },
+        "cliffjumper_sig_first_crit": {
+          "a": [
+            "appr_cliffjumper_sig_crit"
+          ],
+          "au": [],
+          "c": 1.0,
+          "d": -1.0,
+          "g": "crit_rate",
+          "gc": 0.0,
+          "gcv": "",
+          "id": "cliffjumper_sig_first_crit",
+          "m": 0.3,
+          "ms": "",
+          "mt": "buff",
+          "pri": 0,
+          "ra": 0.0,
+          "rcv": "",
+          "rh": 0.0,
+          "s": "none",
+          "st": 1,
+          "t": "crit_rate",
+          "ta": "self",
+          "ti": 0,
+          "tm": "",
+          "tr": [],
+          "trm": 0.0,
+          "trr": "repeat",
+          "trs": "",
+          "uit": [],
+          "v": ""
+        },
+        "cliffjumper_sig_ranged_speed": {
+          "a": [
+            "appr_cliffjumper_sig_ranged"
+          ],
+          "au": [],
+          "c": 1.0,
+          "d": -1.0,
+          "g": "ranged_buff",
+          "gc": 0.0,
+          "gcv": "",
+          "id": "cliffjumper_sig_ranged_speed",
+          "m": 0.0,
+          "ms": "",
+          "mt": "buff",
+          "pri": 0,
+          "ra": 0.0,
+          "rcv": "",
+          "rh": 0.0,
+          "s": "none",
+          "speed_bonus": 0.15,
+          "st": 1,
+          "t": "ranged_buff",
+          "ta": "self",
           "ti": 0,
           "tm": "",
           "tr": [],
@@ -6798,21 +6890,17 @@
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
+          "s": "stack",
           "st": 20,
           "t": "glass_gas_perm",
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onSpecial1Hit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
-          "uit": [
-            "onSpecial1Hit"
-          ],
+          "uit": [],
           "v": ""
         },
         "cliffjumper_sp1_refresh_glass_gas": {
@@ -6837,9 +6925,38 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "cliffjumper_ranged_glass_gas",
-          "tr": [
-            "onSpecial1Hit"
+          "tr": [],
+          "trm": 0.0,
+          "trr": "repeat",
+          "trs": "",
+          "uit": [],
+          "v": ""
+        },
+        "cliffjumper_sp2_gas_special_dmg": {
+          "a": [
+            "appr_cliffjumper_clean_sp"
           ],
+          "au": [],
+          "c": 1.0,
+          "d": 3.5,
+          "g": "sp2_gas_dmg",
+          "gc": 0.0,
+          "gcv": "",
+          "id": "cliffjumper_sp2_gas_special_dmg",
+          "m": 0.2,
+          "ms": "",
+          "mt": "buff",
+          "pri": 0,
+          "ra": 0.0,
+          "rcv": "",
+          "rh": 0.0,
+          "s": "none",
+          "st": 1,
+          "t": "attack_buff",
+          "ta": "self",
+          "ti": 0,
+          "tm": "",
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
@@ -6899,9 +7016,7 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "cliffjumper_ranged_glass_gas",
-          "tr": [
-            "onSpecial3Hit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
@@ -6957,21 +7072,17 @@
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
+          "s": "stack",
           "st": 20,
           "t": "glass_gas_perm",
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onSpecial3Hit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
-          "uit": [
-            "onSpecial3Hit"
-          ],
+          "uit": [],
           "v": ""
         }
       },
@@ -7020,6 +7131,51 @@
           "st": "玻璃瓦斯",
           "t": "",
           "tc": "CBD5E1"
+        },
+        "appr_cliffjumper_sig_cd": {
+          "a": "身先士卒",
+          "f": "",
+          "gb": "94A3B8",
+          "gt": "CBD5E1",
+          "id": "appr_cliffjumper_sig_cd",
+          "l": "身先士卒增益将在10秒后恢复",
+          "pl": "",
+          "ps": "身先士卒",
+          "s": "",
+          "ss": "身先士卒",
+          "st": "",
+          "t": "",
+          "tc": "CBD5E1"
+        },
+        "appr_cliffjumper_sig_crit": {
+          "a": "暴击几率",
+          "f": "",
+          "gb": "DD6600",
+          "gt": "FF8800",
+          "id": "appr_cliffjumper_sig_crit",
+          "l": "",
+          "pl": "暴击几率生效中",
+          "ps": "暴击几率",
+          "s": "",
+          "ss": "",
+          "st": "暴击几率",
+          "t": "",
+          "tc": "FF8800"
+        },
+        "appr_cliffjumper_sig_ranged": {
+          "a": "远程增益",
+          "f": "",
+          "gb": "DD6600",
+          "gt": "FF8800",
+          "id": "appr_cliffjumper_sig_ranged",
+          "l": "",
+          "pl": "远程增益生效中",
+          "ps": "远程增益",
+          "s": "",
+          "ss": "",
+          "st": "远程增益",
+          "t": "",
+          "tc": "FF8800"
         },
         "appr_cliffjumper_sp2_unblockable": {
           "a": "不可防御",
@@ -11989,6 +12145,64 @@
     "galvatron_gs_voyager2016": {
       "name_zh": "惊破天",
       "mods": {
+        "galvatron_channel_full_vfx": {
+          "a": [],
+          "au": [],
+          "c": 1.0,
+          "d": -1.0,
+          "g": "galvatron_channel_vfx",
+          "gc": 0.0,
+          "gcv": "",
+          "id": "galvatron_channel_full_vfx",
+          "m": 0.0,
+          "ms": "",
+          "mt": "buff",
+          "pri": 0,
+          "ra": 0.0,
+          "rcv": "",
+          "rh": 0.0,
+          "s": "none",
+          "st": 1,
+          "t": "play_move",
+          "ta": "self",
+          "ti": 0,
+          "tm": "charge_done",
+          "tr": [],
+          "trm": 0.0,
+          "trr": "repeat",
+          "trs": "",
+          "uit": [],
+          "v": ""
+        },
+        "galvatron_channel_vfx": {
+          "a": [],
+          "au": [],
+          "c": 1.0,
+          "d": -1.0,
+          "g": "galvatron_channel_vfx",
+          "gc": 0.0,
+          "gcv": "",
+          "id": "galvatron_channel_vfx",
+          "m": 0.0,
+          "ms": "",
+          "mt": "buff",
+          "pri": 0,
+          "ra": 0.0,
+          "rcv": "",
+          "rh": 0.0,
+          "s": "none",
+          "st": 1,
+          "t": "play_move",
+          "ta": "self",
+          "ti": 0,
+          "tm": "charge",
+          "tr": [],
+          "trm": 0.0,
+          "trr": "repeat",
+          "trs": "",
+          "uit": [],
+          "v": ""
+        },
         "galvatron_combo_crit_rate": {
           "a": [],
           "au": [],
@@ -12024,12 +12238,12 @@
           ],
           "au": [],
           "c": 1.0,
-          "d": 0.0,
+          "d": 0.5,
           "g": "crit_damage",
           "gc": 0.0,
           "gcv": "",
           "id": "galvatron_dark_crit_damage",
-          "m": 0.05,
+          "m": 0.0,
           "ms": "",
           "mt": "buff",
           "pri": 0,
@@ -12042,15 +12256,11 @@
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onCrit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Light,Medium,Heavy",
-          "uit": [
-            "onCrit"
-          ],
+          "trs": "",
+          "uit": [],
           "v": ""
         },
         "galvatron_dark_energy_charge": {
@@ -12071,21 +12281,48 @@
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
+          "s": "stack",
           "st": 30,
           "t": "dark_energy_charge",
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onPlayerStateEnter"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "state=Block",
-          "uit": [
-            "onPlayerStateEnter"
+          "trs": "",
+          "uit": [],
+          "v": ""
+        },
+        "galvatron_dark_energy_full_cd": {
+          "a": [
+            "appr_galvatron_dark_charge"
           ],
+          "au": [],
+          "c": 1.0,
+          "d": 6.0,
+          "g": "dark_energy_full_cd",
+          "gc": 0.0,
+          "gcv": "",
+          "id": "galvatron_dark_energy_full_cd",
+          "m": 1.0,
+          "ms": "",
+          "mt": "buff",
+          "pri": 0,
+          "ra": 0.0,
+          "rcv": "",
+          "rh": 0.0,
+          "s": "none",
+          "st": 1,
+          "t": "cooldown",
+          "ta": "self",
+          "ti": 0,
+          "tm": "",
+          "tr": [],
+          "trm": 0.0,
+          "trr": "repeat",
+          "trs": "",
+          "uit": [],
           "v": ""
         },
         "galvatron_dark_ranged_boost": {
@@ -12124,7 +12361,7 @@
             "appr_galvatron_dark_burn"
           ],
           "au": [],
-          "c": 0.51,
+          "c": 1.0,
           "d": 0.5,
           "g": "dmg_burn",
           "gc": 0.0,
@@ -12143,15 +12380,11 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Heavy",
-          "uit": [
-            "onHit"
-          ],
+          "trs": "",
+          "uit": [],
           "v": ""
         },
         "galvatron_sp1_stun": {
@@ -12234,21 +12467,17 @@
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
+          "s": "stack",
           "st": 30,
           "t": "dark_energy_charge",
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onSpecial3Activate"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
-          "uit": [
-            "onSpecial3Activate"
-          ],
+          "uit": [],
           "v": ""
         },
         "galvatron_sp3_dark_burn": {
@@ -12291,7 +12520,7 @@
           "gc": 0.0,
           "gcv": "",
           "id": "galvatron_unicron_power",
-          "m": 90.0,
+          "m": 0.0,
           "ms": "",
           "mt": "buff",
           "pri": 0,
@@ -17707,15 +17936,11 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "megatron_rotf_hit_impair_charge",
-          "tr": [
-            "onCrit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Heavy",
-          "uit": [
-            "onCrit"
-          ],
+          "trs": "",
+          "uit": [],
           "v": ""
         },
         "megatron_rotf_heavy_crit_boost": {
@@ -17742,12 +17967,10 @@
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Heavy",
+          "trs": "",
           "uit": [],
           "v": ""
         },
@@ -17775,12 +17998,10 @@
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onCrit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Heavy",
+          "trs": "",
           "uit": [],
           "v": ""
         },
@@ -17833,21 +18054,17 @@
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
+          "s": "stack",
           "st": 30,
           "t": "attack_debuff",
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
-          "uit": [
-            "onHit"
-          ],
+          "uit": [],
           "v": ""
         },
         "megatron_rotf_hp_unstoppable": {
@@ -17952,7 +18169,7 @@
           "gc": 0.0,
           "gcv": "",
           "id": "megatron_rotf_sig_repair",
-          "m": 10455.0,
+          "m": 0.0,
           "ms": "",
           "mt": "buff",
           "pri": 0,
@@ -17983,28 +18200,24 @@
           "gc": 0.0,
           "gcv": "",
           "id": "megatron_rotf_sp1_impair_charge",
-          "m": 10.0,
+          "m": 1.0,
           "ms": "",
           "mt": "debuff",
           "pri": 0,
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
+          "s": "stack",
           "st": 30,
           "t": "attack_debuff",
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onSpecial1Hit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
-          "uit": [
-            "onSpecial1Hit"
-          ],
+          "uit": [],
           "v": ""
         },
         "megatron_rotf_sp2_ranged_boost": {
@@ -18032,15 +18245,11 @@
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onSpecial2Activate"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
-          "uit": [
-            "onSpecial2Activate"
-          ],
+          "uit": [],
           "v": ""
         },
         "megatron_rotf_sp3_crit_damage": {
@@ -18098,9 +18307,7 @@
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onSpecial3Activate"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
@@ -18125,7 +18332,7 @@
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
+          "s": "stack",
           "st": 30,
           "t": "attack_debuff",
           "ta": "opponent",
@@ -18894,13 +19101,13 @@
             "appr_megatronus_dark_burn"
           ],
           "c": 1.0,
-          "d": 0.0,
+          "d": 0.6,
           "g": "megatronus_heavy_dark_burn",
           "gc": 0.0,
           "gcv": "",
           "id": "megatronus_heavy_dark_burn",
           "it": 0,
-          "m": 1394.0,
+          "m": 0.0,
           "ms": "",
           "mt": "debuff",
           "pri": 1,
@@ -18947,15 +19154,11 @@
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onStart"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
-          "uit": [
-            "onStart"
-          ],
+          "uit": [],
           "v": ""
         },
         "megatronus_relic_fury_vfx": {
@@ -19052,6 +19255,40 @@
           "uit": [],
           "v": ""
         },
+        "megatronus_relic_obedience": {
+          "a": [
+            "appr_megatronus_relic_obedience"
+          ],
+          "au": [
+            "appr_megatronus_relic_obedience"
+          ],
+          "c": 1.0,
+          "d": 7.0,
+          "g": "megatronus_relic_obedience",
+          "gc": 0.0,
+          "gcv": "",
+          "id": "megatronus_relic_obedience",
+          "it": 0,
+          "m": 1.0,
+          "ms": "",
+          "mt": "debuff",
+          "pri": 2,
+          "ra": 0.0,
+          "rcv": "",
+          "rh": 0.0,
+          "s": "none",
+          "st": 1,
+          "t": "anti_buff",
+          "ta": "opponent",
+          "ti": 0,
+          "tm": "",
+          "tr": [],
+          "trm": 0.0,
+          "trr": "repeat",
+          "trs": "",
+          "uit": [],
+          "v": ""
+        },
         "megatronus_relic_preservation": {
           "a": [
             "appr_megatronus_relic_preservation"
@@ -19125,20 +19362,20 @@
           ],
           "c": 0.6,
           "d": 8.0,
-          "g": "megatronus_sp1_armor_break",
+          "g": "armor_break",
           "gc": 0.0,
           "gcv": "",
           "id": "megatronus_sp1_armor_break",
           "it": 0,
-          "m": -0.3,
+          "m": 0.3,
           "ms": "",
           "mt": "debuff",
           "pri": 1,
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
-          "st": 1,
+          "s": "stack",
+          "st": 5,
           "t": "armor_break",
           "ta": "opponent",
           "ti": 0,
@@ -19158,13 +19395,13 @@
             "appr_megatronus_power_steal"
           ],
           "c": 1.0,
-          "d": 0.0,
+          "d": 0.6,
           "g": "megatronus_sp1_power_steal",
           "gc": 0.0,
           "gcv": "",
           "id": "megatronus_sp1_power_steal",
           "it": 0,
-          "m": 0.35,
+          "m": 0.0,
           "ms": "",
           "mt": "debuff",
           "pri": 1,
@@ -19192,13 +19429,13 @@
             "appr_megatronus_life_steal"
           ],
           "c": 1.0,
-          "d": 0.0,
+          "d": 0.6,
           "g": "megatronus_sp2_life_steal",
           "gc": 0.0,
           "gcv": "",
           "id": "megatronus_sp2_life_steal",
           "it": 0,
-          "m": 6098.75,
+          "m": 0.0,
           "ms": "",
           "mt": "buff",
           "pri": 1,
@@ -19260,13 +19497,13 @@
             "appr_megatronus_dark_burn"
           ],
           "c": 1.0,
-          "d": 0.0,
+          "d": 0.6,
           "g": "megatronus_sp3_dark_burn",
           "gc": 0.0,
           "gcv": "",
           "id": "megatronus_sp3_dark_burn",
           "it": 0,
-          "m": 6970.0,
+          "m": 0.0,
           "ms": "",
           "mt": "debuff",
           "pri": 1,
@@ -19294,13 +19531,13 @@
             "appr_megatronus_life_steal"
           ],
           "c": 0.66,
-          "d": 0.0,
+          "d": 0.6,
           "g": "megatronus_sp3_life_steal",
           "gc": 0.0,
           "gcv": "",
           "id": "megatronus_sp3_life_steal",
           "it": 0,
-          "m": 6098.75,
+          "m": 0.0,
           "ms": "",
           "mt": "buff",
           "pri": 1,
@@ -19328,13 +19565,13 @@
             "appr_megatronus_power_steal"
           ],
           "c": 0.66,
-          "d": 0.0,
+          "d": 0.6,
           "g": "megatronus_sp3_power_steal",
           "gc": 0.0,
           "gcv": "",
           "id": "megatronus_sp3_power_steal",
           "it": 0,
-          "m": 0.35,
+          "m": 0.0,
           "ms": "",
           "mt": "debuff",
           "pri": 1,
@@ -19372,16 +19609,16 @@
           "tc": "C4BBF8"
         },
         "appr_megatronus_crit_rate": {
-          "a": "暴击专精",
+          "a": "暴击几率",
           "f": "",
           "gb": "DD6600",
           "gt": "FF8800",
           "id": "appr_megatronus_crit_rate",
           "l": "L4和M2连招收尾命中时增加40%暴击几率",
           "pl": "",
-          "ps": "暴击专精",
+          "ps": "暴击几率",
           "s": "",
-          "ss": "暴击专精",
+          "ss": "暴击几率",
           "st": "",
           "t": "",
           "tc": "FF8800"
@@ -19461,6 +19698,21 @@
           "t": "",
           "tc": "FFFFFF"
         },
+        "appr_megatronus_relic_obedience": {
+          "a": "顺从遗迹",
+          "f": "",
+          "gb": "B91C1C",
+          "gt": "EF4444",
+          "id": "appr_megatronus_relic_obedience",
+          "l": "阻止获得增益及施加减益，持续7秒",
+          "pl": "",
+          "ps": "顺从遗迹",
+          "s": "",
+          "ss": "顺从遗迹",
+          "st": "顺从遗迹",
+          "t": "",
+          "tc": "EF4444"
+        },
         "appr_megatronus_relic_preservation": {
           "a": "保存遗迹",
           "f": "",
@@ -19492,17 +19744,17 @@
           "tc": "EF4444"
         },
         "appr_megatronus_sp2_unblockable": {
-          "a": "不可阻挡",
+          "a": "不可防御",
           "f": "",
           "gb": "FFAA00",
           "gt": "FFE000",
           "id": "appr_megatronus_sp2_unblockable",
           "l": "SP2 最后一击不可防御",
           "pl": "",
-          "ps": "不可阻挡",
+          "ps": "不可防御",
           "s": "",
-          "ss": "不可阻挡",
-          "st": "不可阻挡",
+          "ss": "不可防御",
+          "st": "不可防御",
           "t": "",
           "tc": "FFE000"
         }
@@ -20697,6 +20949,37 @@
     "mixmaster_cin_rotf": {
       "name_zh": "搅拌者",
       "mods": {
+        "mixmaster_charge_cd": {
+          "a": [
+            "appr_mixmaster_charge_cd"
+          ],
+          "au": [],
+          "c": 1.0,
+          "d": 5.0,
+          "g": "mixmaster_charge_cd",
+          "gc": 0.0,
+          "gcv": "",
+          "id": "mixmaster_charge_cd",
+          "m": 1.0,
+          "ms": "",
+          "mt": "buff",
+          "pri": 0,
+          "ra": 0.0,
+          "rcv": "",
+          "rh": 0.0,
+          "s": "none",
+          "st": 1,
+          "t": "cooldown",
+          "ta": "self",
+          "ti": 0,
+          "tm": "",
+          "tr": [],
+          "trm": 0.0,
+          "trr": "repeat",
+          "trs": "",
+          "uit": [],
+          "v": ""
+        },
         "mixmaster_consume_crit_buffs": {
           "a": [],
           "au": [],
@@ -20719,19 +21002,11 @@
           "ta": "self",
           "ti": 0,
           "tm": "mixmaster_crit_dmg_buff",
-          "tr": [
-            "onSpecial1Hit",
-            "onSpecial2Hit",
-            "onSpecial3Hit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
-          "uit": [
-            "onSpecial1Hit",
-            "onSpecial2Hit",
-            "onSpecial3Hit"
-          ],
+          "uit": [],
           "v": ""
         },
         "mixmaster_consume_special_buffs": {
@@ -20756,19 +21031,11 @@
           "ta": "self",
           "ti": 0,
           "tm": "mixmaster_special_dmg_buff",
-          "tr": [
-            "onSpecial1Hit",
-            "onSpecial2Hit",
-            "onSpecial3Hit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
-          "uit": [
-            "onSpecial1Hit",
-            "onSpecial2Hit",
-            "onSpecial3Hit"
-          ],
+          "uit": [],
           "v": ""
         },
         "mixmaster_crit_dmg_buff": {
@@ -20782,22 +21049,20 @@
           "gc": 0.0,
           "gcv": "",
           "id": "mixmaster_crit_dmg_buff",
-          "m": 0.189,
+          "m": 0.0,
           "ms": "",
           "mt": "buff",
           "pri": 0,
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
+          "s": "stack",
           "st": 6,
           "t": "crit_damage",
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "always"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
@@ -21011,32 +21276,43 @@
           "gc": 0.0,
           "gcv": "",
           "id": "mixmaster_special_dmg_buff",
-          "m": 1.27,
+          "m": 0.0,
           "ms": "",
           "mt": "buff",
           "pri": 0,
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
+          "s": "stack",
           "st": 6,
           "t": "special_damage",
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "always"
-          ],
-          "trm": 5.0,
+          "tr": [],
+          "trm": 0.0,
           "trr": "repeat",
           "trs": "",
-          "uit": [
-            "always"
-          ],
+          "uit": [],
           "v": ""
         }
       },
       "appears": {
+        "appr_mixmaster_charge_cd": {
+          "a": "蓄能",
+          "f": "",
+          "gb": "94A3B8",
+          "gt": "CBD5E1",
+          "id": "appr_mixmaster_charge_cd",
+          "l": "每5秒积蓄1层特殊伤害或暴击伤害增益",
+          "pl": "",
+          "ps": "蓄能",
+          "s": "",
+          "ss": "蓄能",
+          "st": "",
+          "t": "",
+          "tc": "CBD5E1"
+        },
         "appr_mixmaster_crit_dmg": {
           "a": "暴击伤害",
           "f": "",
@@ -25152,6 +25428,68 @@
           "uit": [],
           "v": ""
         },
+        "ramjet_s2_stun": {
+          "a": [
+            "appr_ramjet_s2_stun"
+          ],
+          "au": [],
+          "c": 1.0,
+          "d": 3.5,
+          "g": "stun_debuff",
+          "gc": 0.0,
+          "gcv": "",
+          "id": "ramjet_s2_stun",
+          "m": 1.0,
+          "ms": "",
+          "mt": "debuff",
+          "pri": 0,
+          "ra": 0.0,
+          "rcv": "",
+          "rh": 0.0,
+          "s": "none",
+          "st": 1,
+          "t": "stun",
+          "ta": "opponent",
+          "ti": 0,
+          "tm": "",
+          "tr": [],
+          "trm": 0.0,
+          "trr": "repeat",
+          "trs": "",
+          "uit": [],
+          "v": ""
+        },
+        "ramjet_s3_resist_debuff": {
+          "a": [
+            "appr_ramjet_s3_resist_debuff"
+          ],
+          "au": [],
+          "c": 1.0,
+          "d": 30.0,
+          "g": "armor_break",
+          "gc": 0.0,
+          "gcv": "",
+          "id": "ramjet_s3_resist_debuff",
+          "m": 0.25,
+          "ms": "",
+          "mt": "debuff",
+          "pri": 0,
+          "ra": 0.0,
+          "rcv": "",
+          "rh": 0.0,
+          "s": "stack",
+          "st": 5,
+          "t": "armor_break",
+          "ta": "opponent",
+          "ti": 0,
+          "tm": "",
+          "tr": [],
+          "trm": 0.0,
+          "trr": "repeat",
+          "trs": "",
+          "uit": [],
+          "v": ""
+        },
         "ramjet_s3_stun_opp": {
           "a": [
             "appr_ramjet_s3_stun_opp"
@@ -25212,6 +25550,37 @@
           "tr": [
             "onSpecial3Expiry"
           ],
+          "trm": 0.0,
+          "trr": "repeat",
+          "trs": "",
+          "uit": [],
+          "v": ""
+        },
+        "ramjet_sig_momentum": {
+          "a": [
+            "appr_ramjet_sig_momentum"
+          ],
+          "au": [],
+          "c": 1.0,
+          "d": -1.0,
+          "g": "attack_buff",
+          "gc": 0.0,
+          "gcv": "",
+          "id": "ramjet_sig_momentum",
+          "m": 0.0,
+          "ms": "",
+          "mt": "buff",
+          "pri": 0,
+          "ra": 0.0,
+          "rcv": "",
+          "rh": 0.0,
+          "s": "stack",
+          "st": 10,
+          "t": "attack_buff",
+          "ta": "self",
+          "ti": 0,
+          "tm": "",
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
@@ -25295,6 +25664,36 @@
           "t": "",
           "tc": "EF4444"
         },
+        "appr_ramjet_s2_stun": {
+          "a": "眩晕",
+          "f": "",
+          "gb": "FFAA00",
+          "gt": "FFE000",
+          "id": "appr_ramjet_s2_stun",
+          "l": "",
+          "pl": "眩晕生效中",
+          "ps": "眩晕",
+          "s": "",
+          "ss": "",
+          "st": "眩晕",
+          "t": "",
+          "tc": "FFE000"
+        },
+        "appr_ramjet_s3_resist_debuff": {
+          "a": "抗性削减",
+          "f": "",
+          "gb": "B91C1C",
+          "gt": "EF4444",
+          "id": "appr_ramjet_s3_resist_debuff",
+          "l": "",
+          "pl": "抗性削减生效中",
+          "ps": "抗性削减",
+          "s": "",
+          "ss": "",
+          "st": "抗性削减",
+          "t": "",
+          "tc": "EF4444"
+        },
         "appr_ramjet_s3_stun_opp": {
           "a": "眩晕",
           "f": "",
@@ -25324,6 +25723,21 @@
           "st": "眩晕",
           "t": "",
           "tc": "FFE000"
+        },
+        "appr_ramjet_sig_momentum": {
+          "a": "特殊伤害",
+          "f": "",
+          "gb": "DD6600",
+          "gt": "FF8800",
+          "id": "appr_ramjet_sig_momentum",
+          "l": "",
+          "pl": "特殊伤害生效中",
+          "ps": "特殊伤害",
+          "s": "",
+          "ss": "",
+          "st": "特殊伤害",
+          "t": "",
+          "tc": "FF8800"
         },
         "appr_stun": {
           "a": "眩晕",
@@ -25734,6 +26148,37 @@
           "uit": [],
           "v": ""
         },
+        "rhinox_heavy_power_lock": {
+          "a": [
+            "appr_rhinox_heavy_power_lock"
+          ],
+          "au": [],
+          "c": 1.0,
+          "d": 4.0,
+          "g": "power_lock_debuff",
+          "gc": 0.0,
+          "gcv": "",
+          "id": "rhinox_heavy_power_lock",
+          "m": 1.0,
+          "ms": "",
+          "mt": "debuff",
+          "pri": 0,
+          "ra": 0.0,
+          "rcv": "",
+          "rh": 0.0,
+          "s": "none",
+          "st": 1,
+          "t": "power_lock",
+          "ta": "opponent",
+          "ti": 0,
+          "tm": "",
+          "tr": [],
+          "trm": 0.0,
+          "trr": "repeat",
+          "trs": "",
+          "uit": [],
+          "v": ""
+        },
         "rhinox_overclock_shock": {
           "a": [
             "appr_rhinox_overclock_shock"
@@ -25809,7 +26254,7 @@
           "gc": 0.0,
           "gcv": "",
           "id": "rhinox_shield_buff",
-          "m": 0.2,
+          "m": 0.0,
           "ms": "",
           "mt": "buff",
           "pri": 0,
@@ -25822,9 +26267,38 @@
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "always"
+          "tr": [],
+          "trm": 0.0,
+          "trr": "repeat",
+          "trs": "",
+          "uit": [],
+          "v": ""
+        },
+        "rhinox_shield_recharge": {
+          "a": [
+            "appr_rhinox_shield_recharge"
           ],
+          "au": [],
+          "c": 1.0,
+          "d": 8.0,
+          "g": "rhinox_shield_cd",
+          "gc": 0.0,
+          "gcv": "",
+          "id": "rhinox_shield_recharge",
+          "m": 1.0,
+          "ms": "",
+          "mt": "buff",
+          "pri": 0,
+          "ra": 0.0,
+          "rcv": "",
+          "rh": 0.0,
+          "s": "none",
+          "st": 1,
+          "t": "cooldown",
+          "ta": "self",
+          "ti": 0,
+          "tm": "",
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
@@ -25889,15 +26363,13 @@
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
+          "s": "stack",
           "st": 10,
           "t": "dmg_bleed",
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onSpecial1Hit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
@@ -25985,6 +26457,21 @@
           "t": "",
           "tc": "FF8800"
         },
+        "appr_rhinox_heavy_power_lock": {
+          "a": "能量锁定",
+          "f": "",
+          "gb": "B91C1C",
+          "gt": "EF4444",
+          "id": "appr_rhinox_heavy_power_lock",
+          "l": "",
+          "pl": "能量锁定生效中",
+          "ps": "能量锁定",
+          "s": "",
+          "ss": "",
+          "st": "能量锁定",
+          "t": "",
+          "tc": "EF4444"
+        },
         "appr_rhinox_nullify_bleed": {
           "a": "流血",
           "f": "",
@@ -26001,17 +26488,17 @@
           "tc": "EF4444"
         },
         "appr_rhinox_overclock_shock": {
-          "a": "超频震击",
+          "a": "震击",
           "f": "",
           "gb": "B91C1C",
           "gt": "EF4444",
           "id": "appr_rhinox_overclock_shock",
           "l": "",
-          "pl": "超频震击生效中",
-          "ps": "超频震击",
+          "pl": "震击生效中",
+          "ps": "震击",
           "s": "",
           "ss": "",
-          "st": "超频震击",
+          "st": "震击",
           "t": "",
           "tc": "EF4444"
         },
@@ -26044,6 +26531,21 @@
           "st": "护盾",
           "t": "",
           "tc": "29EBF4"
+        },
+        "appr_rhinox_shield_recharge": {
+          "a": "护盾",
+          "f": "",
+          "gb": "94A3B8",
+          "gt": "CBD5E1",
+          "id": "appr_rhinox_shield_recharge",
+          "l": "护盾全消耗后进入8秒充能倒计时，结束后重新获得6个护盾",
+          "pl": "",
+          "ps": "护盾",
+          "s": "",
+          "ss": "护盾",
+          "st": "",
+          "t": "",
+          "tc": "CBD5E1"
         },
         "appr_rhinox_sp1_nullify": {
           "a": "驱散",
@@ -26612,12 +27114,12 @@
           ],
           "au": [],
           "c": 1.0,
-          "d": 1.5,
+          "d": 0.5,
           "g": "block_armor",
           "gc": 0.0,
           "gcv": "",
           "id": "shockwave_block_absorb",
-          "m": 1.0,
+          "m": 0.0,
           "ms": "",
           "mt": "buff",
           "pri": 0,
@@ -26630,15 +27132,11 @@
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onPlayerStateEnter"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "state=Block",
-          "uit": [
-            "onPlayerStateEnter"
-          ],
+          "trs": "",
+          "uit": [],
           "v": ""
         },
         "shockwave_block_energy_charge": {
@@ -26659,21 +27157,17 @@
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
-          "st": 3,
+          "s": "stack",
+          "st": 10,
           "t": "power",
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onPlayerStateEnter"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "state=Block",
-          "uit": [
-            "onPlayerStateEnter"
-          ],
+          "trs": "",
+          "uit": [],
           "v": ""
         },
         "shockwave_heavy_shock": {
@@ -26694,18 +27188,16 @@
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
+          "s": "stack",
           "st": 10,
           "t": "dmg_shock",
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Heavy",
+          "trs": "",
           "uit": [],
           "v": ""
         },
@@ -26727,18 +27219,16 @@
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
+          "s": "stack",
           "st": 10,
           "t": "dmg_shock",
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Ranged",
+          "trs": "",
           "uit": [],
           "v": ""
         },
@@ -26766,15 +27256,11 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Heavy,Ranged",
-          "uit": [
-            "onHit"
-          ],
+          "trs": "",
+          "uit": [],
           "v": ""
         },
         "shockwave_sig_undo": {
@@ -26782,13 +27268,13 @@
             "appr_shockwave_undo"
           ],
           "au": [],
-          "c": 0.35,
+          "c": 1.0,
           "d": 4.0,
           "g": "undo_buff",
           "gc": 0.0,
           "gcv": "",
           "id": "shockwave_sig_undo",
-          "m": 5227.5,
+          "m": 0.0,
           "ms": "",
           "mt": "buff",
           "pri": 0,
@@ -26801,15 +27287,11 @@
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
-          "uit": [
-            "onHit"
-          ],
+          "uit": [],
           "v": ""
         },
         "shockwave_sp1_charge": {
@@ -26830,21 +27312,17 @@
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
+          "s": "stack",
           "st": 10,
           "t": "power",
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onSpecial1Activate"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
-          "uit": [
-            "onSpecial1Activate"
-          ],
+          "uit": [],
           "v": ""
         },
         "shockwave_sp1_shock": {
@@ -26865,7 +27343,7 @@
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
+          "s": "stack",
           "st": 10,
           "t": "dmg_shock",
           "ta": "opponent",
@@ -26896,21 +27374,17 @@
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
+          "s": "stack",
           "st": 10,
           "t": "power",
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onSpecial2Activate"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
-          "uit": [
-            "onSpecial2Activate"
-          ],
+          "uit": [],
           "v": ""
         },
         "shockwave_sp2_pierce": {
@@ -26997,21 +27471,17 @@
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
+          "s": "stack",
           "st": 10,
           "t": "power",
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onSpecial3Activate"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
-          "uit": [
-            "onSpecial3Activate"
-          ],
+          "uit": [],
           "v": ""
         },
         "shockwave_sp3_repair_block": {
@@ -27063,7 +27533,7 @@
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
-          "s": "none",
+          "s": "stack",
           "st": 10,
           "t": "dmg_shock",
           "ta": "opponent",
@@ -27081,8 +27551,8 @@
         "appr_shockwave_energy_charge": {
           "a": "能量充能",
           "f": "",
-          "gb": "7E22CE",
-          "gt": "C4BBF8",
+          "gb": "00C5E8",
+          "gt": "29EBF4",
           "id": "appr_shockwave_energy_charge",
           "l": "格挡远程能量攻击或激活特殊技获得能量充能，提升防御并为震击充能",
           "pl": "",
@@ -27091,7 +27561,7 @@
           "ss": "能量充能",
           "st": "能量充能",
           "t": "",
-          "tc": "C4BBF8"
+          "tc": "29EBF4"
         },
         "appr_shockwave_power_leak": {
           "a": "能量流失",
@@ -29394,7 +29864,7 @@
           "gc": 0.0,
           "gcv": "",
           "id": "soundwave_heavy_power_flow",
-          "m": 51.3,
+          "m": 0.0,
           "ms": "",
           "mt": "buff",
           "pri": 0,
@@ -29403,7 +29873,7 @@
           "rh": 0.0,
           "s": "none",
           "st": 1,
-          "t": "power_gain",
+          "t": "power",
           "ta": "self",
           "ti": 0,
           "tm": "",
@@ -29584,7 +30054,7 @@
           "gc": 0.0,
           "gcv": "",
           "id": "soundwave_sp2_power_flow",
-          "m": 60.3,
+          "m": 0.0,
           "ms": "",
           "mt": "buff",
           "pri": 0,
@@ -29593,7 +30063,7 @@
           "rh": 0.0,
           "s": "none",
           "st": 1,
-          "t": "power_gain",
+          "t": "power",
           "ta": "self",
           "ti": 0,
           "tm": "",
@@ -32892,7 +33362,7 @@
           "gc": 0.0,
           "gcv": "",
           "id": "waspinator_low_hp_sp_dmg",
-          "m": 1.3,
+          "m": 0.0,
           "ms": "",
           "mt": "buff",
           "pri": 0,
@@ -32918,7 +33388,7 @@
           ],
           "au": [],
           "c": 1.0,
-          "d": 0.0,
+          "d": -1.0,
           "g": "ranged_buff",
           "gc": 0.0,
           "gcv": "",
@@ -33016,7 +33486,7 @@
           ],
           "au": [],
           "c": 1.0,
-          "d": 0.0,
+          "d": -1.0,
           "g": "ranged_buff",
           "gc": 0.0,
           "gcv": "",
@@ -33032,6 +33502,37 @@
           "speed_bonus": 0.5,
           "st": 1,
           "t": "ranged_buff",
+          "ta": "self",
+          "ti": 0,
+          "tm": "",
+          "tr": [],
+          "trm": 0.0,
+          "trr": "repeat",
+          "trs": "",
+          "uit": [],
+          "v": ""
+        },
+        "waspinator_sig_revive": {
+          "a": [
+            "appr_waspinator_sig_revive"
+          ],
+          "au": [],
+          "c": 1.0,
+          "d": 3.0,
+          "g": "heal",
+          "gc": 0.0,
+          "gcv": "",
+          "id": "waspinator_sig_revive",
+          "m": 0.0,
+          "ms": "",
+          "mt": "buff",
+          "pri": 0,
+          "ra": 0.0,
+          "rcv": "",
+          "rh": 0.0,
+          "s": "none",
+          "st": 1,
+          "t": "heal",
           "ta": "self",
           "ti": 0,
           "tm": "",
@@ -33234,6 +33735,21 @@
           "st": "远程增益",
           "t": "",
           "tc": "FF8800"
+        },
+        "appr_waspinator_sig_revive": {
+          "a": "不死鸟黄蜂勇士！",
+          "f": "",
+          "gb": "059669",
+          "gt": "10B981",
+          "id": "appr_waspinator_sig_revive",
+          "l": "",
+          "pl": "不死鸟黄蜂勇士！生效中",
+          "ps": "不死鸟黄蜂勇士！",
+          "s": "",
+          "ss": "",
+          "st": "不死鸟黄蜂勇士！",
+          "t": "",
+          "tc": "10B981"
         },
         "appr_waspinator_sp1_crit": {
           "a": "暴击几率",

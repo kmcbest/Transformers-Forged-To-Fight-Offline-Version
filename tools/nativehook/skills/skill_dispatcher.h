@@ -69,6 +69,10 @@ int skill_dispatch_daze_miss_check(int attacker_index, int sp_idx, int is_ranged
 int skill_dispatch_unblockable_check(int player_index);
 // AI 混乱/诱招特殊技加权判定分发 (返回 1 表示当前应提高 AI 施放特殊技倾向)
 int skill_dispatch_ai_special_bait_check(int player_index);
+// 终态受击伤害拦截分发 (通用回调链)
+float skill_dispatch_filter_damage(int target_player_index, float final_damage);
+// 受击无敌判定分发 (返回 1 表示免疫打击与投射物)
+int skill_dispatch_invulnerable_check(int victim_player_index);
 
 #ifdef __cplusplus
 }

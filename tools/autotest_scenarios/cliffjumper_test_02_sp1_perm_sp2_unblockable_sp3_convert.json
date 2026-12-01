@@ -1,0 +1,44 @@
+{
+  "active": true,
+  "name": "cliffjumper_test_02_sp1_perm_sp2_unblockable_sp3_convert",
+  "banner": "飞过山 #2：SP1永久毒气、SP2>=10层不可防御与SP3限时转永久",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": { "bid": "cliffjumper_gs_kabam", "mana": 3.0, "hp_ratio": 1.0 },
+  "p1": {
+    "bid": "ironhide_gs_kabam",
+    "mana": 0.0,
+    "freeze_ai": 1,
+    "invincible_dummy": 1,
+    "initial_buffs": [
+      { "id": "cliffjumper_ranged_glass_gas", "dur": 12.0, "stacks": 10 }
+    ]
+  },
+  "auto_fight": 0,
+  "max_duration_ms": 24000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3500 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4500 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 10000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "cliffjumper_clean_special_boost", "min_count": 1 },
+      { "target": "P1", "mod_substr": "cliffjumper_sp1_perm_glass_gas", "min_count": 6 },
+      { "target": "P0", "mod_substr": "cliffjumper_sp2_unblockable", "min_count": 1 },
+      { "target": "P0", "mod_substr": "cliffjumper_sp3_last_hit_crit_rate", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "CLIFFJUMPER_PERM_GAS: P1", "min_count": 2 },
+      { "substr": "CLIFFJUMPER: SP2 lastHit Unblockable triggered", "min_count": 1 }
+    ]
+  }
+}

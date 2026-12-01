@@ -53,7 +53,7 @@ typedef struct {
 typedef struct {
     int active;
     char name[64];
-    char banner[128];
+    char banner[256];
     char qid[32];
     char p0_bid[64];
     char p1_bid[64];

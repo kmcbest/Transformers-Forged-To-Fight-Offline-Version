@@ -208,4 +208,8 @@ typedef struct {
     int (*on_unblockable_check)(int attacker_player_index, int* out_unblockable);
     // AI 混乱/诱招特殊技触发加权判定回调 (返回 1 表示敌方 AI 当前更倾向立刻施放特殊技)
     int (*on_ai_special_bait_check)(int player_index);
+    // 终态受击伤害拦截回调 (于 hook_177 最终伤害扣除前触发，可用于免伤、锁血、复活等)
+    float (*on_filter_damage)(int target_player_index, float final_damage);
+    // 受击无敌判定回调 (返回 1 表示处于无敌状态，免疫伤害/受击打断与投射物碰撞，双方仍可自由行动)
+    int (*on_invulnerable_check)(int victim_player_index);
 } BotSkillModule;

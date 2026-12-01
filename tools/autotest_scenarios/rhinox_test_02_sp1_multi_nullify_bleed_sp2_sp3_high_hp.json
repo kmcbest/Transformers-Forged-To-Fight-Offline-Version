@@ -1,0 +1,37 @@
+{
+  "active": true,
+  "name": "rhinox_test_02_sp1_multi_nullify_bleed_sp2_sp3_high_hp",
+  "banner": "犀牛 #2：SP1驱散转流血、SP2流血与SP3高血(>90%)额外+55%伤害",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": { "bid": "rhinox_gs_voyager2014", "mana": 3.0, "hp_ratio": 1.0 },
+  "p1": {
+    "bid": "optimusprime_cin_tf",
+    "mana": 0.0,
+    "freeze_ai": 1,
+    "invincible_dummy": 1,
+    "initial_buffs": [
+      { "id": "optimusprime_cin_tf_melee_buff", "dur": 15.0, "stacks": 2 }
+    ]
+  },
+  "auto_fight": 0,
+  "max_duration_ms": 22000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3500 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 22000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "rhinox_sp1_nullify_bleed", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "RHINOX_NULLIFY_BLEED: P0", "min_count": 1 }
+    ]
+  }
+}

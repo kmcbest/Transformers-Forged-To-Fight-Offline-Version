@@ -1,0 +1,40 @@
+{
+  "active": true,
+  "name": "rhinox_test_01_shield_overclock_heavy_lock_bleed_boost",
+  "banner": "犀牛 #1：6层护盾、超频60%损血反震、重击锁能与流血近战+20%",
+  "qid": "1.1.1",
+  "player_invincible": 0,
+  "p0": { "bid": "rhinox_gs_voyager2014", "mana": 0.0, "hp_ratio": 1.0 },
+  "p1": {
+    "bid": "ironhide_gs_kabam",
+    "mana": 1.5,
+    "freeze_ai": 0,
+    "invincible_dummy": 1,
+    "initial_buffs": [ { "id": "dmg_bleed", "dur": 12.0, "stacks": 1 } ]
+  },
+  "auto_fight": 0,
+  "max_duration_ms": 20000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 2 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 12000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 3500 },
+    { "action": "HEAVY", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 10000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "rhinox_shield_buff", "min_count": 6 },
+      { "target": "P1", "mod_substr": "rhinox_heavy_power_lock", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "RHINOX_SHIELD_READY: P0 granted 6 shields", "min_count": 1 },
+      { "substr": "RHINOX_BLEED_BOOST: P0 melee vs bleeding", "min_count": 1 },
+      { "substr": "RHINOX_POWER_LOCK: P0 locked P1", "min_count": 1 }
+    ]
+  }
+}

@@ -211,7 +211,7 @@ def build_soundwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
     # 2.3 重击命中获得能量涌动: 每秒产生 5.7% 最大能量，直到充满2格或释放特殊技 (无倒计时，由 Native Hook 驱动)
     mod_heavy_power_flow = {
         "id": "soundwave_heavy_power_flow",
-        "t": "power_gain",
+        "t": "power",
         "tm": "",
         "tr": [],
         "uit": [],
@@ -220,7 +220,7 @@ def build_soundwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         "trs": "",
         "trr": "repeat",
         "c": 1.0,
-        "m": 51.3,
+        "m": 0.0,
         "d": -1.0,
         "s": "none",
         "ta": "self",
@@ -294,7 +294,7 @@ def build_soundwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
     # 4.2 SP2 最后一击获得能量涌动: 每秒产生 6.7% 最大能量，直到充满3格或释放特殊技 (无倒计时，由 Native Hook 驱动)
     mod_sp2_power_flow = {
         "id": "soundwave_sp2_power_flow",
-        "t": "power_gain",
+        "t": "power",
         "tm": "",
         "tr": [],
         "uit": [],
@@ -303,7 +303,7 @@ def build_soundwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         "trs": "",
         "trr": "repeat",
         "c": 1.0,
-        "m": 60.3,
+        "m": 0.0,
         "d": -1.0,
         "s": "none",
         "ta": "self",

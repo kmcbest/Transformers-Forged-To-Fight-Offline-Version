@@ -8402,6 +8402,7 @@ float hook_177(void* self, float damage, void* damageType, int32_t blocked, void
 
     extern float skill_wheeljack_filter_damage(int target_player_index, float final_damage);
     res = skill_wheeljack_filter_damage(is_enemy ? 1 : 0, res);
+    res = skill_dispatch_filter_damage(is_enemy ? 1 : 0, res);
     if (p0_invinc) {
         res = 0.0f;
     }
@@ -9134,6 +9135,15 @@ void* hook_186(void* this_pc, void* hitResult, void* method) {
             // Generic Skill Module Ranged Penetration & Daze Ranged Miss:
             // NOTE: In RegisterHitResult, this_pc (p_idx) is the ATTACKER; (1 - p_idx) is the DEFENDER.
             int attacker_pidx = p_idx;
+            int defender_pidx = 1 - p_idx;
+            if (skill_dispatch_invulnerable_check(defender_pidx)) {
+                *(int32_t*)((uintptr_t)hitResult + 0x20) = 24; // HitResultFlags.Invulnerable (IgnoreDamage | IgnoreHitReaction)
+                *(float*)((uintptr_t)hitResult + 0x3C) = 0.0f;   // Damage = 0
+                flog("REG_HIT_RES: Skill module P%d is invulnerable -> ignored hitResult (al=%d hit_idx=%d)!",
+                     defender_pidx, atk_level, hit_idx);
+                suppressed = 1;
+                break;
+            }
             int sp_idx_hit = (attacker_pidx == 0) ? (g_p0_current_special_index > 0 ? g_p0_current_special_index : 0)
                                                   : (g_p1_current_special_index > 0 ? g_p1_current_special_index : 0);
             int is_ranged_hit = (atk_level == 8 || hit_idx == 100 || (atk_level == 4 && skill_bot_has_ranged_heavy((p_idx == 0) ? g_p1_bot_id : g_p0_bot_id)));
@@ -9284,6 +9294,32 @@ int skill_get_p1_buffs_nullified(void) {
 
 void skill_set_p1_buffs_nullified(int val) {
     g_p1_buffs_nullified_this_attack = val;
+}
+
+void skill_set_time_scale(float scale) {
+    if (!g_base) return;
+    if (scale < 0.1f) scale = 0.1f;
+    if (scale > 2.0f) scale = 2.0f;
+    typedef void (*fn_set_ts)(float);
+    fn_set_ts set_ts = (fn_set_ts)(g_base + 0x16B6DEC); // UnityEngine.Time.set_timeScale
+    if (set_ts) {
+        set_ts(scale);
+        flog("SKILL_TIME_SCALE: Time.timeScale set to %.2f", scale);
+    }
+}
+
+void skill_trigger_knockdown_hit_react(int player_index) {
+    void* pc = (player_index == 0) ? g_p0_controller : g_p1_controller;
+    if (!pc || !obj_ok(pc) || !g_base || !g_strnew) return;
+    PROTECT({
+        typedef bool (*fn_switch_state)(void*, void*, void*, void*);
+        fn_switch_state switch_st = (fn_switch_state)(g_base + 0xCBF470); // StateMachine.SwitchState(string, object)
+        void* st_name = g_strnew("HitReact");
+        if (switch_st && st_name) {
+            switch_st(pc, st_name, NULL, NULL);
+            flog("SKILL_KNOCKDOWN: P%d switched to HitReact (DefaultHitReaction=HeavyBack -> Knockdown/Standup)", player_index);
+        }
+    });
 }
 
 void skill_set_ranged_boost(int player_index, uint64_t duration_ms, float dmg_bonus, float spd_bonus) {
@@ -9477,6 +9513,10 @@ float skill_get_max_hp(int player_index) {
 
 void skill_heal(int player_index, float amount) {
     if (amount <= 0.0f) return;
+    if (skill_has_buff(player_index, "repair_block") || skill_has_buff(player_index, "heal_block")) {
+        flog("SKILL_HEAL_BLOCKED: Player %d heal %.1f suppressed by repair_block/heal_block", player_index, amount);
+        return;
+    }
     void* pc = (player_index == 0) ? g_p0_controller : g_p1_controller;
     if (pc && obj_ok(pc)) {
         void* attr = *(void**)((char*)pc + 0x80);
@@ -13381,9 +13421,9 @@ static bool hooked_Projectile_IgnoreCollisionDetection(void* self, void* method)
                     flog("PROJ_PENETRATE: Projectile %p ignored collision with Windblade (P%d) during heavy attack!", self, opp_idx);
                 }
             }
-            if (!res && skill_dispatch_ranged_pierce_check(opp_idx, 8)) {
+            if (!res && (skill_dispatch_ranged_pierce_check(opp_idx, 8) || skill_dispatch_invulnerable_check(opp_idx))) {
                 res = true;
-                flog("PROJ_PENETRATE: Projectile %p ignored collision via generic pierce for P%d!", self, opp_idx);
+                flog("PROJ_PENETRATE: Projectile %p ignored collision via generic pierce/invuln for P%d!", self, opp_idx);
             }
         }
     });

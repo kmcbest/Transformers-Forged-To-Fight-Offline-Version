@@ -235,6 +235,19 @@ static int parse_jstr(const char* val, const char* end, char* out, size_t max_ou
         }
         out[w++] = *p++;
     }
+    if (p < e) {
+        while (w > 0 && (((unsigned char)out[w - 1] & 0xC0u) == 0x80u)) {
+            w--;
+        }
+        if (w > 0 && ((unsigned char)out[w - 1] & 0x80u) != 0) {
+            unsigned char lead = (unsigned char)out[w - 1];
+            int need = 1;
+            if ((lead & 0xE0u) == 0xC0u) need = 2;
+            else if ((lead & 0xF0u) == 0xE0u) need = 3;
+            else if ((lead & 0xF8u) == 0xF0u) need = 4;
+            if (need > 1) w--; // Strip truncated multi-byte UTF-8 lead byte
+        }
+    }
     out[w] = '\0';
     return 1;
 }
@@ -1304,8 +1317,8 @@ void autotest_on_simulate_tick(void* player_pc, int pidx) {
     if (!s_banner_shown && elapsed >= 600) {
         s_banner_shown = 1;
         if (!s_sc.hide_hud) {
-            char bbuf[160];
-            snprintf(bbuf, sizeof(bbuf), "[AUTOTEST] %s", s_sc.banner[0] ? s_sc.banner : s_sc.name);
+            char bbuf[288];
+            snprintf(bbuf, sizeof(bbuf), "[靶场] %s", s_sc.banner[0] ? s_sc.banner : s_sc.name);
             skill_hud_banner(bbuf);
             AT_LOG("[AUTOTEST] HUD_BANNER text=%s", bbuf);
         }

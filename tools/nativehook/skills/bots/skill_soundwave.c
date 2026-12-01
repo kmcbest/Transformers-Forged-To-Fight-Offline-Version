@@ -197,20 +197,18 @@ static void soundwave_on_hit_connected(SkillHitContext* ctx) {
         }
     }
 
-    // 2. 声波作为受击方：音波护盾能量抗性 +35% 及远程反射兜底
+    // 2. 声波作为受击方：未被原生投射物反射命中的远程兜底仅在格挡时生效；能量抗性 35% 已由 soundwave_sig_sonic_shield 提供
     if (ctx->target_bot_id && strstr(ctx->target_bot_id, "soundwave") != NULL) {
         int tp = ctx->target_player_index;
         int ap = ctx->attacker_player_index;
         if (s_shield_end_ms[tp] > 0 && skill_now_ms() < s_shield_end_ms[tp]) {
-            if (ctx->is_ranged) {
+            if (ctx->is_ranged && ctx->is_blocked) {
                 if (skill_random_float() < 0.90f) {
                     float reflect_dmg = ctx->base_damage * 1.40f;
                     ctx->modified_damage = 0.0f;
                     skill_deal_damage(ap, reflect_dmg);
                     skill_overlay("[%s] 音波护盾反射远程！(%.0f伤害)", tp == 0 ? "声波" : "敌方声波", reflect_dmg);
                     skill_log("SOUNDWAVE_REFLECT_FALLBACK: P%d reflected %.1f to P%d", tp, reflect_dmg, ap);
-                } else {
-                    ctx->modified_damage *= 0.65f; // 35% 能量抗性
                 }
             }
         }

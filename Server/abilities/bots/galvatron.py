@@ -128,7 +128,7 @@ def build_galvatron_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
     mods.update(m_sig_unstoppable)
     appears.update(a_sig_unstoppable)
 
-    # (2) 6 秒内获得 30% 最大能量 (90 点 Mana)
+    # (2) 6 秒内获得 30% 最大能量 (由 C 平滑加满)
     mod_sig_power = {
         "id": "galvatron_unicron_power",
         "t": "power_gain",
@@ -140,7 +140,7 @@ def build_galvatron_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         "trs": "",
         "trr": "repeat",
         "c": 1.0,
-        "m": 90.0,  # 30% 最大能量
+        "m": 0.0,
         "d": 6.0,
         "s": "none",
         "ta": "self",
@@ -162,7 +162,7 @@ def build_galvatron_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
     mods[mod_sig_power["id"]] = mod_sig_power
 
     # -------------------------------------------------------------------------
-    # 2. [ID: 3054] 被动 - 黑暗能量充能 (格挡时获得暗能量，最高叠加30层，格挡精通+20%)
+    # 2. [ID: 3054] 被动 - 黑暗能量充能 (远程距离格挡每0.065s获1层，上限30层，格挡精通+20%)
     # -------------------------------------------------------------------------
     appr_dark_charge = make_statmod_appearance(
         appr_id="appr_galvatron_dark_charge",
@@ -177,16 +177,16 @@ def build_galvatron_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         "id": "galvatron_dark_energy_charge",
         "t": "dark_energy_charge",
         "tm": "",
-        "tr": ["onPlayerStateEnter"],
-        "uit": ["onPlayerStateEnter"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
-        "trs": "state=Block",
+        "trs": "",
         "trr": "repeat",
         "c": 1.0,
         "m": 0.20,
-        "d": -1.0,  # 常驻叠层
-        "s": "none",
+        "d": -1.0,
+        "s": "stack",
         "ta": "self",
         "mt": "buff",
         "v": "",
@@ -206,6 +206,76 @@ def build_galvatron_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
     validate_statmod(mod_dark_charge)
     appears[appr_dark_charge["id"]] = appr_dark_charge
     mods[mod_dark_charge["id"]] = mod_dark_charge
+
+    # 2.1 满充能 6 秒倒计时标记 (30层后停止格挡开始 6s 倒计时)
+    mod_dark_full_timer = {
+        "id": "galvatron_dark_energy_full_cd",
+        "t": "cooldown",
+        "tm": "",
+        "tr": [],
+        "uit": [],
+        "pri": 0,
+        "trm": 0.0,
+        "trs": "",
+        "trr": "repeat",
+        "c": 1.0,
+        "m": 1.0,
+        "d": 6.0,
+        "s": "none",
+        "ta": "self",
+        "mt": "buff",
+        "v": "",
+        "ms": "",
+        "st": 1,
+        "g": "dark_energy_full_cd",
+        "gc": 0.0,
+        "gcv": "",
+        "rcv": "",
+        "ti": 0,
+        "a": ["appr_galvatron_dark_charge"],
+        "au": [],
+        "rh": 0.0,
+        "ra": 0.0,
+    }
+    validate_statmod(mod_dark_full_timer)
+    mods[mod_dark_full_timer["id"]] = mod_dark_full_timer
+
+    # 2.2 充能专属全身紫光特效 (官方 MoveSet: charge -> move_galvatron_channel_01 / charge_done -> full_01)
+    for vfx_id, vfx_move in (
+        ("galvatron_channel_vfx", "charge"),
+        ("galvatron_channel_full_vfx", "charge_done"),
+    ):
+        mod_vfx = {
+            "id": vfx_id,
+            "t": "play_move",
+            "tm": vfx_move,
+            "tr": [],
+            "uit": [],
+            "pri": 0,
+            "trm": 0.0,
+            "trs": "",
+            "trr": "repeat",
+            "c": 1.0,
+            "m": 0.0,
+            "d": -1.0,
+            "s": "none",
+            "ta": "self",
+            "mt": "buff",
+            "v": "",
+            "ms": "",
+            "st": 1,
+            "g": "galvatron_channel_vfx",
+            "gc": 0.0,
+            "gcv": "",
+            "rcv": "",
+            "ti": 0,
+            "a": [],
+            "au": [],
+            "rh": 0.0,
+            "ra": 0.0,
+        }
+        validate_statmod(mod_vfx)
+        mods[mod_vfx["id"]] = mod_vfx
 
     # -------------------------------------------------------------------------
     # 3. [ID: 3055] 被动 - 远程伤害加成 (每层黑暗能量提升远程攻击5%伤害)
@@ -269,15 +339,15 @@ def build_galvatron_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         "id": "galvatron_dark_crit_damage",
         "t": "crit_damage",
         "tm": "",
-        "tr": ["onCrit"],
-        "uit": ["onCrit"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
-        "trs": "level=Light,Medium,Heavy",
+        "trs": "",
         "trr": "repeat",
         "c": 1.0,
-        "m": 0.05,
-        "d": 0.0,
+        "m": 0.0,
+        "d": 0.5,
         "s": "none",
         "ta": "self",
         "mt": "buff",
@@ -350,13 +420,13 @@ def build_galvatron_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         "id": "galvatron_heavy_dark_burn",
         "t": "dmg_burn",
         "tm": "",
-        "tr": ["onHit"],
-        "uit": ["onHit"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
-        "trs": "level=Heavy",
+        "trs": "",
         "trr": "repeat",
-        "c": 0.51,  # 充能满时约 51% 概率
+        "c": 1.0,
         "m": float(round(base_atk * 1.40)),
         "d": 0.5,
         "s": "none",
@@ -441,8 +511,8 @@ def build_galvatron_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         "id": "galvatron_sp3_charge_grant",
         "t": "dark_energy_charge",
         "tm": "",
-        "tr": ["onSpecial3Activate"],
-        "uit": ["onSpecial3Activate"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",
@@ -450,7 +520,7 @@ def build_galvatron_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         "c": 1.0,
         "m": 30.0,
         "d": -1.0,
-        "s": "none",
+        "s": "stack",
         "ta": "self",
         "mt": "buff",
         "v": "",

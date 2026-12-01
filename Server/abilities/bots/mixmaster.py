@@ -37,9 +37,11 @@ Bot ID: mixmaster_cin_rotf
 """
 
 from ..core import (
+    AbilityColor,
     make_burn_statmod,
     make_crit_damage_statmod,
     make_crit_rate_statmod,
+    make_statmod_appearance,
     validate_color_code,
     validate_statmod,
     validate_appear,
@@ -173,16 +175,16 @@ def build_mixmaster_abilities(base_hp: float = 32402.0, base_atk: float = 2306.0
         "id": "mixmaster_special_dmg_buff",
         "t": "special_damage",
         "tm": "",
-        "tr": ["always"],
-        "uit": ["always"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
-        "trm": 5.0,
+        "trm": 0.0,
         "trs": "",
         "trr": "repeat",
         "c": 1.0,
-        "m": 1.27,
+        "m": 0.0,
         "d": -1.0,
-        "s": "none",
+        "s": "stack",
         "ta": "self",
         "mt": "buff",
         "v": "",
@@ -207,9 +209,9 @@ def build_mixmaster_abilities(base_hp: float = 32402.0, base_atk: float = 2306.0
     m_crit_dmg, a_crit_dmg = make_crit_damage_statmod(
         mod_id="mixmaster_crit_dmg_buff",
         duration=-1.0,
-        crit_dmg_bonus=0.189,
+        crit_dmg_bonus=0.0,
         chance=1.0,
-        trigger="always",
+        trigger="",
         trigger_scope="",
         appr_id="appr_mixmaster_crit_dmg",
         callout_text="暴击伤害",
@@ -217,19 +219,63 @@ def build_mixmaster_abilities(base_hp: float = 32402.0, base_atk: float = 2306.0
         color_hex="FF8800",
         gradient_bottom="DD6600",
     )
+    m_crit_dmg["mixmaster_crit_dmg_buff"]["s"] = "stack"
     m_crit_dmg["mixmaster_crit_dmg_buff"]["st"] = 6
     mods.update(m_crit_dmg)
     appears.update(a_crit_dmg)
 
+    # 7.1 5秒蓄能灰色倒计时图标
+    appr_charge_cd = make_statmod_appearance(
+        appr_id="appr_mixmaster_charge_cd",
+        callout_text="蓄能",
+        desc="每5秒积蓄1层特殊伤害或暴击伤害增益",
+        pua_icon="\uE41C",
+        color=AbilityColor.GRAY_COOLDOWN,
+        show_callout=False,
+    )
+    validate_appear(appr_charge_cd)
+    appears[appr_charge_cd["id"]] = appr_charge_cd
+    mod_charge_cd = {
+        "id": "mixmaster_charge_cd",
+        "t": "cooldown",
+        "tm": "",
+        "tr": [],
+        "uit": [],
+        "pri": 0,
+        "trm": 0.0,
+        "trs": "",
+        "trr": "repeat",
+        "c": 1.0,
+        "m": 1.0,
+        "d": 5.0,
+        "s": "none",
+        "ta": "self",
+        "mt": "buff",
+        "v": "",
+        "ms": "",
+        "st": 1,
+        "g": "mixmaster_charge_cd",
+        "gc": 0.0,
+        "gcv": "",
+        "rcv": "",
+        "ti": 0,
+        "a": ["appr_mixmaster_charge_cd"],
+        "au": [],
+        "rh": 0.0,
+        "ra": 0.0,
+    }
+    validate_statmod(mod_charge_cd)
+    mods[mod_charge_cd["id"]] = mod_charge_cd
+
     # -------------------------------------------------------------------------
-    # 8. 被动 - 特殊技消耗 (ID: 3185): 特殊技末击命中消耗全部特殊伤害和暴伤增益
+    # 8. 被动 - 特殊技消耗 (ID: 3185): 特殊技末击命中消耗全部特殊伤害和暴伤增益 (由 C 结算后清除)
     # -------------------------------------------------------------------------
     mod_sp_consume1 = {
         "id": "mixmaster_consume_special_buffs",
         "t": "remove",
         "tm": "mixmaster_special_dmg_buff",
-        "tr": ["onSpecial1Hit", "onSpecial2Hit", "onSpecial3Hit"],
-        "uit": ["onSpecial1Hit", "onSpecial2Hit", "onSpecial3Hit"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",
@@ -260,8 +306,8 @@ def build_mixmaster_abilities(base_hp: float = 32402.0, base_atk: float = 2306.0
         "id": "mixmaster_consume_crit_buffs",
         "t": "remove",
         "tm": "mixmaster_crit_dmg_buff",
-        "tr": ["onSpecial1Hit", "onSpecial2Hit", "onSpecial3Hit"],
-        "uit": ["onSpecial1Hit", "onSpecial2Hit", "onSpecial3Hit"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",

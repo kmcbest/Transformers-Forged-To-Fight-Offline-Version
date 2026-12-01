@@ -111,6 +111,10 @@ uint64_t skill_get_last_sidestep_ms(int player_index);
 uint64_t skill_get_last_shot_ms(int player_index);
 int skill_bot_has_ranged_heavy(const char* bot_id);
 
+// 全局时间流速与倒地受击状态控制 (如慢动作复活演出)
+void skill_set_time_scale(float scale);
+void skill_trigger_knockdown_hit_react(int player_index);
+
 #ifdef __cplusplus
 }
 #endif
