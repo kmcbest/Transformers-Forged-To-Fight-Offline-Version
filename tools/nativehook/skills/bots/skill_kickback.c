@@ -32,9 +32,9 @@ static void kickback_on_attack_start(int player_index, int action_type) {
     if (atker_bid && strstr(atker_bid, "kickback") != NULL) {
         if (action_type == 4 || action_type == 0x100) {
         int cleansed = 0;
-        if (skill_has_buff(player_index, "dmg_shock")) {
-            cleansed += skill_count_buffs(player_index, "dmg_shock");
-            skill_consume_buff(player_index, "dmg_shock", 99);
+        if (skill_has_buff(player_index, "shock")) {
+            cleansed += skill_count_buffs(player_index, "shock");
+            skill_consume_buff(player_index, "shock", 99);
         }
         if (skill_has_buff(player_index, "power_leak")) {
             cleansed += skill_count_buffs(player_index, "power_leak");
@@ -94,8 +94,9 @@ static void kickback_on_hit_connected(SkillHitContext* ctx) {
         }
 
         // 1.5. L4 / M2 踢击命中提示
-        if (!ctx->is_ranged && ctx->special_index == 0 && !ctx->is_heavy &&
-            ((ctx->action_type == 1 && ctx->hit_index == 3) || (ctx->action_type == 2 && ctx->hit_index == 1))) {
+        int is_l4 = (ctx->action_type == 1 && (skill_get_combo_light_index(ap) >= 4 || ctx->hit_index == 3));
+        int is_m2 = (ctx->action_type == 2 && (skill_get_combo_medium_index(ap) >= 2 || ctx->hit_index == 1));
+        if (!ctx->is_ranged && ctx->special_index == 0 && !ctx->is_heavy && (is_l4 || is_m2)) {
             skill_apply_buff_dur(ap, "kickback_crit_rate", 0.5f);
         }
 

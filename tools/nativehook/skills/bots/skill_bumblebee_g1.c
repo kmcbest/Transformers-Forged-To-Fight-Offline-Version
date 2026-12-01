@@ -22,6 +22,15 @@ static void bumblebee_g1_on_simulation_tick(uint64_t now_ms) {
         if (!in_close) {
             if (skill_has_buff(p, "bumblebee_close_power")) skill_consume_buff(p, "bumblebee_close_power", 99);
             if (skill_has_buff(p, "bumblebee_close_melee")) skill_consume_buff(p, "bumblebee_close_melee", 99);
+            s_bee_last_tick_ms[p] = now_ms;
+            continue;
+        }
+
+        if (!skill_has_buff(p, "bumblebee_close_power")) {
+            skill_apply_buff_dur(p, "bumblebee_close_power", 1.5f);
+        }
+        if (!skill_has_buff(p, "bumblebee_close_melee")) {
+            skill_apply_buff_dur(p, "bumblebee_close_melee", 1.5f);
         }
 
         if (s_bee_last_tick_ms[p] == 0) {
@@ -30,10 +39,22 @@ static void bumblebee_g1_on_simulation_tick(uint64_t now_ms) {
         }
         if (now_ms >= s_bee_last_tick_ms[p] + 1000) {
             s_bee_last_tick_ms[p] = now_ms;
-            if (in_close) {
-                skill_apply_buff_dur(p, "bumblebee_close_power", 1.5f);
-                skill_apply_buff_dur(p, "bumblebee_close_melee", 1.5f);
-                skill_add_mana(p, 0.036f); // 1.2% of 3.0 bars
+            skill_apply_buff_dur(p, "bumblebee_close_power", 1.5f);
+            skill_apply_buff_dur(p, "bumblebee_close_melee", 1.5f);
+
+            // 蜂之勇气：每秒自动产生当前最大剩余能量的 4%，越接近满格越慢，不能靠站桩直接涨满
+            float cur_mana = skill_get_mana(p);
+            float remaining = 3.0f - cur_mana;
+            if (remaining > 0.001f && cur_mana < 2.999f) {
+                float add = remaining * 0.04f;
+                if (cur_mana + add > 2.999f) {
+                    add = 2.999f - cur_mana;
+                }
+                if (add > 0.0f) {
+                    skill_add_mana(p, add);
+                    skill_log("BUMBLEBEE_GS_SIG: P%d Bee Brave -> +%.4f mana (cur=%.3f, rem=%.3f)",
+                              p, add, cur_mana, remaining);
+                }
             }
         }
     }

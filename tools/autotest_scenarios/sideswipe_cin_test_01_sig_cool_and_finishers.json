@@ -29,13 +29,10 @@
     { "action": "WAIT", "duration_ms": 2000 },
     { "action": "DODGE", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 1400 },
-    { "action": "DASH", "repeat": 1 },
     { "action": "MEDIUM", "repeat": 2 },
     { "action": "WAIT", "duration_ms": 1800 },
-    { "action": "DASH", "repeat": 1 },
     { "action": "LIGHT", "repeat": 4 },
     { "action": "WAIT", "duration_ms": 1800 },
-    { "action": "DASH", "repeat": 1 },
     { "action": "MEDIUM", "repeat": 2 },
     { "action": "WAIT", "duration_ms": 1500 }
   ],

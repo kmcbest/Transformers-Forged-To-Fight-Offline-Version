@@ -10,7 +10,7 @@
     "hp_ratio": 1.0,
     "initial_buffs": [ { "id": "optimusprime_sg_cycle_burn", "dur": 10.0, "stacks": 1 } ]
   },
-  "p1": { "bid": "ironhide_gs_kabam", "mana": 1.5, "freeze_ai": 1, "invincible_dummy": 1 },
+  "p1": { "bid": "optimusprime_sg_voyager2015", "mana": 1.5, "freeze_ai": 1, "invincible_dummy": 1 },
   "auto_fight": 0,
   "max_duration_ms": 18000,
   "p0_script": [

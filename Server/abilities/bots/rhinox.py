@@ -76,13 +76,13 @@ def build_rhinox_abilities(base_hp: float = 37703.0, base_atk: float = 2187.0):
     mods.update(m_rb)
     appears.update(a_rb)
 
-    # 2. SP1 驱散 (Nullify)：SP1 命中 100% 几率驱散目标近战、远程、特殊增益各最多 1 层
+    # 2. SP1 驱散 (Nullify)：SP1 命中 100% 几率驱散目标近战、远程、特殊增益各最多 1 层 (由 skill_rhinox.c 精确分类驱散并转流血)
     m_null, a_null = make_nullify_statmod(
         mod_id="rhinox_sp1_nullify",
         target_categories=["melee", "ranged", "special"],
         max_stacks_per_cat=1,
         chance=1.0,
-        trigger="onSpecial1Hit",
+        trigger="",
         trigger_scope="",
         appr_id="appr_rhinox_sp1_nullify",
         callout_text="驱散",

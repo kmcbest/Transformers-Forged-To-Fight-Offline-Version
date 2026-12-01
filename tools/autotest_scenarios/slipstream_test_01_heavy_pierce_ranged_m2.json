@@ -8,14 +8,14 @@
     "bid": "slipstream_gs",
     "mana": 0.0,
     "hp_ratio": 1.0,
-    "initial_buffs": [ { "id": "optimusprime_sg_cycle_shock", "dur": 12.0, "stacks": 1 } ]
+    "initial_buffs": [ { "id": "ratchet_ranged_shock", "dur": 12.0, "stacks": 1 } ]
   },
-  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "freeze_ai": 1, "invincible_dummy": 1 },
+  "p1": { "bid": "ratchet_gs_kabam", "mana": 0.0, "freeze_ai": 1, "invincible_dummy": 1 },
   "auto_fight": 0,
   "max_duration_ms": 20000,
   "p0_script": [
     { "action": "WAIT", "duration_ms": 400 },
-    { "action": "BACK", "repeat": 1 },
+    { "action": "DODGE", "repeat": 1 },
     { "action": "RANGED", "repeat": 4 },
     { "action": "DASH", "repeat": 1 },
     { "action": "MEDIUM", "repeat": 2 },

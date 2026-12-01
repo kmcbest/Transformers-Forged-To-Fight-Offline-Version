@@ -5,7 +5,7 @@
   "qid": "1.1.1",
   "player_invincible": 1,
   "p0": { "bid": "shockwave_gs", "mana": 3.0, "hp_ratio": 1.0 },
-  "p1": { "bid": "ratchet_gs_g1", "mana": 2.0, "hp_ratio": 0.50, "freeze_ai": 1, "invincible_dummy": 1 },
+  "p1": { "bid": "ratchet_gs_kabam", "mana": 2.0, "hp_ratio": 0.50, "freeze_ai": 1, "invincible_dummy": 1 },
   "auto_fight": 0,
   "max_duration_ms": 26000,
   "p0_script": [
@@ -14,6 +14,7 @@
     { "action": "WAIT", "duration_ms": 3500 },
     { "action": "SP2", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 7500 },
+    { "action": "SET_MANA", "mana": 3.0 },
     { "action": "SP3", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 5000 }
   ],

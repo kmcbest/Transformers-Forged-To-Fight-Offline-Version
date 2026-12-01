@@ -26,7 +26,9 @@ static void mirage_on_attack_start(int player_index, int action_type) {
     if (action_type == 4 || action_type == 0x100) {
         s_heavy_active[player_index] = 1;
         s_heavy_end_ms[player_index] = skill_now_ms() + 1500ULL;
-        skill_apply_buff_dur(player_index, "mirage_heavy_range_evade", 1.5f);
+        if (!skill_has_buff(player_index, "mirage_heavy_range_evade")) {
+            skill_apply_buff_dur(player_index, "mirage_heavy_range_evade", 1.5f);
+        }
 
         // 重击净化所有燃烧伤害
         if (skill_has_buff(player_index, "burn") || skill_has_buff(player_index, "dmg_burn")) {
@@ -96,12 +98,15 @@ static void mirage_on_special_state(int player_index, int sp_level, int entered)
             skill_log("MIRAGE_SP3: P%d K.E.R.S +90%% ATK (19s) + Agility Mode", player_index);
         }
     }
+}
 
-    // 2. 若为对手发动特殊技：幻影获得 90% 暴伤/远程减免护盾直到被击倒
-    int opp = 1 - player_index;
-    if (mirage_is_self(skill_get_bot_id(opp))) {
-        skill_apply_buff(opp, "mirage_special_shield");
-        skill_log("MIRAGE_SHIELD: P%d activated SP%d -> P%d gained Special Shield", player_index, sp_level, opp);
+static void mirage_on_opponent_special_state(int opponent_index, int sp_level, int entered) {
+    if (opponent_index < 0 || opponent_index >= 2 || !entered || sp_level < 1 || sp_level > 3) return;
+    int self_p = 1 - opponent_index;
+    if (mirage_is_self(skill_get_bot_id(self_p))) {
+        skill_apply_buff(self_p, "mirage_special_shield");
+        skill_log("MIRAGE_SHIELD: P%d activated SP%d -> P%d gained Special Shield",
+                  opponent_index, sp_level, self_p);
     }
 }
 
@@ -184,8 +189,9 @@ BotSkillModule g_module_mirage = {
     .on_ranged_pierce_check = mirage_on_ranged_pierce_check,
     .on_unblockable_check   = mirage_on_unblockable_check,
     .on_power_gain_rate     = mirage_on_power_gain_rate,
-    .on_special_state       = mirage_on_special_state,
-    .on_evade_triggered     = mirage_on_evade_triggered,
+    .on_special_state          = mirage_on_special_state,
+    .on_opponent_special_state = mirage_on_opponent_special_state,
+    .on_evade_triggered        = mirage_on_evade_triggered,
     .on_hit_connected       = mirage_on_hit_connected,
     .on_simulation_tick     = mirage_on_simulation_tick,
 };

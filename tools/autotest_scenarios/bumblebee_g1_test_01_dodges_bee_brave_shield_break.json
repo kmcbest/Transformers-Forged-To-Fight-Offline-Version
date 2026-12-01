@@ -12,15 +12,19 @@
     { "action": "WAIT", "duration_ms": 400 },
     { "action": "BACK", "repeat": 1 },
     { "action": "DASH", "repeat": 1 },
-    { "action": "WAIT", "duration_ms": 1500 },
+    { "action": "WAIT", "duration_ms": 2500 },
     { "action": "LIGHT", "repeat": 5 },
-    { "action": "WAIT", "duration_ms": 1000 }
+    { "action": "SET_MANA", "mana": 2.0 },
+    { "action": "WAIT", "duration_ms": 2500 }
   ],
   "p1_script": [ { "action": "WAIT", "duration_ms": 17000 } ],
   "assertions": {
     "must_apply_buffs": [
       { "target": "P0", "mod_substr": "bumblebee_close_power", "min_count": 1 },
       { "target": "P0", "mod_substr": "bumblebee_close_melee", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "BUMBLEBEE_GS_SIG: P0 Bee Brave ->", "min_count": 3 }
     ]
   }
 }

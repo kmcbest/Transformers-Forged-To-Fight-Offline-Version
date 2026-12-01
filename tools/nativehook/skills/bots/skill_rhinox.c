@@ -30,6 +30,7 @@ static uint64_t s_recharge_end_ms[2]    = {0, 0};
 static uint64_t s_last_power_lock_ms[2] = {0, 0};
 static uint64_t s_last_dot_scale_ms[2]  = {0, 0};
 static int      s_sp1_bleeds_applied[2] = {0, 0};
+static int      s_sp1_dispel_mask[2]    = {0, 0};
 
 static void rhinox_grant_full_shields(int p) {
     s_shields[p] = 6;
@@ -53,6 +54,7 @@ static void rhinox_on_fight_reset(int player_index) {
     s_last_power_lock_ms[player_index] = 0;
     s_last_dot_scale_ms[player_index]  = 0;
     s_sp1_bleeds_applied[player_index] = 0;
+    s_sp1_dispel_mask[player_index]    = 0;
     skill_consume_buff(player_index, "rhinox_shield_buff", 99);
     skill_consume_buff(player_index, "rhinox_shield_recharge", 99);
 }
@@ -80,6 +82,7 @@ static void rhinox_on_special_state(int player_index, int sp_level, int entered)
 
     if (entered && sp_level == 1) {
         s_sp1_bleeds_applied[player_index] = 0;
+        s_sp1_dispel_mask[player_index]    = 0;
     }
 }
 
@@ -111,6 +114,46 @@ static void rhinox_on_hit_connected(SkillHitContext* ctx) {
                 skill_overlay("[%s] 重击能量锁定4秒并扣除12%%能量！", ap == 0 ? "犀牛" : "敌方犀牛");
                 skill_log("RHINOX_POWER_LOCK: P%d locked P%d 4.0s & drained 0.36 mana (chance=%.0f%%)",
                           ap, tp, lock_chance * 100.0f);
+            }
+        }
+
+        // b2) SP1 命中驱散目标武器系统增益（近战/远程/特殊伤害各最多 1 层），每驱散 1 个施加 1 层 14s 120% ATK 流血
+        if (ctx->special_index == 1 && !ctx->is_blocked) {
+            int added_this_hit = 0;
+            if (!(s_sp1_dispel_mask[ap] & 1)) {
+                char removed_id[64] = {0};
+                if (skill_dispel_random_buff_by_category(tp, 1, 0, removed_id, sizeof(removed_id))) {
+                    s_sp1_dispel_mask[ap] |= 1;
+                    added_this_hit++;
+                }
+            }
+            if (!(s_sp1_dispel_mask[ap] & 2)) {
+                const char* ranged_pats[] = {"ranged_dmg", "ranged_boost", "ranged_buff", "ranged_damage"};
+                for (int i = 0; i < 4; i++) {
+                    if (skill_has_buff(tp, ranged_pats[i])) {
+                        skill_consume_buff(tp, ranged_pats[i], 1);
+                        s_sp1_dispel_mask[ap] |= 2;
+                        added_this_hit++;
+                        break;
+                    }
+                }
+            }
+            if (!(s_sp1_dispel_mask[ap] & 4)) {
+                const char* sp_pats[] = {"special_dmg", "special_damage", "sp_dmg", "special_boost"};
+                for (int i = 0; i < 4; i++) {
+                    if (skill_has_buff(tp, sp_pats[i])) {
+                        skill_consume_buff(tp, sp_pats[i], 1);
+                        s_sp1_dispel_mask[ap] |= 4;
+                        added_this_hit++;
+                        break;
+                    }
+                }
+            }
+            for (int k = 0; k < added_this_hit; k++) {
+                s_sp1_bleeds_applied[ap]++;
+                skill_apply_buff_dur(tp, "rhinox_sp1_nullify_bleed", 14.0f);
+                skill_log("RHINOX_NULLIFY_BLEED: P%d dispelled buff -> applied stack %d on P%d",
+                          ap, s_sp1_bleeds_applied[ap], tp);
             }
         }
 
@@ -197,23 +240,6 @@ static void rhinox_on_buff_applied(SkillBuffAppliedContext* ctx) {
     }
 }
 
-static void rhinox_on_attack_ended(SkillAttackEndContext* ctx) {
-    if (!ctx || !ctx->attacker_bot_id || strstr(ctx->attacker_bot_id, "rhinox") == NULL) return;
-    int ap = ctx->attacker_player_index;
-    int tp = ctx->target_player_index;
-
-    // SP1 驱散后按实际驱散层数叠加 120% ATK 14s 流血 (每驱散 1 层叠加 1 层)
-    if (ctx->attack_level == 16 && !ctx->is_missed) {
-        int nullified = (ap == 0) ? skill_get_p1_buffs_nullified() : 0;
-        while (s_sp1_bleeds_applied[ap] < nullified && s_sp1_bleeds_applied[ap] < 10) {
-            s_sp1_bleeds_applied[ap]++;
-            skill_apply_buff_dur(tp, "rhinox_sp1_nullify_bleed", 14.0f);
-            skill_log("RHINOX_NULLIFY_BLEED: P%d applied stack %d/%d on P%d",
-                      ap, s_sp1_bleeds_applied[ap], nullified, tp);
-        }
-    }
-}
-
 BotSkillModule g_module_rhinox = {
     .bot_prefix         = "rhinox",
     .display_name_zh    = "犀牛",
@@ -222,5 +248,4 @@ BotSkillModule g_module_rhinox = {
     .on_fight_reset     = rhinox_on_fight_reset,
     .on_simulation_tick = rhinox_on_simulation_tick,
     .on_special_state   = rhinox_on_special_state,
-    .on_attack_ended    = rhinox_on_attack_ended,
 };

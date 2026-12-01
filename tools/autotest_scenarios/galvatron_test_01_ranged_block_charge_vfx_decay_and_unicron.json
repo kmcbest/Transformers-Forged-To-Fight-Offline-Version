@@ -7,13 +7,15 @@
   "freeze_enemy_ai": 1,
   "dummy_invincible": 1,
   "player_invincible": 1,
-  "max_duration_ms": 22000,
+  "max_duration_ms": 24000,
   "p0": { "bid": "galvatron_gs_voyager2016", "mana": 0.0, "hp_ratio": 1.0 },
   "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "hp_ratio": 0.10 },
   "p0_script": [
     { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DODGE", "repeat": 2 },
     { "action": "BLOCK", "duration_ms": 800 },
     { "action": "WAIT", "duration_ms": 1100 },
+    { "action": "DODGE", "repeat": 1 },
     { "action": "BLOCK", "duration_ms": 2300 },
     { "action": "RANGED", "repeat": 2 },
     { "action": "DASH", "repeat": 1 },
@@ -23,7 +25,9 @@
     { "action": "WAIT", "duration_ms": 2000 }
   ],
   "p1_script": [
-    { "action": "WAIT", "duration_ms": 22000 }
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "BLOCK", "duration_ms": 5500 },
+    { "action": "WAIT", "duration_ms": 15000 }
   ],
   "assertions": {
     "must_apply_buffs": [

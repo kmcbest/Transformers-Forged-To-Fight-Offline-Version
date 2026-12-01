@@ -20,9 +20,9 @@ Bot ID: bumblebee_gs_kabam
      bumblebee_crit_consume: 命中非格挡攻击消耗 1 层。
 
 3. [觉醒技 - 蜂之勇气 / Bee Brave] (ID: 2445, pua_icon: 0xe608, category: signature)
-   - 官方描述: "与敌人处于近战距离时得到能量涌动，每秒自动产生最大能量的1.2%，同时得到10%的近战增益。离开近战距离立即消失。"
+   - 官方描述: "与敌人处于近战距离时得到能量涌动，每秒自动产生最大剩余能量的4%，同时得到10%的近战增益。离开近战距离立即消失。"
    - 实现方案:
-     bumblebee_close_power & bumblebee_close_melee: 处于近身状态时每秒自动充能 3.6 点 Mana (1.2%) 并获得 10% 近战加成。
+     bumblebee_close_power & bumblebee_close_melee: 处于近身状态时每秒自动充能当前最大剩余能量的 4% ((3.0 - cur) * 0.04)，并获得 10% 近战加成；离开近战距离立即移除。
 
 4. [特殊技 1 - 暴击伤害 / SP1 Crit Damage] (ID: 2450, pua_icon: 0xe906, category: sp1)
    - 官方描述: "技能发动过程中暴击伤害提升60%"
@@ -160,7 +160,8 @@ def build_bumblebee_abilities(base_hp: float = 30000.0, base_atk: float = 3000.0
 
     # -------------------------------------------------------------------------
     # 3. 觉醒技 - 蜂之勇气 (ID: 2445)
-    # 靠近敌人时能量涌动每秒 1.2% (3.6 Mana)，近战攻击力 +10%
+    # 靠近敌人时能量涌动每秒充能最大剩余能量的 4% ((3.0 - cur) * 0.04)，近战攻击力 +10%
+    # (C 模块精确驱动动态增量，此处 m=0.0 避免客户端叠加固定线性充能)
     # -------------------------------------------------------------------------
     validate_color_code("FFE000", "bee_brave_tc")
     validate_color_code("D97706", "bee_brave_gb")
@@ -168,7 +169,7 @@ def build_bumblebee_abilities(base_hp: float = 30000.0, base_atk: float = 3000.0
         "id": "appr_bumblebee_bee_brave",
         "a": "蜂之勇气",
         "s": "",
-        "l": "近战距离时激活能量涌动，每秒获得1.2%最大能量",
+        "l": "近战距离时激活能量涌动，每秒获得4%最大剩余能量",
         "ss": "蜂之勇气",
         "t": "\uE608",
         "f": "",
@@ -193,7 +194,7 @@ def build_bumblebee_abilities(base_hp: float = 30000.0, base_atk: float = 3000.0
         "trs": "",
         "trr": "repeat",
         "c": 1.0,
-        "m": 3.6,
+        "m": 0.0,
         "d": 0.0,
         "s": "none",
         "ta": "self",

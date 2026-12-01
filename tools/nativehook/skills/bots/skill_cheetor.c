@@ -77,12 +77,13 @@ static void cheetor_on_hit_connected(SkillHitContext* ctx) {
         }
     }
 
-    // 2. 连击充能：L4 (action_type==1 && hit_index==3) 或 M2 (action_type==2 && hit_index==1) 获得 2.5% 最大能量
-    if (!ctx->is_ranged && ctx->special_index == 0 &&
-        ((ctx->action_type == 1 && ctx->hit_index == 3) || (ctx->action_type == 2 && ctx->hit_index == 1))) {
+    // 2. 连击充能：L4 或 M2 获得 2.5% 最大能量
+    int is_l4 = (ctx->action_type == 1 && (skill_get_combo_light_index(ap) >= 4 || ctx->hit_index == 3));
+    int is_m2 = (ctx->action_type == 2 && (skill_get_combo_medium_index(ap) >= 2 || ctx->hit_index == 1));
+    if (!ctx->is_ranged && ctx->special_index == 0 && (is_l4 || is_m2)) {
         skill_add_mana(ap, 0.075f);
         skill_apply_buff_dur(ap, "cheetor_combo_power_gain", 1.0f);
-        skill_log("CHEETOR_POWER: P%d %s hit -> +2.5%% max power", ap, (ctx->action_type == 1) ? "L4" : "M2");
+        skill_log("CHEETOR_POWER: P%d %s hit -> +2.5%% max power", ap, is_l4 ? "L4" : "M2");
     }
 
     // 3. 野生突击期间：无视护甲 (armor_penetration = 1.0f)

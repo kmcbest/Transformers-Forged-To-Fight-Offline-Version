@@ -5,13 +5,14 @@
   "qid": "1.1.1",
   "player_invincible": 1,
   "p0": { "bid": "skywarp_gs_leader2015", "mana": 3.0, "hp_ratio": 1.0 },
-  "p1": { "bid": "ironhide_gs_kabam", "mana": 1.2, "freeze_ai": 1, "invincible_dummy": 1 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.6, "freeze_ai": 1, "invincible_dummy": 1 },
   "auto_fight": 0,
   "max_duration_ms": 22000,
   "p0_script": [
     { "action": "WAIT", "duration_ms": 500 },
     { "action": "SP2", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 8500 },
+    { "action": "SET_MANA", "mana": 3.0 },
     { "action": "SP3", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 6000 }
   ],

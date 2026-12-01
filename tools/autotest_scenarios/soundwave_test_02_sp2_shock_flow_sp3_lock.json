@@ -4,15 +4,15 @@
   "banner": "#2 Soundwave: SP2 Shock (70%) + Power Flow (6.7%/s to 3 Bars), SP3 Shock + Stun + Power Lock (8s)",
   "qid": "1.1.1",
   "player_invincible": 1,
-  "p0": { "bid": "soundwave_gs", "mana": 2.2, "hp_ratio": 1.0 },
+  "p0": { "bid": "soundwave_gs", "mana": 2.4, "hp_ratio": 1.0 },
   "p1": { "bid": "ironhide_gs_kabam", "mana": 1.0, "freeze_ai": 1, "invincible_dummy": 1 },
   "auto_fight": 0,
-  "max_duration_ms": 24000,
+  "max_duration_ms": 26000,
   "p0_script": [
     { "action": "WAIT", "duration_ms": 500 },
     { "action": "DASH", "repeat": 1 },
     { "action": "SP2", "repeat": 1 },
-    { "action": "WAIT", "duration_ms": 15500 },
+    { "action": "WAIT", "duration_ms": 16500 },
     { "action": "SP3", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 4000 }
   ],

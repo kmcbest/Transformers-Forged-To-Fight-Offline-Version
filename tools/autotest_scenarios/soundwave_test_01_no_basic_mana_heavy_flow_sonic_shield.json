@@ -13,6 +13,7 @@
     { "action": "DASH", "repeat": 1 },
     { "action": "LIGHT", "repeat": 3 },
     { "action": "RANGED", "repeat": 2 },
+    { "action": "DASH", "repeat": 1 },
     { "action": "HEAVY", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 8000 },
     { "action": "SP1", "repeat": 1 },

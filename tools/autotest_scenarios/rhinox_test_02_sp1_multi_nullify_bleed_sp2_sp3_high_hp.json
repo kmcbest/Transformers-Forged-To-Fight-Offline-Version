@@ -20,6 +20,7 @@
     { "action": "WAIT", "duration_ms": 500 },
     { "action": "SP1", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 3500 },
+    { "action": "SET_MANA", "mana": 3.0 },
     { "action": "SP3", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 5000 }
   ],

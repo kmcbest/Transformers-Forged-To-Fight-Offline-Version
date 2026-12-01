@@ -5151,7 +5151,7 @@
           "gc": 0.0,
           "gcv": "",
           "id": "bumblebee_close_power",
-          "m": 3.6,
+          "m": 0.0,
           "ms": "",
           "mt": "buff",
           "pri": 0,
@@ -5437,7 +5437,7 @@
           "gb": "D97706",
           "gt": "FFE000",
           "id": "appr_bumblebee_bee_brave",
-          "l": "近战距离时激活能量涌动，每秒获得1.2%最大能量",
+          "l": "近战距离时激活能量涌动，每秒获得4%最大剩余能量",
           "pl": "蜂之勇气生效中",
           "ps": "蜂之勇气",
           "s": "",
@@ -26334,15 +26334,11 @@
           ],
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onSpecial1Hit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
-          "uit": [
-            "onSpecial1Hit"
-          ],
+          "uit": [],
           "v": ""
         },
         "rhinox_sp1_nullify_bleed": {

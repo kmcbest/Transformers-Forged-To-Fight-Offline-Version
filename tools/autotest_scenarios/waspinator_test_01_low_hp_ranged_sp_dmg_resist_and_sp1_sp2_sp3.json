@@ -7,7 +7,7 @@
   "p0": { "bid": "waspinator_gs_deluxe", "mana": 3.0, "hp_ratio": 0.22 },
   "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "freeze_ai": 1, "invincible_dummy": 1 },
   "auto_fight": 0,
-  "max_duration_ms": 24000,
+  "max_duration_ms": 26000,
   "p0_script": [
     { "action": "WAIT", "duration_ms": 500 },
     { "action": "RANGED", "repeat": 1 },
@@ -18,8 +18,9 @@
     { "action": "WAIT", "duration_ms": 3000 },
     { "action": "SP2", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 3500 },
+    { "action": "SET_MANA", "mana": 3.0 },
     { "action": "SP3", "repeat": 1 },
-    { "action": "WAIT", "duration_ms": 5000 }
+    { "action": "WAIT", "duration_ms": 6500 }
   ],
   "p1_script": [
     { "action": "WAIT", "duration_ms": 24000 }

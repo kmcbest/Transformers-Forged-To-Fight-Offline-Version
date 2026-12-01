@@ -5,11 +5,11 @@
   "qid": "1.1.1",
   "player_invincible": 0,
   "p0": { "bid": "shockwave_gs", "mana": 0.0, "hp_ratio": 1.0 },
-  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "freeze_ai": 0, "invincible_dummy": 1 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "freeze_ai": 1, "invincible_dummy": 1 },
   "auto_fight": 0,
   "max_duration_ms": 20000,
   "p0_script": [
-    { "action": "BLOCK_HOLD", "duration_ms": 3500 },
+    { "action": "BLOCK", "duration_ms": 2800 },
     { "action": "DASH", "repeat": 1 },
     { "action": "HEAVY", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 1200 },

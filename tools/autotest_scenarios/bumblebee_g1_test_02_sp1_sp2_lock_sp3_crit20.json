@@ -14,6 +14,7 @@
     { "action": "WAIT", "duration_ms": 2000 },
     { "action": "DASH", "repeat": 1 },
     { "action": "LIGHT", "repeat": 4 },
+    { "action": "SET_MANA", "mana": 2.0 },
     { "action": "SP2", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 1500 }
   ],

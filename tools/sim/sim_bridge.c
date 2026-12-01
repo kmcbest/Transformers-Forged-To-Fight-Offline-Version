@@ -326,6 +326,16 @@ int skill_modify_active_dots(int player_index, float dmg_mult, float rem_dur_mul
     return count;
 }
 
+void skill_set_time_scale(float scale) {
+    (void)scale;
+}
+
+void skill_trigger_knockdown_hit_react(int player_index) {
+    if (player_index >= 0 && player_index < 2) {
+        g_players[player_index].knockdown_end_ms = g_sim_clock_ms + 1200ULL;
+    }
+}
+
 static int sim_match_buff_category(const char* b_id, int want_melee, int want_armor) {
     if (!b_id || !b_id[0]) return 0;
     if (strstr(b_id, "debuff") != NULL || strstr(b_id, "break") != NULL ||
@@ -914,6 +924,10 @@ int skill_is_dashing(int player_index) {
     if (player_index < 0 || player_index >= 2) return 0;
     uint64_t dms = g_players[player_index].last_dash_ms;
     return (dms > 0 && g_sim_clock_ms >= dms && (g_sim_clock_ms - dms <= 500)) ? 1 : 0;
+}
+
+int skill_is_dash_attacking(int player_index) {
+    return skill_is_dashing(player_index);
 }
 
 int skill_get_current_action(int player_index) {

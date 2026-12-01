@@ -189,6 +189,8 @@ static int sideswipe_cin_on_ranged_pierce_check(int player_index, int atk_level)
 }
 
 // 远程兜底规避: 前冲/重击期间若未触发 35% 穿透，则 100% 触发绿色“规避” Callout
+static uint64_t s_last_passive_ranged_evade_ms[2] = {0, 0};
+
 static int sideswipe_cin_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
     if (!ctx || !out_evade) return 0;
     if (!ctx->is_ranged) return 0;
@@ -204,6 +206,7 @@ static int sideswipe_cin_on_evade_check(SkillEvadeContext* ctx, int* out_evade) 
     }
 
     *out_evade = 1;
+    s_last_passive_ranged_evade_ms[p] = skill_now_ms();
     skill_apply_buff_dur(p, "sideswipe_cin_ranged_evade_callout", 0.8f);
     skill_overlay("[%s] 极速闪影！规避远程打击！", p == 0 ? "电影横炮" : "敌方电影横炮");
     skill_log("SIDESWIPE_CIN_EVADE_RANGED: P%d evaded ranged attack during dash/heavy (callout 规避)", p);
@@ -219,6 +222,16 @@ static void sideswipe_cin_on_attack_ended(SkillAttackEndContext* ctx) {
     if (tp < 0 || tp >= 2) return;
 
     uint64_t now_ms = skill_now_ms();
+    // 若当前处于自身真实前冲/重击期间，或刚触发过前冲/重击被动远程规避，绝不计为主动闪避叠“我真酷！”
+    // 注：callout Buff (d=0.8s) 期间附带 100% evade_ranged，可能令结束后 ~900ms 才结算的远程弹道被视为规避，故对 al=8 扩展至 1200ms
+    if (skill_is_dash_attacking(tp) || skill_is_heavy_attacking(tp)) return;
+    if (s_last_passive_ranged_evade_ms[tp] > 0 && now_ms >= s_last_passive_ranged_evade_ms[tp]) {
+        uint64_t diff_ms = now_ms - s_last_passive_ranged_evade_ms[tp];
+        uint64_t suppress_ms = (ctx->attack_level == 8) ? 1200 : 600;
+        if (diff_ms <= suppress_ms) return;
+    }
+    if (skill_has_buff(tp, "sideswipe_cin_ranged_evade_callout")) return;
+
     uint64_t back_ms = skill_get_last_backdash_ms(tp);
     uint64_t side_ms = skill_get_last_sidestep_ms(tp);
     uint64_t last_dodge_ms = (back_ms > side_ms) ? back_ms : side_ms;

@@ -5,11 +5,11 @@
   "qid": "1.1.1",
   "player_invincible": 0,
   "p0": { "bid": "wheeljack_gs_mp20", "mana": 3.0, "hp_ratio": 0.78 },
-  "p1": { "bid": "ironhide_gs_kabam", "mana": 1.5, "freeze_ai": 0, "invincible_dummy": 1 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 1.5, "freeze_ai": 1, "invincible_dummy": 1 },
   "auto_fight": 0,
-  "max_duration_ms": 28000,
+  "max_duration_ms": 30000,
   "p0_script": [
-    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "WAIT", "duration_ms": 3200 },
     { "action": "HEAVY", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 4500 },
     { "action": "HEAVY", "repeat": 1 },
@@ -18,13 +18,14 @@
     { "action": "WAIT", "duration_ms": 4500 },
     { "action": "SP2", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 3000 },
+    { "action": "SET_MANA", "mana": 3.0 },
     { "action": "SP3", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 3000 }
   ],
   "p1_script": [
-    { "action": "WAIT", "duration_ms": 3000 },
+    { "action": "WAIT", "duration_ms": 300 },
     { "action": "MEDIUM", "repeat": 3 },
-    { "action": "WAIT", "duration_ms": 20000 }
+    { "action": "WAIT", "duration_ms": 25000 }
   ],
   "assertions": {
     "must_apply_buffs": [

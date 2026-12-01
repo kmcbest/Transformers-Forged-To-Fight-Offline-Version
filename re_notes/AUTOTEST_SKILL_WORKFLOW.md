@@ -119,3 +119,34 @@
    - 仅当机制本身依赖 AI 决策（如爵士“混乱”提升 AI 释放 S 技概率）时，才另建独立的 `freeze_ai: 0` 专项剧本。
 6. **阶段通过台账登记与正式版发版边界**：
    - 角色经多条靶场剧本全绿验证并获用户确认“OK / 标为阶段通过”后，登记至 [ACCEPTED_BOTS_REGISTRY.md](file:///e:/Agent/TFTF/re_notes/ACCEPTED_BOTS_REGISTRY.md) 标为 `🧪 阶段性自动化通过，待人工验收 *(未锁定)*`；正式 APK 编译使用 `python build_apk.py` 交付真机体验验收，不擅自静默安装到手机或提前锁定 SHA-256。
+
+---
+
+## 五、多批次实机排查沉淀（技能 C 契约与靶场编排铁律，2026-12-01）
+
+以下条目沉淀自 Scout / Tech / Demolition / 电影横炮 共 20 位角色的实机靶场修复实践：
+
+### A. 技能编写与 C 契约陷阱
+1. **`s_pX_last_dash_ms` 敌方污染陷阱（自判前冲禁用 `skill_is_dashing` / `skill_get_last_dash_ms`）**：
+   - `hook.c` 的 `RegisterHitResult` 在攻击方使用 `atk_level == 2/32` 击中或落空时，会把目标方时间戳 `s_pX_last_dash_ms` 覆写为当前时间（供被攻击者判定“敌方刚冲锋”）。因此 `skill_is_dashing(p)` 与 `skill_get_last_dash_ms(p)` **严禁用于判断“自身是否正在前冲”**。
+   - **正解**：判断自身前冲态必须使用 **`skill_is_dash_attacking(p)`**（直接读取 `PlayerController.get_IsDashAttacking`、`StateMachine._state == "Dash"` 与 `g_pX_true_dash_enter_ms`）；若在 `skills/bots/` 新增调用 `skill_is_dash_attacking`，必须同步在 `tools/sim/sim_bridge.c` 补齐同名桥接函数，否则 `tools/sim/build_sim.py`（`sim_skills.dll`）会链接失败。
+2. **“被动闪避/规避 Callout”与“主动闪避（后闪/侧闪）”严格隔离**：
+   - 当重击/前冲触发被动远程规避并挂载带 `evade_ranged=1.0` 的 `callout` Buff（如 `sideswipe_cin_ranged_evade_callout` `d=0.8s`）时，技能收招后仍有短暂残余 `EvadeRanged` 与约 `200ms` 弹道结算延迟（合计 ~`900ms`）。
+   - 若觉醒技仅靠 `now_ms - last_dodge_ms <= 850` 判定主动闪避，且 `autotest` / 玩家在收招期提前尝试后闪触发 `TryDoAction(8)` 时间戳，极易把滞后结算的 `al=8` 远程弹道误计为主动闪避。必须在 `on_attack_ended` 中同时门控：`!(skill_is_dash_attacking(tp) || skill_is_heavy_attacking(tp))`、未挂被动规避 Callout Buff、且距上次被动远程规避满足冷却窗口（`al=8` 建议 `1200ms`）。
+3. **Python `tr` 残留触发器抢跑问题（以犀牛 SP1 驱散为例）**：
+   - 若某种触发逻辑已迁移到 C 层精控时机（例如 `ctx->is_last_hit` 末击驱散），必须同步把 `Server/abilities/bots/<bot>.py` 对应 `StatMod` 的 `tr` 清空为 `[]` 并刷新 `golden_abilities_snapshot.json`；若保留旧 `tr: ["onSpecial1Hit"]`，客户端会在 SP1 第一击直接按通用触发器抢跑消费 Buff。
+4. **“产生最大剩余能量的 X%”递减涌动公式**：
+   - 与固定 `X% * max_mana/s` 不同，“产生**最大剩余能量**（Remaining Max Power）的 X%”必须按 `(1.0 - current_mana_ratio)` 或 `(max_mana - current_mana)` 动态计算功率率，接近满气时趋近于 `0`，不可站在敌人身边无脑挂机攒满整管能量（如 G1 大黄蜂觉醒“蜂之勇气”）。
+
+### B. 靶场剧本编排与断言规范
+1. **`freeze_enemy_ai: 1` 下闲置 `P1` 仍会慢步前压，慎用无前置拉距的 `DASH`**：
+   - 即便设置 `freeze_enemy_ai: 1`，只要 `p1_script` 处于 `WAIT` 或空脚本，游戏原生状态机仍会让 P1 缓慢向 P0 靠近。一旦进入 `in_melee`，`autotest.c` 的 `AT_ACT_DASH` 与 `AT_ACT_RANGED` 会先自动发 `Action 8` (`DODGE`) 拉距；若 P0 已被逼到左墙或 P1 紧追，P0 会在墙角无限循环 `DODGE` 导致后续连招卡死。
+   - **解法**：
+     - 已贴脸或刚用 `DODGE` 躲完敌方突进后，直接编排 `MEDIUM` / `LIGHT`（`AT_ACT_MEDIUM` 在远距会自动前冲、近距直接出中击，不会卡 `DODGE` 循环）；
+     - 需要长时间远距蓄力/格挡测试（如惊破天 `galvatron_test_01`）时，开局让 P0/P1 拉开距离，并让 `p1_script` 在关键时间窗主动 `BLOCK` 钉在右侧原地。
+2. **动作关键字严格使用 `"BLOCK"` 而非 `"BLOCK_HOLD"`**：
+   - `autotest.c` 的 `parse_action_name` 仅识别 `"BLOCK"`（配合 `"duration_ms"`）或 `"BLOCK_START"` / `"BLOCK_END"`，写入 `"BLOCK_HOLD"` 会导致步骤静默失败。
+3. **单剧本连续验证多段必杀（SP1 -> SP2 -> SP3）必配 `SET_MANA`**：
+   - 即使开局 `p0.mana = 3.0`，前置 SP1 与 SP2 会把能量耗尽；同场继续测 SP3 前必须显式插入 `{ "action": "SET_MANA", "target": "P0", "mana": 3.0 }`（必要时同步精确校准 `p1.mana`，如 `skywarp_test_02` 设 `0.6` 对齐能量窃取/触发条件）。
+4. **改完 `.py` 技能定义与锁仓检查闭环**：
+   - 只要修改了 `Server/abilities/bots/*.py` 的 `tr`、`callout_text` 或数值，必须重新运行 `python tools/snapshot_abilities.py --export` 更新 `golden_abilities_snapshot.json`，再跑通 `validate_bot_ability.py --all --strict` 与 `check_accepted_lock.py --check`。
