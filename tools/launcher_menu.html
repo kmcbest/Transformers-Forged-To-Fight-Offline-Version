@@ -109,83 +109,53 @@
     /* Header */
 
     .top-bar {
-
-      height: 46px;
-
-      padding: 0 16px;
-
+      min-height: 40px;
+      padding: 4px 14px;
       background: linear-gradient(90deg, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.8) 60%, rgba(8, 47, 73, 0.4));
-
       border-bottom: 1px solid rgba(56, 189, 248, 0.18);
-
       display: flex;
-
       align-items: center;
-
       justify-content: space-between;
-
+      gap: 10px;
       flex-shrink: 0;
-
     }
 
     .brand-box {
-
       display: flex;
-
       align-items: center;
-
-      gap: 10px;
-
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      min-width: 0;
     }
 
     .logo-badge {
-
-      width: 28px;
-
-      height: 28px;
-
+      width: 26px;
+      height: 26px;
       border-radius: 6px;
-
       background: rgba(56, 189, 248, 0.12);
-
       border: 1px solid rgba(56, 189, 248, 0.4);
-
       display: flex;
-
       align-items: center;
-
       justify-content: center;
-
       color: var(--cyan);
-
+      flex-shrink: 0;
     }
 
     .brand-title {
-
-      font-size: 16.5px;
-
+      font-size: 15px;
       font-weight: bold;
-
       color: #f8fafc;
-
       letter-spacing: 0.02em;
-
     }
 
     .version-tag {
-
-      font-size: 12px;
-
+      font-size: 11px;
       padding: 2px 7px;
-
       border-radius: 4px;
-
       background: rgba(56, 189, 248, 0.15);
-
       color: var(--cyan);
-
       border: 1px solid rgba(56, 189, 248, 0.3);
-
+      white-space: nowrap;
     }
 
     /* Language Switcher */
@@ -269,179 +239,111 @@
     /* Commander Input Strip */
 
     .commander-strip {
-
-      padding: 6px 14px;
-
+      padding: 5px 14px;
       background: rgba(10, 16, 28, 0.65);
-
       border-bottom: 1px solid rgba(56, 189, 248, 0.12);
-
       display: flex;
-
       align-items: center;
-
-      justify-content: space-between;
-
+      justify-content: flex-start;
       gap: 10px;
-
       flex-shrink: 0;
-
     }
 
     .commander-label {
-
       font-size: 12px;
-
       font-weight: 600;
-
       color: #cbd5e1;
-
       display: flex;
-
       align-items: center;
-
       gap: 6px;
-
       white-space: nowrap;
-
+      flex-shrink: 0;
     }
 
     .input-wrapper {
-
       flex: 1;
-
-      max-width: 360px;
-
+      max-width: 280px;
+      min-width: 150px;
       position: relative;
-
       display: flex;
-
       align-items: center;
-
     }
 
     .commander-input {
-
       width: 100%;
-
-      height: 34px;
-
+      height: 28px;
       background: rgba(15, 23, 42, 0.85);
-
       border: 1px solid rgba(56, 189, 248, 0.3);
-
       border-radius: 6px;
-
-      padding: 0 62px 0 12px;
-
-      font-size: 14.5px;
-
+      padding: 0 56px 0 10px;
+      font-size: 13px;
       color: #38bdf8;
-
       outline: none;
-
       transition: all 0.15s ease;
-
     }
 
     .commander-input:focus {
-
       border-color: #38bdf8;
-
       box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
-
       background: rgba(20, 30, 50, 0.95);
-
     }
 
     .char-counter {
-
       position: absolute;
-
-      right: 8px;
-
-      font-size: 12px;
-
+      right: 6px;
+      font-size: 11px;
       font-family: 'TecnicaBold', monospace;
-
       color: #94a3b8;
-
       background: rgba(15, 23, 42, 0.7);
-
-      padding: 1px 6px;
-
+      padding: 1px 5px;
       border-radius: 3px;
-
       pointer-events: none;
-
     }
 
     .char-counter.limit {
-
       color: var(--rose);
-
       font-weight: bold;
-
     }
 
     .commander-hint {
-
-      font-size: 12px;
-
+      font-size: 11px;
       color: #94a3b8;
-
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
+    @media(max-width:680px) {
+      .commander-hint { display: none; }
     }
 
     /* Main Grid */
 
     .grid-container {
-
       flex: 1;
-
       display: grid;
-
       grid-template-columns: 1fr 1fr;
-
-      gap: 12px;
-
-      padding: 12px 16px;
-
+      gap: 8px;
+      padding: 8px 12px;
       overflow-y: auto;
-
     }
 
     .col {
-
       display: flex;
-
       flex-direction: column;
-
-      gap: 10px;
-
+      gap: 6px;
     }
 
     .card {
-
       background: rgba(15, 23, 42, 0.55);
-
       border: 1px solid rgba(51, 65, 85, 0.65);
-
-      border-radius: 10px;
-
-      padding: 10px 14px;
-
+      border-radius: 9px;
+      padding: 7px 11px;
       display: flex;
-
       flex-direction: column;
-
       justify-content: space-between;
-
       transition: border-color 0.15s;
-
-      flex: 1;
-
+      flex: 0 0 auto;
     }
 
     .card:hover {
@@ -511,33 +413,19 @@
     }
 
     .pill-btn {
-
       background: rgba(15, 23, 42, 0.85);
-
       border: 1px solid rgba(51, 65, 85, 0.8);
-
-      border-radius: 8px;
-
-      padding: 8px 4px;
-
-      min-height: 50px;
-
+      border-radius: 7px;
+      padding: 5px 4px;
+      min-height: 40px;
       cursor: pointer;
-
       text-align: center;
-
       transition: all 0.15s ease;
-
       display: flex;
-
       flex-direction: column;
-
       align-items: center;
-
       justify-content: center;
-
-      gap: 3px;
-
+      gap: 2px;
     }
 
     .pill-btn:hover {
@@ -594,54 +482,168 @@
 
     .bg-rose { background: rgba(251, 113, 133, 0.15); color: var(--rose); }
 
+    /* Segmented Step Sliders */
+    .step-slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-top: 0;
+    }
+
+    .step-range-track {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 18px;
+    }
+
+    .step-range-track.steps-3 {
+      padding: 0 calc(100% / 6 - 9px);
+    }
+
+    .step-range-track.steps-4 {
+      padding: 0 calc(100% / 8 - 9px);
+    }
+
+    .step-range {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      margin: 0;
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+      height: 18px;
+      touch-action: pan-y;
+    }
+
+    .step-range:focus {
+      outline: none;
+    }
+
+    .step-range::-webkit-slider-runnable-track {
+      height: 5px;
+      background: rgba(56, 189, 248, 0.28);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 999px;
+    }
+
+    .step-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      margin-top: -7.5px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.8);
+      cursor: pointer;
+    }
+
+    .step-range::-moz-range-track {
+      height: 5px;
+      background: rgba(56, 189, 248, 0.28);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 999px;
+    }
+
+    .step-range::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      cursor: pointer;
+    }
+
+    .range-ticks {
+      display: grid;
+      gap: 4px;
+    }
+
+    .range-ticks.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .range-ticks.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .range-tick {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      padding: 3px 2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      text-align: center;
+      color: var(--text-dim);
+      font: inherit;
+      line-height: 1.2;
+    }
+
+    .range-tick:hover {
+      background: rgba(30, 41, 59, 0.55);
+    }
+
+    .range-tick.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .tick-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tick-sub {
+      font-size: 10px;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+
+    .range-tick.active .tick-sub {
+      color: #e2e8f0;
+    }
+
     /* Switch Cards */
 
     .switch-card {
-
-      padding: 10px 14px;
-
+      padding: 6px 11px;
       display: flex;
-
+      flex-direction: row;
       align-items: center;
-
       justify-content: space-between;
-
-      gap: 12px;
-
+      gap: 10px;
+      flex: 0 0 auto;
     }
 
     .switch-info {
-
       flex: 1;
-
+      min-width: 0;
     }
 
     .switch-title {
-
-      font-size: 14px;
-
+      font-size: 13px;
       font-weight: 600;
-
       color: #e2e8f0;
-
       display: flex;
-
       align-items: center;
-
       gap: 6px;
-
     }
 
     .switch-desc {
-
-      font-size: 12px;
-
+      font-size: 11px;
       color: #94a3b8;
-
-      margin-top: 4px;
-
-      line-height: 1.4;
-
+      margin-top: 2px;
+      line-height: 1.35;
     }
 
     /* Toggle Switch */
@@ -731,23 +733,14 @@
     /* Skip checkbox strip */
 
     .skip-card {
-
       background: rgba(8, 47, 73, 0.2);
-
       border: 1px solid rgba(56, 189, 248, 0.25);
-
       border-radius: 8px;
-
-      padding: 9px 14px;
-
+      padding: 6px 11px;
       display: flex;
-
       align-items: center;
-
-      gap: 10px;
-
+      gap: 9px;
       cursor: pointer;
-
     }
 
     .skip-card input {
@@ -988,11 +981,11 @@
 
     }
 
-    .launcher-frame { max-height: 580px; }
+    .launcher-frame { max-height: min(650px, 95vh); }
 
-    .launcher-tabs { display:flex; flex-shrink:0; gap:8px; padding:6px 16px; border-bottom:1px solid var(--panel-border); }
+    .launcher-tabs { display:flex; flex-shrink:0; gap:8px; padding:4px 14px; border-bottom:1px solid var(--panel-border); }
 
-    .launcher-tab,.graphics-presets button { font:inherit; font-size:13px; cursor:pointer; border:1px solid var(--panel-border); border-radius:6px; color:var(--text-dim); background:#0d1728; padding:6px 16px; }
+    .launcher-tab,.graphics-presets button { font:inherit; font-size:12.5px; cursor:pointer; border:1px solid var(--panel-border); border-radius:6px; color:var(--text-dim); background:#0d1728; padding:4px 14px; }
 
     .launcher-tab.active { color:var(--cyan); border-color:var(--cyan); background:#102b40; }
 
@@ -1030,13 +1023,15 @@
 
     a,button,.pill-btn { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
 
-    .credit-strip { display:flex; flex-wrap:wrap; align-items:center; gap:5px 22px; flex-shrink:0; padding:7px 16px; background:#0a1220; border-bottom:1px solid #253448; font-size:12px; line-height:1.4; }
+    .credit-strip { display:flex; flex-wrap:wrap; align-items:center; gap:3px 14px; flex-shrink:0; padding:5px 14px; background:#0a1220; border-bottom:1px solid #253448; font-size:11.5px; line-height:1.35; }
 
-    .credit-item { display:flex; align-items:center; gap:6px; }
+    .credit-item { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
 
     .credit-label { color:#a9b9cd; }
 
-    .credit-link { color:#68d4ff; text-decoration:none; font-weight:700; padding:2px 0; }
+    .credit-value { color:#e2e8f0; font-weight:600; }
+
+    .credit-link { color:#68d4ff; text-decoration:none; font-weight:700; padding:1px 0; }
 
     .credit-link:focus-visible { outline:2px solid #68d4ff; outline-offset:3px; }
 
@@ -1074,7 +1069,13 @@
 
       <div class="notice-window" id="notice-window"><span class="notice-text" id="notice-text" data-i18n="notice_text">本版本由玩家社区免费维护与分享。欢迎非商业转载，但请保留原始贡献者署名及项目发布来源。禁止冒用开发者身份或将本项目修改成果宣称为个人原创。</span></div>
 
-      <button class="notice-button" id="notice-pause" type="button" onclick="toggleNoticePause()" aria-pressed="false">暂停</button>
+      <button class="notice-button" id="btn-more-info" type="button" onclick="toggleInfoModal()" title="更多信息" aria-label="更多信息" style="display:inline-flex;align-items:center;justify-content:center;padding:0 4px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+      </button>
 
     </section>
 
@@ -1094,9 +1095,9 @@
 
         </div>
 
-        <span class="brand-title" data-i18n="brand_title">启动配置与战斗调优</span>
+        <span class="brand-title" data-i18n="brand_title">百炼为战重生版</span>
 
-        <span class="version-tag game-font">v9.2 · 122</span>
+        <span class="version-tag game-font" data-i18n="version_tag">MOD自Darabat逆向工程分支</span>
 
       </div>
 
@@ -1131,16 +1132,27 @@
     </header>
 
     <section class="credit-strip" aria-label="Contributors">
+      <div class="credit-item"><span class="credit-label" data-i18n="credit_kmc">Mod开发：</span><a class="credit-link" href="https://kmc.is-a.bot/" title="https://kmc.is-a.bot/" rel="noopener noreferrer">kmc ↗</a></div>
+      <div class="credit-item"><span class="credit-label" data-i18n="credit_neil">画质指导</span><a class="credit-link" href="https://github.com/neilhorn233" title="https://github.com/neilhorn233" rel="noopener noreferrer">neilhorn233 ↗</a></div>
+      <div class="credit-item"><span class="credit-label" data-i18n="credit_design">内容设计</span><span class="credit-value">𝕽𝖎𝖓𝕽𝖎𝖓</span></div>
+      <div class="credit-item"><span class="credit-label" data-i18n="credit_creative">创意指导：</span><span class="credit-value" data-i18n="credit_creative_names">風壓、康刻尔</span></div>
+    </section>
 
-      <div class="credit-item"><span class="credit-label" data-i18n="credit_kmc">单机版维护与启动菜单</span><a class="credit-link" href="https://kmc.is-a.bot/" title="https://kmc.is-a.bot/" rel="noopener noreferrer">KMC ↗</a></div>
-
-      <div class="credit-item"><span class="credit-label" data-i18n="credit_neil">画质与特效优化</span><a class="credit-link" href="https://github.com/neilhorn233" title="https://github.com/neilhorn233" rel="noopener noreferrer">neilhorn233 ↗</a></div>
-
+    <section class="commander-strip" aria-label="Commander Name">
+      <label class="commander-label" for="inp-commander">
+        <span class="dot" style="background: var(--emerald);"></span>
+        <span data-i18n="cmdr_title">指挥官代号</span>
+      </label>
+      <div class="input-wrapper">
+        <input type="text" id="inp-commander" class="commander-input game-font" value="Commander" placeholder="最多8汉字或16英文字符" data-i18n-ph="cmdr_placeholder" maxlength="16" oninput="onCommanderInput()">
+        <span id="lbl-char-counter" class="char-counter game-font">9/16</span>
+      </div>
+      <span class="commander-hint" data-i18n="cmdr_hint">替换系统默认代号 · 基地主页、战报结算与档案即时同步</span>
     </section>
 
     <!-- Main Content 2-Column Grid -->
 
-    <nav class="launcher-tabs" aria-label="Settings pages">
+    <nav class="launcher-tabs" aria-label="Settings pages" style="display: none;">
 
       <button type="button" class="launcher-tab active" id="tab-battle" onclick="setLauncherTab('battle')" data-i18n="tab_battle">战斗设置</button>
 
@@ -1155,99 +1167,57 @@
       <div class="col">
 
         <!-- 1. 六道轮回难度 (Boss HP & Attack) -->
-
-        <div class="card">
-
+        <div class="card" id="card-diff">
           <div class="card-header">
-
             <div class="card-title">
-
               <span class="dot" style="background: var(--rose);"></span>
-
               <span data-i18n="diff_title">六道轮回挑战难度</span>
-
             </div>
-
             <span class="current-val game-font" id="txt-diff-val">10.0x HP (六道极意)</span>
-
           </div>
-
-          <div class="pills-group">
-
-            <div class="pill-btn" onclick="setDifficulty(1.0, this)">
-
-              <span class="pill-name c-green" data-i18n="diff_normal">正常剧情</span>
-
-              <span class="pill-badge bg-green game-font" data-i18n="diff_normal_badge">1.0x (原版)</span>
-
+          <div class="step-slider-group">
+            <div class="step-range-track steps-3">
+              <input type="range" id="rng-diff" class="step-range" min="0" max="2" step="1" value="2" oninput="setDiffStep(this.value)" aria-label="六道轮回挑战难度">
             </div>
-
-            <div class="pill-btn" onclick="setDifficulty(5.0, this)">
-
-              <span class="pill-name c-amber" data-i18n="diff_fury">狂暴进阶</span>
-
-              <span class="pill-badge bg-amber game-font" data-i18n="diff_fury_badge">5.0x (5倍)</span>
-
+            <div class="range-ticks cols-3">
+              <button type="button" class="range-tick" data-step="0" onclick="setDifficulty(1.0)">
+                <span class="tick-name c-green" data-i18n="diff_normal">正常剧情</span>
+              </button>
+              <button type="button" class="range-tick" data-step="1" onclick="setDifficulty(5.0)">
+                <span class="tick-name c-amber" data-i18n="diff_fury">狂暴进阶</span>
+              </button>
+              <button type="button" class="range-tick active" data-step="2" onclick="setDifficulty(10.0)">
+                <span class="tick-name c-rose" data-i18n="diff_extreme">六道极意</span>
+              </button>
             </div>
-
-            <div class="pill-btn active" onclick="setDifficulty(10.0, this)">
-
-              <span class="pill-name c-rose" data-i18n="diff_extreme">六道极意</span>
-
-              <span class="pill-badge bg-rose game-font" data-i18n="diff_extreme_badge">10.0x (10倍)</span>
-
-            </div>
-
           </div>
-
         </div>
 
         <!-- 2. 能量加气模式 (Power Charge Mode) -->
-
-        <div class="card">
-
+        <div class="card" id="card-mana">
           <div class="card-header">
-
             <div class="card-title">
-
               <span class="dot" style="background: var(--cyan);"></span>
-
               <span data-i18n="mana_title">能量加气模式</span>
-
             </div>
-
             <span class="current-val game-font" id="txt-mana-val">重生快充 (我方3倍速，敌方0.5)</span>
-
           </div>
-
-          <div class="pills-group">
-
-            <div class="pill-btn" onclick="setMana(1.0, this)">
-
-              <span class="pill-name c-amber" data-i18n="mana_1">官方原版</span>
-
-              <span class="pill-badge bg-amber game-font" data-i18n="mana_1_badge">1.0x (原速)</span>
-
+          <div class="step-slider-group">
+            <div class="step-range-track steps-3">
+              <input type="range" id="rng-mana" class="step-range" min="0" max="2" step="1" value="1" oninput="setManaStep(this.value)" aria-label="能量加气模式">
             </div>
-
-            <div class="pill-btn active" onclick="setMana(0.5, this)">
-
-              <span class="pill-name c-cyan" data-i18n="mana_half">重生快充</span>
-
-              <span class="pill-badge bg-cyan game-font" data-i18n="mana_half_badge">我方3倍速，敌方0.5</span>
-
+            <div class="range-ticks cols-3">
+              <button type="button" class="range-tick" data-step="0" onclick="setMana(1.0)">
+                <span class="tick-name c-amber" data-i18n="mana_1">官方原版</span>
+              </button>
+              <button type="button" class="range-tick active" data-step="1" onclick="setMana(0.5)">
+                <span class="tick-name c-cyan" data-i18n="mana_half">重生快充</span>
+              </button>
+              <button type="button" class="range-tick" data-step="2" onclick="setMana(0.2)">
+                <span class="tick-name c-green" data-i18n="mana_slow">畅快压制</span>
+              </button>
             </div>
-
-            <div class="pill-btn" onclick="setMana(0.2, this)">
-
-              <span class="pill-name c-green" data-i18n="mana_slow">畅快压制</span>
-
-              <span class="pill-badge bg-green game-font" data-i18n="mana_slow_badge">我方3倍速，敌方0.2</span>
-
-            </div>
-
           </div>
-
         </div>
 
         <!-- 3. 大招手势选择 (Special Attack Gesture Control) -->
@@ -1341,211 +1311,98 @@
       <div class="col">
 
         <!-- AI 战斗难度 (AI Combat Difficulty) -->
-
         <div class="card" id="card-ai-difficulty">
-
           <div class="card-header">
-
             <div class="card-title">
-
               <span class="dot" style="background: var(--purple);"></span>
-
               <span data-i18n="ai_diff_title">AI 战斗难度与侵略性</span>
-
             </div>
-
             <span class="current-val game-font" id="txt-ai-diff-val">标准量产 (原版普通)</span>
-
           </div>
-
-          <div class="pills-group" style="grid-template-columns: 1fr 1fr;">
-
-            <div class="pill-btn active" id="btn-ai-diff-0" onclick="setAiDifficulty(0, this)">
-
-              <span class="pill-name c-green" data-i18n="ai_diff_0">标准量产</span>
-
-              <span class="pill-badge bg-green game-font" data-i18n="ai_diff_0_badge">原版基础</span>
-
+          <div class="step-slider-group">
+            <div class="step-range-track steps-4">
+              <input type="range" id="rng-ai-diff" class="step-range" min="0" max="3" step="1" value="0" oninput="setAiDifficulty(this.value)" aria-label="AI 战斗难度">
             </div>
-
-            <div class="pill-btn" id="btn-ai-diff-1" onclick="setAiDifficulty(1, this)">
-
-              <span class="pill-name c-cyan" data-i18n="ai_diff_1">核心过载</span>
-
-              <span class="pill-badge bg-cyan game-font" data-i18n="ai_diff_1_badge">连招接必杀</span>
-
+            <div class="range-ticks cols-4">
+              <button type="button" class="range-tick active" data-step="0" onclick="setAiDifficulty(0)">
+                <span class="tick-name c-green" data-i18n="ai_diff_0">标准量产</span>
+              </button>
+              <button type="button" class="range-tick" data-step="1" onclick="setAiDifficulty(1)">
+                <span class="tick-name c-cyan" data-i18n="ai_diff_1">核心过载</span>
+              </button>
+              <button type="button" class="range-tick" data-step="2" onclick="setAiDifficulty(2)">
+                <span class="tick-name c-amber" data-i18n="ai_diff_2">宿命猎杀</span>
+              </button>
+              <button type="button" class="range-tick" data-step="3" onclick="setAiDifficulty(3)">
+                <span class="tick-name c-rose" data-i18n="ai_diff_3">六道狂乱</span>
+              </button>
             </div>
-
-            <div class="pill-btn" id="btn-ai-diff-2" onclick="setAiDifficulty(2, this)">
-
-              <span class="pill-name c-amber" data-i18n="ai_diff_2">宿命猎杀</span>
-
-              <span class="pill-badge bg-amber game-font" data-i18n="ai_diff_2_badge">迅捷突进压制</span>
-
-            </div>
-
-            <div class="pill-btn" id="btn-ai-diff-3" onclick="setAiDifficulty(3, this)">
-
-              <span class="pill-name c-rose" data-i18n="ai_diff_3">六道狂乱</span>
-
-              <span class="pill-badge bg-rose game-font" data-i18n="ai_diff_3_badge">极限压迫极意</span>
-
-            </div>
-
           </div>
-
         </div>
 
-        <!-- 3. 自定义指挥官代号 (Commander Name) -->
-
-        <div class="card">
-
+        <!-- 画面帧率上限 (Target Frame Rate) -->
+        <div class="card" id="card-fps">
           <div class="card-header">
-
             <div class="card-title">
-
-              <span class="dot" style="background: var(--emerald);"></span>
-
-              <span data-i18n="cmdr_title">指挥官代号</span>
-
-            </div>
-
-            <span id="lbl-char-counter" class="char-counter game-font">9/16</span>
-
-          </div>
-
-          <div class="input-wrapper" style="margin-top: 4px;">
-
-            <input type="text" id="inp-commander" class="commander-input game-font" value="Commander" placeholder="最多8汉字或16英文字符" data-i18n-ph="cmdr_placeholder" maxlength="16" oninput="onCommanderInput()">
-
-          </div>
-
-          <div class="card-hint" style="margin-top: 6px; font-size: 12px; color: var(--text-dim); line-height: 1.4;" data-i18n="cmdr_hint">
-
-            替换系统默认代号 · 基地主页、战报结算与档案即时同步
-
-          </div>
-
-        </div>
-
-        <!-- 4. 画面帧率上限 (Target Frame Rate) -->
-
-        <div class="card">
-
-          <div class="card-header">
-
-            <div class="card-title">
-
               <span class="dot" style="background: var(--cyan);"></span>
-
               <span data-i18n="fps_title">画面帧率上限</span>
-
             </div>
-
             <span class="current-val game-font" id="txt-fps-val">60 FPS (高刷流畅)</span>
-
           </div>
-
-          <div class="pills-group" style="grid-template-columns: 1fr 1fr;">
-
-            <div class="pill-btn active" id="btn-fps-60" onclick="setFps(60, this)">
-
-              <span class="pill-name c-cyan" data-i18n="fps_60">高刷流畅</span>
-
-              <span class="pill-badge bg-cyan game-font" data-i18n="fps_60_badge">60 FPS (推荐)</span>
-
+          <div class="step-slider-group">
+            <div class="step-range-track steps-4">
+              <input type="range" id="rng-fps" class="step-range" min="0" max="3" step="1" value="1" oninput="setFpsStep(this.value)" aria-label="画面帧率上限">
             </div>
-
-            <div class="pill-btn" id="btn-fps-120" onclick="setFps(120, this)">
-
-              <span class="pill-name c-purple" data-i18n="fps_120">120 帧</span>
-
-              <span class="pill-badge bg-purple game-font" data-i18n="fps_120_badge">120 FPS</span>
-
+            <div class="range-ticks cols-4">
+              <button type="button" class="range-tick" data-step="0" onclick="setFps(30)">
+                <span class="tick-name c-green game-font" data-i18n="fps_30">30 帧</span>
+              </button>
+              <button type="button" class="range-tick active" data-step="1" onclick="setFps(60)">
+                <span class="tick-name c-cyan game-font" data-i18n="fps_60">60 帧</span>
+              </button>
+              <button type="button" class="range-tick" data-step="2" onclick="setFps(120)">
+                <span class="tick-name c-purple game-font" data-i18n="fps_120">120 帧</span>
+              </button>
+              <button type="button" class="range-tick" data-step="3" onclick="setFps(144)">
+                <span class="tick-name c-cyan game-font" data-i18n="fps_144">144 帧</span>
+              </button>
             </div>
-
-            <div class="pill-btn" id="btn-fps-144" onclick="setFps(144, this)">
-
-              <span class="pill-name c-cyan" data-i18n="fps_144">144Hz 屏幕</span>
-
-              <span class="pill-badge bg-cyan game-font" data-i18n="fps_144_badge">144 FPS</span>
-
-            </div>
-
-            <div class="pill-btn" id="btn-fps-30" onclick="setFps(30, this)">
-
-              <span class="pill-name c-green" data-i18n="fps_30">原版省电</span>
-
-              <span class="pill-badge bg-green game-font" data-i18n="fps_30_badge">30 FPS (降温)</span>
-
-            </div>
-
           </div>
-
         </div>
 
-        <!-- 5. 调试日志等级 (Log Level) -->
-
-        <div class="card">
-
+        <!-- 调试日志等级 (Log Level) -->
+        <div class="card" id="card-log">
           <div class="card-header">
-
             <div class="card-title">
-
               <span class="dot" style="background: var(--purple);"></span>
-
               <span data-i18n="log_title">调试日志记录</span>
-
             </div>
-
             <span class="current-val game-font" id="txt-log-val">关闭 (零占用·推荐)</span>
-
           </div>
-
-          <div class="pills-group" style="grid-template-columns: 1fr 1fr 1fr;">
-
-            <div class="pill-btn active" id="btn-log-0" onclick="setLogLevel(0, this)">
-
-              <span class="pill-name c-green" data-i18n="log_none">关闭</span>
-
-              <span class="pill-badge bg-green game-font" data-i18n="log_none_badge">零占用·推荐</span>
-
+          <div class="step-slider-group">
+            <div class="step-range-track steps-3">
+              <input type="range" id="rng-log" class="step-range" min="0" max="2" step="1" value="0" oninput="setLogLevel(this.value)" aria-label="调试日志记录">
             </div>
-
-            <div class="pill-btn" id="btn-log-1" onclick="setLogLevel(1, this)">
-
-              <span class="pill-name c-amber" data-i18n="log_fatal">仅严重</span>
-
-              <span class="pill-badge bg-amber game-font" data-i18n="log_fatal_badge">闪退崩溃记录</span>
-
+            <div class="range-ticks cols-3">
+              <button type="button" class="range-tick active" data-step="0" onclick="setLogLevel(0)">
+                <span class="tick-name c-green" data-i18n="log_none">关闭</span>
+              </button>
+              <button type="button" class="range-tick" data-step="1" onclick="setLogLevel(1)">
+                <span class="tick-name c-amber" data-i18n="log_fatal">仅严重</span>
+              </button>
+              <button type="button" class="range-tick" data-step="2" onclick="setLogLevel(2)">
+                <span class="tick-name c-rose" data-i18n="log_all">全部记录</span>
+              </button>
             </div>
-
-            <div class="pill-btn" id="btn-log-2" onclick="setLogLevel(2, this)">
-
-              <span class="pill-name c-rose" data-i18n="log_all">全部记录</span>
-
-              <span class="pill-badge bg-rose game-font" data-i18n="log_all_badge">全量跟踪排查</span>
-
-            </div>
-
           </div>
-
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
-
-            <div class="card-hint" style="font-size: 11px; color: var(--text-dim); line-height: 1.4;" data-i18n="log_hint">
-
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px;">
+            <div class="card-hint" style="font-size: 11px; color: var(--text-dim); line-height: 1.35;" data-i18n="log_hint">
               默认关闭不写磁盘；开启将写入 Documents 目录
-
             </div>
-
-            <button type="button" id="btn-clean-logs" class="btn-secondary game-font" style="padding: 4px 10px; font-size: 11px; white-space: nowrap; margin-left: 8px;" onclick="cleanOldLogs()" data-i18n="log_clean_btn">
-
+            <button type="button" id="btn-clean-logs" class="btn-secondary game-font" style="padding: 3px 9px; font-size: 11px; white-space: nowrap; margin-left: 8px;" onclick="cleanOldLogs()" data-i18n="log_clean_btn">
               🗑️ 清理历史日志
-
             </button>
-
           </div>
-
         </div>
 
         <!-- 5. 下次跳过启动菜单 (Skip Next Time) -->
@@ -1858,6 +1715,20 @@
 
   </div>
 
+  <div id="info-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="info-modal-title" onclick="if(event.target===this)toggleInfoModal()">
+    <div class="modal-content notice-dialog">
+      <div class="modal-header">
+        <strong id="info-modal-title" data-i18n="info_title">项目说明与声明</strong>
+        <button type="button" class="btn-secondary" onclick="toggleInfoModal()" data-i18n="btn_close">关闭</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.7;color:#dbe6f2;user-select:text;-webkit-user-select:text;">
+        <p style="margin:0;"><strong style="color:#38bdf8;" data-i18n="info_p1_label">纪念版定位：</strong><span data-i18n="info_p1_text">本项目为《变形金刚：百炼为战》离线纪念版，全程无需联网；所有机器人均为满级直接拥有，无需开启水晶，无账号及养成成长体系。</span></p>
+        <p style="margin:0;"><strong style="color:#fbbf24;" data-i18n="info_p2_label">版权与素材：</strong><span data-i18n="info_p2_text">原版游戏内容版权归原版权方所有；第三方模型与模具归相关厂商及个人作者所有，本项目仅作个人测试与研究用途。</span></p>
+        <p style="margin:0;"><strong style="color:#a855f7;" data-i18n="info_p3_label">开发方式：</strong><span data-i18n="info_p3_text">本项目在开发与重构过程中使用了 AI 大模型与智能体辅助完成。</span></p>
+      </div>
+    </div>
+  </div>
+
   <script>
 
     const config = {
@@ -1926,7 +1797,9 @@
 
         mode_manual: "语言: 简中",
 
-        brand_title: "启动配置与战斗调优",
+        brand_title: "百炼为战重生版",
+
+        version_tag: "MOD自Darabat逆向工程分支",
 
         ai_diff_title: "AI 战斗难度与侵略性",
 
@@ -2006,25 +1879,16 @@
 
         fps_title: "画面帧率上限",
 
-        fps_60: "高刷流畅",
-
-        fps_60_badge: "60 FPS (推荐)",
-
-        fps_30: "原版省电",
-
-        fps_30_badge: "30 FPS (降温)",
-
+        fps_60: "60 帧",
+        fps_60_badge: "流畅推荐",
+        fps_30: "30 帧",
+        fps_30_badge: "省电降温",
         fps_val_60: "60 FPS (高刷流畅)",
-
         fps_val_30: "30 FPS (原版省电)",
-
         fps_120: "120 帧",
-
-        fps_120_badge: "120 FPS",
-
-        fps_144: "144Hz 屏幕",
-
-        fps_144_badge: "144 FPS",
+        fps_120_badge: "高刷顺滑",
+        fps_144: "144 帧",
+        fps_144_badge: "高刷屏幕",
 
         fps_val_120: "120 FPS",
 
@@ -2096,165 +1960,158 @@
 
         mode_manual: "Lang: EN",
 
-        brand_title: "Launcher Settings & Combat Tuning",
+        brand_title: "Forged to Fight: Revival",
 
-        ai_diff_title: "AI Combat Difficulty & Aggression",
+        version_tag: "Based on Darabat RE Branch",
+
+        ai_diff_title: "AI Difficulty & Aggression",
 
         ai_diff_0: "Standard",
 
         ai_diff_0_badge: "Stock AI",
 
-        ai_diff_0_desc: "Standard Protocol (Stock AI)",
+        ai_diff_0_desc: "Standard (Stock AI)",
 
-        ai_diff_1: "Overdrive",
+        ai_diff_1: "Aggressive",
 
-        ai_diff_1_badge: "Special Cancel",
+        ai_diff_1_badge: "Combo into SP",
 
-        ai_diff_1_desc: "Tactical Overdrive (Combo into Special)",
+        ai_diff_1_desc: "Aggressive (Combos into SP)",
 
-        ai_diff_2: "Apex Hunter",
+        ai_diff_2: "Relentless",
 
-        ai_diff_2_badge: "Aggressive Rush",
+        ai_diff_2_badge: "SP Cancel + Rush",
 
-        ai_diff_2_desc: "Apex Hunter (Special Cancel + Fast Rush)",
+        ai_diff_2_desc: "Relentless (SP Cancel + Dash Rush)",
 
-        ai_diff_3: "Samsara Frenzy",
+        ai_diff_3: "Unforgiving",
 
-        ai_diff_3_badge: "Maximum Threat",
+        ai_diff_3_badge: "Max Threat",
 
-        ai_diff_3_desc: "Samsara Frenzy (Relentless Pressure & Evade)",
+        ai_diff_3_desc: "Unforgiving (Max Pressure + Instant Counter)",
 
-        diff_title: "Challenge Difficulty",
+        diff_title: "Karma 6 Difficulty",
 
-        diff_normal: "Normal Story",
+        diff_normal: "Standard",
 
-        diff_normal_badge: "1.0x (Stock)",
+        diff_normal_badge: "1.0x HP",
 
-        diff_fury: "Furious Rage",
+        diff_fury: "Brutal",
 
-        diff_fury_badge: "5.0x (5x HP)",
+        diff_fury_badge: "5.0x HP",
 
-        diff_extreme: "Extreme Samsara",
+        diff_extreme: "Nightmare",
 
-        diff_extreme_badge: "10.0x (10x HP)",
+        diff_extreme_badge: "10.0x HP",
 
-        diff_val_1: "1.0x HP (Normal Story)",
+        diff_val_1: "1.0x HP (Standard)",
 
-        diff_val_5: "5.0x HP (Furious Rage)",
+        diff_val_5: "5.0x HP (Brutal)",
 
-        diff_val_10: "10.0x HP (Extreme Samsara)",
+        diff_val_10: "10.0x HP (Nightmare)",
 
-        mana_title: "Power Charge Mode",
+        mana_title: "Power Gain Rate",
 
-        mana_1: "Official Stock",
+        mana_1: "Stock",
 
         mana_1_badge: "1.0x (Stock)",
 
-        mana_half: "Revival Rush",
+        mana_half: "Quick",
 
         mana_half_badge: "Player 3x, Enemy 0.5x",
 
-        mana_slow: "Suppression",
+        mana_slow: "Quicker",
 
         mana_slow_badge: "Player 3x, Enemy 0.2x",
 
-        mana_val_1: "1.0x (Official Stock)",
+        mana_val_1: "1.0x (Official Rate)",
 
-        mana_val_half: "Revival Rush (Player 3x, Enemy 0.5x)",
+        mana_val_half: "Revival Boost (Player 3x, Enemy 0.5x)",
 
-        mana_val_slow: "Suppression (Player 3x, Enemy 0.2x)",
+        mana_val_slow: "Dominance (Player 3x, Enemy 0.2x)",
 
-        swipe_title: "Special Attack Swipe Gestures (Swipe S1 / S2)",
+        swipe_title: "Selective Special (S1=Right / S2=Up)",
 
-        swipe_desc: "Hold SP & swipe right for SP1, swipe up for SP2, tap for highest SP; disable to restore classic tap-only mode.",
+        swipe_desc: "Swipe right on the SP button for SP1, up for SP2, tap for classic behavior (max possible). Turn off for classic tap-only.",
 
         cmdr_title: "Commander Name",
 
         cmdr_placeholder: "Up to 16 characters",
 
-        cmdr_hint: "Replaces default handle · Syncs with base, battle results & profile",
+        cmdr_hint: "Overrides default name· Syncs to base, results & profile",
 
         fps_title: "Target Frame Rate",
 
-        fps_60: "High Smooth",
-
-        fps_60_badge: "60 FPS (Rec.)",
-
-        fps_30: "Battery Saver",
-
-        fps_30_badge: "30 FPS (Cooler)",
-
-        fps_val_60: "60 FPS (High Smooth)",
-
-        fps_val_30: "30 FPS (Battery Saver)",
-
+        fps_60: "60 FPS",
+        fps_60_badge: "Recommended",
+        fps_30: "30 FPS",
+        fps_30_badge: "Official",
+        fps_val_60: "60 FPS (Recommended)",
+        fps_val_30: "30 FPS (Official)",
         fps_120: "120 FPS",
+        fps_120_badge: "High Refresh",
+        fps_144: "144 FPS",
+        fps_144_badge: "144 Hz",
 
-        fps_120_badge: "120 FPS",
-
-        fps_144: "144 Hz Display",
-
-        fps_144_badge: "144 FPS",
-
-        fps_val_120: "120 FPS",
+        fps_val_120: "120 FPS (High Refresh)",
 
         fps_val_144: "144 FPS (144 Hz Display)",
 
         log_title: "Debug Logging",
 
-        log_val_0: "Disabled (Zero Overhead)",
+        log_val_0: "Off (No log)",
 
-        log_val_1: "Fatal Only (Crash Log)",
+        log_val_1: "Minimal (Fatal Errors)",
 
-        log_val_2: "Full (Verbose Tracking)",
+        log_val_2: "Full (Verbose)",
 
         log_none: "Off",
 
-        log_none_badge: "Zero Overhead",
+        log_none_badge: "No log",
 
-        log_fatal: "Fatal Only",
+        log_fatal: "Minimal log",
 
-        log_fatal_badge: "Crash to Single File",
+        log_fatal_badge: "Crashes Only",
 
-        log_all: "Full Log",
+        log_all: "Full",
 
-        log_all_badge: "Verbose Trace Files",
+        log_all_badge: "Verbose Logs",
 
-        log_hint: "Disabled by default (0 disk write). Enabled writes to Documents.",
+        log_hint: "Off by default (no disk writes). Logs save to /Documents.",
 
-        log_clean_btn: "🗑️ Clean Logs",
+        log_clean_btn: "🗑️ Clear Logs",
 
-        invincible_title: "Player Invincibility (No HP Loss)",
+        invincible_title: "Invincibility (No HP Loss)",
 
-        custom_music_title: "Custom Music (Jukebox)",
+        custom_music_title: "Custom Soundtracks (Jukebox)",
 
-        custom_music_desc: "Enable extended soundtrack across base, quests, combat, arena and raid; disable to use original music.",
+        custom_music_desc: "Plays the expanded soundtracks across base, quests, combat, arena & raids. Turn off for OST.",
 
-        invincible_desc: "Protects player HP while keeping hit reactions. Enemies still take damage and healing still works.",
+        invincible_desc: "Player takes 0 damage while keeping hit reactions. Enemies take normal damage and healing still works.",
 
-        skip_title: "Remember my choice, skip next time",
+        skip_title: "Remember my choices & skip next time",
 
-        skip_desc: "Once checked, this menu can be brought up by clearing your app data.",
+        skip_desc: "Skips this menu on next launch. Reset anytime via Android App Info → Clear Storage.",
 
-        debug_title: "🛠️ Debug & Testing Privileges",
+        debug_title: "🛠️ Debug & Testing Options",
 
-        freeze_ai_title: "Freeze Enemy AI (Dummy)",
+        freeze_ai_title: "Freeze Enemy AI (Training Dummy)",
 
-        freeze_ai_desc: "Freeze all enemy AI decisions and actions for testing combos & abilities",
+        freeze_ai_desc: "Freezes enemy AI actions so you can test combos and abilities freely.",
 
-        full_power_title: "Start With 3 Full Power Bars",
+        full_power_title: "Start With Full Power (3 Bars)",
 
-        full_power_desc: "Instantly charge 3 full SP power bars at fight start",
+        full_power_desc: "Fills all 3 SP bars at the start of every fight.",
 
-        combat_overlay_title: "Combat Trigger Overlay",
+        combat_overlay_title: "Combat Debug Overlay",
 
-        combat_overlay_desc: "Display real-time ability dice rolls, crit/evade procs, and buff events on-screen for video debugging",
+        combat_overlay_desc: "Shows debug in for on HUD.",
 
-        btn_reset: "Reset Defaults",
+        btn_reset: "Reset",
 
         btn_json: "{ } JSON",
 
-        btn_launch: "Save & Launch Game",
+        btn_launch: "Save & Launch",
 
         btn_close: "Close"
 
@@ -2450,72 +2307,84 @@
 
     }
 
-    function setAiDifficulty(diff, el) {
+    const DIFF_STEPS = [1.0, 5.0, 10.0];
+    const MANA_STEPS = [1.0, 0.5, 0.2];
+    const FPS_STEPS = [30, 60, 120, 144];
 
-      config.ai_difficulty = parseInt(diff, 10) || 0;
+    function syncRangeTicks(cardId, rangeId, step) {
+      const rng = document.getElementById(rangeId);
+      if (rng && String(rng.value) !== String(step)) {
+        rng.value = String(step);
+      }
+      document.querySelectorAll('#' + cardId + ' .range-tick').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.getAttribute('data-step'), 10) === step);
+      });
+    }
 
-      document.querySelectorAll('#card-ai-difficulty .pill-btn').forEach(btn => btn.classList.remove('active'));
-
-      if (el) el.classList.add('active');
-
+    function setAiDifficulty(diff) {
+      const parsed = parseInt(diff, 10);
+      const valid = (!isNaN(parsed) && parsed >= 0 && parsed <= 3) ? parsed : 0;
+      config.ai_difficulty = valid;
+      syncRangeTicks('card-ai-difficulty', 'rng-ai-diff', valid);
       updateAiDiffDisplay();
-
       updateJsonPreview();
-
     }
 
     function updateFpsDisplay() {
-
       const fps = config.target_fps;
-
       const txt = document.getElementById('txt-fps-val');
-
       const dict = i18n[currentLang] || i18n.zh;
-
       txt.textContent = dict['fps_val_' + fps] || (fps + ' FPS');
-
     }
 
-    function setDifficulty(mult, el) {
+    function setDiffStep(step) {
+      const idx = parseInt(step, 10);
+      const mult = DIFF_STEPS[(idx >= 0 && idx < DIFF_STEPS.length) ? idx : 2];
+      setDifficulty(mult);
+    }
 
-      config.challenge_hp_multiplier = mult;
-
-      document.querySelectorAll('.grid-container .col:first-child .card:first-child .pill-btn').forEach(btn => btn.classList.remove('active'));
-
-      el.classList.add('active');
-
+    function setDifficulty(mult) {
+      const num = parseFloat(mult);
+      let step = 2;
+      let val = 10.0;
+      if (!isNaN(num)) {
+        if (num <= 1.5) { step = 0; val = 1.0; }
+        else if (num <= 5.5) { step = 1; val = 5.0; }
+      }
+      config.challenge_hp_multiplier = val;
+      syncRangeTicks('card-diff', 'rng-diff', step);
       updateDiffDisplay();
-
       updateJsonPreview();
-
     }
 
-    function setMana(gain, el) {
+    function setManaStep(step) {
+      const idx = parseInt(step, 10);
+      const gain = MANA_STEPS[(idx >= 0 && idx < MANA_STEPS.length) ? idx : 1];
+      setMana(gain);
+    }
 
-      config.enemy_mana_gain = gain;
-
-      document.querySelectorAll('.grid-container .col:first-child .card:nth-child(2) .pill-btn').forEach(btn => btn.classList.remove('active'));
-
-      el.classList.add('active');
-
+    function setMana(gain) {
+      const num = parseFloat(gain);
+      let step = 1;
+      let val = 0.5;
+      if (!isNaN(num)) {
+        if (num >= 0.8) { step = 0; val = 1.0; }
+        else if (num >= 0.4) { step = 1; val = 0.5; }
+        else { step = 2; val = 0.2; }
+      }
+      config.enemy_mana_gain = val;
+      syncRangeTicks('card-mana', 'rng-mana', step);
       updateManaDisplay();
-
       updateJsonPreview();
-
     }
 
-    function setLogLevel(lvl, el) {
-
-      config.log_level = lvl;
-
-      document.querySelectorAll('#btn-log-0, #btn-log-1, #btn-log-2').forEach(btn => btn.classList.remove('active'));
-
-      el.classList.add('active');
-
+    function setLogLevel(lvl) {
+      const parsed = parseInt(lvl, 10);
+      const valid = [0, 1, 2].includes(parsed) ? parsed : 0;
+      config.log_level = valid;
+      syncRangeTicks('card-log', 'rng-log', valid);
       updateLogLevelDisplay();
-
       updateJsonPreview();
-
     }
 
     function updateLogLevelDisplay() {
@@ -2616,18 +2485,19 @@
 
     }
 
-    function setFps(fps, el) {
+    function setFpsStep(step) {
+      const idx = parseInt(step, 10);
+      const fps = FPS_STEPS[(idx >= 0 && idx < FPS_STEPS.length) ? idx : 1];
+      setFps(fps);
+    }
 
-      config.target_fps = fps;
-
-      document.querySelectorAll('#btn-fps-60, #btn-fps-30, #btn-fps-120, #btn-fps-144').forEach(btn => btn.classList.remove('active'));
-
-      el.classList.add('active');
-
+    function setFps(fps) {
+      const num = parseInt(fps, 10);
+      const validFps = FPS_STEPS.includes(num) ? num : 60;
+      config.target_fps = validFps;
+      syncRangeTicks('card-fps', 'rng-fps', FPS_STEPS.indexOf(validFps));
       updateFpsDisplay();
-
       updateJsonPreview();
-
     }
 
     function toggleInvincible(enabled) {
@@ -2744,25 +2614,15 @@
 
       if (chkOverlay) { chkOverlay.checked = false; toggleCombatOverlay(false); }
 
-      const diffPills = document.querySelectorAll('.grid-container .col:first-child .card:first-child .pill-btn');
+      setDifficulty(10.0);
 
-      diffPills[2].click();
+      setMana(0.5);
 
-      const manaPills = document.querySelectorAll('.grid-container .col:first-child .card:nth-child(2) .pill-btn');
+      setFps(60);
 
-      manaPills[1].click();
+      setLogLevel(0);
 
-      const fpsBtn60 = document.getElementById('btn-fps-60');
-
-      if (fpsBtn60) fpsBtn60.click();
-
-      const logBtn0 = document.getElementById('btn-log-0');
-
-      if (logBtn0) logBtn0.click();
-
-      const aiBtn0 = document.getElementById('btn-ai-diff-0');
-
-      if (aiBtn0) aiBtn0.click();
+      setAiDifficulty(0);
 
       const chkSwipe = document.getElementById('chk-swipe-specials');
 
@@ -2938,32 +2798,28 @@
 
     }
 
-    Object.assign(i18n.zh,{credit_kmc:'单机版维护与启动菜单',credit_neil:'画质与特效优化'});
+    Object.assign(i18n.zh,{credit_kmc:'Mod开发：',credit_neil:'画质指导',credit_design:'内容设计',credit_creative:'创意指导：',credit_creative_names:'風壓、康刻尔'});
 
-    Object.assign(i18n.en,{credit_kmc:'Offline game & launcher',credit_neil:'Graphics & visual effects'});
+    Object.assign(i18n.en,{credit_kmc:'Mod Dev: ',credit_neil:'Visuals: ',credit_design:'Content Design: ',credit_creative:'Advisors: ',credit_creative_names:'風壓, 康刻尔'});
 
-    Object.assign(i18n.zh,{notice_title:'社区声明',notice_pause:'暂停',notice_resume:'继续',notice_text:"本版本由玩家社区免费维护与分享。欢迎非商业转载，但请保留原始贡献者署名及项目发布来源。禁止冒用开发者身份或将本项目修改成果宣称为个人原创。"});
+    Object.assign(i18n.zh,{notice_title:'社区声明',notice_text:"本版本由玩家社区免费维护与分享。欢迎非商业转载，但请保留原始贡献者署名及项目发布来源。禁止冒用开发者身份或将本项目修改成果宣称为个人原创。",info_title:'项目说明与声明',info_p1_label:'纪念版定位：',info_p1_text:'本项目为《变形金刚：百炼为战》离线纪念版，全程无需联网；所有机器人均为满级直接拥有，无需开启水晶，无账号及养成成长体系。',info_p2_label:'版权与素材：',info_p2_text:'原版游戏内容版权归原版权方所有；第三方模型与模具归相关厂商及个人作者所有，本项目仅作个人测试与研究用途。',info_p3_label:'开发方式：',info_p3_text:'本项目在开发与重构过程中使用了 AI 大模型与智能体辅助完成。'});
 
-    Object.assign(i18n.en,{notice_title:'Community notice',notice_pause:'Pause',notice_resume:'Resume',notice_text:"This version is maintained and shared free of charge by the player community. Non-commercial redistribution is welcome; please retain the original contributors’ credits and project release sources. Do not impersonate the developers or claim these modifications as your own original work."});
+    Object.assign(i18n.en,{notice_title:'Notice',notice_text:"Maintained and shared free by the community. Non-commercial redistribution is welcome with original credits and source preserved. Do not impersonate the developers or claim this work as your own.",info_title:'About This Build',info_p1_label:'Offline Tribute: ',info_p1_text:'A standalone, offline tribute edition of Transformers: Forged to Fight. All bots are unlocked at max level out of the box—no crystals, no accounts, and no progression grind.',info_p2_label:'Copyright & Assets: ',info_p2_text:'All original game content belongs to its respective copyright holders; third-party models and assets belong to their respective creators and vendors. Intended for personal testing only.',info_p3_label:'AI-Assisted Dev: ',info_p3_text:'Developed with the assistance of large language models and AI coding agents.'});
 
-    let noticePaused=false, noticeLayoutFrame=0;
+    let noticeLayoutFrame=0;
 
     function updateNoticeMotion() {
-
       const text=document.getElementById('notice-text');
-
       const modal=document.getElementById('notice-modal');
-
-      const button=document.getElementById('notice-pause');
-
-      if (!text || !modal || !button) return;
-
-      text.style.animationPlayState=(noticePaused || document.hidden || modal.classList.contains('active')) ? 'paused' : 'running';
-
-      button.textContent=i18n[currentLang][noticePaused?'notice_resume':'notice_pause'];
-
-      button.setAttribute('aria-pressed',String(noticePaused));
-
+      const infoModal=document.getElementById('info-modal');
+      const infoBtn=document.getElementById('btn-more-info');
+      if (infoBtn && i18n[currentLang]) {
+        infoBtn.title = i18n[currentLang].info_title;
+        infoBtn.setAttribute('aria-label', i18n[currentLang].info_title);
+      }
+      if (!text || !modal) return;
+      const modalOpen = modal.classList.contains('active') || (infoModal && infoModal.classList.contains('active'));
+      text.style.animationPlayState=(document.hidden || modalOpen) ? 'paused' : 'running';
     }
 
     function scheduleNoticeLayout() {
@@ -2994,14 +2850,14 @@
 
     }
 
-    function toggleNoticePause() { noticePaused=!noticePaused; updateNoticeMotion(); }
-
     function toggleNoticeModal() {
-
       document.getElementById('notice-modal').classList.toggle('active');
-
       updateNoticeMotion();
+    }
 
+    function toggleInfoModal() {
+      document.getElementById('info-modal').classList.toggle('active');
+      updateNoticeMotion();
     }
 
     window.addEventListener('resize',scheduleNoticeLayout,{passive:true});
@@ -3041,65 +2897,23 @@
           }
 
           if (parsed.challenge_hp_multiplier !== undefined) {
-
-            const mult = parsed.challenge_hp_multiplier;
-
-            const diffPills = document.querySelectorAll('.grid-container .col:first-child .card:first-child .pill-btn');
-
-            if (mult <= 1.5) diffPills[0].click();
-
-            else if (mult <= 5.5) diffPills[1].click();
-
-            else diffPills[2].click();
-
+            setDifficulty(parsed.challenge_hp_multiplier);
           }
 
           if (parsed.enemy_mana_gain !== undefined) {
-
-            const mana = parsed.enemy_mana_gain;
-
-            const manaPills = document.querySelectorAll('.grid-container .col:first-child .card:nth-child(2) .pill-btn');
-
-            if (mana >= 0.8) manaPills[0].click();
-
-            else if (mana >= 0.4) manaPills[1].click();
-
-            else manaPills[2].click();
-
+            setMana(parsed.enemy_mana_gain);
           }
 
           if (parsed.ai_difficulty !== undefined) {
-
-            const d = parseInt(parsed.ai_difficulty, 10);
-
-            const aiBtn = document.getElementById('btn-ai-diff-' + d);
-
-            if (aiBtn) aiBtn.click();
-
+            setAiDifficulty(parsed.ai_difficulty);
           }
 
           if (parsed.target_fps !== undefined) {
-
-            const fps = parsed.target_fps;
-
-            const supportedFps = [30, 60, 120, 144].includes(fps) ? fps : 60;
-
-            const fpsButton = document.getElementById('btn-fps-' + supportedFps);
-
-            if (fpsButton) fpsButton.click();
-
+            setFps(parsed.target_fps);
           }
 
           if (parsed.log_level !== undefined) {
-
-            const lvl = parseInt(parsed.log_level, 10);
-
-            const validLvl = [0, 1, 2].includes(lvl) ? lvl : 0;
-
-            const logButton = document.getElementById('btn-log-' + validLvl);
-
-            if (logButton) logButton.click();
-
+            setLogLevel(parsed.log_level);
           }
 
           if (parsed.player_invincible !== undefined) {
