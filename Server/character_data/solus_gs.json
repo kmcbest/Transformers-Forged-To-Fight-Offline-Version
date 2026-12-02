@@ -1,0 +1,158 @@
+{
+  "bot_id": "solus_gs",
+  "name_zh": "赛天骄",
+  "name_en": "Solus Prime",
+  "faction": "autobot",
+  "class": "tech",
+  "signature": {
+    "title_zh": "元祖锻炉",
+    "title_en": "Prime Forge",
+    "desc_zh": "执掌赛天骄之锤驱动科技核心，战斗姿态与全部动作承袭自风刃连击体系，后续可扩展元祖专属锻造强化效果。",
+    "pua_icon": "E40D",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "锻魂震击",
+      "name_en": "Forge Shockwave",
+      "desc_zh": "挥动赛天骄之锤打出高速斩击与能量喷发（动作沿用风刃SP1一套）。",
+      "pua_icon": "E950",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "震击",
+          "title_en": "Shock",
+          "desc_zh": "高速近战连斩并附带能量冲击打击目标。",
+          "pua_icon": "E914"
+        }
+      ]
+    },
+    "sp2": {
+      "name_zh": "天骄连斩",
+      "name_en": "Solus Whirlwind",
+      "desc_zh": "腾跃回旋重锤突击，造成高额近战连击伤害（动作沿用风刃SP2一套）。",
+      "pua_icon": "E409",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "护甲穿透",
+          "title_en": "Armor Piercing",
+          "desc_zh": "强力重锤连击摧毁敌方护甲防线。",
+          "pua_icon": "E409"
+        }
+      ]
+    },
+    "sp3": {
+      "name_zh": "星神降临",
+      "name_en": "Prime Tempest",
+      "desc_zh": "切换塞伯坦战机俯冲扫射并重锤终结对手（动作沿用风刃SP3一套）。",
+      "pua_icon": "E605",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "眩晕",
+          "title_en": "Stun",
+          "desc_zh": "变形战机空中火力压制并重锤砸落终结。",
+          "pua_icon": "E605"
+        }
+      ]
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "震击",
+      "title_en": "Shock",
+      "desc_zh": "持续造成电磁能量伤害。",
+      "pua_icon": "E914",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "护甲穿透",
+      "title_en": "Armor Piercing",
+      "desc_zh": "攻击无视对手部分护甲防御。",
+      "pua_icon": "E409",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "暴击率增益",
+      "title_en": "Crit Rate Buff",
+      "desc_zh": "临时增加攻击命中时触发暴击的几率。",
+      "pua_icon": "E40D",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "眩晕",
+      "title_en": "Stun",
+      "desc_zh": "临时阻止目标采取任何行动。",
+      "pua_icon": "E605",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "元祖神兵·重锤",
+      "title_en": "Forge of Solus Prime",
+      "desc_zh": "赛天骄科技系格斗模板，全部动作与必杀演出借用风刃全套动作树，手中武器替换为赛天骄之锤。",
+      "pua_icon": "E40D",
+      "category": "passive",
+      "ui_trigger": "none",
+      "show_on_main_screen": false
+    }
+  ],
+  "abilities": [
+    {
+      "title_zh": "震击",
+      "title_en": "Shock",
+      "desc_zh": "持续造成电磁能量伤害。",
+      "pua_icon": "E914",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "护甲穿透",
+      "title_en": "Armor Piercing",
+      "desc_zh": "攻击无视对手部分护甲防御。",
+      "pua_icon": "E409",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "暴击率增益",
+      "title_en": "Crit Rate Buff",
+      "desc_zh": "临时增加攻击命中时触发暴击的几率。",
+      "pua_icon": "E40D",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "眩晕",
+      "title_en": "Stun",
+      "desc_zh": "临时阻止目标采取任何行动。",
+      "pua_icon": "E605",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "元祖神兵·重锤",
+      "title_en": "Forge of Solus Prime",
+      "desc_zh": "赛天骄科技系格斗模板，全部动作与必杀演出借用风刃全套动作树，手中武器替换为赛天骄之锤。",
+      "pua_icon": "E40D",
+      "category": "passive",
+      "ui_trigger": "none",
+      "show_on_main_screen": false
+    }
+  ],
+  "synergies": []
+}

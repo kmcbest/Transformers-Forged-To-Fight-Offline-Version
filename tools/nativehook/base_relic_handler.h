@@ -621,6 +621,7 @@ static const char *s_all_raid_bots[] = {
     "sideswipe_gs",
     "skywarp_gs_leader2015",
     "slipstream_gs",
+    "solus_gs",
     "soundblaster_gs_mp13b",
     "soundwave_gs",
     "starsaber_gs_leader2014",

@@ -58,6 +58,7 @@ static const EnemyStat ENEMY_STATS[] = {
     { "mirage_gs_deluxe2016", 38126, 2792, 6564, 0.16f, 1.50f, "tech" },
     { "mixmaster_cin_rotf", 42588, 2312, 6395, 0.16f, 1.50f, "demo" },
     { "motormaster_gs_voyager2015", 45427, 3427, 7938, 0.08f, 1.30f, "braw" },
+    { "nautica_gs", 44500, 2985, 7344, 0.16f, 1.50f, "tech" },
     { "necrotronus_gs_kabam", 45022, 3245, 7691, 0.16f, 1.50f, "warr" },
     { "nemesisprime_gs_voyager2015", 44210, 3001, 7336, 0.16f, 1.50f, "tact" },
     { "novastorm_gs_leader2015", 42994, 2914, 7129, 0.16f, 1.50f, "demo" },
@@ -83,6 +84,7 @@ static const EnemyStat ENEMY_STATS[] = {
     { "sideswipe_gs", 34882, 3515, 7121, 0.24f, 1.50f, "scou" },
     { "skywarp_gs_leader2015", 45022, 2555, 6889, 0.16f, 1.50f, "tech" },
     { "slipstream_gs", 38938, 3488, 7443, 0.24f, 1.50f, "scou" },
+    { "solus_gs", 44800, 3120, 7525, 0.16f, 1.50f, "tech" },
     { "soundblaster_gs_mp13b", 36504, 2643, 6250, 0.16f, 1.50f, "tact" },
     { "soundwave_gs", 41777, 2792, 6883, 0.16f, 1.50f, "tech" },
     { "starsaber_gs_leader2014", 42182, 3001, 7159, 0.16f, 1.50f, "tact" },
@@ -104,6 +106,6 @@ static const EnemyStat ENEMY_STATS[] = {
     { "wildrider_gs_deluxe2016", 45022, 3637, 8146, 0.08f, 1.30f, "braw" },
     { "windblade_gs", 34882, 3366, 6948, 0.24f, 1.50f, "scou" },
 };
-#define NUM_ENEMY_STATS 90
+#define NUM_ENEMY_STATS 92
 
 #endif // BOT_INFO_H

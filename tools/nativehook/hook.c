@@ -7125,6 +7125,10 @@ static const struct ArtBaseMap ART_BASE_MAP[] = {
     { "bludgeon_gs_rd20", "bludge_gs" },
     { "bonecrusher_cin_rotf", "bonec_c" },
     { "brawl_gs", "brawl_gs" },
+    { "nautica_gs", "nautica_gs" },
+    { "nautica", "nautica_gs" },
+    { "solus_gs", "solus_gs" },
+    { "solus", "solus_gs" },
     { "brawl", "brawl" },
     { "swindle_gs", "swindle_gs" },
     { "swindle", "swindle_gs" },
@@ -7386,6 +7390,19 @@ void* hook_162(void* a0,void* a1,void* a2,void* a3,void* a4,void* a5,void* a6,vo
                 return g_strnew ? g_strnew("战车队暴躁凶悍的重装突击兵。吵闹热衷破坏，脾气火爆，搭载塞伯坦重型突击加农炮，变形为重装塞伯坦坦克，在战场上以纯粹的暴力粉碎一切敌人。") : r;
             }
             return g_strnew ? g_strnew("吵闹") : r;
+        }
+        if (strstr(k, "NAUTICA") || strstr(k, "nautica") || strstr(k, "Nautica")) {
+            if (strstr(k, "BIO") || strstr(k, "desc") || strstr(k, "DESC") || strstr(k, "Bio")) {
+                return g_strnew ? g_strnew("来自卡米努斯殖民星的天才量子力学工程师与汽车人科学家。小淘气聪明好奇、热爱机械与星际探索，身手敏捷，能以高频能量武器与精密科技在战场上克敌制胜。") : r;
+            }
+            return g_strnew ? g_strnew("小淘气") : r;
+        }
+        if ((strstr(k, "BOT_SOLUS") || strstr(k, "SOLUS_GS") || strstr(k, "CHAR_SOLUS") || strcmp(k, "ID_SOLUS") == 0 || strcmp(k, "solus_gs") == 0 || strcmp(k, "solus") == 0 ||
+             (strstr(k, "SOLUS") && !strstr(k, "RELIC") && !strstr(k, "FORGE") && !strstr(k, "STATUE")))) {
+            if (strstr(k, "BIO") || strstr(k, "desc") || strstr(k, "DESC") || strstr(k, "Bio")) {
+                return g_strnew ? g_strnew("创世十三元祖之一、塞伯坦传奇女匠神。赛天骄执掌神兵“赛天骄之锤”，兼具神圣科技锻造之力与高机动空战形态，在战场上以重锤神力碾压一切强敌。") : r;
+            }
+            return g_strnew ? g_strnew("赛天骄") : r;
         }
     }
     // Check if Localization.Get prepended "MS_" on missing string lookup
@@ -10302,6 +10319,8 @@ int hook_192(void* self, void* statModifier, float* pRoll, float* pChance, void*
             else if (strstr(bot_id, "waspinator") != NULL) hero = "黄蜂勇士";
             else if (strstr(bot_id, "bonecrusher") != NULL) hero = "碎骨魔";
             else if (strstr(bot_id, "brawl") != NULL) hero = "吵闹";
+            else if (strstr(bot_id, "nautica") != NULL) hero = "小淘气";
+            else if (strstr(bot_id, "solus") != NULL) hero = "赛天骄";
             else if (strstr(bot_id, "swindle") != NULL) hero = "诈骗";
             else if (strstr(bot_id, "blastoff") != NULL) hero = "爆炸";
             else if (strstr(bot_id, "motormaster") != NULL) hero = "汽车大师";

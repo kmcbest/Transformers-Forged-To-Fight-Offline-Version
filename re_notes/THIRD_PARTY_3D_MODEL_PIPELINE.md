@@ -55,6 +55,12 @@
    * 11.19 横炮（Sideswipe ROTF）双刀刺客与反关节轮滑模具：3 指非对称手掌安全收敛、正面朝向确认门禁、跨角色直立待机（Necrotronus）反关节自适应、SP3 跨角色 Stage 借用载具变形三重齿轮与混合连招招式缝合
    * 11.20 闪电（Eternal War Blitzwing）三变模具：跨周期负 U 镜像平铺还原、世界轴心拳头烘焙、双 Prefab 重父化防闪退、C# 打包防二次 UV 花屏/陷地、动态枪剑与多投射物防覆盖铁律
    * 11.21 爆炸（Blast Off / FOC Combaticons）基于高大母壳（震天尊）的四重隔离、等比缩放与自发光防白化铁律
+12. [生成式 3D 模具（Tripo AI 等）导入与工业化抢救规范（小淘气 Nautica 借壳克劳莉娅全案）](#12-生成式-3d-模具tripo-ai-等导入与工业化抢救规范小淘气-nautica-借壳克劳莉娅全案)
+   * 12.1 生成式 3D（Tripo GLB）五大先天通病与预处理铁律
+   * 12.2 Kabam 不透明单材质下的面部、护目镜与关节防穿帮规范
+   * 12.3 女性母体选型、原生灵动手掌嫁接与载具 `0.01x` 蚂蚁隐形门禁
+   * 12.4 打包链路、模拟器残留热更包与同母体个性化待机复用
+   * 12.5 小淘气（Nautica）可复用脚本与资产速查表
 
 ---
 
@@ -1471,3 +1477,75 @@ FOC 等虚幻 3（UE3）模型的四根主手指在骨架上只有两节骨骼�
        * 材质强制开启 **`_emissive_range = 1.0`**，`_emissive_overbright_range` 收敛至 **`15.0`**，并将 `_emissive_intensity_col` 的绿通道压死为 **`0.02`**（`{"r": 0.62, "g": 0.02, "b": 1.0, "a": 0.0}`）；确保所有部位发光在战斗与展厅界面皆呈现饱满深邃的赛博坦霓虹紫色、绝不泛白。
   5. **驼背宽胸宿主颈胸净空保护（Spine/Neck Natural Clearance）**：
      * 在对齐震天尊等宽胸宽肩基模时，保持新角色躯干、锁骨与颈/头部自然高度，绝不把 `Spine/Spine1` 强行拉伸或压向宿主高低肩部位，防止胸甲/领口上移遮挡下巴与面部轮廓。
+
+---
+
+## 12. 生成式 3D 模具（Tripo AI 等）导入与工业化抢救规范（小淘气 Nautica 借壳克劳莉娅全案）
+
+当目标角色没有现成的官方或游戏解包 3D 模型（如 IDW 漫画人气女性角色 **小淘气 Nautica，`nautica_gs`**），需要通过 **Tripo AI / Meshy / Hunyuan3D** 等生成式 3D 工具从 2D 三视图生成 `.glb` 模具再接入 TFTF 时，其拓扑结构、UV 切分、对称性与封口质量与传统游戏解包模型截然不同。本章完整沉淀小淘气（借壳克劳莉娅 `chromia_gs_kabam`）从原始 Tripo GLB 抢救到人形+载具双形态实机验收的全套经验，供后续生成式 3D 角色直接复用。
+
+### 12.1 生成式 3D（Tripo GLB）五大先天通病与预处理铁律
+
+1. **UV 岛碎裂与坏法线导致的“满脸折纸三角面”**：
+   * **成因**：Tripo 导出的网格通常把每个 UV 岛拆成独立断开的顶点壳（单个头部常含 300~500 个孤立岛），同时携带损坏的自定义拆分法线（`custom_splitnormals`），导致着色出现密集锯齿和硬折痕。
+   * **标准解法**：导入后第一步无条件执行：`customdata_custom_splitnormals_clear()` → `bmesh.ops.remove_doubles(dist=0.0006~0.0008)` 焊合 UV 接缝 → 删除微小飞点孤岛 → 对面部/头盔执行 `tris_to_quads` + 选择性硬边折痕 + `Subsurf(level=1)` → 开启 `use_auto_smooth(42°~45°)`。
+2. **【已结案死胡同】严禁对生成式 3D 做“2D 三视图强行多视角重投影”**：
+   * **教训**：Tripo 生成的 3D 曲面与 2D 设定图之间必然存在数毫米的轮廓偏差。强行把 2D 正/侧视图重新投影回 3D 网格，会在脸颊、额头与护目镜交界处产生严重的**双眼重影与花纹鬼影**。
+   * **正解**：**100% 保留 Tripo 原生精确对齐的 UV 映射**，仅在原图空间做色度分层 PBR（金属度/粗糙度/自发光）；凡是对称度与锐利度要求极高的硬表面特征（如黄色开槽耳盘、42° 后掠肋条天线、小臂笔直双段能量炮管、机械腕/肩关节），一律在 Blender 中**切掉软塌原件、用参数化硬表面零件直接替换**。
+3. **【黄金技巧】单侧干净半边镜像法（一次根治 AI 不对称瑕疵）**：
+   * **现象**：生成式 3D 极易在单侧出现明显破绽（如小淘气原模一侧耳朵长歪天线坑疤、一只脚变形、载具右侧涡轮带黑斑阴影）。
+   * **正解**：对头盔、脚掌及整个载具壳体，直接用 `bmesh.ops.bisect_plane` 沿 `X = 0` 切去瑕疵半边，保留干净半边再施加 `MIRROR` 修改器并 `use_mirror_merge = True`，可 100% 瞬间获得完美对称的高精模型。
+4. **多件拆模未封口 + 切手切炮误伤导致的“游戏内空心透明穿帮”**：
+   * **隐蔽陷阱**：Blender Cycles 默认双面渲染会彻底掩盖未封口的空心截面，但 Unity/Android 的 Kabam PBR Shader 开启了 **`Cull Back`（单面背面剔除）**。一旦拆件截面（如躯干肩窝、手臂肩窝）或脚本删顶点切口（如切手、切旧炮管）未封口，游戏内从侧面/斜角就会直接看穿内部变成“透明缺块”。
+   * **强制门禁**：
+     * 切手/切零件前先核对精确坐标范围（例如小淘气切手必须收窄至 `|X| < 1.54`，避免把外侧紫色小臂护甲盖板尖端一起削开）；
+     * 所有拆件清洗与顶点裁切结束后，**必须调用 `bmesh.ops.holes_fill(bm, edges=bnd, sides=64)` 封口**并打印各主要部件剩余 `bnd` 边界边数；
+     * 在胸肩连接处补入暗枪灰机械肩轴（50/50 过渡绑定 `Spine2` 与 `Left/RightArm`），在手腕补入暗枪灰腕球/套筒（过渡绑定 `ForeArm` 与 `Hand`），彻底封死动画旋转露缝。
+5. **内嵌防漏缝关节球尺寸铁律（防“屁股大黑球”穿模）**：
+   * 为防高抬腿露胯而在 `LeftUpLeg/RightUpLeg` 补内嵌髋关节球时，**严禁给过大半径**（实测 `radius=0.46` 会直接从女性修身骨盆背面鼓出两个巨大黑球）。必须压小至 `radius <= 0.25`、沿前后轴压扁（`scale=(0.85, 0.68, 0.88)`）并向内/向前（`-Y`）收进骨盆腔内，在常规站姿背面 **100% 不可见**。
+
+### 12.2 Kabam 不透明单材质下的面部、护目镜与 Blender 节点避坑
+
+1. **女性瓷白人脸必须“纯哑光去油光”**：
+   * 若面部误给高金属度/低粗糙度，在游戏展厅强光下会显得油腻且放大网格微起伏；人脸区域必须精准分离为 `Metallic = 0.0, Roughness = 0.82` 的干爽哑光瓷质。
+2. **Blender 半透明玻璃护目镜 vs Android 不透明单材质的“贴纸/凸透镜放大”陷阱**：
+   * **现象**：在 Blender 预览中给脸前悬浮曲面护目镜加 `Alpha = 0.42` 玻璃材质效果极佳（能透视看到底下凹陷的小巧立体眼眶）；但在游戏单材质不透明体系下，如果保留外层不透明曲面壳并把 2D 眼睛直接贴在壳外、再叠加全局底发光，进游戏就会变成**“灰白平面贴纸 + 曲面凸透镜放大怪眼”**。
+   * **正解**：单材质不透明体系下，直接去掉悬浮不透明外壳，**还原脸部原生立体眼眶与贴面护目镜**；护目镜区域设 `Roughness = 0.16, Metallic = 0.16` 模拟深邃冰蓝玻璃高光（不加灰白底发光），仅在真正的小瞳孔区域给柔和青蓝自发光（`RAOE.B` 适中），即可 100% 还原原画眼形比例与立体景深。
+3. **Blender 3.6 `ShaderNodeMix` 端口索引坑**：
+   * 在 Blender 3.6+ 中对 `ShaderNodeMix`（`data_type='RGBA'`）按名称访问 `inputs["A"] / inputs["B"]` 会误抓到隐藏的 Float 端口而非 Color 端口，必须使用索引 `inputs[6] / inputs[7]`。
+
+### 12.3 女性母体选型、原生灵动手掌嫁接与载具 `0.01x` 蚂蚁隐形门禁
+
+1. **女性角色优先选用克劳莉娅（`chromia_gs_kabam`）63 骨母体 + 原生 5 指手掌嫁接**：
+   * Tripo 生成的手掌多为粘连“连指手套”，无法驱动 30 根手指骨。直接从克劳莉娅母包提取其原生 5 指女性手掌网格与 30 指节 `m_BindPose`，在手腕处无缝嫁接并补上暗枪灰机械腕关节，实测 30 指骨最大偏差仅 **`0.007 mm`**，且完美继承克劳莉娅优雅敏捷的女性战斗动作。
+2. **【高危铁律】载具 FBX 导出必须传 `apply_scale_options="FBX_SCALE_ALL"`（防 `0.01x` 载具完全空白）**：
+   * **血泪复盘**：Blender 默认导出 FBX 会写入厘米单位缩放，把 `scale=100` 留在骨架节点而把 Mesh 顶点缩成 `0.01x`。若漏传 `apply_scale_options="FBX_SCALE_ALL"`，Unity 烘焙出的载具网格 `LocalAABB` 半径只有 **`0.04` 单位（4 毫米蚂蚁大小）**，实机切换载具画面看起来完全是空的！
+   * **强制防线**：
+     1. 所有 Blender FBX 导出调用**必须统一携带 `apply_scale_options="FBX_SCALE_ALL"`**；
+     2. `generate_<bot>_bundle.py` 嫁接载具网格时**强制加入尺寸门禁断言**：`assert v_vcount > 3000 and v_ext_z > 2.5`，杜绝任何 `0.01x` 微缩网格混入 APK。
+3. **载具朝向、单骨 `COG` 稳固绑定与独立 2K 材质槽隔离**：
+   * Tripo 载具默认常为船头/车头朝 `-Y`（Blender），导入对齐时需绕 Z 旋转 `180°` 使车头正对 Blender `+Y`（即 Unity `+Z` 正前方）；
+   * 克劳莉娅载具 `cha_chromia_gs_kabam_01`（`PID=-7367088041117200473`）共 26 根骨，全车 100% 绑定至主车身骨 **`COG`**（索引 0）即可零形变撕裂；
+   * **防材质互踩**：切勿让载具与人形共用 `RAOE` 贴图槽！克劳莉娅母包中 `MAT_VEH_PID = 5822027465645199640` 可独享 `7133747904476210902`（Diffuse）、`3213259163015266866`（KabamNM）与闲置贴图槽 `-9127602367306282163`（RAOE），实现人形 2K 与载具 2K 材质 100% 物理隔离。
+
+### 12.4 打包链路、模拟器残留热更包与同母体个性化待机复用
+
+1. **`build_apk.py` 首次新增角色的顺序陷阱**：
+   * `build_apk.py` 先编译 `libdothook.so`（依赖 `bot_info.h`），后运行 `Server/gamedata.py`。首次注册全新角色时，必须**先运行 `sync_<bot>_metadata.py`（提前刷新 `bot_info.h` 与 `special_attacks_zh.h`）**，再运行 `build_apk.py`。
+2. **模拟器/真机“新角色死活找不到人”排查第一反应——清理外置旧热更包**：
+   * `tools/nativehook/inapk_server.c` 启动时会优先探测外置热更路径（如 `/sdcard/Android/data/com.kabam.bigrobot/files/tftf_offline_payload.bin`）。若设备上残留了旧时间点的热更包，即便覆盖安装了最新 APK，游戏依然会加载旧名册。验收前务必先确认并清理外置 `tftf_offline_payload.bin`。
+3. **`hook.c` 本地化拦截同步登记**：
+   * 除 `Server/bot_names_zh.json` 与根目录 `bot_names_zh.json` 外，必须在 `tools/nativehook/hook.c` 的 `hook_162` 中同步添加角色名与 `BIO` 传记拦截，否则名册 UI 会显示原始键名 `MS_ID_CHARACTER_*`。
+4. **同母体个性化展厅待机零成本移植**：
+   * 借壳克劳莉娅的新角色，可直接按 [`custom_idle_animation_guide.md`](file:///e:/Agent/TFTF-blender/re_notes/custom_idle_animation_guide.md) 方案四将 576 帧 / 130 通道纯 `DenseClip`（`TeamSelect_Female_idle`，`PID=807675994726628539`）序列化为本地 JSON 后原位注入目标包，完整保留 `m_ClipBindingConstant` 与 Foot IK，不产生跨仓库文件依赖。
+
+### 12.5 小淘气（Nautica）可复用脚本与资产速查表
+
+| 阶段 | 脚本 / 资产路径（`E:\Agent\TFTF-blender`） | 核心职责 |
+| :--- | :--- | :--- |
+| 人形 2K 图集 | `tools/nautica/build_nautica_chromia_atlases.py` | 11 部件打包 2048 图集、人脸哑光去油、贴面冰蓝护目镜高光、KabamNM + RGB24 RAOE |
+| 人形精修与对齐 | `tools/nautica/build_nautica_chromia_aligned.py` | 头部镜像精修、手搓耳盘/天线/笔直炮管、克劳莉娅原生 5 指嫁接、腕/肩/髋机械关节与全孔洞封口 |
+| 载具精修与绑定 | `tools/nautica/build_nautica_chromia_vehicle.py` | Tripo 载具左半边镜像去黑斑、180° 朝向修正、26 骨 `COG` 绑定、`FBX_SCALE_ALL` 防微缩、独立 2K 载具 PBR |
+| Unity 网格打包 | `toolchain/unity_build_project/Assets/Editor/BuildNauticaChromiaInspection.cs` | 同步嫁接并导出人形 `cha_nautica_chromia_00` + 载具 `cha_nautica_chromia_01` 至 Android `nautica_mesh.assetbundle` |
+| AssetBundle 合成 | `tools/nautica/generate_nautica_bundle.py` | 嫁接双形态网格与独立 2K 材质、校验 `extZ > 2.5`、注入 576 帧个性化展厅待机 `nautica_custom_idle_clip.json`、LZ4 输出与头像生成 |
+| 全链路元数据同步 | `tools/nautica/sync_nautica_metadata.py` | 同步 `gamedata.py`、`character_data/nautica_gs.json`、双端中文字典、`custom_special_attacks.json`、`tftf_database.db`、`bot_info.h` |
