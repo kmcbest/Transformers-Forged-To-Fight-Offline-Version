@@ -11,9 +11,9 @@
   "p0": { "bid": "dirge_gs_deluxe2008", "mana": 1.0, "hp_ratio": 1.0 },
   "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
   "p0_script": [
-    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "WAIT", "duration_ms": 500 },
     { "action": "DODGE", "repeat": 1 },
-    { "action": "WAIT", "duration_ms": 800 },
+    { "action": "WAIT", "duration_ms": 900 },
     { "action": "SP1", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 2800 },
     { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
@@ -24,9 +24,8 @@
     { "action": "WAIT", "duration_ms": 5800 }
   ],
   "p1_script": [
-    { "action": "WAIT", "duration_ms": 500 },
-    { "action": "DASH", "repeat": 1 },
-    { "action": "LIGHT", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "MEDIUM", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 18000 }
   ],
   "assertions": {

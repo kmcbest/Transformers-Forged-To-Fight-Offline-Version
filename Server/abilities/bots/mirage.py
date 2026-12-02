@@ -241,14 +241,14 @@ def build_mirage_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
     mods.update(m_rem_agil_sp1)
     appears.update(a_rem_agil_sp1)
 
-    # 远程命中扣除能量
+    # 远程命中扣除能量 (由 skill_mirage.c 仅在破坏模式下触发)
     m_dis_hit, a_dis_hit = make_power_leak_statmod(
         mod_id="mirage_disrupt_drain_hit",
         duration=0.5,
         drain_bars=0.27,
-        chance=0.60,
-        trigger="onHit",
-        trigger_scope="level=Ranged",
+        chance=1.0,
+        trigger="",
+        trigger_scope="",
         appr_id="appr_mirage_dis_drain_hit",
         callout_text="能量流失",
         pua_icon="\uE607",
@@ -256,14 +256,14 @@ def build_mirage_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
     mods.update(m_dis_hit)
     appears.update(a_dis_hit)
 
-    # 远程被防扣除能量
+    # 远程被防扣除能量 (由 skill_mirage.c 仅在破坏模式下触发)
     m_dis_blk, a_dis_blk = make_power_leak_statmod(
         mod_id="mirage_disrupt_drain_block",
         duration=0.5,
         drain_bars=0.27,
-        chance=0.60,
-        trigger="onBlocked",
-        trigger_scope="level=Ranged",
+        chance=1.0,
+        trigger="",
+        trigger_scope="",
         appr_id="appr_mirage_dis_drain_blk",
         callout_text="能量流失",
         pua_icon="\uE607",
@@ -360,11 +360,11 @@ def build_mirage_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
         "id": "mirage_incap_atk_debuff",
         "t": "attack_debuff",
         "tm": "",
-        "tr": ["onHit"],
-        "uit": ["onHit"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
-        "trs": "level=Light,Medium,Heavy",
+        "trs": "",
         "trr": "repeat",
         "c": 1.0,
         "m": 0.0475,
@@ -388,13 +388,13 @@ def build_mirage_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
     validate_statmod(mod_atk_debuff)
     mods["mirage_incap_atk_debuff"] = mod_atk_debuff
 
-    # 概率眩晕 (1.5 秒)
+    # 满 7 层必眩晕 (1.5 秒，由 skill_mirage.c 仅在失能模式下触发)
     m_incap_stun, a_incap_stun = make_stun_statmod(
         mod_id="mirage_incap_stun",
         duration=1.5,
-        chance=0.143,
-        trigger="onHit",
-        trigger_scope="level=Light,Medium,Heavy",
+        chance=1.0,
+        trigger="",
+        trigger_scope="",
         appr_id="appr_mirage_incap_stun",
         callout_text="眩晕",
         pua_icon="\uE605",

@@ -22,7 +22,7 @@
     { "action": "DODGE", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 500 },
     { "action": "SIDESTEP_LEFT", "repeat": 1 },
-    { "action": "WAIT", "duration_ms": 11500 },
+    { "action": "WAIT", "duration_ms": 12200 },
     { "action": "DODGE", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 400 },
     { "action": "SIDESTEP_RIGHT", "repeat": 1 },

@@ -188,13 +188,14 @@ def run_single_scenario(
                 time.sleep(0.05)
                 continue
             line_s = line.rstrip("\r\n")
-            if not started_run and f"[AUTOTEST] RUN_START name={sc_name}" in line_s:
+            sc_match = sc_name[:63]
+            if not started_run and (f"[AUTOTEST] RUN_START name={sc_name}" in line_s or f"[AUTOTEST] RUN_START name={sc_match}" in line_s):
                 started_run = True
                 captured.clear()
             captured.append(line_s)
             if any(k in line_s for k in keywords):
                 print(line_s)
-            if "[AUTOTEST] SCENARIO_DONE" in line_s and (f"name={sc_name}" in line_s or started_run):
+            if "[AUTOTEST] SCENARIO_DONE" in line_s and (f"name={sc_name}" in line_s or f"name={sc_match}" in line_s or started_run):
                 done = True
                 break
             if "FAULT sig=" in line_s or "COMBAT_RULE_VIOLATION" in line_s:

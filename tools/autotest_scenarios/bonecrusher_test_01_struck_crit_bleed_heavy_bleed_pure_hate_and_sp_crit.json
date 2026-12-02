@@ -11,7 +11,7 @@
   "p0": { "bid": "bonecrusher_cin_rotf", "mana": 0.0, "hp_ratio": 1.0 },
   "p1": { "bid": "sideswipe_gs", "mana": 2.0, "hp_ratio": 1.0 },
   "p0_script": [
-    { "action": "WAIT", "duration_ms": 3000 },
+    { "action": "WAIT", "duration_ms": 2800 },
     { "action": "HEAVY", "repeat": 2 },
     { "action": "WAIT", "duration_ms": 1200 },
     { "action": "LIGHT", "repeat": 4 },
@@ -20,9 +20,9 @@
   "p1_script": [
     { "action": "WAIT", "duration_ms": 300 },
     { "action": "SP1", "repeat": 1 },
-    { "action": "WAIT", "duration_ms": 2400 },
+    { "action": "WAIT", "duration_ms": 5500 },
     { "action": "LIGHT", "repeat": 4 },
-    { "action": "WAIT", "duration_ms": 8000 }
+    { "action": "WAIT", "duration_ms": 6000 }
   ],
   "assertions": {
     "must_apply_buffs": [

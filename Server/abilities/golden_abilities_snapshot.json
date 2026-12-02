@@ -20687,7 +20687,7 @@
             "appr_mirage_dis_drain_blk"
           ],
           "au": [],
-          "c": 0.6,
+          "c": 1.0,
           "d": 0.5,
           "g": "power_leak_debuff",
           "gc": 0.0,
@@ -20706,15 +20706,11 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onBlocked"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Ranged",
-          "uit": [
-            "onBlocked"
-          ],
+          "trs": "",
+          "uit": [],
           "v": ""
         },
         "mirage_disrupt_drain_hit": {
@@ -20722,7 +20718,7 @@
             "appr_mirage_dis_drain_hit"
           ],
           "au": [],
-          "c": 0.6,
+          "c": 1.0,
           "d": 0.5,
           "g": "power_leak_debuff",
           "gc": 0.0,
@@ -20741,15 +20737,11 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Ranged",
-          "uit": [
-            "onHit"
-          ],
+          "trs": "",
+          "uit": [],
           "v": ""
         },
         "mirage_heavy_purify_burn": {
@@ -20846,15 +20838,11 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Light,Medium,Heavy",
-          "uit": [
-            "onHit"
-          ],
+          "trs": "",
+          "uit": [],
           "v": ""
         },
         "mirage_incap_stun": {
@@ -20862,7 +20850,7 @@
             "appr_mirage_incap_stun"
           ],
           "au": [],
-          "c": 0.143,
+          "c": 1.0,
           "d": 1.5,
           "g": "stun_debuff",
           "gc": 0.0,
@@ -20881,12 +20869,10 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Light,Medium,Heavy",
+          "trs": "",
           "uit": [],
           "v": ""
         },
