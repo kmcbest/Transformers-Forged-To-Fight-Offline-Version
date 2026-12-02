@@ -61,6 +61,7 @@ extern BotSkillModule g_module_bumblebee_g1;
 extern BotSkillModule g_module_chromia;
 extern BotSkillModule g_module_cliffjumper;
 extern BotSkillModule g_module_optimus_sg;
+extern BotSkillModule g_module_optimusprimal;
 extern BotSkillModule g_module_ironhide_gs;
 extern BotSkillModule g_module_hound;
 extern BotSkillModule g_module_mirage;
@@ -75,6 +76,7 @@ extern BotSkillModule g_module_galvatron;
 extern BotSkillModule g_module_grindor;
 extern BotSkillModule g_module_jazz;
 extern BotSkillModule g_module_shockwave;
+extern BotSkillModule g_module_soundblaster;
 extern BotSkillModule g_module_soundwave;
 extern BotSkillModule g_module_swindle;
 
@@ -103,6 +105,7 @@ static const BotSkillModule* s_registry[] = {
     &g_module_chromia,
     &g_module_cliffjumper,
     &g_module_optimus_sg,
+    &g_module_optimusprimal,
     &g_module_ironhide_gs,
     &g_module_hound,
     &g_module_mirage,
@@ -117,6 +120,7 @@ static const BotSkillModule* s_registry[] = {
     &g_module_grindor,
     &g_module_jazz,
     &g_module_shockwave,
+    &g_module_soundblaster,
     &g_module_soundwave,
     &g_module_swindle,
     &g_module_bumblebee_dotm,

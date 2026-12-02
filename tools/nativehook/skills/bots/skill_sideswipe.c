@@ -65,6 +65,16 @@ static void sideswipe_on_hit_connected(SkillHitContext* ctx) {
                 skill_log("SIDESWIPE_EVADE_ACTIVATED: P%d reached 7 hits, gained 4s melee evade (38%%)", tp);
             }
         }
+
+        // 被击倒 (非格挡重击或非格挡特殊技末击) 失去 5 层暴击率增益
+        if (!ctx->is_blocked && (ctx->is_heavy || (ctx->special_index > 0 && ctx->is_last_hit))) {
+            if (skill_has_buff(tp, "sideswipe_crit_rate_stack")) {
+                skill_consume_buff(tp, "sideswipe_crit_rate_stack", 5);
+                skill_overlay("[%s] 被击倒！失去最多5层暴击率增益！", tp == 0 ? "横炮" : "敌方横炮");
+                skill_log("SIDESWIPE_KD_LOSS: P%d knocked down (heavy=%d sp=%d last=%d), lost up to 5 crit rate stacks",
+                          tp, ctx->is_heavy ? 1 : 0, ctx->special_index, ctx->is_last_hit ? 1 : 0);
+            }
+        }
     }
 
     // 2. 横炮作为攻击方 (Attacker)
@@ -72,9 +82,9 @@ static void sideswipe_on_hit_connected(SkillHitContext* ctx) {
         int ap = ctx->attacker_player_index;
         int tp = ctx->target_player_index;
 
-        // 暴击获得 3.8% 暴击率增益叠层
+        // 暴击获得 1 层永久 3.8% 暴击率增益 (已清空 Python onCrit 避免双倍叠层)
         if (ctx->is_crit) {
-            skill_apply_buff_dur(ap, "sideswipe_crit_rate_stack", 15.0f);
+            skill_apply_buff_dur(ap, "sideswipe_crit_rate_stack", -1.0f);
             skill_log("SIDESWIPE_CRIT_STACK: P%d gained 1 stack of crit rate (+3.8%%)", ap);
         }
 
@@ -149,13 +159,17 @@ static int sideswipe_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
     return 0;
 }
 
-static void sideswipe_on_hitreact_enter(int player_index) {
+static void sideswipe_on_special_state(int player_index, int sp_level, int entered) {
     if (player_index < 0 || player_index >= 2) return;
     if (!is_g1_sideswipe(skill_get_bot_id(player_index))) return;
-    // 被击倒失去 5 层暴击率增益
-    if (skill_has_buff(player_index, "sideswipe_crit_rate_stack")) {
-        skill_consume_buff(player_index, "sideswipe_crit_rate_stack", 5);
-        skill_log("SIDESWIPE_KD_LOSS: P%d knocked down, lost up to 5 crit rate stacks", player_index);
+    if (sp_level == 1) {
+        if (entered) {
+            skill_apply_buff_dur(player_index, "sideswipe_s1_crit_rate", 5.0f);
+            skill_log("SIDESWIPE_SP1: P%d entered SP1 -> +25.5%% crit rate active during SP1", player_index);
+        } else {
+            skill_consume_buff(player_index, "sideswipe_s1_crit_rate", 99);
+            skill_log("SIDESWIPE_SP1: P%d exited SP1 -> cleared sideswipe_s1_crit_rate", player_index);
+        }
     }
 }
 
@@ -184,7 +198,8 @@ static void sideswipe_on_attack_ended(SkillAttackEndContext* ctx) {
     uint64_t side_ms = skill_get_last_sidestep_ms(tp);
     uint64_t last_dodge_ms = (back_ms > side_ms) ? back_ms : side_ms;
 
-    // 校验横炮自身在最近 850ms 内确实做过闪避动作 (或原生旗标明确标记 Evaded/Avoided)
+    // 校验横炮自身在最近 850ms 内确实做过闪避动作 (或原生旗标明确标记 Evaded/Avoided)，且自身不在前冲/重击收招中
+    if (skill_is_dash_attacking(tp) || skill_is_heavy_attacking(tp)) return;
     bool explicit_evade_flag = (ctx->flags & (HIT_FLAG_EVADED | HIT_FLAG_AVOIDED)) != 0;
     bool active_dodge_window = (last_dodge_ms > 0 && now_ms >= last_dodge_ms && (now_ms - last_dodge_ms <= 850));
     if (!explicit_evade_flag && !active_dodge_window) return;
@@ -192,7 +207,7 @@ static void sideswipe_on_attack_ended(SkillAttackEndContext* ctx) {
     int al = ctx->attack_level;
     int is_ranged_attack = (al == 8 || (al == 4 && skill_bot_has_ranged_heavy(ctx->attacker_bot_id)));
     if (is_ranged_attack) {
-        if (s_last_power_evade_ms[tp] == 0 || (now_ms >= s_last_power_evade_ms[tp] && now_ms - s_last_power_evade_ms[tp] >= 800)) {
+        if (s_last_power_evade_ms[tp] == 0 || (now_ms >= s_last_power_evade_ms[tp] && now_ms - s_last_power_evade_ms[tp] >= 1200)) {
             s_last_power_evade_ms[tp] = now_ms;
             skill_apply_buff_dur(tp, "sideswipe_evade_ranged_power", 1.0f);
             skill_overlay("[%s] 极限闪避远程！获得13%%最大能量 (1秒)！", tp == 0 ? "横炮" : "敌方横炮");
@@ -202,10 +217,11 @@ static void sideswipe_on_attack_ended(SkillAttackEndContext* ctx) {
         return;
     }
 
-    // 闪避对方前冲攻击 (Dash Attack 以 AttackLevel.Medium = 2 结算，配合对手近期前冲时间戳)
-    uint64_t opp_dash_ms = skill_get_last_dash_ms(ap);
-    bool is_dash_attack = (al == 2 && opp_dash_ms > 0 && now_ms >= opp_dash_ms && (now_ms - opp_dash_ms <= 1000));
-    if (is_dash_attack) {
+    // 闪避对方前冲攻击 (Dash Attack 以 AttackLevel.Medium = 2 结算，优先用无污染的 skill_is_dash_attacking(ap))
+    bool is_dash_attack = (al == 2 && (skill_is_dash_attacking(ap) || !skill_is_in_combo(ap)));
+    if (is_dash_attack && (skill_is_dash_attacking(ap) ||
+                           (skill_get_last_dash_ms(ap) > 0 && now_ms >= skill_get_last_dash_ms(ap) &&
+                            now_ms - skill_get_last_dash_ms(ap) <= 900))) {
         if (s_last_dash_evade_ms[tp] == 0 || (now_ms >= s_last_dash_evade_ms[tp] && now_ms - s_last_dash_evade_ms[tp] >= 800)) {
             s_last_dash_evade_ms[tp] = now_ms;
             skill_apply_buff_dur(tp, "sideswipe_evade_dash_crit_damage", 6.0f);
@@ -250,7 +266,7 @@ BotSkillModule g_module_sideswipe = {
     .on_dodge_enter     = sideswipe_on_dodge_enter,
     .on_evade_check     = sideswipe_on_evade_check,
     .on_test_roll       = sideswipe_on_test_roll,
-    .on_hitreact_enter  = sideswipe_on_hitreact_enter,
+    .on_special_state   = sideswipe_on_special_state,
     .on_attack_ended    = sideswipe_on_attack_ended,
     .on_fight_reset     = sideswipe_on_fight_reset,
 };

@@ -26,9 +26,19 @@ static void prowl_on_hit_connected(SkillHitContext* ctx) {
         int tp = ctx->target_player_index;
 
         // 0. SP1 第一击命中对手时施加能量燃烧 (0.5s 抽取 1.215 格能量)
-        if (ctx->special_index == 1 && ctx->hit_index == 0) {
-            skill_apply_buff(tp, "prowl_s1_power_burn");
+        if (ctx->special_index == 1 && ctx->hit_index == 0 && !ctx->is_blocked) {
+            skill_apply_buff_dur(tp, "prowl_s1_power_burn", 0.5f);
+#ifndef __ANDROID__
+            skill_add_mana(tp, -1.215f);
+#endif
             skill_log("PROWL_SP1_BURN: hit 0 applied prowl_s1_power_burn to P%d", tp);
+        }
+
+        // 0b. SP3 第二击 (hit_index == 1) 命中对手时施加 16 秒能量锁定
+        if (ctx->special_index == 3 && ctx->hit_index == 1 && !ctx->is_blocked) {
+            skill_apply_buff_dur(tp, "prowl_s3_power_lock", 16.0f);
+            skill_set_power_lock(tp, 16000ULL);
+            skill_log("PROWL_SP3_LOCK: hit 1 (2nd hit) applied prowl_s3_power_lock (16s) to P%d", tp);
         }
 
         // 1. 放S技打断充能 (作为双保险，无论命中与否均打断)

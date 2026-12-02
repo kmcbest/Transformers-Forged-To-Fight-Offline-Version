@@ -82,12 +82,13 @@ def build_prowl_abilities(base_hp: float = 30533.0, base_atk: float = 2329.0):
     mods.update(m2)
     appears.update(a2)
 
-    # 3. SP3 能量锁定: 激活 SP3 时 100% 概率触发，持续 16 秒阻止对方获得能量
+    # 3. SP3 能量锁定: SP3 第 2 击命中对手时 100% 概率触发，持续 16 秒阻止对方获得能量 (由 skill_prowl.c 控制)
     m3, a3 = make_power_lock_statmod(
         mod_id="prowl_s3_power_lock",
         duration=16.0,
         chance=1.0,
-        trigger="onSpecial3Activate",
+        trigger="",
+        trigger_scope="",
         appr_id="appr_prowl_s3_power_lock",
         callout_text="能量锁定",
         pua_icon="\uE523",
@@ -106,8 +107,8 @@ def build_prowl_abilities(base_hp: float = 30533.0, base_atk: float = 2329.0):
         grant_chance=1.0,
         evade_chance=0.54,
         duration=6.0,
-        trigger="onPlayerStateEnter",
-        trigger_scope="state=Dodge",
+        trigger="",
+        trigger_scope="",
         appr_id="appr_prowl_melee_charge",
         callout_text="立即投降！",
         pua_icon="\uE412",
@@ -117,6 +118,7 @@ def build_prowl_abilities(base_hp: float = 30533.0, base_atk: float = 2329.0):
         stackable=True,
         max_stacks=10,
     )
+    m_charge["prowl_melee_charge"]["s"] = "stack"
     mods.update(m_charge)
     appears.update(a_charge)
 
@@ -128,8 +130,8 @@ def build_prowl_abilities(base_hp: float = 30533.0, base_atk: float = 2329.0):
         duration=6.0,
         attack_bonus=0.0,
         chance=1.0,
-        trigger="onPlayerStateEnter",
-        trigger_scope="state=Dodge",
+        trigger="",
+        trigger_scope="",
         appr_id="appr_prowl_passive_melee_buff",
         callout_text="近战增益",
         show_callout=True,
@@ -139,6 +141,7 @@ def build_prowl_abilities(base_hp: float = 30533.0, base_atk: float = 2329.0):
         stackable=True,
         max_stacks=10,
     )
+    m4["prowl_passive_melee_buff"]["s"] = "stack"
     a4["appr_prowl_passive_melee_buff"]["l"] = "近战伤害提升11%"
     a4["appr_prowl_passive_melee_buff"]["ss"] = "近战伤害提升11%"
     mods.update(m4)

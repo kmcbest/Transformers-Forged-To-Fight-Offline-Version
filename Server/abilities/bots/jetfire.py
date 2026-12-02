@@ -150,7 +150,7 @@ def build_jetfire_abilities(base_hp: float = 28975.0, base_atk: float = 2260.0):
         "c": 1.0,
         "m": 1.0,
         "d": -1.0,  # 负数持续时间表示永久/无倒计时堆叠buff (IsIndefinite=true)
-        "s": "none",
+        "s": "stack",
         "ta": "self",
         "mt": "buff",
         "v": "",
@@ -191,15 +191,15 @@ def build_jetfire_abilities(base_hp: float = 28975.0, base_atk: float = 2260.0):
 
     # -------------------------------------------------------------------------
     # 4. 觉醒技 - 损害控制 (ID: 2666): Damage Control
-    # 生命少于 75% 时按住格挡 1 秒，消耗 1 层充能修复 6% HP (0.5s)
+    # 生命少于 75% 时按住格挡 1 秒，消耗 1 层充能修复 6% HP (0.5s, 由 C 层按格挡状态机驱动)
     # -------------------------------------------------------------------------
     m_sig_rep, a_sig_rep = make_heal_statmod(
         mod_id="jetfire_sig_repair",
         duration=0.5,
         heal_amount=float(round(base_hp * 0.06)),
         chance=1.0,
-        trigger="onPlayerStateEnter",
-        trigger_scope="state=Block",
+        trigger="",
+        trigger_scope="",
         appr_id="appr_jetfire_sig_repair",
         callout_text="损害控制",
         pua_icon="\uE503",
@@ -211,14 +211,15 @@ def build_jetfire_abilities(base_hp: float = 28975.0, base_atk: float = 2260.0):
 
     # -------------------------------------------------------------------------
     # 5. 特殊技 1 - 远程增益 (ID: 2667)
-    # 消耗全部充能，获得 20s 远程增益，射速 +20%，远程伤害 +20%
+    # 消耗全部充能，获得 20s 远程增益，射速 +20%，每层消耗充能提升远程伤害 +20% (由 C 层动态驱动)
     # -------------------------------------------------------------------------
     m_sp1_rng, a_sp1_rng = make_ranged_boost_statmod(
         mod_id="jetfire_sp1_ranged_buff",
         duration=20.0,
-        damage_bonus=0.20,
-        speed_bonus=0.20,
-        trigger="onSpecial1Activate",
+        damage_bonus=0.0,
+        speed_bonus=0.0,
+        trigger="",
+        trigger_scope="",
         appr_id="appr_jetfire_sp1_ranged_buff",
         callout_text="远程增益",
         pua_icon="\uE41B",
@@ -286,13 +287,13 @@ def build_jetfire_abilities(base_hp: float = 28975.0, base_atk: float = 2260.0):
 
     # -------------------------------------------------------------------------
     # 8. 特殊技 1 - 能量锁定 8.0s (ID: 2683)
-    # 消耗 >=5 充能时触发 8 秒能量锁定
+    # 消耗 >=5 充能时由 C 层在末击触发 8 秒能量锁定
     # -------------------------------------------------------------------------
     m_sp1_lock, a_sp1_lock = make_power_lock_statmod(
         mod_id="jetfire_sp1_power_lock",
         duration=8.0,
         chance=1.0,
-        trigger="onSpecial1Hit",
+        trigger="",
         trigger_scope="",
         appr_id="appr_jetfire_sp1_power_lock",
         callout_text="能量锁定",
@@ -305,14 +306,15 @@ def build_jetfire_abilities(base_hp: float = 28975.0, base_atk: float = 2260.0):
 
     # -------------------------------------------------------------------------
     # 9. 特殊技 2 - 护盾 (ID: 2684)
-    # 得到 20 秒护盾，每层减少伤害 8%
+    # 消耗所有充能，得到 20 秒护盾，每层减少伤害 8% (由 C 层按消耗层数堆叠)
     # -------------------------------------------------------------------------
     m_sp2_shd, a_sp2_shd = make_armor_up_statmod(
         mod_id="jetfire_sp2_shield",
         duration=20.0,
         armor_bonus=0.08,
         chance=1.0,
-        trigger="onSpecial2Activate",
+        trigger="",
+        trigger_scope="",
         appr_id="appr_jetfire_sp2_shield",
         callout_text="护盾",
         pua_icon="\uE515",
@@ -321,6 +323,7 @@ def build_jetfire_abilities(base_hp: float = 28975.0, base_atk: float = 2260.0):
         stackable=True,
         max_stacks=10,
     )
+    m_sp2_shd["jetfire_sp2_shield"]["s"] = "stack"
     mods.update(m_sp2_shd)
     appears.update(a_sp2_shd)
 
@@ -352,8 +355,8 @@ def build_jetfire_abilities(base_hp: float = 28975.0, base_atk: float = 2260.0):
         "id": "jetfire_sp2_heal_block",
         "t": "heal_block",
         "tm": "",
-        "tr": ["onSpecial2Hit"],
-        "uit": ["onSpecial2Hit"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",

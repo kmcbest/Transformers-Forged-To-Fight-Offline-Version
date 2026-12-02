@@ -1,0 +1,44 @@
+{
+  "active": true,
+  "name": "starscream_test_02_evade_heavy_melee_sp2_armor_break_and_sp3_betrayal",
+  "banner": "红蜘蛛 #2：20%规避近战重击(无图标)、SP2末击85%高破甲与SP3狡猾的背叛驱散5增益震击",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 24000,
+  "p0": { "bid": "fte_stars_gs_t3", "mana": 2.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "fte_optimus_gs_t3", "mana": 0.0, "hp_ratio": 1.0 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 11500 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3000 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 300 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 9 },
+    { "action": "WAIT", "duration_ms": 3500 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "optimus_block_armor", "dur": 10.0, "stacks": 2 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "optimus_sp1_atk_buff", "dur": 10.0, "stacks": 2 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "optimus_heavy_atk_buff", "dur": 10.0, "stacks": 1 },
+    { "action": "WAIT", "duration_ms": 6000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "starscream_sp2_armor_break", "min_count": 1 },
+      { "target": "P1", "mod_substr": "starscream_sp3_nullify", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "STARSCREAM_EVADE:", "min_count": 1 },
+      { "substr": "STARSCREAM_SP2:", "min_count": 1 },
+      { "substr": "STARSCREAM_SP3_NULLIFY:", "min_count": 3 }
+    ]
+  }
+}

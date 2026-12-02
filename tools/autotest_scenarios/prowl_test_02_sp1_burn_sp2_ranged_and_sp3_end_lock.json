@@ -1,0 +1,41 @@
+{
+  "active": true,
+  "name": "prowl_test_02_sp1_burn_sp2_ranged_and_sp3_end_lock",
+  "banner": "警车 #2：SP1首击40.5%强力烧能、SP2 +50%远程射速/伤害6s、SP3第2击16s能量锁定",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 22000,
+  "p0": { "bid": "prowl_gs_deluxe2016", "mana": 1.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 2.0, "hp_ratio": 1.0 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3000 },
+    { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2200 },
+    { "action": "RANGED", "repeat": 3 },
+    { "action": "WAIT", "duration_ms": 1500 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5500 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 22000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "prowl_s1_power_burn", "min_count": 1 },
+      { "target": "P0", "mod_substr": "prowl_s2_ranged_boost", "min_count": 1 },
+      { "target": "P1", "mod_substr": "prowl_s3_power_lock", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "PROWL_SP1_BURN: hit 0 applied prowl_s1_power_burn to P1", "min_count": 1 },
+      { "substr": "RANGED_BOOST_ACTIVATED: Prowl SP2 on P0", "min_count": 1 },
+      { "substr": "PROWL_SP3_LOCK: hit 1 (2nd hit) applied prowl_s3_power_lock (16s) to P1", "min_count": 1 }
+    ]
+  }
+}

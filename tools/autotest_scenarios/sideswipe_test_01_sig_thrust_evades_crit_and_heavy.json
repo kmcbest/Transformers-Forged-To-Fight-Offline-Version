@@ -1,0 +1,51 @@
+{
+  "active": true,
+  "name": "sideswipe_test_01_sig_thrust_evades_crit_and_heavy",
+  "banner": "横炮 #1：开局最大推力、极限闪避远程回能/冲锋暴伤、7次受击规避、重击净化刷新与倒地减层",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 22000,
+  "p0": {
+    "bid": "sideswipe_gs",
+    "mana": 0.0,
+    "hp_ratio": 1.0,
+    "initial_buffs": [
+      { "id": "shockwave_sp1_shock", "dur": 12.0, "stacks": 1 }
+    ]
+  },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 350 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 900 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5500 },
+    { "action": "MEDIUM", "repeat": 2 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 350 },
+    { "action": "RANGED", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "MEDIUM", "repeat": 3 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 10000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "sideswipe_signature_max_thrust", "min_count": 1 },
+      { "target": "P0", "mod_substr": "sideswipe_evade_counter", "min_count": 6 },
+      { "target": "P0", "mod_substr": "sideswipe_melee_evade", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "SIDESWIPE_HEAVY_PURIFY: P0 cleansed shock", "min_count": 1 },
+      { "substr": "SIDESWIPE_EVADE_ACTIVATED: P0 reached 7 hits", "min_count": 1 }
+    ]
+  }
+}

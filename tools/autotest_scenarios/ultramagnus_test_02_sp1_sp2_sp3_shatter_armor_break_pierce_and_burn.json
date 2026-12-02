@@ -1,0 +1,60 @@
+{
+  "active": true,
+  "name": "ultramagnus_test_02_sp1_sp2_sp3_shatter_armor_break_pierce_and_burn",
+  "banner": "通天晓 #2：SP1(50%穿甲)/SP2(75%穿甲)/SP3碎甲按层叠16.2%破甲(无甲保底1层)及SP2/SP3末击燃烧",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 26000,
+  "p0": { "bid": "ultramagnus_gs_leader", "mana": 1.5, "hp_ratio": 1.0 },
+  "p1": { "bid": "tantrum_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2800 },
+    { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3000 },
+    { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3000 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4500 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4500 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 150 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "tantrum_passive_armor", "dur": 10.0, "stacks": 3 },
+    { "action": "WAIT", "duration_ms": 3200 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "tantrum_passive_armor", "dur": 10.0, "stacks": 2 },
+    { "action": "WAIT", "duration_ms": 7200 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "tantrum_passive_armor", "dur": 10.0, "stacks": 3 },
+    { "action": "WAIT", "duration_ms": 11000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "ultramagnus_sp1_armor_pierce", "min_count": 1 },
+      { "target": "P1", "mod_substr": "ultramagnus_sp1_armor_break", "min_count": 3 },
+      { "target": "P0", "mod_substr": "ultramagnus_sp2_armor_pierce", "min_count": 1 },
+      { "target": "P1", "mod_substr": "ultramagnus_sp2_armor_break", "min_count": 3 },
+      { "target": "P1", "mod_substr": "ultramagnus_sp2_burn", "min_count": 1 },
+      { "target": "P1", "mod_substr": "ultramagnus_sp3_armor_break", "min_count": 3 },
+      { "target": "P1", "mod_substr": "ultramagnus_sp3_burn", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "ULTRAMAGNUS_SP1_BREAK:", "min_count": 1 },
+      { "substr": "ULTRAMAGNUS_SP2_BREAK:", "min_count": 2 },
+      { "substr": "ULTRAMAGNUS_SP3_BREAK:", "min_count": 2 }
+    ]
+  }
+}

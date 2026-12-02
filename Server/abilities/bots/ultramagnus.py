@@ -5,174 +5,203 @@ Bot Ability Implementation: 通天晓 (Ultra Magnus)
 Bot ID: ultramagnus_gs_leader
 阵营: 汽车人 (Autobot) | 职业: 战术系 (Tactician)
 
-【官方技能真理源对照 (来自 Upstash KV 聚合 Priorities 清单)】：
+【官方技能真理源对照 (Server/tftf_database.db)】：
 -----------------------------------------------------------------------------
-1. [SP1 - 破甲 / Armor Break] (ID: 2865, pua_icon: 0xe516, category: sp1)
-   - 官方描述: "移除对方身上所有护甲增益，并按护甲层数施加16.2%的破甲（对方身上如果没有护甲增益，也会施加一层破甲），持续10秒。"
-   - 实现方案:
-     ultramagnus_sp1_armor_break:
-       触发 onHit, level=Special1, 100% 概率施加 10.0 秒破甲 debuff (+16.2% 易伤),
-       作用于 opponent, 红色血条圆环图标 (PUA: 0xe516, Hex: EF4444 / B91C1C),
-       呼出文字: "破甲"。
-
-2. [SP2 - 破甲 / Armor Break] (ID: 2880, pua_icon: 0xe516, category: sp2)
-   - 官方描述: "第一击移除对方身上所有护甲增益，并按护甲增益层数施加16.2%的破甲，持续10秒。"
-   - 实现方案:
-     ultramagnus_sp2_armor_break:
-       触发 onHit, level=Special2, 100% 概率施加 10.0 秒破甲 debuff (+16.2% 易伤),
-       作用于 opponent, 红色血条圆环图标 (PUA: 0xe516, Hex: EF4444 / B91C1C),
-       呼出文字: "破甲"。
-
-3. [SP3 - 破甲 / Armor Break] (ID: 2881, pua_icon: 0xe516, category: sp3)
-   - 官方描述: "第一击移除对方身上所有护甲增益，并按护甲增益层数施加16.2%的破甲，持续10秒。"
-   - 实现方案:
-     ultramagnus_sp3_armor_break:
-       触发 onHit, level=Special3, 100% 概率施加 10.0 秒破甲 debuff (+16.2% 易伤),
-       作用于 opponent, 红色血条圆环图标 (PUA: 0xe516, Hex: EF4444 / B91C1C),
-       呼出文字: "破甲"。
-
-4. [被动 - 重击燃烧 / Heavy Burn] (ID: 2874, pua_icon: 0xe41d, category: passive)
-   - 官方描述: "重击命中时有65%几率造成燃烧，施加攻击力80%的伤害，持续12秒。"
-   - 实现方案:
-     ultramagnus_heavy_burn:
-       触发 onHit, level=Heavy, 65% 概率施加 12.0 秒燃烧 debuff (80% base_atk 伤害),
-       作用于 opponent, 橙红血条圆环图标 (PUA: 0xe41d, Hex: FF6600 / CC3300),
-       呼出文字: "燃烧"。
-
-5. [SP2 - 燃烧 / Burn] (ID: 2875, pua_icon: 0xe41d, category: sp2)
-   - 官方描述: "最后一击有65%几率造成燃烧，施加攻击力80%的伤害，持续12秒。"
-   - 实现方案:
-     ultramagnus_sp2_burn:
-       触发 onHit, level=Special2, 65% 概率施加 12.0 秒燃烧 debuff (80% base_atk 伤害),
-       作用于 opponent, 橙红血条圆环图标 (PUA: 0xe41d, Hex: FF6600 / CC3300),
-       呼出文字: "燃烧"。
-
-6. [SP3 - 燃烧 / Burn] (ID: 2876, pua_icon: 0xe41d, category: sp3)
-   - 官方描述: "最后一击有65%几率造成燃烧，施加攻击力80%的伤害，持续12秒。"
-   - 实现方案:
-     ultramagnus_sp3_burn:
-       触发 onHit, level=Special3, 65% 概率施加 12.0 秒燃烧 debuff (80% base_atk 伤害),
-       作用于 opponent, 橙红血条圆环图标 (PUA: 0xe41d, Hex: FF6600 / CC3300),
-       呼出文字: "燃烧"。
+1. [被动 - 驱散] (0xE950):
+   普通远程攻击有100%概率驱散一个攻击增益或近战增益
+2. [被动 - 抗性切换] (0xE507 / 0xE506):
+   受到物理攻击或者用L4击中对手时，得到一层3.5%的物理抗性（最高叠加10层），失去一层能量抗性。
+   受到能量攻击或者用M2击中对手时，得到一层2.5%的能量抗性（最高叠加10层），失去一层物理抗性。
+3. [被动 - 重击燃烧] (0xE41D):
+   重击命中时有65%几率造成燃烧，施加攻击力80%的伤害，持续12秒。
+4. [SP1 - 护甲穿透 & 破甲] (0xE409 / 0xE516):
+   50%的护甲穿透；移除对方身上所有护甲增益，并按护甲层数施加16.2%的破甲（无护甲也施加1层），持续10秒。
+5. [SP2 - 护甲穿透 & 破甲 & 燃烧] (0xE409 / 0xE516 / 0xE41D):
+   75%的护甲穿透；第一击移除全部护甲增益并按层数施加16.2%破甲(10s)；最后一击65%几率施加80%ATK燃烧(12s)。
+6. [SP3 - 破甲 & 燃烧] (0xE516 / 0xE41D):
+   第一击移除全部护甲增益并按层数施加16.2%破甲(10s)；最后一击65%几率施加80%ATK燃烧(12s)。
+7. [觉醒 - 人人为我]:
+   按存活/阵亡队友数量提供物理抗性或攻击力加成（1v1 单人靶场默认提供基础物理抗性）。
 -----------------------------------------------------------------------------
 """
 
-from ..core import make_armor_break_statmod, make_burn_statmod
+from ..core import (
+    AbilityColor,
+    make_armor_break_statmod,
+    make_burn_statmod,
+    make_nullify_statmod,
+    make_statmod_appearance,
+    validate_appear,
+    validate_statmod,
+)
 from ..registry import register_bot
 
 BOT_ID = "ultramagnus_gs_leader"
 
 
-@register_bot(BOT_ID, name_zh="通天晓", desc="战术系，拥有全段SP碎甲破甲、重击与SP强力燃烧")
+def _make_resist_mod(mod_id: str, appr_id: str, callout_text: str, pua_icon: str, amt: float):
+    appr = make_statmod_appearance(
+        appr_id=appr_id,
+        callout_text=callout_text,
+        desc=f"降低受到对应属性伤害 {amt * 100:.1f}%/层（最多10层）",
+        pua_icon=pua_icon,
+        color=AbilityColor.BLUE_DEFENSE,
+        show_callout=True,
+    )
+    mod = {
+        "id": mod_id,
+        "t": "passive",
+        "tm": "",
+        "tr": [],
+        "uit": [],
+        "pri": 0,
+        "trm": 0.0,
+        "trs": "",
+        "trr": "repeat",
+        "c": 1.0,
+        "m": float(amt),
+        "d": -1.0,
+        "s": "stack",
+        "ta": "self",
+        "mt": "buff",
+        "v": "",
+        "ms": "",
+        "st": 10,
+        "g": mod_id,
+        "gc": 0.0,
+        "gcv": "",
+        "rcv": "",
+        "ti": 0,
+        "a": [appr_id],
+        "au": [],
+        "rh": 0.0,
+        "ra": 0.0,
+    }
+    validate_appear(appr)
+    validate_statmod(mod)
+    return {mod_id: mod}, {appr_id: appr}
+
+
+def _make_pierce_mod(mod_id: str, appr_id: str, pct: float):
+    appr = make_statmod_appearance(
+        appr_id=appr_id,
+        callout_text="护甲穿透",
+        desc=f"获得 {int(round(pct * 100))}% 护甲穿透",
+        pua_icon="\uE409",
+        color=AbilityColor.ORANGE_DAMAGE,
+        show_callout=True,
+    )
+    mod = {
+        "id": mod_id,
+        "t": "passive",
+        "tm": "",
+        "tr": [],
+        "uit": [],
+        "pri": 0,
+        "trm": 0.0,
+        "trs": "",
+        "trr": "repeat",
+        "c": 1.0,
+        "m": float(pct),
+        "d": 2.5,
+        "s": "none",
+        "ta": "self",
+        "mt": "buff",
+        "v": "",
+        "ms": "",
+        "st": 1,
+        "g": mod_id,
+        "gc": 0.0,
+        "gcv": "",
+        "rcv": "",
+        "ti": 0,
+        "a": [appr_id],
+        "au": [],
+        "rh": 0.0,
+        "ra": 0.0,
+    }
+    validate_appear(appr)
+    validate_statmod(mod)
+    return {mod_id: mod}, {appr_id: appr}
+
+
+@register_bot(BOT_ID, name_zh="通天晓", desc="战术系最高指挥官，远程100%驱攻近战、双抗切换、全SP碎甲叠破甲穿甲与强力燃烧")
 def build_ultramagnus_abilities(base_hp: float = 30000.0, base_atk: float = 3000.0):
-    """根据基准属性生成通天晓专属能力修饰器。"""
     mods = {}
     appears = {}
 
-    # 1. ID 2865: SP1 命中施加 16.2% 破甲，持续 10.0s
-    m_sp1_break, a_sp1_break = make_armor_break_statmod(
-        mod_id="ultramagnus_sp1_armor_break",
-        duration=10.0,
-        break_amount=0.162,
+    # 1. 被动 驱散: 普通远程攻击 100% 驱散 1 个攻击增益或近战增益 (C 驱动)
+    m_rng_null, a_rng_null = make_nullify_statmod(
+        mod_id="ultramagnus_ranged_nullify",
+        target_categories=["attack_buff", "melee", "melee_buff"],
+        max_stacks_per_cat=1,
         chance=1.0,
-        trigger="onHit",
-        trigger_scope="level=Special1",
-        appr_id="appr_ultramagnus_sp1_armor_break",
-        callout_text="破甲",
-        show_callout=True,
-        pua_icon="\uE516",
-        color_hex="EF4444",
-        gradient_bottom="B91C1C",
-        stackable=True,
-        max_stacks=10,
-    )
-    mods.update(m_sp1_break)
-    appears.update(a_sp1_break)
-
-    # 2. ID 2880: SP2 第一击槌击 (hit 0) 施加 16.2% 破甲，持续 10.0s
-    m_sp2_break, a_sp2_break = make_armor_break_statmod(
-        mod_id="ultramagnus_sp2_armor_break",
-        duration=10.0,
-        break_amount=0.162,
-        chance=1.0,
-        trigger="onSpecial2Hit",
+        trigger="",
         trigger_scope="",
-        appr_id="appr_ultramagnus_sp2_armor_break",
-        callout_text="破甲",
-        show_callout=True,
-        pua_icon="\uE516",
-        color_hex="EF4444",
-        gradient_bottom="B91C1C",
-        stackable=True,
-        max_stacks=10,
+        appr_id="appr_ultramagnus_ranged_nullify",
+        callout_text="驱散",
+        pua_icon="\uE950",
     )
-    mods.update(m_sp2_break)
-    appears.update(a_sp2_break)
+    mods.update(m_rng_null)
+    appears.update(a_rng_null)
 
-    # 3. ID 2881: SP3 第一击槌击 (hit 0) 施加 16.2% 破甲，持续 10.0s
-    m_sp3_break, a_sp3_break = make_armor_break_statmod(
-        mod_id="ultramagnus_sp3_armor_break",
-        duration=10.0,
-        break_amount=0.162,
-        chance=1.0,
-        trigger="onSpecial3Hit",
-        trigger_scope="",
-        appr_id="appr_ultramagnus_sp3_armor_break",
-        callout_text="破甲",
-        show_callout=True,
-        pua_icon="\uE516",
-        color_hex="EF4444",
-        gradient_bottom="B91C1C",
-        stackable=True,
-        max_stacks=10,
-    )
-    mods.update(m_sp3_break)
-    appears.update(a_sp3_break)
+    # 2. 被动 抗性切换: 物理抗性 3.5%/层 (蓝色 E507) 与 能量抗性 2.5%/层 (蓝色 E506)
+    m_pres, a_pres = _make_resist_mod("ultramagnus_phys_resist", "appr_ultramagnus_phys_resist", "物理抗性", "\uE507", 0.035)
+    m_eres, a_eres = _make_resist_mod("ultramagnus_energy_resist", "appr_ultramagnus_energy_resist", "能量抗性", "\uE506", 0.025)
+    mods.update(m_pres)
+    appears.update(a_pres)
+    mods.update(m_eres)
+    appears.update(a_eres)
 
-    # 4. ID 2874: 重击命中 65% 几率燃烧 (80% 攻击力伤害，持续 12s)
-    burn_dmg = 0.80 * base_atk
-    m_h_burn, a_h_burn = make_burn_statmod(
-        mod_id="ultramagnus_heavy_burn",
-        duration=12.0,
-        total_dmg=burn_dmg,
-        chance=0.65,
-        trigger="onHit",
-        trigger_scope="level=Heavy",
-        appr_id="appr_ultramagnus_heavy_burn",
-        callout_text="燃烧",
-        pua_icon="\uE41D",
-    )
-    mods.update(m_h_burn)
-    appears.update(a_h_burn)
+    # 3. SP1 / SP2 护甲穿透 (50% / 75%)
+    m_sp1_ap, a_sp1_ap = _make_pierce_mod("ultramagnus_sp1_armor_pierce", "appr_ultramagnus_sp1_armor_pierce", 0.50)
+    m_sp2_ap, a_sp2_ap = _make_pierce_mod("ultramagnus_sp2_armor_pierce", "appr_ultramagnus_sp2_armor_pierce", 0.75)
+    mods.update(m_sp1_ap)
+    appears.update(a_sp1_ap)
+    mods.update(m_sp2_ap)
+    appears.update(a_sp2_ap)
 
-    # 5. ID 2875: SP2 第二下 (最后一下) 导弹命中 65% 几率燃烧 (80% 攻击力伤害，持续 12s)
-    m_sp2_burn, a_sp2_burn = make_burn_statmod(
-        mod_id="ultramagnus_sp2_burn",
-        duration=12.0,
-        total_dmg=burn_dmg,
-        chance=0.65,
-        trigger="onSpecial2Hit",
-        trigger_scope="",
-        appr_id="appr_ultramagnus_sp2_burn",
-        callout_text="燃烧",
-        pua_icon="\uE41D",
-    )
-    mods.update(m_sp2_burn)
-    appears.update(a_sp2_burn)
+    # 4. SP1 / SP2 / SP3 碎甲按护甲层数施加 16.2% 破甲 (10s, C 驱动)
+    for sp_tag in ("sp1", "sp2", "sp3"):
+        mid = f"ultramagnus_{sp_tag}_armor_break"
+        m_brk, a_brk = make_armor_break_statmod(
+            mod_id=mid,
+            duration=10.0,
+            break_amount=0.162,
+            chance=1.0,
+            trigger="",
+            trigger_scope="",
+            appr_id=f"appr_{mid}",
+            callout_text="破甲",
+            show_callout=True,
+            pua_icon="\uE516",
+            color_hex="EF4444",
+            gradient_bottom="B91C1C",
+            stackable=True,
+            max_stacks=20,
+        )
+        m_brk[mid]["s"] = "stack"
+        validate_statmod(m_brk[mid])
+        mods.update(m_brk)
+        appears.update(a_brk)
 
-    # 6. ID 2876: SP3 后面几下导弹命中 65% 几率燃烧 (80% 攻击力伤害，持续 12s)
-    m_sp3_burn, a_sp3_burn = make_burn_statmod(
-        mod_id="ultramagnus_sp3_burn",
-        duration=12.0,
-        total_dmg=burn_dmg,
-        chance=0.65,
-        trigger="onSpecial3Hit",
-        trigger_scope="",
-        appr_id="appr_ultramagnus_sp3_burn",
-        callout_text="燃烧",
-        pua_icon="\uE41D",
-    )
-    mods.update(m_sp3_burn)
-    appears.update(a_sp3_burn)
+    # 5. 重击 / SP2末击 / SP3末击 65% 概率燃烧 (80% ATK, 12s, C 驱动)
+    burn_dmg = float(round(0.80 * base_atk, 2))
+    for b_tag in ("heavy", "sp2", "sp3"):
+        mid = f"ultramagnus_{b_tag}_burn"
+        m_brn, a_brn = make_burn_statmod(
+            mod_id=mid,
+            duration=12.0,
+            total_dmg=burn_dmg,
+            chance=1.0,
+            trigger="",
+            trigger_scope="",
+            appr_id=f"appr_{mid}",
+            callout_text="燃烧",
+            stackable=True,
+            pua_icon="\uE41D",
+        )
+        mods.update(m_brn)
+        appears.update(a_brn)
 
     return mods, appears

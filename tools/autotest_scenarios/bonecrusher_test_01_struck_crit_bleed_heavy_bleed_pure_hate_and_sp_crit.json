@@ -1,0 +1,38 @@
+{
+  "active": true,
+  "name": "bonecrusher_test_01_struck_crit_bleed_heavy_bleed_pure_hate_and_sp_crit",
+  "banner": "碎骨魔 #1：敌放SP得8s重击/SP暴击增益、受近战暴击反伤流血、重击70%流血及纯粹仇恨与规避克制",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 20000,
+  "p0": { "bid": "bonecrusher_cin_rotf", "mana": 0.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "sideswipe_gs", "mana": 2.0, "hp_ratio": 1.0 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 3000 },
+    { "action": "HEAVY", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 1200 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 4000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 300 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2400 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 8000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "bonecrusher_sp_crit_buff", "min_count": 1 },
+      { "target": "P1", "mod_substr": "bonecrusher_heavy_bleed", "min_count": 1 },
+      { "target": "P0", "mod_substr": "bonecrusher_hate_atk_buff", "min_count": 1 },
+      { "target": "P1", "mod_substr": "bonecrusher_anti_evade", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "BONECRUSHER_SP_CRIT:", "min_count": 1 }
+    ]
+  }
+}

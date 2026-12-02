@@ -96,14 +96,15 @@ def build_sideswipe_abilities(base_hp: float = 26794.0, base_atk: float = 2698.0
     buffs = {}
 
     # -------------------------------------------------------------------------
-    # 1. SP1 暴击几率 (+25.5%, 持续 2.5 秒) (ID: 2836 - 既有保留)
+    # 1. SP1 暴击几率 (+25.5%, 技能结束即消失) (ID: 2836)
     # -------------------------------------------------------------------------
     m1, a1 = make_crit_rate_statmod(
         mod_id="sideswipe_s1_crit_rate",
-        duration=2.5,
+        duration=5.0,
         crit_bonus=0.255,
         chance=1.0,
-        trigger="onSpecial1Activate",
+        trigger="",
+        trigger_scope="",
         callout_text="暴击几率",
         pua_icon="\uE40D",
     )
@@ -160,11 +161,15 @@ def build_sideswipe_abilities(base_hp: float = 26794.0, base_atk: float = 2698.0
     appears.update(a4)
 
     # -------------------------------------------------------------------------
-    # 5. SP3 驱散 (60% 几率驱散一个正面增益) (ID: 2837 - 既有保留)
+    # 5. SP3 驱散 (除最后一击外每击 60% 几率驱散一个正面增益) (ID: 2837)
     # -------------------------------------------------------------------------
     m5, a5 = make_nullify_statmod(
         mod_id="sideswipe_s3_nullify",
-        target_categories=["melee", "ranged", "special"],
+        target_categories=[
+            "attack_buff", "melee", "melee_buff", "ranged", "ranged_buff",
+            "special", "armor_up", "shield", "crit_rate", "crit_damage",
+            "power_gain", "heal", "unstoppable", "evade_melee", "evade_ranged",
+        ],
         max_stacks_per_cat=1,
         chance=0.60,
         trigger="onHit",
@@ -203,7 +208,7 @@ def build_sideswipe_abilities(base_hp: float = 26794.0, base_atk: float = 2698.0
         "c": 1.0,
         "m": 0.0,
         "d": -1.0,
-        "s": "none",
+        "s": "stack",
         "ta": "self",
         "mt": "buff",
         "v": "",
@@ -271,8 +276,8 @@ def build_sideswipe_abilities(base_hp: float = 26794.0, base_atk: float = 2698.0
     # -------------------------------------------------------------------------
     appr_crit_stack = make_statmod_appearance(
         appr_id="appr_sideswipe_crit_rate_stack",
-        callout_text="暴击强化",
-        desc="暴击获得3.8%暴击率增益，可叠加",
+        callout_text="暴击率增益",
+        desc="暴击获得3.8%暴击率增益，可叠加；被击倒时失去5层",
         pua_icon="\uE40D",
         color=AbilityColor.ORANGE_DAMAGE,
         show_callout=True,
@@ -281,16 +286,16 @@ def build_sideswipe_abilities(base_hp: float = 26794.0, base_atk: float = 2698.0
         "id": "sideswipe_crit_rate_stack",
         "t": "crit_rate",
         "tm": "",
-        "tr": ["onCrit"],
-        "uit": ["onCrit"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",
         "trr": "repeat",
         "c": 1.0,
         "m": 0.038,
-        "d": 15.0,
-        "s": "none",
+        "d": -1.0,
+        "s": "stack",
         "ta": "self",
         "mt": "buff",
         "v": "",
@@ -451,7 +456,7 @@ def build_sideswipe_abilities(base_hp: float = 26794.0, base_atk: float = 2698.0
     # -------------------------------------------------------------------------
     appr_evade_dash = make_statmod_appearance(
         appr_id="appr_sideswipe_evade_dash_crit_damage",
-        callout_text="暴伤强化",
+        callout_text="暴击伤害",
         desc="闪避前冲攻击触发，暴击伤害提升108%，持续6秒",
         pua_icon="\uE906",
         color=AbilityColor.ORANGE_DAMAGE,

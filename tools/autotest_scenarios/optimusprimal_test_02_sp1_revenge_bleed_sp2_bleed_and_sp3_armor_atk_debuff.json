@@ -1,0 +1,45 @@
+{
+  "active": true,
+  "name": "optimusprimal_test_02_sp1_revenge_bleed_sp2_bleed_and_sp3_armor_atk_debuff",
+  "banner": "猩猩队长 #2：SP3叠10层护甲及32s减攻、SP2后续击50%流血、SP1血债血偿流血增伤",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 22000,
+  "p0": {
+    "bid": "optimusprimal_bw_mp32",
+    "mana": 3.0,
+    "hp_ratio": 1.0,
+    "initial_buffs": [
+      { "id": "optimusprimal_sp1_bleed", "dur": 2.0, "stacks": 2 }
+    ]
+  },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5800 },
+    { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3800 },
+    { "action": "SET_MANA", "target": "P0", "mana": 1.0 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4500 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 22000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "optimusprimal_passive_armor_up", "min_count": 10 },
+      { "target": "P1", "mod_substr": "optimusprimal_sp3_atk_debuff", "min_count": 1 },
+      { "target": "P1", "mod_substr": "optimusprimal_sp1_bleed", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "PRIMAL_SP3:", "min_count": 1 },
+      { "substr": "PRIMAL_SP1_REVENGE:", "min_count": 1 }
+    ]
+  }
+}

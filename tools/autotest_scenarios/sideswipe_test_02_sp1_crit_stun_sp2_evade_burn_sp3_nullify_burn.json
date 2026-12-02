@@ -1,0 +1,47 @@
+{
+  "active": true,
+  "name": "sideswipe_test_02_sp1_crit_stun_sp2_evade_burn_sp3_nullify_burn",
+  "banner": "横炮 #2：SP1加暴结束即消+40%晕、SP2近战规避+80%烧、SP3前段驱散+末击100%烧",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 24000,
+  "p0": { "bid": "sideswipe_gs", "mana": 1.0, "hp_ratio": 1.0 },
+  "p1": {
+    "bid": "ironhide_gs_kabam",
+    "mana": 0.0,
+    "hp_ratio": 1.0,
+    "initial_buffs": [
+      { "id": "ironhide_gs_passive_armor_up", "dur": 22.0, "stacks": 3 }
+    ]
+  },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3200 },
+    { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3800 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5500 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 24000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "sideswipe_s1_crit_rate", "min_count": 1 },
+      { "target": "P0", "mod_substr": "sideswipe_s2_melee_evade", "min_count": 1 },
+      { "target": "P1", "mod_substr": "sideswipe_s2_burn", "min_count": 1 },
+      { "target": "P1", "mod_substr": "sideswipe_s3_burn", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "SIDESWIPE_SP1: P0 exited SP1 -> cleared sideswipe_s1_crit_rate", "min_count": 1 },
+      { "substr": "SIDESWIPE_SP2_BURN: last hit burned P1", "min_count": 1 },
+      { "substr": "SIDESWIPE_SP3_BURN: last hit burned P1", "min_count": 1 }
+    ]
+  }
+}

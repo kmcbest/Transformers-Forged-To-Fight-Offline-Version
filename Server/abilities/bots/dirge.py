@@ -153,7 +153,7 @@ def build_dirge_abilities(base_hp: float = 44950.0, base_atk: float = 2945.0):
         "c": 1.0,
         "m": 1.0,
         "d": -1.0,
-        "s": "none",
+        "s": "stack",
         "ta": "opponent",
         "mt": "debuff",
         "v": "",
@@ -190,6 +190,8 @@ def build_dirge_abilities(base_hp: float = 44950.0, base_atk: float = 2945.0):
         gradient_bottom="D97706",
         stackable=False,
     )
+    m_sig["dirge_sig_mockery"]["t"] = "passive"
+    validate_statmod(m_sig["dirge_sig_mockery"])
     mods.update(m_sig)
     appears.update(a_sig)
 
@@ -264,6 +266,7 @@ def build_dirge_abilities(base_hp: float = 44950.0, base_atk: float = 2945.0):
     m_bleed["dirge_fear_bleed"]["tr"] = []
     m_bleed["dirge_fear_bleed"]["uit"] = []
     m_bleed["dirge_fear_bleed"]["trs"] = ""
+    m_bleed["dirge_fear_bleed"]["s"] = "stack"
     mods.update(m_bleed)
     appears.update(a_bleed)
 
@@ -309,7 +312,7 @@ def build_dirge_abilities(base_hp: float = 44950.0, base_atk: float = 2945.0):
     }
     mod_debuff = {
         "id": "dirge_evade_atk_debuff",
-        "t": "attack_debuff",
+        "t": "passive",
         "tm": "",
         "tr": [],
         "uit": [],
@@ -318,9 +321,9 @@ def build_dirge_abilities(base_hp: float = 44950.0, base_atk: float = 2945.0):
         "trs": "",
         "trr": "repeat",
         "c": 1.0,
-        "m": -0.40,
+        "m": 0.40,
         "d": 5.0,
-        "s": "none",
+        "s": "stack",
         "ta": "opponent",
         "mt": "debuff",
         "v": "",
@@ -356,9 +359,11 @@ def build_dirge_abilities(base_hp: float = 44950.0, base_atk: float = 2945.0):
         color_hex="F59E0B",
         gradient_bottom="D97706",
     )
+    m_cdmg["dirge_bleed_crit_dmg"]["t"] = "passive"
     m_cdmg["dirge_bleed_crit_dmg"]["tr"] = []
     m_cdmg["dirge_bleed_crit_dmg"]["uit"] = []
     m_cdmg["dirge_bleed_crit_dmg"]["trs"] = ""
+    validate_statmod(m_cdmg["dirge_bleed_crit_dmg"])
     mods.update(m_cdmg)
     appears.update(a_cdmg)
 
@@ -423,7 +428,7 @@ def build_dirge_abilities(base_hp: float = 44950.0, base_atk: float = 2945.0):
         duration=3.0,
         attack_bonus=0.35,
         chance=1.0,
-        trigger="onSpecial1Activate",
+        trigger="",
         appr_id="appr_dirge_sp1_fear_boost",
         callout_text="特殊伤害",
         show_callout=True,
@@ -431,6 +436,10 @@ def build_dirge_abilities(base_hp: float = 44950.0, base_atk: float = 2945.0):
         color_hex="F97316",
         gradient_bottom="C2410C",
     )
+    m_sp1["dirge_sp1_fear_boost"]["t"] = "passive"
+    m_sp1["dirge_sp1_fear_boost"]["tr"] = []
+    m_sp1["dirge_sp1_fear_boost"]["uit"] = []
+    validate_statmod(m_sp1["dirge_sp1_fear_boost"])
     mods.update(m_sp1)
     appears.update(a_sp1)
 
@@ -505,8 +514,8 @@ def build_dirge_abilities(base_hp: float = 44950.0, base_atk: float = 2945.0):
         "id": "dirge_sp3_fear_empower",
         "t": "passive",
         "tm": "",
-        "tr": ["onSpecial3Hit"],
-        "uit": ["onSpecial3Hit"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
         "trs": "",

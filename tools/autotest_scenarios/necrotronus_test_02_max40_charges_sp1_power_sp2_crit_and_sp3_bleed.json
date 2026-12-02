@@ -1,0 +1,44 @@
+{
+  "active": true,
+  "name": "necrotronus_test_02_max40_charges_sp1_power_sp2_crit_and_sp3_bleed",
+  "banner": "亡灵天尊 #2：觉醒40层上限、SP1/SP2/SP3命中分别耗10/15/20充能并触发退出势不可挡与对应效果",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 22000,
+  "p0": {
+    "bid": "necrotronus_gs_kabam",
+    "mana": 1.0,
+    "hp_ratio": 1.0,
+    "initial_buffs": [
+      { "id": "necrotronus_titan_charge", "dur": -1.0, "stacks": 40 }
+    ]
+  },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3000 },
+    { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3200 },
+    { "action": "APPLY_BUFF", "target": "P0", "id": "necrotronus_titan_charge", "dur": -1.0, "stacks": 10 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5800 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 22000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "necrotronus_overwhelming_power", "min_count": 2 },
+      { "target": "P0", "mod_substr": "necrotronus_signature_outrage", "min_count": 2 }
+    ],
+    "must_log_substrings": [
+      { "substr": "NECROTRONUS_OVERWHELMING_EXIT:", "min_count": 1 }
+    ]
+  }
+}

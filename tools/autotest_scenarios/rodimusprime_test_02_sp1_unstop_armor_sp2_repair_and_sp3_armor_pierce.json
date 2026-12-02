@@ -1,0 +1,53 @@
+{
+  "active": true,
+  "name": "rodimusprime_test_02_sp1_unstop_armor_sp2_repair_and_sp3_armor_pierce",
+  "banner": "补天士 #2：SP1驱散霸体与结束得50%护甲、SP2/SP3低血量按比例修复及每击双驱与SP3满破甲穿透",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 22000,
+  "p0": { "bid": "rodimusprime_gs_mp09", "mana": 1.5, "hp_ratio": 0.04 },
+  "p1": { "bid": "tantrum_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3400 },
+    { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3600 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 200 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "tantrum_block_unstoppable", "dur": 6.0, "stacks": 1 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "tantrum_dash_melee_buff", "dur": 6.0, "stacks": 2 },
+    { "action": "WAIT", "duration_ms": 3600 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "tantrum_passive_armor", "dur": 8.0, "stacks": 2 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "tantrum_dash_melee_buff", "dur": 8.0, "stacks": 2 },
+    { "action": "WAIT", "duration_ms": 12000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "rodimus_sp1_armor_up", "min_count": 1 },
+      { "target": "P0", "mod_substr": "rodimus_sp2_repair", "min_count": 1 },
+      { "target": "P1", "mod_substr": "rodimus_sp2_nullify", "min_count": 1 },
+      { "target": "P0", "mod_substr": "rodimus_sp3_repair", "min_count": 1 },
+      { "target": "P0", "mod_substr": "rodimus_sp3_armor_pierce", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "RODIMUS_SP1_UNSTOP:", "min_count": 1 },
+      { "substr": "RODIMUS_SP1_ARMOR:", "min_count": 1 },
+      { "substr": "RODIMUS_SP2_REPAIR:", "min_count": 1 },
+      { "substr": "RODIMUS_SP2_NULLIFY:", "min_count": 1 },
+      { "substr": "RODIMUS_SP3_PIERCE:", "min_count": 1 },
+      { "substr": "RODIMUS_SP3_REPAIR:", "min_count": 1 }
+    ]
+  }
+}

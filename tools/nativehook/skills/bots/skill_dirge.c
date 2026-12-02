@@ -246,8 +246,18 @@ static void dirge_on_opponent_block_state(int opponent_index, int entered) {
     }
 }
 
+static void dirge_grant_grim_mockery(int dirge_p, const char* source) {
+    if (dirge_p < 0 || dirge_p >= 2) return;
+    skill_apply_buff_dur(dirge_p, "dirge_sig_mockery", 5.0f);
+    s_mockery_dispel_reduction[dirge_p] = 1;
+    skill_overlay("[%s] 冷酷嘲讽！+60%% 攻击力(5秒)，对手驱散几率-10%%！",
+                  dirge_p == 0 ? "挽歌" : "敌方挽歌");
+    skill_log("DIRGE: %s under fear -> Activated Grim Mockery (+60%% ATK, -10%% dispel chance)", source);
+}
+
 // 闪避检定回调 (觉醒：冷酷嘲讽)
 static int dirge_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
+    (void)out_evade;
     if (!ctx) return 0;
     if (ctx->bot_id && strstr(ctx->bot_id, "dirge") != NULL) {
         int p = ctx->player_index;
@@ -256,18 +266,24 @@ static int dirge_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
         // 若为近战攻击且挽歌成功规避
         if (!ctx->is_ranged && (ctx->original_evade_result || ctx->force_guaranteed)) {
             if (s_fear_active[opp]) {
-                // 激活冷酷嘲讽：+60% 攻击力增益持续 5 秒 (不可叠加，可刷新)
-                skill_apply_buff_dur(p, "dirge_sig_mockery", 5.0f);
-                // 对方驱散恐惧的概率降低 10%，直到下次成功驱散后恢复
-                s_mockery_dispel_reduction[p] = 1;
-
-                skill_overlay("[%s] 闪避近战！冷酷嘲讽：+60%% 攻击力(5秒)，对手驱散几率-10%%！",
-                              p == 0 ? "挽歌" : "敌方挽歌");
-                skill_log("DIRGE: Evaded melee under fear! Activated Grim Mockery (+60%% ATK, -10%% dispel chance)");
+                dirge_grant_grim_mockery(p, "Evaded melee");
             }
         }
     }
     return 0;
+}
+
+// 打击终态结算回调 (对手近战攻击落空/被躲过时触发觉醒：冷酷嘲讽)
+static void dirge_on_attack_ended(SkillAttackEndContext* ctx) {
+    if (!ctx || !ctx->is_missed) return;
+    if (!ctx->target_bot_id || strstr(ctx->target_bot_id, "dirge") == NULL) return;
+    int dirge_p = ctx->target_player_index;
+    int opp = ctx->attacker_player_index;
+    if (opp < 0 || opp >= 2 || dirge_p < 0 || dirge_p >= 2) return;
+    int is_melee = (ctx->attack_level == 1 || ctx->attack_level == 2 || ctx->attack_level == 4);
+    if (is_melee && s_fear_active[opp]) {
+        dirge_grant_grim_mockery(dirge_p, "Opponent melee whiff");
+    }
 }
 
 // 命中伤害与状态转换回调
@@ -303,7 +319,7 @@ static void dirge_on_hit_connected(SkillHitContext* ctx) {
                 float base_chance = 0.0f;
                 if (ctx->action_type == 1) {
                     base_chance = 0.20f; // 轻攻击 20% 几率
-                } else if (ctx->action_type == 2) {
+                } else if (ctx->action_type == 2 || ctx->action_type == 32) {
                     base_chance = 0.40f; // 中等攻击 40% 几率
                 }
 
@@ -342,11 +358,14 @@ static void dirge_on_hit_connected(SkillHitContext* ctx) {
             }
         }
 
-        // c) 处于恐惧状态的对手身上有攻击减益时，承受伤害削减 40%
-        if (skill_has_buff(opp, "dirge_evade_atk_debuff")) {
-            ctx->modified_damage *= 0.60f;
-            skill_log("DIRGE: Feared opponent attack damage reduced by 40%% (%.1f -> %.1f)",
-                      ctx->base_damage, ctx->modified_damage);
+        // c) 处于恐惧状态的对手身上有攻击减益时，按层数削减伤害 (每层 -40%)
+        int atk_deb_cnt = skill_count_buffs(opp, "dirge_evade_atk_debuff");
+        if (atk_deb_cnt > 0) {
+            float mult = 1.0f - 0.40f * (float)atk_deb_cnt;
+            if (mult < 0.15f) mult = 0.15f;
+            ctx->modified_damage *= mult;
+            skill_log("DIRGE: Feared opponent attack damage reduced by 40%% (stacks=%d, %.1f -> %.1f)",
+                      atk_deb_cnt, ctx->base_damage, ctx->modified_damage);
         }
     }
 
@@ -432,16 +451,30 @@ static int dirge_on_power_gain_rate(int player_index, float* out_mult) {
     return 0;
 }
 
-// 特殊攻击动作发起回调 (SP1 橙色图标展示)
+// 必杀技状态机进出回调 (SP1 恐惧增伤图标触发)
+static void dirge_on_special_state(int player_index, int sp_level, int entered) {
+    if (player_index < 0 || player_index >= 2) return;
+    const char* bid = skill_get_bot_id(player_index);
+    if (!bid || strstr(bid, "dirge") == NULL) return;
+    if (sp_level == 1 && entered) {
+        int opp = 1 - player_index;
+        if (s_fear_active[opp]) {
+            skill_apply_buff_dur(player_index, "dirge_sp1_fear_boost", 3.0f);
+            skill_log("DIRGE: SP1 started against feared opponent, displayed orange boost icon");
+        }
+    }
+}
+
+// 特殊攻击动作发起回调 (SP1 橙色图标兜底)
 static void dirge_on_attack_start(int player_index, int action_type) {
     if (player_index < 0 || player_index >= 2) return;
     const char* bid = skill_get_bot_id(player_index);
     if (!bid || strstr(bid, "dirge") == NULL) return;
 
-    // SP1 发动时 (action_type == 16)
-    if (action_type == 16) {
+    // SP1 发动时 (action_type == 16 || 0x201)
+    if (action_type == 16 || action_type == 0x201) {
         int opp = 1 - player_index;
-        if (s_fear_active[opp]) {
+        if (s_fear_active[opp] && !skill_has_buff(player_index, "dirge_sp1_fear_boost")) {
             skill_apply_buff_dur(player_index, "dirge_sp1_fear_boost", 3.0f);
             skill_log("DIRGE: SP1 started against feared opponent, displayed orange boost icon");
         }
@@ -469,6 +502,7 @@ static void dirge_on_fight_reset(int player_index) {
 
 BotSkillModule g_module_dirge = {
     .bot_prefix              = "dirge",
+    .display_name_zh         = "挽歌",
     .on_hit_connected        = dirge_on_hit_connected,
     .on_buff_gated           = NULL,
     .on_buff_applied         = NULL,
@@ -485,4 +519,6 @@ BotSkillModule g_module_dirge = {
     .on_opponent_dodge_enter = dirge_on_opponent_dodge_enter,
     .on_hitreact_enter       = NULL,
     .on_attack_start         = dirge_on_attack_start,
+    .on_attack_ended         = dirge_on_attack_ended,
+    .on_special_state        = dirge_on_special_state,
 };

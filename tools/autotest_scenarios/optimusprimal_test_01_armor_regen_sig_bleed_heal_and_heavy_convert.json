@@ -1,0 +1,43 @@
+{
+  "active": true,
+  "name": "optimusprimal_test_01_armor_regen_sig_bleed_heal_and_heavy_convert",
+  "banner": "猩猩队长 #1：6s无甲回甲、赛高流血缩短及过期回血、重击护甲转近战与格挡抗暴",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 0,
+  "max_duration_ms": 22000,
+  "p0": { "bid": "optimusprimal_bw_mp32", "mana": 0.0, "hp_ratio": 0.70 },
+  "p1": { "bid": "sideswipe_cin_rotf", "mana": 0.0, "hp_ratio": 1.0 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 6400 },
+    { "action": "APPLY_BUFF", "target": "P0", "id": "optimusprimal_passive_armor_up", "dur": -1.0, "stacks": 4 },
+    { "action": "APPLY_BUFF", "target": "P0", "id": "optimusprimal_sp1_bleed", "dur": 4.0, "stacks": 1 },
+    { "action": "WAIT", "duration_ms": 3400 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1400 },
+    { "action": "BLOCK", "duration_ms": 3200 },
+    { "action": "LIGHT", "repeat": 3 },
+    { "action": "WAIT", "duration_ms": 3000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 12200 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 6000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "optimusprimal_passive_armor_up", "min_count": 2 },
+      { "target": "P0", "mod_substr": "optimusprimal_convert_melee_buff", "min_count": 1 },
+      { "target": "P0", "mod_substr": "optimusprimal_sig_heal", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "PRIMAL_REGEN_ARMOR:", "min_count": 1 },
+      { "substr": "PRIMAL_SIG_DUR:", "min_count": 1 },
+      { "substr": "PRIMAL_SIG_HEAL:", "min_count": 1 },
+      { "substr": "PRIMAL_CONVERT:", "min_count": 1 }
+    ]
+  }
+}

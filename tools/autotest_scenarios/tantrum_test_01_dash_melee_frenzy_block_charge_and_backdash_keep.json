@@ -1,0 +1,52 @@
+{
+  "active": true,
+  "name": "tantrum_test_01_dash_melee_frenzy_block_charge_and_backdash_keep",
+  "banner": "野牛 #1：前冲叠近战、无霸体后闪清零、3层狂暴+70%暴击及净化减益、防御1.5s变黄霸体后闪保留",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 22000,
+  "p0": {
+    "bid": "tantrum_gs_kabam",
+    "mana": 0.0,
+    "hp_ratio": 1.0,
+    "initial_buffs": [
+      { "id": "tantrum_sp1_burn", "dur": 8.0, "stacks": 1 }
+    ]
+  },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 3 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "BLOCK", "duration_ms": 1400 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 22000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "tantrum_dash_melee_buff", "min_count": 3 },
+      { "target": "P0", "mod_substr": "tantrum_sig_frenzy", "min_count": 1 },
+      { "target": "P0", "mod_substr": "tantrum_block_unstoppable", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "TANTRUM_FRENZY:", "min_count": 1 },
+      { "substr": "TANTRUM_UNSTOP:", "min_count": 1 },
+      { "substr": "TANTRUM_BACKDASH:", "min_count": 2 }
+    ]
+  }
+}

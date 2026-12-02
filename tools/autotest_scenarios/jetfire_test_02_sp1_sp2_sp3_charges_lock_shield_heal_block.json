@@ -1,0 +1,55 @@
+{
+  "active": true,
+  "name": "jetfire_test_02_sp1_sp2_sp3_charges_lock_shield_heal_block",
+  "banner": "天火 #2：SP1远程+能量锁定、SP2护盾+15s禁疗(克救护车)、SP3转震击与+3充能",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 28000,
+  "p0": {
+    "bid": "jetfire_gs_leader2014",
+    "mana": 3.0,
+    "hp_ratio": 1.0,
+    "initial_buffs": [
+      { "id": "jetfire_energy_charge", "dur": -1.0, "stacks": 6 }
+    ]
+  },
+  "p1": { "bid": "ratchet_gs_g1", "mana": 2.0, "hp_ratio": 0.50 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3000 },
+    { "action": "RANGED", "repeat": 2 },
+    { "action": "APPLY_BUFF", "target": "P0", "id": "jetfire_energy_charge", "dur": -1.0, "stacks": 5 },
+    { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4200 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5000 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 5800 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 18000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "jetfire_sp1_ranged_buff", "min_count": 1 },
+      { "target": "P1", "mod_substr": "jetfire_sp1_power_lock", "min_count": 1 },
+      { "target": "P0", "mod_substr": "jetfire_sp2_shield", "min_count": 5 },
+      { "target": "P1", "mod_substr": "jetfire_sp2_heal_block", "min_count": 1 },
+      { "target": "P1", "mod_substr": "jetfire_sp3_shock", "min_count": 3 }
+    ],
+    "must_log_substrings": [
+      { "substr": "JETFIRE_SP1: P0 consumed 6 charges", "min_count": 1 },
+      { "substr": "JETFIRE_SP2: P0 consumed 5 charges", "min_count": 1 },
+      { "substr": "JETFIRE_SP3: P0 converted 3 charges into shock stacks", "min_count": 1 }
+    ]
+  }
+}

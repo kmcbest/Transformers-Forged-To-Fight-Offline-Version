@@ -1,0 +1,43 @@
+{
+  "active": true,
+  "name": "tantrum_test_02_sp1_burn_sp2_stun_sp3_unstop_and_accelerated_charge",
+  "banner": "野牛 #2：SP3获7.5s霸体与3层近战、10层近战防御0.3s极速霸体、SP1燃烧及SP2眩晕",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 22000,
+  "p0": { "bid": "tantrum_gs_kabam", "mana": 3.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5800 },
+    { "action": "APPLY_BUFF", "target": "P0", "id": "tantrum_dash_melee_buff", "dur": -1.0, "stacks": 7 },
+    { "action": "SET_MANA", "target": "P0", "mana": 1.0 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3000 },
+    { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3500 },
+    { "action": "BLOCK", "duration_ms": 600 },
+    { "action": "WAIT", "duration_ms": 2000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 22000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "tantrum_sp3_unstoppable", "min_count": 1 },
+      { "target": "P0", "mod_substr": "tantrum_sp3_melee_buff", "min_count": 3 },
+      { "target": "P1", "mod_substr": "tantrum_sp1_burn", "min_count": 1 },
+      { "target": "P1", "mod_substr": "tantrum_sp2_stun", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "TANTRUM_SP3:", "min_count": 1 },
+      { "substr": "TANTRUM_SP1_BURN:", "min_count": 1 },
+      { "substr": "TANTRUM_SP2_STUN:", "min_count": 1 }
+    ]
+  }
+}

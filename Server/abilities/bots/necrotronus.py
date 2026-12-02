@@ -99,7 +99,7 @@ def build_necrotronus_abilities(base_hp: float = 35484.0, base_atk: float = 2519
     )
     mod_titan_charge = {
         "id": "necrotronus_titan_charge",
-        "t": "attack_rating",
+        "t": "attack_buff",
         "tm": "",
         "ta": "self",
         "tr": [],
@@ -111,7 +111,7 @@ def build_necrotronus_abilities(base_hp: float = 35484.0, base_atk: float = 2519
         "c": 1.0,
         "m": 0.015,
         "d": -1.0,
-        "s": "none",
+        "s": "stack",
         "mt": "buff",
         "v": "",
         "ms": "",
@@ -305,11 +305,11 @@ def build_necrotronus_abilities(base_hp: float = 35484.0, base_atk: float = 2519
         "t": "crit_rate",
         "tm": "",
         "ta": "self",
-        "tr": ["onHit"],
-        "uit": ["onHit"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
-        "trs": "level=Heavy",
+        "trs": "",
         "trr": "repeat",
         "c": 1.0,
         "m": 0.01,
@@ -466,16 +466,16 @@ def build_necrotronus_abilities(base_hp: float = 35484.0, base_atk: float = 2519
     # -------------------------------------------------------------------------
     # 10. [ID: 3200] SP3 - 终极流血 (Ultimate Bleed)
     # -------------------------------------------------------------------------
-    bleed_sp3_dmg = base_atk * 0.40
+    bleed_sp3_dmg = float(round(base_atk * 0.40, 2))
     m_sp3, a_sp3 = make_bleed_statmod(
         mod_id="necrotronus_sp3_bleed",
         duration=7.0,
         total_dmg=bleed_sp3_dmg,
-        chance=0.85,
+        chance=1.0,
         trigger="",
         trigger_scope="",
         appr_id="appr_necrotronus_sp3_bleed",
-        callout_text="终极流血",
+        callout_text="流血",
         stackable=False,
     )
     mods.update(m_sp3)
