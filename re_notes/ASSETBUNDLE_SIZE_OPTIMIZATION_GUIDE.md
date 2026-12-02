@@ -50,23 +50,25 @@
 | **`ASTC_RGBA_6x6`** | `56` | 3.56 bpp | **0.45 MB** | **1.78 MB** | 需 GPU 支持 ASTC（主流现代安卓均支持，极老机型慎用） |
 
 > [!WARNING]
-> **避坑提醒（实测踩坑）**：
-> 1. **不要在 UnityPy 1.25.4 中使用 `TextureFormat.RGB565` 编码**：实测 `Texture2DConverter.image_to_texture2d(img, TextureFormat.RGB565)` 会回退输出 3 字节/像素（未降体积）。请一律改用 **`ETC2_RGB` / `ETC2_RGBA8`**。
-> 2. **法线贴图 (`_NM`) 严禁做 DXT5nm 通道交换**：TFTF 角色 Shader 直接按 RGB 读取切线空间法线（官方包法线亦为标准 RGB），直接用 `ETC2_RGB`（或追求高光曲面极致平滑时用 `ETC2_RGBA8`）编码原始 RGB 法线即可。
-> 3. **Mipmap 建议**：给角色主贴图开启自动 Mipmap（不强行写死 `mipmap_count=1`，或按分辨率生成完整 mip 链）仅增加 33% 体积，却能彻底消除战斗拉远时的贴图噪点闪烁（Shimmering）。
+> **避坑提醒（实机踩坑铁律）**：
+> 1. **`RAOE` 与 `NM` 严禁使用 `ETC_RGB4` / `ETC2_RGB`**：`ETC1/ETC2` 是按 4×4 像素块共享亮度调制的压缩算法。`RAOE` 的三通道（R=粗糙度、G=AO、B=自发光）互不相关，实测给赛天骄 `RAOE` 用 `ETC_RGB4` 会将亮黄自发光（B）剧烈串扰进粗糙度（R，最大误差 **101/255**），导致银灰金属反射斑驳发土！官方 Kabam 也**仅给 Albedo (`_a`) 用 `ETC_RGB4`，`NM` 与 `RAOE` 一律用无串扰格式**。
+> 2. **不要在 UnityPy 1.25.4 中使用 `TextureFormat.RGB565` 编码**：实测 `Texture2DConverter.image_to_texture2d(img, TextureFormat.RGB565)` 会回退输出 3 字节/像素（未降体积）。`NM` 与 `RAOE` 请直接使用无损无串扰的 **`TextureFormat.RGB24`**（搭配 `512×512` 或 `1024×1024` 体积同样极小）。
+> 3. **法线贴图 (`_NM`) 严禁做 DXT5nm 通道交换**：TFTF 角色 Shader 直接按 RGB 读取切线空间法线（官方包法线亦为标准 RGB）。
+> 4. **通用现成脚本**：直接使用 [compress_character_bundle.py](../tools/compress_character_bundle.py)（已内置上述全部防串扰策略与 `.resS` 紧缩逻辑）。
 
-#### 推荐分辨率与格式配置表（平衡画质与体积的黄金档）
+#### 推荐分辨率与格式配置表（实机验证通过的黄金档）
 
-| 贴图类型 | 推荐分辨率（标准档） | 推荐分辨率（高清档） | 推荐压缩格式 | 单张原始大小（标准 / 高清） |
-| :--- | :---: | :---: | :---: | :---: |
-| **人形主色 Albedo (`_main_a`)** | `1024×1024` | `2048×2048` | `ETC2_RGB`（含透明用 `ETC2_RGBA8`） | **0.50 MB** / 2.00 MB |
-| **人形法线 Normal (`_main_NM`)** | `1024×1024` | `1024×1024` | `ETC2_RGB`（高要求可 `ETC2_RGBA8`） | **0.50 MB** / 1.00 MB |
-| **人形 RAOE (`_main_RAOE`)** | `512×512` | `1024×1024` | `ETC2_RGB` | **0.13 MB** / 0.50 MB |
-| **载具主色 Albedo (`_veh_a`)** | `1024×1024` | `1024×1024` | `ETC2_RGB` | **0.50 MB** / 0.50 MB |
-| **载具法线 / RAOE** | `512×512` | `1024×1024` | `ETC2_RGB` | **0.13 MB** / 0.50 MB |
-| **武器 Albedo / NM / RAOE** | `512×512` | `512×512` | `ETC2_RGB` | **0.13 MB** / 0.13 MB |
+| 贴图类型 | 推荐分辨率 | 推荐压缩格式 | 单张原始大小 | 说明 |
+| :--- | :---: | :---: | :---: | :--- |
+| **人形主色 Albedo (`_main_a`)** | `2048×2048`（或 `1024`） | **`ETC_RGB4`**（含透明用 `ETC2_RGBA8`） | **2.00 MB** / 0.50 MB | 官方同款 4 bpp，保 2K 清晰度 |
+| **人形法线 Normal (`_main_NM`)** | `1024×1024` | **`RGB24`（无损无串扰）** | **3.00 MB** | 保住机械金属倒角锐利高光 |
+| **人形 RAOE (`_main_RAOE`)** | `512×512` | **`RGB24`（无损无串扰）** | **0.75 MB** | 0 通道串扰，彻底杜绝金属发土 |
+| **载具主色 Albedo (`_veh_a`)** | `1024×1024` | **`ETC_RGB4`** | **0.50 MB** | 官方同款 4 bpp |
+| **载具法线 / RAOE** | `512×512` | **`RGB24`（无损无串扰）** | **0.75 MB** | 0 串扰、0 块状伪影 |
+| **武器 Albedo (`_wpns_a`)** | `512×512` | **`ETC_RGB4`** | **0.13 MB** | 极省空间 |
+| **武器 NM / RAOE** | `256×256` | **`RGB24`（无损无串扰）** | **0.19 MB** | 与官方武器 256×256 对齐 |
 
-> 仅靠这一项，整套 8 张角色贴图的原始数据就会从 **78–88 MB 骤降到 2.1–5.0 MB**！
+> 实测赛天骄按此配置从 **`40.54 MB → 7.71 MB` (-81.0%)**，小淘气从 **`45.65 MB → 8.85 MB` (-80.6%)**，无任何通道串扰！
 
 #### `replace_texture` 改造代码模板（直接替换原有 `RGBA32/RGB24` 逻辑）
 
@@ -160,11 +162,14 @@ def compact_ress(env, cab_name):
         obj.save_typetree(tt)
         kept_count += 1
 
-    # 覆盖原 .resS 内容（若无任何引用则直接移除或留空）
+    # 覆盖原 .resS 内容（UnityPy 1.25+ 需用 EndianBinaryReader 并继承原 flags）
+    from UnityPy.streams import EndianBinaryReader
     if len(new_chunks) == 0:
         del env.file.files[ress_key]
     else:
-        ress_file.bytes = bytes(new_chunks)
+        new_reader = EndianBinaryReader(bytes(new_chunks))
+        new_reader.flags = getattr(ress_file, "flags", 0)
+        env.file.files[ress_key] = new_reader
     print(
         f"  [Compact .resS] {len(old_bytes)/1048576:.2f} MB -> "
         f"{len(new_chunks)/1048576:.2f} MB (kept {kept_count} live refs)"
