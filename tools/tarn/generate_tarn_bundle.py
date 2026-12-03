@@ -52,6 +52,7 @@ SMR_WEAPON_PIDS = (
 )
 
 MAT_ROBOT_PID = 5520268204611603145
+MAT_EYES_PID = -4094851034238062376  # Repurposed unused Ultra Magnus weapon material (same EB/Character/PBR shader) for Red Eyes SubMesh 1
 MAT_VEHICLE_PID = 5691636987978222339
 
 TEX_ROBOT_DIFF_PID = -6970767896792368081
@@ -108,7 +109,15 @@ def remap_gradient(grad: dict) -> int:
     return changed
 
 
-def patch_kabam_character_mat(mat: dict, diff_pid: int, nm_pid: int, raoe_pid: int, metallic: float):
+def patch_kabam_character_mat(
+    mat: dict,
+    diff_pid: int,
+    nm_pid: int,
+    raoe_pid: int,
+    metallic: float,
+    emissive_col: dict = None,
+    overbright: float = 10.5,
+):
     tex_map = {
         "_base_tex": diff_pid,
         "_normal_tex": nm_pid,
@@ -125,9 +134,9 @@ def patch_kabam_character_mat(mat: dict, diff_pid: int, nm_pid: int, raoe_pid: i
         "_ZWrite": 1.0,
         "_metallic_range": metallic,
         "_roughness_range": 0.88,
-        "_emissive_range": 0.0,
+        "_emissive_range": 1.0,
         "_emissive_none": 0.0,
-        "_emissive_overbright_range": 36.0,
+        "_emissive_overbright_range": overbright,
     }
     floats = mat["m_SavedProperties"]["m_Floats"]
     existing_keys = {k for k, _ in floats}
@@ -137,12 +146,14 @@ def patch_kabam_character_mat(mat: dict, diff_pid: int, nm_pid: int, raoe_pid: i
             new_floats.append((k, v))
     mat["m_SavedProperties"]["m_Floats"] = new_floats
 
-    purple_emissive = {"r": 0.90, "g": 0.14, "b": 1.0, "a": 0.0}
+    if emissive_col is None:
+        # Calibrated deep neon magenta-purple (g=0.02 prevents HDR white-pink blowout!)
+        emissive_col = {"r": 0.85, "g": 0.02, "b": 1.0, "a": 0.0}
     white = {"r": 1.0, "g": 1.0, "b": 1.0, "a": 1.0}
     color_overrides = {
         "_Color": white,
         "_base_col": white,
-        "_emissive_intensity_col": purple_emissive,
+        "_emissive_intensity_col": emissive_col,
     }
     colors = mat["m_SavedProperties"]["m_Colors"]
     mat["m_SavedProperties"]["m_Colors"] = [
@@ -641,7 +652,10 @@ def main():
     }
     for pid in SMR_ROBOT_PIDS:
         smr = obj_map[pid].read_typetree()
-        smr["m_Materials"] = [{"m_FileID": 0, "m_PathID": MAT_ROBOT_PID}]
+        smr["m_Materials"] = [
+            {"m_FileID": 0, "m_PathID": MAT_ROBOT_PID},
+            {"m_FileID": 0, "m_PathID": MAT_EYES_PID},
+        ]
         smr["m_AABB"] = generous_aabb
         smr["m_UpdateWhenOffscreen"] = True
         obj_map[pid].save_typetree(smr)
@@ -675,15 +689,34 @@ def main():
     set_texture(obj_map[TEX_VEH_NM_PID], TEX_DIR / "cha_tarn_tform_misc_NM_kabam.png", "cha_tarn_tform_misc_NM", is_raoe=False)
     set_texture(obj_map[TEX_VEH_RAOE_PID], TEX_DIR / "cha_tarn_tform_misc_RAOE.png", "cha_tarn_tform_misc_RAOE", is_raoe=True)
 
-    # 7. Configure Kabam PBR Materials
+    # 7. Configure Kabam PBR Materials (Dual-SubMesh Multi-Color Emission!)
     mat_r = obj_map[MAT_ROBOT_PID].read_typetree()
-    patch_kabam_character_mat(mat_r, TEX_ROBOT_DIFF_PID, TEX_ROBOT_NM_PID, TEX_ROBOT_RAOE_PID, metallic=0.25)
+    patch_kabam_character_mat(
+        mat_r, TEX_ROBOT_DIFF_PID, TEX_ROBOT_NM_PID, TEX_ROBOT_RAOE_PID,
+        metallic=0.25,
+        emissive_col={"r": 0.85, "g": 0.02, "b": 1.0, "a": 0.0},
+        overbright=10.5,
+    )
     obj_map[MAT_ROBOT_PID].save_typetree(mat_r)
 
+    mat_eyes = obj_map[MAT_EYES_PID].read_typetree()
+    patch_kabam_character_mat(
+        mat_eyes, TEX_ROBOT_DIFF_PID, TEX_ROBOT_NM_PID, TEX_ROBOT_RAOE_PID,
+        metallic=0.0,
+        emissive_col={"r": 1.0, "g": 0.02, "b": 0.02, "a": 0.0},
+        overbright=11.5,
+    )
+    obj_map[MAT_EYES_PID].save_typetree(mat_eyes)
+
     mat_v = obj_map[MAT_VEHICLE_PID].read_typetree()
-    patch_kabam_character_mat(mat_v, TEX_VEH_DIFF_PID, TEX_VEH_NM_PID, TEX_VEH_RAOE_PID, metallic=0.22)
+    patch_kabam_character_mat(
+        mat_v, TEX_VEH_DIFF_PID, TEX_VEH_NM_PID, TEX_VEH_RAOE_PID,
+        metallic=0.22,
+        emissive_col={"r": 0.85, "g": 0.02, "b": 1.0, "a": 0.0},
+        overbright=10.5,
+    )
     obj_map[MAT_VEHICLE_PID].save_typetree(mat_v)
-    print("[*] Patched Robot & Vehicle Kabam PBR materials")
+    print("[*] Patched Robot (SubMesh0 Magenta + SubMesh1 Crimson Red Eyes) & Vehicle Kabam PBR materials")
 
     # 8. Purple FX Recoloring
     for pid in FX_MAT_PIDS:

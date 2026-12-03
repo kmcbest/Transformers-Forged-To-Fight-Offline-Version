@@ -60,14 +60,24 @@ def unify_robot_textures():
     lum = 0.299 * r + 0.587 * g + 0.114 * b
     sat = (max_c - min_c) / np.maximum(max_c, 1.0)
 
-    # 1. 自发光区域识别与双通道羽化掩码
+    # 1. 自发光区域识别（多色分区 + 严禁粗暴二值化与跨岛模糊溢色！）
+    er, eg, eb = emit_rgb[:, :, 0], emit_rgb[:, :, 1], emit_rgb[:, :, 2]
     emit_lum = emit_rgb.max(axis=-1)
-    glow_mask_raw = Image.fromarray(np.where(emit_lum > 24.0, 255, 0).astype(np.uint8), "L")
-    glow_feathered = np.maximum(
-        np.array(glow_mask_raw, dtype=np.float32),
-        np.array(glow_mask_raw.filter(ImageFilter.GaussianBlur(0.6)), dtype=np.float32)
-    )
-    w_glow = np.clip(glow_feathered / 255.0, 0.0, 1.0)
+
+    # 区分三类原始发光色：
+    # - 红色双眼 (r高, b低, g低于r且非背部大橙管 -> 保留深红自发光，配合 SubMesh 1 红光材质)
+    # - 橙黄杂光 (背部黄铜管等 r>140, g>90, b<80 -> 图2原模为金属金/铜不发紫光，剔除自发光)
+    # - 洋红能量纹 (b>90 且 emit_lum>80 -> 精准洋红霓虹纹，RAOE.B 收敛在 0..155 防白粉过曝)
+    is_red_eye = (er > 70.0) & (eb < 60.0) & (eg < 110.0)
+    is_orange_pipe = (er > 100.0) & (eb < 80.0) & (eg >= 110.0)
+    is_magenta_glow = (eb > 90.0) & (emit_lum > 80.0)
+
+    # 严格零模糊、按原始强度平滑映射，杜绝 Smart-UV 1px 缝隙溢色到枪管/腹部/脚踝！
+    w_red_eye = np.where(is_red_eye, np.clip((er - 40.0) / 100.0, 0.0, 1.0), 0.0)
+    w_magenta = np.where(is_magenta_glow, np.clip((emit_lum - 80.0) / 175.0, 0.0, 1.0), 0.0)
+    w_glow = np.clip(np.maximum(w_red_eye, w_magenta), 0.0, 1.0)
+    # 橙黄管区域不参与发光遮罩，保留原金属金/铜漫反射
+    _ = is_orange_pipe
 
     # 2. 材质分区连续权重 (用于跨模型颜色对齐)
     w_purple = np.clip((b - g) / 22.0, 0.0, 1.0) * np.clip((sat - 0.18) / 0.14, 0.0, 1.0) * (1.0 - w_glow)
@@ -90,8 +100,14 @@ def unify_robot_textures():
         np.clip(22.0 + b * 0.65, 18, 82),
     ], axis=-1)
 
-    glow_tgt = np.array(palette["neon_magenta_emissive"]["base_rgb"], dtype=np.float32)
-    glow_graded = glow_tgt[None, None, :] * (0.80 + 0.20 * (ao[:, :, None] / 255.0))
+    # 洋红能量纹高饱深紫红（不泛白），红眼高饱纯正狂派红
+    mag_tgt = np.array([195.0, 22.0, 235.0], dtype=np.float32)
+    red_tgt = np.array([220.0, 22.0, 26.0], dtype=np.float32)
+    glow_graded = (
+        mag_tgt[None, None, :] * w_magenta[:, :, None]
+        + red_tgt[None, None, :] * w_red_eye[:, :, None]
+    ) / np.maximum(w_glow[:, :, None], 1e-4)
+    glow_graded = np.clip(glow_graded, 0, 255)
 
     alb_unified = (
         purple_graded * w_purple[:, :, None]
@@ -103,7 +119,7 @@ def unify_robot_textures():
     # 叠加与坦克一致的 ~45% AO 阴影对比，并防止紫/炭黑死黑
     ao_mult = 0.58 + 0.42 * (ao[:, :, None] / 255.0)
     alb_unified = np.clip(alb_unified * ao_mult, 0, 255)
-    alb_unified = np.where(w_glow[:, :, None] > 0.5, glow_graded, alb_unified)
+    alb_unified = np.where(w_glow[:, :, None] > 0.35, glow_graded, alb_unified)
     Image.fromarray(np.dstack([alb_unified.astype(np.uint8), np.full((H, W), 255, dtype=np.uint8)]), "RGBA").save(
         OUT_DIR / "cha_tarn_main_a.png"
     )
@@ -133,11 +149,13 @@ def unify_robot_textures():
         + w_glow * 165.0
     ).astype(np.uint8)
     ao_airy = np.clip(165.0 + ((ao / 255.0) ** 0.72) * 90.0, 165, 255).astype(np.uint8)
-    em_u8 = np.clip(glow_feathered, 0, 255).astype(np.uint8)
-    Image.fromarray(np.stack([rough_r, ao_airy, em_u8, em_u8], axis=-1), "RGBA").save(
+    # 精准限幅：洋红纹上限 145（防白粉过曝），红眼上限 185（清晰锐利红光）
+    em_f = np.maximum(w_magenta * 145.0, w_red_eye * 185.0)
+    em_u8 = np.clip(np.round(em_f), 0, 255).astype(np.uint8)
+    Image.fromarray(np.stack([rough_r, ao_airy, em_u8, np.full((H, W), 255, dtype=np.uint8)], axis=-1), "RGBA").save(
         OUT_DIR / "cha_tarn_main_RAOE.png"
     )
-    print("[✓] 已输出校色对齐后的 Tarn 人形贴图 -> 06_working/unified_textures/")
+    print(f"[✓] 已输出校色对齐后的 Tarn 人形贴图 (magenta px={(w_magenta>0.1).sum()}, red_eye px={(w_red_eye>0.1).sum()}) -> 06_working/unified_textures/")
 
 
 def sync_vehicle_textures():

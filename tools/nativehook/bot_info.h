@@ -58,7 +58,7 @@ static const EnemyStat ENEMY_STATS[] = {
     { "mirage_gs_deluxe2016", 38126, 2792, 6564, 0.16f, 1.50f, "tech" },
     { "mixmaster_cin_rotf", 42588, 2312, 6395, 0.16f, 1.50f, "demo" },
     { "motormaster_gs_voyager2015", 45427, 3427, 7938, 0.08f, 1.30f, "braw" },
-    { "nautica_gs", 44500, 2985, 7344, 0.16f, 1.50f, "tech" },
+    { "nautica_gs", 44500, 2985, 7344, 0.24f, 1.50f, "scou" },
     { "necrotronus_gs_kabam", 45022, 3245, 7691, 0.16f, 1.50f, "warr" },
     { "nemesisprime_gs_voyager2015", 44210, 3001, 7336, 0.16f, 1.50f, "tact" },
     { "novastorm_gs_leader2015", 42994, 2914, 7129, 0.16f, 1.50f, "demo" },

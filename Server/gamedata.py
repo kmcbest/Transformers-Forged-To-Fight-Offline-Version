@@ -93,7 +93,7 @@ ROSTER = {
     "jazz_gs_twm05":                ("autobot",    "scou", 5),
     "jetfire_gs_leader2014":        ("autobot",    "tech", 5),
     "lifeline_gs_deluxe2014":       ("autobot",    "tech", 5),
-    "nautica_gs":                   ("autobot",    "tech", 5),
+    "nautica_gs":                   ("autobot",    "scou", 5),
     "mirage_gs_deluxe2016":         ("autobot",    "tech", 5),
     "optimusprimal_bw_mp32":        ("maximal",    "braw", 5),
     "optimusprime_cin_tf":          ("autobot",    "braw", 5),
@@ -1817,6 +1817,7 @@ _CHALLENGE_SPOKE_ENEMIES = [
         "bumblebee_gs_kabam",
         "windblade_gs",
         "cheetor_bw_transmetal",
+        "nautica_gs",
     ],
     # 2: Warrior (NW, 120 deg) - 12 bots
     [
@@ -1861,7 +1862,6 @@ _CHALLENGE_SPOKE_ENEMIES = [
         "ratchet_gs_kabam",
         "rhinox_gs_voyager2014",
         "mirage_gs_deluxe2016",
-        "nautica_gs",
         "solus_gs",
         "jetfire_gs_leader2014",
         "lifeline_gs_deluxe2014",

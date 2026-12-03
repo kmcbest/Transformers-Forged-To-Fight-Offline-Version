@@ -59,7 +59,7 @@ def update_database():
             "小淘气",
             "Nautica",
             "autobot",
-            "tech",
+            "scou",
             5,
             "Revival",
             1.0,
@@ -69,7 +69,7 @@ def update_database():
             "IDW",
             "来自卡米纳斯的才华横溢的汽车人量子工程师，装备双肩高能涡轮推进器与前臂量子脉冲枪。",
             "A brilliant Autobot quantum engineer from Caminus equipped with twin shoulder turbines and forearm pulse blasters.",
-            "量子工程师·科技系",
+            "量子工程师·侦查系",
             44500,
             2985,
             7344,
@@ -103,7 +103,7 @@ def update_bot_names_zh():
         "en": "Nautica",
         "zh": "小淘气",
         "faction": "汽车人",
-        "note": "量子工程师·科技系",
+        "note": "量子工程师·侦查系",
         "desc": "小淘气（诺蒂卡）是来自卡米纳斯的才华横溢的汽车人量子工程师，装备双肩高能涡轮推进器与前臂量子脉冲枪。",
     }
     for p in (ROOT / "bot_names_zh.json", SERVER_DIR / "bot_names_zh.json"):

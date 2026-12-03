@@ -29,22 +29,26 @@ def choose_policy(tex_name: str, w: int, h: int, has_alpha: bool):
     if has_alpha:
         return (1024, TextureFormat.ETC2_RGBA8, True)
 
+    is_wpns = ("wpns" in low) or ("weapon" in low)
+    is_veh = ("veh" in low) or ("_vh_" in low) or low.endswith("_vh") or ("tform_misc" in low and "main" not in low)
+
     if "_nm" in low or "normal" in low:
-        if "wpns" in low or "weapon" in low:
+        if is_wpns:
             return (256, TextureFormat.RGB24, False)
-        if "veh" in low:
+        if is_veh:
             return (512, TextureFormat.RGB24, False)
         return (1024, TextureFormat.RGB24, False)
 
-    if "raoe" in low:
-        if "wpns" in low or "weapon" in low:
+    # RAOE and standalone emission/roughness/metallic maps must NEVER use ETC1
+    if "raoe" in low or low.endswith("_e") or low.endswith("_r") or low.endswith("_m"):
+        if is_wpns:
             return (256, TextureFormat.RGB24, False)
         return (512, TextureFormat.RGB24, False)
 
-    if "wpns" in low or "weapon" in low:
+    if is_wpns:
         return (512, TextureFormat.ETC_RGB4, False)
 
-    if "veh" in low:
+    if is_veh:
         return (1024, TextureFormat.ETC_RGB4, False)
 
     if "main" in low:
@@ -216,7 +220,16 @@ def compress_bundle(src_path: Path, dst_path: Path, brighten_silver: bool = Fals
             scale = max_size / float(max(w, h))
             nw = max(4, int(round(w * scale / 4.0)) * 4)
             nh = max(4, int(round(h * scale / 4.0)) * 4)
-            img = img.resize((nw, nh), Image.Resampling.LANCZOS)
+            if "raoe" in low:
+                # Preserve crisp zero-bleed emission mask (B channel) across tight Smart-UV gutters
+                rgb = img.convert("RGB")
+                r_ch, g_ch, b_ch = rgb.split()
+                r_ch = r_ch.resize((nw, nh), Image.Resampling.LANCZOS)
+                g_ch = g_ch.resize((nw, nh), Image.Resampling.LANCZOS)
+                b_ch = b_ch.resize((nw, nh), Image.Resampling.NEAREST)
+                img = Image.merge("RGB", (r_ch, g_ch, b_ch))
+            else:
+                img = img.resize((nw, nh), Image.Resampling.LANCZOS)
         else:
             nw, nh = w, h
 
