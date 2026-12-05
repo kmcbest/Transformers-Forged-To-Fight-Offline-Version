@@ -197,11 +197,22 @@ static int kickback_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
             if (roll < 0.35f) {
                 *out_evade = 1;
                 skill_log("KICKBACK_MELEE_EVADE: P%d evaded incoming melee attack!", p);
-                return 1;
+            } else {
+                *out_evade = 0;
             }
+            return 1;
         }
     }
     return 0;
+}
+
+static void kickback_on_evade_triggered(int evader_player_index, int is_ranged) {
+    (void)is_ranged;
+    if (evader_player_index < 0 || evader_player_index >= 2) return;
+    const char* bid = skill_get_bot_id(evader_player_index);
+    if (!bid || strstr(bid, "kickback") == NULL) return;
+    skill_apply_buff_dur(evader_player_index, "gp_evade_callout", 1.0f);
+    skill_log("KICKBACK_EVADE_CALLOUT: P%d triggered green evade callout", evader_player_index);
 }
 
 static int kickback_on_crit_chance_mod(int player_index, int atk_level, float* out_bonus) {
@@ -252,6 +263,7 @@ BotSkillModule g_module_kickback = {
     .on_attack_start    = kickback_on_attack_start,
     .on_attack_ended    = kickback_on_attack_ended,
     .on_evade_check     = kickback_on_evade_check,
+    .on_evade_triggered = kickback_on_evade_triggered,
     .on_crit_chance_mod = kickback_on_crit_chance_mod,
     .on_power_gain_rate = kickback_on_power_gain_rate,
     .on_fight_reset     = kickback_on_fight_reset,

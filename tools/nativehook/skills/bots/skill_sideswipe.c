@@ -51,8 +51,8 @@ static void sideswipe_on_hit_connected(SkillHitContext* ctx) {
     if (is_g1_sideswipe(ctx->target_bot_id)) {
         int tp = ctx->target_player_index;
 
-        // 受到普通攻击受击计数 (特殊技中的攻击不计数)
-        if (ctx->special_index == 0) {
+        // 受到普通近战攻击实打中才计数 (格挡、远程、特殊技中的攻击均不计数)
+        if (ctx->special_index == 0 && !ctx->is_blocked && ctx->is_melee) {
             s_hit_count[tp]++;
             if (s_hit_count[tp] < 7) {
                 skill_apply_buff_dur(tp, "sideswipe_evade_counter", -1.0f);
@@ -157,6 +157,14 @@ static int sideswipe_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
         }
     }
     return 0;
+}
+
+static void sideswipe_on_evade_triggered(int evader_player_index, int is_ranged) {
+    (void)is_ranged;
+    if (evader_player_index < 0 || evader_player_index >= 2) return;
+    if (!is_g1_sideswipe(skill_get_bot_id(evader_player_index))) return;
+    skill_apply_buff_dur(evader_player_index, "gp_evade_callout", 1.0f);
+    skill_log("SIDESWIPE_EVADE_CALLOUT: P%d triggered green evade callout", evader_player_index);
 }
 
 static void sideswipe_on_special_state(int player_index, int sp_level, int entered) {
@@ -265,6 +273,7 @@ BotSkillModule g_module_sideswipe = {
     .on_attack_start    = sideswipe_on_attack_start,
     .on_dodge_enter     = sideswipe_on_dodge_enter,
     .on_evade_check     = sideswipe_on_evade_check,
+    .on_evade_triggered = sideswipe_on_evade_triggered,
     .on_test_roll       = sideswipe_on_test_roll,
     .on_special_state   = sideswipe_on_special_state,
     .on_attack_ended    = sideswipe_on_attack_ended,

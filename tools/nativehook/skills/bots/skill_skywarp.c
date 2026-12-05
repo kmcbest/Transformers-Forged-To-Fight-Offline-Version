@@ -225,6 +225,9 @@ static void skywarp_on_evade_triggered(int evader_player_index, int is_ranged) {
     const char* bid = skill_get_bot_id(evader_player_index);
     if (!bid || strstr(bid, "skywarp") == NULL) return;
 
+    skill_apply_buff_dur(evader_player_index, "gp_evade_callout", 1.0f);
+    skill_log("SKYWARP_EVADE_CALLOUT: P%d triggered green evade callout", evader_player_index);
+
     int opp = (evader_player_index == 0) ? 1 : 0;
     if (skill_is_special_attacking(opp)) {
         uint64_t now_ms = skill_now_ms();

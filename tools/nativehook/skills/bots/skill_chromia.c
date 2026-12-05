@@ -38,7 +38,21 @@ static int chromia_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
         *out_evade = 0;
         return 1;
     }
+    if (ctx->is_ranged && ctx->bot_id && strstr(ctx->bot_id, "chromia") != NULL &&
+        skill_has_buff(ctx->player_index, "chromia_sig_evade")) {
+        *out_evade = (skill_random_float() < 0.30f) ? 1 : 0;
+        return 1;
+    }
     return 0;
+}
+
+static void chromia_on_evade_triggered(int evader_player_index, int is_ranged) {
+    (void)is_ranged;
+    if (evader_player_index < 0 || evader_player_index >= 2) return;
+    const char* bid = skill_get_bot_id(evader_player_index);
+    if (!bid || strstr(bid, "chromia") == NULL) return;
+    skill_apply_buff_dur(evader_player_index, "gp_evade_callout", 1.0f);
+    skill_log("CHROMIA_EVADE_CALLOUT: P%d triggered green evade callout", evader_player_index);
 }
 
 static void chromia_on_hit_connected(SkillHitContext* ctx) {
@@ -78,6 +92,7 @@ BotSkillModule g_module_chromia = {
     .display_name_zh    = "克劳莉娅",
     .on_hit_connected   = chromia_on_hit_connected,
     .on_evade_check     = chromia_on_evade_check,
+    .on_evade_triggered = chromia_on_evade_triggered,
     .on_simulation_tick = chromia_on_simulation_tick,
     .on_fight_reset     = chromia_on_fight_reset,
 };

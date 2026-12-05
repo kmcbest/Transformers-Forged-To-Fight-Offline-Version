@@ -30,7 +30,7 @@ static void bumblebee_g1_on_simulation_tick(uint64_t now_ms) {
             skill_apply_buff_dur(p, "bumblebee_close_power", 1.5f);
         }
         if (!skill_has_buff(p, "bumblebee_close_melee")) {
-            skill_apply_buff_dur(p, "bumblebee_close_melee", 1.5f);
+            skill_apply_buff_dur(p, "bumblebee_close_melee", -1.0f);
         }
 
         if (s_bee_last_tick_ms[p] == 0) {
@@ -40,7 +40,6 @@ static void bumblebee_g1_on_simulation_tick(uint64_t now_ms) {
         if (now_ms >= s_bee_last_tick_ms[p] + 1000) {
             s_bee_last_tick_ms[p] = now_ms;
             skill_apply_buff_dur(p, "bumblebee_close_power", 1.5f);
-            skill_apply_buff_dur(p, "bumblebee_close_melee", 1.5f);
 
             // 蜂之勇气：每秒自动产生当前最大剩余能量的 4%，越接近满格越慢，不能靠站桩直接涨满
             float cur_mana = skill_get_mana(p);
@@ -68,12 +67,21 @@ static void bumblebee_g1_on_evade_triggered(int evader_player_index, int is_rang
         skill_consume_buff(evader_player_index, "bumblebee_dodge_evade_melee", 1);
         skill_log("BUMBLEBEE_GS: P%d melee evade triggered -> consumed dodge evade", evader_player_index);
     }
+    skill_apply_buff_dur(evader_player_index, "gp_evade_callout", 1.0f);
+    skill_log("BUMBLEBEE_GS_EVADE_CALLOUT: P%d triggered green evade callout", evader_player_index);
 }
 
 static void bumblebee_g1_on_hit_connected(SkillHitContext* ctx) {
     if (!ctx || !bumblebee_g1_is_self(ctx->attacker_bot_id)) return;
     int ap = ctx->attacker_player_index;
     int tp = ctx->target_player_index;
+
+    // 0. 蜂之勇气近战增益 (+10% 近战攻击伤害)
+    if (ctx->is_melee && skill_has_buff(ap, "bumblebee_close_melee")) {
+        ctx->modified_damage *= 1.10f;
+        skill_log("BUMBLEBEE_GS_SIG: P%d close melee +10%% dmg (%.1f -> %.1f)",
+                  ap, ctx->base_damage, ctx->modified_damage);
+    }
 
     // 1. 护盾崩解：近战或远程暴击时，清除对方所有护盾并施加 90% ATK 震击 5s
     if (!ctx->is_blocked && ctx->is_crit && ctx->special_index == 0) {
@@ -106,7 +114,7 @@ static void bumblebee_g1_on_hit_connected(SkillHitContext* ctx) {
         skill_log("BUMBLEBEE_GS_SP2: P%d first hit -> Power Lock 10s on P%d", ap, tp);
     } else if (ctx->special_index == 3 && ctx->is_last_hit) {
         for (int i = 0; i < 20; i++) {
-            skill_apply_buff(ap, "bumblebee_sp3_crit_rate");
+            skill_apply_buff_dur(ap, "bumblebee_sp3_crit_rate", -1.0f);
         }
         skill_log("BUMBLEBEE_GS_SP3: P%d last hit -> 20x Crit Rate stacks", ap);
     }

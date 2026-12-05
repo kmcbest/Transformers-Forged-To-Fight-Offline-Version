@@ -118,7 +118,8 @@ static void optimus_mv_hit_connected(SkillHitContext* ctx) {
     // 2. 电影擎天柱进攻
     if (ap >= 0 && ap < 2 && is_optimus_mv(ctx->attacker_bot_id)) {
         // 近战攻击加成 (被动近战 +60% + 觉醒 +44.4% * 层数)
-        if (ctx->is_melee) {
+        // 电影擎天柱的普攻(L/M/Heavy)与全部特殊技(SP1/SP2/SP3)均属近战打击 (!is_ranged)
+        if (!ctx->is_ranged) {
             float bonus = 0.0f;
             if (skill_has_buff(ap, "optimusprime_cin_tf_melee_buff")) {
                 bonus += 0.60f;
@@ -128,7 +129,10 @@ static void optimus_mv_hit_connected(SkillHitContext* ctx) {
                 bonus += 0.444f * (float)sig_stacks;
             }
             if (bonus > 0.0f) {
+                float before_dmg = ctx->modified_damage;
                 ctx->modified_damage *= (1.0f + bonus);
+                skill_log("OPT_MV_MELEE_BONUS: P%d sp=%d bonus=+%.1f%% (sig=%d) dmg=%.1f->%.1f",
+                          ap, ctx->special_index, bonus * 100.0f, sig_stacks, before_dmg, ctx->modified_damage);
             }
         }
 

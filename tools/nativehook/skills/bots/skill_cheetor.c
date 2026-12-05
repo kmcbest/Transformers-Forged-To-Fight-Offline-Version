@@ -151,6 +151,14 @@ static int cheetor_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
     return 0;
 }
 
+static void cheetor_on_evade_triggered(int evader_player_index, int is_ranged) {
+    (void)is_ranged;
+    if (evader_player_index < 0 || evader_player_index >= 2) return;
+    if (!cheetor_is_self(skill_get_bot_id(evader_player_index))) return;
+    skill_apply_buff_dur(evader_player_index, "gp_evade_callout", 1.0f);
+    skill_log("CHEETOR_EVADE_CALLOUT: P%d triggered green evade callout", evader_player_index);
+}
+
 static int cheetor_on_buff_gated(SkillBuffGateContext* ctx) {
     if (!ctx || !ctx->modifier_id || !ctx->modifier_id[0]) return 0;
 
@@ -225,6 +233,7 @@ BotSkillModule g_module_cheetor = {
     .on_anti_evade_check  = cheetor_on_anti_evade_check,
     .on_ranged_pierce_check = cheetor_on_ranged_pierce_check,
     .on_evade_check       = cheetor_on_evade_check,
+    .on_evade_triggered   = cheetor_on_evade_triggered,
     .on_simulation_tick   = cheetor_on_simulation_tick,
     .on_fight_reset       = cheetor_on_fight_reset,
 };

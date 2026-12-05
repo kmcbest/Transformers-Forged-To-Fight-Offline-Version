@@ -1,0 +1,52 @@
+{
+  "active": true,
+  "name": "nemesis_test_07_clone_tantrum_melee_damage",
+  "banner": "暗天陨 #7：对阵野牛复制10层近战增益(+24%×10=+240%)并校验近战实际增伤效果",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 20000,
+  "p0": {
+    "bid": "nemesisprime_gs_voyager2015",
+    "mana": 0.0
+  },
+  "p1": {
+    "bid": "tantrum_gs_kabam",
+    "mana": 0.0
+  },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 200 },
+    { "action": "APPLY_BUFF", "target": "P0", "id": "nemesisprime_dark_energy", "dur": -1.0, "stacks": 10 },
+    { "action": "WAIT", "duration_ms": 300 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 3800 },
+    { "action": "LIGHT", "repeat": 3 },
+    { "action": "WAIT", "duration_ms": 3000 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 2000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 2600 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "tantrum_dash_melee_buff", "dur": -1.0, "stacks": 24 },
+    { "action": "WAIT", "duration_ms": 6500 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "tantrum_dash_melee_buff", "min_count": 10 },
+      { "target": "P0", "mod_substr": "nemesisprime_subspace_cloner", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "SKILL_CLONE_BUFF: P0 <- P1 'tantrum_dash_melee_buff'", "min_count": 10 },
+      { "substr": "NEMESIS_CLONER: P0 cloned 'tantrum_dash_melee_buff'", "min_count": 10 },
+      { "substr": "NEMESIS_CLONE_MELEE_DMG: P0 melee dmg +240%", "min_count": 1 },
+      { "substr": "TANTRUM_BACKDASH: P1 dodged", "min_count": 1 },
+      { "substr": "NEMESIS_CLONE_SYNC: P0 removed cloned 'tantrum_dash_melee_buff'", "min_count": 1 }
+    ]
+  }
+}

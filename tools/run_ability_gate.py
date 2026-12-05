@@ -130,6 +130,83 @@ def check_hook_c_freeze() -> bool:
     return True
 
 
+def check_c_skill_contracts() -> bool:
+    """静态检查 C 技能插件的高危回归契约：规避必带绿字 gp_evade_callout + attack_buff 显式 C 结算审计。"""
+    print(f"\n{'=' * 72}")
+    print("▶ 静态门禁: C 技能契约检查 (Evade Callout + attack_buff/debuff 审计)")
+    print(f"{'=' * 72}")
+
+    sys.path.insert(0, os.path.join(REPO_ROOT, "Server"))
+    from abilities.registry import load_all_bots, _BOT_REGISTRY
+
+    load_all_bots()
+    skills_dir = os.path.join(REPO_ROOT, "tools", "nativehook", "skills", "bots")
+
+    # 读取所有 skill_*.c 原文
+    c_texts = {}
+    for path in sorted(glob.glob(os.path.join(skills_dir, "skill_*.c"))):
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            c_texts[os.path.basename(path)] = f.read()
+
+    # 1. Evade 绿字 Callout 门禁: 凡声明主动概率规避或 C 侧返回 *out_evade = 1 的角色，必须绑定 gp_evade_callout (或专属绿字规避 callout)
+    # 豁免名单: 仅纯重击远程穿透(windblade)或仅作反规避门禁而自身无规避能力者
+    evade_exempt_c = {"skill_windblade.c", "skill_slipstream.c", "skill_dirge.c", "skill_dragstrip.c", "skill_sunstorm.c", "skill_sideswipe_cin.c"}
+    evade_missing = []
+    for fname, txt in sorted(c_texts.items()):
+        if fname in evade_exempt_c:
+            continue
+        returns_evade = "*out_evade = 1" in txt or "*out_evade=1" in txt
+        has_trig_field = ".on_evade_triggered" in txt and "on_evade_triggered = NULL" not in txt
+        if returns_evade and ("gp_evade_callout" not in txt or not has_trig_field):
+            evade_missing.append(fname)
+
+    # 同时检查 Python 中显式声明了 evade_melee/evade_ranged 的角色对应的 C 文件
+    py_evade_exempt = {"mirage_gs_deluxe2016", "sideswipe_cin_rotf", "slipstream_gs_voyager2015", "slipstream_gs"}  # 重击纯穿透或自有绿字规避 callout
+    for bid, info in sorted(_BOT_REGISTRY.items()):
+        if bid in py_evade_exempt:
+            continue
+        mods = info["builder"]()[0]
+        has_py_evade = any(m.get("t") in ("evade_melee", "evade_ranged", "evade") for m in mods.values())
+        if not has_py_evade:
+            continue
+        matched_c = None
+        for fname, txt in c_texts.items():
+            # 通过 bot_prefix 匹配
+            m_pref = re.search(r'\.bot_prefix\s*=\s*"([^"]+)"', txt)
+            if m_pref and (m_pref.group(1) in bid or bid.startswith(m_pref.group(1))):
+                matched_c = (fname, txt)
+                break
+        if matched_c and ("gp_evade_callout" not in matched_c[1] or ".on_evade_triggered" not in matched_c[1]):
+            if matched_c[0] not in evade_missing:
+                evade_missing.append(matched_c[0])
+
+    if evade_missing:
+        print("❌ 以下具备规避能力的 C 技能模块缺少 .on_evade_triggered 或 gp_evade_callout：")
+        for fn in evade_missing:
+            print(f"   • {fn}")
+        return False
+    print("✅ [PASS] 全库规避技能绿字 '规避' Callout (gp_evade_callout) 挂载完整")
+
+    # 2. attack_buff / attack_debuff 显式 C 结算提醒检查（阻断静默 0 伤害）
+    atk_warns = []
+    for bid, info in sorted(_BOT_REGISTRY.items()):
+        mods = info["builder"]()[0]
+        has_atk_mod = any(m.get("t") in ("attack_buff", "attack_debuff") for m in mods.values())
+        if not has_atk_mod:
+            continue
+        for fname, txt in c_texts.items():
+            m_pref = re.search(r'\.bot_prefix\s*=\s*"([^"]+)"', txt)
+            if m_pref and (m_pref.group(1) in bid or bid.startswith(m_pref.group(1))):
+                if "ctx->modified_damage" not in txt:
+                    atk_warns.append(f"{bid} ({fname})")
+                break
+    if atk_warns:
+        print(f"⚠️  [WARN] 以下角色含 attack_buff/attack_debuff 但对应 C 文件未显式改写 ctx->modified_damage（请确认是否刻意仅靠其他机制）：{atk_warns}")
+    else:
+        print("✅ [PASS] 全部含 attack_buff/attack_debuff 角色均在 C 侧显式结算 ctx->modified_damage")
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description="TFTF 能力系统全链路质量门禁")
     parser.add_argument("--skip-build", action="store_true", help="跳过 C/NDK/Sim 编译步骤")
@@ -153,6 +230,9 @@ def main():
         sys.exit(1)
 
     if not check_hook_c_freeze():
+        sys.exit(1)
+
+    if not check_c_skill_contracts():
         sys.exit(1)
 
     if not args.skip_build:

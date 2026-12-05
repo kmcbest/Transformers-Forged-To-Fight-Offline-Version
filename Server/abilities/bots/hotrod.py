@@ -177,6 +177,7 @@ def build_hotrod_abilities(base_hp: float = 29500.0, base_atk: float = 2420.0):
 
     m_accel_evade, a_accel_evade = make_evade_grant_statmod(
         mod_id="hotrod_sig_accel_evade",
+        evade_type="ranged",
         duration=7.0,
         evade_chance=0.30,
         trigger="",

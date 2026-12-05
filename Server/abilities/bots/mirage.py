@@ -245,14 +245,15 @@ def build_mirage_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
     m_dis_hit, a_dis_hit = make_power_leak_statmod(
         mod_id="mirage_disrupt_drain_hit",
         duration=0.5,
-        drain_bars=0.27,
+        drain_bars=0.0,
         chance=1.0,
         trigger="",
         trigger_scope="",
         appr_id="appr_mirage_dis_drain_hit",
-        callout_text="能量流失",
+        callout_text="能量燃烧",
         pua_icon="\uE607",
     )
+    a_dis_hit["appr_mirage_dis_drain_hit"]["pl"] = "能量燃烧生效中"
     mods.update(m_dis_hit)
     appears.update(a_dis_hit)
 
@@ -260,14 +261,15 @@ def build_mirage_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
     m_dis_blk, a_dis_blk = make_power_leak_statmod(
         mod_id="mirage_disrupt_drain_block",
         duration=0.5,
-        drain_bars=0.27,
+        drain_bars=0.0,
         chance=1.0,
         trigger="",
         trigger_scope="",
         appr_id="appr_mirage_dis_drain_blk",
-        callout_text="能量流失",
+        callout_text="能量燃烧",
         pua_icon="\uE607",
     )
+    a_dis_blk["appr_mirage_dis_drain_blk"]["pl"] = "能量燃烧生效中"
     mods.update(m_dis_blk)
     appears.update(a_dis_blk)
 
@@ -474,14 +476,14 @@ def build_mirage_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
     mods.update(m_rem_incap_sp3)
     appears.update(a_rem_incap_sp3)
 
-    # 极限闪避获得 15% 永久攻击加成 (无倒计时，可叠加至 20 层)
+    # 极限闪避获得 15% 永久攻击加成 (无倒计时，可叠加至 20 层，由 skill_mirage.c 驱动)
     m_agil_atk, a_agil_atk = make_attack_boost_statmod(
         mod_id="mirage_agility_atk_stack",
         duration=-1.0,
         attack_bonus=0.15,
         chance=1.0,
-        trigger="onPlayerStateEnter",
-        trigger_scope="state=EvadeMelee,EvadeRanged",
+        trigger="",
+        trigger_scope="",
         appr_id="appr_mirage_agility_atk",
         callout_text="敏捷攻击",
         pua_icon="\uE406",
@@ -490,6 +492,7 @@ def build_mirage_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
         stackable=True,
         max_stacks=20,
     )
+    m_agil_atk["mirage_agility_atk_stack"]["s"] = "stack"
     mods.update(m_agil_atk)
     appears.update(a_agil_atk)
 
@@ -576,12 +579,12 @@ def build_mirage_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
     validate_statmod(mod_power_flow)
     mods["mirage_power_flow"] = mod_power_flow
 
-    # 被击倒移除能量涌动
+    # 被击倒或进入S模式移除能量涌动 (均由 skill_mirage.c 统一状态机切换)
     m_rem_pf, a_rem_pf = make_remove_statmod(
         mod_id="mirage_rem_power_flow_on_kd",
         target_mod_id="mirage_power_flow",
-        trigger="onPlayerStateEnter",
-        trigger_scope="state=Knockdown",
+        trigger="",
+        trigger_scope="",
         callout_text="能量中断",
         appr_id="appr_mirage_rem_pf",
         show_callout=False,
@@ -605,11 +608,11 @@ def build_mirage_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
         "id": "mirage_power_flow_cd",
         "t": "buff",
         "tm": "",
-        "tr": ["onPlayerStateEnter"],
-        "uit": ["onPlayerStateEnter"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
-        "trs": "state=Knockdown",
+        "trs": "",
         "trr": "repeat",
         "c": 1.0,
         "m": 0.0,

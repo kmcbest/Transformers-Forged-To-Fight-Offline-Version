@@ -105,9 +105,9 @@
 ## 四、靶场实机验收强制规范（2026-11-29 增补固化）
 
 1. **跑过的默认不重跑（增量跳过铁律）**：
-   - 在一轮多剧本/多角色靶场验证中，**已经实机验证通过的剧本默认不再重跑**。
-   - 仅当修改影响了特定剧本对应代码、或仅针对之前失败/新增的剧本，使用 `--only <indices>` 或单独列出受影响 `.json` 进行增量复测。
-   - 涉及跨角色公共修改时，同样只针对受影响的典型剧本实机抽检 + 跑通全库离线门禁（`validate_bot_ability.py --all --strict`、`snapshot_abilities.py --check`、`check_accepted_lock.py --check`），不无故重跑无关已通过剧本。
+   - 在一轮多剧本/多角色靶场验证中，**已经实机验证通过的剧本严禁无故重复跑**；默认给 `tools/run_autotest.py` 传入 `--skip-passed`（基于 `build/autotest_passed_cache.json` 自动校验剧本 JSON + 参战双方 `.py`/`skill_*.c` + `hook.c`/`autotest.c` 指纹，未改动即跳过）。
+   - 仅当修改影响了特定剧本对应代码、或仅针对之前失败/新增的剧本，通过 `--skip-passed` 或 `--only <indices>` / 单独列出受影响 `.json` 进行增量复测。
+   - 涉及 `hook.c` 公共总线修改时，跑全部 `tools/autotest_scenarios/canary_*.json`（现覆盖 阿尔茜、黑障、电影擎天柱、警车、犀牛、汽车大师、钢锁、幻影、热破、暗天陨 共 10 项高危金丝雀）与离线全库门禁（`python tools/run_ability_gate.py`），不盲目复跑无关已通过剧本。
 2. **被动规避必带绿色“规避”飘字（Callout）**：
    - 凡拥有被动“近战规避”、“远程规避”或“全攻击规避”的角色，触发规避时**必须在游戏界面弹出绿色“规避”飘字**（通过 `on_evade_triggered` 挂载 `gp_evade_callout` 或专属无图标规避 Callout），且剧本 `must_apply_buffs` 必查其触发计数。
 3. **减益类状态图标配色规范（如“目眩”）**：

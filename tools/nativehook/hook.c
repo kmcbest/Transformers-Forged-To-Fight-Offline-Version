@@ -6706,6 +6706,9 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
     // own clear for a native combo-end (which would re-arm the flag forever).
     int did_reset = 0;
     int suppress_action = 0;
+    int pre_in_melee = 0;
+    float pre_dist = 0.0f;
+    static uint64_t s_last_dash_dispatch_ms[2] = {0, 0};
     PROTECT({
         if (obj_ok(self) && *(int32_t*)((uintptr_t)self + 0xF4) == 0) {
             g_p0_controller = self;
@@ -6756,7 +6759,6 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
                 COMBAT_ASSERT(*(uint32_t*)((uintptr_t)self + 0x1c4) == 0, "GATE-07",
                               "Medium index must be 0 after heavy attack so the next swipe is M1, got %u",
                               *(uint32_t*)((uintptr_t)self + 0x1c4));
-                skill_dispatch_attack_start(0, 0x100);
             }
             if (action == 1 || action == 32) {
                 // 1 = attack / tap (Light attack L1~L4), 32 (0x20) = Dash (Forward Swipe / Medium attack M1~M2).
@@ -6780,10 +6782,7 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
                     COMBAT_ASSERT(pre_l == 0 && pre_m == 0, "GATE-01", "Attack after combo ender must start at index 0");
                 }
             }
-            if (action == 1 || action == 32 || action == 0x100) {
-                s_p0_last_melee_ms = propgo_now_ms();
-                skill_dispatch_attack_start(0, action);
-            }
+            // Post-orig action_ok path dispatches skill_dispatch_attack_start once action succeeds.
             if (action == 4 || action == 1 || action == 32 || action == 0x100) {
                 // Release block (4) or Attack/Dash/ChargeHeavy: abort block timer if released before 200ms
                 if (g_p0_block_enter_ms > 0) {
@@ -6946,19 +6945,9 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
                 }
             }
 
-            if (action == 1 || action == 32 || action == 0x100) {
-                s_p1_last_melee_ms = propgo_now_ms();
-                skill_dispatch_attack_start(1, action);
-            }
-            if (action == 4 || action == 1 || action == 32 || action == 0x100) {
-                g_p1_block_enter_ms = 0;
-            }
             if (action == 0x100) {
-                g_p1_block_enter_ms = 0;
                 reset_player_attack_chain(self);
-                skill_dispatch_attack_start(1, 0x100);
             } else if (action == 0x200) {
-                g_p1_block_enter_ms = 0;
                 reset_player_attack_chain(self);
             }
         }
@@ -6972,43 +6961,14 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
                 if (strstr(g_p1_bot_id, "prowl") != NULL) prowl_start_charge(0);
             }
         } else if (action == 32) { // Action.Dash / Swipe Forward
-            uint64_t now_ms = propgo_now_ms();
-            int can_act = ((int(*)(void*,void*))(g_base + 0x1175714))(self, NULL);
-            int can_run = ((int(*)(void*,void*))(g_base + 0x1175238))(self, NULL);
-            int is_hit = ((int(*)(void*,void*))(g_base + 0x1173D94))(self, NULL);
-            int is_stun = ((int(*)(void*,void*))(g_base + 0x1173E28))(self, NULL);
-            int p_idx = is_p0_act ? 0 : 1;
-            uint64_t last_hit = (p_idx == 0) ? g_p0_last_hitreact_ms : g_p1_last_hitreact_ms;
-
-            // 严格门禁：区分【中远距离主动前冲】与【近战连招中的中击 (M1/M2)】
-            // 当角色处于攻击连招中 (l > 0 || m > 0)、处于近战贴脸判定区 (IsInMeleeRange) 或两机体间距小于 10.0m 时，
-            // Action 32 实质为普通连招中击，严禁触发前冲技能事件！
-            uint32_t act_l = *(uint32_t*)((uintptr_t)self + 0x1c0);
-            uint32_t act_m = *(uint32_t*)((uintptr_t)self + 0x1c4);
-            int in_melee = ((int(*)(void*,void*))(g_base + 0x1175078))(self, NULL);
-            float dist = ((float(*)(void*,void*))(g_base + 0x1175A28))(self, NULL);
-
-            if (act_l == 0 && act_m == 0 && !in_melee && dist >= 10.0f) {
-                if (can_act && can_run && !is_hit && !is_stun && (now_ms - last_hit >= 800)) {
-                    if (is_p0_act) s_p0_last_dash_ms = now_ms;
-                    else s_p1_last_dash_ms = now_ms;
-                    static uint64_t s_last_dash_dispatch_ms[2] = {0, 0};
-                    if (now_ms - s_last_dash_dispatch_ms[p_idx] >= 500) {
-                        s_last_dash_dispatch_ms[p_idx] = now_ms;
-                        skill_dispatch_attack_start(p_idx, 2); // Dash attack type = 2
-                    }
-                }
-            } else {
-                flog("ACTION_32_MELEE_SWIPE: P%d swipe in combo/melee (l=%u, m=%u, in_melee=%d, dist=%.2f) -> treated as Medium attack, skip dash dispatch",
-                     p_idx, act_l, act_m, in_melee, dist);
-            }
+            pre_in_melee = ((int(*)(void*,void*))(g_base + 0x1175078))(self, NULL);
+            pre_dist = ((float(*)(void*,void*))(g_base + 0x1175A28))(self, NULL);
             if (is_p0_act && strstr(g_p0_bot_id, "prowl") != NULL && g_p0_prowl_charging) {
                 prowl_finish_charge(1, "dash forward (action 32)");
             } else if (is_p1_act && strstr(g_p1_bot_id, "prowl") != NULL && g_p1_prowl_charging) {
                 prowl_finish_charge(0, "dash forward (action 32)");
             }
         } else if (action == 0x200) { // 特殊技 (SP1/SP2/SP3，无论打没打中均打断)
-            skill_dispatch_attack_start(is_p0_act ? 0 : 1, 0x200);
             if (is_p0_act && strstr(g_p0_bot_id, "prowl") != NULL && g_p0_prowl_charging) {
                 prowl_finish_charge(1, "special attack (0x200)");
             } else if (is_p1_act && strstr(g_p1_bot_id, "prowl") != NULL && g_p1_prowl_charging) {
@@ -7028,6 +6988,38 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
     void* r = H[154].orig(self, a1, a2, a3, a4, a5, a6, a7);
     PROTECT({
         int action_ok = ((uintptr_t)r != 0);
+        if (action_ok && obj_ok(self)) {
+            int p_tr = *(int32_t*)((uintptr_t)self + 0xF4);
+            if (p_tr == 0 || p_tr == 1) {
+                uint64_t ok_now = propgo_now_ms();
+                if (action == 1 || action == 32 || action == 0x100) {
+                    if (p_tr == 0) s_p0_last_melee_ms = ok_now;
+                    else s_p1_last_melee_ms = ok_now;
+                }
+                if (p_tr == 1 && (action == 4 || action == 1 || action == 32 || action == 0x100 || action == 0x200)) {
+                    if (g_p1_block_enter_ms > 0) {
+                        g_p1_block_enter_ms = 0;
+                        skill_dispatch_block_state(1, 0);
+                    }
+                }
+                if (action == 1 || action == 0x100 || action == 0x200) {
+                    skill_dispatch_attack_start(p_tr, action);
+                } else if (action == 32) {
+                    if (pre_l == 0 && pre_m == 0 && !pre_in_melee && pre_dist >= 10.0f) {
+                        if (p_tr == 0) s_p0_last_dash_ms = ok_now;
+                        else s_p1_last_dash_ms = ok_now;
+                        if (ok_now - s_last_dash_dispatch_ms[p_tr] >= 350) {
+                            s_last_dash_dispatch_ms[p_tr] = ok_now;
+                            skill_dispatch_attack_start(p_tr, 2);
+                        }
+                    } else {
+                        flog("ACTION_32_MELEE_SWIPE: P%d swipe in combo/melee (l=%u, m=%u, in_melee=%d, dist=%.2f) -> treated as Medium attack, skip dash dispatch",
+                             p_tr, pre_l, pre_m, pre_in_melee, pre_dist);
+                        skill_dispatch_attack_start(p_tr, 32);
+                    }
+                }
+            }
+        }
         if (action_ok && obj_ok(self) &&
             (action == 1 || action == 8 || action == 32 || action == 64 ||
              action == 128 || action == 0x100 || action == 0x200)) {
@@ -7943,8 +7935,13 @@ static void* hooked_PlayerNewHeavyAttackState_OnExit(void* a0, void* a1, void* a
         if (obj_ok(pc)) {
             int32_t pidx = *(int32_t*)((uintptr_t)pc + 0xF4);
             if (pidx >= 0 && pidx < 2) {
+                int had_heavy_unstop = skill_has_buff(pidx, "ramjet_heavy_unstoppable") ||
+                                       skill_has_buff(pidx, "grimlock_heavy_unstoppable");
                 skill_consume_buff(pidx, "ramjet_heavy_unstoppable", 99);
                 skill_consume_buff(pidx, "grimlock_heavy_unstoppable", 99);
+                if (had_heavy_unstop) {
+                    skill_set_unstoppable(pidx, 0);
+                }
                 if (pidx == 0) {
                     g_p0_after_heavy = 0;
                 }
@@ -8254,6 +8251,11 @@ float hook_177(void* self, float damage, void* damageType, int32_t blocked, void
                 if (!is_missed_hit) {
                     int sp_idx = is_enemy ? (g_p0_current_special_index > 0 ? g_p0_current_special_index : 0)
                                           : (g_p1_current_special_index > 0 ? g_p1_current_special_index : 0);
+                    if (sp_idx == 0) {
+                        if (s_last_atk_level == 16) sp_idx = 1;
+                        else if (s_last_atk_level == 32) sp_idx = 2;
+                        else if (s_last_atk_level == 64) sp_idx = 3;
+                    }
                     int hit_is_melee = (sp_idx == 0 && !s_current_hit_is_ranged);
                     char dt_buf[128] = {0};
                     if (damageType && obj_ok(damageType)) {
@@ -8927,7 +8929,7 @@ void* hook_186(void* this_pc, void* hitResult, void* method) {
                 if (p_idx == 0) s_p1_last_melee_ms = propgo_now_ms();
                 else s_p0_last_melee_ms = propgo_now_ms();
             }
-            if (p_idx == 0 && (atk_level == 1 || atk_level == 2 || atk_level == 4 || atk_level == 8)) {
+            if (p_idx == 0 && (atk_level == 1 || atk_level == 2 || atk_level == 4 || atk_level == 8) && !skill_is_special_attacking(0)) {
                 g_p0_current_special_index = -1;
             }
             skill_dispatch_hit_begin();
@@ -9423,6 +9425,12 @@ void skill_stop_bot_move(int player_index, const char* move_name) {
 }
 
 void skill_set_unstoppable(int player_index, uint64_t duration_ms) {
+    if (player_index < 0 || player_index >= 2) return;
+    if (duration_ms == 0) {
+        if (player_index == 0) g_p0_unstoppable_end_ms = 0;
+        else g_p1_unstoppable_end_ms = 0;
+        return;
+    }
     uint64_t end = propgo_now_ms() + duration_ms;
     if (player_index == 0) {
         if (end > g_p0_unstoppable_end_ms) g_p0_unstoppable_end_ms = end;
@@ -10399,8 +10407,59 @@ static int skill_match_buff_category(const char* b_id, const char* b_type, int32
                    strstr(b_id, "block_armor") != NULL || strstr(b_id, "_armor") != NULL;
     int is_melee = (b_type && strcmp(b_type, "melee_bonus") == 0) ||
                    strstr(b_id, "melee_buff") != NULL || strstr(b_id, "melee_bonus") != NULL ||
+                   strstr(b_id, "close_melee") != NULL ||
                    (strstr(b_id, "melee") != NULL && (strstr(b_id, "buff") != NULL || strstr(b_id, "boost") != NULL));
     return (want_armor && is_armor) || (want_melee && is_melee);
+}
+
+float skill_get_cloned_melee_damage_bonus(int player_index) {
+    if (!g_base || player_index < 0 || player_index > 1) return 0.0f;
+    void* pc = (player_index == 0) ? g_p0_controller : g_p1_controller;
+    if (!pc || !obj_ok(pc)) return 0.0f;
+    void* bc = *(void**)((char*)pc + 0x88);
+    if (!bc || !obj_ok(bc)) return 0.0f;
+
+    float total_bonus = 0.0f;
+    PROTECT({
+        void* list = *(void**)((char*)bc + 0x40);
+        if (!list || !obj_ok(list)) list = *(void**)((char*)bc + 0x20);
+        if (list && obj_ok(list)) {
+            void* items = *(void**)((char*)list + 0x10);
+            int32_t size = *(int32_t*)((char*)list + 0x18);
+            if (items && obj_ok(items) && size > 0 && size < 128) {
+                for (int i = 0; i < size; i++) {
+                    void* buff = *(void**)((char*)items + 0x20 + i * 8);
+                    if (!buff || !obj_ok(buff)) continue;
+                    bool is_stopped = *(uint8_t*)((char*)buff + 0x6C);
+                    if (is_stopped) continue;
+                    int32_t mod_type = *(int32_t*)((char*)buff + 0x18);
+                    void* id_str_obj = *(void**)((char*)buff + 0x28);
+                    void* bt_str_obj = *(void**)((char*)buff + 0x10);
+                    char b_id[64] = {0};
+                    char b_type[64] = {0};
+                    if (id_str_obj && obj_ok(id_str_obj)) read_str(id_str_obj, b_id, sizeof(b_id));
+                    if (bt_str_obj && obj_ok(bt_str_obj)) read_str(bt_str_obj, b_type, sizeof(b_type));
+                    if (!b_id[0] || strstr(b_id, "nemesisprime_") != NULL) continue;
+                    if (!skill_match_buff_category(b_id, b_type, mod_type, 1, 0)) continue;
+                    // C# AttributeDefs already computes native melee_bonus / fury / attack buffs.
+                    if (strcmp(b_type, "melee_bonus") == 0 ||
+                        strcmp(b_type, "fury") == 0 ||
+                        strcmp(b_type, "attack") == 0) {
+                        continue;
+                    }
+                    float orig_mod = *(float*)((char*)buff + 0x40);
+                    if (orig_mod <= 0.0001f) {
+                        if (strstr(b_id, "prowl_passive_melee_buff") != NULL) orig_mod = 0.11f;
+                        else if (strstr(b_id, "elita_tactical_insight_melee_buff") != NULL) orig_mod = 0.30f;
+                    }
+                    if (orig_mod > 0.0f && orig_mod <= 2.0f) {
+                        total_bonus += orig_mod;
+                    }
+                }
+            }
+        }
+    });
+    return total_bonus;
 }
 
 int skill_clone_buff_from_opponent(int dst_player_index, int src_player_index, const char* mod_id) {
@@ -10446,6 +10505,40 @@ int skill_clone_buff_from_opponent(int dst_player_index, int src_player_index, c
         }
     });
     return cloned;
+}
+
+float skill_get_buff_duration(int player_index, const char* buff_id_substr) {
+    if (!buff_id_substr || !buff_id_substr[0] || !g_base) return 0.0f;
+    void* pc = (player_index == 0) ? g_p0_controller : g_p1_controller;
+    if (!pc || !obj_ok(pc)) return 0.0f;
+    void* bc = *(void**)((char*)pc + 0x88);
+    if (!bc || !obj_ok(bc)) return 0.0f;
+
+    float found_dur = 0.0f;
+    PROTECT({
+        void* list = *(void**)((char*)bc + 0x40);
+        if (!list || !obj_ok(list)) list = *(void**)((char*)bc + 0x20);
+        if (list && obj_ok(list)) {
+            void* items = *(void**)((char*)list + 0x10);
+            int32_t size = *(int32_t*)((char*)list + 0x18);
+            if (items && obj_ok(items) && size > 0 && size < 128) {
+                for (int i = size - 1; i >= 0; i--) {
+                    void* buff = *(void**)((char*)items + 0x20 + i * 8);
+                    if (!buff || !obj_ok(buff)) continue;
+                    bool is_stopped = *(uint8_t*)((char*)buff + 0x6C);
+                    if (is_stopped) continue;
+                    void* id_str_obj = *(void**)((char*)buff + 0x28);
+                    char b_id[64] = {0};
+                    if (id_str_obj && obj_ok(id_str_obj)) read_str(id_str_obj, b_id, sizeof(b_id));
+                    if (strcmp(b_id, buff_id_substr) == 0 || strstr(b_id, buff_id_substr) != NULL) {
+                        found_dur = *(float*)((char*)buff + 0x4C); // _originalDuration (<0 = indefinite)
+                        break;
+                    }
+                }
+            }
+        }
+    });
+    return found_dur;
 }
 
 int skill_dispel_random_buff_by_category(int target_player_index, int dispel_melee, int dispel_armor, char* out_removed_id, int out_len) {

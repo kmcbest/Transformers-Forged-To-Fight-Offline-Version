@@ -1,0 +1,39 @@
+{
+  "active": true,
+  "name": "sideswipe_test_03_block_and_ranged_no_evade_count",
+  "banner": "横炮 #3：格挡近战与远程受击不计入7次规避计数，仅非格挡近战命中计数到7触发规避",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": { "bid": "sideswipe_gs", "mana": 0.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "ratchet_gs_kabam", "mana": 0.0, "hp_ratio": 1.0, "freeze_ai": 1, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 22000,
+  "p0_script": [
+    { "action": "BLOCK", "hold_ms": 5800 },
+    { "action": "WAIT", "duration_ms": 14000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "MEDIUM", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 2200 },
+    { "action": "BACK", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "RANGED", "repeat": 3 },
+    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "MEDIUM", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 1200 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "sideswipe_evade_counter", "min_count": 6, "max_count": 6 },
+      { "target": "P0", "mod_substr": "sideswipe_melee_evade", "min_count": 1, "max_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "SIDESWIPE_EVADE_ACTIVATED: P0 reached 7 hits", "min_count": 1, "max_count": 1 }
+    ]
+  }
+}

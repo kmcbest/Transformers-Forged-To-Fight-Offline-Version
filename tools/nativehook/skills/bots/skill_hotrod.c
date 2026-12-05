@@ -64,16 +64,26 @@ static int hotrod_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
         return 1;
     }
 
-    // 2. 热破加速期间 30% 几率规避远程攻击
+    // 2. 热破加速期间 30% 几率规避远程攻击（未掷中时明确返回 *out_evade = 0，防止穿透回 hook_191 orig_evade=1 变成 100% 必闪）
     if (ctx->is_ranged && hotrod_is_self(ctx->bot_id) &&
         skill_has_buff(p, "hotrod_sig_accel_evade")) {
         if (skill_random_float() < 0.30f) {
             *out_evade = 1;
             skill_log("HOTROD_SIG: P%d evaded ranged attack during Acceleration!", p);
-            return 1;
+        } else {
+            *out_evade = 0;
         }
+        return 1;
     }
     return 0;
+}
+
+static void hotrod_on_evade_triggered(int evader_player_index, int is_ranged) {
+    (void)is_ranged;
+    if (evader_player_index < 0 || evader_player_index >= 2) return;
+    if (!hotrod_is_self(skill_get_bot_id(evader_player_index))) return;
+    skill_apply_buff_dur(evader_player_index, "gp_evade_callout", 1.0f);
+    skill_log("HOTROD_EVADE_CALLOUT: P%d triggered green evade callout", evader_player_index);
 }
 
 static void hotrod_on_hit_connected(SkillHitContext* ctx) {
@@ -116,6 +126,7 @@ BotSkillModule g_module_hotrod = {
     .display_name_zh   = "热破",
     .on_special_state  = hotrod_on_special_state,
     .on_power_gain_rate = hotrod_on_power_gain_rate,
-    .on_evade_check    = hotrod_on_evade_check,
-    .on_hit_connected  = hotrod_on_hit_connected,
+    .on_evade_check     = hotrod_on_evade_check,
+    .on_evade_triggered = hotrod_on_evade_triggered,
+    .on_hit_connected   = hotrod_on_hit_connected,
 };

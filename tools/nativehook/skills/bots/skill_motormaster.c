@@ -17,10 +17,12 @@ static int is_motormaster(const char* bot_id) {
 }
 
 static uint64_t s_mm_sp2_unstop_end[2] = {0, 0};
+static uint64_t s_mm_last_dash_ms[2] = {0, 0};
 
 static void mm_fight_reset(int player_index) {
     if (player_index >= 0 && player_index < 2) {
         s_mm_sp2_unstop_end[player_index] = 0;
+        s_mm_last_dash_ms[player_index] = 0;
     }
 }
 
@@ -31,6 +33,19 @@ static void mm_simulation_tick(uint64_t now_ms) {
         if (s_mm_sp2_unstop_end[p] > 0 && now_ms >= s_mm_sp2_unstop_end[p]) {
             s_mm_sp2_unstop_end[p] = 0;
             skill_set_unstoppable(p, 0);
+        }
+
+        if (skill_is_motormaster_dashing_unstoppable(p)) {
+            int in_follow_combo = (skill_get_combo_light_index(p) > 0 ||
+                                   skill_get_combo_medium_index(p) >= 2 ||
+                                   (skill_is_in_combo(p) && !skill_is_dash_attacking(p)));
+            int timed_out = (s_mm_last_dash_ms[p] > 0 && now_ms >= s_mm_last_dash_ms[p] &&
+                             now_ms - s_mm_last_dash_ms[p] >= 850ULL);
+            if (in_follow_combo || timed_out) {
+                skill_clear_motormaster_dash_unstoppable(p);
+                skill_log("MOTORMASTER_DASH: P%d cleared dash unstoppable (combo=%d timeout=%d)",
+                          p, in_follow_combo, timed_out);
+            }
         }
 
         float hp_r = skill_get_hp_ratio(p);
@@ -58,12 +73,23 @@ static void mm_attack_start(int player_index, int action_type) {
     if (player_index < 0 || player_index >= 2) return;
     if (!is_motormaster(skill_get_bot_id(player_index))) return;
 
-    if (action_type == 2) {
+    if (action_type == 2 || (action_type == 32 && !skill_is_in_melee_range(player_index) && !skill_is_in_combo(player_index))) {
         float dist = skill_get_opponent_distance(player_index);
         if (dist >= 10.0f) {
-            skill_set_motormaster_dash_unstoppable(player_index, 600);
-            skill_apply_buff_dur(player_index, "motormaster_dash_unstoppable", 0.6f);
-            skill_log("MOTORMASTER_DASH: P%d long dash (dist=%.1f) -> Unstoppable 0.6s", player_index, dist);
+            uint64_t now_ms = skill_now_ms();
+            if (s_mm_last_dash_ms[player_index] == 0 ||
+                (now_ms >= s_mm_last_dash_ms[player_index] && now_ms - s_mm_last_dash_ms[player_index] >= 350ULL)) {
+                s_mm_last_dash_ms[player_index] = now_ms;
+                skill_set_motormaster_dash_unstoppable(player_index, 850);
+                skill_apply_buff_dur(player_index, "motormaster_dash_unstoppable", 0.85f);
+                skill_log("MOTORMASTER_DASH: P%d long dash (act=%d dist=%.1f) -> Unstoppable 0.85s",
+                          player_index, action_type, dist);
+            }
+        }
+    } else if (action_type == 1 || action_type == 8 || action_type == 64 || action_type == 128 || action_type == 0x100) {
+        if (skill_is_motormaster_dashing_unstoppable(player_index)) {
+            skill_clear_motormaster_dash_unstoppable(player_index);
+            skill_log("MOTORMASTER_DASH: P%d action %d cancelled dash unstoppable", player_index, action_type);
         }
     } else if (action_type == 320 || action_type == 0x202) {
         s_mm_sp2_unstop_end[player_index] = skill_now_ms() + 4500ULL;
@@ -171,6 +197,17 @@ static void mm_hit_connected(SkillHitContext* ctx) {
     }
 }
 
+static void mm_attack_ended(SkillAttackEndContext* ctx) {
+    if (!ctx) return;
+    int ap = ctx->attacker_player_index;
+    if (ap >= 0 && ap < 2 && is_motormaster(ctx->attacker_bot_id) && ctx->attack_level == 2) {
+        if (skill_is_motormaster_dashing_unstoppable(ap)) {
+            skill_clear_motormaster_dash_unstoppable(ap);
+            skill_log("MOTORMASTER_DASH: P%d dash attack ended (al=%d) -> cleared dash unstoppable", ap, ctx->attack_level);
+        }
+    }
+}
+
 BotSkillModule g_module_motormaster = {
     .bot_prefix         = "motormaster",
     .display_name_zh    = "汽车大师",
@@ -178,5 +215,6 @@ BotSkillModule g_module_motormaster = {
     .on_fight_reset     = mm_fight_reset,
     .on_simulation_tick = mm_simulation_tick,
     .on_attack_start    = mm_attack_start,
+    .on_attack_ended    = mm_attack_ended,
     .on_special_state   = mm_special_state,
 };

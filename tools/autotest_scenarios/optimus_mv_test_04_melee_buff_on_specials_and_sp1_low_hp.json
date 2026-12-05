@@ -1,0 +1,48 @@
+{
+  "active": true,
+  "name": "optimus_mv_test_04_melee_buff_on_specials_and_sp1_low_hp",
+  "banner": "电影擎天柱 #4：<10%HP触发招牌近战增益，近战增益同时对普攻/SP1/SP2/SP3生效且低血S1动态增伤完整叠加",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": {
+    "bid": "optimusprime_cin_tf",
+    "mana": 3.0,
+    "hp_ratio": 0.09,
+    "initial_buffs": [
+      { "id": "optimusprime_cin_tf_melee_buff", "dur": 12.0, "stacks": 1 }
+    ]
+  },
+  "p1": { "bid": "bonecrusher_cin_rotf", "mana": 0.0, "hp_ratio": 1.0, "freeze_ai": 1, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 18000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "LIGHT", "repeat": 1 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2200 },
+    { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2800 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 18000 }
+  ],
+  "assertions": {
+    "must_hit_connected": [
+      { "attacker": "P0", "sp": 0, "min_count": 1 },
+      { "attacker": "P0", "sp": 1, "min_count": 1 },
+      { "attacker": "P0", "sp": 2, "min_count": 2 },
+      { "attacker": "P0", "sp": 3, "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "OPT_MV_MELEE_BONUS: P0 sp=0", "min_count": 1 },
+      { "substr": "OPT_MV_MELEE_BONUS: P0 sp=1", "min_count": 1 },
+      { "substr": "OPT_MV_MELEE_BONUS: P0 sp=2", "min_count": 1 },
+      { "substr": "OPT_MV_MELEE_BONUS: P0 sp=3", "min_count": 1 },
+      { "substr": "OPT_MV_SP1: P0 lost", "min_count": 1 }
+    ]
+  }
+}

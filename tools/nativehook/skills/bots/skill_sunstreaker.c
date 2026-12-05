@@ -191,7 +191,19 @@ static int sunstreaker_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
         *out_evade = (skill_random_float() < chance) ? 1 : 0;
         return 1;
     }
+    if (skill_has_buff(p, "sunstreaker_sp_evade")) {
+        *out_evade = (skill_random_float() < 0.10f) ? 1 : 0;
+        return 1;
+    }
     return 0;
+}
+
+static void sunstreaker_on_evade_triggered(int evader_player_index, int is_ranged) {
+    (void)is_ranged;
+    if (evader_player_index < 0 || evader_player_index >= 2) return;
+    if (!sunstreaker_is_self(skill_get_bot_id(evader_player_index))) return;
+    skill_apply_buff_dur(evader_player_index, "gp_evade_callout", 1.0f);
+    skill_log("SUNSTREAKER_EVADE_CALLOUT: P%d triggered green evade callout", evader_player_index);
 }
 
 static void sunstreaker_on_hit_connected(SkillHitContext* ctx) {
@@ -234,5 +246,6 @@ BotSkillModule g_module_sunstreaker = {
     .on_special_state     = sunstreaker_on_special_state,
     .on_unblockable_check = sunstreaker_on_unblockable_check,
     .on_evade_check       = sunstreaker_on_evade_check,
+    .on_evade_triggered   = sunstreaker_on_evade_triggered,
     .on_hit_connected     = sunstreaker_on_hit_connected,
 };

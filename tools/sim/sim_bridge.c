@@ -346,8 +346,25 @@ static int sim_match_buff_category(const char* b_id, int want_melee, int want_ar
     int is_armor = strstr(b_id, "armor_up") != NULL || strstr(b_id, "armor_buff") != NULL ||
                    strstr(b_id, "block_armor") != NULL || strstr(b_id, "_armor") != NULL;
     int is_melee = strstr(b_id, "melee_buff") != NULL || strstr(b_id, "melee_bonus") != NULL ||
+                   strstr(b_id, "close_melee") != NULL ||
                    (strstr(b_id, "melee") != NULL && (strstr(b_id, "buff") != NULL || strstr(b_id, "boost") != NULL));
     return (want_armor && is_armor) || (want_melee && is_melee);
+}
+
+float skill_get_cloned_melee_damage_bonus(int player_index) {
+    (void)player_index;
+    return 0.0f;
+}
+
+float skill_get_buff_duration(int player_index, const char* buff_id_substr) {
+    if (player_index < 0 || player_index > 1 || !buff_id_substr || !buff_id_substr[0]) return 0.0f;
+    SimCombatant* c = &g_players[player_index];
+    for (int i = c->buff_count - 1; i >= 0; i--) {
+        if (strcmp(c->buffs[i].mod_id, buff_id_substr) == 0 || strstr(c->buffs[i].mod_id, buff_id_substr) != NULL) {
+            return (c->buffs[i].remaining_ms < 0) ? -1.0f : c->buffs[i].duration_s;
+        }
+    }
+    return 0.0f;
 }
 
 int skill_clone_buff_from_opponent(int dst_player_index, int src_player_index, const char* mod_id) {

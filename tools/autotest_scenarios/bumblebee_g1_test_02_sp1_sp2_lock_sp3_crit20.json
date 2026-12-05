@@ -26,6 +26,8 @@
     ],
     "must_log_substrings": [
       { "substr": "BUMBLEBEE_GS_SP3: P0 last hit -> 20x Crit Rate", "min_count": 1 },
+      { "substr": "bonus=+5.60", "min_count": 1 },
+      { "substr": "SKILL_CONSUME_BUFF: Consumed 1 stack(s) matching 'bumblebee_sp3_crit_rate' on P0", "min_count": 4 },
       { "substr": "BUMBLEBEE_GS_SP2: P0 first hit -> Power Lock 10s", "min_count": 1 }
     ]
   }

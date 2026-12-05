@@ -51,7 +51,7 @@ def build_optimusprime_cin_tf_abilities(base_hp: float = 29334.0, base_atk: floa
     mods.update(m_blk)
     appears.update(a_blk)
 
-    # 2. [被动] 近战增益 (所有攻击 10% 概率 +60% 近战伤害 4s, max 1, 刷新 -> 由 C 单一骰点驱动)
+    # 2. [被动] 近战增益 (所有攻击 10% 概率 +60% 近战伤害 4s, max 1, 刷新 -> 由 C 统一在近战/S技结算)
     m_mel, a_mel = make_attack_boost_statmod(
         mod_id="optimusprime_cin_tf_melee_buff",
         duration=4.0,
@@ -65,6 +65,9 @@ def build_optimusprime_cin_tf_abilities(base_hp: float = 29334.0, base_atk: floa
         stackable=False,
         max_stacks=1,
     )
+    m_mel["optimusprime_cin_tf_melee_buff"]["t"] = "passive"
+    m_mel["optimusprime_cin_tf_melee_buff"]["g"] = "melee_buff"
+    validate_statmod(m_mel["optimusprime_cin_tf_melee_buff"])
     mods.update(m_mel)
     appears.update(a_mel)
 
@@ -153,6 +156,10 @@ def build_optimusprime_cin_tf_abilities(base_hp: float = 29334.0, base_atk: floa
         stackable=True,
         max_stacks=3,
     )
+    m_sig_mel["optimusprime_cin_tf_sig_melee"]["t"] = "passive"
+    m_sig_mel["optimusprime_cin_tf_sig_melee"]["g"] = "melee_buff"
+    m_sig_mel["optimusprime_cin_tf_sig_melee"]["s"] = "stack"
+    validate_statmod(m_sig_mel["optimusprime_cin_tf_sig_melee"])
     mods.update(m_sig_mel)
     appears.update(a_sig_mel)
 

@@ -145,10 +145,16 @@ static void grimlock_simulation_tick(uint64_t now_ms) {
     }
 }
 
+static void grimlock_on_block_state(int player_index, int entered) {
+    if (player_index < 0 || player_index >= 2 || !entered) return;
+    if (!is_grimlock(skill_get_bot_id(player_index))) return;
+    grimlock_end_heavy_unstoppable(player_index);
+}
+
 static void grimlock_attack_start(int player_index, int action_type) {
     if (player_index < 0 || player_index >= 2) return;
     if (!is_grimlock(skill_get_bot_id(player_index))) return;
-    if ((action_type == 4 || action_type == 0x100) &&
+    if (action_type == 0x100 &&
         !skill_has_buff(player_index, "grimlock_heavy_unstoppable")) {
         s_heavy_unstop_start_ms[player_index] = skill_now_ms();
         skill_apply_buff_dur(player_index, "grimlock_heavy_unstoppable", 2.0f);
@@ -229,5 +235,6 @@ BotSkillModule g_module_grimlock = {
     .on_simulation_tick = grimlock_simulation_tick,
     .on_attack_start    = grimlock_attack_start,
     .on_attack_ended    = grimlock_attack_ended,
+    .on_block_state     = grimlock_on_block_state,
     .on_special_state   = grimlock_special_state,
 };

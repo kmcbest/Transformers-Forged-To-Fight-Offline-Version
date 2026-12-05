@@ -110,7 +110,7 @@ def build_bumblebee_abilities(base_hp: float = 30000.0, base_atk: float = 3000.0
     # -------------------------------------------------------------------------
     m_crit_side, a_crit_side = make_crit_rate_statmod(
         mod_id="bumblebee_sidestep_crit_rate",
-        duration=0.0,
+        duration=-1.0,
         crit_bonus=0.28,
         chance=1.0,
         trigger="onPlayerStateEnter",
@@ -217,17 +217,22 @@ def build_bumblebee_abilities(base_hp: float = 30000.0, base_atk: float = 3000.0
 
     m_brave_melee, a_brave_melee = make_attack_boost_statmod(
         mod_id="bumblebee_close_melee",
-        duration=0.0,
+        duration=-1.0,
         attack_bonus=0.10,
         chance=1.0,
         trigger="",
         trigger_scope="",
         appr_id="appr_bumblebee_close_melee",
         callout_text="近战增益",
-        pua_icon="\uE406",
+        pua_icon="\uE412",
         color_hex="FF8800",
         gradient_bottom="D97706",
+        stackable=False,
+        max_stacks=1,
     )
+    m_brave_melee["bumblebee_close_melee"]["t"] = "passive"
+    m_brave_melee["bumblebee_close_melee"]["g"] = "melee_buff"
+    validate_statmod(m_brave_melee["bumblebee_close_melee"])
     mods.update(m_brave_melee)
     appears.update(a_brave_melee)
 
@@ -236,7 +241,7 @@ def build_bumblebee_abilities(base_hp: float = 30000.0, base_atk: float = 3000.0
     # -------------------------------------------------------------------------
     m_sp1_crit, a_sp1_crit = make_crit_damage_statmod(
         mod_id="bumblebee_sp1_crit_damage",
-        duration=0.0,
+        duration=3.0,
         crit_dmg_bonus=0.60,
         chance=1.0,
         trigger="onSpecial1Activate",
@@ -273,7 +278,7 @@ def build_bumblebee_abilities(base_hp: float = 30000.0, base_atk: float = 3000.0
     # -------------------------------------------------------------------------
     m_sp3_crit, a_sp3_crit = make_crit_rate_statmod(
         mod_id="bumblebee_sp3_crit_rate",
-        duration=0.0,
+        duration=-1.0,
         crit_bonus=0.28,
         chance=1.0,
         trigger="",

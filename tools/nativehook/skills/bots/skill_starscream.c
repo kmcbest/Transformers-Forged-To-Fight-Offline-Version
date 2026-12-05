@@ -87,6 +87,14 @@ static int starscream_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
     return 0;
 }
 
+static void starscream_on_evade_triggered(int evader_player_index, int is_ranged) {
+    (void)is_ranged;
+    if (evader_player_index < 0 || evader_player_index >= 2) return;
+    if (!starscream_is_self(skill_get_bot_id(evader_player_index))) return;
+    skill_apply_buff_dur(evader_player_index, "gp_evade_callout", 1.0f);
+    skill_log("STARSCREAM_EVADE_CALLOUT: P%d triggered green evade callout", evader_player_index);
+}
+
 static int starscream_on_crit_chance_mod(int player_index, int atk_level, float* out_bonus) {
     if (player_index < 0 || player_index >= 2 || !out_bonus) return 0;
     if (!starscream_is_self(skill_get_bot_id(player_index))) return 0;
@@ -187,6 +195,7 @@ BotSkillModule g_module_starscream = {
     .bot_prefix         = "fte_stars",
     .display_name_zh    = "红蜘蛛",
     .on_evade_check     = starscream_on_evade_check,
+    .on_evade_triggered = starscream_on_evade_triggered,
     .on_crit_chance_mod = starscream_on_crit_chance_mod,
     .on_buff_applied    = starscream_on_buff_applied,
     .on_hit_connected   = starscream_on_hit_connected,

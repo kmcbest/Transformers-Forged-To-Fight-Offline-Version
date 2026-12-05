@@ -32,6 +32,76 @@ static uint64_t s_current_dark_interval_ms[2]   = {10000, 10000};
 static int      s_nemesis_cloning[2]            = {0, 0};
 static int      s_nemesis_adding_stack[2]       = {0, 0};
 
+#define NEMESIS_MAX_TRACKED_INDEF 16
+static char     s_cloned_indef_ids[2][NEMESIS_MAX_TRACKED_INDEF][64];
+static int      s_cloned_indef_count[2]         = {0, 0};
+static char     s_nullified_exempt_ids[2][NEMESIS_MAX_TRACKED_INDEF][64];
+static int      s_nullified_exempt_count[2]     = {0, 0};
+
+static int nemesis_find_id(char arr[NEMESIS_MAX_TRACKED_INDEF][64], int count, const char* id) {
+    if (!id || !id[0]) return -1;
+    for (int i = 0; i < count; i++) {
+        if (strcmp(arr[i], id) == 0) return i;
+    }
+    return -1;
+}
+
+static void nemesis_clear_nullified_exempt(int p, const char* id) {
+    if (p < 0 || p > 1 || !id || !id[0]) return;
+    int idx = nemesis_find_id(s_nullified_exempt_ids[p], s_nullified_exempt_count[p], id);
+    if (idx >= 0) {
+        for (int j = idx; j < s_nullified_exempt_count[p] - 1; j++) {
+            snprintf(s_nullified_exempt_ids[p][j], 64, "%s", s_nullified_exempt_ids[p][j + 1]);
+        }
+        s_nullified_exempt_count[p]--;
+    }
+}
+
+static void nemesis_mark_nullified_exempt(int p, const char* id) {
+    if (p < 0 || p > 1 || !id || !id[0]) return;
+    if (nemesis_find_id(s_nullified_exempt_ids[p], s_nullified_exempt_count[p], id) >= 0) return;
+    if (s_nullified_exempt_count[p] < NEMESIS_MAX_TRACKED_INDEF) {
+        snprintf(s_nullified_exempt_ids[p][s_nullified_exempt_count[p]++], 64, "%s", id);
+    }
+}
+
+static void nemesis_track_indef_clone(int p, const char* id) {
+    if (p < 0 || p > 1 || !id || !id[0]) return;
+    nemesis_clear_nullified_exempt(p, id);
+    if (nemesis_find_id(s_cloned_indef_ids[p], s_cloned_indef_count[p], id) >= 0) return;
+    if (s_cloned_indef_count[p] < NEMESIS_MAX_TRACKED_INDEF) {
+        snprintf(s_cloned_indef_ids[p][s_cloned_indef_count[p]++], 64, "%s", id);
+    }
+}
+
+static void nemesis_sync_indef_clones(int p) {
+    if (p < 0 || p > 1 || !s_nemesis_active[p] || s_cloned_indef_count[p] <= 0) return;
+    int opp = 1 - p;
+    for (int i = s_cloned_indef_count[p] - 1; i >= 0; i--) {
+        const char* cid = s_cloned_indef_ids[p][i];
+        if (!skill_has_buff(p, cid)) {
+            for (int j = i; j < s_cloned_indef_count[p] - 1; j++) {
+                snprintf(s_cloned_indef_ids[p][j], 64, "%s", s_cloned_indef_ids[p][j + 1]);
+            }
+            s_cloned_indef_count[p]--;
+            continue;
+        }
+        if (skill_has_buff(opp, cid)) {
+            nemesis_clear_nullified_exempt(p, cid);
+        } else if (nemesis_find_id(s_nullified_exempt_ids[p], s_nullified_exempt_count[p], cid) < 0) {
+            skill_consume_buff(p, cid, 99);
+            skill_overlay("[%s] 对手失去 [%s]，同步移除克隆增益",
+                          p == 0 ? "暗天陨" : "敌方暗天陨", cid);
+            skill_log("NEMESIS_CLONE_SYNC: P%d removed cloned '%s' (P%d no longer holds it)",
+                      p, cid, opp);
+            for (int j = i; j < s_cloned_indef_count[p] - 1; j++) {
+                snprintf(s_cloned_indef_ids[p][j], 64, "%s", s_cloned_indef_ids[p][j + 1]);
+            }
+            s_cloned_indef_count[p]--;
+        }
+    }
+}
+
 static float get_nemesis_cd_seconds(int p, uint64_t* out_interval_ms) {
     float hp_ratio = skill_get_hp_ratio(p);
     if (hp_ratio < 0.15f) {
@@ -101,12 +171,16 @@ static int nemesis_is_opponent_melee_or_armor_buff(const char* mod_id, void* sta
     int is_armor = strstr(mod_id, "armor_up") != NULL || strstr(mod_id, "armor_buff") != NULL ||
                    strstr(mod_id, "block_armor") != NULL || strstr(mod_id, "_armor") != NULL;
     int is_melee = strstr(mod_id, "melee_buff") != NULL || strstr(mod_id, "melee_bonus") != NULL ||
+                   strstr(mod_id, "close_melee") != NULL ||
                    (strstr(mod_id, "melee") != NULL && (strstr(mod_id, "buff") != NULL || strstr(mod_id, "boost") != NULL));
     return is_armor || is_melee;
 }
 
 static void nemesis_on_simulation_tick(uint64_t now_ms) {
     for (int p = 0; p < 2; p++) {
+        if (s_nemesis_active[p]) {
+            nemesis_sync_indef_clones(p);
+        }
         if (s_nemesis_active[p] && s_nemesis_dark_stacks[p] < 10 && s_last_dark_charge_ms[p] > 0) {
             // 若战斗中血量降档（如 <50% 或 <15%），实时缩短当前充能周期阈值
             uint64_t target_ms = 10000;
@@ -162,6 +236,17 @@ static void nemesis_on_hit_connected(SkillHitContext* ctx) {
     if (ctx->attacker_bot_id && strstr(ctx->attacker_bot_id, "nemesisprime") != NULL) {
         if (ap < 0 || ap > 1 || tp < 0 || tp > 1) return;
 
+        // 0. [3217] 亚空间脉冲克隆体：先同步对手已结束的无倒计时状态型增益，再兑现近战增伤
+        if (ctx->is_melee) {
+            nemesis_sync_indef_clones(ap);
+            float cloned_melee = skill_get_cloned_melee_damage_bonus(ap);
+            if (cloned_melee > 0.0f) {
+                ctx->modified_damage *= (1.0f + cloned_melee);
+                skill_log("NEMESIS_CLONE_MELEE_DMG: P%d melee dmg +%.0f%% from cloned melee buffs (%.1f -> %.1f)",
+                          ap, cloned_melee * 100.0f, ctx->base_damage, ctx->modified_damage);
+            }
+        }
+
         // 1. [3218] 重击：每层黑暗能量重击伤害 +5%
         if (ctx->is_heavy && s_nemesis_dark_stacks[ap] > 0) {
             float boost = 1.0f + (0.05f * (float)s_nemesis_dark_stacks[ap]);
@@ -196,6 +281,9 @@ static void nemesis_on_hit_connected(SkillHitContext* ctx) {
         if (ctx->is_heavy && ctx->is_last_hit) {
             char removed_id[64] = {0};
             if (skill_dispel_random_buff_by_category(tp, 1, 1, removed_id, sizeof(removed_id))) {
+                if (!skill_has_buff(tp, removed_id)) {
+                    nemesis_mark_nullified_exempt(ap, removed_id);
+                }
                 skill_apply_buff_dur(tp, "nemesisprime_heavy_dispel", 0.8f);
                 skill_overlay("[%s] 重击驱散！移除对手 [%s]！",
                               ap == 0 ? "暗天陨" : "敌方暗天陨", removed_id);
@@ -231,6 +319,9 @@ static void nemesis_on_hit_connected(SkillHitContext* ctx) {
             // 分支 5a: 驱散近战增益 -> 5% 近战减益 4s
             if (skill_random_float() < base_chance) {
                 if (skill_dispel_random_buff_by_category(tp, 1, 0, removed_id, sizeof(removed_id))) {
+                    if (!skill_has_buff(tp, removed_id)) {
+                        nemesis_mark_nullified_exempt(ap, removed_id);
+                    }
                     skill_apply_buff_dur(tp, "nemesisprime_sp2_melee_debuff", 4.0f);
                     nemesis_consume_dark_stacks(ap, 3, now_ms);
                     skill_overlay("[%s] 邪恶之斧驱散近战 [%s] -> 施加5%%近战减益(4s)！",
@@ -244,6 +335,9 @@ static void nemesis_on_hit_connected(SkillHitContext* ctx) {
             float armor_chance = 0.50f + 0.05f * (float)s_nemesis_dark_stacks[ap];
             if (skill_random_float() < armor_chance) {
                 if (skill_dispel_random_buff_by_category(tp, 0, 1, removed_id, sizeof(removed_id))) {
+                    if (!skill_has_buff(tp, removed_id)) {
+                        nemesis_mark_nullified_exempt(ap, removed_id);
+                    }
                     skill_apply_buff_dur(tp, "nemesisprime_sp2_armor_break", 4.0f);
                     nemesis_consume_dark_stacks(ap, 3, now_ms);
                     skill_overlay("[%s] 邪恶之斧驱散护甲 [%s] -> 施加5%%破甲(4s)！",
@@ -298,6 +392,7 @@ static void nemesis_on_opponent_buff_applied(SkillBuffAppliedContext* ctx) {
         return;
     }
     if (nemesis_is_opponent_melee_or_armor_buff(ctx->modifier_id, ctx->stat_modifier)) {
+        nemesis_clear_nullified_exempt(opp_nemesis, ctx->modifier_id);
         float clone_chance = 0.25f + 0.05f * (float)s_nemesis_dark_stacks[opp_nemesis];
         float r = skill_random_float();
         if (r < clone_chance) {
@@ -305,6 +400,9 @@ static void nemesis_on_opponent_buff_applied(SkillBuffAppliedContext* ctx) {
             int ok = skill_clone_buff_from_opponent(opp_nemesis, tp, ctx->modifier_id);
             s_nemesis_cloning[opp_nemesis] = 0;
             if (ok) {
+                if (skill_get_buff_duration(opp_nemesis, ctx->modifier_id) < 0.0f) {
+                    nemesis_track_indef_clone(opp_nemesis, ctx->modifier_id);
+                }
                 skill_apply_buff_dur(opp_nemesis, "nemesisprime_subspace_cloner", 1.2f);
                 skill_overlay("[%s] 亚空间脉冲克隆！复制了对手的 [%s]！",
                               opp_nemesis == 0 ? "暗天陨" : "敌方暗天陨", ctx->modifier_id);
@@ -372,6 +470,8 @@ static void nemesis_on_fight_reset(int player_index) {
         s_last_dark_charge_ms[player_index]      = 0;
         s_current_dark_interval_ms[player_index] = 10000;
         s_nemesis_cloning[player_index]          = 0;
+        s_cloned_indef_count[player_index]       = 0;
+        s_nullified_exempt_count[player_index]   = 0;
         if (s_nemesis_active[player_index]) {
             skill_consume_buff(player_index, "nemesisprime_dark_energy", 99);
             skill_consume_buff(player_index, "nemesisprime_sp3_unblockable", 99);

@@ -124,6 +124,15 @@ static int prowl_on_test_roll(SkillTestRollContext* ctx, int* out_res) {
     return 0;
 }
 
+static void prowl_on_evade_triggered(int evader_player_index, int is_ranged) {
+    (void)is_ranged;
+    if (evader_player_index < 0 || evader_player_index >= 2) return;
+    const char* bid = skill_get_bot_id(evader_player_index);
+    if (!bid || strstr(bid, "prowl") == NULL) return;
+    skill_apply_buff_dur(evader_player_index, "gp_evade_callout", 1.0f);
+    skill_log("PROWL_EVADE_CALLOUT: P%d triggered green evade callout", evader_player_index);
+}
+
 static void prowl_on_fight_reset(int player_index) {
     if (player_index >= 0 && player_index < 2) {
         s_prowl_last_shot_ms[player_index] = 0;
@@ -137,6 +146,7 @@ BotSkillModule g_module_prowl = {
     .on_buff_gated = NULL,
     .on_buff_applied = prowl_on_buff_applied,
     .on_evade_check = NULL,
+    .on_evade_triggered = prowl_on_evade_triggered,
     .on_test_roll = prowl_on_test_roll,
     .on_fight_reset = prowl_on_fight_reset
 };

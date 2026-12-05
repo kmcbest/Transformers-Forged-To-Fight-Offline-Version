@@ -100,7 +100,18 @@
 - **Frozen `hook.c` Event Bus (`hook.c` 事件总线冻结线)**:
   - `tools/nativehook/hook.c` 仅作为纯净底层事件派发总线，**严禁在 `hook.c` 中新增任何特定角色名硬编码特判**。所有角色专属逻辑必须落在 `tools/nativehook/skills/bots/skill_*.c`。
 - **Mandatory Quality Gates (能力改动必跑门禁)**:
-  - 任何能力代码改动必须通过：`python tools/validate_bot_ability.py --all --strict`、`python tools/snapshot_abilities.py --check`、`python tools/check_accepted_lock.py --check`、以及 `python tools/build_hook.py` 与 `python tools/build_hook.py --autotest`。
+  - 任何能力代码改动必须通过：`python tools/validate_bot_ability.py --all --strict`、`python tools/snapshot_abilities.py --check`、`python tools/check_accepted_lock.py --check`、以及 `python tools/build_hook.py` 与 `python tools/build_hook.py --autotest`（建议统一使用 `python tools/run_ability_gate.py`）。
+- **Incremental Autotest Execution Iron Law (已通过剧本绝对增量跳过铁律)**:
+  - 多轮调试与复测中，**已经实机通过的靶场剧本严禁无故重复跑**：执行 `python tools/run_autotest.py --scenarios ... --skip-passed`（仅跑新增、上轮失败或对应角色 `.py` / `skill_*.c` / 剧本 `.json` 有改动的场景）。
+  - 即使改动了共享底座 `hook.c` 或全局工厂 `core.py`，实机只跑全套 `canary_*.json`（配合各角色自测），禁止全量暴力复跑 70+ 无关已通过剧本。
+- **Evade Dual-Branch Truncation & Callout Iron Law (规避双支截断与绿字“规避”必弹铁律)**:
+  - 凡角色在 Python 中声明了 `evade_melee` / `evade_ranged` StatMod，其 C 侧 `on_evade_check` 拦截概率判定时，**必须同时接管命中与未命中双分支**（未掷中分支显式设置 `*out_evade = 0; return 1;`），**严禁未掷中时 `return 0`** 放行落回 `hook_190`/`hook_191` 的默认 `1.0f` 保底或二次掷骰。
+  - 凡具备主动/被动概率规避能力的角色，**必须在 `.on_evade_triggered` 中挂载 `gp_evade_callout` (`1.0f`)**（或经审查确认的专属绿字“规避” Callout）。
+- **`attack_buff` / `attack_debuff` Explicit C Scaling & Special Melee Iron Law (攻击增减益显式 C 结算与 S 技近战判定铁律)**:
+  - 客户端 C# `AttributeDefs` 对 `"t": "attack_buff"` 与 `"t": "attack_debuff"` **仅渲染图标、不会自动缩放攻击伤害**；任何此类修饰器**必须在对应 `skill_<bot>.c` 的 `on_hit_connected` 中读取 `skill_count_buffs` 并显式乘算 `ctx->modified_damage`**。
+  - 凡适用于特殊技中的近战攻击的近战增伤，**严禁只判断 `ctx->is_melee`**（`hook.c` 中 SP1~SP3 近战攻击段常为 `is_melee=0, is_ranged=0`），必须统一判断 `!ctx->is_ranged`。
+- **Mode-Switch Companion Cleanup Iron Law (多模式切换与伴生增益同清铁律)**:
+  - 存在多战术模式切换的角色（如幻影 SP1/SP2/SP3 <-> 能量模式），切出或切回模式必须通过同一清理辅助函数**同时清除紫色模式标记与上一模式的瞬时伴生 K.E.R.S / 射速加成**，仅保留明确的永久叠层增益（如 `mirage_agility_atk_stack`）。
 - **Accepted & Locked Bots Protection (已验收代表角色物理锁定铁律)**:
   - `Server/abilities/accepted_bots_lock.json`（台账见 `re_notes/ACCEPTED_BOTS_REGISTRY.md`）记录了所有已通过实机靶场验收的标杆角色及其 `.py`、`skill_*.c`、靶场剧本 `.json` 的 SHA-256 哈希。
   - **严禁未经用户明确同意擅自修改任何 `locked: true` 角色的源码或剧本**。若确经用户授权修改并完成复验，必须执行 `python tools/check_accepted_lock.py --lock <bot_id>` 更新锁定哈希。

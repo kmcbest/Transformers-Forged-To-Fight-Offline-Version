@@ -83,3 +83,5 @@ buffCondition = new BuffFloatCondition(
 2. **DOT 单跳伤害防截断**：客户端每 `0.5s` 结算 1 跳且强转整型 `int`，必须满足 `m / (d * 2.0) >= 1.0`。
 3. **List 包装**：`tr`, `uit`, `a`, `au` 必须为 Python `list`。
 4. **目标与演员**：减益设 `ta: "opponent", mt: "debuff", s: "none"`；自身增益设 `ta: "self", mt: "buff"` 或 `"passive"`。
+5. **攻击增减益与 S 技近战契约**：`t="attack_buff"` / `t="attack_debuff"` 在 C# `AttributeDefs` 中**只显示图标、不自动缩放伤害**，必须由对应 `skill_<bot>.c` 的 `on_hit_connected` 读层数后显式乘算 `ctx->modified_damage`；且适用于 SP 的近战增伤必须判 `!ctx->is_ranged`（而非 `ctx->is_melee`）。
+6. **规避双支截断与绿字 Callout 契约**：`t="evade_melee"` / `t="evade_ranged"` 若由 C 侧 `on_evade_check` 控制概率，未掷中分支必须返回 `*out_evade = 0; return 1;` 截断，禁止 `return 0` 穿透回 `hook_190`/`hook_191` 默认 `100%` 兜底；凡规避触发均须在 `.on_evade_triggered` 挂载 `gp_evade_callout`。

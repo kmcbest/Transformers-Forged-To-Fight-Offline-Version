@@ -69,8 +69,23 @@ static int breakdown_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
             }
             return 1;
         }
+        *out_evade = 0;
+        return 1;
+    }
+    if (!ctx->is_ranged && skill_has_buff(p, "breakdown_block_evade")) {
+        *out_evade = 1;
+        return 1;
     }
     return 0;
+}
+
+static void breakdown_on_evade_triggered(int evader_player_index, int is_ranged) {
+    (void)is_ranged;
+    if (evader_player_index < 0 || evader_player_index >= 2) return;
+    const char* bid = skill_get_bot_id(evader_player_index);
+    if (!bid || strstr(bid, "breakdown") == NULL) return;
+    skill_apply_buff_dur(evader_player_index, "gp_evade_callout", 1.0f);
+    skill_log("BREAKDOWN_EVADE_CALLOUT: P%d triggered green evade callout", evader_player_index);
 }
 
 static void breakdown_on_hit_connected(SkillHitContext* ctx) {
@@ -126,6 +141,7 @@ BotSkillModule g_module_breakdown = {
     .on_attack_start    = breakdown_on_attack_start,
     .on_dodge_enter     = breakdown_on_dodge_enter,
     .on_evade_check     = breakdown_on_evade_check,
+    .on_evade_triggered = breakdown_on_evade_triggered,
     .on_simulation_tick = breakdown_on_simulation_tick,
     .on_fight_reset     = breakdown_on_fight_reset,
 };

@@ -6,6 +6,7 @@ the app's private storage via inapk_server.c, then captures logcat + HTTP logs
 until [AUTOTEST] SCENARIO_DONE or timeout.
 """
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -238,11 +239,94 @@ def run_single_scenario(
     return 1
 
 
+_PASSED_CACHE_PATH = Path("build/autotest_passed_cache.json")
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while True:
+            chunk = f.read(65536)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _bot_prefixes_for_bid(bid: str) -> list[str]:
+    if not bid:
+        return []
+    parts = [p for p in bid.split("_") if p]
+    cands = [bid]
+    if len(parts) >= 2:
+        cands.append(f"{parts[0]}_{parts[1]}")
+    cands.append(parts[0])
+    # De-duplicate keeping order
+    out = []
+    for c in cands:
+        if c not in out:
+            out.append(c)
+    return out
+
+
+def _compute_scenario_fingerprint(sc_path: Path, scenario: dict) -> str:
+    """Compute a content hash covering scenario JSON, participating bots' Python/C, and hook/autotest bus."""
+    h = hashlib.sha256()
+    repo = Path(__file__).resolve().parent.parent
+    files: list[Path] = [
+        sc_path.resolve(),
+        repo / "tools" / "nativehook" / "hook.c",
+        repo / "tools" / "nativehook" / "autotest.c",
+    ]
+    bids = [
+        str(scenario.get("p0", {}).get("bid", "")),
+        str(scenario.get("p1", {}).get("bid", "")),
+    ]
+    py_dir = repo / "Server" / "abilities" / "bots"
+    c_dir = repo / "tools" / "nativehook" / "skills" / "bots"
+    for bid in bids:
+        for pref in _bot_prefixes_for_bid(bid):
+            if py_dir.is_dir():
+                for py_f in sorted(py_dir.glob("*.py")):
+                    if py_f.stem in pref or pref.startswith(py_f.stem):
+                        files.append(py_f)
+            if c_dir.is_dir():
+                for c_f in sorted(c_dir.glob("skill_*.c")):
+                    c_stem = c_f.stem.replace("skill_", "", 1)
+                    if c_stem in pref or pref.startswith(c_stem):
+                        files.append(c_f)
+    seen = set()
+    for p in sorted(files, key=lambda x: str(x)):
+        sp = str(p)
+        if sp in seen or not p.is_file():
+            continue
+        seen.add(sp)
+        h.update(sp.encode("utf-8"))
+        h.update(_sha256_file(p).encode("ascii"))
+    return h.hexdigest()
+
+
+def _load_passed_cache() -> dict:
+    if not _PASSED_CACHE_PATH.is_file():
+        return {}
+    try:
+        data = json.loads(_PASSED_CACHE_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_passed_cache(cache: dict) -> None:
+    _PASSED_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    _PASSED_CACHE_PATH.write_text(json.dumps(cache, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run an automated skill test scenario on connected device")
     parser.add_argument("--scenario", type=Path, default=None, help="Path to single scenario JSON file")
     parser.add_argument("--scenarios", nargs="+", type=Path, default=None, help="Ordered list of scenario JSON files")
     parser.add_argument("--only", type=str, default=None, help="1-based index selector for --scenarios (e.g. '2' or '1,3' or '2-4')")
+    parser.add_argument("--skip-passed", action="store_true", help="Skip scenarios that already passed with identical JSON/bot/bus fingerprint")
     parser.add_argument("--deploy", action="store_true", help="Hot-deploy libdothook-autotest.so + payload to MuMu before running")
     parser.add_argument("--serial", type=str, default=None, help="ADB device serial")
     parser.add_argument("--port", type=int, default=8080, help="Local forwarded port for inapk_server")
@@ -275,34 +359,62 @@ def main() -> int:
     adb = find_adb()
     print(f"[*] Using adb: {adb}")
 
+    passed_cache = _load_passed_cache()
+
     if args.scenarios:
         all_paths = args.scenarios
         indices = parse_only_indices(args.only, len(all_paths)) if args.only else list(range(len(all_paths)))
         if not indices:
             print(f"[!] --only '{args.only}' matched 0 of {len(all_paths)} scenarios.")
             return 1
-        results: list[tuple[int, str, int]] = []
+        results: list[tuple[int, str, str]] = []
         suite_t0 = time.time()
-        for pos, idx in enumerate(indices):
+        launched_any = False
+        overall_rc = 0
+        for idx in indices:
             sc_path = all_paths[idx]
             scenario = json.loads(sc_path.read_text(encoding="utf-8"))
+            sc_key = str(sc_path.resolve())
+            fp = _compute_scenario_fingerprint(sc_path, scenario)
+            if args.skip_passed and passed_cache.get(sc_key, {}).get("fp") == fp:
+                print(f"\n==================== [{idx + 1}/{len(all_paths)}] {scenario.get('name', sc_path.stem)} ({sc_path.name}) ====================")
+                print("[SKIP-PASSED] Scenario JSON & bot/bus sources unchanged since last PASS; skipping re-run.")
+                results.append((idx + 1, sc_path.name, "SKIP-PASSED"))
+                continue
             print(f"\n==================== [{idx + 1}/{len(all_paths)}] {scenario.get('name', sc_path.stem)} ({sc_path.name}) ====================")
             log_path = None
             if args.out_log:
                 log_path = args.out_log.parent / f"{args.out_log.stem}_{idx + 1}_{sc_path.stem}{args.out_log.suffix or '.log'}"
-            rc = run_single_scenario(adb, args.serial, args.port, args.timeout, scenario, True, log_path, reuse_running=(pos > 0))
-            results.append((idx + 1, sc_path.name, rc))
-        print(f"\n==================== AUTOTEST SUITE SUMMARY ({time.time() - suite_t0:.2f}s) ====================")
-        overall_rc = 0
-        for num, name, rc in results:
-            status = "PASS" if rc == 0 else f"FAIL(rc={rc})"
-            print(f"  #{num}: {name} -> {status}")
-            if rc != 0:
+            rc = run_single_scenario(adb, args.serial, args.port, args.timeout, scenario, True, log_path, reuse_running=launched_any)
+            launched_any = True
+            if rc == 0:
+                passed_cache[sc_key] = {"fp": fp, "name": scenario.get("name", sc_path.stem), "ts": time.strftime("%Y-%m-%dT%H:%M:%S")}
+                _save_passed_cache(passed_cache)
+                results.append((idx + 1, sc_path.name, "PASS"))
+            else:
+                passed_cache.pop(sc_key, None)
+                _save_passed_cache(passed_cache)
+                results.append((idx + 1, sc_path.name, f"FAIL(rc={rc})"))
                 overall_rc = rc
+        print(f"\n==================== AUTOTEST SUITE SUMMARY ({time.time() - suite_t0:.2f}s) ====================")
+        for num, name, status in results:
+            print(f"  #{num}: {name} -> {status}")
         return overall_rc
 
     scenario = json.loads(args.scenario.read_text(encoding="utf-8")) if args.scenario else DEFAULT_SCENARIO
-    return run_single_scenario(adb, args.serial, args.port, args.timeout, scenario, bool(args.scenario), args.out_log)
+    sc_key = str(args.scenario.resolve()) if args.scenario else ""
+    fp = _compute_scenario_fingerprint(args.scenario, scenario) if args.scenario else ""
+    if args.skip_passed and sc_key and passed_cache.get(sc_key, {}).get("fp") == fp:
+        print(f"[SKIP-PASSED] {scenario.get('name', args.scenario.stem)} unchanged since last PASS; skipping.")
+        return 0
+    rc = run_single_scenario(adb, args.serial, args.port, args.timeout, scenario, bool(args.scenario), args.out_log)
+    if args.scenario:
+        if rc == 0:
+            passed_cache[sc_key] = {"fp": fp, "name": scenario.get("name", args.scenario.stem), "ts": time.strftime("%Y-%m-%dT%H:%M:%S")}
+        else:
+            passed_cache.pop(sc_key, None)
+        _save_passed_cache(passed_cache)
+    return rc
 
 
 _AB_KV_RE = re.compile(r"(\w+)=([^\s]+)")
@@ -428,6 +540,17 @@ def evaluate_assertions(scenario: dict, lines: list[str]) -> tuple[bool, list[st
             errors.append(f"must_log_substrings failed: substr='{substr}', expected>={min_cnt}, got={len(matched)}")
         if max_cnt is not None and len(matched) > int(max_cnt):
             errors.append(f"must_log_substrings failed: substr='{substr}', expected<={int(max_cnt)}, got={len(matched)}")
+
+    for forbid_sub in assertions.get("must_not_log_substrings", []):
+        substr = forbid_sub if isinstance(forbid_sub, str) else forbid_sub.get("substr", "")
+        matched = [ln for ln in lines if substr and substr in ln]
+        if matched:
+            errors.append(f"must_not_log_substrings failed: forbidden='{substr}', got={len(matched)}")
+
+    if not scenario.get("allow_combat_rule_violation", False):
+        rule_v = [ln for ln in lines if "[COMBAT_RULE_VIOLATION]" in ln]
+        if rule_v:
+            errors.append(f"combat_rule_violation failed: count={len(rule_v)} first='{rule_v[0][:120]}'")
 
     return len(errors) == 0, errors
 

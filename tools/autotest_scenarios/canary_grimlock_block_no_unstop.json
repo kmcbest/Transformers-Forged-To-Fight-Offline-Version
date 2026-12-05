@@ -1,0 +1,39 @@
+{
+  "active": true,
+  "name": "canary_grimlock_block_no_unstop",
+  "banner": "金丝雀：P1 钢锁持续格挡与重击不卡永久霸体循环，收招即时收回",
+  "qid": "1.1.2",
+  "player_invincible": 1,
+  "p0": { "bid": "sunstreaker_gs_deluxe2008", "mana": 0.0 },
+  "p1": { "bid": "grimlock_gs_mp08", "mana": 0.0, "freeze_ai": 1, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 16000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 3 },
+    { "action": "WAIT", "duration_ms": 5000 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 2000 }
+  ],
+  "p1_script": [
+    { "action": "BLOCK", "duration_ms": 3800 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2200 },
+    { "action": "BLOCK", "duration_ms": 4000 },
+    { "action": "WAIT", "duration_ms": 1500 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "grimlock_heavy_unstoppable", "min_count": 1, "max_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "HEAVY_ATTACK_EXIT (0x011828E0): P1 exited heavy attack", "min_count": 1 }
+    ],
+    "must_not_log_substrings": [
+      "[COMBAT_RULE_VIOLATION]"
+    ]
+  }
+}
