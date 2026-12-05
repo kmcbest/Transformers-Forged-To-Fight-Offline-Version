@@ -209,11 +209,11 @@ def collect_arm_verts_and_align_rigid(obj, ch_pos: dict) -> set:
         ax = abs(p.x)
         if p.z > 7.72 and ax < 0.78:
             continue
-        if p.z > 6.30 and p.y < -0.32 and (ax > 0.78 or (p.z <= 7.72 and ax > 0.52)):
+        if p.z > 6.10 and p.y < -0.44 and (ax > 0.78 or (p.z <= 7.72 and ax > 0.52)):
             continue
         is_arm = (
-            (p.z >= 6.55 and p.z < 7.78 and ax > 0.88 and p.y > -0.42)
-            or (5.40 <= p.z < 6.55 and ax > 0.92 and p.y > -0.42)
+            (p.z >= 6.55 and p.z < 7.78 and ax > 0.88 and p.y > -0.44)
+            or (5.40 <= p.z < 6.55 and ax > 0.92 and p.y > -0.44)
             or (3.70 < p.z < 5.40 and ax > 1.12)
         )
         if is_arm:
@@ -360,8 +360,8 @@ def assign_chromia_63_weights(obj, ch_bones, ch_pos: dict, arm_verts: set = None
                 add_w(vi, "Head", t_neck)
             continue
 
-        # 2. Back turbines + ENTIRE center vertical backpack spine fin (narrow tail down to Z=5.36, Y<-0.55, |X|<=0.26; zero glute vertices!) -> 100% RIGID Spine1!
-        if p.z > 6.30 and p.y < -0.32 and (ax > 0.78 or (p.z <= 7.72 and ax > 0.52)):
+        # 2. Back turbines + ENTIRE center vertical backpack spine fin (clean Y=-0.44 air gap behind arms!) -> 100% RIGID Spine1!
+        if p.z > 6.10 and p.y < -0.44 and (ax > 0.78 or (p.z <= 7.72 and ax > 0.52)):
             add_w(vi, "Spine1", 1.0)
             continue
         if (p.z >= 5.75 and p.y < -0.44 and ax <= 0.45) or (p.z >= 5.36 and p.y < -0.55 and ax <= 0.26):
@@ -423,18 +423,20 @@ def assign_chromia_63_weights(obj, ch_bones, ch_pos: dict, arm_verts: set = None
                 add_w(vi, f"{side}Foot", 1.0)
             continue
 
-        # 5. Torso core: "Rigid Armor, Flexible Recessed Waist" (matching Novastar & official Chromia!)
-        #    - Z <= 5.65          : 100% RIGID Hips   (entire pelvis armor)
-        #    - 5.65 < Z < 6.20    : Smooth flexible feminine waist (recessed narrow waist ONLY; back spine fin already rigid Spine1!)
-        #    - Z >= 6.20          : 100% RIGID Spine1 (entire purple chest armor + turbines + backpack!)
-        if p.z <= 5.65:
+        # 5. Torso core: Official Chromia-matched anatomical pivot distribution (Hips=5.50, Spine=6.36, Spine1=7.18)
+        #    while keeping back turbines & entire backpack 100% RIGID Spine1!
+        #    - Z <= 5.50          : 100% RIGID Hips (pelvis armor)
+        #    - 5.50 < Z <= 6.25   : 75cm smooth Hips -> Spine ONLY (0% Spine1 in narrow waist -> eliminates 1m lever-arm corkscrew kink!)
+        #    - 6.25 < Z < 6.95    : 70cm smooth Spine -> Spine1 across ribcage/chest up to Spine1 pivot (7.18)
+        #    - Z >= 6.95          : 100% RIGID Spine1 (upper chest, collar, shoulders, backpack & turbines)
+        if p.z <= 5.50:
             add_w(vi, "Hips", 1.0)
-        elif p.z < 5.92:
-            t = smoothstep_scalar(5.65, 5.92, p.z)
+        elif p.z <= 6.25:
+            t = smoothstep_scalar(5.50, 6.25, p.z)
             add_w(vi, "Hips", 1.0 - t)
             add_w(vi, "Spine", t)
-        elif p.z < 6.20:
-            t = smoothstep_scalar(5.92, 6.20, p.z)
+        elif p.z < 6.95:
+            t = smoothstep_scalar(6.25, 6.95, p.z)
             add_w(vi, "Spine", 1.0 - t)
             add_w(vi, "Spine1", t)
         else:
