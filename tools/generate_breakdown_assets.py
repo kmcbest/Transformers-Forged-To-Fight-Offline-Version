@@ -125,13 +125,13 @@ def replace_str_in_tree(tree_obj, old_s, new_s):
     if isinstance(tree_obj, dict):
         for k, v in tree_obj.items():
             if isinstance(v, str) and (old_s in v or old_s.lower() in v.lower()):
-                tree_obj[k] = v.replace(old_s, new_s).replace(old_s.lower(), new_s.lower())
+                tree_obj[k] = v.replace(old_s, new_s).replace(old_s.lower(), new_s)
             else:
                 replace_str_in_tree(v, old_s, new_s)
     elif isinstance(tree_obj, list):
         for idx, item in enumerate(tree_obj):
             if isinstance(item, str) and (old_s in item or old_s.lower() in item.lower()):
-                tree_obj[idx] = item.replace(old_s, new_s).replace(old_s.lower(), new_s.lower())
+                tree_obj[idx] = item.replace(old_s, new_s).replace(old_s.lower(), new_s)
             else:
                 replace_str_in_tree(item, old_s, new_s)
 
@@ -273,7 +273,7 @@ def generate_breakdown_assets(apk_path: str | None = None, output_dir: str = "as
     for pid, ctree in new_clips:
         new_obj = copy.copy(template_clip)
         new_obj.path_id = pid
-        replace_str_in_tree(ctree, old_cab, new_cab_low)
+        replace_str_in_tree(ctree, old_cab, NEW_CAB)
         new_obj.save_typetree(ctree)
         s_asset.objects[pid] = new_obj
     print(f"[+] Injected {len(new_clips)} custom combat AnimationClips into Breakdown bundle")
@@ -450,7 +450,7 @@ def generate_breakdown_assets(apk_path: str | None = None, output_dir: str = "as
             clips[4]["m_OverrideClip"] = {"m_FileID": 0, "m_PathID": PID_S1}
             clips[5]["m_OverrideClip"] = {"m_FileID": 0, "m_PathID": PID_S2}
             tree["m_Clips"] = clips
-            replace_str_in_tree(tree, old_cab, new_cab_low)
+            replace_str_in_tree(tree, old_cab, NEW_CAB)
             obj.save_typetree(tree)
             print("[+] Configured Breakdown Fight AOC (S1=Movie Bumblebee, S2=Starscream Stomp, S3/Normals=Sideswipe)")
 
@@ -462,7 +462,7 @@ def generate_breakdown_assets(apk_path: str | None = None, output_dir: str = "as
             moves[7]["_name"] = "move_starscream_special_02"
             moves[7]["_asset"] = {"m_FileID": 3, "m_PathID": -4550375753452909921}
             tree["_moves"] = moves
-            replace_str_in_tree(tree, old_cab, new_cab_low)
+            replace_str_in_tree(tree, old_cab, NEW_CAB)
             obj.save_typetree(tree)
             print("[+] Configured Breakdown MoveSet (moves[6]=Bumblebee S1, moves[7]=Starscream S2)")
 
@@ -474,7 +474,7 @@ def generate_breakdown_assets(apk_path: str | None = None, output_dir: str = "as
             for k, v in zip(keys, values):
                 if k in ("rocketBase", "rocket") and isinstance(v, dict):
                     v["_renderers"] = []
-            replace_str_in_tree(tree, old_cab, new_cab_low)
+            replace_str_in_tree(tree, old_cab, NEW_CAB)
             obj.save_typetree(tree)
 
         elif obj.type.name == "AssetBundle":
@@ -487,7 +487,7 @@ def generate_breakdown_assets(apk_path: str | None = None, output_dir: str = "as
                 path_str = item[0].replace("sideswipe_gs", BOT_ID).replace("Sideswipe_GS", BOT_ID)
                 new_container.append([path_str, item[1]])
             tree["m_Container"] = new_container
-            replace_str_in_tree(tree, old_cab, new_cab_low)
+            replace_str_in_tree(tree, old_cab, NEW_CAB)
             obj.save_typetree(tree)
 
         elif obj.path_id in injected_set:
@@ -495,13 +495,13 @@ def generate_breakdown_assets(apk_path: str | None = None, output_dir: str = "as
 
         elif obj.type.name in ("AudioClip", "Texture2D", "Mesh") and obj.path_id not in replaced_pids:
             tree = obj.read_typetree()
-            replace_str_in_tree(tree, old_cab, new_cab_low)
+            replace_str_in_tree(tree, old_cab, NEW_CAB)
             obj.save_typetree(tree)
 
         elif obj.type.name in ("AnimatorController", "AnimatorOverrideController", "MonoBehaviour", "GameObject"):
             try:
                 tree = obj.read_typetree()
-                replace_str_in_tree(tree, old_cab, new_cab_low)
+                replace_str_in_tree(tree, old_cab, NEW_CAB)
                 obj.save_typetree(tree)
             except Exception:
                 pass

@@ -108,13 +108,13 @@ def replace_str_in_tree(tree_obj, old_s, new_s):
     if isinstance(tree_obj, dict):
         for k, v in tree_obj.items():
             if isinstance(v, str) and (old_s in v or old_s.lower() in v.lower()):
-                tree_obj[k] = v.replace(old_s, new_s).replace(old_s.lower(), new_s.lower())
+                tree_obj[k] = v.replace(old_s, new_s).replace(old_s.lower(), new_s)
             else:
                 replace_str_in_tree(v, old_s, new_s)
     elif isinstance(tree_obj, list):
         for idx, item in enumerate(tree_obj):
             if isinstance(item, str) and (old_s in item or old_s.lower() in item.lower()):
-                tree_obj[idx] = item.replace(old_s, new_s).replace(old_s.lower(), new_s.lower())
+                tree_obj[idx] = item.replace(old_s, new_s).replace(old_s.lower(), new_s)
             else:
                 replace_str_in_tree(item, old_s, new_s)
 
@@ -246,7 +246,7 @@ def generate_wildrider_assets(apk_path: str | None = None, output_dir: str = "as
     for pid, ctree in ((PID_S1, clip_s1), (PID_S2, clip_s2)):
         new_obj = copy.copy(template_clip)
         new_obj.path_id = pid
-        replace_str_in_tree(ctree, old_cab, new_cab_low)
+        replace_str_in_tree(ctree, old_cab, NEW_CAB)
         new_obj.save_typetree(ctree)
         p_asset.objects[pid] = new_obj
     print("[+] Injected Galvatron S1 (991001) & Motormaster S2 (991002)")
@@ -375,7 +375,7 @@ def generate_wildrider_assets(apk_path: str | None = None, output_dir: str = "as
             clips[4]["m_OverrideClip"] = {"m_FileID": 0, "m_PathID": PID_S1}
             clips[5]["m_OverrideClip"] = {"m_FileID": 0, "m_PathID": PID_S2}
             tree["m_Clips"] = clips
-            replace_str_in_tree(tree, old_cab, new_cab_low)
+            replace_str_in_tree(tree, old_cab, NEW_CAB)
             obj.save_typetree(tree)
             print("[+] Configured Wildrider Fight AOC (S1=Galvatron, S2=Motormaster, S3=Prowl, Normals=Prowl)!")
 
@@ -387,7 +387,7 @@ def generate_wildrider_assets(apk_path: str | None = None, output_dir: str = "as
             moves[7]["_name"] = "move_motormaster_special_02"
             moves[7]["_asset"] = {"m_FileID": 6, "m_PathID": -564276376835722605}
             tree["_moves"] = moves
-            replace_str_in_tree(tree, old_cab, new_cab_low)
+            replace_str_in_tree(tree, old_cab, NEW_CAB)
             obj.save_typetree(tree)
             print("[+] Configured Wildrider MoveSet (S1=Galvatron, S2=Motormaster)!")
 
@@ -401,12 +401,12 @@ def generate_wildrider_assets(apk_path: str | None = None, output_dir: str = "as
                 path_str = item[0].replace("prowl_gs_deluxe2016", BOT_ID).replace("Prowl_GS_Deluxe2016", BOT_ID)
                 new_container.append([path_str, item[1]])
             tree["m_Container"] = new_container
-            replace_str_in_tree(tree, old_cab, new_cab_low)
+            replace_str_in_tree(tree, old_cab, NEW_CAB)
             obj.save_typetree(tree)
 
         elif obj.type.name in ("AudioClip", "Texture2D", "Mesh") and obj.path_id not in replaced_pids:
             tree = obj.read_typetree()
-            replace_str_in_tree(tree, old_cab, new_cab_low)
+            replace_str_in_tree(tree, old_cab, NEW_CAB)
             obj.save_typetree(tree)
 
         elif obj.type.name in ("AnimatorOverrideController", "AnimatorController", "MonoBehaviour"):
@@ -418,7 +418,7 @@ def generate_wildrider_assets(apk_path: str | None = None, output_dir: str = "as
                     for k, v in zip(keys, vals):
                         if k == "Baton" and isinstance(v, dict):
                             v["_renderers"] = []
-                replace_str_in_tree(tree, old_cab, new_cab_low)
+                replace_str_in_tree(tree, old_cab, NEW_CAB)
                 obj.save_typetree(tree)
             except Exception:
                 pass
