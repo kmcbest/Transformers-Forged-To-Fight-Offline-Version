@@ -200,9 +200,9 @@ static void grimlock_hit_connected(SkillHitContext* ctx) {
         }
     }
 
-    // 2. 钢锁进攻
+    // 2. 钢锁进攻：近战增益仅覆盖全部真实近战打击 (!ctx->is_ranged)，自动排除喷火远程重击
     if (ap >= 0 && ap < 2 && is_grimlock(ctx->attacker_bot_id)) {
-        if (ctx->is_melee) {
+        if (!ctx->is_ranged) {
             float bonus = 0.0f;
             bonus += 0.16f * (float)skill_count_buffs(ap, "grimlock_takehit_melee_buff");
             bonus += 0.30f * (float)skill_count_buffs(ap, "grimlock_sig_melee_buff");
@@ -210,7 +210,10 @@ static void grimlock_hit_connected(SkillHitContext* ctx) {
             bonus += 0.18f * (float)skill_count_buffs(ap, "grimlock_sp2_melee_buff");
             bonus += 0.30f * (float)skill_count_buffs(ap, "grimlock_sp3_melee_buff");
             if (bonus > 0.0f) {
+                float before_dmg = ctx->modified_damage;
                 ctx->modified_damage *= (1.0f + bonus);
+                skill_log("GRIMLOCK_MELEE_DMG: P%d sp=%d bonus=+%.0f%% dmg=%.1f->%.1f",
+                          ap, ctx->special_index, bonus * 100.0f, before_dmg, ctx->modified_damage);
             }
         }
 

@@ -981,12 +981,19 @@ int skill_bot_has_ranged_heavy(const char* bot_id) {
         "megatron", "megatronus", "mixmaster", "necrotronus", "plane",
         "rodimus", "scorponok", "sharkticon", "shockwave", "starscream",
         "slipstream", "soundwave", "soundblast", "tantrum", "thundercracker",
-        "ultramagnus", "waspinator", NULL
+        "ultramagnus", "waspinator", "primal", "swoop", NULL
     };
     for (int i = 0; s_ranged_heavy_bots[i]; i++) {
         if (strstr(bot_id, s_ranged_heavy_bots[i]) != NULL) return 1;
     }
     return 0;
+}
+
+int skill_bot_is_physical_ranged(const char* bot_id) {
+    if (!bot_id || !bot_id[0]) return 0;
+    return (strstr(bot_id, "drift") != NULL ||
+            strstr(bot_id, "kickback") != NULL ||
+            strstr(bot_id, "bludgeon") != NULL);
 }
 
 SIM_API int sim_set_crit_rate(int player_index, float crit_rate) {

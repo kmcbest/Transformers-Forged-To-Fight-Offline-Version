@@ -236,8 +236,8 @@ static void nemesis_on_hit_connected(SkillHitContext* ctx) {
     if (ctx->attacker_bot_id && strstr(ctx->attacker_bot_id, "nemesisprime") != NULL) {
         if (ap < 0 || ap > 1 || tp < 0 || tp > 1) return;
 
-        // 0. [3217] 亚空间脉冲克隆体：先同步对手已结束的无倒计时状态型增益，再兑现近战增伤
-        if (ctx->is_melee) {
+        // 0. [3217] 亚空间脉冲克隆体：先同步对手已结束的无倒计时状态型增益，再兑现近战增伤 (含 SP 近战段，排除远程)
+        if (!ctx->is_ranged) {
             nemesis_sync_indef_clones(ap);
             float cloned_melee = skill_get_cloned_melee_damage_bonus(ap);
             if (cloned_melee > 0.0f) {

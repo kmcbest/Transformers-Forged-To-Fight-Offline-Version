@@ -1,0 +1,48 @@
+{
+  "active": true,
+  "name": "motormaster_test_05_sp1_ranged_vs_sp2_melee_king",
+  "banner": "汽车大师 #5：公路之王近战增益不加成 SP1 远程波，正常加成 SP2 近战段",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 18000,
+  "p0": {
+    "bid": "motormaster_gs_voyager2015",
+    "mana": 3.0,
+    "hp_ratio": 1.0,
+    "initial_buffs": [
+      { "id": "motormaster_sig_king", "dur": -1.0, "stacks": 2 }
+    ]
+  },
+  "p1": {
+    "bid": "ironhide_gs_kabam",
+    "mana": 0.0,
+    "hp_ratio": 1.0
+  },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2800 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 18000 }
+  ],
+  "assertions": {
+    "must_hit_connected": [
+      { "attacker": "P0", "sp": 1, "min_count": 2 },
+      { "attacker": "P0", "sp": 2, "min_count": 2 }
+    ],
+    "must_log_substrings": [
+      { "substr": "SKILL_HIT_DMGTYPE: sp=1", "min_count": 2 },
+      { "substr": "MOTORMASTER_KING_MELEE_DMG: P0 sp=2 stacks=2", "min_count": 2 }
+    ],
+    "must_not_log_substrings": [
+      { "substr": "MOTORMASTER_KING_MELEE_DMG: P0 sp=1" }
+    ]
+  }
+}

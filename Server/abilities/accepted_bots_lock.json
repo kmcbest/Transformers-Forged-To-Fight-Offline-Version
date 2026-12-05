@@ -50,11 +50,11 @@
       "accepted_at": "2026-11-26",
       "verification_device": "MuMu 15 (127.0.0.1:7555)",
       "locked": true,
-      "locked_at": "2026-11-26",
+      "locked_at": "2026-12-06",
       "verified_rules": [
         "导弹暴击（重击 / SP1 最后一击 / SP2 全段）精准 +100% 暴击率（on_crit_chance_mod 实时判定，前冲/轻中击与 SP1 前两拳绝不触发，严格隔离 G1 铁皮）",
         "导弹燃烧（重击 / SP1 最后一击 / SP2 全段非格挡命中）：70% 概率施加 4 秒 80% ATK 初次燃烧；若目标已燃烧则叠加 4 秒 30% ATK 燃烧",
-        "被动受击暴击伤害（0xe906 黄色）：未格挡受击时 12% 概率获得 8 秒 +140% 暴击伤害增益",
+        "被动受击暴击伤害（0xe906 黄色）：受到攻击时（命中与防御均触发）12% 概率获得 8 秒 +140% 暴击伤害增益",
         "SP1 感觉走运（0xe605）：最后一击未格挡命中 80% 概率眩晕对手 2.5 秒",
         "SP2 打破僵持（0xe406 黄色）：76% 概率获得 4 秒 +75% 暴击伤害增益",
         "SP3 全金属军械库：最后一击未格挡命中 30% 概率施加 8 秒 100% ATK 燃烧",
@@ -71,7 +71,7 @@
       ],
       "files": {
         "Server/abilities/bots/ironhide.py": "2beb3c278935e30c87e8ede346f2b39bc1450129b96ab917e782b8c37811a970",
-        "tools/nativehook/skills/bots/skill_ironhide.c": "c0a22fee4159fff737216d420a1f9d323a1a31eb53c5b7a1ccae921d9baa194a",
+        "tools/nativehook/skills/bots/skill_ironhide.c": "8699287fe5541f0e44c33aaaecca94e488ee1b72acce1f08d5da31de85f276bb",
         "tools/autotest_scenarios/ironhide_cin_test_01_heavy_crit_burn.json": "61cf5076c89d0c9d61d63ad8f1c013f57b6d9b22328cc434f7d0452d88e0af03",
         "tools/autotest_scenarios/ironhide_cin_test_02_basic_and_block_gate.json": "e8dcc8f50a185e7c30cf8684b7d1e6d63abbf3c3bceb0249449515aa163ef89a",
         "tools/autotest_scenarios/ironhide_cin_test_03_sp1_last_hit_stun_burn.json": "14febf7fa3bb48ac2500072a5dc64820569d4ab6c44851826cbecc5566c36934",

@@ -30,12 +30,7 @@ static uint64_t s_undo_end_ms[2]     = {0, 0};
 static float    s_undo_prev_hp[2]    = {0.0f, 0.0f};
 static float    s_undo_dmg_taken[2]  = {0.0f, 0.0f};
 
-static int is_physical_ranged_attacker(const char* bid) {
-    if (!bid) return 0;
-    return (strstr(bid, "drift") != NULL ||
-            strstr(bid, "kickback") != NULL ||
-            strstr(bid, "ramjet") != NULL);
-}
+// 物理远程判断统一由 shared skill_bot_is_physical_ranged (drift / kickback / bludgeon) 提供
 
 static void shockwave_prune_charges(int p, uint64_t now_ms) {
     int write_idx = 0;
@@ -231,7 +226,7 @@ static void shockwave_on_hit_connected(SkillHitContext* ctx) {
         int tp = ctx->target_player_index;
         shockwave_prune_charges(tp, now_ms);
 
-        if (ctx->is_blocked && ctx->is_ranged && !is_physical_ranged_attacker(ctx->attacker_bot_id)) {
+        if (ctx->is_blocked && ctx->is_ranged && !skill_bot_is_physical_ranged(ctx->attacker_bot_id)) {
             if (s_charge_cnt[tp] < 3) {
                 ctx->modified_damage = 0.0f;
                 skill_overlay("[%s] 零伤格挡能量弹并获得充能！", tp == 0 ? "震荡波" : "敌方震荡波");

@@ -1,0 +1,39 @@
+{
+  "active": true,
+  "name": "bumblebee_g1_test_03_sp2_mixed_ranged_melee",
+  "banner": "小黄蜂 #3：近距蜂之勇气仅强化 SP2 后两拳近战段，第1发火箭不吃近战增益",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 14000,
+  "p0": {
+    "bid": "bumblebee_gs_kabam",
+    "mana": 2.0,
+    "hp_ratio": 1.0
+  },
+  "p1": {
+    "bid": "ironhide_gs_kabam",
+    "mana": 0.0,
+    "hp_ratio": 1.0
+  },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 14000 }
+  ],
+  "assertions": {
+    "must_hit_connected": [
+      { "attacker": "P0", "sp": 2, "min_count": 3 }
+    ],
+    "must_log_substrings": [
+      { "substr": "SKILL_HIT_DMGTYPE: sp=2 hit=100", "min_count": 1 },
+      { "substr": "BUMBLEBEE_GS_SIG: P0 close melee +10% dmg", "min_count": 2, "max_count": 2 }
+    ]
+  }
+}

@@ -173,8 +173,8 @@ static void primal_on_hit_connected(SkillHitContext* ctx) {
         int ap = ctx->attacker_player_index;
         int tp = ctx->target_player_index;
 
-        // 1. 近战增益伤害加成 (格挡反击近战增益 + 护甲转换近战增益, 每层 +18%)
-        if (ctx->is_melee && ctx->special_index == 0) {
+        // 1. 近战增益伤害加成 (格挡反击近战增益 + 护甲转换近战增益, 每层 +18%，覆盖全部近战攻击，排除远程重击与 SP 远程)
+        if (!ctx->is_ranged) {
             int m_stacks = skill_count_buffs(ap, "optimusprimal_block_melee_buff")
                          + skill_count_buffs(ap, "optimusprimal_convert_melee_buff");
             if (m_stacks > 0) {

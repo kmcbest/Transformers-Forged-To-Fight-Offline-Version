@@ -82,7 +82,7 @@
     {
       "title_zh": "受暴击反伤流血",
       "title_en": "Bleed when Struck by Crit",
-      "desc_zh": "受到近战暴击时：90%的几率给对方施加流血，造成攻击力89.6%的伤害，持续7秒，可叠加。",
+      "desc_zh": "被近战暴击击中时：90%的几率给对方施加流血，造成攻击力89.6%的伤害，持续7秒，可叠加。",
       "pua_icon": "0xe401",
       "category": "passive",
       "ui_trigger": "受暴击反伤流血",
@@ -138,7 +138,7 @@
     {
       "title_zh": "受暴击反伤流血",
       "title_en": "Bleed when Struck by Crit",
-      "desc_zh": "受到近战暴击时：90%的几率给对方施加流血，造成攻击力89.6%的伤害，持续7秒，可叠加。",
+      "desc_zh": "被近战暴击击中时：90%的几率给对方施加流血，造成攻击力89.6%的伤害，持续7秒，可叠加。",
       "pua_icon": "0xe401",
       "category": "passive",
       "ui_trigger": "受暴击反伤流血",

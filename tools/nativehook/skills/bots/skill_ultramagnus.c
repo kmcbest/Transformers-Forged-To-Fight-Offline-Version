@@ -24,12 +24,7 @@ static int ultramagnus_is_self(const char* bid) {
     return (bid != NULL && strstr(bid, "ultramagnus_gs") != NULL);
 }
 
-static int ultramagnus_is_phys_ranged(const char* bid) {
-    if (!bid) return 0;
-    return (strstr(bid, "drift") != NULL ||
-            strstr(bid, "kickback") != NULL ||
-            strstr(bid, "ramjet") != NULL);
-}
+// 物理远程判断统一由 shared skill_bot_is_physical_ranged (drift / kickback / bludgeon) 提供
 
 static int ultramagnus_dispel_atk_or_melee(int tp, char* out_name, int out_len) {
     if (skill_dispel_random_buff_by_category(tp, 1, 0, out_name, out_len) > 0) {
@@ -127,7 +122,7 @@ static void ultramagnus_on_hit_connected(SkillHitContext* ctx) {
     if (ultramagnus_is_self(ctx->target_bot_id)) {
         int tp = ctx->target_player_index;
         if (tp >= 0 && tp < 2) {
-            int is_energy = (ctx->is_ranged && !ultramagnus_is_phys_ranged(ctx->attacker_bot_id)) ? 1 : 0;
+            int is_energy = (ctx->is_ranged && !skill_bot_is_physical_ranged(ctx->attacker_bot_id)) ? 1 : 0;
             s_last_incoming_energy[tp] = is_energy;
             ultramagnus_shift_resist(tp, is_energy, is_energy ? "受能量攻击" : "受物理攻击");
         }

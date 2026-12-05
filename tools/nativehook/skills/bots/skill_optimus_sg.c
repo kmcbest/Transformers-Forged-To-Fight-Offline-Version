@@ -178,8 +178,8 @@ static void optimus_sg_on_hit_connected(SkillHitContext* ctx) {
     int ap = ctx->attacker_player_index;
     int tp = ctx->target_player_index;
 
-    // 防守方为倾天柱：被对手特殊技命中时，解除对手身上的 SP3 攻击减益
-    if (optimus_sg_is_self(ctx->target_bot_id) && ctx->special_index > 0) {
+    // 防守方为倾天柱：被对手特殊技真实击中(不含防御)时，解除对手身上的 SP3 攻击减益
+    if (optimus_sg_is_self(ctx->target_bot_id) && ctx->special_index > 0 && !ctx->is_blocked) {
         if (skill_has_buff(ap, "optimusprime_sg_sp3_attack_debuff")) {
             skill_consume_buff(ap, "optimusprime_sg_sp3_attack_debuff", 99);
             skill_log("SG_OP_SP3: P%d landed SP%d on SG Optimus -> cleared SP3 Attack Debuff", ap, ctx->special_index);
@@ -188,6 +188,8 @@ static void optimus_sg_on_hit_connected(SkillHitContext* ctx) {
     }
 
     if (!optimus_sg_is_self(ctx->attacker_bot_id)) return;
+    optimus_sg_sync_struggle(ap);
+    if (ctx->is_blocked) return;
 
     // 1. 暴虐火种：若为不可防御的 SP1/SP2 击中对手，获得下一次 L1/M1 必破防
     if ((s_sp_unblockable_active[ap] == 1 || s_sp_unblockable_active[ap] == 2) &&
@@ -207,8 +209,7 @@ static void optimus_sg_on_hit_connected(SkillHitContext* ctx) {
         skill_log("SG_OP_SIG: P%d unblockable L1/M1 hit -> consumed", ap);
     }
 
-    // 2. 逆境暴发实时同步
-    optimus_sg_sync_struggle(ap);
+    // 2. 逆境暴发已于上方同步，以下触发均需真实命中 (!ctx->is_blocked)
 
     // 3. 减益控制：自身处于伤害减益时，重击命中将所有伤害减益强度 -99% 且时间 +300% (x4)
     if (ctx->is_heavy && optimus_sg_has_damage_debuff(ap)) {

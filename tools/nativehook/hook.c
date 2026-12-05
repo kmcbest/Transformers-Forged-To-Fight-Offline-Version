@@ -680,7 +680,8 @@ static struct { uint32_t rva; const char* tag; int jp; fn8 orig; } H[] = {
     { 0x0117E4AC, "DASH_ENTER",          2, 0 }, // 212 PlayerDashState.OnEnter -> track dash start timestamp
     { 0x01040AC8, "GET_SAVE_TEAM_ID",    2, 0 }, // 213 QuestUtils.GetSaveTeamIDForCategory -> return "raid" for raid
     { 0x00C2075C, "CALC_RELATIVE_CONTENDER", 2, 0 }, // 214 BCGHelper.CalculateRelativeContenderData
-    { 0x0119E498, "GACHA_DRAG_READY_ENTER", 2, 0 }  // 215 GachaRevealPresentation.DragReadyEnter -> enlarge bounds
+    { 0x0119E498, "GACHA_DRAG_READY_ENTER", 2, 0 }, // 215 GachaRevealPresentation.DragReadyEnter -> enlarge bounds
+    { 0x00DADA04, "GET_DMG_TYPE",           2, 0 }  // 216 PlayerAttributes.GetDamageType(AttackLevel, count, hitIndex, AttackType)
 };
 
 #define NH (int)(sizeof(H)/sizeof(H[0]))
@@ -992,6 +993,10 @@ static volatile int s_current_hit_is_ranged = 0;
 static volatile int s_last_hit_flags = 0;
 static volatile int s_last_hit_index = 0;
 static volatile int s_last_atk_level = 0;
+static volatile int s_last_dmg_atk_type[2] = {0, 0};      // AttackType (1=Melee, 2=Ranged) from GetDamageType
+static volatile int s_last_dmg_atk_level[2] = {0, 0};
+static volatile int s_last_dmg_hit_idx[2] = {-1, -1};
+static volatile uint64_t s_last_dmg_type_ms[2] = {0, 0};
 static volatile uint64_t s_p0_burn_expire_ms = 0;
 static volatile uint64_t s_p1_burn_expire_ms = 0;
 
@@ -5459,6 +5464,12 @@ void* hook_140(void* a0,void* a1,void* a2,void* a3,void* a4,void* a5,void* a6,vo
     s_current_hit_is_ranged = 0;
     s_last_hit_flags = 0;
     s_last_hit_index = 0;
+    for (int i = 0; i < 2; i++) {
+        s_last_dmg_atk_type[i] = 0;
+        s_last_dmg_atk_level[i] = 0;
+        s_last_dmg_hit_idx[i] = -1;
+        s_last_dmg_type_ms[i] = 0;
+    }
     s_p0_burn_expire_ms = 0;
     s_p1_burn_expire_ms = 0;
     g_p0_last_shot_ms = 0;
@@ -6272,6 +6283,8 @@ static int bot_has_ranged_heavy(const char* bot_id) {
         "thundercracker",
         "ultramagnus",
         "waspinator",
+        "primal",
+        "swoop",
         NULL
     };
     for (int i = 0; s_ranged_heavy_bots[i]; i++) {
@@ -8256,7 +8269,8 @@ float hook_177(void* self, float damage, void* damageType, int32_t blocked, void
                         else if (s_last_atk_level == 32) sp_idx = 2;
                         else if (s_last_atk_level == 64) sp_idx = 3;
                     }
-                    int hit_is_melee = (sp_idx == 0 && !s_current_hit_is_ranged);
+                    int ap_idx = is_enemy ? 0 : 1;
+                    int hit_is_ranged = (s_current_hit_is_ranged != 0);
                     char dt_buf[128] = {0};
                     if (damageType && obj_ok(damageType)) {
                         typedef void* (*fn_dt_tostring)(void*, void*);
@@ -8265,13 +8279,15 @@ float hook_177(void* self, float damage, void* damageType, int32_t blocked, void
                             read_str(dt_str, dt_buf, sizeof(dt_buf));
                         }
                     }
-                    if (dt_buf[0]) {
-                        if (strstr(dt_buf, "ranged") != NULL) {
-                            hit_is_melee = 0;
-                        } else if (strstr(dt_buf, "melee") != NULL) {
-                            hit_is_melee = 1;
-                        }
+                    if (dt_buf[0] && strstr(dt_buf, "ranged") != NULL) {
+                        hit_is_ranged = 1;
+                    } else if (s_last_dmg_atk_type[ap_idx] == 2 &&
+                               s_last_dmg_atk_level[ap_idx] == s_last_atk_level &&
+                               s_last_dmg_hit_idx[ap_idx] == s_last_hit_index &&
+                               (propgo_now_ms() - s_last_dmg_type_ms[ap_idx]) <= 250ULL) {
+                        hit_is_ranged = 1;
                     }
+                    int hit_is_melee = (sp_idx == 0 && !hit_is_ranged);
                     SkillHitContext hit_ctx = {
                         .attacker_entity = is_enemy ? g_p0_controller : g_p1_controller,
                         .target_entity = owner,
@@ -8282,7 +8298,7 @@ float hook_177(void* self, float damage, void* damageType, int32_t blocked, void
                         .special_index = sp_idx,
                         .hit_index = s_last_hit_index,
                         .is_last_hit = (s_current_hit_is_last != 0),
-                        .is_ranged = (s_current_hit_is_ranged != 0),
+                        .is_ranged = (hit_is_ranged != 0),
                         .is_melee = (hit_is_melee != 0),
                         .is_heavy = (s_current_hit_is_heavy != 0),
                         .is_crit = (isCrit != 0),
@@ -8901,6 +8917,30 @@ void* hook_186(void* this_pc, void* hitResult, void* method) {
                 flog("HIT_RESULT: pidx=%d al=%d dmg=%.1f crit=%d flags=0x%x hit_idx=%d",
                      p_idx, atk_level, dmg, is_crit_hit, flags, hit_idx);
             }
+            int attacker_hint = 1 - p_idx;
+            const char* attacker_bot_hint = (attacker_hint == 0) ? g_p0_bot_id : g_p1_bot_id;
+            int hit_is_ranged = (atk_level == 8 || (flags & 0x100) != 0 || hit_idx >= 100);
+            if (!hit_is_ranged &&
+                s_last_dmg_atk_type[attacker_hint] == 2 &&
+                s_last_dmg_atk_level[attacker_hint] == atk_level &&
+                s_last_dmg_hit_idx[attacker_hint] == hit_idx &&
+                (propgo_now_ms() - s_last_dmg_type_ms[attacker_hint]) <= 250ULL) {
+                hit_is_ranged = 1;
+            }
+            if (!hit_is_ranged) {
+                void* hr_dt = fld_p(hitResult, 0x28); // HitResultData.DamageType
+                if (hr_dt && obj_ok(hr_dt)) {
+                    typedef void* (*fn_hr_dt_str)(void*, void*);
+                    void* s_obj = ((fn_hr_dt_str)(g_base + 0x00BB0C88))(hr_dt, NULL);
+                    char hr_dt_buf[96] = {0};
+                    if (s_obj && obj_ok(s_obj) && read_str(s_obj, hr_dt_buf, sizeof(hr_dt_buf))) {
+                        if (strstr(hr_dt_buf, "ranged") != NULL) hit_is_ranged = 1;
+                    }
+                }
+            }
+            if (!hit_is_ranged && atk_level == 4 && bot_has_ranged_heavy(attacker_bot_hint)) {
+                hit_is_ranged = 1;
+            }
             int is_missed = ((flags & (2 | 512 | 1024)) != 0); // 2=Missed, 512=Avoided, 1024=Evaded
             if (is_missed) {
                 s_current_hit_active = 0;
@@ -8912,7 +8952,7 @@ void* hook_186(void* this_pc, void* hitResult, void* method) {
                 // 严禁在 RegisterHitResult 逐帧脏回调中判定落空！
             } else {
                 s_current_hit_active = 1;
-                s_current_hit_is_ranged = (atk_level == 8);
+                s_current_hit_is_ranged = hit_is_ranged;
                 s_current_hit_is_heavy = (atk_level == 4);
                 s_current_hit_is_last = ((flags & 0x80) != 0); // 0x80 = HitResultFlags.LastHit
             }
@@ -9119,7 +9159,7 @@ void* hook_186(void* this_pc, void* hitResult, void* method) {
             }
             int sp_idx_hit = (attacker_pidx == 0) ? (g_p0_current_special_index > 0 ? g_p0_current_special_index : 0)
                                                   : (g_p1_current_special_index > 0 ? g_p1_current_special_index : 0);
-            int is_ranged_hit = (atk_level == 8 || hit_idx == 100 || (atk_level == 4 && skill_bot_has_ranged_heavy((p_idx == 0) ? g_p1_bot_id : g_p0_bot_id)));
+            int is_ranged_hit = hit_is_ranged;
             if (is_ranged_hit && skill_dispatch_ranged_pierce_check(p_idx, atk_level)) {
                 *(int32_t*)((uintptr_t)hitResult + 0x20) = 24; // HitResultFlags.Invulnerable (IgnoreDamage | IgnoreHitReaction)
                 *(float*)((uintptr_t)hitResult + 0x3C) = 0.0f;   // Damage = 0
@@ -9140,7 +9180,7 @@ void* hook_186(void* this_pc, void* hitResult, void* method) {
             const char* victim_id = (p_idx == 0) ? g_p0_bot_id : g_p1_bot_id;
             if (victim_id && (strstr(victim_id, "windblade") != NULL || strstr(victim_id, "slipstream") != NULL)) {
                 if (skill_is_heavy_attacking(p_idx) || skill_has_buff(p_idx, "windblade_heavy_range_immune") || skill_has_buff(p_idx, "slipstream_heavy_range_immune")) {
-                    int is_ranged = (atk_level == 8 || hit_idx == 100);
+                    int is_ranged = hit_is_ranged;
                     if (is_ranged) {
                         *(int32_t*)((uintptr_t)hitResult + 0x20) = 24; // HitResultFlags.Invulnerable (IgnoreDamage | IgnoreHitReaction)
                         *(float*)((uintptr_t)hitResult + 0x3C) = 0.0f;   // Damage = 0
@@ -10392,6 +10432,13 @@ int skill_get_combo_medium_index(int player_index) {
 
 int skill_bot_has_ranged_heavy(const char* bot_id) {
     return bot_has_ranged_heavy(bot_id);
+}
+
+int skill_bot_is_physical_ranged(const char* bot_id) {
+    if (!bot_id || !bot_id[0]) return 0;
+    return (strstr(bot_id, "drift") != NULL ||
+            strstr(bot_id, "kickback") != NULL ||
+            strstr(bot_id, "bludgeon") != NULL);
 }
 
 static int skill_match_buff_category(const char* b_id, const char* b_type, int32_t mod_type, int want_melee, int want_armor) {
@@ -12665,6 +12712,23 @@ void hook_215(void* this_ptr, void* method) {
     }
 }
 
+// slot 216 GET_DMG_TYPE (0x00DADA04): PlayerAttributes.GetDamageType(AttackLevel level, int count, int hitIndex, AttackType type)
+// Captures native per-hit AttackType (1=Melee, 2=Ranged) straight from HitData.AttackType (moves.assetbundle hd.at).
+void* hook_216(void* self, int32_t level, int32_t count, int32_t hitIndex, int32_t atkType, void* method) {
+    typedef void* (*fn_get_dmg_type)(void*, int32_t, int32_t, int32_t, int32_t, void*);
+    void* res = H[216].orig ? ((fn_get_dmg_type)H[216].orig)(self, level, count, hitIndex, atkType, method) : NULL;
+    PROTECT({
+        if (self && obj_ok(self) && (atkType == 1 || atkType == 2)) {
+            int pidx = is_player0_attr(self) ? 0 : 1;
+            s_last_dmg_atk_type[pidx] = atkType;
+            s_last_dmg_atk_level[pidx] = level;
+            s_last_dmg_hit_idx[pidx] = hitIndex;
+            s_last_dmg_type_ms[pidx] = propgo_now_ms();
+        }
+    });
+    return res;
+}
+
 static void* handlers[] = { hook_0,hook_1,hook_2,hook_3,hook_4,hook_5,hook_6,hook_7,hook_8,
     hook_9,hook_10,hook_11,hook_12,hook_13,hook_14,hook_15,hook_16,hook_17,hook_18,hook_19,hook_20,hook_21,
     hook_22,hook_23,hook_24,hook_25,hook_26,hook_27,hook_28,hook_29,hook_30,
@@ -12688,7 +12752,7 @@ static void* handlers[] = { hook_0,hook_1,hook_2,hook_3,hook_4,hook_5,hook_6,hoo
     (void*)hook_179,hook_180,hook_181,hook_182,hook_183,hook_184,hook_185,hook_186,(void*)hook_187,(void*)hook_188,(void*)hook_189,
     (void*)hook_190,(void*)hook_191,(void*)hook_192,(void*)hook_193,(void*)hook_194,(void*)hook_195,(void*)hook_196,(void*)hook_197,(void*)hook_198,hook_199,(void*)hook_200,(void*)hook_201,hook_202,hook_203,
     (void*)hook_204,hook_205,hook_206,hook_207,hook_208,hook_209,hook_210,hook_211,hook_212,hook_213,(void*)hook_214,
-    (void*)hook_215 };
+    (void*)hook_215,(void*)hook_216 };
 _Static_assert(sizeof(handlers)/sizeof(handlers[0]) == sizeof(H)/sizeof(H[0]), "handlers count must match H count");
 
 

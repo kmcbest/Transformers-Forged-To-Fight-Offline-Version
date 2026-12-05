@@ -75,14 +75,19 @@ static void chromia_on_hit_connected(SkillHitContext* ctx) {
             skill_apply_buff_dur(tp, "chromia_ranged_decel", 3.2f);
         }
 
-        if (ctx->special_index > 0 && ctx->is_last_hit) {
+        if (!ctx->is_blocked && ctx->special_index > 0 && ctx->is_last_hit) {
             skill_apply_buff_dur(ap, "chromia_sig_power_surge", 7.0f);
             skill_apply_buff_dur(ap, "chromia_sig_evade", 7.0f);
-            skill_apply_buff_dur(tp, "chromia_acrolight_bomb", 5.0f);
-            s_bomb_detonate_ms[tp] = skill_now_ms() + 5000;
-            s_bomb_attacker[tp]    = ap;
-            skill_log("CHROMIA: SP%d lastHit applied surge/evade + Acrolight Bomb on P%d",
-                      ctx->special_index, tp);
+            if (skill_random_float() < 0.30f) {
+                skill_apply_buff_dur(tp, "chromia_acrolight_bomb", 5.0f);
+                s_bomb_detonate_ms[tp] = skill_now_ms() + 5000;
+                s_bomb_attacker[tp]    = ap;
+                skill_log("CHROMIA: SP%d lastHit applied surge/evade + Acrolight Bomb (30%%) on P%d",
+                          ctx->special_index, tp);
+            } else {
+                skill_log("CHROMIA: SP%d lastHit applied surge/evade (Acrolight Bomb 30%% missed) on P%d",
+                          ctx->special_index, tp);
+            }
         }
     }
 }

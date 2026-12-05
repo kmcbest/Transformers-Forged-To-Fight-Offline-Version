@@ -118,7 +118,7 @@
     {
       "title_zh": "近战规避",
       "title_en": "Melee Evade",
-      "desc_zh": "受到7次普通攻击后，获得近战规避增益，38%的概率规避基础近战和SP1/SP2中的近战攻击，持续4秒。",
+      "desc_zh": "累计被7次普通攻击击中后，获得近战规避增益，38%的概率规避近战攻击，持续4秒。",
       "pua_icon": "E509",
       "category": "passive",
       "ui_trigger": "近战规避",
@@ -210,7 +210,7 @@
     {
       "title_zh": "近战规避",
       "title_en": "Melee Evade",
-      "desc_zh": "受到7次普通攻击后，获得近战规避增益，38%的概率规避基础近战和SP1/SP2中的近战攻击，持续4秒。",
+      "desc_zh": "累计被7次普通攻击击中后，获得近战规避增益，38%的概率规避近战攻击，持续4秒。",
       "pua_icon": "E509",
       "category": "passive",
       "ui_trigger": "近战规避",

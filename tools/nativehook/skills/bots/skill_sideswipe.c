@@ -51,8 +51,8 @@ static void sideswipe_on_hit_connected(SkillHitContext* ctx) {
     if (is_g1_sideswipe(ctx->target_bot_id)) {
         int tp = ctx->target_player_index;
 
-        // 受到普通近战攻击实打中才计数 (格挡、远程、特殊技中的攻击均不计数)
-        if (ctx->special_index == 0 && !ctx->is_blocked && ctx->is_melee) {
+        // 累计被7次普通攻击(含普通近战与普通远程)实打中才计数 (防御、特殊技、以及4秒规避倒计时期间不计数)
+        if (ctx->special_index == 0 && !ctx->is_blocked && !skill_has_buff(tp, "sideswipe_melee_evade")) {
             s_hit_count[tp]++;
             if (s_hit_count[tp] < 7) {
                 skill_apply_buff_dur(tp, "sideswipe_evade_counter", -1.0f);
@@ -61,7 +61,7 @@ static void sideswipe_on_hit_connected(SkillHitContext* ctx) {
                 s_hit_count[tp] = 0;
                 skill_consume_buff(tp, "sideswipe_evade_counter", 99);
                 skill_apply_buff_dur(tp, "sideswipe_melee_evade", 4.0f);
-                skill_overlay("[%s] 受到7次攻击！激活4秒近战规避！", tp == 0 ? "横炮" : "敌方横炮");
+                skill_overlay("[%s] 被击中7次！激活4秒近战规避！", tp == 0 ? "横炮" : "敌方横炮");
                 skill_log("SIDESWIPE_EVADE_ACTIVATED: P%d reached 7 hits, gained 4s melee evade (38%%)", tp);
             }
         }

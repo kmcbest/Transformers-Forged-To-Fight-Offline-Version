@@ -1,0 +1,41 @@
+{
+  "active": true,
+  "name": "shockwave_test_04_bludgeon_phys_vs_ramjet_energy",
+  "banner": "震荡波 #4：格挡雷震(物理远程)不获得能量充能也不零伤吸收",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 12000,
+  "p0": {
+    "bid": "shockwave_gs",
+    "mana": 0.0,
+    "hp_ratio": 1.0
+  },
+  "p1": {
+    "bid": "bludgeon_gs_rd20",
+    "mana": 0.0,
+    "hp_ratio": 1.0
+  },
+  "p0_script": [
+    { "action": "BLOCK", "duration_ms": 5000 },
+    { "action": "WAIT", "duration_ms": 4000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "RANGED", "repeat": 3 },
+    { "action": "WAIT", "duration_ms": 8000 }
+  ],
+  "assertions": {
+    "must_hit_connected": [
+      { "attacker": "P1", "sp": 0, "min_count": 1 }
+    ],
+    "must_not_apply_buffs": [
+      { "target": "P0", "mod_substr": "shockwave_block_energy_charge" }
+    ],
+    "must_not_log_substrings": [
+      { "substr": "SHOCKWAVE_BLOCK_ABSORB" }
+    ]
+  }
+}

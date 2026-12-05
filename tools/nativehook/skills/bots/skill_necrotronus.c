@@ -150,9 +150,9 @@ static void necrotronus_on_hit_connected(SkillHitContext* ctx) {
     int ap = ctx->attacker_player_index;
     int tp = ctx->target_player_index;
 
-    // 1. 亡灵天尊作为受击方：势不可挡模式下自身受到的近战伤害放大 30%
+    // 1. 亡灵天尊作为受击方：势不可挡模式下自身受到的近战伤害放大 30% (含 SP 近战段，排除远程)
     if (necrotronus_is_self(ctx->target_bot_id)) {
-        if (ctx->is_melee && skill_has_buff(tp, "necrotronus_overwhelming_power")) {
+        if (!ctx->is_ranged && skill_has_buff(tp, "necrotronus_overwhelming_power")) {
             float old_dmg = ctx->modified_damage;
             ctx->modified_damage *= 1.30f;
             skill_log("NECROTRONUS_MELEE_VULN: P%d Overwhelming active -> melee dmg %.1f -> %.1f (+30%%)",

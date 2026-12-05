@@ -76,8 +76,8 @@ static void bumblebee_g1_on_hit_connected(SkillHitContext* ctx) {
     int ap = ctx->attacker_player_index;
     int tp = ctx->target_player_index;
 
-    // 0. 蜂之勇气近战增益 (+10% 近战攻击伤害)
-    if (ctx->is_melee && skill_has_buff(ap, "bumblebee_close_melee")) {
+    // 0. 蜂之勇气近战增益 (+10% 近战攻击伤害，含 SP 近战段，排除远程)
+    if (!ctx->is_ranged && skill_has_buff(ap, "bumblebee_close_melee")) {
         ctx->modified_damage *= 1.10f;
         skill_log("BUMBLEBEE_GS_SIG: P%d close melee +10%% dmg (%.1f -> %.1f)",
                   ap, ctx->base_damage, ctx->modified_damage);

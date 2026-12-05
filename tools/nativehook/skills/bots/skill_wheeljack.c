@@ -225,8 +225,8 @@ static void wheeljack_on_hit_connected(SkillHitContext* ctx) {
             }
         }
 
-        // a) 升级构建打断: 构建过程中如果被暴击击中，构建失败
-        if (s_is_building[tp] && ctx->is_crit) {
+        // a) 升级构建打断: 构建过程中如果被暴击真实击中(不含防御)，构建失败
+        if (s_is_building[tp] && !ctx->is_blocked && ctx->is_crit) {
             s_is_building[tp] = 0;
             s_build_end_ms[tp] = 0;
             skill_consume_buff(tp, "wheeljack_upgrade_building", 99);
@@ -234,8 +234,8 @@ static void wheeljack_on_hit_connected(SkillHitContext* ctx) {
             skill_log("WHEELJACK_BUILD_INTERRUPT: P%d build canceled by crit hit", tp);
         }
 
-        // b) 丢失升级: 被来自重击或者特殊技的近战暴击击中，丢失最新的一个升级
-        if (ctx->is_crit && !ctx->is_ranged && (ctx->is_heavy || ctx->special_index > 0)) {
+        // b) 丢失升级: 被来自重击或者特殊技的近战暴击真实击中(不含防御)，丢失最新的一个升级
+        if (!ctx->is_blocked && ctx->is_crit && !ctx->is_ranged && (ctx->is_heavy || ctx->special_index > 0)) {
             if (s_upgrade_count[tp] > 0) {
                 s_upgrade_count[tp]--;
                 int lost_type = s_upgrades[tp][s_upgrade_count[tp]];

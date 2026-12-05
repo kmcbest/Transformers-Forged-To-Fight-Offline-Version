@@ -263,8 +263,8 @@ static void tantrum_on_hit_connected(SkillHitContext* ctx) {
         int tp = ctx->target_player_index;
         int m_stacks = tantrum_total_melee_stacks(ap);
 
-        // 近战攻击 (普通/重击) 每层 +24% 伤害
-        if (ctx->is_melee && ctx->special_index == 0 && m_stacks > 0) {
+        // 近战攻击 (全部近战段含 SP 近战，排除远程重击与 SP 远程) 每层 +24% 伤害
+        if (!ctx->is_ranged && m_stacks > 0) {
             float boost = 1.0f + 0.24f * (float)m_stacks;
             ctx->modified_damage *= boost;
             skill_log("TANTRUM_MELEE_DMG: P%d %d melee stacks -> dmg x%.2f", ap, m_stacks, boost);

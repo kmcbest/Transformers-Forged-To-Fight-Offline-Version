@@ -255,8 +255,8 @@ static void elita_on_hit_connected(SkillHitContext* ctx) {
             }
         }
 
-        // 2. 战术洞察近战增益 (+30% 仅对近战)
-        if (ctx->is_melee && skill_has_buff(ap, "elita_tactical_insight_melee_buff")) {
+        // 2. 战术洞察近战增益 (+30% 覆盖全部近战攻击包括 SP 近战段，排除远程)
+        if (!ctx->is_ranged && skill_has_buff(ap, "elita_tactical_insight_melee_buff")) {
             ctx->modified_damage *= 1.30f;
             skill_log("ELITA_INSIGHT_DMG: P%d melee boosted +30%% -> %.1f", ap, ctx->modified_damage);
         }

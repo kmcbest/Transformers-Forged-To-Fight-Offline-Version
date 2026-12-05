@@ -96,10 +96,23 @@ static void ironhide_on_crit_rolled(int player_index, int atk_level, int is_last
 }
 
 static void ironhide_on_hit_connected(SkillHitContext* ctx) {
-    if (!ctx || ctx->is_blocked) return;
+    if (!ctx) return;
 
     int ap = ctx->attacker_player_index;
     int tp = ctx->target_player_index;
+
+    // B. 电影铁皮作为受击方: 受到攻击时 (打中与防御都算) 12% 概率获得 +140% 暴击伤害增益 (持续 8 秒)
+    if (tp >= 0 && tp < 2 && is_movie_ironhide(ctx->target_bot_id)) {
+        float r = skill_random_float();
+        if (r < 0.12f) {
+            skill_apply_buff_dur(tp, "ironhide_struck_crit_dmg", 8.0f);
+            skill_overlay("[%s] 重装甲激发！+140%% 暴击伤害 (8秒)", tp == 0 ? "电影铁皮" : "敌方电影铁皮");
+            skill_log("IRONHIDE_CIN: P%d attacked (blk=%d roll=%.3f<0.12) -> ironhide_struck_crit_dmg +140%% (8s)",
+                      tp, ctx->is_blocked ? 1 : 0, r);
+        }
+    }
+
+    if (ctx->is_blocked) return;
 
     // A. 电影铁皮作为攻击方: 导弹燃烧 / SP1 末击眩晕 / SP3 末击燃烧
     if (ap >= 0 && ap < 2 && tp >= 0 && tp < 2 && is_movie_ironhide(ctx->attacker_bot_id)) {
@@ -149,15 +162,7 @@ static void ironhide_on_hit_connected(SkillHitContext* ctx) {
         }
     }
 
-    // B. 电影铁皮作为受击方: 受到攻击时 12% 概率获得 +140% 暴击伤害增益 (持续 8 秒)
-    if (tp >= 0 && tp < 2 && is_movie_ironhide(ctx->target_bot_id)) {
-        float r = skill_random_float();
-        if (r < 0.12f) {
-            skill_apply_buff_dur(tp, "ironhide_struck_crit_dmg", 8.0f);
-            skill_overlay("[%s] 重装甲激发！+140%% 暴击伤害 (8秒)", tp == 0 ? "电影铁皮" : "敌方电影铁皮");
-            skill_log("IRONHIDE_CIN: P%d struck (roll=%.3f<0.12) -> ironhide_struck_crit_dmg +140%% (8s)", tp, r);
-        }
-    }
+    // (受击方逻辑已提前至格挡判断前，满足“受到攻击时”打中与防御均触发)
 }
 
 static void ironhide_on_special_state(int player_index, int sp_level, int entered) {

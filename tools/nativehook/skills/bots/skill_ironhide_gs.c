@@ -204,10 +204,11 @@ static void ironhide_gs_on_hit_connected(SkillHitContext* ctx) {
 
     // A. G1 铁皮作为防守方
     if (tp >= 0 && tp < 2 && ironhide_gs_is_self(ctx->target_bot_id)) {
-        // 受击时 30% 概率获得 12% 护甲增益 (10s)
-        if (!ctx->is_blocked && skill_random_float() < 0.30f) {
+        // 受到攻击时 (打中与防御均算) 30% 概率获得 12% 护甲增益 (10s)
+        if (skill_random_float() < 0.30f) {
             skill_apply_buff_dur(tp, "ironhide_gs_struck_armor_up", 10.0f);
-            skill_log("IRONHIDE_GS: P%d struck -> 30%% proc 12%% armor (10.0s)", tp);
+            skill_log("IRONHIDE_GS: P%d attacked (blk=%d) -> 30%% proc 12%% armor (10.0s)",
+                      tp, ctx->is_blocked ? 1 : 0);
         }
 
         // 三乙基身体：未格挡被对手近战打中时，90% 几率反伤 75% ATK

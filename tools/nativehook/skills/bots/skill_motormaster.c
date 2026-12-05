@@ -141,11 +141,14 @@ static void mm_hit_connected(SkillHitContext* ctx) {
 
     // 2. 汽车大师作为攻击方
     if (ap >= 0 && ap < 2 && is_motormaster(ctx->attacker_bot_id)) {
-        // 觉醒 公路之王：每层 +60% 近战伤害
-        if (ctx->is_melee) {
+        // 觉醒 公路之王：每层 +60% 近战伤害 (覆盖全部近战段包括 SP2/SP3 近战，排除 SP1 远程)
+        if (!ctx->is_ranged) {
             int king_stacks = skill_count_buffs(ap, "motormaster_sig_king");
             if (king_stacks > 0) {
+                float before_dmg = ctx->modified_damage;
                 ctx->modified_damage *= (1.0f + 0.60f * (float)king_stacks);
+                skill_log("MOTORMASTER_KING_MELEE_DMG: P%d sp=%d stacks=%d dmg=%.1f->%.1f",
+                          ap, ctx->special_index, king_stacks, before_dmg, ctx->modified_damage);
             }
         }
 
