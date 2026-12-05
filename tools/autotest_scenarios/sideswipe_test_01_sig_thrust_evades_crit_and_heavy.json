@@ -13,10 +13,10 @@
     "mana": 0.0,
     "hp_ratio": 1.0,
     "initial_buffs": [
-      { "id": "shockwave_sp1_shock", "dur": 12.0, "stacks": 1 }
+      { "id": "ratchet_ranged_shock", "dur": 15.0, "stacks": 1 }
     ]
   },
-  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "ratchet_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
   "p0_script": [
     { "action": "WAIT", "duration_ms": 350 },
     { "action": "DODGE", "repeat": 1 },

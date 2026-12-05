@@ -13,7 +13,8 @@
     "mana": 1.0,
     "hp_ratio": 1.0,
     "initial_buffs": [
-      { "id": "necrotronus_titan_charge", "dur": -1.0, "stacks": 40 }
+      { "id": "necrotronus_titan_charge", "dur": -1.0, "stacks": 20 },
+      { "id": "necrotronus_titan_charge", "dur": -1.0, "stacks": 20 }
     ]
   },
   "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },

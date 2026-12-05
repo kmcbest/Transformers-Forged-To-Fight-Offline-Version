@@ -120,10 +120,11 @@ static void tantrum_on_attack_start(int player_index, int action_type) {
     tantrum_cancel_block_charge(player_index, "attack start");
 
     // 前冲时 100% 获得 1 层 +24% 近战增益 (max 10 层)
-    if (action_type == 2) {
+    // hook.c:6785 对 P0 前冲/前划(action==32) 派发 action_type=32；远距(!in_melee)或非连招内均视为前冲，仅过滤近身连招 M2
+    if (action_type == 2 || (action_type == 32 && (!skill_is_in_melee_range(player_index) || !skill_is_in_combo(player_index)))) {
         uint64_t now_ms = skill_now_ms();
         if (now_ms >= s_tantrum_last_dash_ms[player_index] &&
-            (now_ms - s_tantrum_last_dash_ms[player_index] >= 350ULL || s_tantrum_last_dash_ms[player_index] == 0)) {
+            (now_ms - s_tantrum_last_dash_ms[player_index] >= 500ULL || s_tantrum_last_dash_ms[player_index] == 0)) {
             s_tantrum_last_dash_ms[player_index] = now_ms;
             tantrum_grant_melee_buffs(player_index, "tantrum_dash_melee_buff", 1);
         }

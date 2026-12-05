@@ -7,7 +7,7 @@
   "freeze_enemy_ai": 1,
   "dummy_invincible": 1,
   "player_invincible": 1,
-  "max_duration_ms": 22000,
+  "max_duration_ms": 25000,
   "p0": {
     "bid": "tantrum_gs_kabam",
     "mana": 0.0,
@@ -24,18 +24,22 @@
     { "action": "DODGE", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 500 },
     { "action": "DASH", "repeat": 1 },
-    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "WAIT", "duration_ms": 1100 },
     { "action": "DASH", "repeat": 1 },
-    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "WAIT", "duration_ms": 1500 },
     { "action": "DASH", "repeat": 1 },
     { "action": "LIGHT", "repeat": 3 },
-    { "action": "WAIT", "duration_ms": 400 },
-    { "action": "BLOCK", "duration_ms": 1400 },
+    { "action": "WAIT", "duration_ms": 4800 },
+    { "action": "BLOCK", "duration_ms": 1600 },
     { "action": "DODGE", "repeat": 1 },
-    { "action": "WAIT", "duration_ms": 3000 }
+    { "action": "WAIT", "duration_ms": 2800 }
   ],
   "p1_script": [
-    { "action": "WAIT", "duration_ms": 22000 }
+    { "action": "WAIT", "duration_ms": 3000 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1500 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 18000 }
   ],
   "assertions": {
     "must_apply_buffs": [

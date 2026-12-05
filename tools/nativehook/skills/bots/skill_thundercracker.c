@@ -127,7 +127,7 @@ static int tc_total_melee_stacks(int p) {
 
 static int tc_opponent_has_atk_buff(int opp) {
     static const char* const k_atk_pats[] = {
-        "attack_buff", "atk_boost", "atk_up", "melee_buff", "ranged_boost", "fury", NULL
+        "attack_buff", "atk_buff", "atk_boost", "atk_up", "melee_buff", "ranged_boost", "fury", NULL
     };
     for (int i = 0; k_atk_pats[i] != NULL; i++) {
         if (skill_has_buff(opp, k_atk_pats[i])) return 1;
@@ -174,7 +174,7 @@ static void thundercracker_on_simulation_tick(uint64_t now_ms) {
     for (int p = 0; p < 2; p++) {
         if (!tc_is_self(skill_get_bot_id(p))) continue;
         if (s_fight_start_ms[p] == 0) s_fight_start_ms[p] = now_ms;
-        if (!s_start_atk_checked[p] && now_ms >= s_fight_start_ms[p] && (now_ms - s_fight_start_ms[p] <= 2000ULL)) {
+        if (!s_start_atk_checked[p] && now_ms >= s_fight_start_ms[p] && (now_ms - s_fight_start_ms[p] <= 6000ULL)) {
             tc_check_start_atk_buff(p);
         }
     }
@@ -187,7 +187,7 @@ static void thundercracker_on_opponent_buff_applied(SkillBuffAppliedContext* ctx
     if (!tc_is_self(skill_get_bot_id(tc_p))) return;
     uint64_t now_ms = skill_now_ms();
     if (!s_start_atk_checked[tc_p] && s_fight_start_ms[tc_p] > 0 &&
-        now_ms >= s_fight_start_ms[tc_p] && (now_ms - s_fight_start_ms[tc_p] <= 2500ULL)) {
+        now_ms >= s_fight_start_ms[tc_p] && (now_ms - s_fight_start_ms[tc_p] <= 6000ULL)) {
         tc_check_start_atk_buff(tc_p);
     }
 }

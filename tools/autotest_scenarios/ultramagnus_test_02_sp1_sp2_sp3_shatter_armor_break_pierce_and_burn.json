@@ -7,9 +7,9 @@
   "freeze_enemy_ai": 1,
   "dummy_invincible": 1,
   "player_invincible": 1,
-  "max_duration_ms": 26000,
+  "max_duration_ms": 31000,
   "p0": { "bid": "ultramagnus_gs_leader", "mana": 1.5, "hp_ratio": 1.0 },
-  "p1": { "bid": "tantrum_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
   "p0_script": [
     { "action": "WAIT", "duration_ms": 500 },
     { "action": "DASH", "repeat": 1 },
@@ -34,12 +34,17 @@
   ],
   "p1_script": [
     { "action": "WAIT", "duration_ms": 150 },
-    { "action": "APPLY_BUFF", "target": "P1", "id": "tantrum_passive_armor", "dur": 10.0, "stacks": 3 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "ironhide_gs_passive_armor_up", "dur": 10.0, "stacks": 1 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "ironhide_gs_struck_armor_up", "dur": 10.0, "stacks": 1 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "ironhide_gs_m2_armor_up", "dur": 10.0, "stacks": 1 },
     { "action": "WAIT", "duration_ms": 3200 },
-    { "action": "APPLY_BUFF", "target": "P1", "id": "tantrum_passive_armor", "dur": 10.0, "stacks": 2 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "ironhide_gs_passive_armor_up", "dur": 10.0, "stacks": 1 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "ironhide_gs_struck_armor_up", "dur": 10.0, "stacks": 1 },
     { "action": "WAIT", "duration_ms": 7200 },
-    { "action": "APPLY_BUFF", "target": "P1", "id": "tantrum_passive_armor", "dur": 10.0, "stacks": 3 },
-    { "action": "WAIT", "duration_ms": 11000 }
+    { "action": "APPLY_BUFF", "target": "P1", "id": "ironhide_gs_passive_armor_up", "dur": 10.0, "stacks": 1 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "ironhide_gs_struck_armor_up", "dur": 10.0, "stacks": 1 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "ironhide_gs_m2_armor_up", "dur": 10.0, "stacks": 1 },
+    { "action": "WAIT", "duration_ms": 16000 }
   ],
   "assertions": {
     "must_apply_buffs": [

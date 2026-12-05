@@ -29,7 +29,7 @@ static const char* const k_rodimus_debuffs[] = {
 };
 
 static const char* const k_rodimus_buff_tokens[] = {
-    "armor_up", "melee_buff", "melee_bonus", "attack_buff", "atk_buff",
+    "armor_up", "block_armor", "armor_buff", "melee_buff", "melee_bonus", "attack_buff", "atk_buff",
     "atk_boost", "optimus_heavy_atk_buff", "optimus_sp1_atk_buff", "dark_energy",
     "frenzy", "ranged_boost", "ranged_buff", "unstoppable", "evade_melee",
     "evade_ranged", "crit_rate", "crit_damage", "power_gain", "power_rate_buff",
@@ -222,10 +222,10 @@ static void rodimus_on_hit_connected(SkillHitContext* ctx) {
         ctx->modified_damage *= (1.0f + 0.10f * (float)arise_stacks);
     }
 
-    // 1. 近战终结技 (L4/M2/is_last_hit): 50% 驱散近战增益，50% 驱散护甲增益
+    // 1. 近战终结技 (L4/M2): 50% 驱散近战增益，50% 驱散护甲增益 (排除 DASH 与首击误判)
     int is_combo_ender = (ctx->special_index == 0 && !ctx->is_ranged && !ctx->is_heavy &&
-                          (ctx->is_last_hit ||
-                           (ctx->action_type == 1 && (skill_get_combo_light_index(ap) >= 4 || ctx->hit_index >= 3)) ||
+                          !skill_is_dash_attacking(ap) &&
+                          ((ctx->action_type == 1 && (skill_get_combo_light_index(ap) >= 4 || ctx->hit_index >= 3)) ||
                            (ctx->action_type == 2 && (skill_get_combo_medium_index(ap) >= 2 || ctx->hit_index >= 1))));
     if (is_combo_ender) {
         char disp[64] = {0};
@@ -245,6 +245,7 @@ static void rodimus_on_hit_connected(SkillHitContext* ctx) {
         char arm[64] = {0};
         while (skill_dispel_random_buff_by_category(tp, 0, 1, arm, sizeof(arm)) > 0) {}
         skill_consume_buff(tp, "armor_up", 99);
+        skill_consume_buff(tp, "block_armor", 99);
 
         if (buff_cnt > 0) {
             for (int i = 0; i < buff_cnt; i++) {

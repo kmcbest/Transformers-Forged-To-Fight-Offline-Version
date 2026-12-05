@@ -5875,17 +5875,9 @@ static void prowl_start_charge(int is_p0) {
         g_p1_prowl_charge_stacks = 1;
     }
 
-    void* pc = is_p0 ? g_p0_controller : g_p1_controller;
-    void* bc = (pc && obj_ok(pc)) ? *(void**)((char*)pc + 0x88) : NULL;
-    void* sm = skill_cache_find_sm(is_p0 ? 0 : 1, "prowl_melee_charge");
-    flog("PROWL_CHARGE_START: who=%s pc=%p bc=%p sm=%p", who, pc, bc, sm);
-    if (sm && obj_ok(sm) && bc && obj_ok(bc) && g_base) {
-        PROTECT({
-            fn_apply_statmod_buff apply_buff = (fn_apply_statmod_buff)(g_base + 0x00EEFB44);
-            apply_buff(bc, bc, sm, 1, 1, 6.0f, NULL);
-            flog("PROWL_CHARGE_START: [%s] applied initial charge buff", who);
-        });
-    }
+    int p_idx = is_p0 ? 0 : 1;
+    skill_apply_buff_dur(p_idx, "prowl_melee_charge", 6.0f);
+    flog("PROWL_CHARGE_START: [%s] applied initial charge buff", who);
 
     flog("PROWL_CHARGE_START: [%s] started Melee Buff charge (1/10 stacks, 54%% evade)", who);
     combat_overlay_push("[%s] 立即投降！(近战充能: 1/10层, 规避率: 54%%)", who);
@@ -5918,17 +5910,12 @@ static void prowl_finish_charge(int is_p0, const char* reason) {
     expire_prowl_charge_buffs(pc, bc);
 
     // 2. 挂载橙色近战增益 (prowl_passive_melee_buff): 持续 6 秒，叠加 stacks 层
-    void* p_sm = skill_cache_find_sm(is_p0 ? 0 : 1, "prowl_passive_melee_buff");
-    flog("PROWL_CHARGE_FINISH: who=%s pc=%p bc=%p p_sm=%p stacks=%d", who, pc, bc, p_sm, stacks);
-    if (p_sm && obj_ok(p_sm) && bc && obj_ok(bc) && g_base) {
-        PROTECT({
-            fn_apply_statmod_buff apply_buff = (fn_apply_statmod_buff)(g_base + 0x00EEFB44);
-            for (int s = 0; s < stacks; s++) {
-                apply_buff(bc, bc, p_sm, 1, 1, 6.0f, NULL);
-            }
-            flog("PROWL_CHARGE_FINISH: [%s] applied %d stacks of orange melee buff (6.0s)", who, stacks);
-        });
+    int p_idx = is_p0 ? 0 : 1;
+    flog("PROWL_CHARGE_FINISH: who=%s pc=%p bc=%p stacks=%d", who, pc, bc, stacks);
+    for (int s = 0; s < stacks; s++) {
+        skill_apply_buff_dur(p_idx, "prowl_passive_melee_buff", 6.0f);
     }
+    flog("PROWL_CHARGE_FINISH: [%s] applied %d stacks of orange melee buff (6.0s)", who, stacks);
 
     flog("PROWL_CHARGE_FINISH: [%s] reason='%s' -> activated %d stacks melee buff (+%d%% melee dmg, 6.0s)",
          who, reason, stacks, stacks * 11);
@@ -6119,16 +6106,8 @@ void* hook_145(void* a0,void* a1,void* a2,void* a3,void* a4,void* a5,void* a6,vo
             if (new_stacks > g_p0_prowl_charge_stacks) {
                 int diff = new_stacks - g_p0_prowl_charge_stacks;
                 g_p0_prowl_charge_stacks = new_stacks;
-                void* pc = g_p0_controller;
-                void* bc = (pc && obj_ok(pc)) ? *(void**)((char*)pc + 0x88) : NULL;
-                void* sm = skill_cache_find_sm(0, "prowl_melee_charge");
-                if (sm && obj_ok(sm) && bc && obj_ok(bc) && g_base) {
-                    PROTECT({
-                        fn_apply_statmod_buff apply_buff = (fn_apply_statmod_buff)(g_base + 0x00EEFB44);
-                        for (int s = 0; s < diff; s++) {
-                            apply_buff(bc, bc, sm, 1, 1, 6.0f, NULL);
-                        }
-                    });
+                for (int s = 0; s < diff; s++) {
+                    skill_apply_buff_dur(0, "prowl_melee_charge", 6.0f);
                 }
                 flog("PROWL_CHARGE: P0 stack increased to %d/10", new_stacks);
                 combat_overlay_push("[P0] 近战充能: %d/10层 (规避率: 54%%)", new_stacks);
@@ -6145,16 +6124,8 @@ void* hook_145(void* a0,void* a1,void* a2,void* a3,void* a4,void* a5,void* a6,vo
             if (new_stacks > g_p1_prowl_charge_stacks) {
                 int diff = new_stacks - g_p1_prowl_charge_stacks;
                 g_p1_prowl_charge_stacks = new_stacks;
-                void* pc = g_p1_controller;
-                void* bc = (pc && obj_ok(pc)) ? *(void**)((char*)pc + 0x88) : NULL;
-                void* sm = skill_cache_find_sm(1, "prowl_melee_charge");
-                if (sm && obj_ok(sm) && bc && obj_ok(bc) && g_base) {
-                    PROTECT({
-                        fn_apply_statmod_buff apply_buff = (fn_apply_statmod_buff)(g_base + 0x00EEFB44);
-                        for (int s = 0; s < diff; s++) {
-                            apply_buff(bc, bc, sm, 1, 1, 6.0f, NULL);
-                        }
-                    });
+                for (int s = 0; s < diff; s++) {
+                    skill_apply_buff_dur(1, "prowl_melee_charge", 6.0f);
                 }
                 flog("PROWL_CHARGE: P1 stack increased to %d/10", new_stacks);
                 combat_overlay_push("[P1] 近战充能: %d/10层 (规避率: 54%%)", new_stacks);

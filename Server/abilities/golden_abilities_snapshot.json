@@ -17915,33 +17915,29 @@
           ],
           "au": [],
           "c": 1.0,
-          "d": 0.0,
+          "d": 1.2,
           "g": "parry_shield",
           "gc": 0.0,
           "gcv": "",
           "id": "jetfire_parry_shield",
           "m": 1.0,
           "ms": "",
-          "mt": "passive",
+          "mt": "buff",
           "pri": 0,
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
           "s": "none",
           "st": 1,
-          "t": "protection",
+          "t": "buff",
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "always"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
-          "uit": [
-            "always"
-          ],
+          "uit": [],
           "v": ""
         },
         "jetfire_sig_repair": {

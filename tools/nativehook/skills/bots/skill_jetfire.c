@@ -156,6 +156,7 @@ static int jetfire_on_reflect_proj(int player_index, float* out_reflect_mod) {
     if (is_fresh_parry || is_shield_active) {
         if (!is_shield_active) {
             s_jetfire_shield_expire_ms[player_index] = now_ms + JETFIRE_SHIELD_DURATION_MS;
+            skill_apply_buff_dur(player_index, "jetfire_parry_shield", 1.2f);
             jetfire_add_energy_charge(player_index);
             skill_overlay("[%s] 招架护盾展开！反弹远程攻击！能量充能 (%d/10层，能量功率 +%d%%)",
                           player_index == 0 ? "天火" : "敌方天火",
@@ -197,6 +198,7 @@ static void jetfire_on_hit_connected(SkillHitContext* ctx) {
             if (!ctx->is_ranged && ctx->special_index == 0) {
                 if (is_fresh_parry) {
                     ctx->modified_damage = 0.0f;
+                    skill_apply_buff_dur(tp, "jetfire_parry_shield", 1.2f);
                     skill_stun_player(ap, 1.0f);
                     jetfire_add_energy_charge(tp);
                     skill_overlay("[%s] 完美近战招架！完全免伤，击晕对手1秒！能量充能 (%d/10层)",
@@ -209,6 +211,7 @@ static void jetfire_on_hit_connected(SkillHitContext* ctx) {
                 if (is_fresh_parry || is_shield_active) {
                     if (!is_shield_active) {
                         s_jetfire_shield_expire_ms[tp] = now_ms + JETFIRE_SHIELD_DURATION_MS;
+                        skill_apply_buff_dur(tp, "jetfire_parry_shield", 1.2f);
                         jetfire_add_energy_charge(tp);
                     }
                     float reflect_dmg = ctx->base_damage;
@@ -221,6 +224,7 @@ static void jetfire_on_hit_connected(SkillHitContext* ctx) {
             }
         } else {
             s_jetfire_shield_expire_ms[tp] = 0;
+            skill_consume_buff(tp, "jetfire_parry_shield", 99);
         }
     }
 

@@ -77,7 +77,11 @@ static void ultramagnus_shift_resist(int p, int to_energy, const char* src) {
 static void ultramagnus_apply_shatter_break(int ap, int tp, const char* mod_id, const char* tag) {
     int arm_cnt = skill_count_buffs(tp, "armor_up");
     char arm_name[64] = {0};
-    while (skill_dispel_random_buff_by_category(tp, 0, 1, arm_name, sizeof(arm_name)) > 0) {}
+    int dispelled_arm = 0;
+    while (skill_dispel_random_buff_by_category(tp, 0, 1, arm_name, sizeof(arm_name)) > 0) {
+        dispelled_arm++;
+    }
+    if (dispelled_arm > arm_cnt) arm_cnt = dispelled_arm;
     skill_consume_buff(tp, "armor_up", 99);
 
     int stacks = (arm_cnt > 0) ? arm_cnt : 1;

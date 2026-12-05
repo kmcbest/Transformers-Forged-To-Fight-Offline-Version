@@ -11,17 +11,17 @@
   "p0": { "bid": "jetfire_gs_leader2014", "mana": 0.0, "hp_ratio": 0.60 },
   "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
   "p0_script": [
-    { "action": "WAIT", "duration_ms": 200 },
-    { "action": "BLOCK", "duration_ms": 1200 },
-    { "action": "WAIT", "duration_ms": 400 },
-    { "action": "BLOCK", "duration_ms": 1800 },
+    { "action": "WAIT", "duration_ms": 850 },
+    { "action": "BLOCK", "duration_ms": 950 },
+    { "action": "WAIT", "duration_ms": 950 },
+    { "action": "BLOCK", "duration_ms": 2200 },
     { "action": "HEAVY", "repeat": 1 },
-    { "action": "WAIT", "duration_ms": 3000 }
+    { "action": "WAIT", "duration_ms": 4000 }
   ],
   "p1_script": [
-    { "action": "WAIT", "duration_ms": 300 },
+    { "action": "WAIT", "duration_ms": 200 },
     { "action": "RANGED", "repeat": 3 },
-    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "WAIT", "duration_ms": 1200 },
     { "action": "DASH", "repeat": 1 },
     { "action": "MEDIUM", "repeat": 1 },
     { "action": "WAIT", "duration_ms": 14000 }

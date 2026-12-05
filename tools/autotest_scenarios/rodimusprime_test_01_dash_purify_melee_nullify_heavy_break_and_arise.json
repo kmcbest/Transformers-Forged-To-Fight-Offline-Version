@@ -33,10 +33,11 @@
     { "action": "WAIT", "duration_ms": 2800 },
     { "action": "APPLY_BUFF", "target": "P1", "id": "optimus_block_armor", "dur": 8.0, "stacks": 3 },
     { "action": "APPLY_BUFF", "target": "P1", "id": "optimus_heavy_atk_buff", "dur": 8.0, "stacks": 2 },
-    { "action": "WAIT", "duration_ms": 3800 },
-    { "action": "APPLY_BUFF", "target": "P1", "id": "optimus_block_armor", "dur": 8.0, "stacks": 3 },
+    { "action": "WAIT", "duration_ms": 6800 },
+    { "action": "APPLY_BUFF", "target": "P1", "id": "optimus_block_armor", "dur": 8.0, "stacks": 1 },
     { "action": "APPLY_BUFF", "target": "P1", "id": "optimus_sp1_atk_buff", "dur": 8.0, "stacks": 2 },
-    { "action": "WAIT", "duration_ms": 8000 }
+    { "action": "APPLY_BUFF", "target": "P1", "id": "optimus_heavy_atk_buff", "dur": 8.0, "stacks": 1 },
+    { "action": "WAIT", "duration_ms": 5000 }
   ],
   "assertions": {
     "must_apply_buffs": [
