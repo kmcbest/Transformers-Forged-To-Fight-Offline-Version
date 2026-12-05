@@ -631,6 +631,7 @@ static const char *s_all_raid_bots[] = {
     "tantrum_gs_kabam",
     "thrust_gs_deluxe2008",
     "thundercracker_gs_leader2015",
+    "toxitron_gs",
     "ultramagnus_gs_leader",
     "ultramagnus_sg_leader",
     "waspinator_gs_deluxe",

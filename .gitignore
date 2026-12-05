@@ -128,6 +128,7 @@ assets_redeco/*
 !assets_redeco/*swindle*
 !assets_redeco/*blastoff*
 !assets_redeco/*rodimus*
+!assets_redeco/*toxitron*
 assets_redeco/*.ds
 assets_redeco/*.psd
 assets_redeco/*.bak*

@@ -5123,6 +5123,20 @@ static void remap_track_for_redeco(void* track, const char* fullId, const char* 
             strncpy(new_fullId, temp, sizeof(new_fullId) - 1);
         }
     }
+    // 3b. Toxitron (borrows Nemesis Prime)
+    else if (strstr(bot, "toxitron")) {
+        char temp[512] = {0};
+        const char* cur = fullId;
+        if (str_replace_first(cur, "OptimusPrime_GS_V", "Toxitron_GS", temp, sizeof(temp))) {
+            cur = temp;
+            replaced = 1;
+        }
+        if (str_replace_first(cur, "nemesisprime_gs_voyager2015", "toxitron_gs", new_fullId, sizeof(new_fullId))) {
+            replaced = 1;
+        } else if (replaced) {
+            strncpy(new_fullId, temp, sizeof(new_fullId) - 1);
+        }
+    }
     // 4. Seekers (Hotlink, Acidstorm, Sunstorm, Ionstorm, Novastorm, Bitstream, Ghost Starscream borrow Thundercracker)
     else if (strstr(bot, "hotlink") || strstr(bot, "acidstorm") || strstr(bot, "sunstorm") ||
              strstr(bot, "ionstorm") || strstr(bot, "novastorm") || strstr(bot, "bitstream") ||
@@ -5550,11 +5564,15 @@ static void sp3_update_character_weapons(void* pc, int active) {
     int is_ironhide = 0;
     int is_lifeline = 0;
     int is_starsaber = 0;
+    int is_toxitron = 0;
 
     if (bid && bid[0]) {
         if ((strstr(bid, "optimus") || strstr(bid, "nemesis") || strstr(bid, "ultramagnus")) &&
             strstr(bid, "primal") == NULL && strstr(bid, "cin") == NULL) {
             is_optimus = 1;
+        }
+        if (strstr(bid, "toxitron") && strstr(bid, "cin") == NULL) {
+            is_toxitron = 1;
         }
         if (strstr(bid, "ironhide") && strstr(bid, "cin") == NULL) {
             is_ironhide = 1;
@@ -5568,7 +5586,7 @@ static void sp3_update_character_weapons(void* pc, int active) {
     }
 
     // Fallback: check GameObject name if bot_id is empty or inconclusive
-    if (!is_optimus && !is_ironhide && !is_lifeline && !is_starsaber) {
+    if (!is_optimus && !is_ironhide && !is_lifeline && !is_starsaber && !is_toxitron) {
         void* go = ((void*(*)(void*, void*))(g_base + 0x169FF58))(pc, NULL);
         if (go && obj_ok(go)) {
             void* n_str = ((void*(*)(void*, void*))(g_base + 0x16A16A0))(go, NULL);
@@ -5577,6 +5595,9 @@ static void sp3_update_character_weapons(void* pc, int active) {
             if ((strstr(gname, "Optimus") || strstr(gname, "optimus") || strstr(gname, "Nemesis") || strstr(gname, "UltraMagnus")) &&
                 strstr(gname, "Primal") == NULL && strstr(gname, "primal") == NULL && strstr(gname, "cin") == NULL) {
                 is_optimus = 1;
+            }
+            if ((strstr(gname, "Toxitron") || strstr(gname, "toxitron")) && strstr(gname, "cin") == NULL) {
+                is_toxitron = 1;
             }
             if ((strstr(gname, "Ironhide") || strstr(gname, "ironhide")) && strstr(gname, "cin") == NULL) {
                 is_ironhide = 1;
@@ -5600,6 +5621,10 @@ static void sp3_update_character_weapons(void* pc, int active) {
         int sword_active = active ? 0 : 1;
         set_prop_active_full(props_ctrl, "swordLeft", sword_active);
         set_prop_active_full(props_ctrl, "swordRight", sword_active);
+    }
+    if (is_toxitron) {
+        int axe_active = active ? 0 : 1;
+        set_prop_active_full(props_ctrl, "axe", axe_active);
     }
     if (is_starsaber) {
         int sword_active = active ? 0 : 1;
@@ -7131,6 +7156,8 @@ static const struct ArtBaseMap ART_BASE_MAP[] = {
     { "novastar", "novastar_gs" },
     { "solus_gs", "solus_gs" },
     { "solus", "solus_gs" },
+    { "toxitron_gs", "toxitron_gs" },
+    { "toxitron", "toxitron_gs" },
     { "brawl", "brawl" },
     { "swindle_gs", "swindle_gs" },
     { "swindle", "swindle_gs" },
@@ -7411,6 +7438,12 @@ void* hook_162(void* a0,void* a1,void* a2,void* a3,void* a4,void* a5,void* a6,vo
                 return g_strnew ? g_strnew("创世十三元祖之一、塞伯坦传奇女匠神。赛天骄执掌神兵“赛天骄之锤”，兼具神圣科技锻造之力与高机动空战形态，在战场上以重锤神力碾压一切强敌。") : r;
             }
             return g_strnew ? g_strnew("赛天骄") : r;
+        }
+        if (strstr(k, "TOXITRON") || strstr(k, "toxitron") || strstr(k, "Toxitron")) {
+            if (strstr(k, "BIO") || strstr(k, "desc") || strstr(k, "DESC") || strstr(k, "Bio")) {
+                return g_strnew ? g_strnew("以擎天柱为蓝本制造的失控剧毒克隆实验体。荼毒天周身渗漏高腐蚀酸液并常驻手持灼热腐蚀能量战斧，在战场上以爆破系强酸侵蚀与毁灭重劈碾压敌人。") : r;
+            }
+            return g_strnew ? g_strnew("荼毒天") : r;
         }
     }
     // Check if Localization.Get prepended "MS_" on missing string lookup
@@ -11571,6 +11604,18 @@ static void hooked_PropsController_SetActive(void* this_props, void* prop_name, 
 
         if (p >= 0) {
             const char* bid = (p == 0) ? g_p0_bot_id : g_p1_bot_id;
+            if (bid && strstr(bid, "toxitron") != NULL) {
+                if (il2cpp_string_equals_ascii(prop_name, "axe") && !active) {
+                    // Keep Toxitron's corrosive energon axe permanently wielded in robot mode
+                    return;
+                }
+                if (il2cpp_string_equals_ascii(prop_name, "transformed")) {
+                    void* s_axe = g_strnew("axe");
+                    if (s_axe && orig_PropsController_SetActive) {
+                        orig_PropsController_SetActive(this_props, s_axe, active ? 0 : 1, client, method);
+                    }
+                }
+            }
             if (bid && strstr(bid, "blitzwing") != NULL) {
                 if (il2cpp_string_equals_ascii(prop_name, "transformed")) {
                     int mode = skill_blitzwing_get_mode(p);

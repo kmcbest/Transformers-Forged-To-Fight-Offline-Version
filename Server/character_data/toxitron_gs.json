@@ -1,0 +1,130 @@
+{
+  "bot_id": "toxitron_gs",
+  "name_zh": "荼毒天",
+  "name_en": "Toxitron",
+  "faction": "decepticon",
+  "class": "demo",
+  "signature": {
+    "title_zh": "剧毒过载反应炉",
+    "title_en": "Toxic Overload Reactor",
+    "desc_zh": "荼毒天体内流淌着极不稳定的高腐蚀剧毒能量，挥舞常驻腐蚀战斧攻击与承受打击时持续释放强酸毒素，腐蚀敌方护甲并造成高额持续爆破伤害。",
+    "pua_icon": "E936",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "酸蚀猛劈",
+      "name_en": "Corrosive Cleave",
+      "desc_zh": "高举灼热腐蚀能量战斧纵劈重创对手，命中时有高概率施加酸液腐蚀与破甲效果。",
+      "pua_icon": "E936",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "酸液",
+          "title_en": "Acid",
+          "desc_zh": "强腐蚀酸液持续灼烧敌方装甲并造成持续伤害。",
+          "pua_icon": "E936"
+        }
+      ]
+    },
+    "sp2": {
+      "name_zh": "剧毒裂斧",
+      "name_en": "Toxic Axe Rupture",
+      "desc_zh": "连续挥动腐蚀能量战斧释放剧毒冲击波，撕碎敌方护甲增益并引爆叠加的腐蚀伤害。",
+      "pua_icon": "E409",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "破甲",
+          "title_en": "Armor Break",
+          "desc_zh": "强力劈砍粉碎敌方防御装甲，显著提升后续伤害。",
+          "pua_icon": "E409"
+        }
+      ]
+    },
+    "sp3": {
+      "name_zh": "毒潮倾覆",
+      "name_en": "Toxic Cataclysm",
+      "desc_zh": "变形剧毒重卡猛烈撞击并召唤满载高能酸蚀烈焰的巨斧终结对手，随后基础攻击进入不可防御状态。",
+      "pua_icon": "E41F",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "无法格挡",
+          "title_en": "Unblockable",
+          "desc_zh": "终结技后进入狂暴状态，基础攻击无法被对手格挡。",
+          "pua_icon": "E41F"
+        }
+      ]
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "酸液",
+      "title_en": "Acid",
+      "desc_zh": "强腐蚀毒液持续溶解目标装甲并造成持续伤害。",
+      "pua_icon": "E936",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "破甲",
+      "title_en": "Armor Break",
+      "desc_zh": "降低目标护甲等级并移除护甲增益。",
+      "pua_icon": "E409",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "无法格挡",
+      "title_en": "Unblockable",
+      "desc_zh": "特定攻击无法被防御。",
+      "pua_icon": "E41F",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "常驻腐蚀战斧",
+      "title_en": "Permanent Corrosive Energon Axe",
+      "desc_zh": "荼毒天在展厅与战斗常态下始终紧握灼热橙光腐蚀战斧（仅在变形载具时自动收起），兼具暗天陨霸道重击与爆破系强酸侵蚀压制力。",
+      "pua_icon": "E936",
+      "category": "passive",
+      "ui_trigger": "none",
+      "show_on_main_screen": false
+    }
+  ],
+  "abilities": [
+    {
+      "title_zh": "酸液",
+      "title_en": "Acid",
+      "desc_zh": "强腐蚀毒液持续溶解目标装甲并造成持续伤害。",
+      "pua_icon": "E936",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "破甲",
+      "title_en": "Armor Break",
+      "desc_zh": "降低目标护甲等级并移除护甲增益。",
+      "pua_icon": "E409",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "无法格挡",
+      "title_en": "Unblockable",
+      "desc_zh": "特定攻击无法被防御。",
+      "pua_icon": "E41F",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    }
+  ]
+}

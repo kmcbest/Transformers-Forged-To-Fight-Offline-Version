@@ -68,7 +68,7 @@ static const char * const g_enemy_pool[] = {
     "shockwave_gs", "sideswipe_gs", "skywarp_gs_leader2015", "slipstream_gs", "solus_gs",
     "soundblaster_gs_mp13b", "soundwave_gs", "starsaber_gs_leader2014", "starscream_ghost_gs",
     "strongarm_gs", "sunstorm_gs_leader2015", "sunstreaker_gs_deluxe2008", "swindle_gs", "blastoff_gs", "tantrum_gs_kabam", "thrust_gs_deluxe2008",
-    "thundercracker_gs_leader2015", "ultramagnus_gs_leader", "ultramagnus_sg_leader", "vortex_gs", "waspinator_gs_deluxe",
+    "thundercracker_gs_leader2015", "toxitron_gs", "ultramagnus_gs_leader", "ultramagnus_sg_leader", "vortex_gs", "waspinator_gs_deluxe",
     "wheeljack_gs_mp20", "wildrider_gs_deluxe2016", "windblade_gs"
 };
 #define ENEMY_POOL_SIZE (sizeof(g_enemy_pool) / sizeof(g_enemy_pool[0]))
