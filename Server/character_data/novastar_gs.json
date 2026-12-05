@@ -1,0 +1,194 @@
+{
+  "bot_id": "novastar_gs",
+  "name_zh": "火翼星",
+  "name_en": "Novastar",
+  "faction": "autobot",
+  "class": "demo",
+  "signature": {
+    "title_zh": "瞄准目标",
+    "title_en": "Eyes on Target",
+    "desc_zh": "所有特殊技最后一击：得到能量涌动增益，提升能量获得功率120%，持续7秒。",
+    "pua_icon": "E608",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "执行任务",
+      "name_en": "Bot on a Mission",
+      "desc_zh": "100%几率触发流血，造成攻击力69.3%的伤害，持续4秒。",
+      "pua_icon": "0xe401",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "流血",
+          "title_en": "Bleed",
+          "desc_zh": "100%几率触发流血，造成攻击力69.3%的伤害，持续4秒。",
+          "pua_icon": "0xe401"
+        },
+        {
+          "title_zh": "引爆",
+          "title_en": "Detonation",
+          "desc_zh": "如果目标身上有电荷，则引爆电荷，施加攻击力80%的瞬时伤害，并眩晕1.5秒",
+          "pua_icon": "E908"
+        }
+      ]
+    },
+    "sp2": {
+      "name_zh": "善恶斩",
+      "name_en": "Good Chop. Bad Chop",
+      "desc_zh": "100%几率触发流血，造成攻击力100%的伤害，持续4秒。",
+      "pua_icon": "0xe401",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "流血",
+          "title_en": "Bleed",
+          "desc_zh": "100%几率触发流血，造成攻击力100%的伤害，持续4秒。",
+          "pua_icon": "0xe401"
+        },
+        {
+          "title_zh": "减速",
+          "title_en": "Deceleration",
+          "desc_zh": "施加减速，持续9秒，可叠加\n每层减速降低对手能量功率10%\n减速中的对手绝对不触发规避",
+          "pua_icon": "E952"
+        }
+      ]
+    },
+    "sp3": {
+      "name_zh": "暴力斧",
+      "name_en": "Axe of Violence",
+      "desc_zh": "施加减速，持续23.6秒，可叠加\n每层减速降低对手能量功率10%\n减速中的对手绝对不触发规避",
+      "pua_icon": "E952",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "减速",
+          "title_en": "Deceleration",
+          "desc_zh": "施加减速，持续23.6秒，可叠加\n每层减速降低对手能量功率10%\n减速中的对手绝对不触发规避",
+          "pua_icon": "E952"
+        },
+        {
+          "title_zh": "流血",
+          "title_en": "Bleed",
+          "desc_zh": "100%几率触发流血，造成攻击力200%的伤害，持续25秒。",
+          "pua_icon": "0xe401"
+        }
+      ]
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "流血",
+      "title_en": "Bleed",
+      "desc_zh": "流失的能量晶体会持续造成直接伤害。",
+      "pua_icon": "E401",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "减速",
+      "title_en": "Decelerate",
+      "desc_zh": "阻止对手躲避攻击，并减少对手行动时的能量流速。",
+      "pua_icon": "E952",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "顶光区的炸弹",
+      "title_en": "Acrolight Bomb",
+      "desc_zh": "持续造成酸性伤害。",
+      "pua_icon": "E40E",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "感应电荷",
+      "title_en": "Sensor Charge",
+      "desc_zh": "爆头导致瞬间的能量晶体流失伤害并持续造成直接伤害，对手回避时额外承受伤害。",
+      "pua_icon": "E806",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "减速",
+      "title_en": "Deceleration",
+      "desc_zh": "远程攻击命中或被防御时，有60%的概率施加减速，持续3.2秒，可叠加\n每层减速降低对手能量功率10%\n减速中的对手绝对不触发规避",
+      "pua_icon": "E952",
+      "category": "passive",
+      "ui_trigger": "减速",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "感应电荷",
+      "title_en": "Sensor Charge",
+      "desc_zh": "远程普通攻击命中或被格挡时，70%的概率施加1层感应电荷，持续6秒\n感应电荷降低对手60%的规避概率\n电荷过期时立即扣除对方1.5%的最大能量",
+      "pua_icon": "E806",
+      "category": "passive",
+      "ui_trigger": "感应电荷",
+      "show_on_main_screen": false
+    }
+  ],
+  "abilities": [
+    {
+      "title_zh": "流血",
+      "title_en": "Bleed",
+      "desc_zh": "流失的能量晶体会持续造成直接伤害。",
+      "pua_icon": "E401",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "减速",
+      "title_en": "Decelerate",
+      "desc_zh": "阻止对手躲避攻击，并减少对手行动时的能量流速。",
+      "pua_icon": "E952",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "顶光区的炸弹",
+      "title_en": "Acrolight Bomb",
+      "desc_zh": "持续造成酸性伤害。",
+      "pua_icon": "E40E",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "感应电荷",
+      "title_en": "Sensor Charge",
+      "desc_zh": "爆头导致瞬间的能量晶体流失伤害并持续造成直接伤害，对手回避时额外承受伤害。",
+      "pua_icon": "E806",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "减速",
+      "title_en": "Deceleration",
+      "desc_zh": "远程攻击命中或被防御时，有60%的概率施加减速，持续3.2秒，可叠加\n每层减速降低对手能量功率10%\n减速中的对手绝对不触发规避",
+      "pua_icon": "E952",
+      "category": "passive",
+      "ui_trigger": "减速",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "感应电荷",
+      "title_en": "Sensor Charge",
+      "desc_zh": "远程普通攻击命中或被格挡时，70%的概率施加1层感应电荷，持续6秒\n感应电荷降低对手60%的规避概率\n电荷过期时立即扣除对方1.5%的最大能量",
+      "pua_icon": "E806",
+      "category": "passive",
+      "ui_trigger": "感应电荷",
+      "show_on_main_screen": false
+    }
+  ],
+  "synergies": []
+}

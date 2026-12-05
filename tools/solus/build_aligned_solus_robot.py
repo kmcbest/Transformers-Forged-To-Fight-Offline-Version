@@ -980,9 +980,8 @@ def assign_windblade_skin_weights(rob, arm_obj, wb_bdata):
         w = {}
 
         if cid >= 1 or aid == 3:
-            # Back cape/wing panels (strictly Spine1 + Spine; NEVER pulled by arms or legs!)
-            t = smooth01((c.z - 4.0) / 2.2)
-            w = {"Spine1": 0.60 + 0.35 * t, "Spine": 0.40 - 0.35 * t}
+            # Back cape/wing panels: 100% RIGID Spine1 (never warp solid metallic wings like rubber!)
+            w = {"Spine1": 1.0}
         elif aid == 1:
             # Head & Neck
             t = smooth01((c.z - 7.75) / 0.35)
@@ -1064,19 +1063,22 @@ def assign_windblade_skin_weights(rob, arm_obj, wb_bdata):
                 t_toe = smooth01((-c.y - 0.18) / 0.32)
                 w = {side + "ToeBase": 0.25 + 0.75 * t_toe, side + "Foot": 0.75 - 0.75 * t_toe}
         else:
-            # Core Torso / Pelvis / Spine
-            if c.z < 5.32:
+            # Core Torso / Pelvis / Spine: "Rigid Armor, Flexible Recessed Waist"
+            #   - Z <= 5.38          : 100% RIGID Hips   (entire pelvis & skirt)
+            #   - 5.38 < Z < 6.04    : Smooth flexible feminine waist (strictly inside recessed slender waist!)
+            #   - Z >= 6.04          : 100% RIGID Spine1 (entire sculpted purple chest/bust & sternum!)
+            if c.z <= 5.38:
                 side = "Left" if c.x >= 0 else "Right"
                 if c.z < 4.90 and abs(c.x) > 0.22:
                     t_leg = smooth01((abs(c.x) - 0.22) / 0.30)
                     w = {side + "UpLeg": t_leg, "Hips": 1.0 - t_leg}
                 else:
                     w = {"Hips": 1.0}
-            elif c.z < 5.75:
-                t = smooth01((c.z - 5.32) / 0.43)
+            elif c.z < 5.71:
+                t = smooth01((c.z - 5.38) / 0.33)
                 w = {"Spine": t, "Hips": 1.0 - t}
-            elif c.z < 6.70:
-                t = smooth01((c.z - 5.75) / 0.95)
+            elif c.z < 6.04:
+                t = smooth01((c.z - 5.71) / 0.33)
                 w = {"Spine1": t, "Spine": 1.0 - t}
             else:
                 if abs(c.x) > 0.62:
@@ -1098,12 +1100,20 @@ def assign_windblade_skin_weights(rob, arm_obj, wb_bdata):
         v_weights[vi] = {bn: wt / tot for bn, wt in items}
 
     # 5-pass topological Laplacian weight smoothing across connected mesh edges (eliminates ALL sharp welded-seam tears!)
-    # Protect crisp distal fingers (Z<3.82 on arms) and Head (aid==1 and Z>8.0) and detached back wing panels (cid>=1)
+    # Protect crisp distal fingers (Z<3.82 on arms), Head (aid==1 and Z>8.38), detached back wing panels (cid>=1 or aid==3),
+    # AND rigid purple chest/bust armor (Z>=6.06, |X|<0.60) + rigid pelvis (Z<=5.35, |X|<0.50) so Spine never bleeds into rigid armor!
     protected = set()
     for vi, v in enumerate(bm.verts):
         cid = v[comp_layer] if comp_layer else 0
         aid = v[anat_layer] if anat_layer else 2
-        if cid >= 1 or (aid in (6, 7) and v.co.z < 3.82) or (aid == 1 and v.co.z > 8.38):
+        if (
+            cid >= 1
+            or aid == 3
+            or (aid in (6, 7) and v.co.z < 3.82)
+            or (aid == 1 and v.co.z > 8.38)
+            or (aid == 2 and v.co.z >= 6.06 and abs(v.co.x) < 0.60)
+            or (aid == 2 and v.co.z <= 5.35 and abs(v.co.x) < 0.50)
+        ):
             protected.add(vi)
 
     for _ in range(5):

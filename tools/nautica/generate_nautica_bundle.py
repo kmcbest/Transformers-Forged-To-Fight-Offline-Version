@@ -28,8 +28,30 @@ MESH_BUNDLE = ROOT / "toolchain" / "unity_build_project" / "AssetBundles" / "nau
 TEX_DIR = ROOT / "toolchain" / "unity_build_project" / "Assets" / "Nautica" / "Textures"
 HEAD_RENDER = ROOT / "renders" / "nautica" / "hy_chromia_v1" / "head_34.png"
 CUSTOM_IDLE_JSON = ROOT / "tools" / "nautica" / "nautica_custom_idle_clip.json"
+SP1_ASSETS_BUNDLE = ROOT / "toolchain" / "unity_build_project" / "AssetBundles" / "nautica_sp1_assets.assetbundle"
 OUT_BUNDLE = ROOT / "assets_redeco" / "nautica_gs.assetbundle"
 CLIP_IDLE_PID = 807675994726628539
+CLIP_SP1_PID = -3380510205146366042
+OCLIST_PID = -1079621593631148976
+MOVESET_PID = 2387745343086865483
+NAUTICA_SP1_MOVE_PID = -7777777777777777711
+
+# Dedicated PathIDs for Nautica's 2.06m Single-Jaw Engineering Wrench (bound to `secondaxe` SP1 prop)
+MESH_AXE_DONOR_PID = -1665463727836385625
+MESH_WRENCH_PID = -777777777777770101
+MAT_WRENCH_PID = -777777777777770102
+TEX_WRENCH_DIFF_PID = -777777777777770103
+TEX_WRENCH_NM_PID = -777777777777770104
+TEX_WRENCH_RAOE_PID = -777777777777770105
+
+# `secondaxe` PropController + SMR + Transform PathIDs (Main + _lw)
+PROPS_CTRL_PIDS = (-4636897312730599404, -4164531308969083230)
+SECONDAXE_SMR_PIDS = (3029795424055058874, -4825007249418902993)
+SECONDAXE_TR_PIDS = (-3973117781106930500, 730964110884729769, 3054586143241102050, 3812859045484259238)
+SECONDAXE_REF_TR_PIDS = (-8540210667222388642, -7953894425389302535, -6987328539729592687, -2522940189751274571)
+SECONDAXE_COG_TR_PIDS = (8459728417869501012, 1229887807637658415, 3759165334338367058, 3918939287443450243)
+WRENCH_GRIP_POS = {"x": -0.285, "y": 0.130, "z": 0.080}
+WRENCH_GRIP_ROT = {"x": 0.0, "y": 0.0, "z": -0.70710678, "w": 0.70710678}
 
 NEW_CAB = "CAB-7a071ca07a071ca07a071ca07a071ca1"
 BOT_ID = "nautica_gs"
@@ -457,6 +479,132 @@ def build_nautica_bundle():
         dc = idle_data["m_DenseClip"]
         print(f"[✓] Injected Custom Showroom Idle '{clip_tt['m_Name']}' ({dc['m_FrameCount']}f, {dc['m_CurveCount']}c, {mc['m_StopTime']:.3f}s)")
 
+    # 6.9 Inject Stitched SP1 Humanoid Clip (Nautica_GS_attackSpecial_01) + 2.06m Single-Jaw Wrench on `secondaxe`!
+    has_sp1_custom = SP1_ASSETS_BUNDLE.is_file()
+    if has_sp1_custom:
+        env_sp1 = UnityPy.load(str(SP1_ASSETS_BUNDLE))
+        sp1_clip_tt = next(o.read_typetree() for o in env_sp1.objects if o.type.name == "AnimationClip")
+        sp1_wrench_tt = next(o.read_typetree() for o in env_sp1.objects if o.type.name == "Mesh")
+        sf = next(f for f in env.file.files.values() if hasattr(f, "objects"))
+
+        # 6.9a Replace CLIP_SP1_PID in-place with Humanoid typeID=95 Nautica_GS_attackSpecial_01
+        sp1_dst_obj = obj_map[CLIP_SP1_PID]
+        sp1_dst_tt = copy.deepcopy(sp1_clip_tt)
+        sp1_dst_tt["m_Name"] = "Nautica_GS_attackSpecial_01"
+        sp1_dst_obj.save_typetree(sp1_dst_tt)
+        print(f"[✓] Injected Stitched Humanoid SP1 '{sp1_dst_tt['m_Name']}' into {CLIP_SP1_PID} (dur={sp1_dst_tt['m_MuscleClip']['m_StopTime']:.3f}s, curves={sp1_dst_tt['m_MuscleClip']['m_Clip']['data']['m_StreamedClip']['curveCount']})")
+
+        # 6.9b Update OverrideControllerList & MoveSet slot[6] -> move_nautica_gs_special_01
+        ocl_obj = obj_map[OCLIST_PID]
+        ocl_tt = ocl_obj.read_typetree()
+        for entry in ocl_tt.get("_overrideControllerList", []):
+            if entry.get("StateUniqueName") == "Base.SpecialAttack01":
+                entry["OverrideClipName"] = "Nautica_GS_attackSpecial_01"
+        ocl_obj.save_typetree(ocl_tt)
+
+        ms_obj = obj_map[MOVESET_PID]
+        ms_tt = ms_obj.read_typetree()
+        assert ms_tt["_moves"][6]["_animStateName"] == "Base.SpecialAttack01"
+        ms_tt["_moves"][6]["_name"] = "move_nautica_gs_special_01"
+        ms_tt["_moves"][6]["_asset"] = {"m_FileID": 7, "m_PathID": NAUTICA_SP1_MOVE_PID}
+        ms_obj.save_typetree(ms_tt)
+        print(f"[✓] Wired OverrideControllerList & MoveSet[6] -> move_nautica_gs_special_01 ({NAUTICA_SP1_MOVE_PID})")
+
+        # 6.9c Clone dedicated Wrench Mesh + 3 Textures + CharacterPBR Material (never pollutes pistols/axe!)
+        def clone_local_obj(tpl_pid: int, new_pid: int):
+            tpl = sf.objects[tpl_pid]
+            cl = copy.copy(tpl)
+            cl.path_id = new_pid
+            sf.objects[new_pid] = cl
+            obj_map[new_pid] = cl
+            return cl
+
+        w_mesh_obj = clone_local_obj(MESH_AXE_DONOR_PID, MESH_WRENCH_PID)
+        axe_tpl_tt = obj_map[MESH_AXE_DONOR_PID].read_typetree()
+        w_mesh_tt = copy.deepcopy(axe_tpl_tt)
+        w_mesh_tt["m_Name"] = "cha_nautica_wrench"
+        for field in (
+            "m_SubMeshes", "m_Shapes", "m_BindPose", "m_BonesAABB",
+            "m_VariableBoneCountWeights", "m_MeshCompression", "m_IndexFormat",
+            "m_IndexBuffer", "m_VertexData", "m_CompressedMesh",
+            "m_LocalAABB", "m_StreamData",
+        ):
+            w_mesh_tt[field] = sp1_wrench_tt[field]
+        # Keep Chromia's exact 1-bone COG hash (239972378)
+        w_mesh_tt["m_BoneNameHashes"] = list(axe_tpl_tt["m_BoneNameHashes"])
+        w_mesh_tt["m_RootBoneNameHash"] = int(axe_tpl_tt["m_RootBoneNameHash"])
+        w_mesh_tt["m_IsReadable"] = True
+        w_mesh_tt["m_KeepVertices"] = True
+        w_mesh_tt["m_KeepIndices"] = True
+        w_mesh_tt["m_MeshUsageFlags"] = 1
+        w_mesh_obj.save_typetree(w_mesh_tt)
+
+        w_diff_obj = clone_local_obj(TEX_ROBOT_DIFF_PID, TEX_WRENCH_DIFF_PID)
+        w_nm_obj = clone_local_obj(TEX_ROBOT_NM_PID, TEX_WRENCH_NM_PID)
+        w_raoe_obj = clone_local_obj(TEX_ROBOT_RAOE_PID, TEX_WRENCH_RAOE_PID)
+        set_texture(w_diff_obj, TEX_DIR / "cha_nautica_wrench_Diffuse.png", "cha_nautica_wrench_a", is_raoe=False)
+        set_texture(w_nm_obj, TEX_DIR / "cha_nautica_wrench_KabamNM.png", "cha_nautica_wrench_NM", is_raoe=False)
+        set_texture(w_raoe_obj, TEX_DIR / "cha_nautica_wrench_RAOE.png", "cha_nautica_wrench_RAOE", is_raoe=True)
+
+        w_mat_obj = clone_local_obj(MAT_ROBOT_PID, MAT_WRENCH_PID)
+        w_mat_tt = copy.deepcopy(obj_map[MAT_ROBOT_PID].read_typetree())
+        w_mat_tt["m_Name"] = "cha_nautica_wrench_mat"
+        patch_kabam_character_mat(w_mat_tt, {
+            "_base_tex": TEX_WRENCH_DIFF_PID,
+            "_normal_tex": TEX_WRENCH_NM_PID,
+            "_pbr_composite_tex": TEX_WRENCH_RAOE_PID,
+        })
+        # Pure metallic titanium-steel wrench: disable emissive glow!
+        w_mat_tt["m_SavedProperties"]["m_Floats"] = [
+            (k, 0.0 if k == "_emissive_range" else (1.0 if k == "_emissive_none" else v))
+            for k, v in w_mat_tt["m_SavedProperties"]["m_Floats"]
+        ]
+        w_mat_obj.save_typetree(w_mat_tt)
+        print(f"[✓] Cloned dedicated Wrench Mesh ({MESH_WRENCH_PID}, verts={w_mesh_tt['m_VertexData']['m_VertexCount']}), Material ({MAT_WRENCH_PID}), & 3 PBR Textures")
+
+        # 6.9d Bind both active `secondaxe` SMRs (Main + _lw) to cha_nautica_wrench & align grip inside RightHand palm!
+        for smr_pid in SECONDAXE_SMR_PIDS:
+            s_obj = obj_map[smr_pid]
+            s_tt = s_obj.read_typetree()
+            s_tt["m_Mesh"] = {"m_FileID": 0, "m_PathID": MESH_WRENCH_PID}
+            s_tt["m_Materials"] = [{"m_FileID": 0, "m_PathID": MAT_WRENCH_PID}]
+            s_tt["m_AABB"] = copy.deepcopy(w_mesh_tt["m_LocalAABB"])
+            s_tt["m_Enabled"] = False  # Hidden until SP1 PropMoveEvent enables `secondaxe`!
+            s_obj.save_typetree(s_tt)
+
+        for pc_pid in PROPS_CTRL_PIDS:
+            pc_obj = obj_map[pc_pid]
+            pc_tt = pc_obj.read_typetree()
+            keys = pc_tt["_props"]["_serializedKeys"]
+            vals = pc_tt["_props"]["_serializedValues"]
+            for idx_k, kname in enumerate(keys):
+                if kname == "secondaxe":
+                    vals[idx_k]["PositionOffset"] = {"x": 0.0, "y": 0.0, "z": 0.0}
+                    vals[idx_k]["RotationOffset"] = {"x": 0.0, "y": 0.0, "z": 0.0}
+            pc_obj.save_typetree(pc_tt)
+
+        for tr_pid in SECONDAXE_TR_PIDS:
+            t_obj = obj_map[tr_pid]
+            t_tt = t_obj.read_typetree()
+            t_tt["m_LocalPosition"] = {"x": 0.0, "y": 0.0, "z": 0.0}
+            t_tt["m_LocalRotation"] = {"x": 0.0, "y": 0.0, "z": 0.0, "w": 1.0}
+            t_obj.save_typetree(t_tt)
+
+        for tr_pid in SECONDAXE_REF_TR_PIDS:
+            t_obj = obj_map[tr_pid]
+            t_tt = t_obj.read_typetree()
+            t_tt["m_LocalPosition"] = dict(WRENCH_GRIP_POS)
+            t_tt["m_LocalRotation"] = dict(WRENCH_GRIP_ROT)
+            t_obj.save_typetree(t_tt)
+
+        for tr_pid in SECONDAXE_COG_TR_PIDS:
+            t_obj = obj_map[tr_pid]
+            t_tt = t_obj.read_typetree()
+            t_tt["m_LocalPosition"] = {"x": 0.0, "y": 0.0, "z": 0.0}
+            t_tt["m_LocalRotation"] = {"x": 0.0, "y": 0.0, "z": 0.0, "w": 1.0}
+            t_obj.save_typetree(t_tt)
+        print(f"[✓] Mounted cha_nautica_wrench on `secondaxe` (Main+_lw) with palm-seated grip {WRENCH_GRIP_POS}")
+
     # 7. Flush in memory & rebuild exact AssetBundle m_PreloadTable & m_Container slices across Main & _lw Prefabs!
     print("[*] Rebuilding exact AssetBundle m_PreloadTable & CAB filenames...")
     raw_saved = env.file.save(packer="none")
@@ -521,14 +669,40 @@ def build_nautica_bundle():
             ms = [m["m_PathID"] for m in chk_sf.objects[spid].read_typetree()["m_Materials"]]
             assert ms == [MAT_ROBOT_PID, MAT_VISOR_PID], f"SMR {spid} materials mismatch: {ms}"
         print(f"[✓] Verified m_PreloadTable slices, Standard Shader, native 2020.3 m_ShaderKeywords='_ALPHAPREMULTIPLY_ON' & dual SMRs on disk!")
+    if has_sp1_custom:
+        chk_sp1 = chk_sf.objects[CLIP_SP1_PID].read_typetree()
+        assert chk_sp1["m_Name"] == "Nautica_GS_attackSpecial_01"
+        assert chk_sp1["m_MuscleClip"]["m_StopTime"] > 2.3
+        chk_ms = chk_sf.objects[MOVESET_PID].read_typetree()
+        assert chk_ms["_moves"][6]["_name"] == "move_nautica_gs_special_01"
+        assert chk_ms["_moves"][6]["_asset"]["m_PathID"] == NAUTICA_SP1_MOVE_PID
+        for cname, cinfo in chk_ab["m_Container"]:
+            sl = [(p["m_FileID"], p["m_PathID"]) for p in chk_pt[cinfo["preloadIndex"] : cinfo["preloadIndex"] + cinfo["preloadSize"]]]
+            for req_pid, req_name in (
+                (MESH_WRENCH_PID, "Wrench Mesh"),
+                (MAT_WRENCH_PID, "Wrench Material"),
+                (TEX_WRENCH_DIFF_PID, "Wrench Diffuse"),
+                (TEX_WRENCH_NM_PID, "Wrench KabamNM"),
+                (TEX_WRENCH_RAOE_PID, "Wrench RAOE"),
+            ):
+                assert (0, req_pid) in sl, f"Missing {req_name} ({req_pid}) in PreloadTable slice '{cname}'!"
+        print(f"[✓] Verified SP1 Clip, MoveSet[6] -> move_nautica_gs_special_01, Wrench Mesh/Mat/Tex & PreloadTable on disk!")
 
-    # 8. Generate crisp game portraits in assets_redeco/ from head close-up!
+    # 8. Generate crisp game portraits in assets_redeco/ ONLY if missing (never overwrite polished portraits!)
     if HEAD_RENDER.is_file():
         im = Image.open(HEAD_RENDER).convert("RGBA")
-        im.resize((256, 256), Image.LANCZOS).save(ROOT / "assets_redeco" / f"{BOT_ID}.png")
-        im.resize((512, 512), Image.LANCZOS).save(ROOT / "assets_redeco" / f"portrait_{BOT_ID}_large.png")
-        im.convert("RGB").resize((128, 128), Image.LANCZOS).save(ROOT / "assets_redeco" / f"portrait_{BOT_ID}_small.jpg", quality=92)
-        print(f"[✓] Generated Nautica portraits in assets_redeco/")
+        for fname, sz, is_jpg in (
+            (f"{BOT_ID}.png", (256, 256), False),
+            (f"portrait_{BOT_ID}_large.png", (512, 512), False),
+            (f"portrait_{BOT_ID}_small.jpg", (128, 128), True),
+        ):
+            out_p = ROOT / "assets_redeco" / fname
+            if not out_p.exists():
+                if is_jpg:
+                    im.convert("RGB").resize(sz, Image.LANCZOS).save(out_p, quality=92)
+                else:
+                    im.resize(sz, Image.LANCZOS).save(out_p)
+        print(f"[✓] Verified Nautica portraits in assets_redeco/ (existing polished portraits preserved)")
 
 
 if __name__ == "__main__":

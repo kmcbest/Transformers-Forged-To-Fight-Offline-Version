@@ -361,17 +361,23 @@ def build_solus_bundle():
     assert vmap[ROOT_GO_LW_PID].read_typetree()["m_Name"] == f"{BOT_ID}_lw"
     print("[✓] Post-save verification passed: container paths, isolated bones, BindPose/Hashes, LZ4 OK!")
 
-    # 9. Generate full 8-portrait set in assets_redeco/ from crisp head closeup
-    assert HEAD_RENDER.is_file(), f"Missing head render: {HEAD_RENDER}"
-    him = Image.open(HEAD_RENDER).convert("RGBA")
-    for stem in ("solus_gs", "solus"):
-        him.resize((256, 256), Image.Resampling.LANCZOS).save(ROOT / "assets_redeco" / f"{stem}.png")
-        him.resize((256, 256), Image.Resampling.LANCZOS).save(ROOT / "assets_redeco" / f"portrait_{stem}_large.png")
-        him.resize((256, 256), Image.Resampling.LANCZOS).save(ROOT / "assets_redeco" / f"portrait_{stem}_quest.png")
-        him.convert("RGB").resize((128, 128), Image.Resampling.LANCZOS).save(
-            ROOT / "assets_redeco" / f"portrait_{stem}_small.jpg", quality=92
-        )
-    print("[✓] Generated 8 Solus Prime portrait assets in assets_redeco/")
+    # 9. Generate full 8-portrait set in assets_redeco/ ONLY if missing (never overwrite polished portraits!)
+    if HEAD_RENDER.is_file():
+        him = Image.open(HEAD_RENDER).convert("RGBA")
+        for stem in ("solus_gs", "solus"):
+            for fname, sz, is_jpg in (
+                (f"{stem}.png", (256, 256), False),
+                (f"portrait_{stem}_large.png", (256, 256), False),
+                (f"portrait_{stem}_quest.png", (256, 256), False),
+                (f"portrait_{stem}_small.jpg", (128, 128), True),
+            ):
+                out_p = ROOT / "assets_redeco" / fname
+                if not out_p.exists():
+                    if is_jpg:
+                        him.convert("RGB").resize(sz, Image.Resampling.LANCZOS).save(out_p, quality=92)
+                    else:
+                        him.resize(sz, Image.Resampling.LANCZOS).save(out_p)
+        print("[✓] Verified Solus Prime portraits in assets_redeco/ (existing polished portraits preserved)")
 
 
 if __name__ == "__main__":

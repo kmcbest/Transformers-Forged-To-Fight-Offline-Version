@@ -199,6 +199,10 @@ Alliance 原生贴图与 TFTF Kabam `EB/Character/PBR` 管线存在结构性差�
    * **🚨 `CHEST_AOC` 冗余槽全面兜底**：不仅要绑定 `weaponAnim11`（`slot[86]`）到 `Swoop_Wings_SP2`，还必须将 **`weaponIdle`（`slot[80]`）、`weaponAnim1`（`slot[75]`，否则播 SP1 时原版动画会掀翅！）、及 `prop_*`（`slot[68..71]`）全部覆写为 `Swoop_Wings_Idle`**，并把两条 Generic Clip 纳入 `m_PreloadTable`；最后在 `moves.assetbundle` 的 `f=0` 插入 `PlayPropAnimatorStateMoveEvent(pn="chest", sn="weaponAnim11")`，并将旋风 `TrailMoveEvent` `po` 更新为**展开态翼尖坐标**。
 3. **⚠️ Unity Batchmode 同脚本“编译 + 渲染验帧”避坑**：
    * `BuildPipeline.BuildAssetBundles()` 执行期间会使同一脚本内先前 `AssetBundle.LoadFromFile` 加载并实例化的供体句柄失效（导致人形 Animator `Avatar` 丢失而站桩不动，且触发 `MissingReferenceException`）。必须在调用 `BuildAssetBundles` **之前** `DestroyImmediate(inst); ramBundle.Unload(true);`，待打包完成后用**全新加载的 Bundle 实例 + 人体/Prop 双 `AnimationPlayableOutput`** 完成关键帧渲染；销毁判断严禁使用 C# 空条件运算符 `?.`，必须显式判断 `if (bundle != null)`。
+   * **🚨 Unity Batchmode 多帧连拍 `SkinnedMeshRenderer` GPU 矩阵缓存坑（小淘气 SP1 实战沉淀）**：在无头 `for` 循环中连续执行 `PlayableGraph.Evaluate(dt)` + `cam.Render()` 时，Unity 2020.3 的 GPU 蒙皮矩阵缓存可能延迟刷新，导致身体网格停留在旧帧姿势而挂载在 `RightHand` 下的武器却飞到新帧坐标（造成“武器悬空数米”的假象）。必须在预览循环前对所有参与渲染的 `SkinnedMeshRenderer` 显式设置 **`smr.forceMatrixRecalculationPerRender = true; smr.updateWhenOffscreen = true;`**。
+4. **单手持械 SP 招式缝合与闲置挂点复用（小淘气 SP1：Mixmaster 双脚蹬 + 落地接救护车单口扳手抡砸）**：
+   * **静默手部武器优先复用独立 Prop 槽 + 克隆专属材质**：当供体（如克劳莉娅）右手已有双武器槽（`axe` 供 SP2、`secondaxe` 供 SP1 且默认 `InitFlags=0, m_Enabled=False`），且目标动作段内（如救护车 SP1 `f10..f65`）武器相对于 `RightHand` 保持绝对静止时，**无需制作额外 Prop 动画剪辑**。只需为自制武器（如 `cha_nautica_wrench`）克隆独立 `Mesh` / `Material`（切忌覆写供体与双枪共用的 `wpns_a` 贴图！）/ `3×Texture2D`，绑定到 `secondaxe` 的 Main + `_lw` 双 SMR，将 `PropsController` 中 `secondaxe` 的 `PositionOffset/RotationOffset` 归零并将精确掌心握点写入 `secondaxe/Reference`（同步覆盖同名冗余 `secondaxe` 节点以确保 `TrailMoveEvent` 的 `Transform.Find` 与 `PropsController` 指向完全一致），即可在招式落地帧（`f=31`）用 `PropMoveEvent(p="secondaxe", en=True)` 精准呼出武器并沿卡钳尖端拉出刀光拖尾。
+   * **打包前终包直测铁律**：生成 `assets_redeco/<bot>.assetbundle` 后，应直接加载磁盘终包（不做任何运行时代码覆写）播放包内 `Nautica_GS_attackSpecial_01` 并截取武器握持特写（`VerifyFinalBundle`），确认拇指与四指紧扣握柄无浮空穿模后，再执行 `compress_character_bundle.py` 压缩与 `build_apk.py` 打包。
 
 ---
 

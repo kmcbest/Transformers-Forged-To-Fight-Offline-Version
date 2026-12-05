@@ -360,8 +360,11 @@ def assign_chromia_63_weights(obj, ch_bones, ch_pos: dict, arm_verts: set = None
                 add_w(vi, "Head", t_neck)
             continue
 
-        # 2. Back turbines (behind torso Y < -0.32, outer X > 0.78 when Z > 7.72, or X > 0.52 when Z in [6.30, 7.72]) -> rigid Spine1
+        # 2. Back turbines + ENTIRE center vertical backpack spine fin (narrow tail down to Z=5.36, Y<-0.55, |X|<=0.26; zero glute vertices!) -> 100% RIGID Spine1!
         if p.z > 6.30 and p.y < -0.32 and (ax > 0.78 or (p.z <= 7.72 and ax > 0.52)):
+            add_w(vi, "Spine1", 1.0)
+            continue
+        if (p.z >= 5.75 and p.y < -0.44 and ax <= 0.45) or (p.z >= 5.36 and p.y < -0.55 and ax <= 0.26):
             add_w(vi, "Spine1", 1.0)
             continue
 
@@ -420,17 +423,18 @@ def assign_chromia_63_weights(obj, ch_bones, ch_pos: dict, arm_verts: set = None
                 add_w(vi, f"{side}Foot", 1.0)
             continue
 
-        # 5. Torso core (crisp rigid pelvis/waist/chest plates)
-        if p.z < 5.65:
+        # 5. Torso core: "Rigid Armor, Flexible Recessed Waist" (matching Novastar & official Chromia!)
+        #    - Z <= 5.65          : 100% RIGID Hips   (entire pelvis armor)
+        #    - 5.65 < Z < 6.20    : Smooth flexible feminine waist (recessed narrow waist ONLY; back spine fin already rigid Spine1!)
+        #    - Z >= 6.20          : 100% RIGID Spine1 (entire purple chest armor + turbines + backpack!)
+        if p.z <= 5.65:
             add_w(vi, "Hips", 1.0)
-        elif p.z < 5.85:
-            t = smoothstep_scalar(5.65, 5.85, p.z)
+        elif p.z < 5.92:
+            t = smoothstep_scalar(5.65, 5.92, p.z)
             add_w(vi, "Hips", 1.0 - t)
             add_w(vi, "Spine", t)
-        elif p.z < 6.45:
-            add_w(vi, "Spine", 1.0)
-        elif p.z < 6.65:
-            t = smoothstep_scalar(6.45, 6.65, p.z)
+        elif p.z < 6.20:
+            t = smoothstep_scalar(5.92, 6.20, p.z)
             add_w(vi, "Spine", 1.0 - t)
             add_w(vi, "Spine1", t)
         else:

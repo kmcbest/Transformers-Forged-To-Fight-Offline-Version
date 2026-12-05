@@ -61,6 +61,7 @@ static const EnemyStat ENEMY_STATS[] = {
     { "nautica_gs", 44500, 2985, 7344, 0.24f, 1.50f, "scou" },
     { "necrotronus_gs_kabam", 45022, 3245, 7691, 0.16f, 1.50f, "warr" },
     { "nemesisprime_gs_voyager2015", 44210, 3001, 7336, 0.16f, 1.50f, "tact" },
+    { "novastar_gs", 45200, 3060, 7491, 0.16f, 1.50f, "demo" },
     { "novastorm_gs_leader2015", 42994, 2914, 7129, 0.16f, 1.50f, "demo" },
     { "onslaught_gs", 42588, 2914, 7094, 0.16f, 1.50f, "demo" },
     { "optimusprimal_bw_mp32", 45022, 3542, 8035, 0.08f, 1.30f, "braw" },
@@ -106,6 +107,6 @@ static const EnemyStat ENEMY_STATS[] = {
     { "wildrider_gs_deluxe2016", 45022, 3637, 8146, 0.08f, 1.30f, "braw" },
     { "windblade_gs", 34882, 3366, 6948, 0.24f, 1.50f, "scou" },
 };
-#define NUM_ENEMY_STATS 92
+#define NUM_ENEMY_STATS 93
 
 #endif // BOT_INFO_H
