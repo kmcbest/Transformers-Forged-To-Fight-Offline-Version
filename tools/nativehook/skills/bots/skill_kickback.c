@@ -50,10 +50,11 @@ static void kickback_on_attack_start(int player_index, int action_type) {
         }
 
         if (cleansed > 0) {
-            for (int i = 0; i < cleansed && i < 5; i++) {
+            int stacks = (cleansed > 5) ? 5 : cleansed;
+            for (int i = 0; i < stacks; i++) {
                 skill_apply_buff_dur(player_index, "kickback_heavy_power_gain", 2.0f);
             }
-            skill_add_mana(player_index, 0.03f * (float)cleansed);
+            skill_add_mana(player_index, 0.09f * (float)stacks); // 每层 3% 最大能量 (3格 * 0.03 = 0.09格)
             skill_overlay("[%s] 消耗！净化自身%d个减益并转化为能量获取！",
                           player_index == 0 ? "反冲" : "敌方反冲", cleansed);
             skill_log("KICKBACK_CLEANSE: P%d cleansed %d debuffs on heavy start", player_index, cleansed);
@@ -87,7 +88,6 @@ static void kickback_on_hit_connected(SkillHitContext* ctx) {
             int cur_leak = skill_count_buffs(tp, "power_leak");
             if (cur_leak < 5) {
                 skill_apply_buff_dur(tp, "kickback_crit_power_leak", 10.0f);
-                skill_apply_buff_dur(tp, "power_leak", 10.0f);
                 skill_overlay("[%s] 暴击造成能量流失！持续10秒！", ap == 0 ? "反冲" : "敌方反冲");
                 skill_log("KICKBACK_POWER_LEAK: P%d inflicted power leak on P%d (total %d stacks)", ap, tp, cur_leak + 1);
             }
@@ -95,14 +95,16 @@ static void kickback_on_hit_connected(SkillHitContext* ctx) {
 
         // 1.5. L4 / M2 踢击命中提示
         int is_l4 = (ctx->action_type == 1 && (skill_get_combo_light_index(ap) >= 4 || ctx->hit_index == 3));
-        int is_m2 = (ctx->action_type == 2 && (skill_get_combo_medium_index(ap) >= 2 || ctx->hit_index == 1));
+        int is_m2 = (ctx->action_type == 2 && skill_get_combo_medium_index(ap) >= 2 && ctx->hit_index == 0);
         if (!ctx->is_ranged && ctx->special_index == 0 && !ctx->is_heavy && (is_l4 || is_m2)) {
             skill_apply_buff_dur(ap, "kickback_crit_rate", 0.5f);
         }
 
-        // 2. 对手处于能量流失时，反冲近战攻击能量获取提升 50% (由 on_power_gain_rate 驱动，此处仅挂提示)
+        // 2. 对手处于能量流失时，反冲近战攻击能量获取提升 50% (由 on_power_gain_rate 驱动，此处仅挂不刷屏的图标提示)
         if (!ctx->is_ranged && ctx->special_index == 0 && skill_has_buff(tp, "power_leak")) {
-            skill_apply_buff_dur(ap, "kickback_power_rate", 1.0f);
+            if (!skill_has_buff(ap, "kickback_power_rate")) {
+                skill_apply_buff_dur(ap, "kickback_power_rate", 1.5f);
+            }
         }
 
         // 3. 重击命中对手：驱散对手所有能量增益并转化为自身能量获取；80% 触发 T-齿轮破坏
@@ -117,10 +119,11 @@ static void kickback_on_hit_connected(SkillHitContext* ctx) {
                 skill_consume_buff(tp, "power_rate", 99);
             }
             if (dispelled > 0) {
-                for (int i = 0; i < dispelled && i < 5; i++) {
+                int stacks = (dispelled > 5) ? 5 : dispelled;
+                for (int i = 0; i < stacks; i++) {
                     skill_apply_buff_dur(ap, "kickback_heavy_power_gain", 2.0f);
                 }
-                skill_add_mana(ap, 0.03f * (float)dispelled);
+                skill_add_mana(ap, 0.09f * (float)stacks); // 每层 3% 最大能量 (0.09格)
                 skill_overlay("[%s] 能量汲取！驱散对手%d层能量增益！", ap == 0 ? "反冲" : "敌方反冲", dispelled);
                 skill_log("KICKBACK_HEAVY_NULLIFY: P%d dispelled %d power buffs on P%d", ap, dispelled, tp);
             }
@@ -148,9 +151,9 @@ static void kickback_on_hit_connected(SkillHitContext* ctx) {
             }
         }
 
-        // 5. SP2：获得 30% 暴击率增益持续 8 秒；后段暴击施加 26% ATK 流血
+        // 5. SP2：技能命中时获得 30% 暴击率增益持续 8 秒；第3击起暴击施加 26% ATK 流血
         if (ctx->special_index == 2) {
-            if (ctx->hit_index == 0) {
+            if (!skill_has_buff(ap, "kickback_sp2_crit_buff")) {
                 skill_apply_buff_dur(ap, "kickback_sp2_crit_buff", 8.0f);
                 skill_overlay("[%s] SP2 暴击强化！暴击率提高30%%！", ap == 0 ? "反冲" : "敌方反冲");
             }

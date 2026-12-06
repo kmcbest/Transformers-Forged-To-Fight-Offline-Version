@@ -237,9 +237,47 @@ static void megatronus_on_simulation_tick(uint64_t now_ms) {
     }
 }
 
+static int megatronus_is_debuff_mod(const char* mod_id, void* stat_modifier) {
+    if (!mod_id || !mod_id[0]) return 0;
+    if (stat_modifier && skill_obj_ok(stat_modifier)) {
+        void* bcg_sm = *(void**)((char*)stat_modifier + 0x18);
+        if (bcg_sm && skill_obj_ok(bcg_sm)) {
+            int32_t mt = *(int32_t*)((char*)bcg_sm + 0x4C);
+            if (mt == 2 || mt == 16) return 1; // 2=debuff, 16=passive_debuff
+            if (mt == 1 || mt == 8) return 0;  // 1=buff, 8=passive_buff
+        }
+    }
+    return (strstr(mod_id, "bleed") != NULL || strstr(mod_id, "burn") != NULL ||
+            strstr(mod_id, "shock") != NULL || strstr(mod_id, "acid") != NULL ||
+            strstr(mod_id, "poison") != NULL || strstr(mod_id, "stun") != NULL ||
+            strstr(mod_id, "armor_break") != NULL || strstr(mod_id, "debuff") != NULL ||
+            strstr(mod_id, "power_leak") != NULL || strstr(mod_id, "power_lock") != NULL ||
+            strstr(mod_id, "power_drain") != NULL || strstr(mod_id, "backfire") != NULL ||
+            strstr(mod_id, "disrupt") != NULL || strstr(mod_id, "heal_block") != NULL);
+}
+
+static int megatronus_is_buff_mod(const char* mod_id, void* stat_modifier) {
+    if (!mod_id || !mod_id[0]) return 0;
+    if (stat_modifier && skill_obj_ok(stat_modifier)) {
+        void* bcg_sm = *(void**)((char*)stat_modifier + 0x18);
+        if (bcg_sm && skill_obj_ok(bcg_sm)) {
+            int32_t mt = *(int32_t*)((char*)bcg_sm + 0x4C);
+            if (mt == 1 || mt == 8) return 1;  // 1=buff, 8=passive_buff
+            if (mt == 2 || mt == 16) return 0; // 2=debuff, 16=passive_debuff
+        }
+    }
+    return !megatronus_is_debuff_mod(mod_id, NULL);
+}
+
 static int megatronus_on_buff_gated(SkillBuffGateContext* ctx) {
-    if (!ctx || !ctx->modifier_id) return 0;
-    if (strstr(ctx->modifier_id, "megatronus_") != NULL) return 0;
+    if (!ctx || !ctx->modifier_id || !ctx->modifier_id[0]) return 0;
+    if (strstr(ctx->modifier_id, "megatronus_") != NULL ||
+        strncmp(ctx->modifier_id, "gp_", 3) == 0 ||
+        strncmp(ctx->modifier_id, "gb_", 3) == 0 ||
+        strncmp(ctx->modifier_id, "sp_callout_", 11) == 0 ||
+        strncmp(ctx->modifier_id, "sp_ui_", 6) == 0) {
+        return 0;
+    }
 
     uint64_t now_ms = skill_now_ms();
     for (int m = 0; m < 2; m++) {
@@ -249,12 +287,15 @@ static int megatronus_on_buff_gated(SkillBuffGateContext* ctx) {
                         skill_has_buff(opp, "megatronus_relic_obedience");
         if (!ob_active) continue;
 
-        if (ctx->target_player_index == m) {
+        if (ctx->target_player_index == m &&
+            megatronus_is_debuff_mod(ctx->modifier_id, ctx->stat_modifier)) {
             ctx->allow_application = false;
             skill_log("MEGATRONUS_OBEDIENCE_GATE: P%d blocked incoming debuff '%s'", m, ctx->modifier_id);
             return 1;
         }
-        if (ctx->target_player_index == opp && strstr(ctx->modifier_id, "stun_self") == NULL) {
+        if (ctx->target_player_index == opp &&
+            strstr(ctx->modifier_id, "stun_self") == NULL &&
+            megatronus_is_buff_mod(ctx->modifier_id, ctx->stat_modifier)) {
             ctx->allow_application = false;
             skill_log("MEGATRONUS_OBEDIENCE_GATE: blocked opponent buff '%s' on P%d", ctx->modifier_id, opp);
             return 1;

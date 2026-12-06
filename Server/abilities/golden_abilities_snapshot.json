@@ -18325,15 +18325,11 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onCrit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
-          "uit": [
-            "onCrit"
-          ],
+          "uit": [],
           "v": ""
         },
         "kickback_crit_rate": {
@@ -18409,7 +18405,7 @@
           "gc": 0.0,
           "gcv": "",
           "id": "kickback_heavy_power_gain",
-          "m": 9.0,
+          "m": 0.0,
           "ms": "",
           "mt": "buff",
           "pri": 0,
@@ -18422,15 +18418,11 @@
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
           "trs": "",
-          "uit": [
-            "onHit"
-          ],
+          "uit": [],
           "v": ""
         },
         "kickback_power_rate": {
@@ -18444,7 +18436,7 @@
           "gc": 0.0,
           "gcv": "",
           "id": "kickback_power_rate",
-          "m": 0.5,
+          "m": 0.0,
           "ms": "",
           "mt": "buff",
           "pri": 0,
@@ -18488,12 +18480,10 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Special1",
+          "trs": "",
           "uit": [],
           "v": ""
         },
@@ -18521,12 +18511,10 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onCrit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Special2",
+          "trs": "",
           "uit": [],
           "v": ""
         },
@@ -18554,15 +18542,11 @@
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Special2",
-          "uit": [
-            "onHit"
-          ],
+          "trs": "",
+          "uit": [],
           "v": ""
         },
         "kickback_sp3_repair": {
@@ -18576,7 +18560,7 @@
           "gc": 0.0,
           "gcv": "",
           "id": "kickback_sp3_repair",
-          "m": 1045.5,
+          "m": 0.0,
           "ms": "",
           "mt": "buff",
           "pri": 0,
@@ -18589,15 +18573,11 @@
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Special3",
-          "uit": [
-            "onHit"
-          ],
+          "trs": "",
+          "uit": [],
           "v": ""
         },
         "kickback_tcog_disrupt": {
@@ -18605,7 +18585,7 @@
             "appr_kickback_tcog_disrupt"
           ],
           "au": [],
-          "c": 0.8,
+          "c": 1.0,
           "d": 10.0,
           "g": "tcog_debuff",
           "gc": 0.0,
@@ -18624,15 +18604,11 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Heavy",
-          "uit": [
-            "onHit"
-          ],
+          "trs": "",
+          "uit": [],
           "v": ""
         }
       },
@@ -18708,7 +18684,7 @@
           "ps": "能量功率",
           "s": "",
           "ss": "能量功率",
-          "st": "能量功率",
+          "st": "",
           "t": "",
           "tc": "C4BBF8"
         },
@@ -18769,7 +18745,7 @@
           "s": "",
           "ss": "修复",
           "st": "修复",
-          "t": "",
+          "t": "",
           "tc": "10B981"
         },
         "appr_kickback_tcog_disrupt": {

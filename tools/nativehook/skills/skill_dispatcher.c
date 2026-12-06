@@ -235,6 +235,17 @@ void skill_dispatch_hit_connected(SkillHitContext* ctx) {
 int skill_dispatch_buff_gate(SkillBuffGateContext* ctx, int* out_allowed) {
     if (!ctx || !out_allowed) return 0;
 
+    if (!ctx || !ctx->modifier_id || !ctx->modifier_id[0]) return 0;
+
+    // 全局底层引擎修饰器（受击硬直 gp_hit_stun、奔跑锁 gp_disable_run、飘字 gp_dmg_ft/gp_heal_ft、
+    // 霸体特效 gb_unstoppfx*、特技呼出 sp_callout_*/sp_ui_* 等）严禁被任何角色的 Buff 拦截门禁误杀！
+    if (strncmp(ctx->modifier_id, "gp_", 3) == 0 ||
+        strncmp(ctx->modifier_id, "gb_", 3) == 0 ||
+        strncmp(ctx->modifier_id, "sp_callout_", 11) == 0 ||
+        strncmp(ctx->modifier_id, "sp_ui_", 6) == 0) {
+        return 0;
+    }
+
     const BotSkillModule* mod_owner = find_module_by_modifier(ctx->modifier_id);
     const BotSkillModule* mod_target = ctx->target_bot_id ? find_module_by_bot(ctx->target_bot_id) : NULL;
     if (!mod_target && ctx->target_player_index >= 0 && ctx->target_player_index < 2) {
