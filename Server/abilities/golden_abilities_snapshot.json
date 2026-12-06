@@ -5849,7 +5849,7 @@
           "gc": 0.0,
           "gcv": "",
           "id": "cheetor_combo_power_gain",
-          "m": 7.5,
+          "m": 0.0,
           "ms": "",
           "mt": "buff",
           "pri": 0,
@@ -5893,12 +5893,10 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onCrit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Light,Medium,Heavy",
+          "trs": "",
           "uit": [],
           "v": ""
         },
@@ -5926,15 +5924,11 @@
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Heavy",
-          "uit": [
-            "onHit"
-          ],
+          "trs": "",
+          "uit": [],
           "v": ""
         },
         "cheetor_power_guard": {
@@ -6031,12 +6025,10 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Special1",
+          "trs": "",
           "uit": [],
           "v": ""
         },
@@ -6064,15 +6056,11 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Special1",
-          "uit": [
-            "onHit"
-          ],
+          "trs": "",
+          "uit": [],
           "v": ""
         },
         "cheetor_sp2_power_buff": {
@@ -6099,15 +6087,11 @@
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Special2",
-          "uit": [
-            "onHit"
-          ],
+          "trs": "",
+          "uit": [],
           "v": ""
         },
         "cheetor_sp3_dmg_amp": {
@@ -6156,7 +6140,7 @@
           "gc": 0.0,
           "gcv": "",
           "id": "cheetor_sp3_power_burn",
-          "m": -9.0,
+          "m": 0.0,
           "ms": "",
           "mt": "debuff",
           "pri": 0,
@@ -6169,15 +6153,11 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Special3",
-          "uit": [
-            "onHit"
-          ],
+          "trs": "",
+          "uit": [],
           "v": ""
         },
         "cheetor_sp3_power_lock": {
@@ -6204,15 +6184,11 @@
           "ta": "opponent",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Special3",
-          "uit": [
-            "onHit"
-          ],
+          "trs": "",
+          "uit": [],
           "v": ""
         }
       },

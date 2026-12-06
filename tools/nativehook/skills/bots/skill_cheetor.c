@@ -79,7 +79,7 @@ static void cheetor_on_hit_connected(SkillHitContext* ctx) {
 
     // 2. 连击充能：L4 或 M2 获得 2.5% 最大能量
     int is_l4 = (ctx->action_type == 1 && (skill_get_combo_light_index(ap) >= 4 || ctx->hit_index == 3));
-    int is_m2 = (ctx->action_type == 2 && (skill_get_combo_medium_index(ap) >= 2 || ctx->hit_index == 1));
+    int is_m2 = (ctx->action_type == 2 && skill_get_combo_medium_index(ap) >= 2 && ctx->hit_index == 0);
     if (!ctx->is_ranged && ctx->special_index == 0 && (is_l4 || is_m2)) {
         skill_add_mana(ap, 0.075f);
         skill_apply_buff_dur(ap, "cheetor_combo_power_gain", 1.0f);
@@ -140,13 +140,15 @@ static int cheetor_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
         return 1;
     }
 
-    // 2. 野生突击状态中：25% 概率规避近战攻击
+    // 2. 野生突击状态中：25% 概率规避近战攻击 (双支截断，未掷中显式返回 0)
     if (!ctx->is_ranged && skill_has_buff(p, "cheetor_signature_feral_strike")) {
         if (skill_random_float() < 0.25f) {
             *out_evade = 1;
             skill_log("CHEETOR_FERAL_MELEE_EVADE: P%d evaded melee attack!", p);
-            return 1;
+        } else {
+            *out_evade = 0;
         }
+        return 1;
     }
     return 0;
 }
@@ -173,7 +175,13 @@ static int cheetor_on_buff_gated(SkillBuffGateContext* ctx) {
         }
     }
 
-    // 2. 野生突击期间：对手无法触发任何技能（拦截对手侧技能增益与减益）
+    // 2. 野生突击期间：对手无法触发任何技能（拦截对手侧技能增益与减益，豁免引擎底层 gp_*/gb_*/sp_*）
+    if (strncmp(ctx->modifier_id, "gp_", 3) == 0 ||
+        strncmp(ctx->modifier_id, "gb_", 3) == 0 ||
+        strncmp(ctx->modifier_id, "sp_callout_", 11) == 0 ||
+        strncmp(ctx->modifier_id, "sp_ui_", 6) == 0) {
+        return 0;
+    }
     int opp = 1 - ctx->target_player_index;
     if (opp >= 0 && opp < 2 && cheetor_is_self(skill_get_bot_id(opp)) &&
         skill_has_buff(opp, "cheetor_signature_feral_strike") &&
