@@ -387,12 +387,8 @@ def export_robot_fbx():
                     continue
 
         # 2. Back red fins / backpack + lower grey backpack exhaust vent -> 100% RIGID Spine1
-        #    AND protruding front silver sternum chest plate (Z >= 6.04, Y > 0.62) -> 100% RIGID Spine1 (never split!)
         if vi not in arm_verts:
             if p.z >= 6.12 and p.y < -0.25 and ax < 1.12:
-                add_w(vi, "Spine1", 1.0)
-                continue
-            if p.z >= 6.04 and p.y > 0.62 and ax < 0.55:
                 add_w(vi, "Spine1", 1.0)
                 continue
 
@@ -416,12 +412,20 @@ def export_robot_fbx():
                 add_w(vi, f"{side}Hand", 1.0)
             continue
 
-        # 4. Legs & Boots
-        if p.z < 4.92 and ax > 0.08:
+        # 4. Rigid Red Pelvis/Crotch/Glutes (100% Hips) + Diagonal Anatomical Hip-Socket Crease for Orange Thighs!
+        #    - ALL red pelvis/crotch/glutes armor (Z >= 4.52, |X| < 0.96) + inner center crotch (Z >= 4.52, |X| < 0.24)
+        #      stay 100% RIGID Hips (zero soft-rubber butt/crotch wobble!).
+        #    - Orange thighs emerge cleanly below diagonal crease z_crease = 4.56 + 0.62 * |X| with crisp 14cm socket blend.
+        z_crease = 4.56 + 0.62 * ax
+        is_rigid_pelvis_shell = (
+            (p.z >= 4.52 and p.z >= z_crease - 0.14 and ax < 0.96 and v_is_red[vi])
+            or (p.z >= 4.52 and ax < 0.24)
+        )
+        if not is_rigid_pelvis_shell and p.z < z_crease + 0.08 and ax > 0.08:
             z_leg = ch_pos[f"{side}Leg"][2]
             z_ft = ch_pos[f"{side}Foot"][2]
-            if p.z > 4.78:
-                t = smoothstep_scalar(4.92, 4.78, p.z)
+            if p.z > z_crease - 0.06:
+                t = smoothstep_scalar(z_crease + 0.08, z_crease - 0.06, p.z)
                 add_w(vi, "Hips", 1.0 - t)
                 add_w(vi, f"{side}UpLeg", t)
             elif p.z >= z_leg + 0.06:
@@ -440,19 +444,20 @@ def export_robot_fbx():
                 add_w(vi, f"{side}Foot", 1.0)
             continue
 
-        # 5. Torso core: "Rigid Armor, Flexible Recessed Waist" (matching official Kabam Chromia 90% hard / 10% soft!)
-        #    - Z <= 5.62          : 100% RIGID Hips   (entire red pelvis + hip discs)
-        #    - 5.62 < Z < 6.10    : Smooth flexible feminine waist (recessed grey segmented abs ONLY!)
-        #                           (5.62..5.86: Hips -> Spine; 5.86..6.10: Spine -> Spine1)
-        #    - Z >= 6.10          : 100% RIGID Spine1 (entire red chest + silver sternum buckle + red backpack & vent!)
-        if p.z <= 5.62:
+        # 5. Torso core: Official Chromia-matched anatomical pivot distribution (Hips=5.50, Spine=6.36, Spine1=7.18)
+        #    while keeping entire red backpack, wings & exhaust vent 100% RIGID Spine1!
+        #    - Z <= 5.55          : 100% RIGID Hips   (entire red pelvis, crotch, glutes & hip discs)
+        #    - 5.55 < Z <= 6.25   : 70cm smooth Hips -> Spine ONLY (0% Spine1 in grey abs -> zero 1m lever-arm corkscrew!)
+        #    - 6.25 < Z < 6.95    : 70cm smooth Spine -> Spine1 across chest up to Spine1 pivot (7.18)
+        #    - Z >= 6.95          : 100% RIGID Spine1 (upper chest, collar, shoulders, backpack & wings!)
+        if p.z <= 5.55:
             add_w(vi, "Hips", 1.0)
-        elif p.z < 5.86:
-            t = smoothstep_scalar(5.62, 5.86, p.z)
+        elif p.z <= 6.25:
+            t = smoothstep_scalar(5.55, 6.25, p.z)
             add_w(vi, "Hips", 1.0 - t)
             add_w(vi, "Spine", t)
-        elif p.z < 6.10:
-            t = smoothstep_scalar(5.86, 6.10, p.z)
+        elif p.z < 6.95:
+            t = smoothstep_scalar(6.25, 6.95, p.z)
             add_w(vi, "Spine", 1.0 - t)
             add_w(vi, "Spine1", t)
         else:
