@@ -13,8 +13,9 @@ print("=== [SolusPrime] Generating assets_redeco/solus_gs.assetbundle (Donor: Wi
 
 ROOT = Path(r"E:\Agent\TFTF-blender")
 DONOR_BUNDLE = Path(r"E:\Agent\TFTF\extracted_apk\assets\assetpack\windblade_gs_odr\windblade_gs.assetbundle")
-MESH_BUNDLE = ROOT / "toolchain" / "unity_build_project" / "AssetBundles" / "solus_mesh.assetbundle"
+MESH_BUNDLE = ROOT / "toolchain" / "unity_build_project" / "AssetBundles" / "solus_mesh_v2.assetbundle"
 TEX_DIR = ROOT / "toolchain" / "unity_build_project" / "Assets" / "Solus" / "Textures_HY"
+TEX_VEH_DIR = ROOT / "toolchain" / "unity_build_project" / "Assets" / "Solus" / "Textures_VehV2"
 HEAD_RENDER = ROOT / "renders" / "solus_gate2" / "g2_05_head_eyes_closeup.png"
 OUT_BUNDLE = ROOT / "assets_redeco" / "solus_gs.assetbundle"
 
@@ -41,6 +42,7 @@ TEX_WPN_RAOE_PID = 3685039932653423282
 MESH_VEH_PID = 7027664424314132394
 SMR_VEH_PIDS = (5105592944978228155, 8209355662353736873)
 MAT_VEH_PID = 4000189621337067450
+MAT_VEH_CANOPY_PID = 8285096755006283998  # Free Windblade donor material slot -> dedicated SubMesh 1 Crystal Canopy!
 TEX_VEH_DIFF_PID = -8295456813442300530
 TEX_VEH_NM_PID = -4827561460095084238
 
@@ -168,7 +170,7 @@ def build_solus_bundle():
         if obj.type.name == "Mesh":
             tt = obj.read_typetree()
             solus_meshes[tt["m_Name"]] = tt
-    for req in ("cha_solus_gs_00", "cha_solus_gs_wpns_forge", "cha_solus_gs_01"):
+    for req in ("cha_solus_gs_00", "cha_solus_gs_wpns_forge", "cha_solus_gs_01_v2"):
         assert req in solus_meshes, f"Missing {req} in {list(solus_meshes.keys())}"
 
     env = UnityPy.load(str(DONOR_BUNDLE))
@@ -240,10 +242,11 @@ def build_solus_bundle():
     wpn_tt = graft_mesh(obj_map, MESH_WPN_PID, wpn_src, "cha_solus_gs_wpns_forge", 1)
     print(f"[✓] Grafted Forge Hammer Mesh: verts={wpn_tt['m_VertexData']['m_VertexCount']}")
 
-    veh_src = solus_meshes["cha_solus_gs_01"]
+    veh_src = solus_meshes["cha_solus_gs_01_v2"]
     assert veh_src["m_VertexData"]["m_VertexCount"] > 3000 and veh_src["m_LocalAABB"]["m_Extent"]["z"] > 2.5
+    assert len(veh_src["m_SubMeshes"]) == 2, f"Expected 2 submeshes (Hull + Canopy), got {len(veh_src['m_SubMeshes'])}"
     veh_tt = graft_mesh(obj_map, MESH_VEH_PID, veh_src, "cha_solus_gs_01", 27)
-    print(f"[✓] Grafted Vehicle Mesh: verts={veh_tt['m_VertexData']['m_VertexCount']}, extZ={veh_tt['m_LocalAABB']['m_Extent']['z']:.3f}")
+    print(f"[✓] Grafted Vehicle V2 Mesh: verts={veh_tt['m_VertexData']['m_VertexCount']}, submeshes={len(veh_tt['m_SubMeshes'])}, extZ={veh_tt['m_LocalAABB']['m_Extent']['z']:.3f}")
 
     # 4. Update all 6 SMRs (isolated per prefab): single clean Material slot per mesh + safe Forge AABB
     for smr_pid in SMR_ROBOT_PIDS:
@@ -260,7 +263,10 @@ def build_solus_bundle():
 
     for smr_pid in SMR_VEH_PIDS:
         smr_tt = obj_map[smr_pid].read_typetree()
-        smr_tt["m_Materials"] = [{"m_FileID": 0, "m_PathID": MAT_VEH_PID}]
+        smr_tt["m_Materials"] = [
+            {"m_FileID": 0, "m_PathID": MAT_VEH_PID},         # SubMesh 0: Celestial Hull
+            {"m_FileID": 0, "m_PathID": MAT_VEH_CANOPY_PID},  # SubMesh 1: Glossy Crystal Canopy
+        ]
         obj_map[smr_pid].save_typetree(smr_tt)
 
     # 5. Inject 2048x2048 Robot + Vehicle PBR Textures & 512x512 Forge Hammer Textures + Shared 2K RAOE Atlas
@@ -271,13 +277,13 @@ def build_solus_bundle():
     set_texture_img(obj_map[TEX_WPN_NM_PID], Image.open(TEX_DIR / "cha_solus_wpn_KabamNM.png"), "cha_solus_gs_wpns_NM", is_raoe=False)
     set_texture_img(obj_map[TEX_WPN_RAOE_PID], Image.open(TEX_DIR / "cha_solus_wpn_RAOE.png"), "cha_solus_gs_wpns_RAOE", is_raoe=True)
 
-    set_texture_img(obj_map[TEX_VEH_DIFF_PID], Image.open(TEX_DIR / "cha_solus_veh_hy_Diffuse.png"), "cha_solus_gs_veh_a", is_raoe=False)
-    set_texture_img(obj_map[TEX_VEH_NM_PID], Image.open(TEX_DIR / "cha_solus_veh_hy_KabamNM.png"), "cha_solus_gs_veh_NM", is_raoe=False)
+    set_texture_img(obj_map[TEX_VEH_DIFF_PID], Image.open(TEX_VEH_DIR / "cha_solus_veh_v2_Diffuse.png"), "cha_solus_gs_veh_a", is_raoe=False)
+    set_texture_img(obj_map[TEX_VEH_NM_PID], Image.open(TEX_VEH_DIR / "cha_solus_veh_v2_KabamNM.png"), "cha_solus_gs_veh_NM", is_raoe=False)
 
-    # Build isolated 2048x2048 shared RAOE atlas: top half [0:1024] = Robot, bottom half [1024:2048] = Vehicle
+    # Build isolated 2048x2048 shared RAOE atlas: top half [0:1024] = Robot, bottom half [1024:2048] = Vehicle V2
     # Use BILINEAR (not LANCZOS) so emissive mask never rings/bleeds vertically onto neighboring skin islands!
     rob_raoe = Image.open(TEX_DIR / "cha_solus_rob_RAOE.png").convert("RGB").resize((2048, 1024), Image.Resampling.BILINEAR)
-    veh_raoe = Image.open(TEX_DIR / "cha_solus_veh_hy_RAOE.png").convert("RGB").resize((2048, 1024), Image.Resampling.BILINEAR)
+    veh_raoe = Image.open(TEX_VEH_DIR / "cha_solus_veh_v2_RAOE.png").convert("RGB").resize((2048, 1024), Image.Resampling.BILINEAR)
     shared_raoe = Image.new("RGB", (2048, 2048))
     shared_raoe.paste(rob_raoe, (0, 0))
     shared_raoe.paste(veh_raoe, (0, 1024))
@@ -317,20 +323,41 @@ def build_solus_bundle():
     obj_map[MAT_WPN_PID].save_typetree(w_mat_tt)
 
     v_mat_tt = obj_map[MAT_VEH_PID].read_typetree()
+    v_mat_tt["m_Name"] = "cha_solus_gs_veh_hull_mat"
     patch_kabam_character_mat(
         v_mat_tt,
         {"_base_tex": TEX_VEH_DIFF_PID, "_normal_tex": TEX_VEH_NM_PID, "_pbr_composite_tex": TEX_SHARED_RAOE_PID},
-        metallic_range=0.65,
-        roughness_range=0.90,
-        clearcoat_range=0.05,
+        metallic_range=0.0,
+        roughness_range=0.88,
+        clearcoat_range=0.14,
         emissive_range=0.75,
-        overbright_range=4.0,
-        emissive_col={"r": 1.0, "g": 0.88, "b": 0.45, "a": 0.0},
+        overbright_range=2.2,
+        emissive_col={"r": 0.48, "g": 0.16, "b": 1.0, "a": 1.0},
         raoe_scale=(1.0, 0.5),
         raoe_offset=(0.0, 0.0),
+        metallic_toggle=0.0,
+        base_color_val=0.92,
     )
     obj_map[MAT_VEH_PID].save_typetree(v_mat_tt)
-    print("[✓] Patched Robot, Forge Hammer, and Vehicle Kabam PBR materials")
+
+    c_mat_tt = obj_map[MAT_VEH_CANOPY_PID].read_typetree()
+    c_mat_tt["m_Name"] = "cha_solus_gs_veh_canopy_mat"
+    patch_kabam_character_mat(
+        c_mat_tt,
+        {"_base_tex": TEX_VEH_DIFF_PID, "_normal_tex": TEX_VEH_NM_PID, "_pbr_composite_tex": TEX_SHARED_RAOE_PID},
+        metallic_range=0.0,
+        roughness_range=0.18,
+        clearcoat_range=0.92,
+        emissive_range=0.90,
+        overbright_range=3.2,
+        emissive_col={"r": 0.54, "g": 0.16, "b": 1.0, "a": 1.0},
+        raoe_scale=(1.0, 0.5),
+        raoe_offset=(0.0, 0.0),
+        metallic_toggle=0.0,
+        base_color_val=0.95,
+    )
+    obj_map[MAT_VEH_CANOPY_PID].save_typetree(c_mat_tt)
+    print("[✓] Patched Robot, Forge Hammer, Vehicle Hull (SubMesh 0) & Crystal Canopy (SubMesh 1) Kabam PBR materials")
 
     # 7. Rename CAB files in bundle container & save with LZ4 compression!
     new_files = {}
