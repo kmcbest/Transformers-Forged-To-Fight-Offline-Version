@@ -173,3 +173,38 @@
 6. **非破坏性 V2 迭代隔离与“先验收、后瘦身”交付顺序**
    - 为已有角色重做新模具时，旧包体先备份至 `assets_redeco/backups/`，新贴图/FBX/Unity Android 网格包全程独立命名隔离（如 `Textures_VehV2/`、`solus_vehicle_v2_rigged.fbx`、`solus_mesh_v2.assetbundle`），确保随时零风险回滚。
    - 调色与封口阶段保持 2K 无损迭代，待实机验收通过后再于最后一步统一运行 `python tools/compress_character_bundle.py assets_redeco/<bot>.assetbundle`（**重枪灰角色严禁附加 `--brighten-silver`**，避免把压暗的枪灰重新提亮），可将 40 MB 包体一键压至 ~7 MB（-82.6%）。
+
+---
+
+## 九、混元手部 30 指骨防冻死重构与 Humanoid 枢轴对齐铁律（小淘气实机沉淀）
+
+1. **常见坑点：“外观有五指、进游戏防御完全不动”**
+   - 混元构建脚本早期为图稳妥，常把整个手掌+五指（如小淘气左右手共 `2139` 个顶点）**100% 刚性绑定到 `LeftHand` / `RightHand`**，导致 `30` 根指骨（`Thumb / Index / Middle / Ring / Pinky × 1..3`）权重全为 `0`。进战斗播放 `Agile_Normal_Block`、待机或武器抓握动画时，指骨空转、手部网格永远僵直张开。
+2. **血坑警告：严禁只改 `Transform.m_LocalPosition` + `Mesh.m_BindPose` 试图迁就短手**
+   - Unity Humanoid `Animator` 在运行时会依据供体 `m_Avatar`（`m_AvatarSkeletonPose` / `m_DefaultPose`）将手指骨骼的 `localPosition` **强制覆盖回供体原厂坐标**（例如克劳莉娅 `RightHandIndex1` 固定在 `(-0.533, -0.001, 0.240)`）。
+   - 若混元手掌较短（如总长 `0.52m` vs 供体 `1.06m`），仅把指骨 `Transform` 与 `BindPose` 移到混元短手位置，进游戏会因运行时骨骼位置被 `Avatar` 强行弹回供体坐标而瞬间崩成悬空分离圆柱；若不移动网格直接硬绑 `1.06m` 枢轴，手指则会绕指尖下方的空气点反向甩飞。
+3. **标准正解：100% 锁定供体 `Avatar / Transform / m_BindPose` 原样不动，在网格空间平滑展开五指并严格对齐 30 指骨枢轴**
+   - **拓扑分隔校验**：以 `0.5mm` 焊接顶点后按连通分量验证指蹼以下四指（食指/中指/无名指/小指）完全独立无跨指桥接三角面，再按 `Z` 分带与拇指空间盒区分 `5` 指与掌心（参考 `tools/nautica/upgrade_nautica_all.py` 的 `rebind_nautica_fingers()`）。
+   - **局部正交标架样条映射**：对每根手指提取混元静止曲度样条 `(j1 → j2 → j3 → tip)` 的分段弧长与局部正交标架 `(T, N, B)`，逐顶点投影后无缝映射至供体 `m_BindPose` 权威三段指骨直链并同步旋转顶点法线；对偏短指节（如小指）限制末段延长倍率防止过瘦变形；掌面从腕缝零位移锚点平滑拉伸对接至供体真实指根高度（`4.086`），消除腕口与指根折痕。
+   - **双权重防撕裂绑定**：在四指 `±0.055m`、拇指 `±0.035m–0.040m` 关节区间内做 `smoothstep` 双权重混合，并写入 Stream 2（保证 `main` 与 `_lw` 共享网格同步生效、同位分裂顶点权重完全一致）。
+4. **必过 Unity `PlayableGraph` 实拍手部与子预制体全审计门禁**
+   - **动作特写门禁**：重绑后必须在 Unity 批处理内实例化真机 `.assetbundle`，用 `PlayableGraph` 驱动 `Agile_Normal_Block` 与官方供体同框渲染握拳特写（肉眼核验五指完整扣合且无浮块/破洞）。
+   - **投射物内部预制体全扫**：克隆官方双武器投射物（如漂移飞剑改造为旋转扳手 `projectile_nautica_wrench`）时，常在层级 `[Instance]` 之外另有根脚本字段（如 `Mesh`）引用的隐藏运行期子预制体。必须遍历替换克隆闭包子树内**全部** `SkinnedMeshRenderer` 并清理原供体遗留网格/贴图，同时在 Unity `VerifyHandsAndWrench` 阶段通过 `Resources.FindObjectsOfTypeAll<GameObject>()` 实例化核验包围盒尺寸与材质名，避免战斗内刷出原供体武器。
+
+---
+
+## 十、混元/原创角色特效材质防洋红、枪口对齐、SP3 节点绑定与投射物换模铁律
+
+1. **克隆粒子材质变洋红（Shader 类型哈希擦除 + 本地裁剪变体缺失）**
+   - **坑点 1（`Material` 双序列化 Schema 冲突清空关键字）**：部分基础包（如 Netflix 版角色包）同时存在使用 `m_ValidKeywords`/`m_InvalidKeywords` 与使用 `m_ShaderKeywords` 字符串的两套 `Material` `SerializedType`。若 `clone_closure_into_sf` 仅按 `(class_id, is_stripped_type)` 去重，会把克隆进来的 Kabam 粒子材质强行塞进旧结构槽位，**瞬间抹除全部 Shader 关键字（如 `_EMISSIVE_TEX`、`_MODE_EMISSIVE`、`EB_PARTICLE_*`）导致实机渲染洋红**。
+     - **铁律**：非 `MonoBehaviour` 类型去重键必须包含 **`(class_id, is_stripped_type, bytes(old_type_hash))`**。
+   - **坑点 2（Netflix 本地粒子 Shader 变体被裁剪）**：基础包本地附带的 `EB/Particle/PBR/Base`（如 `58 KB` 裁剪版）缺少外借特效（如热破 Ranged / SP2 / SP3）所需变体，而完整版粒子 Shader 已常驻共享包 `assets_redeco/character_fx.assetbundle`（`m_FileID = 1`，完整 `EB/Particle/PBR/Base` `358 KB`、`EB/Particle/Warp/PBR/Base`、`EB/Particle/PBR/Trail`、`EB/Particle/Uber/Front`）。
+     - **铁律**：所有外借/克隆粒子 `Material` 必须将上述粒子 Shader 的 `m_Shader` 统一重定向至 **`{"m_FileID": 1, "m_PathID": shader_pid}`**，清理克隆带来的本地冗余 `Warp`/`Trail` Shader 副本并在最后重算 `m_PreloadTable`；需要改色（如热破子弹偏蓝）时同步修改 `m_SavedProperties.m_Colors`（`_EmissiveColor` / `_TintColor` / `_Color` / `_emissive_intensity_col`）与对应 `ParticleSystem` 颜色曲线。校验脚本需同时兼容 `m_ShaderKeywords` 与 `m_ValidKeywords` 并豁免原厂未改写的原版材质。
+2. **远程外挂枪口火焰与发射点必须实测前臂真实枪管质心**
+   - 混元/二改角色若把枪管做在前臂（`LeftForeArm` / `RightForeArm`）而非手心，直接套用供体（如红蜘蛛）绑定在 `LeftHand`/`RightForeArmRoll` 的 `ParticleMoveEvent` 与 `ProjectileMoveEvent.po` 会导致枪口闪光悬空在手腕或手指前方。
+   - **标准流程**：在 Unity `PlayableGraph` 内以 T-Pose 采样前臂枪口顶点质心得到左右 `ForeArm` 局部偏移（`(-1.392, ±0.765, -0.055)`），再在发射帧（`f=4`）采样世界坐标 `LBarrelTip`/`RBarrelTip` 回写 `MoveData` 的 `ParticleMoveEvent`（`t=1` 绑定前臂）与 `ProjectileMoveEvent.po`（`t=2`），确保火光与弹道严丝合缝。
+3. **跨角色借用 SP3 舞台（`TFormStage`）节点逐字绑定与 `MatineeAOC` 双重同步**
+   - **轨道名逐字对齐**：替换 `MatineeData.jSONData` 时严禁凭记忆猜节点名，必须对照角色 Prefab 实机树精确对齐（如克劳莉娅体模为带空格/后缀的 `cha_chromia_gs_kabam_01 1`、`cha_chromia_gs_kabam_00_mesh`、`cha_chromia_gs_kabam_wpns_pistol_right 1|rightPistol`，而非旧角色的 `gunRight`）；并递归清理 `AttachToTransformEvent` 中供体专属挂点（如 `WheelFrontLeft_T` / `WheelFrontRight_T` / `WheelRearLeft_T` / `WheelRearRight_T` / `Actor0_locator|FX` → `COG`，`RightShoulder|FX` → `RightHand|FX`），消灭实机 `FIXUP_UNBOUND` 导致的不变形。
+   - **四态全对齐**：除 Fight AOC、`Car AOC` 与 `MoveSet` 外，必须**同步更新 `MatineeAOC`（`_overrideControllerList` 中对应 `StateHash`）的 `OverrideClipName`**（含 `SpecialAttack03`、`SpecialAttack03HitReaction`、`SpecialAttack02` 及近战/远程状态），否则进入过场或连续技时会回退旧角色动作。
+4. **双武器投射物换模必须双 SMR 全覆写并清理供体残留**
+   - 如上节所述，克隆 `projectile_drift_sword` 等脚本实例化投射物时，必须同时改写层级 `[Instance]` 与根 `MonoBehaviour.Mesh` 引用的运行期预制体（`_SP2`）内的全部 `SkinnedMeshRenderer`，各自绑定所属子树的 `COG`（归零 `Reference`/`COG` 局部偏移确保绕几何中心旋转），并删除供体剑体网格、材质及贴图（经 `compress_character_bundle.py` `.resS` 压实确认不再被引用）。
