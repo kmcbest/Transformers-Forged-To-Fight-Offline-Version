@@ -406,6 +406,19 @@ def build(
                         print(f"[*] Patched {info.filename}: crc=0, size={rpath.stat().st_size}")
                     except Exception as e:
                         print(f"Failed to patch chinesesimplified toc: {e}")
+            elif info.filename == "assets/characters/toc.txt":
+                try:
+                    toc_dict = json.loads(data.decode("utf-8"))
+                    bundles_map = toc_dict.get("bundles", {})
+                    for bkey, rel in [("character_fx", "assets_redeco/character_fx.assetbundle"), ("moves", "assets_redeco/moves.assetbundle")]:
+                        rp = Path(rel)
+                        if rp.exists() and bkey in bundles_map:
+                            bundles_map[bkey]["crc"] = 0
+                            bundles_map[bkey]["size"] = rp.stat().st_size
+                            print(f"[*] Patched {info.filename} [{bkey}]: crc=0, size={rp.stat().st_size}")
+                    data = json.dumps(toc_dict, indent=4).encode("utf-8")
+                except Exception as e:
+                    print(f"Failed to patch characters toc: {e}")
             elif info.filename == "assets/towers_odr/toc.txt":
                 try:
                     toc_dict = json.loads(data.decode("utf-8"))
