@@ -680,7 +680,14 @@ static struct { uint32_t rva; const char* tag; int jp; fn8 orig; } H[] = {
     { 0x0117E4AC, "DASH_ENTER",          2, 0 }, // 212 PlayerDashState.OnEnter -> track dash start timestamp
     { 0x01040AC8, "GET_SAVE_TEAM_ID",    2, 0 }, // 213 QuestUtils.GetSaveTeamIDForCategory -> return "raid" for raid
     { 0x00C2075C, "CALC_RELATIVE_CONTENDER", 2, 0 }, // 214 BCGHelper.CalculateRelativeContenderData
-    { 0x0119E498, "GACHA_DRAG_READY_ENTER", 2, 0 }  // 215 GachaRevealPresentation.DragReadyEnter -> enlarge bounds
+    { 0x0119E498, "GACHA_DRAG_READY_ENTER", 2, 0 }, // 215 GachaRevealPresentation.DragReadyEnter -> enlarge bounds
+    { 0x01ABF290, "PLANAR_REFLECTION_INIT", 2, 0 }, // 216 EBPlanarReflectionManager.InitQuality -> high-res floor reflection
+    { 0x01AC166C, "POSTFX_BLOOM_INIT",      2, 0 }, // 217 EBPostFXBloom.Init -> crisp high-res HDR bloom for sparks
+    { 0x01AC7BD0, "POSTFX_PARTICLES_INIT",  2, 0 }, // 218 EBPostFXParticleLowRes.Init -> high-res particle buffer
+    { 0x00DA65DC, "PERF_APPLY_ONCE",        2, 0 }, // 219 PerformanceManager.ApplyOnce -> ForceOn gpuParticles/Bloom/Reflections/LOD1800
+    { 0x00DA68E4, "PERF_APPLY_SCENE",       2, 0 }, // 220 PerformanceManager.ApplyWhenSceneChanges -> ForceOn gpuParticles/Bloom/Reflections/LOD1800
+    { 0x01AD1CC8, "EBRB_SIM_INIT",          2, 0 }, // 221 EBRBParticleSimulation.Init -> log GPU spark init state
+    { 0x00D712FC, "RB_PARTICLE_EMIT",       3, 0 }  // 222 RBParticleMoveEvent.Emit -> log GPU spark emit state
 };
 
 #define NH (int)(sizeof(H)/sizeof(H[0]))
@@ -12483,6 +12490,199 @@ void hook_215(void* this_ptr, void* method) {
     }
 }
 
+// slot 216 PLANAR_REFLECTION_INIT (0x01ABF290): EBPlanarReflectionManager.InitQuality()
+void hook_216(void* this_ptr, void* method) {
+    PROTECT({
+        if (this_ptr) {
+            void* refl_arr = *(void**)((uintptr_t)this_ptr + 0x38); // int[] _ReflectionSize
+            if (refl_arr) {
+                uint64_t arr_len = *(uint64_t*)((uintptr_t)refl_arr + 0x18);
+                if (arr_len == 2) {
+                    int32_t* elems = (int32_t*)((uintptr_t)refl_arr + 0x20);
+                    elems[0] = 256;
+                    elems[1] = 512;
+                }
+            }
+            LOG("SPARKFX_QUALITY: EBPlanarReflectionManager.InitQuality upgraded _ReflectionSize=[256,512]");
+        }
+    });
+    if (H[216].orig) {
+        ((void(*)(void*, void*))H[216].orig)(this_ptr, method);
+    }
+}
+
+// slot 217 POSTFX_BLOOM_INIT (0x01AC166C): EBPostFXBloom.Init(EBPostFX.Config config)
+void hook_217(void* this_ptr, void* config, void* method) {
+    PROTECT({
+        if (this_ptr && config) {
+            void* bw_arr = *(void**)((uintptr_t)this_ptr + 0x70); // int[] _BloomBlurWidth
+            void* bh_arr = *(void**)((uintptr_t)this_ptr + 0x78); // int[] _BloomBlurHeight
+            if (bw_arr && bh_arr) {
+                uint64_t wl = *(uint64_t*)((uintptr_t)bw_arr + 0x18);
+                uint64_t hl = *(uint64_t*)((uintptr_t)bh_arr + 0x18);
+                if (wl == 2 && hl == 2) {
+                    int32_t* bw = (int32_t*)((uintptr_t)bw_arr + 0x20);
+                    int32_t* bh = (int32_t*)((uintptr_t)bh_arr + 0x20);
+                    bw[0] = 256; bw[1] = 256;
+                    bh[0] = 192; bh[1] = 192;
+                }
+            }
+            *(int32_t*)((uintptr_t)this_ptr + 0xB8) = 512; // _BloomLowResParticleWidth
+            *(int32_t*)((uintptr_t)this_ptr + 0xBC) = 384; // _BloomLowResParticleHeight
+        }
+    });
+    if (H[217].orig) {
+        ((void(*)(void*, void*, void*))H[217].orig)(this_ptr, config, method);
+    }
+    PROTECT({
+        if (this_ptr) {
+            float cur_i = *(float*)((uintptr_t)this_ptr + 0x64); // _BloomIntensity
+            float new_i = cur_i * 1.30f;
+            if (new_i < 1.35f) new_i = 1.35f;
+            if (new_i > 1.85f) new_i = 1.85f;
+            *(float*)((uintptr_t)this_ptr + 0x64) = new_i;
+            float cur_sig = *(float*)((uintptr_t)this_ptr + 0x88); // _BloomBlurSigma
+            if (cur_sig > 2.2f) *(float*)((uintptr_t)this_ptr + 0x88) = 2.2f;
+            LOG("SPARKFX_QUALITY: EBPostFXBloom.Init upgraded RT=256x192/512x384 intensity=%.2f->%.2f", cur_i, new_i);
+        }
+    });
+}
+
+// slot 218 POSTFX_PARTICLES_INIT (0x01AC7BD0): EBPostFXParticleLowRes.Init(EBPostFX.Config config)
+void hook_218(void* this_ptr, void* config, void* method) {
+    PROTECT({
+        if (this_ptr && config) {
+            *(int32_t*)((uintptr_t)this_ptr + 0x68) = 512; // _ParticleLowResRenderTextureWidth
+            *(int32_t*)((uintptr_t)this_ptr + 0x6C) = 384; // _ParticleLowResRenderTextureHeight
+            *(int32_t*)((uintptr_t)this_ptr + 0x80) = 512; // _ParticleLowResBlurWidth
+            *(int32_t*)((uintptr_t)this_ptr + 0x84) = 384; // _ParticleLowResBlurHeight
+            LOG("SPARKFX_QUALITY: EBPostFXParticleLowRes.Init upgraded RT=512x384");
+        }
+    });
+    if (H[218].orig) {
+        ((void(*)(void*, void*, void*))H[218].orig)(this_ptr, config, method);
+    }
+}
+
+static void sparkfx_set_shader_lod1800(void) {
+    if (!g_base) return;
+    typedef void (*fn_set_lod_t)(int32_t, void*);
+    typedef int32_t (*fn_get_lod_t)(void*);
+    fn_set_lod_t set_lod = (fn_set_lod_t)(g_base + 0x016B07D4); // UnityEngine.Shader.set_globalMaximumLOD(int)
+    fn_get_lod_t get_lod = (fn_get_lod_t)(g_base + 0x016B07A0); // UnityEngine.Shader.get_globalMaximumLOD()
+    set_lod(1800, NULL);
+    int32_t cur_lod = get_lod(NULL);
+    static int s_lod_logs = 0;
+    if (s_lod_logs < 8) {
+        s_lod_logs++;
+        LOG("SPARKFX_LOD: set_globalMaximumLOD(1800) -> actual=%d", cur_lod);
+    }
+}
+
+static void sparkfx_force_high_perf_env(void* perf_mgr) {
+    if (!perf_mgr) return;
+    void* env_info = *(void**)((uintptr_t)perf_mgr + 0x20); // PerformanceInfo.EnvironmentInfo
+    if (!env_info) return;
+    int32_t old_lod = *(int32_t*)((uintptr_t)env_info + 0x10);
+    if (old_lod < 1800) *(int32_t*)((uintptr_t)env_info + 0x10) = 1800; // lod >= 1800 unlocks PostFX Bloom (1700) & Deferred (1800)!
+    *(int32_t*)((uintptr_t)env_info + 0x24) = 2; // gpuParticles = eDEFAULT.ForceOn -> enables EBRBParticleSimulation!
+    *(int32_t*)((uintptr_t)env_info + 0x2C) = 1; // reflectionQuality = eREFLECTION_QUALITY.High
+    *(int32_t*)((uintptr_t)env_info + 0x38) = 2; // particleQuality = ePARTICLE_QUALITY.High
+    *(int32_t*)((uintptr_t)env_info + 0x3C) = 2; // trailQuality = High
+    *(int32_t*)((uintptr_t)env_info + 0x60) = 0; // postFXQuality = High/On -> enables EBPostFXBloom!
+    *(int32_t*)((uintptr_t)env_info + 0x70) = 0; // RT = Default
+    void* arr = *(void**)((uintptr_t)env_info + 0x68); // ePOSTFX[] postFX
+    if (arr) {
+        uint64_t len = *(uint64_t*)((uintptr_t)arr + 0x18);
+        if (len <= 16) {
+            int32_t* elems = (int32_t*)((uintptr_t)arr + 0x20);
+            int has_bloom = 0;
+            for (uint64_t i = 0; i < len; i++) {
+                if (elems[i] == 1) { has_bloom = 1; break; }
+            }
+            if (!has_bloom) {
+                typedef void* (*fn_arr_new_t)(void*, uintptr_t);
+                static fn_arr_new_t s_arr_new = NULL;
+                if (!s_arr_new) s_arr_new = (fn_arr_new_t)dlsym(RTLD_DEFAULT, "il2cpp_array_new_specific");
+                void* arr_klass = *(void**)arr;
+                if (arr_klass && s_arr_new) {
+                    void* narr = s_arr_new(arr_klass, (uintptr_t)(len + 1));
+                    if (narr) {
+                        int32_t* ne = (int32_t*)((uintptr_t)narr + 0x20);
+                        for (uint64_t i = 0; i < len; i++) ne[i] = elems[i];
+                        ne[len] = 1; // ePOSTFX.Bloom
+                        *(void**)((uintptr_t)env_info + 0x68) = narr;
+                    }
+                }
+            }
+        }
+    }
+    static int s_perf_logs = 0;
+    if (s_perf_logs < 6) {
+        s_perf_logs++;
+        LOG("SPARKFX_PERF: lod %d->1800 gpuParticles=ForceOn(2) refl=High(1) part=High(2) postFX=On(0) + Bloom", old_lod);
+    }
+}
+
+// slot 219 PERF_APPLY_ONCE (0x00DA65DC): PerformanceManager.ApplyOnce()
+void hook_219(void* this_ptr, void* method) {
+    PROTECT({ sparkfx_force_high_perf_env(this_ptr); });
+    if (H[219].orig) {
+        ((void(*)(void*, void*))H[219].orig)(this_ptr, method);
+    }
+    PROTECT({ sparkfx_set_shader_lod1800(); });
+}
+
+// slot 220 PERF_APPLY_SCENE (0x00DA68E4): PerformanceManager.ApplyWhenSceneChanges()
+void hook_220(void* this_ptr, void* method) {
+    PROTECT({ sparkfx_force_high_perf_env(this_ptr); });
+    if (H[220].orig) {
+        ((void(*)(void*, void*))H[220].orig)(this_ptr, method);
+    }
+    PROTECT({
+        sparkfx_force_high_perf_env(this_ptr);
+        sparkfx_set_shader_lod1800();
+    });
+}
+
+// slot 221 EBRB_SIM_INIT (0x01AD1CC8): EBRBParticleSimulation.Init()
+void hook_221(void* this_ptr, void* method) {
+    if (H[221].orig) {
+        ((void(*)(void*, void*))H[221].orig)(this_ptr, method);
+    }
+    PROTECT({
+        static int s_ebrb_init_logs = 0;
+        if (this_ptr && s_ebrb_init_logs < 6) {
+            s_ebrb_init_logs++;
+            uint8_t inited = *(uint8_t*)((uintptr_t)this_ptr + 0x38);
+            int32_t w = *(int32_t*)((uintptr_t)this_ptr + 0x30);
+            int32_t h = *(int32_t*)((uintptr_t)this_ptr + 0x34);
+            void* sims = *(void**)((uintptr_t)this_ptr + 0xE0);
+            int32_t sims_cnt = sims ? *(int32_t*)((uintptr_t)sims + 0x18) : -1;
+            int32_t lod = g_base ? ((int32_t(*)(void*))(g_base + 0x016B07A0))(NULL) : -1;
+            LOG("SPARKFX_EBRB_INIT: sim=%p inited=%u size=%dx%d sims=%d lod=%d", this_ptr, inited, w, h, sims_cnt, lod);
+        }
+    });
+}
+
+// slot 222 RB_PARTICLE_EMIT (0x00D712FC): RBParticleMoveEvent.Emit(MoveSequencer target)
+void hook_222(void* this_ptr, void* target, void* method) {
+    PROTECT({
+        static int s_rb_emit_logs = 0;
+        if (this_ptr && s_rb_emit_logs < 8) {
+            s_rb_emit_logs++;
+            int32_t sys_id = *(int32_t*)((uintptr_t)this_ptr + 0x110);
+            int32_t num_em = *(int32_t*)((uintptr_t)this_ptr + 0x114);
+            uint8_t is_init = g_base ? ((uint8_t(*)(void*))(g_base + 0x01ACEC5C))(NULL) : 0;
+            int32_t lod = g_base ? ((int32_t(*)(void*))(g_base + 0x016B07A0))(NULL) : -1;
+            LOG("SPARKFX_RB_EMIT: sys=%d numEmitters=%d EBRB_IsInit=%u lod=%d", sys_id, num_em, is_init, lod);
+        }
+    });
+    if (H[222].orig) {
+        ((void(*)(void*, void*, void*))H[222].orig)(this_ptr, target, method);
+    }
+}
+
 static void* handlers[] = { hook_0,hook_1,hook_2,hook_3,hook_4,hook_5,hook_6,hook_7,hook_8,
     hook_9,hook_10,hook_11,hook_12,hook_13,hook_14,hook_15,hook_16,hook_17,hook_18,hook_19,hook_20,hook_21,
     hook_22,hook_23,hook_24,hook_25,hook_26,hook_27,hook_28,hook_29,hook_30,
@@ -12506,7 +12706,7 @@ static void* handlers[] = { hook_0,hook_1,hook_2,hook_3,hook_4,hook_5,hook_6,hoo
     (void*)hook_179,hook_180,hook_181,hook_182,hook_183,hook_184,hook_185,hook_186,(void*)hook_187,(void*)hook_188,(void*)hook_189,
     (void*)hook_190,(void*)hook_191,(void*)hook_192,(void*)hook_193,(void*)hook_194,(void*)hook_195,(void*)hook_196,(void*)hook_197,(void*)hook_198,hook_199,(void*)hook_200,(void*)hook_201,hook_202,hook_203,
     (void*)hook_204,hook_205,hook_206,hook_207,hook_208,hook_209,hook_210,hook_211,hook_212,hook_213,(void*)hook_214,
-    (void*)hook_215 };
+    (void*)hook_215, (void*)hook_216, (void*)hook_217, (void*)hook_218, (void*)hook_219, (void*)hook_220, (void*)hook_221, (void*)hook_222 };
 _Static_assert(sizeof(handlers)/sizeof(handlers[0]) == sizeof(H)/sizeof(H[0]), "handlers count must match H count");
 
 
