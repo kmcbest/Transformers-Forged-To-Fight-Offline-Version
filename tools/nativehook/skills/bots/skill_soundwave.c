@@ -135,6 +135,7 @@ static int soundwave_on_reflect_proj(int player_index, float* out_reflect_mod) {
     if (player_index < 0 || player_index >= 2 || !out_reflect_mod) return 0;
     const char* bid = skill_get_bot_id(player_index);
     if (!bid || strstr(bid, "soundwave") == NULL) return 0;
+    if (skill_is_special_attacking(player_index)) return 0;
 
     if (s_shield_end_ms[player_index] > 0 && skill_now_ms() < s_shield_end_ms[player_index]) {
         if (skill_random_float() < 0.90f) {
@@ -201,7 +202,8 @@ static void soundwave_on_hit_connected(SkillHitContext* ctx) {
     if (ctx->target_bot_id && strstr(ctx->target_bot_id, "soundwave") != NULL) {
         int tp = ctx->target_player_index;
         int ap = ctx->attacker_player_index;
-        if (s_shield_end_ms[tp] > 0 && skill_now_ms() < s_shield_end_ms[tp]) {
+        if (!skill_is_special_attacking(tp) &&
+            s_shield_end_ms[tp] > 0 && skill_now_ms() < s_shield_end_ms[tp]) {
             if (ctx->is_ranged && ctx->is_blocked) {
                 if (skill_random_float() < 0.90f) {
                     float reflect_dmg = ctx->base_damage * 1.40f;

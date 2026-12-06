@@ -118,7 +118,7 @@ static void grimlock_simulation_tick(uint64_t now_ms) {
             if (tp >= 0 && tp < 2 && is_grimlock(skill_get_bot_id(tp))) {
                 if (skill_has_buff(tp, s_purify_queue[i].mod_id)) {
                     skill_consume_buff(tp, s_purify_queue[i].mod_id, 1);
-                    skill_apply_buff_dur(tp, "grimlock_dino_rage", 1.5f);
+                    skill_apply_buff_dur(tp, "grimlock_dino_rage", 0.8f);
                     int gained = 0;
                     if (skill_random_float() < 0.30f) {
                         skill_apply_buff_dur(tp, "grimlock_sig_melee_buff", 5.0f);
@@ -135,12 +135,19 @@ static void grimlock_simulation_tick(uint64_t now_ms) {
         }
     }
 
-    // 2. 重击不可阻挡兜底收敛：重击状态已退出超过 250ms 后自动卸除
+    // 2. 重击不可阻挡实时状态机同步：仅在真实处于 HeavyCharge/HeavyAttack 时挂载图标并刷新近战增益，
+    //    脱离重击态立即收敛，严禁在受击硬直 (HitReact) 中借缓冲输入抢开霸体
     for (int p = 0; p < 2; p++) {
-        if (s_heavy_unstop_start_ms[p] > 0 && now_ms - s_heavy_unstop_start_ms[p] > 250ULL) {
-            if (!skill_is_heavy_attacking(p)) {
-                grimlock_end_heavy_unstoppable(p);
+        if (!is_grimlock(skill_get_bot_id(p))) continue;
+        if (skill_is_heavy_attacking(p)) {
+            if (s_heavy_unstop_start_ms[p] == 0 && !skill_has_buff(p, "grimlock_heavy_unstoppable")) {
+                s_heavy_unstop_start_ms[p] = now_ms;
+                skill_apply_buff_dur(p, "grimlock_heavy_unstoppable", 2.0f);
+                grimlock_refresh_all_melee_buffs(p);
+                skill_log("GRIMLOCK_HEAVY: P%d entered Heavy state -> Unstoppable + refreshed all melee buffs to 5.0s", p);
             }
+        } else if (s_heavy_unstop_start_ms[p] > 0 || skill_has_buff(p, "grimlock_heavy_unstoppable")) {
+            grimlock_end_heavy_unstoppable(p);
         }
     }
 }
@@ -154,13 +161,18 @@ static void grimlock_on_block_state(int player_index, int entered) {
 static void grimlock_attack_start(int player_index, int action_type) {
     if (player_index < 0 || player_index >= 2) return;
     if (!is_grimlock(skill_get_bot_id(player_index))) return;
-    if (action_type == 0x100 &&
-        !skill_has_buff(player_index, "grimlock_heavy_unstoppable")) {
-        s_heavy_unstop_start_ms[player_index] = skill_now_ms();
-        skill_apply_buff_dur(player_index, "grimlock_heavy_unstoppable", 2.0f);
-        skill_set_unstoppable(player_index, 2000);
-        grimlock_refresh_all_melee_buffs(player_index);
-        skill_log("GRIMLOCK_HEAVY: P%d started Heavy -> Unstoppable + refreshed all melee buffs to 5.0s", player_index);
+    if (action_type == 0x100) {
+        if (!skill_is_heavy_attacking(player_index)) {
+            skill_log("GRIMLOCK_HEAVY_DEFERRED: P%d action=0x100 ignored (not in HeavyCharge/HeavyAttack)", player_index);
+            return;
+        }
+        if (s_heavy_unstop_start_ms[player_index] == 0 &&
+            !skill_has_buff(player_index, "grimlock_heavy_unstoppable")) {
+            s_heavy_unstop_start_ms[player_index] = skill_now_ms();
+            skill_apply_buff_dur(player_index, "grimlock_heavy_unstoppable", 2.0f);
+            grimlock_refresh_all_melee_buffs(player_index);
+            skill_log("GRIMLOCK_HEAVY: P%d started Heavy -> Unstoppable + refreshed all melee buffs to 5.0s", player_index);
+        }
     }
 }
 

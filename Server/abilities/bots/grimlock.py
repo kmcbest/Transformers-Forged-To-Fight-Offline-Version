@@ -64,22 +64,55 @@ def build_grimlock_abilities(base_hp: float = 34000.0, base_atk: float = 2100.0)
     mods.update(m_sig_mel)
     appears.update(a_sig_mel)
 
-    # 恐龙之怒净化呼出提示 (短暂呼出指示)
-    m_rage, a_rage = make_attack_boost_statmod(
-        mod_id="grimlock_dino_rage",
-        duration=1.5,
-        attack_bonus=0.0,
-        chance=1.0,
-        trigger="",
-        trigger_scope="",
-        appr_id="appr_grimlock_dino_rage",
-        callout_text="恐龙之怒",
-        pua_icon="\uE412",
-        stackable=False,
-        max_stacks=1,
-    )
-    mods.update(m_rage)
-    appears.update(a_rage)
+    # 恐龙之怒净化呼出提示 (纯 sp_callout 大字呼出，不占状态栏图标，避免伪装成 1.5s 近战增益图标)
+    appr_rage = {
+        "id": "appr_grimlock_dino_rage",
+        "a": "恐龙之怒",
+        "s": "",
+        "l": "",
+        "ss": "",
+        "t": "",
+        "f": "",
+        "st": "恐龙之怒",
+        "ps": "",
+        "pl": "",
+        "tc": "FFE066",
+        "gt": "FFFFFF",
+        "gb": "FFAA00",
+    }
+    mod_rage = {
+        "id": "grimlock_dino_rage",
+        "t": "sp_callout",
+        "tm": "",
+        "tr": [],
+        "uit": [],
+        "pri": 0,
+        "trm": 0.0,
+        "trs": "",
+        "trr": "repeat",
+        "c": 1.0,
+        "m": 0.0,
+        "d": 0.8,
+        "s": "none",
+        "ta": "self",
+        "mt": "buff",
+        "v": "",
+        "ms": "",
+        "st": 0,
+        "g": "",
+        "gc": 0.0,
+        "gcv": "",
+        "rcv": "",
+        "ti": 0,
+        "a": ["appr_grimlock_dino_rage"],
+        "au": [],
+        "rh": 0.0,
+        "ra": 0.0,
+    }
+    validate_appear(appr_rage)
+    validate_statmod(mod_rage)
+    appears["appr_grimlock_dino_rage"] = appr_rage
+    mods["grimlock_dino_rage"] = mod_rage
 
     # 3. [重击] 全程不可阻挡 + 刷新所有近战增益倒计时 + 70% 2s 50% 燃烧
     m_h_unstop, a_h_unstop = make_unstoppable_statmod(

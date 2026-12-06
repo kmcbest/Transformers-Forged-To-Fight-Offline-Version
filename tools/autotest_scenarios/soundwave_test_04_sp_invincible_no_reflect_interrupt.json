@@ -1,0 +1,39 @@
+{
+  "active": true,
+  "name": "soundwave_test_04_sp_invincible_no_reflect_interrupt",
+  "banner": "#4 Soundwave: Sonic Shield active during SP1 must NOT reflect or interrupt SP1",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": { "bid": "soundwave_gs", "mana": 0.95, "hp_ratio": 1.0 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "freeze_ai": 1, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 16000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1200 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4500 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 2200 },
+    { "action": "RANGED", "repeat": 4 },
+    { "action": "WAIT", "duration_ms": 6000 }
+  ],
+  "assertions": {
+    "must_hit_connected": [
+      { "attacker": "P0", "sp": 1, "min_count": 1 }
+    ],
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "soundwave_sig_sonic_shield", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "SOUNDWAVE_SONIC_SHIELD: P0", "min_count": 1 },
+      { "substr": "SOUNDWAVE_FLOW_STOP: P0 (special_cast)", "min_count": 1 }
+    ],
+    "forbid_log_substrings": [
+      "SOUNDWAVE_REFLECT"
+    ]
+  }
+}

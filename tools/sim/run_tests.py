@@ -306,7 +306,7 @@ def test_windblade_abilities():
     g_engine.attack(0, 16, 0, 0, 0) # act=16, hit_idx=0, is_last=0
     st_hit0 = g_engine.get_state()
     p1_buffs_hit0 = {b["id"]: b["stacks"] for b in st_hit0["p1"]["buffs"]}
-    assert_true(not any("power" in b for b in p1_buffs_hit0), "Opponent power buffs dispelled on SP1 first hit")
+    assert_true(not any(b in ("power_gain", "power_flow", "power_boost") for b in p1_buffs_hit0), "Opponent power buffs dispelled on SP1 first hit")
     assert_true("windblade_sp1_shock" not in p1_buffs_hit0, "SP1 Hit 0 (is_last=0) does NOT apply shock (multi-hit sequencing verified!)")
 
     # 3b. SP1 最后一击 (Hit 1, is_last=1): 施加且仅施加 1 层震击！

@@ -175,19 +175,20 @@ def build_soundwave_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
     mods.update(m_heavy_shock)
     appears.update(a_heavy_shock)
 
-    # 2.2 声波普通攻击不产生能量 (特性标记)
+    # 2.2 声波普通攻击不产生能量 (纯特性标记；实际由 skill_soundwave.c 的 on_power_gain_rate 拦截，
+    # 严禁配 tr=["onHit"] + m=-1.0 + d=0.0，否则客户端 power_gain 会在每次普攻命中时瞬时扣除自身能量)
     mod_no_basic_mana = {
         "id": "soundwave_passive_no_basic_mana",
         "t": "power_gain",
         "tm": "",
-        "tr": ["onHit"],
-        "uit": ["onHit"],
+        "tr": [],
+        "uit": [],
         "pri": 0,
         "trm": 0.0,
-        "trs": "level=Light,Medium,Ranged",
+        "trs": "",
         "trr": "repeat",
         "c": 1.0,
-        "m": -1.0,
+        "m": 0.0,
         "d": 0.0,
         "s": "none",
         "ta": "self",

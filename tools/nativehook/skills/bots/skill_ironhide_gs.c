@@ -7,6 +7,7 @@ static int      s_gs_sig_thresholds[2]       = {0, 0}; // bit0=75%, bit1=50%, bi
 static uint64_t s_gs_sp2_armor_ms[2]         = {0, 0};
 static uint64_t s_gs_block_purify_next_ms[2] = {0, 0};
 static int      s_gs_sp_stun_rolled[2]       = {0, 0};
+static int      s_gs_refreshing_armor[2]     = {0, 0};
 
 static int ironhide_gs_is_self(const char* bid) {
     return (bid != NULL && strstr(bid, "ironhide_gs") != NULL);
@@ -38,18 +39,24 @@ static void ironhide_gs_consume_armor(int p, int count) {
 }
 
 static void ironhide_gs_refresh_all_armor(int p) {
+    if (p < 0 || p >= 2) return;
     static const char* const armor_ids[4] = {
         "ironhide_gs_passive_armor_up",
         "ironhide_gs_struck_armor_up",
         "ironhide_gs_m2_armor_up",
         "ironhide_sp2_armor_up",
     };
+    s_gs_refreshing_armor[p] = 1;
     for (int i = 0; i < 4; i++) {
         int cnt = skill_count_buffs(p, armor_ids[i]);
-        for (int j = 0; j < cnt; j++) {
-            skill_apply_buff_dur(p, armor_ids[i], 10.0f);
+        if (cnt > 0) {
+            skill_consume_buff(p, armor_ids[i], cnt);
+            for (int j = 0; j < cnt; j++) {
+                skill_apply_buff_dur(p, armor_ids[i], 10.0f);
+            }
         }
     }
+    s_gs_refreshing_armor[p] = 0;
 }
 
 static int ironhide_gs_has_any_debuff(int p) {
@@ -81,12 +88,15 @@ static void ironhide_gs_on_fight_reset(int player_index) {
     s_gs_sp2_armor_ms[player_index]         = 0;
     s_gs_block_purify_next_ms[player_index] = 0;
     s_gs_sp_stun_rolled[player_index]       = 0;
+    s_gs_refreshing_armor[player_index]     = 0;
 }
 
 static void ironhide_gs_on_buff_applied(SkillBuffAppliedContext* ctx) {
     if (!ctx || !ctx->modifier_id) return;
     int tp = ctx->target_player_index;
+    if (tp < 0 || tp >= 2) return;
     if (!ironhide_gs_is_self(skill_get_bot_id(tp))) return;
+    if (s_gs_refreshing_armor[tp]) return; // 刷新旧护甲不视为新获得护甲，严禁白嫖近战增益
 
     // 每获得 1 层新的护甲增益，50% 概率获得 1 层 +20% 近战增益 (8s)
     if (strstr(ctx->modifier_id, "armor_up") != NULL) {
@@ -224,10 +234,25 @@ static void ironhide_gs_on_hit_connected(SkillHitContext* ctx) {
     }
 
     // B. G1 铁皮作为攻击方
-    if (ap >= 0 && ap < 2 && ironhide_gs_is_self(ctx->attacker_bot_id) && !ctx->is_blocked) {
-        // 1. M2 命中：若护甲 < 5 层则获得 1 层 2% 护甲，并刷新所有护甲倒计时
-        if (ctx->action_type == 2 &&
-            (skill_get_combo_medium_index(ap) >= 2 || ctx->hit_index == 1)) {
+    if (ap >= 0 && ap < 2 && ironhide_gs_is_self(ctx->attacker_bot_id)) {
+        // 0. 近战增益显式 C 伤害结算：覆盖全部真实近战攻击 (!ctx->is_ranged)
+        if (!ctx->is_ranged) {
+            int arm_melee = skill_count_buffs(ap, "ironhide_gs_armor_melee_buff");
+            int sp1_melee = skill_count_buffs(ap, "ironhide_sp1_melee_buff");
+            float melee_bonus = 0.20f * (float)arm_melee + 0.35f * (float)sp1_melee;
+            if (melee_bonus > 0.0f) {
+                float before_dmg = ctx->modified_damage;
+                ctx->modified_damage *= (1.0f + melee_bonus);
+                skill_log("IRONHIDE_GS_MELEE_DMG: P%d sp=%d arm_melee=%d sp1_melee=%d bonus=+%.0f%% dmg=%.1f->%.1f",
+                          ap, ctx->special_index, arm_melee, sp1_melee, melee_bonus * 100.0f, before_dmg, ctx->modified_damage);
+            }
+        }
+
+        if (ctx->is_blocked) return;
+
+        // 1. M2 命中：若护甲 < 5 层则获得 1 层 2% 护甲，并刷新所有护甲倒计时 (排除 M1 多段 hit_index==1 误触发)
+        if (ctx->special_index == 0 && !ctx->is_ranged && ctx->action_type == 2 &&
+            skill_get_combo_medium_index(ap) >= 2 && ctx->hit_index == 0) {
             int arm_cnt = ironhide_gs_count_armor(ap);
             if (arm_cnt < 5) {
                 skill_apply_buff_dur(ap, "ironhide_gs_m2_armor_up", 10.0f);

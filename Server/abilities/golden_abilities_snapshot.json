@@ -13603,8 +13603,8 @@
           ],
           "au": [],
           "c": 1.0,
-          "d": 1.5,
-          "g": "attack_buff",
+          "d": 0.8,
+          "g": "",
           "gc": 0.0,
           "gcv": "",
           "id": "grimlock_dino_rage",
@@ -13616,8 +13616,8 @@
           "rcv": "",
           "rh": 0.0,
           "s": "none",
-          "st": 1,
-          "t": "attack_buff",
+          "st": 0,
+          "t": "sp_callout",
           "ta": "self",
           "ti": 0,
           "tm": "",
@@ -13941,17 +13941,17 @@
         "appr_grimlock_dino_rage": {
           "a": "恐龙之怒",
           "f": "",
-          "gb": "DD6600",
-          "gt": "FF8800",
+          "gb": "FFAA00",
+          "gt": "FFFFFF",
           "id": "appr_grimlock_dino_rage",
           "l": "",
-          "pl": "恐龙之怒生效中",
-          "ps": "恐龙之怒",
+          "pl": "",
+          "ps": "",
           "s": "",
           "ss": "",
           "st": "恐龙之怒",
-          "t": "",
-          "tc": "FF8800"
+          "t": "",
+          "tc": "FFE066"
         },
         "appr_grimlock_heavy_burn": {
           "a": "燃烧",
@@ -31737,7 +31737,7 @@
           "gc": 0.0,
           "gcv": "",
           "id": "soundwave_passive_no_basic_mana",
-          "m": -1.0,
+          "m": 0.0,
           "ms": "",
           "mt": "passive",
           "pri": 0,
@@ -31750,15 +31750,11 @@
           "ta": "self",
           "ti": 0,
           "tm": "",
-          "tr": [
-            "onHit"
-          ],
+          "tr": [],
           "trm": 0.0,
           "trr": "repeat",
-          "trs": "level=Light,Medium,Ranged",
-          "uit": [
-            "onHit"
-          ],
+          "trs": "",
+          "uit": [],
           "v": ""
         },
         "soundwave_sig_sonic_shield": {

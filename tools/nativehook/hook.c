@@ -7071,8 +7071,15 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
             }
             if (action == 1 && (post_p1_l >= 4 || (post_p1_l == 0 && pre_l >= 3))) {
                 g_p1_l4_active = 1;
+                g_p1_m2_active = 0;
+            } else if (action == 32 && (post_p1_m >= 2 || (post_p1_m < pre_m && pre_m >= 1) || (post_p1_l < pre_l && pre_l >= 1))) {
+                g_p1_m2_active = 1;
+                g_p1_l4_active = 0;
             } else if (action_ok && (action == 32 || action == 0x100 || action == 0x200 || (action == 1 && post_p1_l >= 1 && post_p1_l <= 3))) {
                 g_p1_l4_active = 0;
+                if (action != 32 || post_p1_m == 1) {
+                    g_p1_m2_active = 0;
+                }
             }
         }
         if (g_p0_force_dodge_after_block && action_ok &&
@@ -7127,7 +7134,7 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
                 if (action == 1 && (post_l >= 4 || (post_l < pre_l && pre_l >= 3))) {
                     g_p0_l4_active = 1;
                 }
-                if (action == 32 && (post_m >= 2 || (post_m < pre_m && pre_m >= 1))) {
+                if (action == 32 && (post_m >= 2 || (post_m < pre_m && pre_m >= 1) || (post_l < pre_l && pre_l >= 1))) {
                     g_p0_m2_active = 1;
                 }
                 flog("COMBAT_GATE: combo ender CONFIRMED (action=%d, pre l=%u m=%u -> post l=%u m=%u) -> g_p0_combo_ended = 1",
@@ -11326,15 +11333,15 @@ int32_t hook_193(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, v
 // slot 194 (0x00DACB84): PlayerAttributes.get_Unstoppable -> unstoppable armor (immune to hit react / flinch)
 int hook_194(void* self) {
     if (!self || !obj_ok(self)) return 0;
-    typedef int (*fn_get_bool)(void*);
-    int orig_val = H[194].orig ? ((fn_get_bool)H[194].orig)(self) : 0;
-    if (orig_val) {
-        // 重击专属霸体角色（喷气机、钢锁）：一旦脱离 HeavyCharge 与 HeavyAttack 动作状态，绝不继承残留霸体！
-        int is_p0 = is_player0_attr(self);
-        const char* bot_id = is_p0 ? g_p0_bot_id : g_p1_bot_id;
-        if (bot_id && (strstr(bot_id, "ramjet") != NULL || strstr(bot_id, "grimlock") != NULL)) {
+    int is_p0 = is_player0_attr(self);
+    const char* bot_id = is_p0 ? g_p0_bot_id : g_p1_bot_id;
+    int heavy_only_unstop = (bot_id && (strstr(bot_id, "ramjet") != NULL || strstr(bot_id, "grimlock") != NULL));
+    if (heavy_only_unstop) {
+        // 重击专属霸体角色（喷气机、钢锁）：严格仅在 HeavyCharge / HeavyAttack 实时状态返回 1，
+        // 严禁在 HitReact/受击硬直/格挡/待机态因缓冲输入或计时器残留提前进入霸体！
+        int in_heavy = 0;
+        PROTECT({
             void* pc = is_p0 ? g_p0_controller : g_p1_controller;
-            int in_heavy = 0;
             if (pc && obj_ok(pc)) {
                 void* cur_state = *(void**)((char*)pc + 0x48);
                 if (cur_state && obj_ok(cur_state)) {
@@ -11348,16 +11355,16 @@ int hook_194(void* self) {
                     }
                 }
             }
-            if (!in_heavy) {
-                orig_val = 0;
-            }
-        }
+        });
+        return in_heavy;
     }
+
+    typedef int (*fn_get_bool)(void*);
+    int orig_val = H[194].orig ? ((fn_get_bool)H[194].orig)(self) : 0;
     if (orig_val) return 1;
 
     int ret_val = 0;
     PROTECT({
-        int is_p0 = is_player0_attr(self);
         uint64_t now_ms = propgo_now_ms();
 
         // 1. Buff timer check (activated via ApplyBuff for motormaster_dash_unstoppable, motormaster_sp2_unstoppable, etc.)
@@ -11372,7 +11379,6 @@ int hook_194(void* self) {
 
         // 2. Real-time StateMachine check (zero-delay safety net for Dash & Heavy)
         void* pc = is_p0 ? g_p0_controller : g_p1_controller;
-        const char* bot_id = is_p0 ? g_p0_bot_id : g_p1_bot_id;
         if (pc && obj_ok(pc) && bot_id && bot_id[0]) {
             void* cur_state = *(void**)((char*)pc + 0x48);
             if (cur_state && obj_ok(cur_state)) {
@@ -11437,12 +11443,17 @@ float hook_195(void* self) {
 // slot 196 (0x00DACB04): PlayerAttributes.get_ReflectProjectileModifier -> projectile reflection
 float hook_196(void* self) {
     if (!self || !obj_ok(self)) return 0.0f;
+    int is_p0 = is_player0_attr(self);
+    int pidx = is_p0 ? 0 : 1;
+    // S 技动画期间无敌不可打断，严禁触发投射物反射以免终止 S 技动作
+    if (skill_is_special_attacking(pidx)) {
+        return 0.0f;
+    }
+
     typedef float (*fn_get_float)(void*);
     float orig_val = H[196].orig ? ((fn_get_float)H[196].orig)(self) : 0.0f;
     if (orig_val > 0.0f) return orig_val;
 
-    int is_p0 = is_player0_attr(self);
-    int pidx = is_p0 ? 0 : 1;
     float reflect_mod = 0.0f;
     if (skill_dispatch_reflect_proj(pidx, &reflect_mod)) {
         return reflect_mod;
