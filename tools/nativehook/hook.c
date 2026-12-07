@@ -11380,6 +11380,7 @@ static int il2cpp_string_equals_ascii(void* s, const char* ascii) {
 //   - Jet Mode (1):  redirects HeavyAttack to Misc01 (732291567 -> Base.Misc01: Ramjet_Normal_attackHeavy + move_heavy_ramjet_donut)
 // ---------------------------------------------------------------------------
 extern int skill_blitzwing_get_mode(int player_index);
+extern int skill_nautica_get_mode(int player_index);
 typedef void (*fn_pc_playanim_t)(void* pc, int32_t hash, float normalized_time, void* method);
 static fn_pc_playanim_t orig_PC_PlayAnimatorState = NULL;
 
@@ -11417,6 +11418,16 @@ static void hooked_PC_PlayAnimatorState(void* pc, int32_t hash, float normalized
                         flog("BLITZWING_ANIM: P%d SpecialAttack02 (Bludgeon S2, Tank Mode)", p);
                     }
                 }
+            } else if (bid && strstr(bid, "nautica") != NULL) {
+                int mode = skill_nautica_get_mode(p);
+                if (hash == (int32_t)2579208148u) {
+                    if (mode == 0) {
+                        hash = 732291567; // Base.Misc01 -> Ironhide_Normal_attackHeavy (Cannon Mode)
+                        flog("NAUTICA_ANIM: P%d HeavyAttack -> Misc01 (Cannon Mode)", p);
+                    } else {
+                        flog("NAUTICA_ANIM: P%d HeavyAttack (Ram Mode)", p);
+                    }
+                }
             }
         }
     }
@@ -11443,6 +11454,9 @@ static int hooked_HasRangedHeavy(void* pc, void* method) {
             if (bid && strstr(bid, "blitzwing") != NULL) {
                 int mode = skill_blitzwing_get_mode(p);
                 return (mode == 0) ? 1 : 0;
+            } else if (bid && strstr(bid, "nautica") != NULL) {
+                int mode = skill_nautica_get_mode(p);
+                return (mode == 0) ? 1 : 0;
             }
         }
     }
@@ -11467,7 +11481,8 @@ static void hooked_EnterMove(void* seq, void* move_info, float offset, int queue
                 p = 0;
             } else if (g_p1_controller && obj_ok(g_p1_controller) && seq == *(void**)((char*)g_p1_controller + 0xA8)) {
                 p = 1;
-            } else if (g_p0_controller && obj_ok(g_p0_controller) && strstr(g_p0_bot_id, "blitzwing") != NULL) {
+            } else if (g_p0_controller && obj_ok(g_p0_controller) &&
+                       (strstr(g_p0_bot_id, "blitzwing") != NULL || strstr(g_p0_bot_id, "nautica") != NULL)) {
                 if (!g_p1_controller || !obj_ok(g_p1_controller) || seq != *(void**)((char*)g_p1_controller + 0xA8)) {
                     p = 0;
                 }
@@ -11508,6 +11523,29 @@ static void hooked_EnterMove(void* seq, void* move_info, float offset, int queue
                             }
                         }
                         break;
+                    }
+                } else if (bid && strstr(bid, "nautica") != NULL) {
+                    int mode = skill_nautica_get_mode(p);
+                    int is_ram_move = il2cpp_string_equals_ascii(move_name, "move_heavy_chromia_donut");
+                    int is_can_move = il2cpp_string_equals_ascii(move_name, "move_heavy_nautica_shoot");
+                    const char* target_mv = (mode == 0 && is_ram_move) ? "move_heavy_nautica_shoot"
+                                          : (mode == 1 && is_can_move) ? "move_heavy_chromia_donut"
+                                          : NULL;
+                    if (target_mv) {
+                        void* moveset = *(void**)((char*)seq + 0x20);
+                        if (moveset && obj_ok(moveset)) {
+                            typedef void* (*fn_get_move_t)(void* ms, void* name, void* method);
+                            fn_get_move_t get_move = (fn_get_move_t)(g_base + 0x100A648);
+                            void* swap_str = g_strnew(target_mv);
+                            if (swap_str) {
+                                void* swap_move = get_move(moveset, swap_str, NULL);
+                                if (swap_move && obj_ok(swap_move)) {
+                                    flog("NAUTICA_MODE: P%d swapped '%s' -> '%s' (mode=%d)",
+                                         p, is_ram_move ? "move_heavy_chromia_donut" : "move_heavy_nautica_shoot", target_mv, mode);
+                                    move_info = swap_move;
+                                }
+                            }
+                        }
                     }
                 }
             }

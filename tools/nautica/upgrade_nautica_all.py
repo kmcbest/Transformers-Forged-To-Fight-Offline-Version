@@ -204,6 +204,9 @@ BACKUP_PATH = ROOT / "3rd-party-models/Nautica/backups/nautica_gs_pre_upgrade.as
 NAUTICA_AB = ROOT / "assets_redeco/nautica_gs.assetbundle"
 MOVES_AB = ROOT / "assets_redeco/moves.assetbundle"
 SP2_ASSETS_AB = ROOT / "toolchain/unity_build_project/AssetBundles/nautica_sp2_assets.assetbundle"
+HEAVY_VEH_AB = ROOT / "tools/nautica/nautica_heavy_veh.assetbundle"
+CLIFFJUMPER_AB = Path(r"E:\Agent\TFTF\extracted_apk\assets\assetpack\cliffjumper_gs_kabam_odr\cliffjumper_gs_kabam.assetbundle")
+FX_PROC_AB = ROOT / "assets_redeco/character_fx_procedural.assetbundle"
 
 # Stable custom PathIDs for new Nautica moves in moves.assetbundle
 PID_MOVE_RANGED_01 = -7777777777777777731
@@ -211,6 +214,7 @@ PID_MOVE_RANGED_02 = -7777777777777777732
 PID_MOVE_RANGED_03 = -7777777777777777733
 PID_MOVE_LIGHT_04  = -7777777777777777734
 PID_MOVE_SP2       = -7777777777777777722
+PID_MOVE_HEAVY_SHOOT = -7777777777777777725
 
 # Existing Nautica wrench Mesh & Material PIDs inside nautica_gs.assetbundle
 PID_WRENCH_MESH = -777777777777770101
@@ -255,7 +259,13 @@ def tint_particle_systems(sf, root_go_pid, rgba, force_all=True):
         for cr in gtt.get("m_Component", []):
             cpid = cr["component"]["m_PathID"]
             co = sf.objects.get(cpid)
-            if co and co.type.name == "ParticleSystem":
+            if co and co.type.name == "Light":
+                ltt = co.read_typetree()
+                if "m_Color" in ltt and isinstance(ltt["m_Color"], dict):
+                    ltt["m_Color"] = {"r": r, "g": g, "b": b, "a": a}
+                    commit_obj_typetree(co, ltt)
+                    count += 1
+            elif co and co.type.name == "ParticleSystem":
                 ptt = co.read_typetree()
                 sc = ptt.get("InitialModule", {}).get("startColor", {})
                 if "maxColor" in sc:
@@ -782,6 +792,36 @@ def patch_moves_bundle():
     sp2_md["moves"]["events"] = new_events
     upsert_move(PID_MOVE_SP2, "move_nautica_gs_special_02", sp2_md)
 
+    # 4. Ranged Heavy Cannon (Mode 0 default): derived from move_heavy_cliffjumper_gs_shoot
+    # Aligned to Nautica submarine dorsal turret cannon muzzle (0.00, 3.63, -1.03) in Character Root space
+    hv_md = json.loads(by_name["move_heavy_cliffjumper_gs_shoot"][2])
+    hv_md["moves"]["id"] = "move_heavy_nautica_shoot"
+    hv_events = []
+    for ev in hv_md["moves"]["events"]:
+        if ev.get("mn") == "move_heavy_cliffjumper_gs_shoot":
+            ev["mn"] = "move_heavy_nautica_shoot"
+        et = ev.get("type")
+        if et == "PropMoveEvent" and ev.get("p") == "sword":
+            continue
+        elif et == "PlayPropAnimatorStateMoveEvent" and ev.get("pn") == "transformed":
+            ev["sn"] = "SpecialAttack01"
+        elif et == "TransformMoveEvent":
+            ev["State"] = "HeavyAttack"
+        elif et == "ParticleMoveEvent" and ev.get("pn") == "fx_p_heavy_projectile_ignition":
+            ev["pn"] = "fx_p_nautica_heavy_ignition"
+            ev["ref"] = {"r": "", "t": 2}
+            ev["atr"] = {"r": "", "t": 2}
+            ev["po"] = {"o": {"x": 0.0, "y": 3.63, "z": -1.03}, "s": 1}
+            ev["ro"] = {"o": {"x": 0.0, "y": 0.0, "z": 0.0}, "s": 1}
+        elif et == "ProjectileMoveEvent":
+            ev["pn"] = "projectile_nautica_heavy_cannon"
+            ev["dn"] = "projectile_nautica_heavy_cannon"
+            ev["ref"] = {"r": "", "t": 2}
+            ev["po"] = {"o": {"x": 0.0, "y": 3.63, "z": -1.03}, "s": 1}
+        hv_events.append(ev)
+    hv_md["moves"]["events"] = hv_events
+    upsert_move(PID_MOVE_HEAVY_SHOOT, "move_heavy_nautica_shoot", hv_md)
+
     total_moves = sum(1 for o in sf.objects.values() if o.type.name == "TextAsset")
     assert total_moves >= 945, f"Moves count dropped below 945: {total_moves}"
     MOVES_AB.write_bytes(env.file.save(packer="lz4"))
@@ -823,8 +863,17 @@ def upgrade_nautica_bundle():
     env_sp2 = UnityPy.load(str(SP2_ASSETS_AB))
     sp2_sf = list(env_sp2.assets)[0]
 
+    env_cj = UnityPy.load(str(CLIFFJUMPER_AB))
+    cj_bf, cj_sf = env_cj.file, list(env_cj.assets)[0]
+
+    env_fxp = UnityPy.load(str(FX_PROC_AB))
+    fxp_bf, fxp_sf = env_fxp.file, list(env_fxp.assets)[0]
+
+    env_hveh = UnityPy.load(str(HEAVY_VEH_AB))
+    hveh_sf = list(env_hveh.assets)[0]
+
     # Ensure all needed externals exist on nautica_gs
-    for donor_sf in (hr_sf, bee_sf, de_sf, dr_sf, fx_sf, rh_sf):
+    for donor_sf in (hr_sf, bee_sf, de_sf, dr_sf, fx_sf, rh_sf, cj_sf, fxp_sf):
         ensure_externals(donor_sf, n_sf)
 
     # ------------------------------------------------------------------
@@ -932,6 +981,83 @@ def upgrade_nautica_bundle():
         print(f"  [+] Remapped {remapped_mats} cloned particle Materials -> fid=1 (character_fx), blue-tinted {blued_mats} mats & {c_muz} muzzle PS")
     else:
         print(f"  [+] Remapped {remapped_mats} cloned particle Materials -> fid=1 (character_fx), blue-tinted {blued_mats} mats")
+
+    # ------------------------------------------------------------------
+    # 2b. CLONE CLIFFJUMPER HEAVY CANNON (ICE-BLUE) & BAKED SUB HEAVY CLIP
+    # ------------------------------------------------------------------
+    print("\n[2b] Cloning Cliffjumper Ranged Heavy clip, projectile & ice-blue FX...")
+    CJ_HEAVY_FX_PIDS = [
+        -8940876399507600666,  # fx_p_megatron_gs_purple_projectile
+        6123249395202083419,   # fx_p_megatron_gs_projectile_impact
+        3400280426095454335,   # fx_l_hit_small_perceptual_purple
+        -1408646010089090896,  # fx_p_heavy_projectile_ignition
+    ]
+    cloned_cj_fx = clone_closure_into_sf(fxp_sf, n_sf, CJ_HEAVY_FX_PIDS)
+    cj_fx_ress = append_ress_streams(fxp_bf, fxp_sf, n_bf, n_sf, cloned_cj_fx)
+
+    # Rename ignition FX locally so it doesn't collide with global ignition FX
+    ign_go = n_sf.objects[-1408646010089090896]
+    ign_tt = ign_go.read_typetree()
+    ign_tt["m_Name"] = "fx_p_nautica_heavy_ignition"
+    commit_obj_typetree(ign_go, ign_tt)
+
+    # Ice-blue tint all 4 heavy FX ParticleSystems & Lights
+    ice_ps = 0
+    for fpid in CJ_HEAVY_FX_PIDS:
+        ice_ps += tint_particle_systems(n_sf, fpid, (0.28, 0.86, 1.00, 1.00))
+
+    # Clone Cliffjumper Heavy robot clip + projectile_megatron_gs_bullet
+    CJ_HEAVY_ROB_CLIP_PID = -2721040065330547388  # Ironhide_Normal_attackHeavy
+    CJ_HEAVY_PROJ_PID = 9003878510878022874       # projectile_megatron_gs_bullet
+    cloned_cj = clone_closure_into_sf(cj_sf, n_sf, [CJ_HEAVY_ROB_CLIP_PID, CJ_HEAVY_PROJ_PID])
+    cj_ress = append_ress_streams(cj_bf, cj_sf, n_bf, n_sf, cloned_cj)
+
+    # Rename projectile GO -> projectile_nautica_heavy_cannon and redirect its PrefabList to local ice-blue FX
+    proj_h_go = n_sf.objects[CJ_HEAVY_PROJ_PID]
+    proj_h_tt = proj_h_go.read_typetree()
+    proj_h_tt["m_Name"] = "projectile_nautica_heavy_cannon"
+    commit_obj_typetree(proj_h_go, proj_h_tt)
+    cj_fx_set = set(CJ_HEAVY_FX_PIDS)
+    for cr in proj_h_tt["m_Component"]:
+        co = n_sf.objects.get(cr["component"]["m_PathID"])
+        if co and co.type.name == "MonoBehaviour":
+            mtt = co.read_typetree()
+            if "PrefabList" in mtt:
+                for item in mtt["PrefabList"]:
+                    if item["Prefab"]["m_PathID"] in cj_fx_set:
+                        item["Prefab"]["m_FileID"] = 0
+                commit_obj_typetree(co, mtt)
+
+    # Remap particle Material Shaders -> fid=1 (character_fx) & ice-blue tint all cloned heavy cannon FX Materials
+    cj_remap_mats = 0
+    cj_ice_mats = 0
+    for pid in set(cloned_cj_fx) | set(cloned_cj):
+        mo = n_sf.objects.get(pid)
+        if not mo or mo.type.name != "Material":
+            continue
+        mtt = mo.read_typetree()
+        sh = mtt.get("m_Shader", {})
+        spid = int(sh.get("m_PathID", 0))
+        changed = False
+        if spid in CFX_PARTICLE_SHADERS and (sh.get("m_FileID", 0) != 1):
+            mtt["m_Shader"] = {"m_FileID": 1, "m_PathID": spid}
+            cj_remap_mats += 1
+            changed = True
+        for col_entry in mtt.get("m_SavedProperties", {}).get("m_Colors", []):
+            cname, cval = col_entry[0], col_entry[1]
+            if cname in ("_EmissiveColor", "_TintColor", "_Color", "_emissive_intensity_col"):
+                cval["r"] = min(float(cval["r"]) * 0.22, 0.28)
+                cval["g"] = min(max(float(cval["g"]) * 0.95, 0.65), 0.95)
+                cval["b"] = max(float(cval["b"]), 1.0)
+                changed = True
+        if changed:
+            cj_ice_mats += 1
+            commit_obj_typetree(mo, mtt)
+
+    # Clone Unity-baked upright submarine heavy vehicle clip
+    HEAVY_VEH_CLIP_PID = 7042326096058717696  # nautica_heavy_shoot_transformed
+    clone_single_clip_safe(hveh_sf, n_sf, HEAVY_VEH_CLIP_PID)
+    print(f"  [+] Cloned CJ heavy cannon ({len(cloned_cj_fx)} FX, {len(cloned_cj)} CJ, .resS={cj_fx_ress + cj_ress}), ice-blue tinted {ice_ps} PS/Lights & {cj_ice_mats} Mats (remapped {cj_remap_mats} -> fid=1), + baked nautica_heavy_shoot_transformed")
 
     # Remove newly cloned Warp/Trail Shader objects no longer referenced after fid=1 remap
     for dead_spid in (-4980342622372807555, 2706278084874911607):
@@ -1124,6 +1250,7 @@ def upgrade_nautica_bundle():
         "char_attackLight_03":  (0, 93276785253583668),     # Rhinox L3 (tactical2_normal_attackLight_03_lowkick_R)
         "char_attackLight_04":  (0, -6442010242213229130),  # Dead End M2 -> L4
         "char_attackMedium_02": (0, 7044086071998085677),   # Bee DOTM M2
+        "char_misc_01":         (0, CJ_HEAVY_ROB_CLIP_PID), # Ironhide_Normal_attackHeavy (Ranged Heavy Cannon Mode)
     }
     aoc_pid_overrides = {
         1238132665975540792:  (0, 3153426709880647842),   # Hot Rod SP3
@@ -1148,17 +1275,22 @@ def upgrade_nautica_bundle():
     commit_obj_typetree(fight_aoc, ftt)
     print(f"  [+] Rewired {len(hit_aoc) + len(hit_aoc_pids)} Fight AOC slots")
 
-    # 6b. Car AOC (PID=-6661575350418186197) -> Hot Rod SP3 transformed
+    # 6b. Car AOC (PID=-6661575350418186197) -> Hot Rod SP3 transformed + Submarine Heavy Cannon transformed
     car_aoc = n_sf.objects[-6661575350418186197]
     ctt = car_aoc.read_typetree()
-    car_wired = False
+    car_wired_sp3 = False
+    car_wired_hvy = False
     for c in ctt["m_Clips"]:
         if c["m_OriginalClip"]["m_PathID"] == 5620803938405291589:
             c["m_OverrideClip"] = {"m_FileID": 0, "m_PathID": 9034912434185197894}
-            car_wired = True
-    assert car_wired, "Failed to rewire Car AOC SP3 transformed slot!"
+            car_wired_sp3 = True
+        elif c["m_OriginalClip"]["m_PathID"] == -131870695485524161:
+            c["m_OverrideClip"] = {"m_FileID": 0, "m_PathID": HEAVY_VEH_CLIP_PID}
+            car_wired_hvy = True
+    assert car_wired_sp3, "Failed to rewire Car AOC SP3 transformed slot!"
+    assert car_wired_hvy, "Failed to rewire Car AOC prop_attackSpecial_01 -> nautica_heavy_shoot_transformed!"
     commit_obj_typetree(car_aoc, ctt)
-    print("  [+] Rewired Car AOC SP3 transformed -> hotrod_cin_attackSpecial_03_transformed")
+    print("  [+] Rewired Car AOC SP3 transformed & prop_attackSpecial_01 -> nautica_heavy_shoot_transformed")
 
     # 6b2. MatineeAOC (PID=-1079621593631148976) -> match Fight AOC clips & SP3 clips
     maoc_mb = n_sf.objects[-1079621593631148976]
@@ -1176,6 +1308,7 @@ def upgrade_nautica_bundle():
         -90944565:   "Nautica_GS_attackSpecial_02",
         -1919714467: "hotrod_cin_attackSpecial_03",
         966217297:   "hotrod_cin_attackSpecial_03_hitReaction",
+        -1891226162: "Ironhide_Normal_attackHeavy",
     }
     hit_maoc = set()
     for entry in maoc_tt.get("_overrideControllerList", []):
@@ -1222,9 +1355,11 @@ def upgrade_nautica_bundle():
     pltt = pl_mb.read_typetree()
     existing_pl = {(x["Prefab"]["m_FileID"], x["Prefab"]["m_PathID"]) for x in pltt["PrefabList"]}
     to_add = [
-        (0, 3683253808204892110, 3),   # projectile_hotrod_ranged
-        (0, -8172610782387618255, 1),  # projectile_hotrod_bullet
-        (0, PROJ_WRENCH_PID, 1),       # projectile_nautica_wrench
+        (0, 3683253808204892110, 3),     # projectile_hotrod_ranged
+        (0, -8172610782387618255, 1),    # projectile_hotrod_bullet
+        (0, PROJ_WRENCH_PID, 1),         # projectile_nautica_wrench
+        (0, CJ_HEAVY_PROJ_PID, 2),       # projectile_nautica_heavy_cannon
+        (0, -1408646010089090896, 2),    # fx_p_nautica_heavy_ignition
     ]
     if muzzle_pid is not None:
         to_add.append((0, muzzle_pid, 2))  # fx_p_hotrod_muzzle_blue_flash
@@ -1259,8 +1394,18 @@ def upgrade_nautica_bundle():
             hit_ms.add(st)
     missing_ms = set(move_updates.keys()) - hit_ms
     assert not missing_ms, f"Missed MoveSet states: {missing_ms}"
+    # Upsert Base.Misc01 -> move_heavy_nautica_shoot
+    misc01_entry = {"_name": "move_heavy_nautica_shoot", "_animStateName": "Base.Misc01", "_asset": {"m_FileID": 7, "m_PathID": PID_MOVE_HEAVY_SHOOT}}
+    replaced_misc01 = False
+    for m in mstt["_moves"]:
+        if m.get("_animStateName") == "Base.Misc01":
+            m.update(misc01_entry)
+            replaced_misc01 = True
+            break
+    if not replaced_misc01:
+        mstt["_moves"].append(misc01_entry)
     commit_obj_typetree(ms_mb, mstt)
-    print(f"  [+] Rewired {len(hit_ms)} MoveSet entries")
+    print(f"  [+] Rewired {len(hit_ms)} MoveSet entries + Base.Misc01 -> move_heavy_nautica_shoot")
 
     # ------------------------------------------------------------------
     # 7. REBUILD EXACT m_PreloadTable & SAVE WITH LZ4
@@ -1376,6 +1521,7 @@ def verify_nautica_bundle():
     assert maoc_entries[966217297] == "hotrod_cin_attackSpecial_03_hitReaction", f"Bad MatineeAOC SP3HR: {maoc_entries[966217297]}"
     assert maoc_entries[-90944565] == "Nautica_GS_attackSpecial_02", f"Bad MatineeAOC SP2: {maoc_entries[-90944565]}"
     assert maoc_entries[-305938753] == "tactical2_normal_attackLight_03_lowkick_R", f"Bad MatineeAOC L3: {maoc_entries[-305938753]}"
+    assert maoc_entries[-1891226162] == "Ironhide_Normal_attackHeavy", f"Bad MatineeAOC Misc01: {maoc_entries.get(-1891226162)}"
     assert 1120310793879201257 not in sf.objects, "Drift sword Mesh should be removed!"
     print(f"  [PASS] 0 dangling PPtrs, 0 broken FX Mats, SP3 tracks+MatineeAOC OK, 0 dup types, script_types sorted, {audio_checked} AudioClips & {ress_checked} .resS streams verified, {len(sf.objects)} total objects!")
 
