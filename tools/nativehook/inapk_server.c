@@ -336,6 +336,13 @@ typedef struct {
     int player_invincible;
     int enable_custom_music;
     int log_level;
+    int graphics_render_scale;
+    int graphics_msaa;
+    int graphics_shadows;
+    int graphics_reflections;
+    int graphics_effects;
+    int graphics_postfx;
+    int graphics_filtering;
 } UserSettings;
 
 static UserSettings g_user_settings = {
@@ -353,9 +360,25 @@ static UserSettings g_user_settings = {
     .ai_difficulty = 0,
     .player_invincible = 0,
     .enable_custom_music = 1,
-    .log_level = 0
+    .log_level = 0,
+    .graphics_render_scale = 0,
+    .graphics_msaa = 0,
+    .graphics_shadows = 0,
+    .graphics_reflections = 0,
+    .graphics_effects = 0,
+    .graphics_postfx = 0,
+    .graphics_filtering = 0
 };
 static int g_settings_loaded = 0;
+
+static void parse_json_int_range(const char *buf, const char *key, int *out, int min_v, int max_v) {
+    char *p = strstr(buf, key);
+    if (!p) return;
+    char *c = strchr(p, ':');
+    if (!c) return;
+    int v = (int)strtol(c + 1, NULL, 10);
+    if (v >= min_v && v <= max_v) *out = v;
+}
 
 static void load_user_settings(void) {
     const char *paths[] = {
@@ -493,6 +516,13 @@ static void load_user_settings(void) {
                         if (v >= 0 && v <= 2) g_user_settings.log_level = v;
                     }
                 }
+                parse_json_int_range(buf, "\"graphics_render_scale\"", &g_user_settings.graphics_render_scale, 0, 100);
+                parse_json_int_range(buf, "\"graphics_msaa\"", &g_user_settings.graphics_msaa, 0, 8);
+                parse_json_int_range(buf, "\"graphics_shadows\"", &g_user_settings.graphics_shadows, 0, 4);
+                parse_json_int_range(buf, "\"graphics_reflections\"", &g_user_settings.graphics_reflections, 0, 3);
+                parse_json_int_range(buf, "\"graphics_effects\"", &g_user_settings.graphics_effects, 0, 3);
+                parse_json_int_range(buf, "\"graphics_postfx\"", &g_user_settings.graphics_postfx, 0, 2);
+                parse_json_int_range(buf, "\"graphics_filtering\"", &g_user_settings.graphics_filtering, 0, 2);
                 g_settings_loaded = 1;
                 return;
             }
@@ -543,6 +573,35 @@ int tftf_get_enable_custom_music(void) {
 int tftf_get_log_level(void) {
     if (!g_settings_loaded) load_user_settings();
     return g_user_settings.log_level;
+}
+
+int tftf_get_graphics_render_scale(void) {
+    if (!g_settings_loaded) load_user_settings();
+    return g_user_settings.graphics_render_scale;
+}
+int tftf_get_graphics_msaa(void) {
+    if (!g_settings_loaded) load_user_settings();
+    return g_user_settings.graphics_msaa;
+}
+int tftf_get_graphics_shadows(void) {
+    if (!g_settings_loaded) load_user_settings();
+    return g_user_settings.graphics_shadows;
+}
+int tftf_get_graphics_reflections(void) {
+    if (!g_settings_loaded) load_user_settings();
+    return g_user_settings.graphics_reflections;
+}
+int tftf_get_graphics_effects(void) {
+    if (!g_settings_loaded) load_user_settings();
+    return g_user_settings.graphics_effects;
+}
+int tftf_get_graphics_postfx(void) {
+    if (!g_settings_loaded) load_user_settings();
+    return g_user_settings.graphics_postfx;
+}
+int tftf_get_graphics_filtering(void) {
+    if (!g_settings_loaded) load_user_settings();
+    return g_user_settings.graphics_filtering;
 }
 
 int tftf_get_player_invincible(void) {

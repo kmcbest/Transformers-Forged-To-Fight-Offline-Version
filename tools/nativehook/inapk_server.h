@@ -32,6 +32,13 @@ int tftf_get_ai_difficulty(void);
 int tftf_get_player_invincible(void);
 int tftf_get_enable_custom_music(void);
 int tftf_get_log_level(void);
+int tftf_get_graphics_render_scale(void);
+int tftf_get_graphics_msaa(void);
+int tftf_get_graphics_shadows(void);
+int tftf_get_graphics_reflections(void);
+int tftf_get_graphics_effects(void);
+int tftf_get_graphics_postfx(void);
+int tftf_get_graphics_filtering(void);
 void tftf_reload_user_settings(void);
 
 int tftf_quest_is_leisure(void);
