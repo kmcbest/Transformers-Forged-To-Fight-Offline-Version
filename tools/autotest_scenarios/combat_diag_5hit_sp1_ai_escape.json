@@ -1,0 +1,23 @@
+{
+  "active": true,
+  "name": "combat_diag_5hit_sp1_ai_escape",
+  "banner": "5连击接S1循环靶场 (ai_difficulty=3)",
+  "qid": "1.1.1",
+  "ai_difficulty": 3,
+  "player_invincible": 1,
+  "p0": { "bid": "fte_optimus_gs_t3", "mana": 3.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "freeze_ai": 0, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 85000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SET_HP", "target": "P0", "hp_ratio": 1.0 },
+    { "action": "MEDIUM", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 3 },
+    { "action": "MEDIUM", "repeat": 1 },
+    { "action": "SP1", "repeat": 1, "wait_window": 1 },
+    { "action": "WAIT", "duration_ms": 2200 },
+    { "action": "LOOP", "to": 1, "repeat": 15 }
+  ]
+}

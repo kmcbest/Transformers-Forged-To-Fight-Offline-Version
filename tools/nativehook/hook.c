@@ -5594,11 +5594,15 @@ static void set_prop_active_full(void* props_ctrl, const char* name, int active)
     typedef void (*fn_props_set_active)(void*, void*, int, void*, void*);
     ((fn_props_set_active)(g_base + 0xEA0DB8))(props_ctrl, s, active ? 1 : 0, props_ctrl, NULL);
 
-    // 3. Ensure GameObject is also active: GameObject.SetActive @0x1B50CA8
+    // 3. Keep PropData._instance GameObject active at all times and toggle visibility solely via
+    // PropData.SetActiveInternal (@0xEA023C, _renderers[i].enabled). Calling GameObject.SetActive(go, 0)
+    // leaves _instance disabled for subsequent SP2/Heavy move events because native PropsController never
+    // re-enables deactivated GameObjects.
     void* go = *(void**)((char*)prop_data + 0x60); // PropData._instance
     if (go && obj_ok(go)) {
-        ((void(*)(void*, int, void*))(g_base + 0x1B50CA8))(go, active ? 1 : 0, NULL);
+        ((void(*)(void*, int, void*))(g_base + 0x1B50CA8))(go, 1, NULL);
     }
+    ((void(*)(void*, int, void*))(g_base + 0xEA023C))(prop_data, active ? 1 : 0, NULL);
     flog("SP3_PROP_ACTIVE: prop='%s' active=%d data=%p go=%p", name, active, prop_data, go);
 }
 
@@ -7481,6 +7485,7 @@ void* hook_160(void* a0, void* a1, void* a2, void* a3, void* a4, void* a5, void*
                 g_p1_block_enter_ms = 0;
                 g_p1_combo_ended = 0;
                 s_p1_last_sidestep_ms = now_ms;
+                flog("SIDESTEP_ENTER (0x00E3349C) on P1: reset attack chain");
                 reset_player_attack_chain(pc);
                 skill_dispatch_dodge_enter(1);
             }
@@ -8354,6 +8359,7 @@ float hook_177(void* self, float damage, void* damageType, int32_t blocked, void
                          hit_ctx.special_index, hit_ctx.hit_index,
                          hit_ctx.is_last_hit ? 1 : 0, hit_ctx.is_crit ? 1 : 0,
                          hit_ctx.is_blocked ? 1 : 0, damage);
+                    autotest_notify_hit(hit_ctx.attacker_player_index, hit_ctx.special_index);
                 }
                 // Reset transient hit state so lingering flags cannot leak into subsequent DOT ticks or passive damage calculations
                 s_current_hit_is_heavy = 0;
@@ -12580,8 +12586,50 @@ static void hooked_PropsController_SetActive(void* this_props, void* prop_name, 
             }
         }
     }
+    if (active && prop_name && obj_ok(prop_name) && g_base) {
+        PROTECT({
+            void* prop_data = ((void*(*)(void*, void*, void*))(g_base + 0xEA16C0))(this_props, prop_name, NULL);
+            if (prop_data && obj_ok(prop_data)) {
+                void* go = *(void**)((char*)prop_data + 0x60);
+                if (go && obj_ok(go)) {
+                    int self_act = ((int(*)(void*, void*))(g_base + 0x1B50CF8))(go, NULL) ? 1 : 0;
+                    if (!self_act) {
+                        ((void(*)(void*, int, void*))(g_base + 0x1B50CA8))(go, 1, NULL);
+                    }
+                }
+            }
+        });
+    }
     if (orig_PropsController_SetActive) {
         orig_PropsController_SetActive(this_props, prop_name, active, client, method);
+    }
+    if (prop_name && obj_ok(prop_name) && g_base) {
+        char pname[48] = {0};
+        read_str(prop_name, pname, sizeof(pname));
+        if (strcmp(pname, "axe") == 0 || strcmp(pname, "gun") == 0 ||
+            strcmp(pname, "sword") == 0 || strcmp(pname, "swordLeft") == 0 ||
+            strcmp(pname, "swordRight") == 0) {
+            PROTECT({
+                void* prop_data = ((void*(*)(void*, void*, void*))(g_base + 0xEA16C0))(this_props, prop_name, NULL);
+                int prop_active = -1;
+                int go_active_self = -1;
+                int go_active_h = -1;
+                if (prop_data && obj_ok(prop_data)) {
+                    prop_active = *(uint8_t*)((char*)prop_data + 0x81) ? 1 : 0;
+                    void* go = *(void**)((char*)prop_data + 0x60);
+                    if (go && obj_ok(go)) {
+                        go_active_self = ((int(*)(void*, void*))(g_base + 0x1B50CF8))(go, NULL) ? 1 : 0;
+                        go_active_h    = ((int(*)(void*, void*))(g_base + 0x1B50D38))(go, NULL) ? 1 : 0;
+                    }
+                }
+                int p = -1;
+                if (g_p0_controller && obj_ok(g_p0_controller) && *(void**)((char*)g_p0_controller + 0x90) == this_props) p = 0;
+                else if (g_p1_controller && obj_ok(g_p1_controller) && *(void**)((char*)g_p1_controller + 0x90) == this_props) p = 1;
+                flog("PROP_SET_ACTIVE_STATE: P%d prop='%s' req=%d prop_is_active=%d go_self=%d go_hier=%d sp_p0=%d sp_p1=%d",
+                     p, pname, active ? 1 : 0, prop_active, go_active_self, go_active_h,
+                     g_p0_current_special_index, g_p1_current_special_index);
+            });
+        }
     }
 }
 

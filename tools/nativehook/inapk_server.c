@@ -580,6 +580,10 @@ int tftf_get_combat_debug_overlay(void) {
     return g_user_settings.enable_combat_debug_overlay;
 }
 int tftf_get_ai_difficulty(void) {
+#ifdef TFTF_AUTOTEST
+    int at_diff = autotest_override_ai_difficulty();
+    if (at_diff >= 0) return at_diff;
+#endif
     if (!g_settings_loaded) load_user_settings();
     return g_user_settings.ai_difficulty;
 }

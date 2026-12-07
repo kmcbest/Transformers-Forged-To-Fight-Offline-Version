@@ -1,0 +1,34 @@
+{
+  "active": true,
+  "name": "ironhide_gs_test_03_sp3_then_sp2_weapon",
+  "banner": "#3 G1 Ironhide: Cast SP3 then SP2 and verify 'gun' prop GameObject stays active",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": { "bid": "ironhide_gs_kabam", "mana": 3.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "bumblebee_gs_kabam", "mana": 0.0, "freeze_ai": 1, "invincible_dummy": 1 },
+  "auto_fight": 0,
+  "max_duration_ms": 20000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 8500 },
+    { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4500 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 20000 }
+  ],
+  "assertions": {
+    "must_hit_connected": [
+      { "attacker": "P0", "sp": 3, "min_count": 1 },
+      { "attacker": "P0", "sp": 2, "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "SP3_EXIT pc=", "min_count": 1 },
+      { "substr": "PROP_SET_ACTIVE_STATE: P0 prop='gun' req=1 prop_is_active=1 go_self=1 go_hier=1 sp_p0=2", "min_count": 1 }
+    ]
+  }
+}

@@ -290,6 +290,7 @@ static AutotestActionType parse_action_name(const char* s) {
     if (!strcasecmp(s, "APPLY_BUFF") || !strcasecmp(s, "BUFF")) return AT_ACT_APPLY_BUFF;
     if (!strcasecmp(s, "SET_MANA")) return AT_ACT_SET_MANA;
     if (!strcasecmp(s, "SET_HP") || !strcasecmp(s, "SET_HP_RATIO")) return AT_ACT_SET_HP;
+    if (!strcasecmp(s, "LOOP")) return AT_ACT_LOOP;
     return AT_ACT_NONE;
 }
 
@@ -306,6 +307,7 @@ static void set_default_scenario(AutotestScenario* sc) {
     sc->p1_hp_ratio = -1.0f;
     sc->auto_fight = 1;
     sc->freeze_enemy_ai = 0;
+    sc->ai_difficulty = -1;
     sc->dummy_invincible = 0;
     sc->player_invincible = 0;
     sc->hide_hud = 0;
@@ -359,6 +361,8 @@ static void parse_script_array(const char* arr, const char* arr_end, AutotestScr
             st.target_player = -1;
             st.float_val = -1.0f;
             st.stacks = 1;
+            st.loop_to = 0;
+            st.wait_window = 0;
             char act_name[32] = {0};
             const char* sv;
             if ((sv = find_json_val(p, oe, "action")) && parse_jstr(sv, oe, act_name, sizeof(act_name))) {
@@ -385,10 +389,13 @@ static void parse_script_array(const char* arr, const char* arr_end, AutotestScr
             if ((sv = find_json_val(p, oe, "ratio"))) parse_jfloat(sv, oe, &st.float_val);
             if ((sv = find_json_val(p, oe, "val"))) parse_jfloat(sv, oe, &st.float_val);
             if ((sv = find_json_val(p, oe, "stacks"))) parse_jint(sv, oe, &st.stacks);
+            if ((sv = find_json_val(p, oe, "to"))) parse_jint(sv, oe, &st.loop_to);
+            if ((sv = find_json_val(p, oe, "wait_window"))) parse_jint(sv, oe, &st.wait_window);
             if (st.stacks < 1) st.stacks = 1;
             if (st.stacks > 20) st.stacks = 20;
             if (st.repeat < 1) st.repeat = 1;
-            if (st.repeat > 20) st.repeat = 20;
+            if (st.action != AT_ACT_LOOP && st.repeat > 20) st.repeat = 20;
+            if (st.action == AT_ACT_LOOP && st.repeat > 100) st.repeat = 100;
             if (st.action != AT_ACT_NONE) {
                 out_steps[(*out_len)++] = st;
             }
@@ -413,6 +420,7 @@ static void parse_scenario_json_into(const char* json, size_t len, AutotestScena
     if ((v = find_json_val(start, end, "qid"))) parse_jstr(v, end, sc->qid, sizeof(sc->qid));
     if ((v = find_json_val(start, end, "auto_fight"))) parse_jint(v, end, &sc->auto_fight);
     if ((v = find_json_val(start, end, "freeze_enemy_ai"))) parse_jint(v, end, &sc->freeze_enemy_ai);
+    if ((v = find_json_val(start, end, "ai_difficulty"))) parse_jint(v, end, &sc->ai_difficulty);
     if ((v = find_json_val(start, end, "dummy_invincible"))) parse_jint(v, end, &sc->dummy_invincible);
     if ((v = find_json_val(start, end, "player_invincible"))) parse_jint(v, end, &sc->player_invincible);
     if ((v = find_json_val(start, end, "hide_hud"))) parse_jint(v, end, &sc->hide_hud);
@@ -513,6 +521,11 @@ const char* autotest_get_p1_bid(void) {
 int autotest_override_freeze_enemy_ai(void) {
     if (!s_sc_initialized) autotest_init();
     return s_sc.active ? s_sc.freeze_enemy_ai : -1;
+}
+
+int autotest_override_ai_difficulty(void) {
+    if (!s_sc_initialized) autotest_init();
+    return s_sc.active ? s_sc.ai_difficulty : -1;
 }
 
 int autotest_override_player_invincible(void) {
@@ -1073,8 +1086,16 @@ static volatile int s_scenario_done = 0;
 static volatile int s_banner_shown = 0;
 static volatile int s_script_idx[2] = {0, 0};
 static volatile int s_script_rep[2] = {0, 0};
+static volatile int s_script_loop_count[2] = {0, 0};
 static volatile uint64_t s_script_step_start_ms[2] = {0, 0};
 static volatile int s_block_holding[2] = {0, 0};
+static volatile int s_hit_after_step[2] = {0, 0};
+
+void autotest_notify_hit(int attacker_pidx, int sp_idx) {
+    if (attacker_pidx >= 0 && attacker_pidx < 2 && sp_idx == 0) {
+        s_hit_after_step[attacker_pidx] = 1;
+    }
+}
 
 int autotest_is_block_holding(int pidx) {
     return (pidx >= 0 && pidx < 2) ? s_block_holding[pidx] : 0;
@@ -1092,8 +1113,10 @@ void autotest_on_combat_start(void) {
     s_banner_shown = 0;
     s_script_idx[0] = s_script_idx[1] = 0;
     s_script_rep[0] = s_script_rep[1] = 0;
+    s_script_loop_count[0] = s_script_loop_count[1] = 0;
     s_script_step_start_ms[0] = s_script_step_start_ms[1] = 0;
     s_block_holding[0] = s_block_holding[1] = 0;
+    s_hit_after_step[0] = s_hit_after_step[1] = 0;
     if (skill_get_bot_id(0) && skill_get_bot_id(0)[0]) {
         snprintf(s_active_p0, sizeof(s_active_p0), "%s", skill_get_bot_id(0));
     }
@@ -1125,6 +1148,25 @@ static void drive_script_step(void* player_pc, int pidx, uint64_t now_ms) {
     AutotestScriptStep* st = &steps[s_script_idx[pidx]];
     if (s_script_step_start_ms[pidx] == 0) {
         s_script_step_start_ms[pidx] = now_ms;
+    }
+
+    if (st->action == AT_ACT_LOOP) {
+        if (s_script_loop_count[pidx] < st->repeat) {
+            s_script_loop_count[pidx]++;
+            int target_idx = st->loop_to;
+            if (target_idx < 0 || target_idx >= script_len) target_idx = 0;
+            AT_LOG("[AUTOTEST] P%d LOOP_ITER iter=%d/%d -> idx=%d",
+                   pidx, s_script_loop_count[pidx], st->repeat, target_idx);
+            s_script_idx[pidx] = target_idx;
+            s_script_rep[pidx] = 0;
+            s_script_step_start_ms[pidx] = 0;
+            return;
+        }
+        AT_LOG("[AUTOTEST] P%d STEP_DONE idx=%d action=LOOP(completed %d)", pidx, s_script_idx[pidx], st->repeat);
+        s_script_idx[pidx]++;
+        s_script_rep[pidx] = 0;
+        s_script_step_start_ms[pidx] = 0;
+        return;
     }
 
     if (st->action == AT_ACT_WAIT) {
@@ -1184,7 +1226,8 @@ static void drive_script_step(void* player_pc, int pidx, uint64_t now_ms) {
         return;
     }
 
-    if ((now_ms - s_script_step_start_ms[pidx]) < 180) return;
+    uint64_t min_delay_ms = (st->wait_window && (st->action == AT_ACT_SP1 || st->action == AT_ACT_SP2 || st->action == AT_ACT_SP3)) ? 0ULL : 180ULL;
+    if ((now_ms - s_script_step_start_ms[pidx]) < min_delay_ms) return;
 
     int can_act = ((int(*)(void*, void*))(s_base + 0x1175714))(player_pc, NULL);
     int can_att = ((int(*)(void*, void*))(s_base + 0x11737B4))(player_pc, NULL);
@@ -1222,17 +1265,20 @@ static void drive_script_step(void* player_pc, int pidx, uint64_t now_ms) {
     } else if (st->action == AT_ACT_SIDESTEP_RIGHT) {
         if (can_act) fired = try_act(player_pc, 128, NULL);
     } else if (st->action == AT_ACT_SP1) {
-        if (can_act || att_win) {
+        int ready = st->wait_window ? (s_hit_after_step[pidx] != 0 || att_win != 0 || (now_ms - s_script_step_start_ms[pidx]) >= 450) : (can_act || att_win);
+        if (ready && can_act) {
             autotest_set_intended_special_tier(1);
             fired = try_act(player_pc, 0x200, NULL);
         }
     } else if (st->action == AT_ACT_SP2) {
-        if (can_act || att_win) {
+        int ready = st->wait_window ? (s_hit_after_step[pidx] != 0 || att_win != 0 || (now_ms - s_script_step_start_ms[pidx]) >= 450) : (can_act || att_win);
+        if (ready && can_act) {
             autotest_set_intended_special_tier(2);
             fired = try_act(player_pc, 0x200, NULL);
         }
     } else if (st->action == AT_ACT_SP3) {
-        if (can_act || att_win) {
+        int ready = st->wait_window ? (s_hit_after_step[pidx] != 0 || att_win != 0 || (now_ms - s_script_step_start_ms[pidx]) >= 450) : (can_act || att_win);
+        if (ready && can_act) {
             autotest_set_intended_special_tier(3);
             fired = try_act(player_pc, 0x200, NULL);
         }
@@ -1241,6 +1287,7 @@ static void drive_script_step(void* player_pc, int pidx, uint64_t now_ms) {
     if (fired) {
         AT_LOG("[AUTOTEST] P%d STEP_EXEC idx=%d rep=%d/%d action=%d dist=%.2f melee=%d shoot=%d",
                pidx, s_script_idx[pidx], s_script_rep[pidx] + 1, st->repeat, (int)st->action, dist, in_melee, can_shoot);
+        s_hit_after_step[pidx] = 0;
         s_script_rep[pidx]++;
         s_script_step_start_ms[pidx] = now_ms;
         if (s_script_rep[pidx] >= st->repeat) {

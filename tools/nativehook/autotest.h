@@ -30,7 +30,8 @@ typedef enum {
     AT_ACT_SP3,
     AT_ACT_APPLY_BUFF,
     AT_ACT_SET_MANA,
-    AT_ACT_SET_HP
+    AT_ACT_SET_HP,
+    AT_ACT_LOOP
 } AutotestActionType;
 
 typedef struct {
@@ -48,6 +49,8 @@ typedef struct {
     char mod_id[64];
     float float_val;
     int stacks;
+    int loop_to;
+    int wait_window;
 } AutotestScriptStep;
 
 typedef struct {
@@ -63,6 +66,7 @@ typedef struct {
     float p1_hp_ratio; // < 0 means leave default
     int auto_fight;
     int freeze_enemy_ai; // -1 = use user_settings, 0 = off, 1 = on
+    int ai_difficulty;   // -1 = use user_settings, 0..3 = override
     int dummy_invincible;
     int player_invincible;
     int hide_hud;
@@ -80,6 +84,7 @@ int autotest_is_active(void);
 const char* autotest_get_p0_bid(void);
 const char* autotest_get_p1_bid(void);
 int autotest_override_freeze_enemy_ai(void);
+int autotest_override_ai_difficulty(void);
 int autotest_override_player_invincible(void);
 int autotest_should_hide_hud(void);
 int autotest_is_dummy_invincible(void);
@@ -105,6 +110,7 @@ void autotest_on_prefight_exit(void);
 void autotest_on_combat_start(void);
 void autotest_on_simulate_tick(void* player_pc, int pidx);
 void autotest_set_intended_special_tier(int tier);
+void autotest_notify_hit(int attacker_pidx, int sp_idx);
 
 #else
 
@@ -113,6 +119,7 @@ static inline int autotest_is_active(void) { return 0; }
 static inline const char* autotest_get_p0_bid(void) { return NULL; }
 static inline const char* autotest_get_p1_bid(void) { return NULL; }
 static inline int autotest_override_freeze_enemy_ai(void) { return -1; }
+static inline int autotest_override_ai_difficulty(void) { return -1; }
 static inline int autotest_override_player_invincible(void) { return -1; }
 static inline int autotest_should_hide_hud(void) { return 0; }
 static inline int autotest_is_dummy_invincible(void) { return 0; }
@@ -126,6 +133,7 @@ static inline void autotest_on_prefight_ready(void* pfs) { (void)pfs; }
 static inline void autotest_on_prefight_exit(void) {}
 static inline void autotest_on_combat_start(void) {}
 static inline void autotest_on_simulate_tick(void* player_pc, int pidx) { (void)player_pc; (void)pidx; }
+static inline void autotest_notify_hit(int attacker_pidx, int sp_idx) { (void)attacker_pidx; (void)sp_idx; }
 
 #endif /* TFTF_AUTOTEST */
 
