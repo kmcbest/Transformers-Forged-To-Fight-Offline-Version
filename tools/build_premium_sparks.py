@@ -143,17 +143,17 @@ def build_pillar1_ebrb_engine():
     mat_obj = next(o for o in env_mat.objects if o.type.name == "Material")
     mt = mat_obj.read_typetree()
     sp = mt["m_SavedProperties"]
-    # Deep fiery molten orange (1.0, 0.45, 0.08) -> white-hot core + rich fiery orange Bloom halo (now LOD 1800 Bloom is ON!)
+    # Rich deep forged-iron fiery orange (1.0, 0.22, 0.015) with non-glaring overbright=36.0!
     sp["m_Colors"] = [
-        (k, {"r": 1.0, "g": 0.45, "b": 0.08, "a": 1.0} if k == "_emissive_intensity_col" else v)
+        (k, {"r": 1.0, "g": 0.22, "b": 0.015, "a": 1.0} if k == "_emissive_intensity_col" else v)
         for k, v in sp.get("m_Colors", [])
     ]
     new_floats = []
     for k, v in sp.get("m_Floats", []):
         if k == "_emissive_overbright_range":
-            new_floats.append((k, 68.0))
+            new_floats.append((k, 36.0))
         elif k == "_emissive_ramp_range":
-            new_floats.append((k, 1.0))
+            new_floats.append((k, 1.25))
         else:
             new_floats.append((k, v))
     sp["m_Floats"] = new_floats
@@ -371,63 +371,70 @@ def build_pillar3_character_fx_inplace():
             init = ps.get("InitialModule", {})
             init["maxNumParticles"] = max(int(init.get("maxNumParticles", 50)), 600)
 
-            # V6-grade punchy molten-orange air burst (heavy BIGGER than normal, dodge foot sparks excluded!)
+            # Strong downward gravity so upward sparks plunge immediately instead of lingering like 360° fireworks!
+            is_centre = (gname == "centre_sparks")
             gm = init.get("gravityModifier")
             if isinstance(gm, dict):
                 gm["minMaxState"] = 0
-                gm["scalar"] = 4.6 if is_wide else 4.0
+                gm["scalar"] = 10.5 if is_wide else 9.5
                 if "minScalar" in gm:
                     gm["minScalar"] = gm["scalar"]
 
             lt = init.get("startLifetime")
             if isinstance(lt, dict):
                 lt["minMaxState"] = 3
-                lt["minScalar"] = 0.42
-                lt["scalar"] = 0.85
+                lt["minScalar"] = 0.24 if is_centre else 0.30
+                lt["scalar"] = 0.48 if is_centre else 0.58
 
-            # Bold glowing spark needles (heavy wide & centre_sparks clearly larger than light/med)
+            # Crisp amber spark needles (heavy wide clearly larger; centre_sparks kept compact to avoid 360° dandelion)
             sz = init.get("startSize")
             if isinstance(sz, dict):
                 sz["minMaxState"] = 3
-                if is_wide or gname == "centre_sparks":
-                    sz["minScalar"] = 0.15
-                    sz["scalar"] = 0.27
+                if is_wide:
+                    sz["minScalar"] = 0.13
+                    sz["scalar"] = 0.23
+                elif is_centre:
+                    sz["minScalar"] = 0.07
+                    sz["scalar"] = 0.13
                 else:
-                    sz["minScalar"] = 0.11
-                    sz["scalar"] = 0.21
+                    sz["minScalar"] = 0.09
+                    sz["scalar"] = 0.17
 
-            # Fast, dramatic attacker-directed spray speed (heavy wider & punchier without vanishing off-screen)
+            # Controlled directional spray speed (no sky-bound fireworks!)
             sp = init.get("startSpeed")
             if isinstance(sp, dict):
                 orig_s = float(sp.get("scalar", 30.0))
                 sign = -1.0 if orig_s < 0 else 1.0
                 sp["minMaxState"] = 3
                 if is_wide:
-                    sp["minScalar"] = sign * 36.0
-                    sp["scalar"] = sign * 78.0
-                else:
                     sp["minScalar"] = sign * 28.0
-                    sp["scalar"] = sign * 62.0
+                    sp["scalar"] = sign * 58.0
+                elif is_centre:
+                    sp["minScalar"] = sign * 16.0
+                    sp["scalar"] = sign * 32.0
+                else:
+                    sp["minScalar"] = sign * 22.0
+                    sp["scalar"] = sign * 46.0
 
-            # Tighten cone angle so air sparks spray cleanly toward attacker
+            # Tighter directional cone (<= 30 deg, low randomness) so sparks stream cleanly instead of 360° fireworks
             sh = ps.get("ShapeModule")
             if isinstance(sh, dict) and sh.get("enabled"):
-                if "randomDirectionAmount" in sh and float(sh.get("randomDirectionAmount", 0)) > 0.25:
-                    sh["randomDirectionAmount"] = 0.18
-                if "angle" in sh and float(sh.get("angle", 45.0)) > 48.0:
-                    sh["angle"] = 45.0
+                if "randomDirectionAmount" in sh and float(sh.get("randomDirectionAmount", 0)) > 0.10:
+                    sh["randomDirectionAmount"] = 0.08
+                if "angle" in sh and float(sh.get("angle", 45.0)) > 30.0:
+                    sh["angle"] = 28.0
 
-            # Juicy V6-grade burst density (110..145 normal, 155..200 heavy/centre -> heavy visibly BIGGER!)
+            # Restraint on isotropic centre_sparks (55); directional sparks (95) & heavy wide (140) shine!
             em = ps.get("EmissionModule", {})
             for b in em.get("m_Bursts", []):
                 cc = b.get("countCurve")
                 if isinstance(cc, dict):
-                    new_s = 200.0 if (is_wide or gname == "centre_sparks") else 145.0
+                    new_s = 140.0 if is_wide else (55.0 if is_centre else 95.0)
                     cc["minMaxState"] = 3
                     cc["scalar"] = new_s
                     cc["minScalar"] = round(new_s * 0.76)
 
-            # Deep fiery molten orange color-over-lifetime (stays 100% opaque until t=0.82 so sparks hit the floor bright!)
+            # Deep authentic Kabam amber-orange curve (no blinding pale-yellow glare!)
             cm = ps.get("ColorModule", {})
             if isinstance(cm, dict) and "gradient" in cm:
                 cm["enabled"] = True
@@ -435,14 +442,14 @@ def build_pillar3_character_fx_inplace():
                 grad = make_gradient(
                     tpl,
                     [
-                        (0.00, (1.00, 0.85, 0.45)),
-                        (0.18, (1.00, 0.42, 0.05)),
-                        (0.60, (1.00, 0.22, 0.02)),
-                        (1.00, (0.75, 0.08, 0.01)),
+                        (0.00, (1.00, 0.38, 0.04)),
+                        (0.20, (1.00, 0.20, 0.01)),
+                        (0.65, (0.80, 0.10, 0.005)),
+                        (1.00, (0.40, 0.03, 0.00)),
                     ],
                     [
                         (0.00, 1.00),
-                        (0.82, 0.95),
+                        (0.78, 0.92),
                         (1.00, 0.00),
                     ],
                 )
@@ -515,14 +522,14 @@ def build_pillar3_character_fx_inplace():
         changed = False
         for k, v in sp.get("m_Floats", []):
             if k == "_emissive_overbright_range":
-                nv = min(140.0, max(55.0, float(v) * (2.4 if is_ring else 3.0)))
+                nv = min(38.0 if is_ring else 32.0, max(20.0, float(v) * (1.35 if is_ring else 1.40)))
                 new_floats.append((k, nv))
                 changed = True
             else:
                 new_floats.append((k, v))
         if not is_ring:
             sp["m_Colors"] = [
-                (k, {"r": 1.0, "g": 0.36, "b": 0.05, "a": 1.0} if k == "_emissive_intensity_col" else v)
+                (k, {"r": 1.0, "g": 0.18, "b": 0.012, "a": 1.0} if k == "_emissive_intensity_col" else v)
                 for k, v in sp.get("m_Colors", [])
             ]
             changed = True
