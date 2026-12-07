@@ -39,6 +39,13 @@ int tftf_get_graphics_reflections(void);
 int tftf_get_graphics_effects(void);
 int tftf_get_graphics_postfx(void);
 int tftf_get_graphics_filtering(void);
+int tftf_get_graphics_reflection_resolution(void);
+int tftf_get_graphics_bloom_resolution(void);
+int tftf_get_graphics_fx_resolution(void);
+int tftf_get_graphics_glow(void);
+int tftf_get_fx_spark_tier(void);
+int tftf_get_graphics_lighting(void);
+int tftf_get_graphics_added_lights(void);
 void tftf_reload_user_settings(void);
 
 int tftf_quest_is_leisure(void);

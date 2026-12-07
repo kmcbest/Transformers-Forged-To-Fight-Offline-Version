@@ -343,6 +343,13 @@ typedef struct {
     int graphics_effects;
     int graphics_postfx;
     int graphics_filtering;
+    int graphics_reflection_resolution;
+    int graphics_bloom_resolution;
+    int graphics_fx_resolution;
+    int graphics_glow;
+    int fx_spark_tier;
+    int graphics_lighting;
+    int graphics_added_lights;
 } UserSettings;
 
 static UserSettings g_user_settings = {
@@ -367,7 +374,14 @@ static UserSettings g_user_settings = {
     .graphics_reflections = 0,
     .graphics_effects = 0,
     .graphics_postfx = 0,
-    .graphics_filtering = 0
+    .graphics_filtering = 0,
+    .graphics_reflection_resolution = 0,
+    .graphics_bloom_resolution = 0,
+    .graphics_fx_resolution = 0,
+    .graphics_glow = 0,
+    .fx_spark_tier = 0,
+    .graphics_lighting = 0,
+    .graphics_added_lights = 0
 };
 static int g_settings_loaded = 0;
 
@@ -523,6 +537,13 @@ static void load_user_settings(void) {
                 parse_json_int_range(buf, "\"graphics_effects\"", &g_user_settings.graphics_effects, 0, 3);
                 parse_json_int_range(buf, "\"graphics_postfx\"", &g_user_settings.graphics_postfx, 0, 2);
                 parse_json_int_range(buf, "\"graphics_filtering\"", &g_user_settings.graphics_filtering, 0, 2);
+                parse_json_int_range(buf, "\"graphics_reflection_resolution\"", &g_user_settings.graphics_reflection_resolution, 0, 512);
+                parse_json_int_range(buf, "\"graphics_bloom_resolution\"", &g_user_settings.graphics_bloom_resolution, 0, 1);
+                parse_json_int_range(buf, "\"graphics_fx_resolution\"", &g_user_settings.graphics_fx_resolution, 0, 1);
+                parse_json_int_range(buf, "\"graphics_glow\"", &g_user_settings.graphics_glow, 0, 3);
+                parse_json_int_range(buf, "\"fx_spark_tier\"", &g_user_settings.fx_spark_tier, 0, 2);
+                parse_json_int_range(buf, "\"graphics_lighting\"", &g_user_settings.graphics_lighting, 0, 2);
+                parse_json_int_range(buf, "\"graphics_added_lights\"", &g_user_settings.graphics_added_lights, 0, 3);
                 g_settings_loaded = 1;
                 return;
             }
@@ -602,6 +623,34 @@ int tftf_get_graphics_postfx(void) {
 int tftf_get_graphics_filtering(void) {
     if (!g_settings_loaded) load_user_settings();
     return g_user_settings.graphics_filtering;
+}
+int tftf_get_graphics_reflection_resolution(void) {
+    if (!g_settings_loaded) load_user_settings();
+    return g_user_settings.graphics_reflection_resolution;
+}
+int tftf_get_graphics_bloom_resolution(void) {
+    if (!g_settings_loaded) load_user_settings();
+    return g_user_settings.graphics_bloom_resolution;
+}
+int tftf_get_graphics_fx_resolution(void) {
+    if (!g_settings_loaded) load_user_settings();
+    return g_user_settings.graphics_fx_resolution;
+}
+int tftf_get_graphics_glow(void) {
+    if (!g_settings_loaded) load_user_settings();
+    return g_user_settings.graphics_glow;
+}
+int tftf_get_fx_spark_tier(void) {
+    if (!g_settings_loaded) load_user_settings();
+    return g_user_settings.fx_spark_tier;
+}
+int tftf_get_graphics_lighting(void) {
+    if (!g_settings_loaded) load_user_settings();
+    return g_user_settings.graphics_lighting;
+}
+int tftf_get_graphics_added_lights(void) {
+    if (!g_settings_loaded) load_user_settings();
+    return g_user_settings.graphics_added_lights;
 }
 
 int tftf_get_player_invincible(void) {

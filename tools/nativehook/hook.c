@@ -687,7 +687,8 @@ static struct { uint32_t rva; const char* tag; int jp; fn8 orig; } H[] = {
     { 0x00DA65DC, "PERF_APPLY_ONCE",        2, 0 }, // 219 PerformanceManager.ApplyOnce -> ForceOn gpuParticles/Bloom/Reflections/LOD1800
     { 0x00DA68E4, "PERF_APPLY_SCENE",       2, 0 }, // 220 PerformanceManager.ApplyWhenSceneChanges -> ForceOn gpuParticles/Bloom/Reflections/LOD1800
     { 0x01AD1CC8, "EBRB_SIM_INIT",          2, 0 }, // 221 EBRBParticleSimulation.Init -> log GPU spark init state
-    { 0x00D712FC, "RB_PARTICLE_EMIT",       3, 0 }  // 222 RBParticleMoveEvent.Emit -> log GPU spark emit state
+    { 0x00D712FC, "RB_PARTICLE_EMIT",       3, 0 }, // 222 RBParticleMoveEvent.Emit -> log GPU spark emit state
+    { 0x01D38504, "EBLIGHT_ON_ENABLE",      2, 0 }  // 223 EBLight.OnEnable -> scale dynamic local point/spot lights
 };
 
 #define NH (int)(sizeof(H)/sizeof(H[0]))
@@ -12494,16 +12495,23 @@ void hook_215(void* this_ptr, void* method) {
 void hook_216(void* this_ptr, void* method) {
     PROTECT({
         if (this_ptr) {
-            void* refl_arr = *(void**)((uintptr_t)this_ptr + 0x38); // int[] _ReflectionSize
-            if (refl_arr) {
-                uint64_t arr_len = *(uint64_t*)((uintptr_t)refl_arr + 0x18);
-                if (arr_len == 2) {
-                    int32_t* elems = (int32_t*)((uintptr_t)refl_arr + 0x20);
-                    elems[0] = 256;
-                    elems[1] = 512;
+            int refl_q = tftf_get_graphics_reflections();
+            int refl_res = tftf_get_graphics_reflection_resolution();
+            // Default (0) uses 256x256 to preserve floor reflections without 512x512 bandwidth burn.
+            int hi_res = (refl_res == 512) ? 512 : 256;
+            int lo_res = (refl_res == 512) ? 256 : 128;
+            if (refl_q != 1) {
+                void* refl_arr = *(void**)((uintptr_t)this_ptr + 0x38); // int[] _ReflectionSize
+                if (refl_arr) {
+                    uint64_t arr_len = *(uint64_t*)((uintptr_t)refl_arr + 0x18);
+                    if (arr_len == 2) {
+                        int32_t* elems = (int32_t*)((uintptr_t)refl_arr + 0x20);
+                        elems[0] = lo_res;
+                        elems[1] = hi_res;
+                    }
                 }
+                LOG("SPARKFX_QUALITY: EBPlanarReflectionManager.InitQuality _ReflectionSize=[%d,%d]", lo_res, hi_res);
             }
-            LOG("SPARKFX_QUALITY: EBPlanarReflectionManager.InitQuality upgraded _ReflectionSize=[256,512]");
         }
     });
     if (H[216].orig) {
@@ -12513,8 +12521,17 @@ void hook_216(void* this_ptr, void* method) {
 
 // slot 217 POSTFX_BLOOM_INIT (0x01AC166C): EBPostFXBloom.Init(EBPostFX.Config config)
 void hook_217(void* this_ptr, void* config, void* method) {
+    int postfx_cfg = tftf_get_graphics_postfx();
+    int bloom_res = tftf_get_graphics_bloom_resolution();
+    int fx_res = tftf_get_graphics_fx_resolution();
+    int glow_cfg = tftf_get_graphics_glow();
+    // Default (0) keeps crisp 256x192 bloom for sparks while keeping low-res particle RT at 256x192 unless fx_res==1
+    int use_hi_bloom = (postfx_cfg != 1) && (bloom_res == 1 || bloom_res == 0);
+    int part_w = (fx_res == 1) ? 512 : 256;
+    int part_h = (fx_res == 1) ? 384 : 192;
+
     PROTECT({
-        if (this_ptr && config) {
+        if (this_ptr && config && use_hi_bloom) {
             void* bw_arr = *(void**)((uintptr_t)this_ptr + 0x70); // int[] _BloomBlurWidth
             void* bh_arr = *(void**)((uintptr_t)this_ptr + 0x78); // int[] _BloomBlurHeight
             if (bw_arr && bh_arr) {
@@ -12527,23 +12544,26 @@ void hook_217(void* this_ptr, void* config, void* method) {
                     bh[0] = 192; bh[1] = 192;
                 }
             }
-            *(int32_t*)((uintptr_t)this_ptr + 0xB8) = 512; // _BloomLowResParticleWidth
-            *(int32_t*)((uintptr_t)this_ptr + 0xBC) = 384; // _BloomLowResParticleHeight
+            *(int32_t*)((uintptr_t)this_ptr + 0xB8) = part_w; // _BloomLowResParticleWidth
+            *(int32_t*)((uintptr_t)this_ptr + 0xBC) = part_h; // _BloomLowResParticleHeight
         }
     });
     if (H[217].orig) {
         ((void(*)(void*, void*, void*))H[217].orig)(this_ptr, config, method);
     }
     PROTECT({
-        if (this_ptr) {
+        if (this_ptr && postfx_cfg != 1) {
             float cur_i = *(float*)((uintptr_t)this_ptr + 0x64); // _BloomIntensity
-            float new_i = cur_i * 1.30f;
-            if (new_i < 1.35f) new_i = 1.35f;
+            float mult = (glow_cfg == 3) ? 1.55f : (glow_cfg == 2 ? 1.30f : 1.15f);
+            float new_i = cur_i * mult;
+            float min_i = (glow_cfg == 3) ? 1.50f : (glow_cfg == 2 ? 1.35f : 1.15f);
+            if (new_i < min_i) new_i = min_i;
             if (new_i > 1.85f) new_i = 1.85f;
             *(float*)((uintptr_t)this_ptr + 0x64) = new_i;
             float cur_sig = *(float*)((uintptr_t)this_ptr + 0x88); // _BloomBlurSigma
-            if (cur_sig > 2.2f) *(float*)((uintptr_t)this_ptr + 0x88) = 2.2f;
-            LOG("SPARKFX_QUALITY: EBPostFXBloom.Init upgraded RT=256x192/512x384 intensity=%.2f->%.2f", cur_i, new_i);
+            float max_sig = (glow_cfg == 3) ? 1.8f : 2.2f;
+            if (cur_sig > max_sig) *(float*)((uintptr_t)this_ptr + 0x88) = max_sig;
+            LOG("SPARKFX_QUALITY: EBPostFXBloom.Init RT=256x192/%dx%d glow=%d intensity=%.2f->%.2f", part_w, part_h, glow_cfg, cur_i, new_i);
         }
     });
 }
@@ -12552,11 +12572,14 @@ void hook_217(void* this_ptr, void* config, void* method) {
 void hook_218(void* this_ptr, void* config, void* method) {
     PROTECT({
         if (this_ptr && config) {
-            *(int32_t*)((uintptr_t)this_ptr + 0x68) = 512; // _ParticleLowResRenderTextureWidth
-            *(int32_t*)((uintptr_t)this_ptr + 0x6C) = 384; // _ParticleLowResRenderTextureHeight
-            *(int32_t*)((uintptr_t)this_ptr + 0x80) = 512; // _ParticleLowResBlurWidth
-            *(int32_t*)((uintptr_t)this_ptr + 0x84) = 384; // _ParticleLowResBlurHeight
-            LOG("SPARKFX_QUALITY: EBPostFXParticleLowRes.Init upgraded RT=512x384");
+            int fx_res = tftf_get_graphics_fx_resolution();
+            int w = (fx_res == 1) ? 512 : 256;
+            int h = (fx_res == 1) ? 384 : 192;
+            *(int32_t*)((uintptr_t)this_ptr + 0x68) = w; // _ParticleLowResRenderTextureWidth
+            *(int32_t*)((uintptr_t)this_ptr + 0x6C) = h; // _ParticleLowResRenderTextureHeight
+            *(int32_t*)((uintptr_t)this_ptr + 0x80) = w; // _ParticleLowResBlurWidth
+            *(int32_t*)((uintptr_t)this_ptr + 0x84) = h; // _ParticleLowResBlurHeight
+            LOG("SPARKFX_QUALITY: EBPostFXParticleLowRes.Init RT=%dx%d", w, h);
         }
     });
     if (H[218].orig) {
@@ -12583,13 +12606,18 @@ static void sparkfx_force_high_perf_env(void* perf_mgr) {
     if (!perf_mgr) return;
     void* env_info = *(void**)((uintptr_t)perf_mgr + 0x20); // PerformanceInfo.EnvironmentInfo
     if (!env_info) return;
+    int gfx_refl = tftf_get_graphics_reflections();
+    int gfx_fx = tftf_get_graphics_effects();
+    int gfx_postfx = tftf_get_graphics_postfx();
+
     int32_t old_lod = *(int32_t*)((uintptr_t)env_info + 0x10);
     if (old_lod < 1800) *(int32_t*)((uintptr_t)env_info + 0x10) = 1800; // lod >= 1800 unlocks PostFX Bloom (1700) & Deferred (1800)!
     *(int32_t*)((uintptr_t)env_info + 0x24) = 2; // gpuParticles = eDEFAULT.ForceOn -> enables EBRBParticleSimulation!
-    *(int32_t*)((uintptr_t)env_info + 0x2C) = 1; // reflectionQuality = eREFLECTION_QUALITY.High
-    *(int32_t*)((uintptr_t)env_info + 0x38) = 2; // particleQuality = ePARTICLE_QUALITY.High
-    *(int32_t*)((uintptr_t)env_info + 0x3C) = 2; // trailQuality = High
-    *(int32_t*)((uintptr_t)env_info + 0x60) = 0; // postFXQuality = High/On -> enables EBPostFXBloom!
+    *(int32_t*)((uintptr_t)env_info + 0x2C) = (gfx_refl == 1) ? -1 : (gfx_refl == 2 ? 0 : 1); // reflectionQuality (-1=Off, 0=Low, 1=High)
+    int32_t part_q = (gfx_fx == 1) ? 0 : (gfx_fx == 2 ? 1 : 2);
+    *(int32_t*)((uintptr_t)env_info + 0x38) = part_q; // particleQuality
+    *(int32_t*)((uintptr_t)env_info + 0x3C) = part_q; // trailQuality
+    *(int32_t*)((uintptr_t)env_info + 0x60) = (gfx_postfx == 1) ? -1 : 0; // postFXQuality (-1=Off, 0=On)
     *(int32_t*)((uintptr_t)env_info + 0x70) = 0; // RT = Default
     void* arr = *(void**)((uintptr_t)env_info + 0x68); // ePOSTFX[] postFX
     if (arr) {
@@ -12645,12 +12673,123 @@ void hook_220(void* this_ptr, void* method) {
     });
 }
 
+static int sparkfx_mark_patched(void** cache, int cap, int* count, void* ptr) {
+    if (!ptr) return 0;
+    for (int i = 0; i < *count; i++) {
+        if (cache[i] == ptr) return 0;
+    }
+    if (*count < cap) {
+        cache[(*count)++] = ptr;
+    }
+    return 1;
+}
+
+typedef struct { float r, g, b, a; } UnityColor_spark;
+
+static void sparkfx_apply_sim_tier(void* sim_obj, int tier, int post_init) {
+    if (!sim_obj || !obj_ok(sim_obj) || tier == 1) return;
+    static void* s_pre_sims[64];
+    static int s_pre_cnt = 0;
+    static void* s_post_sims[64];
+    static int s_post_cnt = 0;
+
+    UnityColor_spark col = (tier == 2)
+        ? (UnityColor_spark){ 1.0f, 0.22f, 0.01f, 1.0f }
+        : (UnityColor_spark){ 1.0f, 0.58f, 0.22f, 1.0f };
+    float overbright = (tier == 2) ? 96.0f : 36.0f;
+
+    if (!post_init) {
+        if (!sparkfx_mark_patched(s_pre_sims, 64, &s_pre_cnt, sim_obj)) return;
+        float* pct = (float*)((uintptr_t)sim_obj + 0x1C); // Percentage is 0..100 (default 100f)
+        if (*pct > 0.0f && *pct <= 100.0f) {
+            if (tier == 0) *pct *= 0.55f;
+            else if (tier == 2) { *pct *= 1.25f; if (*pct > 100.0f) *pct = 100.0f; }
+        }
+        void* props = *(void**)((uintptr_t)sim_obj + 0x38); // EBRBParticleSimulation.Properties
+        if (props && obj_ok(props)) {
+            float* grav_y = (float*)((uintptr_t)props + 0x14); // Vector3 Gravity.y
+            if (tier == 0) *grav_y *= 0.90f;
+            else if (tier == 2) *grav_y *= 1.55f; // faster fall onto floor
+        }
+        void* rprops = *(void**)((uintptr_t)sim_obj + 0x48); // EBRBParticleSimulation.RenderProperties
+        if (rprops && obj_ok(rprops)) {
+            float* len_s = (float*)((uintptr_t)rprops + 0x18);
+            float* spd_s = (float*)((uintptr_t)rprops + 0x1C);
+            if (tier == 0) {
+                *len_s *= 0.72f;
+            } else if (tier == 2) {
+                *len_s *= 1.25f;
+                *spd_s *= 1.20f;
+            }
+        }
+        // Apply Material color/overbright BEFORE InitParticles() clones renderer.material!
+        if (g_base && g_strnew) {
+            void* s_col_prop = g_strnew("_emissive_intensity_col");
+            void* s_ob_prop = g_strnew("_emissive_overbright_range");
+            void* mat = *(void**)((uintptr_t)sim_obj + 0x10);
+            if (mat && obj_ok(mat)) {
+                if (s_col_prop) {
+                    typedef void (*fn_set_col_t)(void*, void*, UnityColor_spark, void*);
+                    ((fn_set_col_t)(g_base + 0x1B56594))(mat, s_col_prop, col, NULL);
+                }
+                if (s_ob_prop) {
+                    typedef void (*fn_set_flt_t)(void*, void*, float, void*);
+                    ((fn_set_flt_t)(g_base + 0x1B573A0))(mat, s_ob_prop, overbright, NULL);
+                }
+            }
+        }
+    } else if (g_base && g_strnew && sparkfx_mark_patched(s_post_sims, 64, &s_post_cnt, sim_obj)) {
+        void* s_col_prop = g_strnew("_emissive_intensity_col");
+        void* s_ob_prop = g_strnew("_emissive_overbright_range");
+        void* mat_inst = *(void**)((uintptr_t)sim_obj + 0x70);
+        if (mat_inst && obj_ok(mat_inst)) {
+            if (s_col_prop) {
+                typedef void (*fn_set_col_t)(void*, void*, UnityColor_spark, void*);
+                ((fn_set_col_t)(g_base + 0x1B56594))(mat_inst, s_col_prop, col, NULL);
+            }
+            if (s_ob_prop) {
+                typedef void (*fn_set_flt_t)(void*, void*, float, void*);
+                ((fn_set_flt_t)(g_base + 0x1B573A0))(mat_inst, s_ob_prop, overbright, NULL);
+            }
+        }
+    }
+}
+
 // slot 221 EBRB_SIM_INIT (0x01AD1CC8): EBRBParticleSimulation.Init()
 void hook_221(void* this_ptr, void* method) {
+    int spark_tier = tftf_get_fx_spark_tier();
+    PROTECT({
+        if (this_ptr && spark_tier != 1) {
+            void* sims = *(void**)((uintptr_t)this_ptr + 0xE0);
+            if (sims && obj_ok(sims)) {
+                void* items = *(void**)((uintptr_t)sims + 0x10);
+                int32_t cnt = *(int32_t*)((uintptr_t)sims + 0x18);
+                if (items && obj_ok(items) && cnt > 0 && cnt <= 32) {
+                    void** arr = (void**)((uintptr_t)items + 0x20);
+                    for (int32_t i = 0; i < cnt; i++) {
+                        sparkfx_apply_sim_tier(arr[i], spark_tier, 0);
+                    }
+                }
+            }
+        }
+    });
     if (H[221].orig) {
         ((void(*)(void*, void*))H[221].orig)(this_ptr, method);
     }
     PROTECT({
+        if (this_ptr && spark_tier != 1) {
+            void* sims = *(void**)((uintptr_t)this_ptr + 0xE0);
+            if (sims && obj_ok(sims)) {
+                void* items = *(void**)((uintptr_t)sims + 0x10);
+                int32_t cnt = *(int32_t*)((uintptr_t)sims + 0x18);
+                if (items && obj_ok(items) && cnt > 0 && cnt <= 32) {
+                    void** arr = (void**)((uintptr_t)items + 0x20);
+                    for (int32_t i = 0; i < cnt; i++) {
+                        sparkfx_apply_sim_tier(arr[i], spark_tier, 1);
+                    }
+                }
+            }
+        }
         static int s_ebrb_init_logs = 0;
         if (this_ptr && s_ebrb_init_logs < 6) {
             s_ebrb_init_logs++;
@@ -12660,7 +12799,7 @@ void hook_221(void* this_ptr, void* method) {
             void* sims = *(void**)((uintptr_t)this_ptr + 0xE0);
             int32_t sims_cnt = sims ? *(int32_t*)((uintptr_t)sims + 0x18) : -1;
             int32_t lod = g_base ? ((int32_t(*)(void*))(g_base + 0x016B07A0))(NULL) : -1;
-            LOG("SPARKFX_EBRB_INIT: sim=%p inited=%u size=%dx%d sims=%d lod=%d", this_ptr, inited, w, h, sims_cnt, lod);
+            LOG("SPARKFX_EBRB_INIT: sim=%p tier=%d inited=%u size=%dx%d sims=%d lod=%d", this_ptr, spark_tier, inited, w, h, sims_cnt, lod);
         }
     });
 }
@@ -12668,6 +12807,45 @@ void hook_221(void* this_ptr, void* method) {
 // slot 222 RB_PARTICLE_EMIT (0x00D712FC): RBParticleMoveEvent.Emit(MoveSequencer target)
 void hook_222(void* this_ptr, void* target, void* method) {
     PROTECT({
+        int spark_tier = tftf_get_fx_spark_tier();
+        if (this_ptr && spark_tier != 1) {
+            static void* s_emit_evts[256];
+            static int s_evt_cnt = 0;
+            if (sparkfx_mark_patched(s_emit_evts, 256, &s_evt_cnt, this_ptr)) {
+                int32_t* num_em = (int32_t*)((uintptr_t)this_ptr + 0x114); // NumEmitters
+                if (spark_tier == 0 && *num_em > 1) {
+                    *num_em = (*num_em + 1) / 2;
+                } else if (spark_tier == 2 && *num_em > 0) {
+                    *num_em += 2;
+                    if (*num_em > 10) *num_em = 10;
+                }
+            }
+            static void* s_emit_props[256];
+            static int s_emit_cnt = 0;
+            void* eprops = *(void**)((uintptr_t)this_ptr + 0x140); // EBRBEmitterProperties Properties
+            if (eprops && obj_ok(eprops) && sparkfx_mark_patched(s_emit_props, 256, &s_emit_cnt, eprops)) {
+                float* life_x = (float*)((uintptr_t)eprops + 0x10);
+                float* life_y = (float*)((uintptr_t)eprops + 0x14);
+                float* size_x = (float*)((uintptr_t)eprops + 0x20); // Size
+                float* size_y = (float*)((uintptr_t)eprops + 0x24);
+                float* spd_x  = (float*)((uintptr_t)eprops + 0x28); // Speed
+                float* spd_y  = (float*)((uintptr_t)eprops + 0x2C);
+                float* spr_x  = (float*)((uintptr_t)eprops + 0x30); // Spring (bounce)
+                float* spr_y  = (float*)((uintptr_t)eprops + 0x34);
+                float* g_mult = (float*)((uintptr_t)eprops + 0x40); // GravityMultiplier
+                if (spark_tier == 0) {
+                    *size_x *= 0.72f; *size_y *= 0.72f;
+                    *spr_x  *= 0.65f; *spr_y  *= 0.65f;
+                    *life_x *= 0.75f; *life_y *= 0.75f;
+                } else if (spark_tier == 2) {
+                    *size_x *= 1.25f; *size_y *= 1.25f;
+                    *spd_x  *= 1.20f; *spd_y  *= 1.20f;
+                    *spr_x  *= 1.55f; *spr_y  *= 1.55f; // stronger bounce
+                    *g_mult *= 1.45f;                   // faster fall
+                    *life_x *= 1.15f; *life_y *= 1.20f;
+                }
+            }
+        }
         static int s_rb_emit_logs = 0;
         if (this_ptr && s_rb_emit_logs < 8) {
             s_rb_emit_logs++;
@@ -12680,6 +12858,32 @@ void hook_222(void* this_ptr, void* target, void* method) {
     });
     if (H[222].orig) {
         ((void(*)(void*, void*, void*))H[222].orig)(this_ptr, target, method);
+    }
+}
+
+// slot 223 EBLIGHT_ON_ENABLE (0x01D38504): EBLight.OnEnable()
+void hook_223(void* this_ptr, void* method) {
+    PROTECT({
+        int added_lights = tftf_get_graphics_added_lights();
+        if (this_ptr && added_lights >= 2) {
+            int32_t ltype = *(int32_t*)((uintptr_t)this_ptr + 0x18); // 0=Point, 1=Spot
+            uint8_t is_baked = *(uint8_t*)((uintptr_t)this_ptr + 0x138);
+            if (!is_baked && (ltype == 0 || ltype == 1)) {
+                static void* s_patched_lights[256];
+                static int s_light_cnt = 0;
+                if (sparkfx_mark_patched(s_patched_lights, 256, &s_light_cnt, this_ptr)) {
+                    float* unit_int = (float*)((uintptr_t)this_ptr + 0x80); // _UnitIntensity
+                    float* radius = (float*)((uintptr_t)this_ptr + 0x118);  // LightRadius
+                    float i_mult = (added_lights >= 3) ? 2.40f : 1.45f;
+                    float r_mult = (added_lights >= 3) ? 1.45f : 1.20f;
+                    *unit_int *= i_mult;
+                    *radius *= r_mult;
+                }
+            }
+        }
+    });
+    if (H[223].orig) {
+        ((void(*)(void*, void*))H[223].orig)(this_ptr, method);
     }
 }
 
@@ -12706,7 +12910,7 @@ static void* handlers[] = { hook_0,hook_1,hook_2,hook_3,hook_4,hook_5,hook_6,hoo
     (void*)hook_179,hook_180,hook_181,hook_182,hook_183,hook_184,hook_185,hook_186,(void*)hook_187,(void*)hook_188,(void*)hook_189,
     (void*)hook_190,(void*)hook_191,(void*)hook_192,(void*)hook_193,(void*)hook_194,(void*)hook_195,(void*)hook_196,(void*)hook_197,(void*)hook_198,hook_199,(void*)hook_200,(void*)hook_201,hook_202,hook_203,
     (void*)hook_204,hook_205,hook_206,hook_207,hook_208,hook_209,hook_210,hook_211,hook_212,hook_213,(void*)hook_214,
-    (void*)hook_215, (void*)hook_216, (void*)hook_217, (void*)hook_218, (void*)hook_219, (void*)hook_220, (void*)hook_221, (void*)hook_222 };
+    (void*)hook_215, (void*)hook_216, (void*)hook_217, (void*)hook_218, (void*)hook_219, (void*)hook_220, (void*)hook_221, (void*)hook_222, (void*)hook_223 };
 _Static_assert(sizeof(handlers)/sizeof(handlers[0]) == sizeof(H)/sizeof(H[0]), "handlers count must match H count");
 
 
@@ -14727,6 +14931,14 @@ static void* installer(void* arg){
     poke_ret_i32(0xDA7FC0, 1);      // RemapCanRenderToRT
     poke_ret_i32(0xDA7A08, 1);      // RemapDestruction
     poke_ret_i32(0xDA7A14, 1);      // RemapGPUParticles
+
+    // 3.1) HDR Lighting & Precision (0=Stock, 1=16-bit Half HDR, 2=Float Full Precision HDR)
+    int gfx_lighting = tftf_get_graphics_lighting();
+    if (gfx_lighting >= 1) {
+        poke_ret_i32(0xDA7CE4, 1);  // CanDeviceRun16BitLighting: true
+        poke_ret_i32(0xDA7D6C, 1);  // CanDeviceRun10BitLighting: true
+        poke_ret_i32(0xDA83E4, (gfx_lighting >= 2) ? 1 : 0); // GetLightingPrecision: 1=Float, 0=Half
+    }
 
     // 3.5) Render Resolution Scaling (avoids full 1.5K/2K G-Buffer bandwidth burn when < 100%)
     if (eff_scale > 0 && eff_scale < 100) {
