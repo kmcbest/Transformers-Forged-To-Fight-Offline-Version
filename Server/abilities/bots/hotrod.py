@@ -75,7 +75,7 @@ def build_hotrod_abilities(base_hp: float = 29500.0, base_atk: float = 2420.0):
         desc="",
         short_desc="减速",
         pua_icon="\uE952",
-        color=AbilityColor.LIGHT_PURPLE_POWER,
+        color=AbilityColor.RED_DEBUFF,
         show_callout=True,
         active_desc="无法规避且能量功率降低37.5%/层",
     )

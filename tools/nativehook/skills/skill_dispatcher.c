@@ -309,6 +309,11 @@ int skill_dispatch_evade_check(SkillEvadeContext* ctx, int* out_evade) {
         *out_evade = 0;
         return 1;
     }
+    if (skill_has_buff(ctx->player_index, "hotrod_deceleration")) {
+        *out_evade = 0;
+        skill_log("HOTROD_DECEL: P%d evade denied due to Deceleration", ctx->player_index);
+        return 1;
+    }
     int attacker_idx = (ctx->player_index == 0) ? 1 : 0;
     const BotSkillModule* att_mod = find_module_by_bot(skill_get_bot_id(attacker_idx));
     if (att_mod && att_mod->on_anti_evade_check) {
@@ -462,6 +467,15 @@ void skill_dispatch_hitreact_enter(int player_index) {
     const BotSkillModule* mod = find_module_by_bot(bot_id);
     if (mod && mod->on_hitreact_enter) {
         mod->on_hitreact_enter(player_index);
+    }
+}
+
+void skill_dispatch_hitreact_exit(int player_index) {
+    if (player_index < 0 || player_index >= 2) return;
+    const char* opp_id = (player_index == 0) ? g_p1_bot_id : g_p0_bot_id;
+    const BotSkillModule* opp_mod = find_module_by_bot(opp_id);
+    if (opp_mod && opp_mod->on_opponent_hitreact_exit) {
+        opp_mod->on_opponent_hitreact_exit(player_index);
     }
 }
 

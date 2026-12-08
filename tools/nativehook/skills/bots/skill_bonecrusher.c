@@ -120,8 +120,9 @@ static void bonecrusher_on_hit_connected(SkillHitContext* ctx) {
         }
     }
 
-    // 2. 碎骨魔作为攻击方：重击与特技命中触发流血 (同步纯粹仇恨与规避克制)
-    if (bonecrusher_is_self(ctx->attacker_bot_id) && !ctx->is_blocked) {
+    // 2. 碎骨魔作为攻击方：重击与特技命中触发流血 (仅真实非格挡/非落空/非无敌命中，同步纯粹仇恨与规避克制)
+    uint32_t non_connect_mask = HIT_FLAG_MISSED | HIT_FLAG_BLOCKED | HIT_FLAG_EVADED | HIT_FLAG_AVOIDED | HIT_FLAG_INVULNERABLE | 2048u | 4096u;
+    if (bonecrusher_is_self(ctx->attacker_bot_id) && !ctx->is_blocked && (ctx->hit_flags & non_connect_mask) == 0) {
         int ap = ctx->attacker_player_index;
         int tp = ctx->target_player_index;
 

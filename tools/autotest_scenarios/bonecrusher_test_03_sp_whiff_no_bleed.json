@@ -1,0 +1,55 @@
+{
+  "active": true,
+  "name": "bonecrusher_test_03_sp_whiff_no_bleed",
+  "banner": "碎骨魔 #3：已有流血DOT跳字期间，SP1/SP2挥空未打中对手绝不误施加新流血",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 18000,
+  "p0": { "bid": "bonecrusher_cin_rotf", "mana": 2.0, "hp_ratio": 1.0 },
+  "p1": {
+    "bid": "ironhide_gs_kabam",
+    "mana": 0.0,
+    "hp_ratio": 1.0,
+    "initial_buffs": [
+      { "id": "bonecrusher_heavy_bleed", "dur": 12.0, "stacks": 1 }
+    ]
+  },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 300 },
+    { "action": "DODGE", "repeat": 2 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3500 },
+    { "action": "SET_MANA", "target": "P0", "mana": 1.0 },
+    { "action": "DODGE", "repeat": 2 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3500 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 300 },
+    { "action": "DODGE", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "BLOCK", "duration_ms": 2800 },
+    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "DODGE", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "BLOCK", "duration_ms": 2800 },
+    { "action": "WAIT", "duration_ms": 3000 }
+  ],
+  "assertions": {
+    "must_dot_tick": [
+      { "target": "P1", "min_dmg": 1.0, "min_ticks": 2 }
+    ],
+    "must_not_apply_buffs": [
+      { "target": "P1", "mod_substr": "bonecrusher_sp2_bleed" },
+      { "target": "P1", "mod_substr": "bonecrusher_sp1_bleed" }
+    ],
+    "must_not_log_substrings": [
+      "ROLL_DICE_PASS: [碎骨魔] SP2",
+      "ROLL_DICE_PASS: [碎骨魔] SP1",
+      "[COMBAT_RULE_VIOLATION]"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "active": true,
+  "name": "hotrod_test_02_decel_suppresses_sunstreaker_evade",
+  "banner": "热破 #2：红色减速减益彻底封锁整洁模式飞毛腿的近战规避",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 18000,
+  "p0": { "bid": "hotrod_cin_tlk", "mana": 3.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "sunstreaker_gs_deluxe2008", "mana": 0.0, "hp_ratio": 1.0 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5800 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 10 },
+    { "action": "MEDIUM", "repeat": 3 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 10 },
+    { "action": "WAIT", "duration_ms": 1500 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 18000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "sunstreaker_pristine_evade", "min_count": 1 },
+      { "target": "P1", "mod_substr": "hotrod_deceleration", "min_count": 1 }
+    ],
+    "must_hit_connected": [
+      { "attacker": "P0", "sp": 3, "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "HOTROD_DECEL: P1 evade denied due to Deceleration", "min_count": 1 }
+    ],
+    "must_not_log_substrings": [
+      "EVT=EVADE tgt=P1",
+      "[COMBAT_RULE_VIOLATION]"
+    ]
+  }
+}

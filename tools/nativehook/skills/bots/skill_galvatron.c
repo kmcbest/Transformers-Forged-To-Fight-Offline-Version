@@ -26,6 +26,7 @@
 
 static int      s_charges[2]           = {0, 0};
 static int      s_blocking[2]          = {0, 0};
+static int      s_charging_started[2]  = {0, 0};
 static int      s_vfx_charge_on[2]     = {0, 0};
 static int      s_vfx_full_on[2]       = {0, 0};
 static int      s_full_timer_active[2] = {0, 0};
@@ -115,6 +116,7 @@ static void galvatron_on_fight_reset(int player_index) {
         galvatron_set_vfx(player_index, 0, 0);
         s_charges[player_index]           = 0;
         s_blocking[player_index]          = 0;
+        s_charging_started[player_index]  = 0;
         s_full_timer_active[player_index] = 0;
         s_full_timer_rem_ms[player_index] = 0;
         s_sp_paused[player_index]         = 0;
@@ -136,7 +138,21 @@ static void galvatron_on_block_state(int player_index, int entered) {
     if (!bid || strstr(bid, "galvatron") == NULL) return;
 
     s_blocking[player_index] = entered ? 1 : 0;
-    if (!entered && !s_full_timer_active[player_index]) {
+    if (!entered) {
+        s_charging_started[player_index] = 0;
+        if (!s_full_timer_active[player_index]) {
+            galvatron_set_vfx(player_index, 0, 0);
+        }
+    }
+}
+
+static void galvatron_on_hitreact_enter(int player_index) {
+    if (player_index < 0 || player_index >= 2) return;
+    const char* bid = skill_get_bot_id(player_index);
+    if (!bid || strstr(bid, "galvatron") == NULL) return;
+    s_blocking[player_index] = 0;
+    s_charging_started[player_index] = 0;
+    if (!s_full_timer_active[player_index]) {
         galvatron_set_vfx(player_index, 0, 0);
     }
 }
@@ -148,24 +164,37 @@ static void galvatron_on_special_state(int player_index, int sp_level, int enter
 
     if (entered && (sp_level == 2 || sp_level == 3)) {
         s_sp_paused[player_index] = 1;
+        s_charging_started[player_index] = 0;
+        if (s_full_timer_active[player_index]) {
+            // 真正暂停 UI 倒计时条（保留剩余毫秒到退出 SP2/SP3 再恢复）
+            skill_consume_buff(player_index, "galvatron_dark_energy_full_cd", 99);
+            skill_log("GALVATRON_SP_PAUSE: P%d SP%d paused full countdown (rem_ms=%lld)",
+                      player_index, sp_level, (long long)s_full_timer_rem_ms[player_index]);
+        }
         if (sp_level == 3) {
-            // SP3 发动立即获得 30 个黑暗能量充能 (无倒计时，暂停直到 SP3 结束)
-            int need = 30 - s_charges[player_index];
-            for (int i = 0; i < need; i++) {
+            // SP3 发动立即额外获得 30 个黑暗能量充能 (最大 60 层)，无新增倒计时且原有倒计时保持暂停
+            int add = 30;
+            if (s_charges[player_index] + add > 60) {
+                add = 60 - s_charges[player_index];
+            }
+            for (int i = 0; i < add; i++) {
                 skill_apply_buff_dur(player_index, "galvatron_dark_energy_charge", -1.0f);
             }
-            s_charges[player_index] = 30;
-            s_full_timer_active[player_index] = 1;
-            s_full_timer_rem_ms[player_index] = 6000;
+            s_charges[player_index] += add;
             galvatron_set_vfx(player_index, 0, 1);
             galvatron_trigger_unicron_will(player_index);
-            skill_log("GALVATRON_SP3_CHARGE: P%d granted 30 charges on SP3 start", player_index);
+            skill_log("GALVATRON_SP3_CHARGE: P%d granted %d charges on SP3 start (total=%d/60)",
+                      player_index, add, s_charges[player_index]);
         }
     } else if (!entered && (sp_level == 2 || sp_level == 3)) {
         s_sp_paused[player_index] = 0;
-        if (s_full_timer_active[player_index] && s_full_timer_rem_ms[player_index] > 0) {
+        if (s_full_timer_active[player_index] && s_full_timer_rem_ms[player_index] > 0 && s_charges[player_index] > 0) {
             skill_apply_buff_dur(player_index, "galvatron_dark_energy_full_cd",
                                  (float)s_full_timer_rem_ms[player_index] / 1000.0f);
+            skill_log("GALVATRON_SP_RESUME: P%d SP%d resumed full countdown (rem_ms=%lld, charges=%d)",
+                      player_index, sp_level, (long long)s_full_timer_rem_ms[player_index], s_charges[player_index]);
+        } else if (!s_full_timer_active[player_index] && s_charges[player_index] >= 30) {
+            galvatron_reach_full_30(player_index);
         }
     }
 }
@@ -189,34 +218,49 @@ static void galvatron_on_simulation_tick(uint64_t now_ms) {
             skill_add_mana(p, 0.075f);
         }
 
-        // 2. 满 30 层后的 6 秒倒计时逻辑 (SP2/SP3 期间暂停)
+        // 2. SP2 / SP3 期间完全暂停充能与倒计时（既不衰减也不倒计时）
+        if (s_sp_paused[p]) {
+            continue;
+        }
+
+        // 2.1 满层后的 6 秒倒计时逻辑
         if (s_full_timer_active[p]) {
-            if (!s_sp_paused[p]) {
-                s_full_timer_rem_ms[p] -= (int64_t)dt_ms;
-                if (s_full_timer_rem_ms[p] <= 0) {
-                    galvatron_consume_all_charges(p, "6s_full_timer_expired");
-                }
+            s_full_timer_rem_ms[p] -= (int64_t)dt_ms;
+            if (s_full_timer_rem_ms[p] <= 0) {
+                galvatron_consume_all_charges(p, "6s_full_timer_expired");
             }
             continue;
         }
 
-        // 3. 充能阶段 (< 30 层)：在远程距离格挡每 65ms +1 层并开启专属紫光特效；松防则每 65ms -1 层
+        // 3. 充能阶段 (< 30 层)：只有在远程距离开始格挡后才激活充能；一旦开启充能，只要不松手且未被击倒就可一直充
         int is_blocking_now = s_blocking[p] || (skill_get_block_enter_ms(p) > 0);
+        int in_hitreact = skill_is_hitreacting(p);
         int is_ranged_dist = !skill_is_in_melee_range(p);
 
-        if (is_blocking_now && is_ranged_dist) {
-            galvatron_set_vfx(p, 1, 0);
-            s_charge_accum_ms[p] += dt_ms;
-            while (s_charge_accum_ms[p] >= 65 && s_charges[p] < 30) {
-                s_charge_accum_ms[p] -= 65;
-                s_charges[p]++;
-                skill_apply_buff_dur(p, "galvatron_dark_energy_charge", -1.0f);
-                if (s_charges[p] >= 30) {
-                    galvatron_reach_full_30(p);
-                    break;
+        if (is_blocking_now && !in_hitreact) {
+            if (!s_charging_started[p] && is_ranged_dist) {
+                s_charging_started[p] = 1;
+                skill_log("GALVATRON_CHARGE: P%d started dark energy charge at ranged distance", p);
+            }
+            if (s_charging_started[p]) {
+                galvatron_set_vfx(p, 1, 0);
+                s_charge_accum_ms[p] += dt_ms;
+                while (s_charge_accum_ms[p] >= 65 && s_charges[p] < 30) {
+                    s_charge_accum_ms[p] -= 65;
+                    s_charges[p]++;
+                    skill_apply_buff_dur(p, "galvatron_dark_energy_charge", -1.0f);
+                    if (s_charges[p] >= 30) {
+                        s_charging_started[p] = 0;
+                        galvatron_reach_full_30(p);
+                        break;
+                    }
                 }
+            } else {
+                galvatron_set_vfx(p, 0, 0);
+                s_charge_accum_ms[p] = 0;
             }
         } else {
+            s_charging_started[p] = 0;
             galvatron_set_vfx(p, 0, 0);
             if (!is_blocking_now && s_charges[p] > 0) {
                 s_charge_accum_ms[p] += dt_ms;
@@ -337,6 +381,7 @@ BotSkillModule g_module_galvatron = {
     .on_test_roll        = galvatron_on_test_roll,
     .on_crit_chance_mod  = galvatron_on_crit_chance_mod,
     .on_block_state      = galvatron_on_block_state,
+    .on_hitreact_enter   = galvatron_on_hitreact_enter,
     .on_special_state    = galvatron_on_special_state,
     .on_simulation_tick  = galvatron_on_simulation_tick,
     .on_fight_reset      = galvatron_on_fight_reset,

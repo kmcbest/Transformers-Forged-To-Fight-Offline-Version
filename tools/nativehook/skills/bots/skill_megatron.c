@@ -108,8 +108,8 @@ static void megatron_on_hit_connected(SkillHitContext* ctx) {
     if (att_p >= 0 && att_p < 2) {
         int atk_debuff_stacks = skill_count_buffs(att_p, "megatron_sp2_atk_debuff");
         if (atk_debuff_stacks > 0) {
+            if (atk_debuff_stacks > 1) atk_debuff_stacks = 1;
             float mult = 1.0f - 0.44f * (float)atk_debuff_stacks;
-            if (mult < 0.10f) mult = 0.10f;
             float old_dmg = ctx->modified_damage;
             ctx->modified_damage *= mult;
             skill_log("MEGATRON_ATK_DEBUFF: Attacker P%d weakened x%.2f (stacks=%d, %.1f -> %.1f)",
@@ -249,11 +249,19 @@ static void megatron_on_hit_connected(SkillHitContext* ctx) {
                           ap == 0 ? "威震天" : "敌方威震天");
             skill_log("MEGATRON_SP1: P%d lastHit dispelled armor & applied 38%% armor break (10s) to P%d", ap, tp);
         } else if (sp == 2) {
-            // 100% 施加 44% 攻击减益 (10秒)
-            skill_apply_buff_dur(tp, "megatron_sp2_atk_debuff", 10.0f);
-            skill_overlay("[%s] SP2 毁灭光束！施加 44%% 攻击减益 (10秒)",
-                          ap == 0 ? "威震天" : "敌方威震天");
-            skill_log("MEGATRON_SP2: P%d lastHit applied 44%% atk debuff (10s) to P%d", ap, tp);
+            // 100% 施加 44% 攻击减益 (10秒)，上限严格 1 层（若已有融合永久减益则保留永久状态，不叠层也不覆盖成限时）
+            int has_existing = skill_has_buff(tp, "megatron_sp2_atk_debuff");
+            float existing_dur = has_existing ? skill_get_buff_duration(tp, "megatron_sp2_atk_debuff") : 0.0f;
+            if (has_existing && existing_dur < 0.0f) {
+                skill_overlay("[%s] 对手已有永久攻击减益 (上限1层，保持锁定)",
+                              ap == 0 ? "威震天" : "敌方威震天");
+                skill_log("MEGATRON_SP2: P%d lastHit kept existing permanent 44%% atk debuff on P%d (cap 1 stack)", ap, tp);
+            } else {
+                skill_apply_buff_dur(tp, "megatron_sp2_atk_debuff", 10.0f);
+                skill_overlay("[%s] SP2 毁灭光束！施加 44%% 攻击减益 (10秒)",
+                              ap == 0 ? "威震天" : "敌方威震天");
+                skill_log("MEGATRON_SP2: P%d lastHit applied 44%% atk debuff (10s) to P%d", ap, tp);
+            }
         } else if (sp == 3) {
             // 100% 施加 300% 震击 (20秒) + 融合炮永久过载
             skill_apply_buff_dur(tp, "megatron_sp3_shock", 20.0f);

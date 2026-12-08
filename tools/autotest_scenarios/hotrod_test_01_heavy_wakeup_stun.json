@@ -1,0 +1,50 @@
+{
+  "active": true,
+  "name": "hotrod_test_01_heavy_wakeup_stun",
+  "banner": "热破 #1：重击眩晕(暴击1.5s/普通1.2s)在对手击倒起身后才开始倒计时",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 22000,
+  "p0": { "bid": "hotrod_cin_tlk", "mana": 0.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2800 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2800 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2800 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2800 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2800 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2500 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 22000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "hotrod_heavy_", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "armed wakeup stun for P1", "min_count": 1 },
+      { "substr": "HITREACT_EXIT: P1 finished HitReact", "min_count": 1 },
+      { "substr": "HOTROD_HEAVY_WAKEUP_STUN:", "min_count": 1 }
+    ],
+    "must_not_log_substrings": [
+      "[COMBAT_RULE_VIOLATION]"
+    ]
+  }
+}

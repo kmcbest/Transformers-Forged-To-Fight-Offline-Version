@@ -1,0 +1,45 @@
+{
+  "active": true,
+  "name": "galvatron_test_04_sp2_pause_and_sp3_30_to_60_stacks",
+  "banner": "惊破天 #4：S2/S3期间暂停现有满能倒计时；满30层时放S3立即+30层达到60层上限并触发暗燃",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 28000,
+  "p0": { "bid": "galvatron_gs_voyager2016", "mana": 2.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 300 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "BLOCK", "duration_ms": 2400 },
+    { "action": "WAIT", "duration_ms": 700 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 7200 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "BLOCK", "duration_ms": 2400 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 6000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 28000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "galvatron_dark_energy_charge", "min_count": 90 },
+      { "target": "P1", "mod_substr": "galvatron_sp3_dark_burn", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "GALVATRON_SP_PAUSE: P0 SP2 paused full countdown", "min_count": 1 },
+      { "substr": "GALVATRON_SP_PAUSE: P0 SP3 paused full countdown", "min_count": 1 },
+      { "substr": "GALVATRON_SP3_CHARGE: P0 granted 30 charges on SP3 start (total=60/60)", "min_count": 1 },
+      { "substr": "GALVATRON_CONSUME: P0 consumed all dark charges (sp3_dark_burn)", "min_count": 1 }
+    ],
+    "must_not_log_substrings": [
+      "[COMBAT_RULE_VIOLATION]"
+    ]
+  }
+}

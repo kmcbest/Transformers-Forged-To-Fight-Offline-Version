@@ -8404,10 +8404,10 @@ float hook_177(void* self, float damage, void* damageType, int32_t blocked, void
             }
 
             // Decoupled Bot Skill Hit Dispatch (only when a registered hit connects, not missed, and not a DOT/passive tick):
-            if (s_current_hit_active) {
+            if (s_current_hit_active && !isArmorIgnoring) {
                 s_current_hit_active = 0; // Consume hit token immediately so subsequent DOT damage ticks cannot re-trigger hit logic
 
-                int is_missed_hit = ((s_last_hit_flags & (2 | 512 | 1024)) != 0);
+                int is_missed_hit = ((s_last_hit_flags & (2 | 8 | 16 | 512 | 1024 | 2048 | 4096)) != 0);
                 if (!is_missed_hit) {
                     int sp_idx = is_enemy ? (g_p0_current_special_index > 0 ? g_p0_current_special_index : 0)
                                           : (g_p1_current_special_index > 0 ? g_p1_current_special_index : 0);
@@ -10306,6 +10306,27 @@ int skill_is_heavy_attacking(int player_index) {
         }
     });
     return is_heavy;
+}
+
+int skill_is_hitreacting(int player_index) {
+    if (!g_base) return 0;
+    void* pc = (player_index == 0) ? g_p0_controller : g_p1_controller;
+    if (!pc || !obj_ok(pc)) return 0;
+    int in_hr = 0;
+    PROTECT({
+        void* cur_state = *(void**)((char*)pc + 0x48);
+        if (cur_state && obj_ok(cur_state)) {
+            void* sname_obj = *(void**)((char*)cur_state + 0x10);
+            if (sname_obj && obj_ok(sname_obj)) {
+                char sname[32] = {0};
+                read_str(sname_obj, sname, sizeof(sname));
+                if (strcmp(sname, "HitReact") == 0) {
+                    in_hr = 1;
+                }
+            }
+        }
+    });
+    return in_hr;
 }
 
 int skill_is_current_hit_last(void) {
@@ -14534,6 +14555,11 @@ static void hooked_PlayerController_ResolveHitResult(void* self, void* hitResult
         typedef void (*fn_rhr)(void*, void*, void*);
         ((fn_rhr)orig_PlayerController_ResolveHitResult)(self, hitResult, method);
     }
+    // Always disarm transient GetDamageReceived hit token once a hit resolves so Evaded/Invulnerable early-returns cannot leak into a subsequent DOT tick
+    s_current_hit_active = 0;
+    s_current_hit_is_heavy = 0;
+    s_current_hit_is_ranged = 0;
+    s_current_hit_is_last = 0;
     if (!self || !obj_ok(self) || !hitResult || !obj_ok(hitResult)) return;
     PROTECT({
         int p_idx = *(int32_t*)((uintptr_t)self + 0xF4);
@@ -14727,6 +14753,28 @@ static void hooked_PlayerSpecialAttackState_OnExit(void* self, void* method) {
         flush_waiting_attack_events_for_player(pidx, "sp_exit_flush");
         flog("SP_STATE_EXIT: P%d sp_level=%d", pidx, sp_level);
         skill_dispatch_special_state(pidx, sp_level, 0);
+    }
+}
+
+// PlayerHitReactState.OnExit (RVA: 0x01180480)
+static fn8 orig_PlayerHitReactState_OnExit = NULL;
+static void hooked_PlayerHitReactState_OnExit(void* self, void* method) {
+    int pidx = -1;
+    if (self && obj_ok(self)) {
+        PROTECT({
+            void* pc = fld_p(self, 0x18);
+            if (pc && obj_ok(pc)) {
+                pidx = *(int32_t*)((uintptr_t)pc + 0xF4);
+            }
+        });
+    }
+    if (orig_PlayerHitReactState_OnExit) {
+        typedef void (*fn_hr_exit)(void*, void*);
+        ((fn_hr_exit)orig_PlayerHitReactState_OnExit)(self, method);
+    }
+    if (pidx >= 0 && pidx < 2) {
+        flog("HITREACT_EXIT: P%d finished HitReact", pidx);
+        skill_dispatch_hitreact_exit(pidx);
     }
 }
 
@@ -15793,6 +15841,7 @@ static void* installer(void* arg){
     inline_hook((void*)(g_base + 0x01179FF4), (void*)hooked_PlayerController_ResolveAttackEvent, &orig_PlayerController_ResolveAttackEvent);
     inline_hook((void*)(g_base + 0x00E339D8), (void*)hooked_PlayerSpecialAttackState_OnEnter, &orig_PlayerSpecialAttackState_OnEnter);
     inline_hook((void*)(g_base + 0x00E33D60), (void*)hooked_PlayerSpecialAttackState_OnExit, &orig_PlayerSpecialAttackState_OnExit);
+    inline_hook((void*)(g_base + 0x01180480), (void*)hooked_PlayerHitReactState_OnExit, &orig_PlayerHitReactState_OnExit);
     // Guard EB.Animation.Matinee.PlayMecanimAnimationEvent.RestoreControllerAnimClipIfNeeded (0x013B165C)
     inline_hook((void*)(g_base + 0x013B165C), (void*)hooked_RestoreControllerAnimClipIfNeeded, &orig_RestoreControllerAnimClipIfNeeded);
     // Hook PlayerController.PlayAnimatorState (0x11799C0), GameplayUtils.HasRangedHeavy (0xB6D404),

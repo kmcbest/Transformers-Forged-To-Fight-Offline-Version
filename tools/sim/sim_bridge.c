@@ -922,6 +922,11 @@ int skill_is_heavy_attacking(int player_index) {
     return (g_players[player_index].is_heavy || g_players[player_index].current_action == 4);
 }
 
+int skill_is_hitreacting(int player_index) {
+    (void)player_index;
+    return 0;
+}
+
 int skill_is_current_hit_last(void) {
     return s_sim_current_hit_is_last ? 1 : 0;
 }

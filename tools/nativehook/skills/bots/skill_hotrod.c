@@ -2,8 +2,58 @@
 #include "../skill_env.h"
 #include <string.h>
 
+static int      s_pending_stun_active[2]   = {0, 0};
+static int      s_pending_stun_attacker[2] = {0, 0};
+static int      s_pending_stun_is_crit[2]  = {0, 0};
+static float    s_pending_stun_dur[2]      = {0.0f, 0.0f};
+static uint64_t s_pending_stun_armed_ms[2] = {0, 0};
+static int      s_pending_stun_saw_hr[2]   = {0, 0};
+
 static int hotrod_is_self(const char* bid) {
     return (bid != NULL && strstr(bid, "hotrod") != NULL);
+}
+
+static void hotrod_on_fight_reset(int player_index) {
+    if (player_index >= 0 && player_index < 2) {
+        s_pending_stun_active[player_index] = 0;
+        s_pending_stun_attacker[player_index] = 0;
+        s_pending_stun_is_crit[player_index] = 0;
+        s_pending_stun_dur[player_index] = 0.0f;
+        s_pending_stun_armed_ms[player_index] = 0;
+        s_pending_stun_saw_hr[player_index] = 0;
+    }
+}
+
+static void hotrod_trigger_wakeup_stun(int tp) {
+    if (tp < 0 || tp >= 2 || !s_pending_stun_active[tp]) return;
+    int ap = s_pending_stun_attacker[tp];
+    int is_crit = s_pending_stun_is_crit[tp];
+    float dur = s_pending_stun_dur[tp];
+    s_pending_stun_active[tp] = 0;
+    skill_apply_buff_dur(tp, is_crit ? "hotrod_heavy_crit_stun" : "hotrod_heavy_hit_stun", dur);
+    skill_stun_player(tp, dur);
+    skill_log("HOTROD_HEAVY_WAKEUP_STUN: P%d Heavy %s stunned P%d after wakeup (%.1fs)",
+              ap, is_crit ? "Crit" : "Hit", tp, dur);
+}
+
+static void hotrod_on_opponent_hitreact_exit(int victim_player_index) {
+    if (victim_player_index < 0 || victim_player_index >= 2) return;
+    if (s_pending_stun_active[victim_player_index] && s_pending_stun_saw_hr[victim_player_index]) {
+        hotrod_trigger_wakeup_stun(victim_player_index);
+    }
+}
+
+static void hotrod_on_simulation_tick(uint64_t now_ms) {
+    for (int tp = 0; tp < 2; tp++) {
+        if (!s_pending_stun_active[tp]) continue;
+        if (skill_is_hitreacting(tp)) {
+            s_pending_stun_saw_hr[tp] = 1;
+            continue;
+        }
+        if (s_pending_stun_saw_hr[tp] || now_ms >= s_pending_stun_armed_ms[tp] + 150ULL) {
+            hotrod_trigger_wakeup_stun(tp);
+        }
+    }
 }
 
 static void hotrod_apply_decel(int attacker_p, int target_p, float dur_s, const char* src) {
@@ -99,16 +149,31 @@ static void hotrod_on_hit_connected(SkillHitContext* ctx) {
 
     // 2. 非格挡命中判定
     if (!ctx->is_blocked) {
-        // 重击暴击 40% 眩晕 1.5s + 重击命中 40% 眩晕 1.2s
+        // 重击暴击 40% 眩晕 1.5s / 重击命中 40% 眩晕 1.2s：等对手击倒起身后再开始倒计时
         if (ctx->is_heavy) {
-            if (ctx->is_crit && skill_random_float() < 0.40f) {
-                skill_apply_buff_dur(tp, "hotrod_heavy_crit_stun", 1.5f);
-                skill_stun_player(tp, 1.5f);
-                skill_log("HOTROD_HEAVY: P%d Heavy Crit stunned P%d (1.5s)", ap, tp);
+            int triggered = 0;
+            int crit_stun = 0;
+            float dur = 0.0f;
+            if (ctx->is_crit) {
+                if (skill_random_float() < 0.40f) {
+                    triggered = 1;
+                    crit_stun = 1;
+                    dur = 1.5f;
+                }
             } else if (skill_random_float() < 0.40f) {
-                skill_apply_buff_dur(tp, "hotrod_heavy_hit_stun", 1.2f);
-                skill_stun_player(tp, 1.2f);
-                skill_log("HOTROD_HEAVY: P%d Heavy Hit stunned P%d (1.2s)", ap, tp);
+                triggered = 1;
+                crit_stun = 0;
+                dur = 1.2f;
+            }
+            if (triggered) {
+                s_pending_stun_active[tp] = 1;
+                s_pending_stun_attacker[tp] = ap;
+                s_pending_stun_is_crit[tp] = crit_stun;
+                s_pending_stun_dur[tp] = dur;
+                s_pending_stun_armed_ms[tp] = skill_now_ms();
+                s_pending_stun_saw_hr[tp] = skill_is_hitreacting(tp) ? 1 : 0;
+                skill_log("HOTROD_HEAVY: P%d Heavy %s armed wakeup stun for P%d (%.1fs)",
+                          ap, crit_stun ? "Crit" : "Hit", tp, dur);
             }
         }
 
@@ -122,11 +187,14 @@ static void hotrod_on_hit_connected(SkillHitContext* ctx) {
 }
 
 BotSkillModule g_module_hotrod = {
-    .bot_prefix        = "hotrod",
-    .display_name_zh   = "热破",
-    .on_special_state  = hotrod_on_special_state,
-    .on_power_gain_rate = hotrod_on_power_gain_rate,
-    .on_evade_check     = hotrod_on_evade_check,
-    .on_evade_triggered = hotrod_on_evade_triggered,
-    .on_hit_connected   = hotrod_on_hit_connected,
+    .bot_prefix                = "hotrod",
+    .display_name_zh           = "热破",
+    .on_fight_reset            = hotrod_on_fight_reset,
+    .on_simulation_tick        = hotrod_on_simulation_tick,
+    .on_opponent_hitreact_exit = hotrod_on_opponent_hitreact_exit,
+    .on_special_state          = hotrod_on_special_state,
+    .on_power_gain_rate        = hotrod_on_power_gain_rate,
+    .on_evade_check            = hotrod_on_evade_check,
+    .on_evade_triggered        = hotrod_on_evade_triggered,
+    .on_hit_connected          = hotrod_on_hit_connected,
 };

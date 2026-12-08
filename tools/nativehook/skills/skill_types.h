@@ -186,6 +186,7 @@ typedef struct {
     void (*on_opponent_block_state)(int opponent_index, int entered); // 对手进入/退出格挡
     void (*on_opponent_dodge_enter)(int opponent_index);             // 对手进入闪避
     void (*on_hitreact_enter)(int player_index);
+    void (*on_opponent_hitreact_exit)(int victim_player_index);
     void (*on_attack_start)(int player_index, int action_type);
 
     // 单次打击事件终态结算回调 (精确落空状态机与打击完成通知)

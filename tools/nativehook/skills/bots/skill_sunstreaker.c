@@ -10,6 +10,8 @@ static int      s_prev_temp_armor_cnt[2]   = {0, 0};
 static int      s_perm_melee_stacks[2]     = {0, 0};
 static int      s_perm_armor_stacks[2]     = {0, 0};
 static uint64_t s_last_tick_sync_ms[2]     = {0, 0};
+static uint64_t s_evade_roll_ms[2][2]      = {{0, 0}, {0, 0}};
+static int      s_evade_roll_res[2][2]     = {{0, 0}, {0, 0}};
 
 static int sunstreaker_is_self(const char* bot_id) {
     return (bot_id && strstr(bot_id, "sunstreaker") != NULL);
@@ -40,6 +42,10 @@ static void sunstreaker_on_fight_reset(int player_index) {
     s_perm_melee_stacks[player_index]   = 0;
     s_perm_armor_stacks[player_index]   = 0;
     s_last_tick_sync_ms[player_index]   = 0;
+    s_evade_roll_ms[player_index][0]    = 0;
+    s_evade_roll_ms[player_index][1]    = 0;
+    s_evade_roll_res[player_index][0]   = 0;
+    s_evade_roll_res[player_index][1]   = 0;
 }
 
 static void sunstreaker_on_simulation_tick(uint64_t now_ms) {
@@ -178,24 +184,44 @@ static int sunstreaker_on_unblockable_check(int attacker_player_index, int* out_
 }
 
 static int sunstreaker_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
-    if (!ctx || !out_evade || ctx->is_ranged) return 0;
+    if (!ctx || !out_evade) return 0;
     int p = ctx->player_index;
-    if (!sunstreaker_is_self(ctx->bot_id)) return 0;
+    if (p < 0 || p > 1 || !sunstreaker_is_self(ctx->bot_id)) return 0;
+    if (ctx->is_ranged) {
+        *out_evade = 0;
+        return 1;
+    }
+
+    uint64_t now_ms = skill_now_ms();
+    if (s_evade_roll_ms[p][0] > 0 && now_ms >= s_evade_roll_ms[p][0] &&
+        (now_ms - s_evade_roll_ms[p][0]) < 80ULL) {
+        *out_evade = s_evade_roll_res[p][0];
+        return 1;
+    }
 
     float hp_r = skill_get_hp_ratio(p);
+    int res = 0;
     if (hp_r > 0.60f) {
         // 整洁状态下规避对方近战暴击的概率升至 30%（普通近战保持 10%）
         int opp = 1 - p;
         float opp_crit = skill_get_total_crit_chance(opp);
+        if (opp_crit < 0.0f) opp_crit = 0.0f;
+        if (opp_crit > 1.0f) opp_crit = 1.0f;
         float chance = (skill_random_float() < opp_crit) ? 0.30f : 0.10f;
-        *out_evade = (skill_random_float() < chance) ? 1 : 0;
-        return 1;
+        float roll = skill_random_float();
+        res = (roll < chance) ? 1 : 0;
+        skill_log("SUNSTREAKER_EVADE_ROLL: P%d pristine melee chance=%.2f roll=%.3f (opp_crit=%.2f) -> %d",
+                  p, chance, roll, opp_crit, res);
+    } else if (skill_has_buff(p, "sunstreaker_sp_evade")) {
+        float roll = skill_random_float();
+        res = (roll < 0.10f) ? 1 : 0;
+        skill_log("SUNSTREAKER_EVADE_ROLL: P%d sp_evade melee chance=0.10 roll=%.3f -> %d",
+                  p, roll, res);
     }
-    if (skill_has_buff(p, "sunstreaker_sp_evade")) {
-        *out_evade = (skill_random_float() < 0.10f) ? 1 : 0;
-        return 1;
-    }
-    return 0;
+    s_evade_roll_ms[p][0] = now_ms;
+    s_evade_roll_res[p][0] = res;
+    *out_evade = res;
+    return 1;
 }
 
 static void sunstreaker_on_evade_triggered(int evader_player_index, int is_ranged) {

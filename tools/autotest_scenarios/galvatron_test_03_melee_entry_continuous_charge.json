@@ -1,0 +1,38 @@
+{
+  "active": true,
+  "name": "galvatron_test_03_melee_entry_continuous_charge",
+  "banner": "惊破天 #3：远程开始格挡充能后，对手冲进近战距离仍继续充能至满30层(只要不松手不被击倒)",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 14000,
+  "p0": { "bid": "galvatron_gs_voyager2016", "mana": 0.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "ironhide_gs_kabam", "mana": 0.0, "hp_ratio": 1.0 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 300 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "BLOCK", "duration_ms": 3200 },
+    { "action": "WAIT", "duration_ms": 3000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 950 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 3 },
+    { "action": "WAIT", "duration_ms": 5000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "galvatron_dark_energy_charge", "min_count": 30 },
+      { "target": "P0", "mod_substr": "galvatron_dark_energy_full_cd", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "GALVATRON_CHARGE: P0 started dark energy charge at ranged distance", "min_count": 1 },
+      { "substr": "GALVATRON_FULL: P0 reached 30 dark energy charges", "min_count": 1 }
+    ],
+    "must_not_log_substrings": [
+      "[COMBAT_RULE_VIOLATION]"
+    ]
+  }
+}
