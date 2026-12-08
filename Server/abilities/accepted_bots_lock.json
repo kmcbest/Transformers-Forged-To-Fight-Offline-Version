@@ -49,7 +49,7 @@
       ],
       "accepted_at": "2026-11-26",
       "verification_device": "MuMu 15 (127.0.0.1:7555)",
-      "locked": true,
+      "locked": false,
       "locked_at": "2026-12-06",
       "verified_rules": [
         "导弹暴击（重击 / SP1 最后一击 / SP2 全段）精准 +100% 暴击率（on_crit_chance_mod 实时判定，前冲/轻中击与 SP1 前两拳绝不触发，严格隔离 G1 铁皮）",

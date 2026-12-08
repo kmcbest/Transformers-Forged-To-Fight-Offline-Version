@@ -10281,6 +10281,10 @@ int skill_is_current_hit_last(void) {
     return (s_current_hit_is_last != 0) ? 1 : 0;
 }
 
+int skill_get_current_hit_index(void) {
+    return s_last_hit_index;
+}
+
 int skill_is_special_attacking(int player_index) {
     if (!g_base) return 0;
     void* pc = (player_index == 0) ? g_p0_controller : g_p1_controller;
@@ -12909,22 +12913,36 @@ void* hook_216(void* self, int32_t level, int32_t count, int32_t hitIndex, int32
 void hook_217(void* this_ptr, void* method) {
     PROTECT({
         if (this_ptr) {
-            int refl_q = tftf_get_graphics_reflections();
-            int refl_res = tftf_get_graphics_reflection_resolution();
-            // Default (0) uses 256x256 to preserve floor reflections without 512x512 bandwidth burn.
-            int hi_res = (refl_res == 512) ? 512 : 256;
-            int lo_res = (refl_res == 512) ? 256 : 128;
-            if (refl_q != 1) {
+            if (!tftf_get_enable_graphics_presets()) {
+                // Legacy 35e943da baseline: always [256, 512]
                 void* refl_arr = *(void**)((uintptr_t)this_ptr + 0x38); // int[] _ReflectionSize
                 if (refl_arr) {
                     uint64_t arr_len = *(uint64_t*)((uintptr_t)refl_arr + 0x18);
                     if (arr_len == 2) {
                         int32_t* elems = (int32_t*)((uintptr_t)refl_arr + 0x20);
-                        elems[0] = lo_res;
-                        elems[1] = hi_res;
+                        elems[0] = 256;
+                        elems[1] = 512;
                     }
                 }
-                LOG("SPARKFX_QUALITY: EBPlanarReflectionManager.InitQuality _ReflectionSize=[%d,%d]", lo_res, hi_res);
+                LOG("SPARKFX_QUALITY: EBPlanarReflectionManager.InitQuality legacy [256,512]");
+            } else {
+                int refl_q = tftf_get_graphics_reflections();
+                int refl_res = tftf_get_graphics_reflection_resolution();
+                // Default (0) uses 256x256 to preserve floor reflections without 512x512 bandwidth burn.
+                int hi_res = (refl_res == 512) ? 512 : 256;
+                int lo_res = (refl_res == 512) ? 256 : 128;
+                if (refl_q != 1) {
+                    void* refl_arr = *(void**)((uintptr_t)this_ptr + 0x38); // int[] _ReflectionSize
+                    if (refl_arr) {
+                        uint64_t arr_len = *(uint64_t*)((uintptr_t)refl_arr + 0x18);
+                        if (arr_len == 2) {
+                            int32_t* elems = (int32_t*)((uintptr_t)refl_arr + 0x20);
+                            elems[0] = lo_res;
+                            elems[1] = hi_res;
+                        }
+                    }
+                    LOG("SPARKFX_QUALITY: EBPlanarReflectionManager.InitQuality _ReflectionSize=[%d,%d]", lo_res, hi_res);
+                }
             }
         }
     });
@@ -12935,6 +12953,45 @@ void hook_217(void* this_ptr, void* method) {
 
 // slot 218 POSTFX_BLOOM_INIT (0x01AC166C): EBPostFXBloom.Init(EBPostFX.Config config)
 void hook_218(void* this_ptr, void* config, void* method) {
+    int presets_on = tftf_get_enable_graphics_presets();
+    if (!presets_on) {
+        // Legacy 35e943da baseline
+        PROTECT({
+            if (this_ptr && config) {
+                void* bw_arr = *(void**)((uintptr_t)this_ptr + 0x70); // int[] _BloomBlurWidth
+                void* bh_arr = *(void**)((uintptr_t)this_ptr + 0x78); // int[] _BloomBlurHeight
+                if (bw_arr && bh_arr) {
+                    uint64_t wl = *(uint64_t*)((uintptr_t)bw_arr + 0x18);
+                    uint64_t hl = *(uint64_t*)((uintptr_t)bh_arr + 0x18);
+                    if (wl == 2 && hl == 2) {
+                        int32_t* bw = (int32_t*)((uintptr_t)bw_arr + 0x20);
+                        int32_t* bh = (int32_t*)((uintptr_t)bh_arr + 0x20);
+                        bw[0] = 256; bw[1] = 256;
+                        bh[0] = 192; bh[1] = 192;
+                    }
+                }
+                *(int32_t*)((uintptr_t)this_ptr + 0xB8) = 512; // _BloomLowResParticleWidth
+                *(int32_t*)((uintptr_t)this_ptr + 0xBC) = 384; // _BloomLowResParticleHeight
+            }
+        });
+        if (H[218].orig) {
+            ((void(*)(void*, void*, void*))H[218].orig)(this_ptr, config, method);
+        }
+        PROTECT({
+            if (this_ptr) {
+                float cur_i = *(float*)((uintptr_t)this_ptr + 0x64); // _BloomIntensity
+                float new_i = cur_i * 1.30f;
+                if (new_i < 1.35f) new_i = 1.35f;
+                if (new_i > 1.85f) new_i = 1.85f;
+                *(float*)((uintptr_t)this_ptr + 0x64) = new_i;
+                float cur_sig = *(float*)((uintptr_t)this_ptr + 0x88); // _BloomBlurSigma
+                if (cur_sig > 2.2f) *(float*)((uintptr_t)this_ptr + 0x88) = 2.2f;
+                LOG("SPARKFX_QUALITY: EBPostFXBloom.Init legacy RT=256x192/512x384 intensity=%.2f->%.2f", cur_i, new_i);
+            }
+        });
+        return;
+    }
+
     int postfx_cfg = tftf_get_graphics_postfx();
     int bloom_res = tftf_get_graphics_bloom_resolution();
     int fx_res = tftf_get_graphics_fx_resolution();
@@ -12995,7 +13052,8 @@ void hook_218(void* this_ptr, void* config, void* method) {
 void hook_219(void* this_ptr, void* config, void* method) {
     PROTECT({
         if (this_ptr && config) {
-            int fx_res = tftf_get_graphics_fx_resolution();
+            int presets_on = tftf_get_enable_graphics_presets();
+            int fx_res = presets_on ? tftf_get_graphics_fx_resolution() : 1;
             int w = (fx_res == 1) ? 512 : 256;
             int h = (fx_res == 1) ? 384 : 192;
             *(int32_t*)((uintptr_t)this_ptr + 0x68) = w; // _ParticleLowResRenderTextureWidth
@@ -13029,9 +13087,10 @@ static void sparkfx_force_high_perf_env(void* perf_mgr) {
     if (!perf_mgr) return;
     void* env_info = *(void**)((uintptr_t)perf_mgr + 0x20); // PerformanceInfo.EnvironmentInfo
     if (!env_info) return;
-    int gfx_refl = tftf_get_graphics_reflections();
-    int gfx_fx = tftf_get_graphics_effects();
-    int gfx_postfx = tftf_get_graphics_postfx();
+    int presets_on = tftf_get_enable_graphics_presets();
+    int gfx_refl = presets_on ? tftf_get_graphics_reflections() : 3;
+    int gfx_fx = presets_on ? tftf_get_graphics_effects() : 3;
+    int gfx_postfx = presets_on ? tftf_get_graphics_postfx() : 2;
 
     int32_t old_lod = *(int32_t*)((uintptr_t)env_info + 0x10);
     if (old_lod < 1800) *(int32_t*)((uintptr_t)env_info + 0x10) = 1800; // lod >= 1800 unlocks PostFX Bloom (1700) & Deferred (1800)!
@@ -13191,10 +13250,11 @@ static void sparkfx_apply_sim_tier(void* sim_obj, int tier, int post_init) {
 
 // slot 222 EBRB_SIM_INIT (0x01AD1CC8): EBRBParticleSimulation.Init()
 void hook_222(void* this_ptr, void* method) {
-    int spark_tier = tftf_get_fx_spark_tier();
-    int hdr_on = (tftf_get_graphics_lighting() >= 1);
+    int presets_on = tftf_get_enable_graphics_presets();
+    int spark_tier = presets_on ? tftf_get_fx_spark_tier() : 2;
+    int hdr_on = presets_on ? (tftf_get_graphics_lighting() >= 1) : 0;
     PROTECT({
-        if (this_ptr && (spark_tier < 2 || hdr_on)) {
+        if (presets_on && this_ptr && (spark_tier < 2 || hdr_on)) {
             void* sims = *(void**)((uintptr_t)this_ptr + 0xE0);
             if (sims && obj_ok(sims)) {
                 void* items = *(void**)((uintptr_t)sims + 0x10);
@@ -13212,7 +13272,7 @@ void hook_222(void* this_ptr, void* method) {
         ((void(*)(void*, void*))H[222].orig)(this_ptr, method);
     }
     PROTECT({
-        if (this_ptr && (spark_tier < 2 || hdr_on)) {
+        if (presets_on && this_ptr && (spark_tier < 2 || hdr_on)) {
             void* sims = *(void**)((uintptr_t)this_ptr + 0xE0);
             if (sims && obj_ok(sims)) {
                 void* items = *(void**)((uintptr_t)sims + 0x10);
@@ -13242,8 +13302,9 @@ void hook_222(void* this_ptr, void* method) {
 // slot 223 RB_PARTICLE_EMIT (0x00D712FC): RBParticleMoveEvent.Emit(MoveSequencer target)
 void hook_223(void* this_ptr, void* target, void* method) {
     PROTECT({
-        int spark_tier = tftf_get_fx_spark_tier();
-        if (this_ptr && spark_tier < 2) {
+        int presets_on = tftf_get_enable_graphics_presets();
+        int spark_tier = presets_on ? tftf_get_fx_spark_tier() : 2;
+        if (presets_on && this_ptr && spark_tier < 2) {
             static void* s_emit_evts[256];
             static int s_evt_cnt = 0;
             if (sparkfx_mark_patched(s_emit_evts, 256, &s_evt_cnt, this_ptr)) {
@@ -13292,7 +13353,7 @@ void hook_223(void* this_ptr, void* target, void* method) {
 // slot 224 EBLIGHT_ON_ENABLE (0x01D38504): EBLight.OnEnable()
 void hook_224(void* this_ptr, void* method) {
     PROTECT({
-        int added_lights = tftf_get_graphics_added_lights();
+        int added_lights = tftf_get_enable_graphics_presets() ? tftf_get_graphics_added_lights() : 0;
         if (this_ptr && added_lights >= 2) {
             int32_t ltype = *(int32_t*)((uintptr_t)this_ptr + 0x18); // 0=Point, 1=Spot
             uint8_t is_baked = *(uint8_t*)((uintptr_t)this_ptr + 0x138);
@@ -13330,6 +13391,7 @@ void hook_225(void* this_ptr, void* target, void* active_ev, int32_t mode, void*
     if (H[225].orig) {
         ((void(*)(void*, void*, void*, int32_t, void*))H[225].orig)(this_ptr, target, active_ev, mode, method);
     }
+    if (!tftf_get_enable_graphics_presets()) return;
     PROTECT({
         int spark_tier = tftf_get_fx_spark_tier();
         if (this_ptr && g_base) {
@@ -15360,26 +15422,7 @@ static void* installer(void* arg){
     // FPS & GRAPHICS ENHANCEMENT (iOS High-Tier Graphics + Thermal Optimization)
     // =========================================================================
     int target_fps = tftf_get_target_fps();
-    int gfx_scale = tftf_get_graphics_render_scale();
-    int gfx_msaa = tftf_get_graphics_msaa();
-    int gfx_shadows = tftf_get_graphics_shadows();
-    int gfx_refl = tftf_get_graphics_reflections();
-    int gfx_fx = tftf_get_graphics_effects();
-    int gfx_postfx = tftf_get_graphics_postfx();
-    int gfx_filter = tftf_get_graphics_filtering();
-
-    // Default (0) uses thermal-balanced iOS-tier profile:
-    // 85% render scale + PostFX AA (1x hardware MSAA) + High shadows (LastIsStatic) + High reflections/PostFX/Effects
-    int eff_scale = (gfx_scale == 0) ? 85 : gfx_scale;
-    int eff_msaa = (gfx_msaa == 0) ? 1 : gfx_msaa;
-    int eff_shadows = (gfx_shadows == 0) ? 4 : gfx_shadows;
-    int eff_refl = (gfx_refl == 0) ? 3 : gfx_refl;
-    int eff_fx = (gfx_fx == 0) ? 3 : gfx_fx;
-    int eff_postfx = (gfx_postfx == 0) ? 2 : gfx_postfx;
-    int eff_filter = (gfx_filter == 0) ? 2 : gfx_filter;
-
-    LOG("Applying target_fps=%d, gfx(scale=%d msaa=%d shd=%d refl=%d fx=%d postfx=%d filter=%d)",
-        target_fps, eff_scale, eff_msaa, eff_shadows, eff_refl, eff_fx, eff_postfx, eff_filter);
+    int gfx_presets_on = tftf_get_enable_graphics_presets();
 
     // 1) PerformanceManager..cctor (@0xDA5168): default targetFrameRate (30, 60, 120, 144) & vSyncCount 0 (was 2)
     if (target_fps == 30) {
@@ -15409,89 +15452,158 @@ static void* installer(void* arg){
     poke_ret_i32(0xDA7A08, 1);      // RemapDestruction
     poke_ret_i32(0xDA7A14, 1);      // RemapGPUParticles
 
-    // 3.1) HDR Lighting & Precision (0=Stock, 1=16-bit Half HDR, 2=Float Full Precision HDR)
-    int gfx_lighting = tftf_get_graphics_lighting();
-    if (gfx_lighting >= 1) {
-        poke_ret_i32(0xDA7CE4, 1);  // CanDeviceRun16BitLighting: true
-        poke_ret_i32(0xDA7D6C, 1);  // CanDeviceRun10BitLighting: true
-        poke_ret_i32(0xDA83E4, (gfx_lighting >= 2) ? 1 : 0); // GetLightingPrecision: 1=Float, 0=Half
-    }
+    if (!gfx_presets_on) {
+        // Legacy 35e943da baseline: no HDR / RenderScale overrides, High FX, 4x MSAA, Every-frame shadows
+        LOG("Applying legacy 35e943da baseline: target_fps=%d (custom graphics presets disabled)", target_fps);
 
-    // 3.5) Render Resolution Scaling (avoids full 1.5K/2K G-Buffer bandwidth burn when < 100%)
-    if (eff_scale > 0 && eff_scale < 100) {
-        poke_ret_i32(0xDA8244, 1);          // GetRenderResolution: eRENDER_RESOLUTION.Percentage (1)
-        poke_ret_i32(0xDA838C, eff_scale);  // GetRenderResolutionPercentage: 50/75/85
+        // 4) Particle, Trail & Flare Quality (Force High = 2)
+        poke_ret_i32(0xDA7230, 2);  // RemapParticleQuality
+        poke_ret_i32(0xDA74F0, 2);  // GetParticlePalQuality
+        poke_ret_i32(0xDA7240, 2);  // RemapTrailQuality
+        poke_ret_i32(0xDA7628, 2);  // GetTrailQuality
+        poke_ret_i32(0xDA7254, 2);  // RemapLensFlareQuality
+
+        // 5) Contact Shadows & Realtime Shadows (iOS High Quality)
+        poke_ret_i32(0xDA7264, 1);  // RemapContactShadowQuality: High
+        poke_ret_i32(0xDA79D0, 3);  // RemapShadowQuality: High
+        poke_ret_i32(0xDA79DC, 2);  // RemapShadowCount: 2 casters
+        poke_ret_i32(0xDA79F4, 1);  // RemapShadowUpdate: Every frame
+
+        // 6) PostFX, Bloom & Tone Mapping (iOS High Quality)
+        poke_ret_i32(0xDA7840, 1);  // RemapPostFXQuality: High
+        poke32(0xDA8154, 0x14000004);
+        poke32(0xDA8170, 0x52800049);
+        poke32(0xDA8174, 0x14000003);
+
+        // 7) Planar Reflections & MSAA Anti-Aliasing (iOS High Quality)
+        poke_ret_i32(0xDA74DC, 1);  // RemapPlanarReflectionQuality: High
+        poke_ret_i32(0xDA83A8, 4);  // GetMSAA: 4x MSAA
+        poke_ret_i32(0xDA8414, 2);  // GetPlanarReflectionMSAA: 2x MSAA
+
+        // 8) Anisotropic Texture Filtering (ForceEnable)
+        poke_ret_i32(0xDA7298, 1);  // RemapAnisotropicFiltering
+        poke32(0xDA6BA0, 0x52800040);
+
+        // 9) PBR Material Maximum Shader LOD (Full 1500 LOD fidelity)
+        poke32(0xDA6940, 0x14000003);
+
+        // 10) Disable Low-End & Low-Memory Device Throttling
+        poke_ret_i32(0xDA7BC0, 0);
+        poke_ret_i32(0xDA7CA4, 0);
+
+        // 11) Character Damage System
+        poke32(0xDA6640, 0xD503201F);
+        poke32(0xD19E2C, 0xD503201F);
+
+        // 12) PerformanceManager.ApplyWhenSceneChanges: Force High (2)
+        poke32(0xDA6978, 0x52800055);
+        poke32(0xDA69F4, 0x52800055);
     } else {
-        poke_ret_i32(0xDA8244, 0);          // GetRenderResolution: eRENDER_RESOLUTION.Native (0)
-        poke_ret_i32(0xDA838C, 100);
+        int gfx_scale = tftf_get_graphics_render_scale();
+        int gfx_msaa = tftf_get_graphics_msaa();
+        int gfx_shadows = tftf_get_graphics_shadows();
+        int gfx_refl = tftf_get_graphics_reflections();
+        int gfx_fx = tftf_get_graphics_effects();
+        int gfx_postfx = tftf_get_graphics_postfx();
+        int gfx_filter = tftf_get_graphics_filtering();
+
+        // Default (0) uses thermal-balanced iOS-tier profile:
+        // 85% render scale + PostFX AA (1x hardware MSAA) + High shadows (LastIsStatic) + High reflections/PostFX/Effects
+        int eff_scale = (gfx_scale == 0) ? 85 : gfx_scale;
+        int eff_msaa = (gfx_msaa == 0) ? 1 : gfx_msaa;
+        int eff_shadows = (gfx_shadows == 0) ? 4 : gfx_shadows;
+        int eff_refl = (gfx_refl == 0) ? 3 : gfx_refl;
+        int eff_fx = (gfx_fx == 0) ? 3 : gfx_fx;
+        int eff_postfx = (gfx_postfx == 0) ? 2 : gfx_postfx;
+        int eff_filter = (gfx_filter == 0) ? 2 : gfx_filter;
+
+        LOG("Applying target_fps=%d, gfx(scale=%d msaa=%d shd=%d refl=%d fx=%d postfx=%d filter=%d)",
+            target_fps, eff_scale, eff_msaa, eff_shadows, eff_refl, eff_fx, eff_postfx, eff_filter);
+
+        // 3.1) HDR Lighting & Precision (0=Stock, 1=16-bit Half HDR, 2=Float Full Precision HDR)
+        int gfx_lighting = tftf_get_graphics_lighting();
+        if (gfx_lighting >= 1) {
+            poke_ret_i32(0xDA7CE4, 1);  // CanDeviceRun16BitLighting: true
+            poke_ret_i32(0xDA7D6C, 1);  // CanDeviceRun10BitLighting: true
+            poke_ret_i32(0xDA83E4, (gfx_lighting >= 2) ? 1 : 0); // GetLightingPrecision: 1=Float, 0=Half
+        }
+
+        // 3.5) Render Resolution Scaling (avoids full 1.5K/2K G-Buffer bandwidth burn when < 100%)
+        if (eff_scale > 0 && eff_scale < 100) {
+            poke_ret_i32(0xDA8244, 1);          // GetRenderResolution: eRENDER_RESOLUTION.Percentage (1)
+            poke_ret_i32(0xDA838C, eff_scale);  // GetRenderResolutionPercentage: 50/75/85
+        } else {
+            poke_ret_i32(0xDA8244, 0);          // GetRenderResolution: eRENDER_RESOLUTION.Native (0)
+            poke_ret_i32(0xDA838C, 100);
+        }
+
+        // 4) Particle, Trail & Flare Quality (1=Low->0, 2=Med->1, 3=High->2)
+        int fx_val = (eff_fx == 1) ? 0 : (eff_fx == 2 ? 1 : 2);
+        poke_ret_i32(0xDA7230, fx_val);     // RemapParticleQuality
+        poke_ret_i32(0xDA74F0, fx_val);     // GetParticlePalQuality
+        poke_ret_i32(0xDA7240, fx_val);     // RemapTrailQuality
+        poke_ret_i32(0xDA7628, fx_val);     // GetTrailQuality
+        poke_ret_i32(0xDA7254, fx_val);     // RemapLensFlareQuality
+
+        // 5) Contact Shadows & Realtime Shadows (1=Off, 2=Low, 3=Med, 4=High; LastIsStatic=2 caches static env shadows)
+        if (eff_shadows == 1) {
+            poke_ret_i32(0xDA7264, 0);      // RemapContactShadowQuality: Off
+            poke_ret_i32(0xDA79D0, 0);      // RemapShadowQuality: Off
+            poke_ret_i32(0xDA79DC, 1);      // RemapShadowCount: 1
+            poke_ret_i32(0xDA79F4, 1);      // RemapShadowUpdate: Static
+        } else {
+            int shd_q = (eff_shadows == 2) ? 1 : (eff_shadows == 3 ? 2 : 3);
+            int shd_cnt = (eff_shadows >= 4) ? 2 : 1;
+            poke_ret_i32(0xDA7264, 1);      // RemapContactShadowQuality: High
+            poke_ret_i32(0xDA79D0, shd_q);  // RemapShadowQuality
+            poke_ret_i32(0xDA79DC, shd_cnt);// RemapShadowCount
+            poke_ret_i32(0xDA79F4, 2);      // RemapShadowUpdate: LastIsStatic (2) -> dynamic fighters + cached env
+        }
+
+        // 6) PostFX, Bloom & Tone Mapping (1=Off, 2=On)
+        if (eff_postfx == 1) {
+            poke_ret_i32(0xDA7840, 0);      // RemapPostFXQuality: Off
+        } else {
+            poke_ret_i32(0xDA7840, 1);      // RemapPostFXQuality: Base/On
+            // In LoadPostFXConfig (@0xDA8048): bypass throttle disable (0xDA8154) and force PostFX Quality = 2 (0xDA8170-0xDA8174)
+            poke32(0xDA8154, 0x14000004);   // b 0xDA8164 (bypass w9 = -1 disable branch)
+            poke32(0xDA8170, 0x52800049);   // mov w9, #2 (force PostFX Quality = 2: Bloom + ToneMapping + ColorGrading + FXAA)
+            poke32(0xDA8174, 0x14000003);   // b 0xDA8180
+        }
+
+        // 7) Planar Reflections & MSAA Anti-Aliasing
+        // Note: In Deferred Rendering (5 G-Buffers), hardware MSAA multiplies bandwidth by Nx while PostFX already runs FXAA.
+        int refl_val = (eff_refl == 1) ? -1 : (eff_refl == 2 ? 0 : 1);
+        poke_ret_i32(0xDA74DC, refl_val);   // RemapPlanarReflectionQuality (-1=Off, 0=Low, 1=High)
+        poke_ret_i32(0xDA83A8, eff_msaa);   // GetMSAA (1=Off, 2=2x, 4=4x, 8=8x)
+        poke_ret_i32(0xDA8414, (eff_msaa >= 2) ? 2 : 1); // GetPlanarReflectionMSAA
+
+        // 8) Anisotropic Texture Filtering (1=Off, 2=ForceEnable)
+        if (eff_filter == 1) {
+            poke_ret_i32(0xDA7298, 0);      // RemapAnisotropicFiltering: Disable
+            poke32(0xDA6BA0, 0x2A1F03E0);   // mov w0, wzr
+        } else {
+            poke_ret_i32(0xDA7298, 1);      // RemapAnisotropicFiltering: Enable
+            poke32(0xDA6BA0, 0x52800040);   // mov w0, #2 (AnisotropicFiltering.ForceEnable)
+        }
+
+        // 9) PBR Material Maximum Shader LOD (Full 1500 LOD fidelity)
+        // In PerformanceManager.ApplyWhenSceneChanges: bypass low-LOD 100 branch
+        poke32(0xDA6940, 0x14000003);   // cbz w9, #0xDA694C -> b 0xDA694C (always read full LOD @ [x8, #0x10])
+
+        // 10) Disable Low-End & Low-Memory Device Throttling
+        poke_ret_i32(0xDA7BC0, 0);      // IsLowMemoryDevice: false
+        poke_ret_i32(0xDA7CA4, 0);      // IsSlowDevice: false
+
+        // 11) Character Damage System (Battle damage textures, dents, scratches & smoke)
+        poke32(0xDA6640, 0xD503201F);   // PerformanceManager.ApplyOnce: nop cbnz w9, 0xDA66C8 -> force CharacterDamageManager.Init
+        poke32(0xD19E2C, 0xD503201F);   // CharacterDamageManager.Init (@0xD19E2C): nop tbz w0, #0, 0xD19EF8 -> force enable & allocate texture pool
+
+        // 12) PerformanceManager.ApplyWhenSceneChanges (@0xDA68E4): Force scene-loaded particle/trail quality
+        uint32_t mov_w21_fx = (fx_val == 0) ? 0x2A1F03F5u : (0x52800015u | ((uint32_t)fx_val << 5));
+        poke32(0xDA6978, mov_w21_fx);   // force EBParticlePal.quality
+        poke32(0xDA69F4, mov_w21_fx);   // force TrailQuality
     }
-
-    // 4) Particle, Trail & Flare Quality (1=Low->0, 2=Med->1, 3=High->2)
-    int fx_val = (eff_fx == 1) ? 0 : (eff_fx == 2 ? 1 : 2);
-    poke_ret_i32(0xDA7230, fx_val);     // RemapParticleQuality
-    poke_ret_i32(0xDA74F0, fx_val);     // GetParticlePalQuality
-    poke_ret_i32(0xDA7240, fx_val);     // RemapTrailQuality
-    poke_ret_i32(0xDA7628, fx_val);     // GetTrailQuality
-    poke_ret_i32(0xDA7254, fx_val);     // RemapLensFlareQuality
-
-    // 5) Contact Shadows & Realtime Shadows (1=Off, 2=Low, 3=Med, 4=High; LastIsStatic=2 caches static env shadows)
-    if (eff_shadows == 1) {
-        poke_ret_i32(0xDA7264, 0);      // RemapContactShadowQuality: Off
-        poke_ret_i32(0xDA79D0, 0);      // RemapShadowQuality: Off
-        poke_ret_i32(0xDA79DC, 1);      // RemapShadowCount: 1
-        poke_ret_i32(0xDA79F4, 1);      // RemapShadowUpdate: Static
-    } else {
-        int shd_q = (eff_shadows == 2) ? 1 : (eff_shadows == 3 ? 2 : 3);
-        int shd_cnt = (eff_shadows >= 4) ? 2 : 1;
-        poke_ret_i32(0xDA7264, 1);      // RemapContactShadowQuality: High
-        poke_ret_i32(0xDA79D0, shd_q);  // RemapShadowQuality
-        poke_ret_i32(0xDA79DC, shd_cnt);// RemapShadowCount
-        poke_ret_i32(0xDA79F4, 2);      // RemapShadowUpdate: LastIsStatic (2) -> dynamic fighters + cached env
-    }
-
-    // 6) PostFX, Bloom & Tone Mapping (1=Off, 2=On)
-    if (eff_postfx == 1) {
-        poke_ret_i32(0xDA7840, 0);      // RemapPostFXQuality: Off
-    } else {
-        poke_ret_i32(0xDA7840, 1);      // RemapPostFXQuality: Base/On
-        // In LoadPostFXConfig (@0xDA8048): bypass throttle disable (0xDA8154) and force PostFX Quality = 2 (0xDA8170-0xDA8174)
-        poke32(0xDA8154, 0x14000004);   // b 0xDA8164 (bypass w9 = -1 disable branch)
-        poke32(0xDA8170, 0x52800049);   // mov w9, #2 (force PostFX Quality = 2: Bloom + ToneMapping + ColorGrading + FXAA)
-        poke32(0xDA8174, 0x14000003);   // b 0xDA8180
-    }
-
-    // 7) Planar Reflections & MSAA Anti-Aliasing
-    // Note: In Deferred Rendering (5 G-Buffers), hardware MSAA multiplies bandwidth by Nx while PostFX already runs FXAA.
-    int refl_val = (eff_refl == 1) ? -1 : (eff_refl == 2 ? 0 : 1);
-    poke_ret_i32(0xDA74DC, refl_val);   // RemapPlanarReflectionQuality (-1=Off, 0=Low, 1=High)
-    poke_ret_i32(0xDA83A8, eff_msaa);   // GetMSAA (1=Off, 2=2x, 4=4x, 8=8x)
-    poke_ret_i32(0xDA8414, (eff_msaa >= 2) ? 2 : 1); // GetPlanarReflectionMSAA
-
-    // 8) Anisotropic Texture Filtering (1=Off, 2=ForceEnable)
-    if (eff_filter == 1) {
-        poke_ret_i32(0xDA7298, 0);      // RemapAnisotropicFiltering: Disable
-        poke32(0xDA6BA0, 0x2A1F03E0);   // mov w0, wzr
-    } else {
-        poke_ret_i32(0xDA7298, 1);      // RemapAnisotropicFiltering: Enable
-        poke32(0xDA6BA0, 0x52800040);   // mov w0, #2 (AnisotropicFiltering.ForceEnable)
-    }
-
-    // 9) PBR Material Maximum Shader LOD (Full 1500 LOD fidelity)
-    // In PerformanceManager.ApplyWhenSceneChanges: bypass low-LOD 100 branch
-    poke32(0xDA6940, 0x14000003);   // cbz w9, #0xDA694C -> b 0xDA694C (always read full LOD @ [x8, #0x10])
-
-    // 10) Disable Low-End & Low-Memory Device Throttling
-    poke_ret_i32(0xDA7BC0, 0);      // IsLowMemoryDevice: false
-    poke_ret_i32(0xDA7CA4, 0);      // IsSlowDevice: false
-
-    // 11) Character Damage System (Battle damage textures, dents, scratches & smoke)
-    poke32(0xDA6640, 0xD503201F);   // PerformanceManager.ApplyOnce: nop cbnz w9, 0xDA66C8 -> force CharacterDamageManager.Init
-    poke32(0xD19E2C, 0xD503201F);   // CharacterDamageManager.Init (@0xD19E2C): nop tbz w0, #0, 0xD19EF8 -> force enable & allocate texture pool
-
-    // 12) PerformanceManager.ApplyWhenSceneChanges (@0xDA68E4): Force scene-loaded particle/trail quality
-    uint32_t mov_w21_fx = (fx_val == 0) ? 0x2A1F03F5u : (0x52800015u | ((uint32_t)fx_val << 5));
-    poke32(0xDA6978, mov_w21_fx);   // force EBParticlePal.quality
-    poke32(0xDA69F4, mov_w21_fx);   // force TrailQuality
 
     // 13) Global hooks on Application.set_targetFrameRate (@0x1B46108), QualitySettings.set_vSyncCount (@0x16A71C0),
     // and Time.set_fixedDeltaTime (@0x16B6D0C) for high-framerate physics decoupling

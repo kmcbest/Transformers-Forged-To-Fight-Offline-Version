@@ -3,7 +3,7 @@ import copy
 import sys
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -46,21 +46,75 @@ def commit_obj_typetree(obj, tree_data):
         obj.write_typetree(tree_data)
 
 
-def recolor_to_dark_gunmetal(img: Image.Image, sat_keep: float = 0.10, gamma: float = 1.25, scale: float = 0.42) -> Image.Image:
-    """Recolor Grindor's pale sky-blue/white textures to Blackout's dark charcoal gunmetal grey."""
+BLACKOUT_SLATE_TARGET_RGB = np.array([139.0, 146.0, 152.0], dtype=np.float32)  # #8B9298
+GRINDOR_MISSILE_MESH_PID = -4213284793070824839
+
+
+def build_mesh_uv_mask(sf, mesh_pid: int, width: int, height: int, dilate_px: int = 6) -> np.ndarray:
+    """Rasterize all UV triangles of a Mesh into a boolean pixel mask (top-left PNG coords)."""
+    mask_img = Image.new("L", (width, height), 0)
+    if mesh_pid not in sf.objects:
+        return np.zeros((height, width), dtype=bool)
+    draw = ImageDraw.Draw(mask_img)
+    obj_txt = sf.objects[mesh_pid].read().export()
+    uvs = []
+    for line in obj_txt.splitlines():
+        if line.startswith("vt "):
+            parts = line.split()
+            u, v = float(parts[1]), float(parts[2])
+            uvs.append((u * width, (1.0 - v) * height))
+        elif line.startswith("f "):
+            tri = []
+            for tok in line.split()[1:]:
+                comps = tok.split("/")
+                if len(comps) >= 2 and comps[1]:
+                    vt_idx = int(comps[1]) - 1
+                    if 0 <= vt_idx < len(uvs):
+                        tri.append(uvs[vt_idx])
+            if len(tri) >= 3:
+                for i in range(1, len(tri) - 1):
+                    draw.polygon([tri[0], tri[i], tri[i + 1]], fill=255)
+    if dilate_px > 0:
+        mask_img = mask_img.filter(ImageFilter.MaxFilter(dilate_px * 2 + 1))
+    return np.array(mask_img) > 127
+
+
+def _map_slate_armor(lum: np.ndarray, src_ref: float, gamma: float, target_rgb: np.ndarray = BLACKOUT_SLATE_TARGET_RGB) -> np.ndarray:
+    """Map grayscale luminance smoothly around target_rgb (#8B9298) preserving panel wear & highlights."""
+    rel = np.clip(lum / src_ref, 0.0, 1.6)
+    curved = np.power(rel, gamma)
+    return np.clip(curved[:, :, None] * target_rgb[None, None, :], 0.0, 255.0)
+
+
+def recolor_to_slate_grey(
+    img: Image.Image,
+    tex_name: str,
+    missile_mask: np.ndarray | None = None,
+) -> Image.Image:
+    """Recolor ONLY Grindor's sky-blue outer main armor & fuselage shell to #8B9298;
+    keep inner mechanical frame, neutral silver/dark details, and wpns_a (rotors/weapons/missiles)
+    100% untouched original Grindor donor pixels.
+    """
     rgba = img.convert("RGBA")
-    arr = np.array(rgba, dtype=np.float32) / 255.0
+    if tex_name == "cha_grindor_cin_rotf_wpns_a":
+        return rgba
+
+    arr = np.array(rgba, dtype=np.float32)
     rgb = arr[:, :, :3]
     alpha = arr[:, :, 3:4]
 
-    lum = 0.299 * rgb[:, :, 0:1] + 0.587 * rgb[:, :, 1:2] + 0.114 * rgb[:, :, 2:3]
-    desat = lum + (rgb - lum) * sat_keep
-    desat = np.clip(desat, 0.0, 1.0)
-    dark = (np.power(desat, gamma)) * scale
-    dark = np.clip(dark, 0.0, 1.0)
+    r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
+    lum = 0.299 * r + 0.587 * g + 0.114 * b
+    blue_excess = b - r
 
-    out = np.concatenate([dark, alpha], axis=2)
-    return Image.fromarray((out * 255.0 + 0.5).astype(np.uint8), mode="RGBA")
+    # Clean bimodal separation in Grindor textures: inner metal/seams have (B-R) < 6,
+    # while painted sky-blue outer armor/fuselage panels have (B-R) >= 12.
+    armor_mask = np.clip((blue_excess - 6.0) / 10.0, 0.0, 1.0) * np.clip((lum - 85.0) / 35.0, 0.0, 1.0)
+    slate_rgb = _map_slate_armor(lum, src_ref=168.0, gamma=1.15)
+    out_rgb = (1.0 - armor_mask[:, :, None]) * rgb + armor_mask[:, :, None] * slate_rgb
+
+    out_rgba = np.concatenate([np.clip(out_rgb, 0.0, 255.0), alpha], axis=2)
+    return Image.fromarray((out_rgba + 0.5).astype(np.uint8), mode="RGBA")
 
 
 def fix_cfxp_material_for_local(mat_tree: dict):
@@ -487,7 +541,9 @@ def generate_blackout_assets(output_dir: str = "assets_redeco") -> None:
     replace_str_in_tree(pref_tree, old_cab, new_cab)
     commit_obj_typetree(pref_obj, pref_tree)
 
-    # 6. Recolor & Inject Dark Gunmetal Grey Textures (skip newly grafted FX textures!)
+    # 6. Recolor & Inject #8B9298 Slate-Grey Textures (keep Grindor donor missiles; skip grafted FX textures!)
+    missile_mask = build_mesh_uv_mask(g_sf, GRINDOR_MISSILE_MESH_PID, 1024, 1024, dilate_px=3)
+    print(f"[*] Rasterized Grindor missile UV mask: {int(missile_mask.sum()):,} px preserved as donor colors")
     grafted_set = set(grafted_pids)
     recolor_targets = {"cha_grindor_cin_rotf_main_a", "tform_misc_A", "cha_grindor_cin_rotf_wpns_a"}
     for pid, obj in list(g_sf.objects.items()):
@@ -498,12 +554,16 @@ def generate_blackout_assets(output_dir: str = "assets_redeco") -> None:
             if tex_name in recolor_targets:
                 tex = obj.read()
                 orig_img = tex.image
-                dark_img = recolor_to_dark_gunmetal(orig_img, sat_keep=0.10, gamma=1.25, scale=0.42)
-                dark_img.save(preview_dir / f"blackout_{tex_name}.png")
-                tex.image = dark_img
+                slate_img = recolor_to_slate_grey(
+                    orig_img,
+                    tex_name=tex_name,
+                    missile_mask=missile_mask if tex_name == "cha_grindor_cin_rotf_wpns_a" else None,
+                )
+                slate_img.save(preview_dir / f"blackout_{tex_name}.png")
+                tex.image = slate_img
                 tex.save()
-                arr = np.array(dark_img, dtype=np.float32)[:, :, :3]
-                print(f"[+] Recolored {tex_name} -> dark gunmetal (mean RGB={arr.mean(axis=(0,1)).round(1).tolist()})")
+                arr = np.array(slate_img, dtype=np.float32)[:, :, :3]
+                print(f"[+] Recolored {tex_name} -> #8B9298 slate grey (mean RGB={arr.mean(axis=(0,1)).round(1).tolist()})")
             else:
                 tree = obj.read_typetree()
                 replace_str_in_tree(tree, old_cab, new_cab)
@@ -613,11 +673,71 @@ def generate_blackout_assets(output_dir: str = "assets_redeco") -> None:
     print("[+] Blackout assetbundle generation complete!")
 
 
+def recolor_existing_bundle(output_dir: str = "assets_redeco") -> None:
+    """Surgical texture-only update: replace the 3 chassis/weapon diffuse textures inside an existing
+    S1-patched blackout_cin_tf.assetbundle using pristine Grindor donor textures, leaving all
+    animations, audio, projectiles, FX, and MoveSets untouched.
+    """
+    out_dir = Path(output_dir)
+    target_bundle = out_dir / "blackout_cin_tf.assetbundle"
+    grindor_bundle_path = Path("extracted_apk/assets/assetpack/grindor_cin_rotf_odr/grindor_cin_rotf.assetbundle")
+    if not target_bundle.exists():
+        raise FileNotFoundError(f"Target bundle not found: {target_bundle}")
+
+    preview_dir = Path("build/blackout_textures")
+    preview_dir.mkdir(parents=True, exist_ok=True)
+
+    g_env = UnityPy.load(str(grindor_bundle_path))
+    g_sf = list(g_env.assets)[0]
+    missile_mask = build_mesh_uv_mask(g_sf, GRINDOR_MISSILE_MESH_PID, 1024, 1024, dilate_px=3)
+    print(f"[*] Rasterized Grindor missile UV mask: {int(missile_mask.sum()):,} px preserved as donor colors")
+
+    recolor_targets = {"cha_grindor_cin_rotf_main_a", "tform_misc_A", "cha_grindor_cin_rotf_wpns_a"}
+    recolored_imgs = {}
+    for obj in g_sf.objects.values():
+        if obj.type.name == "Texture2D":
+            tex = obj.read()
+            if tex.m_Name in recolor_targets:
+                slate_img = recolor_to_slate_grey(
+                    tex.image,
+                    tex_name=tex.m_Name,
+                    missile_mask=missile_mask if tex.m_Name == "cha_grindor_cin_rotf_wpns_a" else None,
+                )
+                slate_img.save(preview_dir / f"blackout_{tex.m_Name}.png")
+                recolored_imgs[tex.m_Name] = slate_img
+                arr = np.array(slate_img, dtype=np.float32)[:, :, :3]
+                print(f"[+] Prepared {tex.m_Name} -> #8B9298 slate grey (mean RGB={arr.mean(axis=(0,1)).round(1).tolist()})")
+
+    b_env = UnityPy.load(str(target_bundle))
+    b_bf = list(b_env.files.values())[0]
+    b_sf = list(b_env.assets)[0]
+    updated = []
+    for obj in b_sf.objects.values():
+        if obj.type.name == "Texture2D":
+            tex = obj.read()
+            if tex.m_Name in recolored_imgs:
+                tex.image = recolored_imgs[tex.m_Name]
+                tex.save()
+                updated.append(tex.m_Name)
+
+    assert set(updated) == recolor_targets, f"Missing target textures in {target_bundle}: got {updated}"
+    target_bundle.write_bytes(b_bf.save(packer="lz4"))
+    print(f"[+] Updated {len(updated)} diffuse textures in {target_bundle} ({target_bundle.stat().st_size:,} bytes, packer='lz4')")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Generate Blackout (眩晕) composite assets.")
     parser.add_argument("--output", "-o", default="assets_redeco", help="Output directory")
+    parser.add_argument(
+        "--recolor-only",
+        action="store_true",
+        help="Only recolor the 3 body/weapon Texture2Ds inside existing blackout_cin_tf.assetbundle (preserves S1 patches)",
+    )
     args = parser.parse_args()
-    generate_blackout_assets(output_dir=args.output)
+    if args.recolor_only:
+        recolor_existing_bundle(output_dir=args.output)
+    else:
+        generate_blackout_assets(output_dir=args.output)
 
 
 if __name__ == "__main__":

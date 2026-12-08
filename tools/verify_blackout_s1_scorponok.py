@@ -1,6 +1,7 @@
 import json
 import sys
 from pathlib import Path
+import numpy as np
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -66,6 +67,24 @@ def verify_all():
                 assert pid in plib_pids, f"Root {gname} (PID {pid}) not registered in PrefabLib"
     assert len(found_targets) == 3, f"Expected 3 target roots, found {found_targets}"
     print(f"  [Injected Roots Verified] {found_targets}")
+
+    # 5. Verify #8B9298 Slate Grey outer armor & untouched Grindor wpns/inner frame
+    main_tex = sf_b.objects[-527106191474585865].read()
+    m_arr = np.array(main_tex.image.convert("RGB"), dtype=np.float32)
+    g_env = UnityPy.load("extracted_apk/assets/assetpack/grindor_cin_rotf_odr/grindor_cin_rotf.assetbundle")
+    g_sf = list(g_env.assets)[0]
+    g_main = np.array(g_sf.objects[-527106191474585865].read().image.convert("RGB"), dtype=np.float32)
+    g_blue = (g_main[:, :, 2] - g_main[:, :, 0]) >= 14.0
+    armor_med = np.median(m_arr[g_blue], axis=0)
+    print(f"  [Main Outer Armor #8B9298] median={armor_med.round(1).tolist()} (target [139, 146, 152])")
+    assert 125.0 <= armor_med.mean() <= 158.0, f"Armor out of #8B9298 range: {armor_med}"
+
+    wpns_tex = sf_b.objects[6239694728433603131].read()
+    w_arr = np.array(wpns_tex.image.convert("RGB"), dtype=np.float32)
+    gw_arr = np.array(g_sf.objects[6239694728433603131].read().image.convert("RGB"), dtype=np.float32)
+    diff_wpns = np.abs(w_arr - gw_arr).mean()
+    print(f"  [Donor Weapons/Rotors/Missiles] whole wpns_a mean abs delta vs Grindor = {diff_wpns:.2f}")
+    assert diff_wpns < 6.0, f"wpns_a diverged from Grindor donor (delta={diff_wpns:.2f})!"
 
     print("\n=== [2/3] VERIFYING MOVES ASSETBUNDLE ===")
     m_path = Path("assets_redeco/moves.assetbundle")

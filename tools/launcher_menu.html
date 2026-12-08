@@ -997,6 +997,10 @@
 
     .launcher-tab.active,.graphics-presets button.active { color:var(--cyan); border-color:var(--cyan); background:#102b40; box-shadow:0 0 8px rgba(0,229,255,0.22); }
 
+    .launcher-tab.disabled,.launcher-tab:disabled { opacity:0.42; cursor:not-allowed; border-color:#1e293b; color:#64748b; background:#09111f; }
+
+    .graphics-panel.is-disabled { opacity:0.48; pointer-events:none; }
+
     .graphics-panel { display:none; flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; padding:12px 16px; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
 
     .graphics-presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
@@ -1142,7 +1146,7 @@
     <section class="credit-strip" aria-label="Contributors">
       <div class="credit-item"><span class="credit-label" data-i18n="credit_kmc">Mod开发：</span><a class="credit-link" href="https://kmc.is-a.bot/" title="https://kmc.is-a.bot/" rel="noopener noreferrer">kmc ↗</a></div>
       <div class="credit-item"><span class="credit-label" data-i18n="credit_neil">画质指导</span><a class="credit-link" href="https://github.com/neilhorn233" title="https://github.com/neilhorn233" rel="noopener noreferrer">neilhorn233 ↗</a></div>
-      <div class="credit-item"><span class="credit-label" data-i18n="credit_design">内容设计</span><span class="credit-value">𝕽𝖎𝖓𝕽𝖎𝖓</span></div>
+      <div class="credit-item"><span class="credit-label" data-i18n="credit_design">内容设计</span><span class="credit-value">RinRin</span></div>
       <div class="credit-item"><span class="credit-label" data-i18n="credit_creative">创意指导：</span><span class="credit-value" data-i18n="credit_creative_names">風壓、康刻尔</span></div>
     </section>
 
@@ -1355,9 +1359,15 @@
               <span class="dot" style="background: var(--cyan);"></span>
               <span data-i18n="fps_title">画质与帧率</span>
             </div>
-            <span class="current-val game-font" id="txt-fps-val">苹果画质 · 60 FPS</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="current-val game-font" id="txt-fps-val">苹果画质 · 60 FPS</span>
+              <label class="switch" title="画质与特效总开关">
+                <input type="checkbox" id="chk-graphics-presets" onchange="toggleGraphicsPresets(this.checked)" checked>
+                <span class="slider purple-switch"></span>
+              </label>
+            </div>
           </div>
-          <div class="step-slider-group">
+          <div class="step-slider-group" id="fps-group-presets">
             <div class="step-range-track steps-5">
               <input type="range" id="rng-fps" class="step-range" min="0" max="4" step="1" value="2" oninput="setQualityFpsStep(this.value)" aria-label="画质与帧率">
             </div>
@@ -1378,6 +1388,28 @@
                 <span class="tick-name c-red" data-i18n="qfps_ultra">极限 120帧</span>
               </button>
             </div>
+          </div>
+          <div class="step-slider-group" id="fps-group-legacy" style="display:none;">
+            <div class="step-range-track steps-4">
+              <input type="range" id="rng-fps-legacy" class="step-range" min="0" max="3" step="1" value="1" oninput="setFpsStep(this.value)" aria-label="画面帧率上限">
+            </div>
+            <div class="range-ticks cols-4">
+              <button type="button" class="range-tick" data-step="0" onclick="setFps(30)">
+                <span class="tick-name c-green game-font" data-i18n="fps_30">30 帧</span>
+              </button>
+              <button type="button" class="range-tick active" data-step="1" onclick="setFps(60)">
+                <span class="tick-name c-cyan game-font" data-i18n="fps_60">60 帧</span>
+              </button>
+              <button type="button" class="range-tick" data-step="2" onclick="setFps(120)">
+                <span class="tick-name c-purple game-font" data-i18n="fps_120">120 帧</span>
+              </button>
+              <button type="button" class="range-tick" data-step="3" onclick="setFps(144)">
+                <span class="tick-name c-cyan game-font" data-i18n="fps_144">144 帧</span>
+              </button>
+            </div>
+          </div>
+          <div class="card-hint" id="txt-fps-master-hint" style="font-size: 11px; color: var(--text-dim); line-height: 1.35; margin-top: 5px;">
+            开启：启用5档画质/火花预设及「画质设置」细调
           </div>
         </div>
 
@@ -1788,6 +1820,8 @@
 
       fx_spark_tier: 0,
 
+      enable_graphics_presets: true,
+
       target_fps: 60,
 
       log_level: 0,
@@ -1897,6 +1931,10 @@
         cmdr_hint: "替换系统默认代号 · 基地主页、战报结算与档案即时同步",
 
         fps_title: "画质与帧率",
+        fps_legacy_prefix: "旧版兼容基线",
+        gfx_master_on_hint: "开启：启用5档画质/火花预设及「画质设置」细调",
+        gfx_master_off_hint: "关闭（防花屏兼容）：回退原基线画质并禁用详细菜单，仅调节帧率",
+        tab_graphics_disabled: "画质设置 (已禁用)",
         qfps_smooth: "省电 30帧",
         qfps_stock: "原版 30帧",
         qfps_apple: "苹果 60帧",
@@ -2070,6 +2108,10 @@
         cmdr_hint: "Overrides default name· Syncs to base, results & profile",
 
         fps_title: "Quality & Frame Rate",
+        fps_legacy_prefix: "Legacy 35e943 Base",
+        gfx_master_on_hint: "On: 5-tier quality/spark presets & Graphics tab enabled",
+        gfx_master_off_hint: "Off (Anti-Glitch Legacy): 35e943 baseline; Graphics tab disabled",
+        tab_graphics_disabled: "Graphics (Disabled)",
         qfps_smooth: "Saver 30",
         qfps_stock: "Stock 30",
         qfps_apple: "iOS 60",
@@ -2228,6 +2270,8 @@
 
       updateFpsDisplay();
 
+      syncGraphicsMasterState();
+
       updateLogLevelDisplay();
 
       updateAiDiffDisplay();
@@ -2384,9 +2428,13 @@
 
     function updateFpsDisplay() {
       const fps = config.target_fps;
-      const preset = detectGraphicsPreset();
       const txt = document.getElementById('txt-fps-val');
       const dict = i18n[currentLang] || i18n.zh;
+      if (!config.enable_graphics_presets) {
+        txt.textContent = (dict.fps_legacy_prefix || '旧版兼容基线') + ' · ' + fps + ' FPS';
+        return;
+      }
+      const preset = detectGraphicsPreset();
       const labelMap = {
         smooth: dict.gfx_smooth || '竞技场省电',
         stock: dict.gfx_stock || '跟随原版',
@@ -2546,13 +2594,21 @@
 
     }
 
+    function setFpsStep(step) {
+      const idx = parseInt(step, 10);
+      const fps = FPS_STEPS[(idx >= 0 && idx < FPS_STEPS.length) ? idx : 1];
+      setFps(fps);
+    }
+
     function setQualityFpsStep(step) {
+      if (!config.enable_graphics_presets) return;
       const idx = parseInt(step, 10);
       const preset = QUALITY_FPS_STEPS[(idx >= 0 && idx < QUALITY_FPS_STEPS.length) ? idx : 2];
       setQualityFpsPreset(preset);
     }
 
     function setQualityFpsPreset(preset) {
+      if (!config.enable_graphics_presets) return;
       const validPreset = QUALITY_FPS_STEPS.includes(preset) ? preset : 'apple_cool';
       const fps = PRESET_FPS_MAP[validPreset] || 60;
       config.target_fps = fps;
@@ -2563,6 +2619,50 @@
       const num = parseInt(fps, 10);
       const validFps = FPS_STEPS.includes(num) ? num : 60;
       config.target_fps = validFps;
+      syncQualityFpsCard();
+      updateJsonPreview();
+    }
+
+    function syncGraphicsMasterState() {
+      const on = config.enable_graphics_presets !== false;
+      const chk = document.getElementById('chk-graphics-presets');
+      if (chk) chk.checked = on;
+
+      const grpPresets = document.getElementById('fps-group-presets');
+      const grpLegacy = document.getElementById('fps-group-legacy');
+      if (grpPresets) grpPresets.style.display = on ? '' : 'none';
+      if (grpLegacy) grpLegacy.style.display = on ? 'none' : '';
+
+      const tabGfx = document.getElementById('tab-graphics');
+      const dict = i18n[currentLang] || i18n.zh;
+      if (tabGfx) {
+        tabGfx.disabled = !on;
+        tabGfx.classList.toggle('disabled', !on);
+        tabGfx.textContent = on ? (dict.tab_graphics || '画质设置') : (dict.tab_graphics_disabled || '画质设置 (已禁用)');
+      }
+
+      const gfxPanel = document.getElementById('graphics-panel');
+      if (gfxPanel) {
+        gfxPanel.classList.toggle('is-disabled', !on);
+        gfxPanel.querySelectorAll('select, button').forEach(el => {
+          el.disabled = !on;
+        });
+        if (!on && gfxPanel.style.display === 'block') {
+          setLauncherTab('battle');
+        }
+      }
+
+      const hint = document.getElementById('txt-fps-master-hint');
+      if (hint) {
+        hint.textContent = on
+          ? (dict.gfx_master_on_hint || '开启：启用5档画质/火花预设及「画质设置」细调')
+          : (dict.gfx_master_off_hint || '关闭（防花屏兼容）：回退原基线画质并禁用详细菜单，仅调节帧率');
+      }
+    }
+
+    function toggleGraphicsPresets(enabled) {
+      config.enable_graphics_presets = !!enabled;
+      syncGraphicsMasterState();
       syncQualityFpsCard();
       updateJsonPreview();
     }
@@ -2655,6 +2755,8 @@
 
     function resetDefaults() {
 
+      config.enable_graphics_presets = true;
+      syncGraphicsMasterState();
       setQualityFpsPreset('apple_cool');
 
       document.getElementById('inp-commander').value = 'Commander';
@@ -2789,6 +2891,10 @@
 
     function setLauncherTab(tab) {
 
+      if (tab === 'graphics' && !config.enable_graphics_presets) {
+        tab = 'battle';
+      }
+
       document.getElementById('battle-panel').style.display = tab === 'battle' ? 'grid' : 'none';
 
       document.getElementById('graphics-panel').style.display = tab === 'graphics' ? 'block' : 'none';
@@ -2802,11 +2908,13 @@
     function syncQualityFpsCard() {
       const preset = detectGraphicsPreset();
       const idx = preset ? QUALITY_FPS_STEPS.indexOf(preset) : -1;
-      syncRangeTicks('card-fps', 'rng-fps', idx >= 0 ? idx : 2);
+      syncRangeTicks('fps-group-presets', 'rng-fps', idx >= 0 ? idx : 2);
       if (idx < 0) {
-        const card = document.getElementById('card-fps');
-        if (card) card.querySelectorAll('.range-tick').forEach(b => b.classList.remove('active'));
+        const grp = document.getElementById('fps-group-presets');
+        if (grp) grp.querySelectorAll('.range-tick').forEach(b => b.classList.remove('active'));
       }
+      const legIdx = FPS_STEPS.indexOf(Number(config.target_fps));
+      syncRangeTicks('fps-group-legacy', 'rng-fps-legacy', legIdx >= 0 ? legIdx : 1);
       document.querySelectorAll('.graphics-presets button[data-preset]').forEach(btn => {
         btn.classList.toggle('active', preset !== null && btn.getAttribute('data-preset') === preset);
       });
@@ -2975,6 +3083,9 @@
 
           loadGraphicsSettings(parsed);
 
+          config.enable_graphics_presets = (parsed.enable_graphics_presets !== undefined) ? !!parsed.enable_graphics_presets : true;
+          syncGraphicsMasterState();
+
           if (parsed.commander_name) {
 
             document.getElementById('inp-commander').value = parsed.commander_name;
@@ -3091,6 +3202,8 @@
 
         } else {
 
+          config.enable_graphics_presets = true;
+          syncGraphicsMasterState();
           setQualityFpsPreset('apple_cool');
 
         }

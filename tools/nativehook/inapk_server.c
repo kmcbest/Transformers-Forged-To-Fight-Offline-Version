@@ -350,6 +350,7 @@ typedef struct {
     int fx_spark_tier;
     int graphics_lighting;
     int graphics_added_lights;
+    int enable_graphics_presets;
 } UserSettings;
 
 static UserSettings g_user_settings = {
@@ -381,7 +382,8 @@ static UserSettings g_user_settings = {
     .graphics_glow = 0,
     .fx_spark_tier = 0,
     .graphics_lighting = 0,
-    .graphics_added_lights = 0
+    .graphics_added_lights = 0,
+    .enable_graphics_presets = 1
 };
 static int g_settings_loaded = 0;
 
@@ -544,6 +546,14 @@ static void load_user_settings(void) {
                 parse_json_int_range(buf, "\"fx_spark_tier\"", &g_user_settings.fx_spark_tier, 0, 2);
                 parse_json_int_range(buf, "\"graphics_lighting\"", &g_user_settings.graphics_lighting, 0, 2);
                 parse_json_int_range(buf, "\"graphics_added_lights\"", &g_user_settings.graphics_added_lights, 0, 3);
+                char *egp = strstr(buf, "\"enable_graphics_presets\"");
+                if (egp) {
+                    char *c = strchr(egp, ':');
+                    if (c) {
+                        while (*c && (*c == ':' || isspace((unsigned char)*c))) c++;
+                        g_user_settings.enable_graphics_presets = (!strncmp(c, "true", 4) || *c == '1') ? 1 : 0;
+                    }
+                }
                 g_settings_loaded = 1;
                 return;
             }
@@ -655,6 +665,10 @@ int tftf_get_graphics_lighting(void) {
 int tftf_get_graphics_added_lights(void) {
     if (!g_settings_loaded) load_user_settings();
     return g_user_settings.graphics_added_lights;
+}
+int tftf_get_enable_graphics_presets(void) {
+    if (!g_settings_loaded) load_user_settings();
+    return g_user_settings.enable_graphics_presets;
 }
 
 int tftf_get_player_invincible(void) {

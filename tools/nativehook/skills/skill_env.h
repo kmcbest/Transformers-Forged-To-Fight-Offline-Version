@@ -94,6 +94,7 @@ void skill_prowl_finish_charge(int player_index, const char* reason);
 // 重击状态实时查询 (包括蓄力与飞行/动作全程)
 int skill_is_heavy_attacking(int player_index);
 int skill_is_current_hit_last(void);
+int skill_get_current_hit_index(void);
 
 // 特殊技状态实时查询 (0=未放, 1=正在释放 S1/S2/S3)
 int skill_is_special_attacking(int player_index);

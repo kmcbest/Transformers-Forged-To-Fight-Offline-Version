@@ -46,6 +46,7 @@ int tftf_get_graphics_glow(void);
 int tftf_get_fx_spark_tier(void);
 int tftf_get_graphics_lighting(void);
 int tftf_get_graphics_added_lights(void);
+int tftf_get_enable_graphics_presets(void);
 void tftf_reload_user_settings(void);
 
 int tftf_quest_is_leisure(void);

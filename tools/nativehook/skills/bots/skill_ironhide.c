@@ -8,6 +8,9 @@
 static int s_ironhide_burned_this_hit[2] = {0, 0};
 static int s_obliteration_used[2] = {0, 0};
 static int s_obliteration_active[2] = {0, 0};
+static int s_oblit_rolled_this_sp[2] = {0, 0};
+static int s_oblit_last_hit_seen[2] = {0, 0};
+static uint64_t s_oblit_grace_end_ms[2] = {0, 0};
 static uint64_t s_ironhide_gs_sp2_armor_ms[2] = {0, 0};
 
 static inline int is_movie_ironhide(const char* bid) {
@@ -26,6 +29,23 @@ static inline int is_movie_missile_hit(const SkillHitContext* ctx) {
     return 0;
 }
 
+static void ironhide_consume_obliteration(int p, const char* reason) {
+    if (p < 0 || p >= 2) return;
+    if (s_obliteration_active[p] || skill_has_buff(p, "ironhide_sig_obliteration")) {
+        int sp = s_obliteration_active[p];
+        s_obliteration_active[p] = 0;
+        s_oblit_last_hit_seen[p] = 0;
+        s_oblit_grace_end_ms[p] = 0;
+        skill_consume_buff(p, "ironhide_sig_obliteration", 99);
+        skill_log("IRONHIDE_CIN_OBLITERATION: P%d SP%d (%s) -> consumed Obliteration buff",
+                  p, sp, reason ? reason : "end");
+    } else {
+        s_obliteration_active[p] = 0;
+        s_oblit_last_hit_seen[p] = 0;
+        s_oblit_grace_end_ms[p] = 0;
+    }
+}
+
 static void ironhide_on_hit_begin(void) {
     s_ironhide_burned_this_hit[0] = 0;
     s_ironhide_burned_this_hit[1] = 0;
@@ -37,61 +57,98 @@ static void ironhide_on_fight_reset(int player_index) {
     if (player_index >= 0 && player_index < 2) {
         s_obliteration_used[player_index] = 0;
         s_obliteration_active[player_index] = 0;
+        s_oblit_rolled_this_sp[player_index] = 0;
+        s_oblit_last_hit_seen[player_index] = 0;
+        s_oblit_grace_end_ms[player_index] = 0;
         s_ironhide_gs_sp2_armor_ms[player_index] = 0;
     }
 }
 
-// 导弹暴击 (+100% 暴击率): 仅限电影铁皮的重击 / SP1 最后一击 / SP2 全部攻击
+static inline int is_movie_sp2_missile_hit_index(int hit_idx) {
+    return (hit_idx == 101 || hit_idx == 103 || hit_idx == 104 ||
+            hit_idx == 1   || hit_idx == 3   || hit_idx == 4);
+}
+
+// 导弹暴击 (+100% 暴击率): 仅限电影铁皮的重击 / SP1 最后一击 / SP2 第2、4、5击 (排除第1、3发子弹)
 static int ironhide_on_crit_chance_mod(int player_index, int atk_level, float* out_bonus) {
     if (player_index < 0 || player_index > 1 || !out_bonus) return 0;
     const char* bid = skill_get_bot_id(player_index);
     if (!is_movie_ironhide(bid)) return 0;
 
+    int hit_idx = skill_get_current_hit_index();
     int is_missile = 0;
-    if (atk_level == 4 || atk_level == 32) {
+    if (atk_level == 4) {
         is_missile = 1;
     } else if (atk_level == 16 && skill_is_current_hit_last()) {
+        is_missile = 1;
+    } else if (atk_level == 32 && is_movie_sp2_missile_hit_index(hit_idx)) {
         is_missile = 1;
     }
 
     if (is_missile) {
         *out_bonus += 1.00f;
-        skill_log("IRONHIDE_CIN: P%d missile crit +100%% (al=%d last=%d)",
-                  player_index, atk_level, skill_is_current_hit_last());
+        skill_log("IRONHIDE_CIN: P%d missile crit +100%% (al=%d last=%d) [hit=%d]",
+                  player_index, atk_level, skill_is_current_hit_last(), hit_idx);
         return 1;
     }
     return 0;
 }
 
 // [觉醒 - 抹杀 Obliteration]:
-// 仅在特殊技 (SP1/SP2/SP3) 最后一击且该击暴击时才进行 50% 概率检定；
-// 若未暴击则不参与骰子，若本次 50% 骰失败则下次特殊技仍可继续 ROLL；一旦触发则全场限 1 次 (+600% 暴击伤害即时作用于本次终击)
-static void ironhide_on_crit_rolled(int player_index, int atk_level, int is_last_hit, int is_crit) {
-    if (player_index < 0 || player_index > 1) return;
+// 每次特殊技 (SP1/SP2/SP3) 启动时 ROLL 50% 概率：
+// - 若成功触发：本次特殊技替换 callout 为“我要将你撕成碎片！”，整场限触发 1 次，本次特殊技全段暴击均享 +600% 暴击伤害；
+// - 若未触发：本次使用正常 SP callout，下次特殊技仍可继续 ROLL。
+static int ironhide_try_roll_obliteration_on_sp_start(int player_index, int sp_level) {
+    if (player_index < 0 || player_index > 1 || sp_level < 1 || sp_level > 3) return 0;
     const char* bid = skill_get_bot_id(player_index);
-    if (!is_movie_ironhide(bid)) return;
+    if (!is_movie_ironhide(bid)) return 0;
+    if (s_oblit_rolled_this_sp[player_index] || s_obliteration_used[player_index]) return 0;
 
-    int sp_level = 0;
-    if (atk_level == 16) sp_level = 1;
-    else if (atk_level == 32) sp_level = 2;
-    else if (atk_level == 64) sp_level = 3;
-    if (sp_level == 0) return;
-
-    if (!is_last_hit || !is_crit) return;
-    if (s_obliteration_used[player_index]) return;
-
+    s_oblit_rolled_this_sp[player_index] = 1;
     float r = skill_random_float();
     if (r < 0.50f) {
         s_obliteration_used[player_index] = 1;
-        s_obliteration_active[player_index] = 1;
-        skill_apply_buff_dur(player_index, "ironhide_sig_obliteration", 8.0f);
-        skill_overlay("[%s] 抹杀！特技终击 +600%% 暴击伤害",
+        s_obliteration_active[player_index] = sp_level;
+        s_oblit_last_hit_seen[player_index] = 0;
+        s_oblit_grace_end_ms[player_index] = 0;
+        skill_apply_buff_dur(player_index, "ironhide_sig_obliteration", 15.0f);
+        skill_overlay("[%s] 我要将你撕成碎片！",
                       player_index == 0 ? "电影铁皮" : "敌方电影铁皮");
-        skill_log("IRONHIDE_CIN_OBLITERATION: P%d SP%d lastHit crit triggered Obliteration (+600%% crit dmg, roll=%.3f<0.50)",
+        skill_log("IRONHIDE_CIN_OBLITERATION: P%d SP%d start rolled Obliteration PASS (+600%% crit dmg, callout='我要将你撕成碎片！', roll=%.3f<0.50)",
                   player_index, sp_level, r);
-    } else {
-        skill_log("IRONHIDE_CIN_OBLITERATION: P%d SP%d lastHit crit missed Obliteration (roll=%.3f>=0.50, can retry next SP)",
-                  player_index, sp_level, r);
+        return 1;
+    }
+    skill_log("IRONHIDE_CIN_OBLITERATION: P%d SP%d start rolled Obliteration MISS (roll=%.3f>=0.50, can retry next SP)",
+              player_index, sp_level, r);
+    return 0;
+}
+
+static int ironhide_on_test_roll(SkillTestRollContext* ctx, int* out_res) {
+    if (!ctx || !ctx->modifier_id || !out_res) return 0;
+    if (!is_movie_ironhide(ctx->owner_bot_id)) return 0;
+
+    if (strncmp(ctx->modifier_id, "sp_callout_ironhide_cin_rotf_", 29) == 0) {
+        int p = ctx->owner_player_index;
+        int sp_level = ctx->modifier_id[29] - '0';
+        if (p >= 0 && p < 2 && sp_level >= 1 && sp_level <= 3) {
+            s_oblit_rolled_this_sp[p] = 0;
+            if (ironhide_try_roll_obliteration_on_sp_start(p, sp_level)) {
+                *out_res = 0;
+                return 1; // 替换该次 SP 默认呼出，由 ironhide_sig_obliteration 呼出“我要将你撕成碎片！”
+            }
+        }
+    }
+    return 0;
+}
+
+static void ironhide_on_attack_start(int player_index, int action_type) {
+    if (player_index < 0 || player_index >= 2) return;
+    const char* bid = skill_get_bot_id(player_index);
+    if (!is_movie_ironhide(bid)) return;
+
+    if (action_type == 1 || action_type == 2 || action_type == 4 || action_type == 8 || action_type == 0x100) {
+        s_oblit_rolled_this_sp[player_index] = 0;
+        ironhide_consume_obliteration(player_index, "new_basic_attack");
     }
 }
 
@@ -109,6 +166,18 @@ static void ironhide_on_hit_connected(SkillHitContext* ctx) {
             skill_overlay("[%s] 重装甲激发！+140%% 暴击伤害 (8秒)", tp == 0 ? "电影铁皮" : "敌方电影铁皮");
             skill_log("IRONHIDE_CIN: P%d attacked (blk=%d roll=%.3f<0.12) -> ironhide_struck_crit_dmg +140%% (8s)",
                       tp, ctx->is_blocked ? 1 : 0, r);
+        }
+    }
+
+    // [觉醒 - 抹杀 Obliteration]: 记录本次 SP 末击命中；若 OnExit 已提前结束（远程滞空导弹），在末击落地后即时回收
+    if (ap >= 0 && ap < 2 && is_movie_ironhide(ctx->attacker_bot_id) && s_obliteration_active[ap] > 0) {
+        if (ctx->special_index == s_obliteration_active[ap] && ctx->is_last_hit) {
+            s_oblit_last_hit_seen[ap] = 1;
+            if (s_oblit_grace_end_ms[ap] > 0) {
+                ironhide_consume_obliteration(ap, "delayed_last_hit");
+            }
+        } else if (ctx->special_index == 0) {
+            ironhide_consume_obliteration(ap, "non_sp_hit");
         }
     }
 
@@ -170,13 +239,22 @@ static void ironhide_on_special_state(int player_index, int sp_level, int entere
     const char* bid = skill_get_bot_id(player_index);
     if (!bid) return;
 
-    // A. 电影铁皮 [觉醒 - 抹杀] 退出特殊技时立即回收临时暴伤加成
+    // A. 电影铁皮 [觉醒 - 抹杀] SP 启动兜底(模拟器路径)与退出回收
     if (is_movie_ironhide(bid) && sp_level >= 1 && sp_level <= 3) {
-        if (!entered && (s_obliteration_active[player_index] || skill_has_buff(player_index, "ironhide_sig_obliteration"))) {
-            s_obliteration_active[player_index] = 0;
-            skill_consume_buff(player_index, "ironhide_sig_obliteration", 99);
-            skill_log("IRONHIDE_CIN_OBLITERATION: P%d SP%d exited -> consumed Obliteration buff",
-                      player_index, sp_level);
+        if (entered) {
+            if (!s_oblit_rolled_this_sp[player_index]) {
+                ironhide_try_roll_obliteration_on_sp_start(player_index, sp_level);
+            }
+        } else {
+            s_oblit_rolled_this_sp[player_index] = 0;
+            if (s_obliteration_active[player_index] == sp_level ||
+                skill_has_buff(player_index, "ironhide_sig_obliteration")) {
+                if (sp_level == 3 || s_oblit_last_hit_seen[player_index]) {
+                    ironhide_consume_obliteration(player_index, "sp_exit");
+                } else {
+                    s_oblit_grace_end_ms[player_index] = skill_now_ms() + 1200;
+                }
+            }
         }
         return;
     }
@@ -197,6 +275,9 @@ static void ironhide_on_special_state(int player_index, int sp_level, int entere
 
 static void ironhide_on_simulation_tick(uint64_t now_ms) {
     for (int p = 0; p < 2; p++) {
+        if (s_oblit_grace_end_ms[p] > 0 && now_ms >= s_oblit_grace_end_ms[p]) {
+            ironhide_consume_obliteration(p, "grace_timeout");
+        }
         if (s_ironhide_gs_sp2_armor_ms[p] > 0 && now_ms >= s_ironhide_gs_sp2_armor_ms[p]) {
             s_ironhide_gs_sp2_armor_ms[p] = 0;
             const char* bid = skill_get_bot_id(p);
@@ -214,9 +295,11 @@ BotSkillModule g_module_ironhide = {
     .bot_prefix         = "ironhide",
     .display_name_zh    = "铁皮",
     .on_hit_begin       = ironhide_on_hit_begin,
+    .on_attack_start    = ironhide_on_attack_start,
+    .on_test_roll       = ironhide_on_test_roll,
     .on_hit_connected   = ironhide_on_hit_connected,
     .on_crit_chance_mod = ironhide_on_crit_chance_mod,
-    .on_crit_rolled     = ironhide_on_crit_rolled,
+    .on_crit_rolled     = NULL,
     .on_fight_reset     = ironhide_on_fight_reset,
     .on_special_state   = ironhide_on_special_state,
     .on_simulation_tick = ironhide_on_simulation_tick,

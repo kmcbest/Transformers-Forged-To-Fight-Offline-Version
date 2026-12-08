@@ -14,7 +14,7 @@ Bot ID: ironhide_cin_rotf
    - 若对手正在燃烧中，则燃烧可以叠加，每层 4 秒，伤害为攻击力的 30%。
    - StatMods: ironhide_missile_burn / ironhide_missile_burn_stack (tr=[], 由 skill_ironhide.c 门控触发)。
 3. [passive] 导弹暴击 (Missile Crit, 0xe40d):
-   - 所有导弹攻击（重击、SP1 的最后一击、SP2 的所有攻击）+100% 暴击概率。
+   - 所有导弹攻击（重击、SP1的最后一击，SP2的第2，第4，第5击）+100%暴击概率。
    - 由 skill_ironhide.c on_crit_chance_mod 按单次命中精准加权 +100% 暴击率；保留 ironhide_missile_crit (tr=[]) 描述条目。
 4. [sp1] 眩晕 (Stun, 0xe605):
    - 最后一击有 80% 概率造成眩晕，持续 2.5 秒。
@@ -26,8 +26,9 @@ Bot ID: ironhide_cin_rotf
    - 最后一击有 30% 几率造成燃烧，施加攻击力 100% 的伤害，持续 8 秒。
    - StatMod: ironhide_s3_burn (tr=[], 由 skill_ironhide.c on_hit_connected SP3 末击触发)。
 7. [signature] 抹杀 (Obliteration, 0xe406):
-   - 特殊技有 50% 几率造成 +600% 暴击伤害（5 星满觉基准），每场战斗可触发一次。
-   - StatMod: ironhide_sig_obliteration (tr=[], 由 skill_ironhide.c on_special_state 进出生命周期控制)。
+   - 特殊技有50%的概率造成额外600%的暴击伤害，每场战斗只会触发一次。
+   - 在每次特殊技开始时 ROLL 50%：成功则替换该次 SP 的呼出大字为“我要将你撕成碎片！”，本次特殊技所有暴击均享 +600% 暴击伤害并在结束时回收；未触发则下次特殊技仍可继续 ROLL。
+   - StatMod: ironhide_sig_obliteration (tr=[], 由 skill_ironhide.c on_test_roll / on_special_state 生命周期控制)。
 """
 
 from ..core import (
@@ -153,14 +154,14 @@ def build_ironhide_abilities(base_hp: float = 33602.0, base_atk: float = 2531.0)
     mods.update(m4)
     appears.update(a4)
 
-    # 7. [signature] 抹杀 Obliteration (+600% 暴击伤害, 特殊技 50% 触发, 每局一次)
+    # 7. [signature] 抹杀 Obliteration (+600% 暴击伤害, 特殊技启动时 50% 触发, 全段暴击生效, 每局一次)
     m_sig, a_sig = make_crit_damage_statmod(
         mod_id="ironhide_sig_obliteration",
-        duration=8.0,
+        duration=15.0,
         crit_dmg_bonus=6.00,
         chance=1.0,
         trigger="",
-        callout_text="抹杀",
+        callout_text="我要将你撕成碎片！",
         pua_icon="\uE406",
         color_hex=AbilityColor.YELLOW_STATUS_TC,
         gradient_bottom=AbilityColor.YELLOW_STATUS_GB,

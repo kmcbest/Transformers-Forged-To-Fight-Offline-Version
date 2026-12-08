@@ -1,7 +1,7 @@
 {
   "active": true,
   "name": "ironhide_cin_test_04_sp2_missiles_crit_dmg",
-  "banner": "#4 Movie Ironhide SP2 All Missiles Crit/Burn + Crit Damage Buff (+75% 4s)",
+  "banner": "#4 Movie Ironhide SP2 Missiles (2/4/5) Crit +100% & Bullets (1/3) Excluded + Crit Damage Buff (+75% 4s)",
   "qid": "1.1.1",
   "player_invincible": 1,
   "p0": {
@@ -36,7 +36,7 @@
       { "attacker": "P0", "sp": 2, "min_count": 8 }
     ],
     "must_crit": [
-      { "attacker": "P0", "sp": 2, "min_count": 8 }
+      { "attacker": "P0", "sp": 2, "min_count": 6 }
     ],
     "must_apply_buffs": [
       { "target": "P0", "mod_substr": "ironhide_s2_crit_dmg", "min_count": 1 },
@@ -47,7 +47,12 @@
       { "target": "P1", "min_ticks": 4, "min_dmg": 1.0 }
     ],
     "must_log_substrings": [
-      { "substr": "IRONHIDE_CIN: P0 missile crit +100% (al=32", "min_count": 8 }
+      { "substr": "IRONHIDE_CIN: P0 missile crit +100% (al=32", "min_count": 6 },
+      { "substr": "IRONHIDE_CIN: P0 missile crit +100% (al=32 last=0) [hit=101]", "min_count": 2 },
+      { "substr": "IRONHIDE_CIN: P0 missile crit +100% (al=32 last=0) [hit=103]", "min_count": 2 },
+      { "substr": "IRONHIDE_CIN: P0 missile crit +100% (al=32 last=1) [hit=104]", "min_count": 2 },
+      { "substr": "IRONHIDE_CIN: P0 missile crit +100% (al=32 last=0) [hit=100]", "min_count": 0, "max_count": 0 },
+      { "substr": "IRONHIDE_CIN: P0 missile crit +100% (al=32 last=0) [hit=102]", "min_count": 0, "max_count": 0 }
     ]
   }
 }

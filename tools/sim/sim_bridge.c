@@ -885,6 +885,7 @@ void skill_prowl_finish_charge(int player_index, const char* reason) {
 }
 
 static int s_sim_current_hit_is_last = 0;
+static int s_sim_current_hit_index = -1;
 
 int skill_is_heavy_attacking(int player_index) {
     if (player_index < 0 || player_index >= 2) return 0;
@@ -893,6 +894,10 @@ int skill_is_heavy_attacking(int player_index) {
 
 int skill_is_current_hit_last(void) {
     return s_sim_current_hit_is_last ? 1 : 0;
+}
+
+int skill_get_current_hit_index(void) {
+    return s_sim_current_hit_index;
 }
 
 int skill_is_special_attacking(int player_index) {
@@ -1643,6 +1648,7 @@ SIM_API int sim_attack(int attacker_idx, int action_type, int hit_index,
         }
     }
     s_sim_current_hit_is_last = is_last_hit ? 1 : 0;
+    s_sim_current_hit_index = hit_index;
 
     atker->current_action = action_type;
     atker->is_heavy = is_heavy;
