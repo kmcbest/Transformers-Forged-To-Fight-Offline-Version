@@ -336,7 +336,7 @@ void skill_trigger_knockdown_hit_react(int player_index) {
     }
 }
 
-static int sim_match_buff_category(const char* b_id, int want_melee, int want_armor) {
+static int sim_match_buff_mask(const char* b_id, int mask) {
     if (!b_id || !b_id[0]) return 0;
     if (strstr(b_id, "debuff") != NULL || strstr(b_id, "break") != NULL ||
         strstr(b_id, "pierce") != NULL || strstr(b_id, "evade") != NULL ||
@@ -348,7 +348,12 @@ static int sim_match_buff_category(const char* b_id, int want_melee, int want_ar
     int is_melee = strstr(b_id, "melee_buff") != NULL || strstr(b_id, "melee_bonus") != NULL ||
                    strstr(b_id, "close_melee") != NULL ||
                    (strstr(b_id, "melee") != NULL && (strstr(b_id, "buff") != NULL || strstr(b_id, "boost") != NULL));
-    return (want_armor && is_armor) || (want_melee && is_melee);
+    int is_attack = (strstr(b_id, "attack_buff") != NULL || strstr(b_id, "attack_boost") != NULL ||
+                     strstr(b_id, "atk_buff") != NULL || strstr(b_id, "atk_boost") != NULL ||
+                     strstr(b_id, "fury") != NULL ||
+                     (strstr(b_id, "attack") != NULL && (strstr(b_id, "buff") != NULL || strstr(b_id, "boost") != NULL || strstr(b_id, "up") != NULL))) &&
+                    strstr(b_id, "ranged") == NULL && !is_melee;
+    return ((mask & 1) && is_melee) || ((mask & 2) && is_armor) || ((mask & 4) && is_attack);
 }
 
 float skill_get_cloned_melee_damage_bonus(int player_index) {
@@ -380,14 +385,14 @@ int skill_clone_buff_from_opponent(int dst_player_index, int src_player_index, c
     return 0;
 }
 
-int skill_dispel_random_buff_by_category(int target_player_index, int dispel_melee, int dispel_armor, char* out_removed_id, int out_len) {
+int skill_dispel_random_buff_by_mask(int target_player_index, int mask, char* out_removed_id, int out_len) {
     if (out_removed_id && out_len > 0) out_removed_id[0] = '\0';
-    if (target_player_index < 0 || target_player_index > 1) return 0;
+    if (target_player_index < 0 || target_player_index > 1 || mask == 0) return 0;
     SimCombatant* c = &g_players[target_player_index];
     int cands[MAX_BUFFS];
     int n = 0;
     for (int i = 0; i < c->buff_count && n < MAX_BUFFS; i++) {
-        if (sim_match_buff_category(c->buffs[i].mod_id, dispel_melee, dispel_armor)) {
+        if (sim_match_buff_mask(c->buffs[i].mod_id, mask)) {
             cands[n++] = i;
         }
     }
@@ -405,6 +410,19 @@ int skill_dispel_random_buff_by_category(int target_player_index, int dispel_mel
         c->buff_count--;
     }
     return 1;
+}
+
+int skill_dispel_random_buff_by_category(int target_player_index, int dispel_melee, int dispel_armor, char* out_removed_id, int out_len) {
+    return skill_dispel_random_buff_by_mask(target_player_index, (dispel_melee ? 1 : 0) | (dispel_armor ? 2 : 0), out_removed_id, out_len);
+}
+
+int skill_dispel_all_armor_buffs(int target_player_index) {
+    int removed = 0;
+    char dummy[64];
+    while (removed < 32 && skill_dispel_random_buff_by_mask(target_player_index, 2, dummy, sizeof(dummy)) > 0) {
+        removed++;
+    }
+    return removed;
 }
 
 int skill_copy_self_debuffs_to_opponent(int src_player_index, int dst_player_index) {
@@ -710,6 +728,18 @@ int skill_get_bot_class(int player_index) {
         }
     }
     return 0;
+}
+
+const char* skill_get_bot_faction(int player_index) {
+    const char* bid = skill_get_bot_id(player_index);
+    if (bid && bid[0]) {
+        for (int i = 0; i < NUM_ENEMY_STATS; i++) {
+            if (strcmp(ENEMY_STATS[i].id, bid) == 0 && ENEMY_STATS[i].faction) {
+                return ENEMY_STATS[i].faction;
+            }
+        }
+    }
+    return "";
 }
 
 float skill_get_mana(int player_index) {
@@ -1222,7 +1252,12 @@ SIM_API int sim_inject_buff(int target_idx, const char* mod_id, float duration_s
                                   strstr(mod_id, "venom_charge") != NULL ||
                                   strstr(mod_id, "blitzwing_clamp") != NULL ||
                                   strstr(mod_id, "nemesisprime_dark_energy") != NULL ||
-                                  strstr(mod_id, "nemesisprime_sp2_") != NULL);
+                                  strstr(mod_id, "nemesisprime_sp2_") != NULL ||
+                                  strstr(mod_id, "strongarm_citation") != NULL ||
+                                  strstr(mod_id, "strongarm_passive_armor") != NULL ||
+                                  strstr(mod_id, "strongarm_righteous") != NULL ||
+                                  strstr(mod_id, "strongarm_heavy_armor_break") != NULL ||
+                                  strstr(mod_id, "strongarm_sp2_armor_break") != NULL);
             if (meta_existing && meta_existing->max_stacks > 1) {
                 is_multi_stack = 1;
             }
@@ -1638,6 +1673,14 @@ SIM_API int sim_attack(int attacker_idx, int action_type, int hit_index,
             is_ranged = atker->roster->sp2_ranged[hit_index];
         }
     }
+    s_sim_current_hit_is_last = is_last_hit ? 1 : 0;
+    s_sim_current_hit_index = hit_index;
+
+    atker->current_action = action_type;
+    atker->in_special = (sp_idx > 0);
+    int was_heavy = atker->is_heavy;
+    atker->is_heavy = is_heavy;
+
     if (auto_block_mode && is_blocked) {
         if (is_heavy || sp_idx == 3 || skill_has_buff(attacker_idx, "unblockable") || skill_dispatch_unblockable_check(attacker_idx)) {
             is_blocked = 0;
@@ -1647,14 +1690,8 @@ SIM_API int sim_attack(int attacker_idx, int action_type, int hit_index,
                       attacker_idx, target_check_idx, is_heavy, sp_idx, skill_has_buff(attacker_idx, "unblockable") || skill_dispatch_unblockable_check(attacker_idx));
         }
     }
-    s_sim_current_hit_is_last = is_last_hit ? 1 : 0;
-    s_sim_current_hit_index = hit_index;
 
-    atker->current_action = action_type;
-    atker->is_heavy = is_heavy;
-    atker->in_special = (sp_idx > 0);
-
-    if (is_heavy && !atker->is_heavy) {
+    if (is_heavy && !was_heavy) {
         skill_dispatch_attack_start(attacker_idx, 4);
     }
 
@@ -1892,7 +1929,12 @@ SIM_API int sim_attack(int attacker_idx, int action_type, int hit_index,
         }
     }
     if (is_blocked && !is_heavy) {
-        final_dmg *= (1.0f - victim->block_reduction);
+        float eff_block_red = victim->block_reduction;
+        if (skill_has_buff(target_idx, "strongarm_sig_protocol")) {
+            eff_block_red += 0.20f;
+        }
+        if (eff_block_red > 0.90f) eff_block_red = 0.90f;
+        final_dmg *= (1.0f - eff_block_red);
     }
 
     if (target_idx == 0 && g_player_invincible) {

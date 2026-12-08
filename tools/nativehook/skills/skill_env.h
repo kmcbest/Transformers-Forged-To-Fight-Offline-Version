@@ -31,6 +31,7 @@ int skill_is_p0_attr(void* attr);
 int skill_obj_ok(void* ptr);
 const char* skill_get_bot_id(int player_index);
 int skill_get_bot_class(int player_index);
+const char* skill_get_bot_faction(int player_index);
 
 // 全局战斗状态访问器 (读/写)
 int skill_get_p1_buffs_nullified(void);
@@ -82,6 +83,8 @@ int skill_clone_buff_from_opponent(int dst_player_index, int src_player_index, c
 float skill_get_buff_duration(int player_index, const char* buff_id_substr);
 float skill_get_cloned_melee_damage_bonus(int player_index);
 int skill_dispel_random_buff_by_category(int target_player_index, int dispel_melee, int dispel_armor, char* out_removed_id, int out_len);
+int skill_dispel_random_buff_by_mask(int target_player_index, int mask, char* out_removed_id, int out_len);
+int skill_dispel_all_armor_buffs(int target_player_index);
 int skill_copy_self_debuffs_to_opponent(int src_player_index, int dst_player_index);
 int skill_has_fused_debuff(int target_player_index);
 int skill_steal_random_buff(int dst_player_index, int src_player_index, float duration_s, char* out_stolen_id, int out_len);

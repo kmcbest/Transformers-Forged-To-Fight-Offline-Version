@@ -9805,6 +9805,18 @@ int skill_get_bot_class(int player_index) {
     return 0;
 }
 
+const char* skill_get_bot_faction(int player_index) {
+    const char* bid = skill_get_bot_id(player_index);
+    if (bid && bid[0]) {
+        for (int i = 0; i < NUM_ENEMY_STATS; i++) {
+            if (strcmp(ENEMY_STATS[i].id, bid) == 0 && ENEMY_STATS[i].faction) {
+                return ENEMY_STATS[i].faction;
+            }
+        }
+    }
+    return "";
+}
+
 float skill_get_mana(int player_index) {
     void* pc = (player_index == 0) ? g_p0_controller : g_p1_controller;
     if (pc && obj_ok(pc)) {
@@ -10575,7 +10587,7 @@ int skill_bot_is_physical_ranged(const char* bot_id) {
             strstr(bot_id, "bludgeon") != NULL);
 }
 
-static int skill_match_buff_category(const char* b_id, const char* b_type, int32_t mod_type, int want_melee, int want_armor) {
+static int skill_match_buff_mask(const char* b_id, const char* b_type, int32_t mod_type, int mask) {
     if (!b_id || !b_id[0]) return 0;
     if (mod_type == 2 || mod_type == 16) return 0;
     if (strstr(b_id, "debuff") != NULL || strstr(b_id, "break") != NULL ||
@@ -10590,7 +10602,17 @@ static int skill_match_buff_category(const char* b_id, const char* b_type, int32
                    strstr(b_id, "melee_buff") != NULL || strstr(b_id, "melee_bonus") != NULL ||
                    strstr(b_id, "close_melee") != NULL ||
                    (strstr(b_id, "melee") != NULL && (strstr(b_id, "buff") != NULL || strstr(b_id, "boost") != NULL));
-    return (want_armor && is_armor) || (want_melee && is_melee);
+    int is_attack = ((b_type && (strcmp(b_type, "attack_buff") == 0 || strcmp(b_type, "attack_boost") == 0)) ||
+                     strstr(b_id, "attack_buff") != NULL || strstr(b_id, "attack_boost") != NULL ||
+                     strstr(b_id, "atk_buff") != NULL || strstr(b_id, "atk_boost") != NULL ||
+                     strstr(b_id, "fury") != NULL ||
+                     (strstr(b_id, "attack") != NULL && (strstr(b_id, "buff") != NULL || strstr(b_id, "boost") != NULL || strstr(b_id, "up") != NULL))) &&
+                    strstr(b_id, "ranged") == NULL && !is_melee;
+    return ((mask & 1) && is_melee) || ((mask & 2) && is_armor) || ((mask & 4) && is_attack);
+}
+
+static int skill_match_buff_category(const char* b_id, const char* b_type, int32_t mod_type, int want_melee, int want_armor) {
+    return skill_match_buff_mask(b_id, b_type, mod_type, (want_melee ? 1 : 0) | (want_armor ? 2 : 0));
 }
 
 float skill_get_cloned_melee_damage_bonus(int player_index) {
@@ -10722,9 +10744,9 @@ float skill_get_buff_duration(int player_index, const char* buff_id_substr) {
     return found_dur;
 }
 
-int skill_dispel_random_buff_by_category(int target_player_index, int dispel_melee, int dispel_armor, char* out_removed_id, int out_len) {
+int skill_dispel_random_buff_by_mask(int target_player_index, int mask, char* out_removed_id, int out_len) {
     if (out_removed_id && out_len > 0) out_removed_id[0] = '\0';
-    if (!g_base || target_player_index < 0 || target_player_index > 1) return 0;
+    if (!g_base || target_player_index < 0 || target_player_index > 1 || mask == 0) return 0;
     void* pc = (target_player_index == 0) ? g_p0_controller : g_p1_controller;
     if (!pc || !obj_ok(pc)) return 0;
     void* bc = *(void**)((char*)pc + 0x88);
@@ -10753,7 +10775,7 @@ int skill_dispel_random_buff_by_category(int target_player_index, int dispel_mel
                     char b_type[64] = {0};
                     if (id_str_obj && obj_ok(id_str_obj)) read_str(id_str_obj, b_id, sizeof(b_id));
                     if (bt_str_obj && obj_ok(bt_str_obj)) read_str(bt_str_obj, b_type, sizeof(b_type));
-                    if (skill_match_buff_category(b_id, b_type, mod_type, dispel_melee, dispel_armor)) {
+                    if (skill_match_buff_mask(b_id, b_type, mod_type, mask)) {
                         cands[n] = buff;
                         snprintf(cand_ids[n], sizeof(cand_ids[n]), "%s", b_id);
                         n++;
@@ -10779,12 +10801,25 @@ int skill_dispel_random_buff_by_category(int target_player_index, int dispel_mel
                         snprintf(out_removed_id, out_len, "%s", cand_ids[pick]);
                     }
                     dispelled = 1;
-                    flog("SKILL_DISPEL: Removed buff '%s' on P%d (melee=%d armor=%d)", cand_ids[pick], target_player_index, dispel_melee, dispel_armor);
+                    flog("SKILL_DISPEL: Removed buff '%s' on P%d (mask=0x%x)", cand_ids[pick], target_player_index, mask);
                 }
             }
         }
     });
     return dispelled;
+}
+
+int skill_dispel_random_buff_by_category(int target_player_index, int dispel_melee, int dispel_armor, char* out_removed_id, int out_len) {
+    return skill_dispel_random_buff_by_mask(target_player_index, (dispel_melee ? 1 : 0) | (dispel_armor ? 2 : 0), out_removed_id, out_len);
+}
+
+int skill_dispel_all_armor_buffs(int target_player_index) {
+    int removed = 0;
+    char dummy[64];
+    while (removed < 32 && skill_dispel_random_buff_by_mask(target_player_index, 2, dummy, sizeof(dummy)) > 0) {
+        removed++;
+    }
+    return removed;
 }
 
 int skill_copy_self_debuffs_to_opponent(int src_player_index, int dst_player_index) {

@@ -4421,6 +4421,7 @@ def export_bot_info_header():
         "    float crit_chance;",
         "    float crit_damage;",
         "    const char* klass;",
+        "    const char* faction;",
         "} EnemyStat;",
         "",
         "static const EnemyStat ENEMY_STATS[] = {",
@@ -4436,7 +4437,7 @@ def export_bot_info_header():
         if bid in _BASE_STATS_OVERRIDE:
             crit_chance = _BASE_STATS_OVERRIDE[bid].get("crit_chance", crit_chance)
             crit_damage = _BASE_STATS_OVERRIDE[bid].get("crit_damage", crit_damage)
-        lines.append(f'    {{ "{bid}", {hp}, {atk}, {pi}, {crit_chance:.2f}f, {crit_damage:.2f}f, "{klass}" }},')
+        lines.append(f'    {{ "{bid}", {hp}, {atk}, {pi}, {crit_chance:.2f}f, {crit_damage:.2f}f, "{klass}", "{faction}" }},')
     lines.append("};")
     lines.append(f"#define NUM_ENEMY_STATS {len(bots)}")
     lines.append("")

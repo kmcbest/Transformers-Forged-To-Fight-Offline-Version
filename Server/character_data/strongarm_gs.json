@@ -9,7 +9,7 @@
   "signature": {
     "title_zh": "警例至上",
     "title_en": "Protocol Enforcement",
-    "desc_zh": "只要对手身上存在【破甲】或【震击】减益，铁腕的攻击获得100%护甲穿透，且格挡精通提升20%。\n面对霸天虎或斗士系对手时，铁腕施加的【破甲】与【震击】持续时间延长35%。",
+    "desc_zh": "只要对手身上存在破甲或震击减益，铁腕的攻击获得100%护甲穿透，且格挡精通提升20%。\n面对霸天虎或斗士系对手时，铁腕施加的破甲与震击持续时间延长35%。",
     "desc_en": "While the opponent has Armor Break or Shock, Strongarm's attacks gain 100% Armor Penetration and +20% Block Proficiency. Against Decepticons or Brawlers, her Armor Break and Shock durations increase by 35%.",
     "pua_icon": "E409",
     "ui_trigger": "none"
@@ -25,14 +25,14 @@
         {
           "title_zh": "震击",
           "title_en": "Shock",
-          "desc_zh": "每一击有50%的概率施加1层震击，在4秒内造成攻击力35%的电磁伤害。// 可叠加",
+          "desc_zh": "每一击有50%的概率施加1层震击，在4秒内造成攻击力35%的电磁伤害。",
           "desc_en": "Each hit has a 50% chance to inflict Shock dealing 35% Attack over 4s (stackable).",
           "pua_icon": "E914"
         },
         {
           "title_zh": "眩晕",
           "title_en": "Stun",
-          "desc_zh": "若对手处于【破甲】状态或本次核销了3张及以上罚单，最后一击有80%的概率使对手眩晕1.8秒（核销3张及以上时概率为100%）。",
+          "desc_zh": "若对手处于破甲状态或本次核销了3张及以上罚单，最后一击有80%的概率使对手眩晕2.5秒（核销3张及以上时概率为100%）。",
           "desc_en": "If the opponent has Armor Break or 3+ Citations were cashed out, the last hit has an 80% chance (100% at 3+ Citations) to Stun for 1.8s.",
           "pua_icon": "E605"
         }
@@ -40,7 +40,7 @@
     },
     "sp2": {
       "name_zh": "执法霰弹轰鸣",
-      "name_en": "Lawbringer Shotgun Blast",
+      "name_en": "Enforcer's Blast",
       "desc_zh": "拔出重型战术霰弹枪近距离连续倾泻爆裂弹幕，击溃敌方防线。",
       "pua_icon": "E516",
       "ui_trigger": "onSpecial2Hit",
@@ -48,14 +48,14 @@
         {
           "title_zh": "破甲",
           "title_en": "Armor Break",
-          "desc_zh": "第一击命中时100%移除对手所有护甲增益，并施加40%的破甲减益，持续8秒。",
+          "desc_zh": "第一击命中时100%移除对手所有护甲增益\n第二击命中时施加40%的破甲减益，持续8秒。",
           "desc_en": "First hit has a 100% chance to remove all Armor Buffs and inflict 40% Armor Break for 8s.",
           "pua_icon": "E516"
         },
         {
           "title_zh": "执法破防",
           "title_en": "Breach Protocol",
-          "desc_zh": "若对手处于【震击】或【破甲】状态，或本次核销了3张及以上罚单，最后一击额外提升50%特殊伤害且不可防御。",
+          "desc_zh": "若对手处于震击或破甲状态，或本次核销了3张及以上罚单，最后一击额外提升50%特殊伤害且不可防御。",
           "desc_en": "If the opponent has Shock or Armor Break, or 3+ Citations were cashed out, the last hit deals +50% Special Damage and is Unblockable.",
           "pua_icon": "E41F"
         }
@@ -85,7 +85,7 @@
         {
           "title_zh": "吊销执照",
           "title_en": "License Revoked",
-          "desc_zh": "使用本技能核销满4张【违章罚单】时，本局战斗永久禁用对手的特殊技3（SP3）。// 仅SP3核销4张罚单触发，SP1与SP2核销时不触发",
+          "desc_zh": "使用本技能核销满4张违章罚单时，本局战斗永久禁用对手的特殊技3。",
           "desc_en": "When cashing out 4 Citations with Special 3, permanently disables the opponent's Special Attack 3 for the rest of the match.",
           "pua_icon": "E419"
         }
@@ -148,27 +148,27 @@
     {
       "title_zh": "违章罚单",
       "title_en": "Citations",
-      "desc_zh": "对手每次发起【重击】、获得【不可阻挡】或【近战增益】、触发【规避】、或对铁腕施加任意【持续伤害减益（流血、燃烧、震击、酸液、中毒）】时，铁腕记录1张违章罚单，最多叠加4张。// 同一次动作不重复计数\n铁腕的特殊技命中时将核销全部罚单，每核销1张罚单使本次特殊技伤害提升20%。",
+      "desc_zh": "对手每次发起重击、获得不可阻挡或近战增益、触发规避、或对铁腕施加任意持续伤害减益（流血、燃烧、震击、酸液）时，铁腕记录1张违章罚单，最多叠加4张。\n铁腕的特殊技命中时将核销全部罚单，每核销1张罚单使本次特殊技伤害提升20%。",
       "desc_en": "Whenever the opponent initiates a Heavy Attack, gains Unstoppable or Melee Buff, triggers Evade, or inflicts any Damage Over Time debuff on Strongarm, Strongarm records 1 Citation (max 4, one per action). Special Attacks cash out all Citations, increasing Special Damage by 20% per Citation.",
-      "pua_icon": "E91A",
+      "pua_icon": "E704",
       "category": "passive",
       "ui_trigger": "违章罚单",
       "show_on_main_screen": false
     },
     {
-      "title_zh": "精英卫队装甲",
-      "title_en": "Elite Guard Armor",
-      "desc_zh": "格挡对手的近战攻击或受到重击命中时，有50%的概率获得1层25%护甲增益，持续6秒，最多叠加3层。",
+      "title_zh": "护甲增益",
+      "title_en": "Armor Buff",
+      "desc_zh": "格挡对手的近战攻击或被重击命中时，有50%的概率获得1层25%护甲增益，持续6秒，最多叠加3层。",
       "desc_en": "Blocking melee attacks or being struck by Heavy Attacks has a 50% chance to grant a 25% Armor Buff for 6s (max 3 stacks).",
       "pua_icon": "E517",
       "category": "passive",
-      "ui_trigger": "精英卫队装甲",
+      "ui_trigger": "护甲增益",
       "show_on_main_screen": false
     },
     {
       "title_zh": "违章没收",
       "title_en": "Contraband Seizure",
-      "desc_zh": "重击命中时，有100%的概率驱散对手1个【近战增益】、【护甲增益】或【不可阻挡】增益，并施加1层25%破甲减益，持续7秒。",
+      "desc_zh": "重击命中时，有100%的概率驱散对手1个攻击、近战或护甲增益。\n100%概率施加1层25%破甲减益，持续7秒。",
       "desc_en": "Heavy Attack hits have a 100% chance to Nullify 1 Melee Buff, Armor Buff, or Unstoppable buff and inflict a 25% Armor Break for 7s.",
       "pua_icon": "E950",
       "category": "passive",
@@ -178,7 +178,7 @@
     {
       "title_zh": "正义重拳",
       "title_en": "Righteous Strike",
-      "desc_zh": "每当对手的增益被铁腕驱散，或铁腕成功对对手施加破甲时，铁腕获得1层20%近战增益，持续8秒，最多叠加4层。",
+      "desc_zh": "每当对手的增益被铁腕驱散，或铁腕成功施加破甲时，铁腕获得1层20%近战增益，持续8秒，最多叠加4层。",
       "desc_en": "Whenever Strongarm Nullifies an opponent's buff or inflicts Armor Break, she gains a 20% Melee Buff for 8s (max 4 stacks).",
       "pua_icon": "E412",
       "category": "passive",
@@ -235,38 +235,42 @@
     {
       "title_zh": "违章罚单",
       "title_en": "Citations",
-      "desc_zh": "对手每次发起【重击】、获得【不可阻挡】或【近战增益】、触发【规避】、或对铁腕施加任意【持续伤害减益（流血、燃烧、震击、酸液、中毒）】时，铁腕记录1张违章罚单，最多叠加4张。// 同一次动作不重复计数\n铁腕的特殊技命中时将核销全部罚单，每核销1张罚单使本次特殊技伤害提升20%。",
-      "pua_icon": "E91A",
+      "desc_zh": "对手每次发起重击、获得不可阻挡或近战增益、触发规避、或对铁腕施加任意持续伤害减益（流血、燃烧、震击、酸液）时，铁腕记录1张违章罚单，最多叠加4张。\n铁腕的特殊技命中时将核销全部罚单，每核销1张罚单使本次特殊技伤害提升20%。",
+      "pua_icon": "E704",
       "category": "passive",
       "ui_trigger": "违章罚单",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "status": "implemented"
     },
     {
-      "title_zh": "精英卫队装甲",
-      "title_en": "Elite Guard Armor",
-      "desc_zh": "格挡对手的近战攻击或受到重击命中时，有50%的概率获得1层25%护甲增益，持续6秒，最多叠加3层。",
+      "title_zh": "护甲增益",
+      "title_en": "Armor Buff",
+      "desc_zh": "格挡对手的近战攻击或被重击命中时，有50%的概率获得1层25%护甲增益，持续6秒，最多叠加3层。",
       "pua_icon": "E517",
       "category": "passive",
-      "ui_trigger": "精英卫队装甲",
-      "show_on_main_screen": false
+      "ui_trigger": "护甲增益",
+      "show_on_main_screen": false,
+      "status": "implemented"
     },
     {
       "title_zh": "违章没收",
       "title_en": "Contraband Seizure",
-      "desc_zh": "重击命中时，有100%的概率驱散对手1个【近战增益】、【护甲增益】或【不可阻挡】增益，并施加1层25%破甲减益，持续7秒。",
+      "desc_zh": "重击命中时，有100%的概率驱散对手1个攻击、近战或护甲增益。\n100%概率施加1层25%破甲减益，持续7秒。",
       "pua_icon": "E950",
       "category": "passive",
       "ui_trigger": "违章没收",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "status": "implemented"
     },
     {
       "title_zh": "正义重拳",
       "title_en": "Righteous Strike",
-      "desc_zh": "每当对手的增益被铁腕驱散，或铁腕成功对对手施加破甲时，铁腕获得1层20%近战增益，持续8秒，最多叠加4层。",
+      "desc_zh": "每当对手的增益被铁腕驱散，或铁腕成功施加破甲时，铁腕获得1层20%近战增益，持续8秒，最多叠加4层。",
       "pua_icon": "E412",
       "category": "passive",
       "ui_trigger": "正义重拳",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "status": "implemented"
     }
   ],
   "synergies": [

@@ -79,6 +79,7 @@ extern BotSkillModule g_module_shockwave;
 extern BotSkillModule g_module_soundblaster;
 extern BotSkillModule g_module_soundwave;
 extern BotSkillModule g_module_swindle;
+extern BotSkillModule g_module_strongarm;
 
 static const BotSkillModule* s_registry[] = {
     &g_module_arcee,
@@ -150,6 +151,7 @@ static const BotSkillModule* s_registry[] = {
     &g_module_bludgeon,
     &g_module_blitzwing,
     &g_module_blackout,
+    &g_module_strongarm,
     NULL
 };
 
