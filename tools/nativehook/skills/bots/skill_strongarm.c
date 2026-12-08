@@ -400,7 +400,7 @@ static void strongarm_on_hit_connected(SkillHitContext* ctx) {
                 }
             }
         }
-        // SP3：最后一击 100% 高压震击（6s 120%ATK），对霸天虎额外30%攻击减益（10s），核销4张永久禁SP3
+        // SP3：最后一击 100% 高压震击（6s 120%ATK），对霸天虎额外30%攻击减益（10s），核销>=3张永久禁SP3
         else if (ctx->special_index == 3 && ctx->is_last_hit && !s_sp3_last_applied[ap]) {
             s_sp3_last_applied[ap] = 1;
             skill_apply_buff_dur(tp, "strongarm_sp3_shock", 6.0f * dur_mult);
@@ -408,7 +408,7 @@ static void strongarm_on_hit_connected(SkillHitContext* ctx) {
             if (strongarm_is_decepticon(tp)) {
                 skill_apply_buff_dur(tp, "strongarm_sp3_attack_debuff", 10.0f);
             }
-            if (cashed >= 4) {
+            if (cashed >= 3) {
                 skill_apply_buff_dur(tp, "strongarm_sp3_disable_sp3", -1.0f);
                 skill_overlay("[%s] 吊销执照！永久禁用对手特殊技3！", ap == 0 ? "铁腕" : "敌方铁腕");
                 skill_log("STRONGARM_SP3_REVOKE: P%d permanently disabled P%d SP3 (cashed=%d)", ap, tp, cashed);

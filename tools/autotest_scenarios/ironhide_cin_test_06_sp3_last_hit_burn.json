@@ -56,7 +56,8 @@
       { "target": "P1", "min_ticks": 3, "min_dmg": 1.0 }
     ],
     "must_log_substrings": [
-      { "substr": "IRONHIDE_CIN: P0 SP3 lastHit burned P1", "min_count": 1 }
+      { "substr": "IRONHIDE_CIN: P0 SP3 lastHit burned P1", "min_count": 1 },
+      { "substr": "IRONHIDE_CIN: P0 missile crit +100% (al=64 last=1)", "min_count": 1 }
     ]
   }
 }

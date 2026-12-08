@@ -69,7 +69,7 @@ static inline int is_movie_sp2_missile_hit_index(int hit_idx) {
             hit_idx == 1   || hit_idx == 3   || hit_idx == 4);
 }
 
-// 导弹暴击 (+100% 暴击率): 仅限电影铁皮的重击 / SP1 最后一击 / SP2 第2、4、5击 (排除第1、3发子弹)
+// 导弹暴击 (+100% 暴击率): 仅限电影铁皮的重击 / SP1 最后一击 / SP2 第2、4、5击 / SP3 最后一击
 static int ironhide_on_crit_chance_mod(int player_index, int atk_level, float* out_bonus) {
     if (player_index < 0 || player_index > 1 || !out_bonus) return 0;
     const char* bid = skill_get_bot_id(player_index);
@@ -82,6 +82,8 @@ static int ironhide_on_crit_chance_mod(int player_index, int atk_level, float* o
     } else if (atk_level == 16 && skill_is_current_hit_last()) {
         is_missile = 1;
     } else if (atk_level == 32 && is_movie_sp2_missile_hit_index(hit_idx)) {
+        is_missile = 1;
+    } else if (atk_level == 64 && skill_is_current_hit_last()) {
         is_missile = 1;
     }
 

@@ -6759,6 +6759,26 @@ static int is_pc_in_heavy_state(void* pc) {
     return (strcmp(sname, "HeavyAttack") == 0 || strcmp(sname, "HeavyCharge") == 0);
 }
 
+/*
+ * Check whether Light/Dash/Heavy actions should be suppressed during finisher/heavy recovery.
+ * L4/M2/Ranged-3 keep strict is_att/heavy gating; HeavyAttack return allows action 1/32 once
+ * native AttackWindowMoveEvent opens CanAct && CanAttack (still blocking chained 0x100).
+ */
+static int should_suppress_finisher_action(void* pc, int action, int in_heavy_st, int in_combo_finisher, uint64_t now_ms,
+                                           uint64_t ranged_rec_ms, int* out_is_att, int* out_can_act, int* out_can_att) {
+    int is_att  = ((int(*)(void*,void*))(g_base + 0x11752C8))(pc, NULL);
+    int can_act = ((int(*)(void*,void*))(g_base + 0x1175714))(pc, NULL);
+    int can_att = ((int(*)(void*,void*))(g_base + 0x11737B4))(pc, NULL);
+    if (out_is_att)  *out_is_att = is_att;
+    if (out_can_act) *out_can_act = can_act;
+    if (out_can_att) *out_can_att = can_att;
+
+    if (!can_act || !can_att || now_ms < ranged_rec_ms) return 1;
+    if (in_combo_finisher && (in_heavy_st || is_att)) return 1;
+    if (action == 0x100 && in_heavy_st) return 1;
+    return 0;
+}
+
 void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, void* a6, void* a7){
     int action = (int)(intptr_t)a1;
     uint32_t pre_l = 0, pre_m = 0, pre_r = 0;
@@ -6814,15 +6834,16 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
             }
             if (action == 1 || action == 32 || action == 0x100) {
                 // 统一终结技后摇规则 (L4 / M2 / 远程第3枪 / 重击及蓄力)：
-                // 后摇或重击蓄力尚未结束时仅允许 S 技 (0x200) 取消 (防御/闪避交由原生判定)，严禁被轻/中/远/重取消或提前清链。
+                // L4/M2/远程第3枪后摇期间严禁取消（仅 S 技可取消）；重击在 AttackWindow 打开前严禁提前清链，
+                // 返回阶段原生 CanAttack 打开后允许立即开枪 (1) / 前冲 (32)，仅继续拦截重击连点 (0x100)。
                 int in_heavy_state = is_pc_in_heavy_state(self);
-                int in_finisher_state = (in_heavy_state || g_p0_combo_ended || g_p0_after_heavy || pre_m >= 2 || pre_l >= 4 ||
+                int in_combo_finisher = (g_p0_combo_ended || pre_m >= 2 || pre_l >= 4 ||
                                          pre_r >= 3 || p0_now_ms < g_p0_ranged_recovery_ms);
-                if (in_finisher_state) {
-                    int is_att  = ((int(*)(void*,void*))(g_base + 0x11752C8))(self, NULL);
-                    int can_act = ((int(*)(void*,void*))(g_base + 0x1175714))(self, NULL);
-                    int can_att = ((int(*)(void*,void*))(g_base + 0x11737B4))(self, NULL);
-                    if (in_heavy_state || is_att || !can_act || !can_att || p0_now_ms < g_p0_ranged_recovery_ms) {
+                if (in_heavy_state || g_p0_after_heavy || in_combo_finisher) {
+                    int is_att = 0, can_act = 0, can_att = 0;
+                    if (should_suppress_finisher_action(self, action, in_heavy_state, in_combo_finisher,
+                                                        p0_now_ms, g_p0_ranged_recovery_ms,
+                                                        &is_att, &can_act, &can_att)) {
                         flog("COMBAT_RECOVERY_GATE: P0 suppressed action=%d during finisher/heavy (heavy_st=%d ended=%d heavy=%d l=%u m=%u r=%u att=%d act=%d can_att=%d)",
                              action, in_heavy_state, g_p0_combo_ended, g_p0_after_heavy, pre_l, pre_m, pre_r, is_att, can_act, can_att);
                         suppress_action = 1;
@@ -7017,13 +7038,11 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
             pre_r = p1_r;
             if (action == 1 || action == 32 || action == 0x100) {
                 int p1_heavy_st = is_pc_in_heavy_state(self);
-                int p1_in_finisher = (p1_heavy_st || g_p1_combo_ended || g_p1_after_heavy || p1_m >= 2 || p1_l >= 4 ||
-                                      p1_r >= 3 || now_ms < g_p1_ranged_recovery_ms);
-                if (p1_in_finisher) {
-                    int is_att  = ((int(*)(void*,void*))(g_base + 0x11752C8))(self, NULL);
-                    int can_act = ((int(*)(void*,void*))(g_base + 0x1175714))(self, NULL);
-                    int can_att = ((int(*)(void*,void*))(g_base + 0x11737B4))(self, NULL);
-                    if (!p1_heavy_st && !is_att && can_act && can_att && now_ms >= g_p1_ranged_recovery_ms) {
+                int p1_combo_finisher = (g_p1_combo_ended || p1_m >= 2 || p1_l >= 4 ||
+                                         p1_r >= 3 || now_ms < g_p1_ranged_recovery_ms);
+                if (p1_heavy_st || g_p1_after_heavy || p1_combo_finisher) {
+                    if (!should_suppress_finisher_action(self, action, p1_heavy_st, p1_combo_finisher,
+                                                         now_ms, g_p1_ranged_recovery_ms, NULL, NULL, NULL)) {
                         reset_player_attack_chain(self);
                         did_reset = 1;
                         pre_l = 0;
@@ -13191,14 +13210,23 @@ void hook_221(void* this_ptr, void* method) {
 }
 
 static int sparkfx_mark_patched(void** cache, int cap, int* count, void* ptr) {
-    if (!ptr) return 0;
-    for (int i = 0; i < *count; i++) {
-        if (cache[i] == ptr) return 0;
+    if (!ptr || cap <= 0 || (cap & (cap - 1)) != 0) return 0;
+    uintptr_t h = ((uintptr_t)ptr >> 4) * 11400714819323198485ull;
+    int mask = cap - 1;
+    int idx = (int)(h & (uintptr_t)mask);
+    for (int step = 0; step < cap; step++) {
+        void* cur = cache[idx];
+        if (cur == ptr) return 0;
+        if (cur == NULL) {
+            // Keep >=25% free slots for O(1) probing and NEVER re-patch when full (prevents exponential multiplier runaway on pooled objects).
+            if (*count >= (cap * 3) / 4) return 0;
+            cache[idx] = ptr;
+            (*count)++;
+            return 1;
+        }
+        idx = (idx + 1) & mask;
     }
-    if (*count < cap) {
-        cache[(*count)++] = ptr;
-    }
-    return 1;
+    return 0;
 }
 
 typedef struct { float r, g, b, a; } UnityColor_spark;
@@ -13209,9 +13237,9 @@ static void sparkfx_apply_sim_tier(void* sim_obj, int tier, int post_init) {
     // so unclamped HDR Bloom never blurs crisp sparks into an orange cloud.
     int hdr_on = (tftf_get_graphics_lighting() >= 1);
     if (!sim_obj || !obj_ok(sim_obj) || (tier >= 2 && !hdr_on)) return;
-    static void* s_pre_sims[64];
+    static void* s_pre_sims[256];
     static int s_pre_cnt = 0;
-    static void* s_post_sims[64];
+    static void* s_post_sims[256];
     static int s_post_cnt = 0;
 
     UnityColor_spark col = hdr_on
@@ -13230,7 +13258,7 @@ static void sparkfx_apply_sim_tier(void* sim_obj, int tier, int post_init) {
         : ((tier == 1) ? 28.0f : 18.0f);
 
     if (!post_init) {
-        if (!sparkfx_mark_patched(s_pre_sims, 64, &s_pre_cnt, sim_obj)) return;
+        if (!sparkfx_mark_patched(s_pre_sims, 256, &s_pre_cnt, sim_obj)) return;
         if (tier < 2) {
             float* pct = (float*)((uintptr_t)sim_obj + 0x1C); // Percentage is 0..100 (default 100f)
             if (*pct > 0.0f && *pct <= 100.0f) {
@@ -13266,7 +13294,7 @@ static void sparkfx_apply_sim_tier(void* sim_obj, int tier, int post_init) {
                 }
             }
         }
-    } else if (g_base && g_strnew && sparkfx_mark_patched(s_post_sims, 64, &s_post_cnt, sim_obj)) {
+    } else if (g_base && g_strnew && sparkfx_mark_patched(s_post_sims, 256, &s_post_cnt, sim_obj)) {
         void* s_col_prop = g_strnew("_emissive_intensity_col");
         void* s_ob_prop = g_strnew("_emissive_overbright_range");
         void* mat_inst = *(void**)((uintptr_t)sim_obj + 0x70);
@@ -13340,9 +13368,9 @@ void hook_223(void* this_ptr, void* target, void* method) {
         int presets_on = tftf_get_enable_graphics_presets();
         int spark_tier = presets_on ? tftf_get_fx_spark_tier() : 2;
         if (presets_on && this_ptr && spark_tier < 2) {
-            static void* s_emit_evts[256];
+            static void* s_emit_evts[1024];
             static int s_evt_cnt = 0;
-            if (sparkfx_mark_patched(s_emit_evts, 256, &s_evt_cnt, this_ptr)) {
+            if (sparkfx_mark_patched(s_emit_evts, 1024, &s_evt_cnt, this_ptr)) {
                 int32_t* num_em = (int32_t*)((uintptr_t)this_ptr + 0x114); // NumEmitters
                 if (spark_tier == 0 && *num_em > 1) {
                     *num_em = 1; // clean stock 1 emitter
@@ -13350,10 +13378,10 @@ void hook_223(void* this_ptr, void* target, void* method) {
                     *num_em = (*num_em >= 5) ? 3 : 2; // balanced 2 light / 3 heavy
                 }
             }
-            static void* s_emit_props[256];
+            static void* s_emit_props[1024];
             static int s_emit_cnt = 0;
             void* eprops = *(void**)((uintptr_t)this_ptr + 0x140); // EBRBEmitterProperties Properties
-            if (eprops && obj_ok(eprops) && sparkfx_mark_patched(s_emit_props, 256, &s_emit_cnt, eprops)) {
+            if (eprops && obj_ok(eprops) && sparkfx_mark_patched(s_emit_props, 1024, &s_emit_cnt, eprops)) {
                 float* life_x = (float*)((uintptr_t)eprops + 0x10);
                 float* life_y = (float*)((uintptr_t)eprops + 0x14);
                 float* size_x = (float*)((uintptr_t)eprops + 0x20); // Size
@@ -13393,9 +13421,9 @@ void hook_224(void* this_ptr, void* method) {
             int32_t ltype = *(int32_t*)((uintptr_t)this_ptr + 0x18); // 0=Point, 1=Spot
             uint8_t is_baked = *(uint8_t*)((uintptr_t)this_ptr + 0x138);
             if (!is_baked && (ltype == 0 || ltype == 1)) {
-                static void* s_patched_lights[256];
+                static void* s_patched_lights[4096];
                 static int s_light_cnt = 0;
-                if (sparkfx_mark_patched(s_patched_lights, 256, &s_light_cnt, this_ptr)) {
+                if (sparkfx_mark_patched(s_patched_lights, 4096, &s_light_cnt, this_ptr)) {
                     float* unit_int = (float*)((uintptr_t)this_ptr + 0x80); // _UnitIntensity
                     float* radius = (float*)((uintptr_t)this_ptr + 0x118);  // LightRadius
                     float i_mult = (added_lights >= 3) ? 1.50f : 1.25f;

@@ -14,7 +14,7 @@ Bot ID: ironhide_cin_rotf
    - 若对手正在燃烧中，则燃烧可以叠加，每层 4 秒，伤害为攻击力的 30%。
    - StatMods: ironhide_missile_burn / ironhide_missile_burn_stack (tr=[], 由 skill_ironhide.c 门控触发)。
 3. [passive] 导弹暴击 (Missile Crit, 0xe40d):
-   - 所有导弹攻击（重击、SP1的最后一击，SP2的第2，第4，第5击）+100%暴击概率。
+   - 所有导弹攻击（重击、SP1的最后一击，SP2的第2、第4、第5击，以及SP3的最后一击）+100%暴击概率。
    - 由 skill_ironhide.c on_crit_chance_mod 按单次命中精准加权 +100% 暴击率；保留 ironhide_missile_crit (tr=[]) 描述条目。
 4. [sp1] 眩晕 (Stun, 0xe605):
    - 最后一击有 80% 概率造成眩晕，持续 2.5 秒。

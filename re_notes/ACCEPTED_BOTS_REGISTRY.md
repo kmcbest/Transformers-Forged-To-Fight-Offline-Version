@@ -146,7 +146,7 @@ python tools/check_accepted_lock.py --run-device --serial 127.0.0.1:7555
 | #3 | [ironhide_cin_test_03_sp1_last_hit_stun_burn.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/ironhide_cin_test_03_sp1_last_hit_stun_burn.json) | SP1 仅末击导弹必暴 + 80% 2.5s 眩晕 + 燃烧 | `al=16 last=0` 暴击加成严格为 0；`last=1` 全部暴击并触发 `ironhide_sp1_stun` 与燃烧 |
 | #4 | [ironhide_cin_test_04_sp2_missiles_crit_dmg.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/ironhide_cin_test_04_sp2_missiles_crit_dmg.json) | SP2 全段导弹必暴叠层燃烧 + 76% +75% 黄色暴伤 | `al=32` 全段暴击、挂载 `ironhide_s2_crit_dmg` 与叠层燃烧 |
 | #5 | [ironhide_cin_test_05_passive_struck_crit_dmg.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/ironhide_cin_test_05_passive_struck_crit_dmg.json) | 受击 12% 概率获得 8 秒 +140% 黄色暴击伤害 | P0 在无敌状态下仍正常触发 `on_hit_connected` 受击被动并挂载 `ironhide_struck_crit_dmg` |
-| #6 | [ironhide_cin_test_06_sp3_last_hit_burn.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/ironhide_cin_test_06_sp3_last_hit_burn.json) | SP3 仅末击 30% 施加 8s 100% ATK 燃烧 | 前段无燃烧、`last=1` 触发 `ironhide_s3_burn` 并产生 DOT Tick |
+| #6 | [ironhide_cin_test_06_sp3_last_hit_burn.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/ironhide_cin_test_06_sp3_last_hit_burn.json) | SP3 仅末击 100% 必暴 + 30% 施加 8s 100% ATK 燃烧 | 前段无燃烧、`last=1` 触发 `al=64 last=1` +100% 暴击、`ironhide_s3_burn` 并产生 DOT Tick |
 | #7 | [ironhide_cin_test_07_sig_obliteration_once.json](file:///e:/Agent/TFTF/tools/autotest_scenarios/ironhide_cin_test_07_sig_obliteration_once.json) | 觉醒技“抹杀”仅 SP 末击且暴击时 50% 触发 +600% 暴伤 | 在 `ROLL_CRIT` 当帧叠加 `CRIT_DMG_MULT=7.50x` 轰出 `9834.8` 单击，全场严格 1 次并在收招时立即消费 |
 
 - **一键单独复测电影铁皮**：

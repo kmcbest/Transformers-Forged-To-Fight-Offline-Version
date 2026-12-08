@@ -85,8 +85,8 @@
         {
           "title_zh": "吊销执照",
           "title_en": "License Revoked",
-          "desc_zh": "使用本技能核销满4张违章罚单时，本局战斗永久禁用对手的特殊技3。",
-          "desc_en": "When cashing out 4 Citations with Special 3, permanently disables the opponent's Special Attack 3 for the rest of the match.",
+          "desc_zh": "使用本技能核销3张及以上违章罚单时，本局战斗永久禁用对手的特殊技3。",
+          "desc_en": "When cashing out 3 or more Citations with Special 3, permanently disables the opponent's Special Attack 3 for the rest of the match.",
           "pua_icon": "E419"
         }
       ]
