@@ -208,3 +208,27 @@
    - **四态全对齐**：除 Fight AOC、`Car AOC` 与 `MoveSet` 外，必须**同步更新 `MatineeAOC`（`_overrideControllerList` 中对应 `StateHash`）的 `OverrideClipName`**（含 `SpecialAttack03`、`SpecialAttack03HitReaction`、`SpecialAttack02` 及近战/远程状态），否则进入过场或连续技时会回退旧角色动作。
 4. **双武器投射物换模必须双 SMR 全覆写并清理供体残留**
    - 如上节所述，克隆 `projectile_drift_sword` 等脚本实例化投射物时，必须同时改写层级 `[Instance]` 与根 `MonoBehaviour.Mesh` 引用的运行期预制体（`_SP2`）内的全部 `SkinnedMeshRenderer`，各自绑定所属子树的 `COG`（归零 `Reference`/`COG` 局部偏移确保绕几何中心旋转），并删除供体剑体网格、材质及贴图（经 `compress_character_bundle.py` `.resS` 压实确认不再被引用）。
+
+---
+
+## 十一、多源动作缝合 SP、原生手部武器焊死、真连受击硬直与雷电/弧光调色铁律（赛天骄 S2 实机沉淀）
+
+1. **原生焊死在手部的武器严禁额外烘焙自定义 `Sword` Transform 曲线**
+   - 若角色武器平时并非隐藏召唤物，而是原生刚性焊死在 `RightHand/Sword/Reference/COG`（如赛天骄的先觉天锻锤），在 Unity Editor 离线预览中可能出现武器错位的渲染假象，但真机战斗内武器会 100% 随 `RightHand` 稳定跟随。
+   - **血坑**：给缝合 `AnimationClip` 强行手写 `RightHand/Sword` 的 `m_LocalPosition`/`m_LocalRotation` 曲线反而会把武器推离手掌 `1.0m+` 造成真机悬空！
+   - **铁律**：保持纯 Humanoid `AnimationClip`（零自定义武器曲线），仅在 Blender 缝合阶段将右手 15 根指骨全程锁定为该角色待机第 0 帧（如 `sword_normal_CombatIdle[0]`）的握拳姿态即可。
+2. **普攻无缝缝入 SP 技与 60FPS 录屏起手砍帧换算**
+   - `character_anim_procedural.assetbundle` 中的普攻（如 `tform@sword_normal_attacklight_01_Trunk_Cut`）与 SP 技同为标准 30 FPS Humanoid 动画，可直接用 `PlayableGraph` 采样并无缝缝入 SP 连段，且可一并带入其 `TrailMoveEvent` 武器拖尾。
+   - 若供体起手前摇过长（如封锁 S1 前 `0..10` 帧原地缓慢蓄力），按 **60 FPS 录屏帧数 ÷ 2 = 30 FPS 动画帧数** 精准裁剪（如录屏砍 10 帧 = 动画砍 5 帧），从裁切起始帧重新归零根位移（`reanchor_pose`），并将后续 `HitMoveEvent` / `TrailMoveEvent` / `ParticleMoveEvent` 及 `AttackWindowMoveEvent.d` 同步前移相同帧数。
+3. **打击光圈错位排查与受击锚点铁律**
+   - 复用他角色 `ParticleMoveEvent`（如封锁 S1 `f=15` 的 `fx_p_hit_large_no_local`）时，常暗藏供体专属局部偏移（如 `po: (-8, 0, 0)`, `ref: RightHand`），导致实机光圈炸在对手身旁数米外的空地上。
+   - **铁律**：通用近战命中光圈必须显式归零 `po=(0,0,0)` 并锚定在受击方胸部（`tar=1, ref={"r": "Chest", "t": 0}`），确保锤/剑打击点与光圈严丝合缝。
+4. **多段 SP 真连（True Combo）严禁在中间段误套终结击倒模板**
+   - 中间段若误用终结技模板（`hr="HitReactionHeavyBack"`, `db=true`），对手会立即进入倒地与 `move_standard_standup_from_back` 前 15 帧无敌期，导致后续终结技打空；且不应通过给末击加 `u=true`（不可防御）来硬补。
+   - **标准正解**：参照 G1 威震天 S2 第一击，在终结段前一击使用中受击原地大硬直（`hr="HitReactionMediumLeftHigh"`, `hs=45`, `kb=10`, `db=false`, `u=false`）将对手打晕在原地；末击落在硬直窗口内（如 `+25` 帧），保持标准可防御（`u=false`）并以 `HitReactionHeavyBack`（`db=true`）收尾，即可实现 100% 必中真连。
+5. **从天而降雷电特效的完整度与收尾平衡（严禁压死粒子 `startLifetime`）**
+   - 克隆野牛天雷（`fx_p_tantrum_elec_projectile`）等垂直下落光柱时，**严禁**强行压低粒子系统自身的 `lengthInSec` / `startLifetime`（如压至 `0.22s`），否则雷柱尚未劈落至地面即被截断消失。
+   - **标准正解**：保留粒子系统原有完整寿命与光柱形态，仅用 `ParticleMoveEvent` 控节奏——将天雷提前 4 帧触发（如 `f=54` 砸地则 `f=50` 起劈），搭配 `d=11`（`f=50..61`）与 `cos=True`（结束立即清除），即可在砸中瞬间呈现完整天雷轰顶，并在对手摔地（`+8` 帧）前干净消散无残留。
+6. **角色专属武器弧光独立调色与物理隔离铁律**
+   - `fx_r_trail_windblade_small` 等武器拖尾属于共享包 `character_fx.assetbundle`，严禁直接修改共享包导致风刃等原版角色串色。
+   - **标准正解**：克隆自带本地材质的拖尾预制体（如 `fx_r_trail_jazz`）至目标角色包并重命名（如 `fx_r_trail_solus_ice`），同步调色 `Material`（`_emissive_intensity_col` 等）与 `MonoBehaviour.trailConfig.Color`、将 Shader 重定向至 `m_FileID=1` 并注册进角色 `PrefabList`；在 `moves.assetbundle` 中为该角色新增专属普攻/SP MoveData 副本指向新拖尾并同步 `MoveSet`，实现全招式弧光与子弹/天雷同色且与其他角色 100% 隔离。
