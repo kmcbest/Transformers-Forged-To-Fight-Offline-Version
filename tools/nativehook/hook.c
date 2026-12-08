@@ -13144,7 +13144,7 @@ void hook_219(void* this_ptr, void* config, void* method) {
 }
 
 static void sparkfx_set_shader_lod1800(void) {
-    if (!g_base) return;
+    if (!g_base || !tftf_get_enable_graphics_presets()) return;
     typedef void (*fn_set_lod_t)(int32_t, void*);
     typedef int32_t (*fn_get_lod_t)(void*);
     fn_set_lod_t set_lod = (fn_set_lod_t)(g_base + 0x016B07D4); // UnityEngine.Shader.set_globalMaximumLOD(int)
@@ -13168,7 +13168,7 @@ static void sparkfx_force_high_perf_env(void* perf_mgr) {
     int gfx_postfx = presets_on ? tftf_get_graphics_postfx() : 2;
 
     int32_t old_lod = *(int32_t*)((uintptr_t)env_info + 0x10);
-    if (old_lod < 1800) *(int32_t*)((uintptr_t)env_info + 0x10) = 1800; // lod >= 1800 unlocks PostFX Bloom (1700) & Deferred (1800)!
+    if (presets_on && old_lod < 1800) *(int32_t*)((uintptr_t)env_info + 0x10) = 1800; // lod >= 1800 unlocks PostFX Bloom (1700) & Deferred (1800)!
     *(int32_t*)((uintptr_t)env_info + 0x24) = 2; // gpuParticles = eDEFAULT.ForceOn -> enables EBRBParticleSimulation!
     *(int32_t*)((uintptr_t)env_info + 0x2C) = (gfx_refl == 1) ? -1 : (gfx_refl == 2 ? 0 : 1); // reflectionQuality (-1=Off, 0=Low, 1=High)
     int32_t part_q = (gfx_fx == 1) ? 0 : (gfx_fx == 2 ? 1 : 2);
@@ -13256,7 +13256,7 @@ static void sparkfx_apply_sim_tier(void* sim_obj, int tier, int post_init) {
     // Static assets (97b6948d / f7f93390 / moves / character_fx) are tuned to the V10 Golden Ceiling (LDR).
     // When HDR (graphics_lighting >= 1) is active, scale overbright down cleanly across ALL tiers (incl. tier 2)
     // so unclamped HDR Bloom never blurs crisp sparks into an orange cloud.
-    int hdr_on = (tftf_get_graphics_lighting() >= 1);
+    int hdr_on = tftf_get_enable_graphics_presets() ? (tftf_get_graphics_lighting() >= 1) : 0;
     if (!sim_obj || !obj_ok(sim_obj) || (tier >= 2 && !hdr_on)) return;
     static void* s_pre_sims[256];
     static int s_pre_cnt = 0;
@@ -13335,10 +13335,10 @@ static void sparkfx_apply_sim_tier(void* sim_obj, int tier, int post_init) {
 // slot 222 EBRB_SIM_INIT (0x01AD1CC8): EBRBParticleSimulation.Init()
 void hook_222(void* this_ptr, void* method) {
     int presets_on = tftf_get_enable_graphics_presets();
-    int spark_tier = presets_on ? tftf_get_fx_spark_tier() : 2;
+    int spark_tier = presets_on ? tftf_get_fx_spark_tier() : 0;
     int hdr_on = presets_on ? (tftf_get_graphics_lighting() >= 1) : 0;
     PROTECT({
-        if (presets_on && this_ptr && (spark_tier < 2 || hdr_on)) {
+        if (this_ptr && (spark_tier < 2 || hdr_on)) {
             void* sims = *(void**)((uintptr_t)this_ptr + 0xE0);
             if (sims && obj_ok(sims)) {
                 void* items = *(void**)((uintptr_t)sims + 0x10);
@@ -13356,7 +13356,7 @@ void hook_222(void* this_ptr, void* method) {
         ((void(*)(void*, void*))H[222].orig)(this_ptr, method);
     }
     PROTECT({
-        if (presets_on && this_ptr && (spark_tier < 2 || hdr_on)) {
+        if (this_ptr && (spark_tier < 2 || hdr_on)) {
             void* sims = *(void**)((uintptr_t)this_ptr + 0xE0);
             if (sims && obj_ok(sims)) {
                 void* items = *(void**)((uintptr_t)sims + 0x10);
@@ -13387,8 +13387,8 @@ void hook_222(void* this_ptr, void* method) {
 void hook_223(void* this_ptr, void* target, void* method) {
     PROTECT({
         int presets_on = tftf_get_enable_graphics_presets();
-        int spark_tier = presets_on ? tftf_get_fx_spark_tier() : 2;
-        if (presets_on && this_ptr && spark_tier < 2) {
+        int spark_tier = presets_on ? tftf_get_fx_spark_tier() : 0;
+        if (this_ptr && spark_tier < 2) {
             static void* s_emit_evts[1024];
             static int s_evt_cnt = 0;
             if (sparkfx_mark_patched(s_emit_evts, 1024, &s_evt_cnt, this_ptr)) {
@@ -13475,9 +13475,9 @@ void hook_225(void* this_ptr, void* target, void* active_ev, int32_t mode, void*
     if (H[225].orig) {
         ((void(*)(void*, void*, void*, int32_t, void*))H[225].orig)(this_ptr, target, active_ev, mode, method);
     }
-    if (!tftf_get_enable_graphics_presets()) return;
     PROTECT({
-        int spark_tier = tftf_get_fx_spark_tier();
+        int presets_on = tftf_get_enable_graphics_presets();
+        int spark_tier = presets_on ? tftf_get_fx_spark_tier() : 0;
         if (this_ptr && g_base) {
             void* pname = *(void**)((uintptr_t)this_ptr + 0x70); // PrefabMoveEvent.PrefabName
             if (sparkfx_str_starts_with_ascii(pname, "fx_p_hit_")) {
