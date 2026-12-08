@@ -580,11 +580,22 @@ int skill_dispatch_ranged_pierce_check(int player_index, int atk_level) {
 int skill_dispatch_daze_miss_check(int attacker_index, int sp_idx, int is_ranged_hit) {
     if (attacker_index < 0 || attacker_index >= 2 || !is_ranged_hit) return 0;
     if (!skill_has_buff(attacker_index, "daze")) return 0;
+
+    // 区分眩晕 EMP 目眩 (所有远程攻击 40% 打偏) 与蝎子王/通用目眩 (普攻 60% / SP 100%)
     float chance = (sp_idx > 0) ? 1.0f : 0.60f;
+    const char* src = "generic";
+    if (skill_has_buff(attacker_index, "scorponok")) {
+        chance = (sp_idx > 0) ? 1.0f : 0.60f;
+        src = "scorponok";
+    } else if (skill_has_buff(attacker_index, "blackout_emp_daze")) {
+        chance = 0.40f;
+        src = "blackout_emp";
+    }
+
     float roll = skill_random_float();
     int missed = (chance >= 1.0f || roll < chance) ? 1 : 0;
-    skill_log("DAZE_RANGED_CHECK: P%d dazed (sp=%d) -> %s (roll=%.2f < %.2f)",
-              attacker_index, sp_idx, missed ? "MISSED" : "HIT", roll, chance);
+    skill_log("DAZE_RANGED_CHECK: P%d dazed[%s] (sp=%d) -> %s (roll=%.2f < %.2f)",
+              attacker_index, src, sp_idx, missed ? "MISSED" : "HIT", roll, chance);
     return missed;
 }
 

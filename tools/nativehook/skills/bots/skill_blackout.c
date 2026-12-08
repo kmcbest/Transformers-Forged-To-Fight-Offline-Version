@@ -13,7 +13,7 @@
 //    - 连击数每增加 5，获得 1 层 14% 暴击几率增益 (上限 99 层)。
 //    - 被敌人命中打断连击时，全部移除。
 // 2. [被动 - 无尽怒火] (Infinite Fury)
-//    - 真实暴击率 > 100% 时点亮图标，hook_179 实时将溢出暴击率 1:1.5 转为暴击伤害。
+//    - 真实暴击率 > 100% 时点亮图标，hook_179 实时将溢出暴击率 1:1 转为暴击伤害。
 //    - 暴击率回落 <= 100% 或连击打断受创时立即移除。
 // 3. [特殊技 1 - 能量炮]
 //    - 最后一击不可防御：最后一击时间窗内点亮浅紫色不可防御图标 (E41F)，最后一击结束立即熄灭。
@@ -28,8 +28,18 @@
 //    - 由引擎终态结算回调 on_attack_ended 精准驱动：
 //      仅普通攻击 (轻/中/重/远程, 排除 S1/S2/S3) 落空 (非Hit、非Blocked、非对波抵消、非被反射；
 //      包含对手前冲/近战穿弹躲过) 时触发。
-//    - 获得 1 层 60% 能量功率增益，持续 4 秒；最大 1 层，再次触发刷新倒计时。
+//    - 获得 1 层 60% 能量功率增益，持续 3 秒；最大 1 层，再次触发刷新倒计时。
+// 7. [被动 - 电磁脉冲] (EMP)
+//    - 开局灰度 E40C 倒计时 20 秒；20 秒未被对手击中变成蓝色 E40C EMP 充能。
+//    - 被对手非格挡击中时立即切回灰度 E40C 并重新 20 秒倒计时，同时清除对手 E519 目眩减益。
+//    - 持有 EMP 充能时：对手持续挂载目眩 E519（所有远程攻击 40% 打偏），且每 10 秒 80% 概率眩晕对手 2 秒。
 // ===========================================================================
+
+enum {
+    BLACKOUT_EMP_NONE     = 0,
+    BLACKOUT_EMP_COOLDOWN = 1,
+    BLACKOUT_EMP_READY    = 2
+};
 
 static int      s_blackout_combo[2]               = {0, 0};
 static int      s_blackout_fury_active[2]         = {0, 0};
@@ -39,6 +49,12 @@ static int      s_blackout_sp1_window_active[2]   = {0, 0};
 static int      s_blackout_sp1_unblockable_on[2]  = {0, 0};
 static uint64_t s_blackout_sp1_start_ms[2]        = {0, 0};
 static uint64_t s_blackout_sp1_exit_ms[2]         = {0, 0};
+
+static int      s_emp_initialized[2]              = {0, 0};
+static int      s_emp_state[2]                    = {0, 0};
+static uint64_t s_emp_cd_end_ms[2]                = {0, 0};
+static uint64_t s_emp_next_stun_ms[2]             = {0, 0};
+static uint64_t s_emp_last_reset_ms[2]            = {0, 0};
 
 static void blackout_clear_sp1_unblockable(int p, const char* reason) {
     if (p < 0 || p >= 2) return;
@@ -79,9 +95,73 @@ void blackout_trigger_hunt_if_ready(int blackout_p, const char* reason) {
     skill_overlay("[%s] 追猎！获得60%%能量功率增益 (3秒)！", blackout_p == 0 ? "眩晕" : "敌方眩晕");
 }
 
+static void blackout_activate_emp_charge(int p, uint64_t now_ms, const char* reason) {
+    if (p < 0 || p >= 2) return;
+    const char* bid = skill_get_bot_id(p);
+    if (!bid || strstr(bid, "blackout") == NULL) return;
+    int opp = 1 - p;
+
+    s_emp_initialized[p] = 1;
+    s_emp_state[p] = BLACKOUT_EMP_READY;
+    s_emp_cd_end_ms[p] = 0;
+    s_emp_next_stun_ms[p] = now_ms + 10000ULL;
+
+    if (skill_has_buff(p, "blackout_emp_cooldown")) {
+        skill_consume_buff(p, "blackout_emp_cooldown", 99);
+    }
+    if (!skill_has_buff(p, "blackout_emp_charge")) {
+        skill_apply_buff_dur(p, "blackout_emp_charge", -1.0f);
+    }
+    if (!skill_has_buff(opp, "blackout_emp_daze")) {
+        skill_apply_buff_dur(opp, "blackout_emp_daze", -1.0f);
+    }
+    skill_overlay("[%s] 电磁脉冲充能就绪！对手陷入目眩！", p == 0 ? "眩晕" : "敌方眩晕");
+    skill_log("BLACKOUT_EMP_READY: P%d EMP Charge active (%s) -> applied blackout_emp_daze to P%d (next stun in 10s)",
+              p, reason, opp);
+}
+
+static void blackout_reset_emp_to_cooldown(int p, uint64_t now_ms, const char* reason, int is_init) {
+    if (p < 0 || p >= 2) return;
+    const char* bid = skill_get_bot_id(p);
+    if (!bid || strstr(bid, "blackout") == NULL) return;
+    if (!is_init && s_emp_last_reset_ms[p] > 0 && now_ms - s_emp_last_reset_ms[p] < 80ULL) {
+        return;
+    }
+
+    int was_ready = (s_emp_state[p] == BLACKOUT_EMP_READY || skill_has_buff(p, "blackout_emp_charge"));
+    int opp = 1 - p;
+    s_emp_last_reset_ms[p] = now_ms;
+    s_emp_initialized[p] = 1;
+    s_emp_state[p] = BLACKOUT_EMP_COOLDOWN;
+    s_emp_cd_end_ms[p] = now_ms + 20000ULL;
+    s_emp_next_stun_ms[p] = 0;
+
+    if (skill_has_buff(p, "blackout_emp_charge")) {
+        skill_consume_buff(p, "blackout_emp_charge", 99);
+    }
+    if (skill_has_buff(p, "blackout_emp_cooldown")) {
+        skill_consume_buff(p, "blackout_emp_cooldown", 99);
+    }
+    if (skill_has_buff(opp, "blackout_emp_daze")) {
+        skill_consume_buff(opp, "blackout_emp_daze", 99);
+    }
+
+    skill_apply_buff_dur(p, "blackout_emp_cooldown", 20.0f);
+    if (is_init) {
+        skill_log("BLACKOUT_EMP_INIT: P%d started 20.0s EMP cooldown (%s)", p, reason);
+    } else {
+        if (was_ready) {
+            skill_overlay("[%s] 受击失去EMP充能，重新20秒充能！", p == 0 ? "眩晕" : "敌方眩晕");
+        }
+        skill_log("BLACKOUT_EMP_RESET: P%d hit (%s, was_ready=%d) -> cleared EMP/daze & restarted 20.0s cooldown",
+                  p, reason, was_ready);
+    }
+}
+
 // 战斗重置
 static void blackout_on_fight_reset(int player_index) {
     if (player_index < 0 || player_index >= 2) return;
+    int opp = 1 - player_index;
     s_blackout_combo[player_index] = 0;
     s_blackout_fury_active[player_index] = 0;
     s_blackout_active_sp[player_index] = 0;
@@ -89,11 +169,25 @@ static void blackout_on_fight_reset(int player_index) {
     s_blackout_sp1_unblockable_on[player_index] = 0;
     s_blackout_sp1_start_ms[player_index] = 0;
     s_blackout_sp1_exit_ms[player_index] = 0;
+    s_emp_initialized[player_index] = 0;
+    s_emp_state[player_index] = BLACKOUT_EMP_NONE;
+    s_emp_cd_end_ms[player_index] = 0;
+    s_emp_next_stun_ms[player_index] = 0;
+    s_emp_last_reset_ms[player_index] = 0;
     if (skill_has_buff(player_index, "blackout_sp1_special_damage")) {
         skill_consume_buff(player_index, "blackout_sp1_special_damage", 99);
     }
     if (skill_has_buff(player_index, "blackout_sp1_crit_damage")) {
         skill_consume_buff(player_index, "blackout_sp1_crit_damage", 99);
+    }
+    if (skill_has_buff(player_index, "blackout_emp_cooldown")) {
+        skill_consume_buff(player_index, "blackout_emp_cooldown", 99);
+    }
+    if (skill_has_buff(player_index, "blackout_emp_charge")) {
+        skill_consume_buff(player_index, "blackout_emp_charge", 99);
+    }
+    if (skill_has_buff(opp, "blackout_emp_daze")) {
+        skill_consume_buff(opp, "blackout_emp_daze", 99);
     }
     skill_log("BLACKOUT: P%d reset combat state", player_index);
 }
@@ -110,15 +204,26 @@ static void blackout_sync_infinite_fury(int p) {
             s_blackout_fury_active[p] = 1;
             skill_apply_buff_dur(p, "blackout_infinite_fury_crit_dmg", -1.0f);
             skill_overlay("[%s] 暴击率达%.0f%%！【无尽怒火】转化+%.1f%%暴击伤害！",
-                          p == 0 ? "眩晕" : "敌方眩晕", total_cc * 100.0f, (total_cc - 1.0f) * 150.0f);
+                          p == 0 ? "眩晕" : "敌方眩晕", total_cc * 100.0f, (total_cc - 1.0f) * 100.0f);
             skill_log("BLACKOUT: P%d Infinite Fury ON (crit_chance=%.2f, overflow=+%.2f crit dmg)",
-                      p, total_cc, (total_cc - 1.0f) * 1.5f);
+                      p, total_cc, (total_cc - 1.0f) * 1.0f);
         }
     } else {
         if (s_blackout_fury_active[p]) {
             s_blackout_fury_active[p] = 0;
             skill_consume_buff(p, "blackout_infinite_fury_crit_dmg", 99);
             skill_log("BLACKOUT: P%d Infinite Fury OFF (crit_chance=%.2f <= 1.00)", p, total_cc);
+        }
+    }
+}
+
+static void blackout_on_buff_applied(SkillBuffAppliedContext* ctx) {
+    if (!ctx || !ctx->modifier_id) return;
+    int tp = ctx->target_player_index;
+    if (tp < 0 || tp >= 2) return;
+    if (strstr(ctx->modifier_id, "blackout_emp_charge") != NULL) {
+        if (s_emp_state[tp] != BLACKOUT_EMP_READY) {
+            blackout_activate_emp_charge(tp, ctx->now_ms, "buff_applied");
         }
     }
 }
@@ -238,6 +343,12 @@ static void blackout_on_hit_connected(SkillHitContext* ctx) {
         // 实时检查暴击率是否突破 100%，同步【无尽怒火】状态
         blackout_sync_infinite_fury(ap);
     }
+
+    // 眩晕作为受击方：被对手非格挡击中时立即重置 20 秒 EMP 冷却并移除对手目眩
+    const char* tgt_id = ctx->target_bot_id;
+    if (tgt_id && strstr(tgt_id, "blackout") != NULL && !ctx->is_blocked) {
+        blackout_reset_emp_to_cooldown(tp, skill_now_ms(), "hit_connected", 0);
+    }
 }
 
 // 统一单次打击事件终态结算回调 (精确落空状态机 + SP1 最后一击图标起止)
@@ -303,6 +414,8 @@ static void blackout_on_hitreact_enter(int player_index) {
         skill_consume_buff(player_index, "blackout_combo_crit_rate", 99);
         skill_consume_buff(player_index, "blackout_infinite_fury_crit_dmg", 99);
     }
+
+    blackout_reset_emp_to_cooldown(player_index, skill_now_ms(), "hitreact_enter", 0);
 }
 
 // 修饰器过滤门禁：严格杜绝 SP1 误触发流血 (使用本机精确 s_blackout_active_sp，绝不误伤 SP2)
@@ -355,7 +468,37 @@ static void blackout_on_simulation_tick(uint64_t now_ms) {
         }
     }
 
-    // B. 每 250ms 同步一次【无尽怒火】
+    // B. 每帧驱动 EMP 20 秒充能倒计时与就绪后 10 秒周期 80% 眩晕
+    for (int p = 0; p < 2; p++) {
+        const char* bid = skill_get_bot_id(p);
+        if (!bid || strstr(bid, "blackout") == NULL) continue;
+        if (skill_get_hp_ratio(p) <= 0.0f) continue;
+
+        if (!s_emp_initialized[p]) {
+            blackout_reset_emp_to_cooldown(p, now_ms, "battle_start", 1);
+            continue;
+        }
+
+        if (s_emp_state[p] == BLACKOUT_EMP_COOLDOWN && s_emp_cd_end_ms[p] > 0 && now_ms >= s_emp_cd_end_ms[p]) {
+            blackout_activate_emp_charge(p, now_ms, "20s_unhit_timer");
+        } else if (s_emp_state[p] == BLACKOUT_EMP_READY) {
+            if (s_emp_next_stun_ms[p] > 0 && now_ms >= s_emp_next_stun_ms[p]) {
+                s_emp_next_stun_ms[p] = now_ms + 10000ULL;
+                int opp = 1 - p;
+                float r = skill_random_float();
+                if (r < 0.80f) {
+                    skill_apply_buff_dur(opp, "blackout_emp_stun", 2.0f);
+                    skill_stun_player(opp, 2.0f);
+                    skill_overlay("[%s] 电磁脉冲！眩晕对手 2 秒！", p == 0 ? "眩晕" : "敌方眩晕");
+                    skill_log("BLACKOUT_EMP_STUN: P%d stunned P%d for 2.0s (roll=%.2f < 0.80)", p, opp, r);
+                } else {
+                    skill_log("BLACKOUT_EMP_STUN_MISS: P%d 80%% stun roll missed (roll=%.2f >= 0.80)", p, r);
+                }
+            }
+        }
+    }
+
+    // C. 每 250ms 同步一次【无尽怒火】
     if (now_ms < s_blackout_last_fury_sync_ms + 250) return;
     s_blackout_last_fury_sync_ms = now_ms;
     for (int p = 0; p < 2; p++) {
@@ -365,9 +508,10 @@ static void blackout_on_simulation_tick(uint64_t now_ms) {
 
 BotSkillModule g_module_blackout = {
     .bot_prefix              = "blackout",
+    .display_name_zh         = "眩晕",
     .on_hit_connected        = blackout_on_hit_connected,
     .on_buff_gated           = blackout_on_buff_gated,
-    .on_buff_applied         = NULL,
+    .on_buff_applied         = blackout_on_buff_applied,
     .on_evade_check          = NULL,
     .on_test_roll            = NULL,
     .on_power_gain_rate      = NULL,

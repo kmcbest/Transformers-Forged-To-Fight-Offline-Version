@@ -719,8 +719,12 @@ static volatile uint64_t g_p0_block_enter_ms = 0;
 static volatile uint64_t g_p1_block_enter_ms = 0;
 static volatile int g_p0_block_reset_done = 0;
 static volatile int g_p0_after_heavy = 0;
+static volatile int g_p1_after_heavy = 0;
 static volatile int g_p0_combo_ended = 0;
 static volatile int g_p1_combo_ended = 0;
+static volatile uint64_t g_p0_sp_buffer_deadline_ms = 0;
+int skill_is_unstoppable(int player_index);
+void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, void* a6, void* a7);
 void* g_p0_combat_character = NULL;
 void* g_p1_combat_character = NULL;
 volatile float g_p0_max_hp = 50000.0f;
@@ -4947,8 +4951,14 @@ static volatile int g_sp_dispatching_internal = 0;
 static inline void trigger_special_action(void* controller) {
     if (!obj_ok(controller)) return;
     g_sp_dispatching_internal = 1;
-    H[154].orig(controller, (void*)(intptr_t)0x200, NULL, NULL, NULL, NULL, NULL, NULL);
+    void* res = hook_154(controller, (void*)(intptr_t)0x200, NULL, NULL, NULL, NULL, NULL, NULL);
     g_sp_dispatching_internal = 0;
+    if ((uintptr_t)res == 0) {
+        g_p0_sp_buffer_deadline_ms = propgo_now_ms() + 180;
+        flog("SP_GESTURE: special action rejected on release frame -> armed 180ms buffer");
+    } else {
+        g_p0_sp_buffer_deadline_ms = 0;
+    }
 }
 
 static inline void ensure_p0_power_rounding(void* pc) {
@@ -5438,8 +5448,10 @@ void* hook_140(void* a0,void* a1,void* a2,void* a3,void* a4,void* a5,void* a6,vo
     s_sm_cache_count = 0;
     g_p0_block_reset_done = 0;
     g_p0_after_heavy = 0;
+    g_p1_after_heavy = 0;
     g_p0_combo_ended = 0;
     g_p1_combo_ended = 0;
+    g_p0_sp_buffer_deadline_ms = 0;
     g_p0_last_attack_ms = 0;
     g_p0_power_seeded = 0;
     g_p0_current_special_index = -1;
@@ -6204,6 +6216,19 @@ void* hook_145(void* a0,void* a1,void* a2,void* a3,void* a4,void* a5,void* a6,vo
                 if (dt_ms == 0) dt_ms = 1;
                 g_combat_sim_clock_ms += dt_ms;
                 uint64_t now_ms = propgo_now_ms();
+                if (g_p0_sp_buffer_deadline_ms > 0) {
+                    if (now_ms <= g_p0_sp_buffer_deadline_ms && obj_ok(g_p0_controller)) {
+                        g_sp_dispatching_internal = 1;
+                        void* sp_res = hook_154(g_p0_controller, (void*)(intptr_t)0x200, NULL, NULL, NULL, NULL, NULL, NULL);
+                        g_sp_dispatching_internal = 0;
+                        if ((uintptr_t)sp_res != 0) {
+                            g_p0_sp_buffer_deadline_ms = 0;
+                            flog("SP_GESTURE: buffered special action fired successfully!");
+                        }
+                    } else {
+                        g_p0_sp_buffer_deadline_ms = 0;
+                    }
+                }
                 skill_dispatch_simulation_tick(now_ms);
                 process_waiting_attack_events_tick(now_ms);
             }
@@ -6347,8 +6372,25 @@ void hook_146(void* self, float dT, void* method){
                 if (ai_diff >= 1) {
                     uint64_t now_ms = propgo_now_ms();
 
+                    // 统一中招硬直判定：非霸体状态下处于 HitStun / Stun 时跳过全部主动 AI 动作注入
+                    int is_hit = ((int(*)(void*,void*))(g_base + 0x1173D94))(player, NULL); // get_HitStunned
+                    int is_stun = ((int(*)(void*,void*))(g_base + 0x1173E28))(player, NULL); // get_Stunned
+                    int p1_unstop = skill_is_unstoppable(1);
+                    int in_hitreact = (!p1_unstop) && (is_hit || is_stun);
+
+                    // 3. Auto Unblock Timer (Release guard when incoming bullet/attack window has ended)
+                    if (g_p1_auto_unblock_ms > 0 && now_ms >= g_p1_auto_unblock_ms) {
+                        int is_blk = ((int(*)(void*,void*))(g_base + 0x11737F8))(player, NULL);
+                        if (is_blk) {
+                            ((int(*)(void*,int,void*))(g_base + 0x1179AF4))(player, 4, NULL); // ReleaseBlock
+                            flog("AI_DEFENSE: P1 released auto-block after shot passed");
+                        }
+                        g_p1_auto_unblock_ms = 0;
+                    }
+
+                    if (!in_hitreact) {
                     // 0. Committed 5-Hit Melee Combo Chain Execution for P1
-                    if (g_p1_combo_committed && g_p1_combo_next_action > 0) {
+                    if (g_p1_combo_committed && !g_p1_combo_ended && g_p1_combo_next_action > 0) {
                         if (now_ms <= g_p1_combo_next_deadline_ms) {
                             int can_att = ((int(*)(void*,void*))(g_base + 0x11737B4))(player, NULL); // CanAttack
                             int att_win = ((int(*)(void*,void*))(g_base + 0x1173F94))(player, NULL); // AttackWindow
@@ -6382,14 +6424,8 @@ void hook_146(void* self, float dT, void* method){
                     }
 
                     // 2. Post-combo Safe Retreat (Avoid free retaliatory L1 after combo ender)
-                    int is_hit = ((int(*)(void*,void*))(g_base + 0x1173D94))(player, NULL); // get_HitStunned
-                    int is_stun = ((int(*)(void*,void*))(g_base + 0x1173E28))(player, NULL); // get_Stunned
-                    int in_hitreact = is_hit || is_stun || (now_ms - g_p1_last_hitreact_ms < 400);
-
                     if (g_p1_retreat_after_combo) {
-                        if (in_hitreact) {
-                            g_p1_retreat_after_combo = 0;
-                        } else if (now_ms >= g_p1_retreat_execute_ms) {
+                        if (now_ms >= g_p1_retreat_execute_ms) {
                             int escaped = ((int(*)(void*,int,void*))(g_base + 0x1179AF4))(player, 8, NULL); // Action.Dodge = 8
                             if (escaped) {
                                 g_p1_retreat_after_combo = 0;
@@ -6398,16 +6434,6 @@ void hook_146(void* self, float dT, void* method){
                                 g_p1_retreat_after_combo = 0;
                             }
                         }
-                    }
-
-                    // 3. Auto Unblock Timer (Release guard when incoming bullet/attack window has ended)
-                    if (g_p1_auto_unblock_ms > 0 && now_ms >= g_p1_auto_unblock_ms) {
-                        int is_blk = ((int(*)(void*,void*))(g_base + 0x11737F8))(player, NULL);
-                        if (is_blk) {
-                            ((int(*)(void*,int,void*))(g_base + 0x1179AF4))(player, 4, NULL); // ReleaseBlock
-                            flog("AI_DEFENSE: P1 released auto-block after shot passed");
-                        }
-                        g_p1_auto_unblock_ms = 0;
                     }
 
                     // 4. Wakeup Defense against Meaty Pressure
@@ -6440,10 +6466,6 @@ void hook_146(void* self, float dT, void* method){
                     }
 
                     // 5. Tactical Range Gap-Closing (Clean Dash Initiation, zero M2 fallback):
-                    // 在中远距离周旋时，原生行为树因缺少云端 AI 权重仅会慢走逼近。
-                    // 此处以 1.8s ~ 2.4s 节奏驱动干净利落的突进前冲，进入原生 PlayerDashState。
-                    // 严格门禁：必须处于可行动/可跑动状态(get_CanAct & get_CanRun)，远离受击/倒地恢复期(>=1200ms)，绝不在起身瞬间抢招！
-                    // 关键前置：重置普攻链 (reset_player_attack_chain)，确保 MediumAttackIndex==0，绝不误触 M2！
                     if (now_ms >= s_p1_next_clean_dash_ms) {
                         float dist = ((float(*)(void*,void*))(g_base + 0x1175A28))(player, NULL);
                         int is_att = ((int(*)(void*,void*))(g_base + 0x11752C8))(player, NULL);
@@ -6484,6 +6506,7 @@ void hook_146(void* self, float dT, void* method){
                             }
                         }
                     }
+                    } // end !in_hitreact
                 }
             } else if (pidx == 0 && input_enabled == 1 && is_p0) {
                 // Player 0 (AutoFight Friendly AI) - Upgraded to 六道狂乱 (Difficulty 3)!
@@ -6725,9 +6748,20 @@ void* hook_153(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
     });
     return r;
 }
+static int is_pc_in_heavy_state(void* pc) {
+    if (!obj_ok(pc)) return 0;
+    void* cur_state = *(void**)((char*)pc + 0x48);
+    if (!obj_ok(cur_state)) return 0;
+    void* sname_obj = *(void**)((char*)cur_state + 0x10);
+    if (!obj_ok(sname_obj)) return 0;
+    char sname[32] = {0};
+    read_str(sname_obj, sname, sizeof(sname));
+    return (strcmp(sname, "HeavyAttack") == 0 || strcmp(sname, "HeavyCharge") == 0);
+}
+
 void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, void* a6, void* a7){
     int action = (int)(intptr_t)a1;
-    uint32_t pre_l = 0, pre_m = 0;
+    uint32_t pre_l = 0, pre_m = 0, pre_r = 0;
     // Set when THIS call already cleared the chain, so the POST block below cannot mistake our
     // own clear for a native combo-end (which would re-arm the flag forever).
     int did_reset = 0;
@@ -6738,8 +6772,10 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
     PROTECT({
         if (obj_ok(self) && *(int32_t*)((uintptr_t)self + 0xF4) == 0) {
             g_p0_controller = self;
+            uint64_t p0_now_ms = propgo_now_ms();
             pre_l = *(uint32_t*)((uintptr_t)self + 0x1c0);
             pre_m = *(uint32_t*)((uintptr_t)self + 0x1c4);
+            pre_r = *(uint32_t*)((uintptr_t)self + 0x1c8);
 
             // DIAGNOSTIC ONLY -- no behavior change (logs only; writes nothing, gates unchanged).
             // Closes two blind spots that made every earlier combat log unable to settle the
@@ -6773,18 +6809,26 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
                 did_reset = 1;
                 g_p0_combo_ended = 0;
                 g_p0_after_heavy = 0;
+                g_p0_ranged_recovery_ms = 0;
+                g_p0_sp_buffer_deadline_ms = 0;
             }
-            if (action == 0x100) {
-                // 0x100 is HeavyAttack
-                g_p0_block_enter_ms = 0;
-                g_p0_block_reset_done = 0;
-                g_p0_after_heavy = 1;
-                flog("PLAYER_ACTION heavy (action=0x100) on P0: reset attack chain and arm after_heavy flag");
-                reset_player_attack_chain(self);
-                did_reset = 1;
-                COMBAT_ASSERT(*(uint32_t*)((uintptr_t)self + 0x1c4) == 0, "GATE-07",
-                              "Medium index must be 0 after heavy attack so the next swipe is M1, got %u",
-                              *(uint32_t*)((uintptr_t)self + 0x1c4));
+            if (action == 1 || action == 32 || action == 0x100) {
+                // 统一终结技后摇规则 (L4 / M2 / 远程第3枪 / 重击及蓄力)：
+                // 后摇或重击蓄力尚未结束时仅允许 S 技 (0x200) 取消 (防御/闪避交由原生判定)，严禁被轻/中/远/重取消或提前清链。
+                int in_heavy_state = is_pc_in_heavy_state(self);
+                int in_finisher_state = (in_heavy_state || g_p0_combo_ended || g_p0_after_heavy || pre_m >= 2 || pre_l >= 4 ||
+                                         pre_r >= 3 || p0_now_ms < g_p0_ranged_recovery_ms);
+                if (in_finisher_state) {
+                    int is_att  = ((int(*)(void*,void*))(g_base + 0x11752C8))(self, NULL);
+                    int can_act = ((int(*)(void*,void*))(g_base + 0x1175714))(self, NULL);
+                    int can_att = ((int(*)(void*,void*))(g_base + 0x11737B4))(self, NULL);
+                    if (in_heavy_state || is_att || !can_act || !can_att || p0_now_ms < g_p0_ranged_recovery_ms) {
+                        flog("COMBAT_RECOVERY_GATE: P0 suppressed action=%d during finisher/heavy (heavy_st=%d ended=%d heavy=%d l=%u m=%u r=%u att=%d act=%d can_att=%d)",
+                             action, in_heavy_state, g_p0_combo_ended, g_p0_after_heavy, pre_l, pre_m, pre_r, is_att, can_act, can_att);
+                        suppress_action = 1;
+                        break;
+                    }
+                }
             }
             if (action == 1 || action == 32) {
                 // 1 = attack / tap (Light attack L1~L4), 32 (0x20) = Dash (Forward Swipe / Medium attack M1~M2).
@@ -6794,15 +6838,18 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
                     reset_player_attack_chain(self);
                     did_reset = 1;
                     g_p0_after_heavy = 0;
+                    g_p0_combo_ended = 0;
+                    g_p0_ranged_recovery_ms = 0;
                     pre_l = *(uint32_t*)((uintptr_t)self + 0x1c0);
                     pre_m = *(uint32_t*)((uintptr_t)self + 0x1c4);
                     COMBAT_ASSERT(pre_l == 0, "GATE-02", "Light index must be 0 after heavy attack, got %u", pre_l);
-                } else if ((action == 1 || action == 32) && (g_p0_combo_ended || pre_m >= 2 || pre_l >= 4)) {
-                    flog("COMBAT_GATE: combo ender reached (ended_flag=%d, pre_m=%u, pre_l=%u, action=%d) -> reset chain",
-                         g_p0_combo_ended, pre_m, pre_l, action);
+                } else if (g_p0_combo_ended || pre_m >= 2 || pre_l >= 4 || pre_r >= 3) {
+                    flog("COMBAT_GATE: combo ender reached (ended_flag=%d, pre_m=%u, pre_l=%u, pre_r=%u, action=%d) -> reset chain",
+                         g_p0_combo_ended, pre_m, pre_l, pre_r, action);
                     reset_player_attack_chain(self);
                     did_reset = 1;
                     g_p0_combo_ended = 0;
+                    g_p0_ranged_recovery_ms = 0;
                     pre_l = *(uint32_t*)((uintptr_t)self + 0x1c0);
                     pre_m = *(uint32_t*)((uintptr_t)self + 0x1c4);
                     COMBAT_ASSERT(pre_l == 0 && pre_m == 0, "GATE-01", "Attack after combo ender must start at index 0");
@@ -6833,6 +6880,8 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
                 did_reset = 1;
                 g_p0_combo_ended = 0;
                 g_p0_after_heavy = 0;
+                g_p0_ranged_recovery_ms = 0;
+                g_p0_sp_buffer_deadline_ms = 0;
             }
         }
 
@@ -6905,6 +6954,17 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
             g_p1_controller = self;
             uint64_t now_ms = propgo_now_ms();
 
+            // 统一中招硬直总闸：非霸体状态下处于 HitStun / Stun 时禁止一切主动动作 (仅放行 ReleaseBlock=4)
+            if (action != 4 && !skill_is_unstoppable(1)) {
+                int p1_hit  = ((int(*)(void*,void*))(g_base + 0x1173D94))(self, NULL);
+                int p1_stun = ((int(*)(void*,void*))(g_base + 0x1173E28))(self, NULL);
+                if (p1_hit || p1_stun) {
+                    flog("AI_HITSTUN_GATE: P1 suppressed action=%d during hitstun=%d stun=%d", action, p1_hit, p1_stun);
+                    suppress_action = 1;
+                    break;
+                }
+            }
+
             if (action == 4 && autotest_is_block_holding(1)) {
                 suppress_action = 1;
                 break;
@@ -6947,34 +7007,44 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
                 }
             }
 
-            // P1 Combo End Gate: if P1 reached combo ender, subsequent attacks (1 or 32)
-            // must strictly wait until P1 is truly back in CanAct & CanAttack idle.
-            // If AI spams attacks during recovery, suppress the action.
+            // P1 统一终结技后摇门禁 (L4 / M2 / 远程第3枪 / 重击)：
+            // 后摇未结束时仅允许 S 技 (0x200) 取消，禁止被轻/中/远/重 (1 / 32 / 0x100) 取消或提前清链。
             uint32_t p1_l = *(uint32_t*)((uintptr_t)self + 0x1c0);
             uint32_t p1_m = *(uint32_t*)((uintptr_t)self + 0x1c4);
+            uint32_t p1_r = *(uint32_t*)((uintptr_t)self + 0x1c8);
             pre_l = p1_l;
             pre_m = p1_m;
-            if (action == 1 || action == 32) {
-                if (g_p1_combo_ended || p1_m >= 2 || p1_l >= 4) {
+            pre_r = p1_r;
+            if (action == 1 || action == 32 || action == 0x100) {
+                int p1_heavy_st = is_pc_in_heavy_state(self);
+                int p1_in_finisher = (p1_heavy_st || g_p1_combo_ended || g_p1_after_heavy || p1_m >= 2 || p1_l >= 4 ||
+                                      p1_r >= 3 || now_ms < g_p1_ranged_recovery_ms);
+                if (p1_in_finisher) {
+                    int is_att  = ((int(*)(void*,void*))(g_base + 0x11752C8))(self, NULL);
                     int can_act = ((int(*)(void*,void*))(g_base + 0x1175714))(self, NULL);
                     int can_att = ((int(*)(void*,void*))(g_base + 0x11737B4))(self, NULL);
-                    if (can_act && can_att) {
+                    if (!p1_heavy_st && !is_att && can_act && can_att && now_ms >= g_p1_ranged_recovery_ms) {
                         reset_player_attack_chain(self);
+                        did_reset = 1;
                         pre_l = 0;
                         pre_m = 0;
+                        pre_r = 0;
                         g_p1_combo_ended = 0;
+                        g_p1_after_heavy = 0;
+                        g_p1_ranged_recovery_ms = 0;
                     } else {
-                        // AI attempted to attack while in recovery from previous combo: suppress!
                         suppress_action = 1;
                         break;
                     }
                 }
             }
 
-            if (action == 0x100) {
+            if (action == 0x200) {
                 reset_player_attack_chain(self);
-            } else if (action == 0x200) {
-                reset_player_attack_chain(self);
+                did_reset = 1;
+                g_p1_combo_ended = 0;
+                g_p1_after_heavy = 0;
+                g_p1_ranged_recovery_ms = 0;
             }
         }
 
@@ -7076,11 +7146,25 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
                 g_p1_block_enter_ms = 0;
                 reset_player_attack_chain(self);
                 g_p1_combo_ended = 0;
+                g_p1_after_heavy = 0;
+                g_p1_ranged_recovery_ms = 0;
+            }
+            if (action == 0x100) {
+                reset_player_attack_chain(self);
+                did_reset = 1;
+                g_p1_after_heavy = 1;
+                g_p1_combo_ended = 0;
+                g_p1_ranged_recovery_ms = 0;
             }
             uint32_t post_p1_l = *(uint32_t*)((uintptr_t)self + 0x1c0);
             uint32_t post_p1_m = *(uint32_t*)((uintptr_t)self + 0x1c4);
-            if (post_p1_l >= 4 || post_p1_m >= 2) {
+            uint32_t post_p1_r = *(uint32_t*)((uintptr_t)self + 0x1c8);
+            if (!did_reset && (post_p1_l >= 4 || post_p1_m >= 2 || post_p1_l < pre_l || post_p1_m < pre_m)) {
                 g_p1_combo_ended = 1;
+            }
+            if (!did_reset && action == 1 && (post_p1_r >= 3 || (post_p1_r < pre_r && pre_r >= 2))) {
+                g_p1_combo_ended = 1;
+                g_p1_ranged_recovery_ms = propgo_now_ms() + 420;
             }
             if (action == 1 && (post_p1_l >= 4 || (post_p1_l == 0 && pre_l >= 3))) {
                 g_p1_l4_active = 1;
@@ -7104,17 +7188,32 @@ void* hook_154(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, voi
             }
         }
         if (obj_ok(self) && *(int32_t*)((uintptr_t)self + 0xF4) == 0) {
+            if (action_ok && action == 0x100) {
+                // 仅在原生确认接受 HeavyAttack 后才重置攻击链与置 after_heavy，避免被拒绝的 0x100 清零连击计数引发 M1 无限连
+                g_p0_block_enter_ms = 0;
+                g_p0_block_reset_done = 0;
+                g_p0_after_heavy = 1;
+                g_p0_combo_ended = 0;
+                g_p0_ranged_recovery_ms = 0;
+                flog("PLAYER_ACTION heavy (action=0x100) accepted on P0: reset attack chain and arm after_heavy flag");
+                reset_player_attack_chain(self);
+                did_reset = 1;
+                COMBAT_ASSERT(*(uint32_t*)((uintptr_t)self + 0x1c4) == 0, "GATE-07",
+                              "Medium index must be 0 after heavy attack so the next swipe is M1, got %u",
+                              *(uint32_t*)((uintptr_t)self + 0x1c4));
+            }
             uint32_t post_l = *(uint32_t*)((uintptr_t)self + 0x1c0);
             uint32_t post_m = *(uint32_t*)((uintptr_t)self + 0x1c4);
             uint32_t post_r = *(uint32_t*)((uintptr_t)self + 0x1c8);
 
-            // Detect P0 ranged shot
-            if (action_ok && action == 1 && post_r > 0 && post_l == 0) {
+            // Detect P0 ranged shot (independent of post_l, including native 3rd-shot index wrap/reset)
+            if (action_ok && action == 1 && (post_r > pre_r || (post_r < pre_r && pre_r >= 2))) {
                 uint64_t now_ms = propgo_now_ms();
                 g_p0_last_shot_ms = now_ms;
-                g_p0_last_shot_index = post_r;
-                if (post_r >= 3) {
+                g_p0_last_shot_index = (post_r > 0) ? post_r : 3;
+                if (post_r >= 3 || (post_r < pre_r && pre_r >= 2)) {
                     g_p0_ranged_recovery_ms = now_ms + 420;
+                    g_p0_combo_ended = 1;
                 }
                 skill_dispatch_attack_start(0, 8);
                 // 敌方原生行为树自动处理远程招架与侧闪，无需人工干预注入动作
@@ -7179,12 +7278,16 @@ void* hook_155(void* a0, void* a1, void* a2, void* a3, void* a4, void* a5, void*
             ensure_p0_power_rounding(target);
             g_p0_combo_ended = 0;
             g_p0_after_heavy = 0;
+            g_p0_ranged_recovery_ms = 0;
+            g_p0_sp_buffer_deadline_ms = 0;
             g_p0_current_special_index = -1;
         } else if (pidx == 1) {
             flog("SPECIAL_EXIT (0x0E34640) on P1 (target=%p): attack chain reset", pc);
             reset_player_attack_chain(pc);
             g_p1_block_enter_ms = 0;
             g_p1_combo_ended = 0;
+            g_p1_after_heavy = 0;
+            g_p1_ranged_recovery_ms = 0;
         }
     });
     return r;
@@ -7873,6 +7976,8 @@ void* hook_165(void* a0, void* a1, void* a2, void* a3, void* a4, void* a5, void*
                 }
                 flog("HITREACT_ENTER (0x0117FEC4) on P0: unblocked hit reaction resets attack chain");
                 reset_player_attack_chain(pc);
+                g_p0_ranged_recovery_ms = 0;
+                g_p0_sp_buffer_deadline_ms = 0;
                 skill_clear_motormaster_dash_unstoppable(0);
                 skill_dispatch_hitreact_enter(0);
             } else if (pidx == 1) {
@@ -7889,6 +7994,8 @@ void* hook_165(void* a0, void* a1, void* a2, void* a3, void* a4, void* a5, void*
                 flog("HITREACT_ENTER (0x0117FEC4) on P1: hit reaction resets attack chain");
                 reset_player_attack_chain(pc);
                 g_p1_combo_ended = 0;
+                g_p1_after_heavy = 0;
+                g_p1_ranged_recovery_ms = 0;
                 skill_clear_motormaster_dash_unstoppable(1);
                 skill_dispatch_hitreact_enter(1);
             }
@@ -8658,7 +8765,7 @@ float hook_179(void* self, float oppCritDamageResist) {
     }
     float fury_overflow = 0.0f;
 
-    // 眩晕【无尽怒火】：当真实暴击率 > 100% 时，溢出的每 1% 暴击率按 1:1.5 转化为 +1.5% 暴击伤害增益
+    // 眩晕【无尽怒火】：当真实暴击率 > 100% 时，溢出的每 1% 暴击率按 1:1 转化为 +1% 暴击伤害增益
     if (player_idx >= 0 && player_idx < 2 && bid && strstr(bid, "blackout") != NULL) {
         uint64_t now_ms = propgo_now_ms();
         float eff_cc = skill_get_total_crit_chance(player_idx);
@@ -8669,7 +8776,7 @@ float hook_179(void* self, float oppCritDamageResist) {
             }
         }
         if (eff_cc > 1.0f) {
-            fury_overflow = (eff_cc - 1.0f) * 1.5f;
+            fury_overflow = (eff_cc - 1.0f) * 1.0f;
         }
     }
 
@@ -9055,7 +9162,7 @@ void* hook_186(void* this_pc, void* hitResult, void* method) {
                     // --- AI 5-Hit Combo Commitment System (P1 attacking P0) ---
                     if (atk_level == 1 || atk_level == 2) {
                         if (hit_idx == 0) {
-                            if (!g_p1_combo_committed) {
+                            if (!g_p1_combo_committed && !g_p1_combo_ended && !g_p1_after_heavy) {
                                 int ai_diff = tftf_get_ai_difficulty();
                                 // Highest difficulty (3 - 六道狂乱): 90%
                                 // Difficulty 2 (噩梦): 65%
@@ -9071,13 +9178,14 @@ void* hook_186(void* this_pc, void* hitResult, void* method) {
                                     flog("AI_COMBO: P1 landed melee hit 1 -> COMMITTED to full 5-hit combo! (diff=%d, rate=%d%%)",
                                          ai_diff, commit_chance);
                                 }
-                            } else {
+                            } else if (g_p1_combo_committed) {
                                 g_p1_combo_hit_count++;
                                 if (g_p1_combo_hit_count >= 5) {
                                     g_p1_combo_committed = 0;
                                     g_p1_combo_hit_count = 0;
                                     g_p1_combo_next_action = 0;
                                     g_p1_combo_just_finished = 1;
+                                    g_p1_combo_ended = 1;
                                     flog("AI_COMBO: P1 5-hit combo fully completed on hit 5!");
                                 } else {
                                     // Hits 2, 3 -> Action 1 (Light)

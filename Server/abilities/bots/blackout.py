@@ -7,16 +7,22 @@ Bot ID: blackout_cin_tf
 阵营: 霸天虎 (Decepticon) | 职业: 破坏分子 (Demolitions / demo)
 基准数值: HP 40519, ATK 3272
 
-【官方技能真理源对照 (来自 character_abilities 数据库，共 14 条)】：
+【官方技能真理源对照 (来自 character_abilities 数据库，共 15 条)】：
 -----------------------------------------------------------------------------
 1. [被动 - 暴击几率 / Crit Rate] (PUA: \uE40D)
    - 连击数每增加5，获得1层14%的暴击几率增益，被敌人命中打断连击时全部移除。
 
 2. [被动 - 无尽怒火 / Infinite Fury] (PUA: \uE906)
-   - 当暴击率超过100%时，溢出的每1%暴击率会转化为1.5%暴击伤害增益，这个增益会在暴击率低于100%时移除。
+   - 当暴击率超过100%时，溢出的每1%暴击率会转化为1%暴击伤害增益，这个增益会在暴击率低于100%时移除。
 
 3. [被动 - 燃烧 / Heavy Attack Burn] (PUA: \uE41D)
    - 重击如果暴击，100%概率造成燃烧，施加攻击力80%的伤害，持续6秒。
+
+4. [被动 - 电磁脉冲 / EMP] (PUA: \uE40C, \uE519)
+   - 20秒未被对手击中，得到一个EMP充能 // 开局灰图标，倒计时20秒后变成蓝图标，被击中马上变灰，重新倒计时
+   - 拥有EMP充能时：
+     - 向对手施加目眩，所有远程攻击40%的概率打偏 // E519红图标对手侧，EMP充能失去时目眩随即消失
+     - 每10秒有80%的概率眩晕对手2秒
 
 4. [特殊技 1 - 能量炮 / SP1 Unblockable & Special Damage Boost] (PUA: \uE41F, \uE41C)
    - 最后1击不可防御 // 最后一击的时间内出现浅紫色图标 (由 skill_blackout.c 精准控制时间窗)
@@ -54,6 +60,7 @@ from ..core import (
     make_crit_damage_statmod,
     make_remove_statmod,
     make_statmod_appearance,
+    make_stun_statmod,
     validate_statmod,
     validate_appear,
 )
@@ -125,12 +132,12 @@ def build_blackout_abilities(base_hp: float = 40519.0, base_atk: float = 3272.0)
 
     # =========================================================================
     # 2. [ID: 1794966881657] 被动 - 无尽怒火 (Infinite Fury)
-    #    当暴击率超过100%时，溢出的每1%转化为1.5%暴伤增益，低于100%时移除
+    #    当暴击率超过100%时，溢出的每1%转化为1%暴伤增益，低于100%时移除
     # =========================================================================
     appr_infinite_fury = make_statmod_appearance(
         appr_id="appr_blackout_infinite_fury",
         callout_text="无尽怒火",
-        desc="暴击率溢出100%部分按1.5倍转化为暴击伤害增益",
+        desc="暴击率溢出100%部分按1倍转化为暴击伤害增益",
         pua_icon="\uE906",
         color=AbilityColor.ORANGE_DAMAGE,
         show_callout=True,
@@ -417,6 +424,153 @@ def build_blackout_abilities(base_hp: float = 40519.0, base_atk: float = 3272.0)
     validate_statmod(mod_sig_power)
     appears[appr_sig_power["id"]] = appr_sig_power
     mods[mod_sig_power["id"]] = mod_sig_power
+
+    # =========================================================================
+    # 10. [ID: 1794966881670] 被动 - 电磁脉冲 (EMP)
+    #     - 开局灰标 E40C 倒计时 20s；20s 未被对手击中变成蓝标 EMP 充能
+    #     - 被击中马上变灰并重新 20s 倒计时，同时清除对手侧目眩 E519
+    #     - 拥有 EMP 充能时：对手获得红色目眩 E519（所有远程攻击 40% 打偏），
+    #       且每 10 秒 80% 概率眩晕对手 2 秒
+    # =========================================================================
+    appr_emp_cooldown = make_statmod_appearance(
+        appr_id="appr_blackout_emp_cooldown",
+        callout_text="电磁脉冲",
+        desc="20秒未被对手击中将获得EMP充能",
+        pua_icon="\uE40C",
+        color=AbilityColor.GRAY_COOLDOWN,
+        show_callout=False,
+    )
+    mod_emp_cooldown = {
+        "id": "blackout_emp_cooldown",
+        "t": "passive",
+        "tm": "",
+        "tr": [],
+        "uit": [],
+        "pri": 0,
+        "trm": 0.0,
+        "trs": "",
+        "trr": "repeat",
+        "c": 1.0,
+        "m": 0.0,
+        "d": 20.0,
+        "s": "none",
+        "ta": "self",
+        "mt": "buff",
+        "v": "",
+        "ms": "",
+        "st": 1,
+        "g": "blackout_emp_cooldown",
+        "gc": 0.0,
+        "gcv": "",
+        "rcv": "",
+        "ti": 0,
+        "a": ["appr_blackout_emp_cooldown"],
+        "au": [],
+        "rh": 0.0,
+        "ra": 0.0,
+    }
+    validate_appear(appr_emp_cooldown)
+    validate_statmod(mod_emp_cooldown)
+    appears[appr_emp_cooldown["id"]] = appr_emp_cooldown
+    mods[mod_emp_cooldown["id"]] = mod_emp_cooldown
+
+    appr_emp_charge = make_statmod_appearance(
+        appr_id="appr_blackout_emp_charge",
+        callout_text="电磁脉冲",
+        desc="EMP充能就绪：对手远程攻击40%打偏且每10秒80%概率眩晕2秒",
+        pua_icon="\uE40C",
+        color=AbilityColor.BLUE_DEFENSE,
+        show_callout=True,
+    )
+    mod_emp_charge = {
+        "id": "blackout_emp_charge",
+        "t": "passive",
+        "tm": "",
+        "tr": [],
+        "uit": [],
+        "pri": 0,
+        "trm": 0.0,
+        "trs": "",
+        "trr": "repeat",
+        "c": 1.0,
+        "m": 1.0,
+        "d": -1.0,
+        "s": "none",
+        "ta": "self",
+        "mt": "buff",
+        "v": "",
+        "ms": "",
+        "st": 1,
+        "g": "blackout_emp_charge",
+        "gc": 0.0,
+        "gcv": "",
+        "rcv": "",
+        "ti": 0,
+        "a": ["appr_blackout_emp_charge"],
+        "au": [],
+        "rh": 0.0,
+        "ra": 0.0,
+    }
+    validate_appear(appr_emp_charge)
+    validate_statmod(mod_emp_charge)
+    appears[appr_emp_charge["id"]] = appr_emp_charge
+    mods[mod_emp_charge["id"]] = mod_emp_charge
+
+    appr_emp_daze = make_statmod_appearance(
+        appr_id="appr_blackout_emp_daze",
+        callout_text="目眩",
+        desc="所有远程攻击有40%的概率打偏，EMP充能失去时随即消失",
+        pua_icon="\uE519",
+        color=AbilityColor.RED_DEBUFF,
+        show_callout=True,
+    )
+    mod_emp_daze = {
+        "id": "blackout_emp_daze",
+        "t": "debuff",
+        "tm": "",
+        "tr": [],
+        "uit": [],
+        "pri": 0,
+        "trm": 0.0,
+        "trs": "",
+        "trr": "repeat",
+        "c": 1.0,
+        "m": 0.40,
+        "d": -1.0,
+        "s": "none",
+        "ta": "opponent",
+        "mt": "debuff",
+        "v": "",
+        "ms": "",
+        "st": 1,
+        "g": "daze",
+        "gc": 0.0,
+        "gcv": "",
+        "rcv": "",
+        "ti": 0,
+        "a": ["appr_blackout_emp_daze"],
+        "au": [],
+        "rh": 0.0,
+        "ra": 0.0,
+    }
+    validate_appear(appr_emp_daze)
+    validate_statmod(mod_emp_daze)
+    appears[appr_emp_daze["id"]] = appr_emp_daze
+    mods[mod_emp_daze["id"]] = mod_emp_daze
+
+    m_emp_stun, a_emp_stun = make_stun_statmod(
+        mod_id="blackout_emp_stun",
+        duration=2.0,
+        chance=1.0,
+        trigger="",
+        trigger_scope="",
+        appr_id="appr_blackout_emp_stun",
+        callout_text="眩晕",
+        target_actor="opponent",
+        pua_icon="\uE605",
+    )
+    mods.update(m_emp_stun)
+    appears.update(a_emp_stun)
 
     # 消除静默移除修饰器的未注册外观告警
     for m in mods.values():

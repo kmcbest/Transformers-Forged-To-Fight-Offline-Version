@@ -1,0 +1,34 @@
+{
+  "active": true,
+  "name": "blackout_test_01_emp_20s_charge_daze_and_hit_reset",
+  "banner": "眩晕 #1：开局20秒灰标倒计时、20秒未受击激活蓝标EMP与对手红标目眩及受击瞬清目眩重置20秒",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "dummy_invincible": 1,
+  "player_invincible": 1,
+  "max_duration_ms": 27000,
+  "p0": { "bid": "blackout_cin_tf", "mana": 0.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "fte_stars_gs_t3", "mana": 0.0, "hp_ratio": 1.0 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 26000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 21500 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 3000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "blackout_emp_cooldown", "min_count": 2 },
+      { "target": "P0", "mod_substr": "blackout_emp_charge", "min_count": 1 },
+      { "target": "P1", "mod_substr": "blackout_emp_daze", "min_count": 1 }
+    ],
+    "must_log_substrings": [
+      { "substr": "BLACKOUT_EMP_INIT:", "min_count": 1 },
+      { "substr": "BLACKOUT_EMP_READY:", "min_count": 1 },
+      { "substr": "BLACKOUT_EMP_RESET:", "min_count": 1 }
+    ]
+  }
+}
