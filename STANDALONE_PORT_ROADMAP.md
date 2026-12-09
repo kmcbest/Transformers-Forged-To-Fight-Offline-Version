@@ -105,3 +105,56 @@ python tools\build_standalone_1_0.py
 ### 4.3 打包与 Sideload 说明
 - **免 Launcher 选包器**：在 Mac 上将转换好的 iOS 资产直接放入 Unity 工程的 `StreamingAssets/`（即 IPA 内的 `Data/Raw/`），启动直进游戏，完全省去 iOS 文件选择器适配。
 - **签名安装**：最终单体 IPA 约 700+ MB，可通过 Xcode / Sideloadly / AltStore 签装（免费个人 Apple ID 需每 7 天续签；付费开发者账号有效期 1 年；TrollStore 环境永久免签）。
+
+---
+
+## 五、Windows 原生源码编译实测踩坑记录（Unity 2020.3.31f1 + IL2CPP）
+
+以下为本机首次脱离 Docker/Linux、纯 Windows 环境从源码直出 `tftf-launcher-arm64-unity.apk` 及 `tftf-revival-1.0-standalone-arm64.apk` 过程中遇到的全部真实踩坑及已验证解法：
+
+### 5.1 `assemble_project.py` 在 Windows 下直接调用 `build.sh` 报错 (`WinError 193`)
+- **现象**：`mono310/scripts/assemble_project.py` 默认调用 `mono310/launcher/shell/android/native/build.sh` 编译 3 个原生桩库（`libandroid-signal.so`、`libapkprotect.so`、`libenetlib.so`），在 Windows 原生 Python 下会因 `.sh` 非 Win32 可执行文件而直接失败。
+- **解法**：在 `assemble_project.py` 中增加 `os.name == "nt"` 分支，直接调用 `ANDROID_NDK_HOME\toolchains\llvm\prebuilt\windows-x86_64\bin\aarch64-linux-android21-clang.cmd`（ARMv7 对应 `armv7a-linux-androideabi21-clang.cmd`）编译 `stubs.c`。
+
+### 5.2 必须严格使用 `ilspycmd 9.1.x`（严禁使用 11.x）
+- **现象**：使用新版 `ilspycmd 11.2.0` 反编译 3.1.0 时，不仅会出现 3 处零星语法报错（`EB/Assets.cs`、`LevelLockManager.cs`、`AvxQuestExpirationManager.cs`），更致命的是 **11.x 会导致 `compat310.py` 的 `G3` 协程闭包修复全部失配（0 命中 vs 9.1.x 命中 43 处）**，使 `ODRManager`、`DownloadExtractor`、`AssetManager`、`InventoryAPI` 等十几个核心协程里的闭包变量变成 `= default`（运行时空指针弹窗 `Could not download updates`）。
+- **解法**：独立安装官方基线版本 `dotnet tool install ilspycmd --version 9.1.0.7988 --tool-path <toolchain>\ilspy91 --source https://api.nuget.org/v3/index.json`，全量重新反编译后 `compat310.py` 全部补丁（含 43 处 `G3`）100% 命中、0 手动修改直接编译通过。
+
+### 5.3 AssetRipper `DummyShaderTextExporter` 空壳劫持 `Shader.Find` 导致全 UI 发黑
+- **现象**：如果复用的 `ripped/ExportedProject/Assets/Resources/` 中带有 AssetRipper 导出的 `//DummyShaderTextExporter` 占位 `.shader`（它们带有真实名字如 `"EBG/UI/Opaque"`、`"EBG/UI/BlendColored"`，但内容是受光照的 `#pragma surface surf Lambert`），`assemble_project.py` 原先会把它们全量拷进 `ShellProject/Assets/Resources/`，在 `Shader.Find()` 中劫持掉 `Resources/Shader310/` 里的真着色器，导致无光照的 UI 摄像机把登录图、Logo、顶部栏图标、菜单按钮全部画成纯黑（Windows 和 Android 均复现）。
+- **解法**：
+  1. 在 `mono310/scripts/assemble_project.py` 中跳过所有包含 `DummyShaderTextExporter` 的 `.shader` 及其 `.meta`；
+  2. 在 `mono310/scripts/gen_shaders.py` 中补齐 `EBG/UI/BlendColoredAlpha8`、`AdditiveMultColoredAlpha8`、`BlendFlat`、`OpaqueFlat`、`AdditiveColored`、`BlendDesaturate*`、`BlendColoredMask` 等全套 UI 着色器（共 84 个）。清掉空壳后 Windows 与 Android UI 瞬间恢复全彩高光。
+
+### 5.4 Windows 原生调试版（`TFTF.exe` + `legible.exe` + `jnistub.cs`）编译要点
+- **无 VS/MSVC 编译 `legible.exe`**：安装轻量版 Rust `stable-x86_64-pc-windows-gnu`（`RUSTUP_HOME`/`CARGO_HOME` 放 E 盘）+ 绿色版 `llvm-mingw`（`msvcrt-x86_64`），设置 `CC_x86_64_pc_windows_gnu` 指向 `llvm-mingw` 编译 `ring`/`sqlite3`/`capstone` 等 C 依赖，同时必须设置 **`RUSTFLAGS="-C link-self-contained=yes"`**（防止 `llvm-mingw` 的 `crt2.o` 与 Rust 自带链接库冲突报 `_crt_atexit` 未定义）。
+- **运行 `jnistub.cs` 绕开镜像缺失**：若本机 NuGet 默认源指向国内镜像缺少 `.NET 10` 运行时包，执行：
+  ```powershell
+  dotnet run --file mono310\launcher\tools\jnistub.cs -p:PublishAot=false -p:RestoreSources="https://api.nuget.org/v3/index.json" -- <Managed目录>
+  ```
+- **首启零点击选包**：在 `%USERPROFILE%\AppData\LocalLow\Unicron's Lair\Transformers Forged to Fight Revival\tftf\autopick.txt` 写入三行（3.1.0 APK、9.2.0 APK、Netflix 3.0.1 XAPK 路径），首次启动自动完成 PC 专属转换（`TargetPlatform=19`、`EtcToBc1=true`、`ShaderGlCore=true`）。
+
+### 5.5 Unity 2020.3.31f1 硬编码校验 Android NDK 精确版本号
+- **现象**：官方下载的 `android-ndk-r19c` 内 `source.properties` 为 `Pkg.Revision = 19.2.5345600`，而 Unity 2020.3.31f1 的 `AndroidNDKRoot` 硬编码比对 `new Version(19, 0, 5232133)`，直接抛出 `Provided path "...\NDK" is not valid Android NDK path`。
+- **解法**：将 `android-ndk-r19c\source.properties` 中的 `Pkg.Revision` 修改为 `19.0.5232133`（r19c 与 r19 工具链完全兼容，修改后即刻通过校验并完成 IL2CPP 编译）。
+
+### 5.6 OpenJDK 8 与新版 Android `sdkmanager.bat` 的 JVM 版本冲突
+- **现象**：Unity 2020.3 内置 Gradle 5.6.4 必须使用 OpenJDK 8（class file version 52.0），但 `BuildPlayer` 会将该 `JAVA_HOME` 透传给新版 `cmdline-tools\latest\bin\sdkmanager.bat --list`（JDK 17 编译，class file version 61.0），触发 `java.lang.UnsupportedClassVersionError`。
+- **解法**：在 `sdkmanager.bat` 的 `setlocal` 局部作用域内（`@rem Find java.exe` 之前）加入：
+  ```bat
+  if exist "C:\Program Files\Java\jdk-17\bin\java.exe" set "JAVA_HOME=C:\Program Files\Java\jdk-17"
+  ```
+  既让 `sdkmanager.bat` 正常运行，又不影响 Gradle 继续使用 OpenJDK 8。
+
+### 5.7 现代 Android SDK 与 Unity 2020.3（Gradle 5.6.4 / AGP 3.6）的三大不兼容
+直接把日常开发用的新版 Android SDK 挂给 Unity 2020.3 会连续触发三道拦路虎：
+1. **`platforms/android-37.0` → `java.lang.NumberFormatException: Not a number: 37.0`**：预览版平台目录名带小数点 `.0`，老版 Gradle/AGP 强转整数失败。
+2. **`build-tools/36.0.0`（及 31+）→ `Installed Build Tools revision 36.0.0 is corrupted`**：Build-Tools 31+ 移除了旧版 `dx.bat` / `lib/dx.jar`，AGP 3.6 误判构建工具损坏。
+3. **`platforms/android-36` → `unity-classes.jar: D8: com.android.tools.r8.errors.a`**：高版本 `android.jar` 字节码版本过高，AGP 3.6 内置老版 D8/R8 无法解析。
+- **一劳永逸解法**：
+  - 为 Unity 2020.3 单独建立一个隔离的 SDK 目录视图（如 `unity-android-sdk`），仅通过 `sdkmanager` 安装官方配套的 `build-tools;30.0.3` 和 `platforms;android-30`（`cmdline-tools`、`platform-tools`、`licenses` 用 `mklink /J` 复用原 SDK，不删原 SDK 任何内容）。
+  - 在 `Unity_2020.3.31f1\Editor\Data\PlaybackEngines\AndroidPlayer\` 下用 `mklink /J` 创建三个目录联接：`OpenJDK` → `openjdk-8`、`NDK` → `android-ndk-r19c`、`SDK` → `unity-android-sdk`。`Recompile310Build.cs` 会直接读取这三个内置路径，零手动配置开箱即编译。
+
+### 5.8 Windows 工具链自动下载与代理注意事项
+- Windows 自带 `curl.exe` 不会自动继承系统代理；脚本下载 GitHub Releases / Google DL 大包时应通过 `urllib.request.getproxies()` 自动读取系统代理并传 `-x`。
+- 759 MB 的 `android-ndk-r19c` 走代理偶发 `curl (56) schannel: server closed abruptly`，`curl --retry` 默认不重试 exit code 56，需在 Python 外层包裹 `curl -C -` 断点续传循环。

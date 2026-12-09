@@ -162,8 +162,8 @@ def specific(fp, main):
                "P4a Hub connect start time")
     replace_in(fp, "EB/Sparx/Hub.cs",
                "\t\t\tif (!flag)\n\t\t\t{\n\t\t\t\treturn;\n\t\t\t}\n\t\t\tDebug.Log(\"[SparxHub] SubSystemConnected\");",
-               "\t\t\tif (!flag && UnityEngine.Time.realtimeSinceStartup - _tftfConnectStart < 30f)\n\t\t\t{\n\t\t\t\treturn;\n\t\t\t}\n\t\t\tDebug.Log(\"[SparxHub] SubSystemConnected\");",
-               "P4 Hub.SubSystemConnecting waits for subsystems (30s cap)")
+               "\t\t\tif (!flag && UnityEngine.Time.realtimeSinceStartup - _tftfConnectStart < 5f)\n\t\t\t{\n\t\t\t\treturn;\n\t\t\t}\n\t\t\tDebug.Log(\"[SparxHub] SubSystemConnected\");",
+               "P4 Hub.SubSystemConnecting waits for subsystems (5s cap)")
     replace_in(fp, "EB/Sparx/InvitesManager.cs",
                "string key = $\"{category}.{type}\";\n\t\t\tif (!privacySettings.ContainsKey(key))",
                "string key = $\"{category}.{type}\";\n\t\t\tif (privacySettings == null || !privacySettings.ContainsKey(key))",
@@ -280,15 +280,16 @@ public class TftfDiag : MonoBehaviour
 			_sun.shadowNormalBias = 0.4f;
 			_sun.renderMode = LightRenderMode.ForcePixel;
 			QualitySettings.shadows = ShadowQuality.All;
-			QualitySettings.shadowResolution = ShadowResolution.High;
-			QualitySettings.shadowDistance = 30f;
-			QualitySettings.shadowCascades = 1;
+			QualitySettings.shadowResolution = ShadowResolution.VeryHigh;
+			QualitySettings.shadowDistance = 35f;
+			QualitySettings.shadowCascades = 2;
 			QualitySettings.shadowProjection = ShadowProjection.StableFit;
 			Debug.Log("[DIAG] quality before: textureLimit=" + QualitySettings.masterTextureLimit + " pixelLights=" + QualitySettings.pixelLightCount + " aniso=" + QualitySettings.anisotropicFiltering + " lodBias=" + QualitySettings.lodBias + " levels=" + string.Join(",", QualitySettings.names));
 			QualitySettings.masterTextureLimit = 0;          // full-resolution textures (the game runs at the Fastest level)
-			QualitySettings.pixelLightCount = Mathf.Max(1, QualitySettings.pixelLightCount);
-			QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
-			QualitySettings.lodBias = Mathf.Max(1f, QualitySettings.lodBias);
+			QualitySettings.pixelLightCount = Mathf.Max(4, QualitySettings.pixelLightCount);
+			QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
+			QualitySettings.antiAliasing = 4;
+			QualitySettings.lodBias = Mathf.Max(2f, QualitySettings.lodBias);
 			Debug.Log("[DIAG] TFTF sun light created: supportsShadows=" + SystemInfo.supportsShadows + " quality=" + QualitySettings.names[QualitySettings.GetQualityLevel()] + " shadows=" + QualitySettings.shadows + " dist=" + QualitySettings.shadowDistance);
 		}
 		_sun.enabled = true;
@@ -497,6 +498,8 @@ public class TftfDiag : MonoBehaviour
 				// the blob "contact shadow" quads under the feet and hips use an opaque white-on-black mask that the stand-in shader draws as
 				// cards; the TFTF sun light casts real shadows now, so these are switched off
 				if (n == "EB/Misc/ContactShadow") { if (r.enabled) r.enabled = false; continue; }
+				// deferred light flare sprite-sheet quads (e.g. light_flare_fx_t_lightglows) draw as 4x2 checkerboards without custom deferred flare UV
+				if (m.name.StartsWith("light_flare_") || m.name.Contains("lightglow")) { if (r.enabled) r.enabled = false; continue; }
 				// Keep donor PBR only when this graphics API can run it. Android bundles can carry named
 				// shaders without a Windows/D3D variant; those must reach the textured fallback below.
 				if (n.StartsWith("Hidden/PBR") && m.shader.isSupported) continue;
@@ -561,6 +564,7 @@ public class TftfDiag : MonoBehaviour
 					if (fxTex == null && source.HasProperty("_base_tex")) fxTex = source.GetTexture("_base_tex");
 					if (fxTex != null) nm.mainTexture = fxTex;
 					Color fxCol = source.HasProperty("_emissive_intensity_col") ? source.GetColor("_emissive_intensity_col") : Color.white;
+		if (fxCol.maxColorComponent < 0.01f) fxCol = Color.white;
 					nm.color = fxTex != null ? fxCol : Color.black;
 					if (source.HasProperty("_emissive_overbright_range")) nm.SetFloat("_EmisOver", source.GetFloat("_emissive_overbright_range"));
 					if (source.HasProperty("_emissive_ramp_range")) nm.SetFloat("_EmisRamp", source.GetFloat("_emissive_ramp_range"));
@@ -631,8 +635,9 @@ public class TftfDiag : MonoBehaviour
 	private static bool IsBrokenFx(Material m)
 	{
 		string n = m.shader.name;
-		if (!(n.StartsWith("Hidden/PBR") || n.Length == 0 || !m.shader.isSupported)) return false;
 		if (m.name.EndsWith("_swap") || m.name.StartsWith("skybox")) return false;
+		if (n.StartsWith("EB/Particle/")) return true;
+		if (!(n.StartsWith("Hidden/PBR") || n.Length == 0 || !m.shader.isSupported)) return false;
 		return m.renderQueue >= 2500 || m.name.StartsWith("fx_") || m.HasProperty("_particle_lifetime_color_tex");
 	}
 	private static void CopyEmission(Material source, Material target, string shaderName)
@@ -682,6 +687,7 @@ public class TftfDiag : MonoBehaviour
 		if (fxTex == null && source.HasProperty("_base_tex")) fxTex = source.GetTexture("_base_tex");
 		if (fxTex == null && source.HasProperty("_MainTex")) fxTex = source.GetTexture("_MainTex");
 		Color fxCol = source.HasProperty("_emissive_intensity_col") ? source.GetColor("_emissive_intensity_col") : Color.white;
+		if (fxCol.maxColorComponent < 0.01f) fxCol = Color.white;
 		float over = source.HasProperty("_emissive_overbright_range") ? source.GetFloat("_emissive_overbright_range") : 8f;
 		float ramp = source.HasProperty("_emissive_ramp_range") ? source.GetFloat("_emissive_ramp_range") : 1f;
 		bool particle = System.Array.IndexOf(m.GetTexturePropertyNames(), "_particle_lifetime_color_tex") >= 0;
@@ -886,7 +892,7 @@ public class TftfBloom : MonoBehaviour
 	// bright surface. The donor shaders themselves (Android, and Windows on OpenGL Core) do not write the mask.
 	public static readonly bool AuthoredMasks = Application.platform == RuntimePlatform.WindowsPlayer
 		&& SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.OpenGLCore;
-	public static float Amount = AuthoredMasks ? 0.6f : 0f, Threshold = 0.88f, ThresholdGain = AuthoredMasks ? 0f : 0.35f;
+	public static float Amount = AuthoredMasks ? 0.55f : 0.25f, Threshold = 0.94f, ThresholdGain = AuthoredMasks ? 0.12f : 0.25f;
 	private static Material _mat;
 	private static bool _logged;
 
@@ -1669,6 +1675,29 @@ def apply(assets: Path):
     generic(fp); generic(main)
     third_party(assets)
     specific(fp, main)
+    # KMC-FE: case-insensitive MatineeActorTrack path matching (fixes SP3 vehicle/weapon transform tracks)
+    replace_in(fp, "EB/Animation/Matinee/MatineeActorTrack.cs",
+               "\t\t\t\tif (text.Equals(objectParents))",
+               "\t\t\t\tif (text.Equals(objectParents, StringComparison.OrdinalIgnoreCase))",
+               "KMC1 MatineeActorTrack case-insensitive FixupEntity")
+    # KMC-FE: guard Android-only AndroidBenchmark JNI in BenchmarkManager.Connect so jnistub does not stub out State = Connected (saves 30s on Windows login)
+    replace_in(fp, "EB/Sparx/BenchmarkManager.cs",
+               "\t\t\tif (_enableProcesses)\n\t\t\t{\n\t\t\t\tAndroidJavaClass androidJavaClass = new AndroidJavaClass(\"com.explodingbarrel.android.AndroidBenchmark\");",
+               "#if UNITY_ANDROID && !UNITY_EDITOR\n\t\t\tif (_enableProcesses)\n\t\t\t{\n\t\t\t\tAndroidJavaClass androidJavaClass = new AndroidJavaClass(\"com.explodingbarrel.android.AndroidBenchmark\");",
+               "KMC2a BenchmarkManager AndroidBenchmark guard open")
+    replace_in(fp, "EB/Sparx/BenchmarkManager.cs",
+               "\t\t\t\t\t_api.ReportProcesses(hashtable2);\n\t\t\t\t}\n\t\t\t}\n\t\t\tbase.State = SubSystemState.Connected;",
+               "\t\t\t\t\t_api.ReportProcesses(hashtable2);\n\t\t\t\t}\n\t\t\t}\n#endif\n\t\t\tbase.State = SubSystemState.Connected;",
+               "KMC2b BenchmarkManager AndroidBenchmark guard close")
+    # KMC-FE: auto-dismiss SplashScreenOverlay ("Play Now") once spinner clears for faster debug launches
+    replace_in(main, "SplashScreenOverlay.cs",
+               "\tprivate bool spinnerUp;\n",
+               "\tprivate bool spinnerUp;\n\n\tprivate bool _autoDismissed;\n",
+               "KMC3a SplashScreenOverlay auto-dismiss flag")
+    replace_in(main, "SplashScreenOverlay.cs",
+               "\t\t\tcenterAnchor.SafeSetActive(!spinnerUp);\n\t\t\tbottomAnchor.SafeSetActive(!spinnerUp);\n\t\t}",
+               "\t\t\tcenterAnchor.SafeSetActive(!spinnerUp);\n\t\t\tbottomAnchor.SafeSetActive(!spinnerUp);\n\t\t\tif (!spinnerUp && !_autoDismissed)\n\t\t\t{\n\t\t\t\t_autoDismissed = true;\n\t\t\t\tOnDismiss(null);\n\t\t\t}\n\t\t}",
+               "KMC3b SplashScreenOverlay auto-dismiss on ready")
     if os.environ.get("TFTF_VR") == "1":
         vr(fp, main)
     log_driven(assets.parent)

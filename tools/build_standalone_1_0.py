@@ -14,19 +14,48 @@ if hasattr(sys.stdout, "reconfigure"):
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
-REPO = Path(r"d:\Agent\tftf-darabat")
+REPO = Path(__file__).resolve().parent.parent
 WORK = REPO / "build" / "standalone_work"
-BASE_APK = Path(r"d:\DLS\tftf-revival-launcher-1.0-arm64-release.apk")
+BASE_APK = Path(os.environ.get("TFTF_BASE_APK", str(REPO / "build" / "mono310" / "ShellProject" / "tftf-launcher-arm64-unity.apk")))
 OUT_APK = REPO / "build" / "tftf-revival-1.0-standalone-arm64.apk"
 OLD_PKG = "unicronslair.bigrobot"
 NEW_PKG = "com.tftf.revival"
 
-JDK_BIN = Path(r"d:\Agent\tftf\toolchain\jdk-17\bin")
-ANDROID_JAR = Path(r"C:\Users\lenovo\AppData\Local\Android\Sdk\platforms\android-35\android.jar")
-UNITY_CLASSES_JAR = Path(
-    r"d:\Agent\tftf\toolchain\Unity_2020.3.31f1\Editor\Data\PlaybackEngines\AndroidPlayer\Variations\il2cpp\Release\Classes\classes.jar"
+
+def _first_existing(*candidates) -> Path:
+    for p in candidates:
+        if p is not None and p.exists():
+            return p
+    return next(p for p in candidates if p is not None)
+
+
+JDK_BIN = _first_existing(
+    (Path(os.environ["JAVA_HOME"]) / "bin") if os.environ.get("JAVA_HOME") else None,
+    Path(r"C:\Program Files\Java\jdk-17\bin"),
+    Path(r"E:\Agent\TFTF\toolchain\jdk-21\bin"),
+    Path(r"d:\Agent\tftf\toolchain\jdk-17\bin"),
 )
-BUILD_TOOLS = Path(r"C:\Users\lenovo\AppData\Local\Android\Sdk\build-tools\34.0.0")
+ANDROID_SDK = _first_existing(
+    Path(os.environ["ANDROID_HOME"]) if os.environ.get("ANDROID_HOME") else None,
+    Path(r"E:\Agent\TFTF\toolchain\android-sdk"),
+    Path.home() / "AppData" / "Local" / "Android" / "Sdk",
+)
+ANDROID_JAR = _first_existing(
+    ANDROID_SDK / "platforms" / "android-35" / "android.jar",
+    ANDROID_SDK / "platforms" / "android-34" / "android.jar",
+)
+UNITY_ROOT = _first_existing(
+    Path(os.environ["UNITY_2020_ROOT"]) if os.environ.get("UNITY_2020_ROOT") else None,
+    Path(r"E:\Agent\TFTF-blender\toolchain\Unity_2020.3.31f1"),
+    Path(r"d:\Agent\tftf\toolchain\Unity_2020.3.31f1"),
+)
+UNITY_CLASSES_JAR = (
+    UNITY_ROOT / "Editor" / "Data" / "PlaybackEngines" / "AndroidPlayer" / "Variations" / "il2cpp" / "Release" / "Classes" / "classes.jar"
+)
+BUILD_TOOLS = _first_existing(
+    ANDROID_SDK / "build-tools" / "34.0.0",
+    ANDROID_SDK / "build-tools" / "36.0.0",
+)
 KEYSTORE = Path.home() / ".android" / "debug.keystore"
 
 STORED_EXTS = {".wad", ".bundle", ".assetbundle", ".so", ".arsc", ".ogg", ".mp3", ".wav", ".png", ".jpg"}
