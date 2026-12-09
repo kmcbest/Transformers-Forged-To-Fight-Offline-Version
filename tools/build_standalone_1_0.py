@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""Package Darabat Launcher 1.0 ARM64 APK + pre-converted offline assets into a standalone all-in-one APK."""
+import os
+import shutil
+import struct
+import subprocess
+import sys
+import time
+import zipfile
+from pathlib import Path
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
+
+REPO = Path(r"d:\Agent\tftf-darabat")
+WORK = REPO / "build" / "standalone_work"
+BASE_APK = Path(r"d:\DLS\tftf-revival-launcher-1.0-arm64-release.apk")
+OUT_APK = REPO / "build" / "tftf-revival-1.0-standalone-arm64.apk"
+OLD_PKG = "unicronslair.bigrobot"
+NEW_PKG = "com.tftf.revival"
+
+JDK_BIN = Path(r"d:\Agent\tftf\toolchain\jdk-17\bin")
+ANDROID_JAR = Path(r"C:\Users\lenovo\AppData\Local\Android\Sdk\platforms\android-35\android.jar")
+UNITY_CLASSES_JAR = Path(
+    r"d:\Agent\tftf\toolchain\Unity_2020.3.31f1\Editor\Data\PlaybackEngines\AndroidPlayer\Variations\il2cpp\Release\Classes\classes.jar"
+)
+BUILD_TOOLS = Path(r"C:\Users\lenovo\AppData\Local\Android\Sdk\build-tools\34.0.0")
+KEYSTORE = Path.home() / ".android" / "debug.keystore"
+
+STORED_EXTS = {".wad", ".bundle", ".assetbundle", ".so", ".arsc", ".ogg", ".mp3", ".wav", ".png", ".jpg"}
+
+
+def run(cmd):
+    print(">", " ".join(str(c) for c in cmd))
+    subprocess.check_call([str(c) for c in cmd])
+
+
+def ensure_keystore():
+    if KEYSTORE.exists():
+        return
+    KEYSTORE.parent.mkdir(parents=True, exist_ok=True)
+    run([
+        JDK_BIN / "keytool.exe", "-genkey", "-v",
+        "-keystore", KEYSTORE,
+        "-storepass", "android", "-keypass", "android",
+        "-alias", "androiddebugkey",
+        "-keyalg", "RSA", "-keysize", "2048", "-validity", "10000",
+        "-dname", "CN=Android Debug,O=Android,C=US",
+    ])
+
+
+def compile_dex() -> Path:
+    java_src = REPO / "tools" / "standalone" / "java" / "com" / "unity3d" / "player" / "UnityPlayerActivity.java"
+    classes_dir = WORK / "java_classes"
+    dex_out = WORK / "dex_out"
+    shutil.rmtree(classes_dir, ignore_errors=True)
+    shutil.rmtree(dex_out, ignore_errors=True)
+    classes_dir.mkdir(parents=True)
+    dex_out.mkdir(parents=True)
+
+    cp = f"{ANDROID_JAR};{UNITY_CLASSES_JAR}"
+    run([
+        JDK_BIN / "javac.exe",
+        "--release", "8",
+        "-encoding", "UTF-8",
+        "-cp", cp,
+        "-d", classes_dir,
+        java_src,
+    ])
+
+    class_files = sorted(classes_dir.rglob("*.class"))
+    run([
+        BUILD_TOOLS / "d8.bat",
+        "--min-api", "21",
+        "--lib", ANDROID_JAR,
+        "--lib", UNITY_CLASSES_JAR,
+        "--output", dex_out,
+        *class_files,
+    ])
+    dex_file = dex_out / "classes.dex"
+    if not dex_file.exists():
+        raise FileNotFoundError(f"d8 did not produce {dex_file}")
+    print(f"Compiled new classes.dex ({dex_file.stat().st_size} bytes)")
+    return dex_file
+
+
+def _read_utf8_len(buf: bytes, pos: int):
+    v = buf[pos]
+    if v & 0x80:
+        return ((v & 0x7F) << 8) | buf[pos + 1], pos + 2
+    return v, pos + 1
+
+
+def _encode_utf8_len(val: int) -> bytes:
+    if val >= 0x80:
+        return bytes([0x80 | ((val >> 8) & 0x7F), val & 0xFF])
+    return bytes([val])
+
+
+def _read_utf16_len(buf: bytes, pos: int):
+    v = struct.unpack_from("<H", buf, pos)[0]
+    if v & 0x8000:
+        lo = struct.unpack_from("<H", buf, pos + 2)[0]
+        return ((v & 0x7FFF) << 16) | lo, pos + 4
+    return v, pos + 2
+
+
+def _encode_utf16_len(val: int) -> bytes:
+    if val >= 0x8000:
+        return struct.pack("<HH", 0x8000 | ((val >> 16) & 0x7FFF), val & 0xFFFF)
+    return struct.pack("<H", val)
+
+
+def patch_axml_package(data: bytes, old_pkg: str, new_pkg: str) -> bytes:
+    """Safely replace package string inside binary AndroidManifest.xml string pool."""
+    xml_type, xml_hdr, xml_size = struct.unpack_from("<HHI", data, 0)
+    if xml_type != 0x0003:
+        raise ValueError(f"Not binary AXML (type=0x{xml_type:04x})")
+
+    sp_off = xml_hdr
+    sp_type, sp_hdr, sp_size = struct.unpack_from("<HHI", data, sp_off)
+    if sp_type != 0x0001:
+        raise ValueError(f"Expected string pool chunk (type=0x{sp_type:04x})")
+
+    string_count, style_count, flags, strings_start, styles_start = struct.unpack_from("<IIIII", data, sp_off + 8)
+    is_utf8 = bool(flags & 0x100)
+
+    offsets_base = sp_off + sp_hdr
+    offsets = list(struct.unpack_from(f"<{string_count}I", data, offsets_base))
+    style_offsets_bytes = data[offsets_base + string_count * 4 : sp_off + strings_start]
+
+    str_data_base = sp_off + strings_start
+    styles_data_bytes = data[sp_off + styles_start : sp_off + sp_size] if styles_start != 0 else b""
+    rest_of_xml = data[sp_off + sp_size :]
+
+    new_offsets = []
+    new_str_blob = bytearray()
+    replaced = 0
+
+    for off in offsets:
+        pos = str_data_base + off
+        if is_utf8:
+            _char_len, pos = _read_utf8_len(data, pos)
+            byte_len, pos = _read_utf8_len(data, pos)
+            s = data[pos : pos + byte_len].decode("utf-8")
+        else:
+            char_len, pos = _read_utf16_len(data, pos)
+            s = data[pos : pos + char_len * 2].decode("utf-16-le")
+
+        if s == old_pkg:
+            s = new_pkg
+            replaced += 1
+
+        new_offsets.append(len(new_str_blob))
+        if is_utf8:
+            utf8_b = s.encode("utf-8")
+            new_str_blob += _encode_utf8_len(len(s))
+            new_str_blob += _encode_utf8_len(len(utf8_b))
+            new_str_blob += utf8_b + b"\x00"
+        else:
+            utf16_b = s.encode("utf-16-le")
+            new_str_blob += _encode_utf16_len(len(utf16_b) // 2)
+            new_str_blob += utf16_b + b"\x00\x00"
+
+    while len(new_str_blob) % 4 != 0:
+        new_str_blob.append(0)
+
+    new_styles_start = (strings_start + len(new_str_blob)) if styles_start != 0 else 0
+    new_sp_size = strings_start + len(new_str_blob) + len(styles_data_bytes)
+    delta = new_sp_size - sp_size
+    new_xml_size = xml_size + delta
+
+    out = bytearray()
+    out += struct.pack("<HHI", xml_type, xml_hdr, new_xml_size)
+    out += data[8:sp_off]
+    out += struct.pack("<HHI", sp_type, sp_hdr, new_sp_size)
+    out += struct.pack("<IIIII", string_count, style_count, flags, strings_start, new_styles_start)
+    out += data[sp_off + 28 : offsets_base]
+    out += struct.pack(f"<{string_count}I", *new_offsets)
+    out += style_offsets_bytes
+    out += new_str_blob
+    out += styles_data_bytes
+    out += rest_of_xml
+
+    if replaced == 0:
+        raise RuntimeError(f"Did not find '{old_pkg}' in AndroidManifest.xml string pool")
+    print(f"Patched AndroidManifest.xml: '{old_pkg}' -> '{new_pkg}' ({replaced} pool entries, size delta={delta:+d})")
+    return bytes(out)
+
+
+def patch_arsc_package(data: bytes, old_pkg: str, new_pkg: str) -> bytes:
+    """Replace fixed 256-byte UTF-16LE ResTable_package.name inside resources.arsc."""
+    old_b = old_pkg.encode("utf-16-le").ljust(256, b"\x00")
+    new_b = new_pkg.encode("utf-16-le").ljust(256, b"\x00")
+    if len(old_b) != 256 or len(new_b) != 256:
+        raise ValueError("Package name too long for ResTable_package")
+    count = data.count(old_b)
+    if count == 0:
+        raise RuntimeError(f"Did not find '{old_pkg}' in resources.arsc")
+    print(f"Patched resources.arsc: '{old_pkg}' -> '{new_pkg}' ({count} ResTable_package entries)")
+    return data.replace(old_b, new_b)
+
+
+def build_apk(new_dex: Path):
+    t0 = time.time()
+    unsigned_apk = WORK / "unsigned.apk"
+    aligned_apk = WORK / "aligned.apk"
+    for p in (unsigned_apk, aligned_apk, OUT_APK):
+        if p.exists():
+            p.unlink()
+
+    payload_tftf = WORK / "output" / "tftf"
+    payload_odr = WORK / "output" / "odr_cache"
+
+    print("Packing base 1.0 APK + embedded 679 MB payload...")
+    with zipfile.ZipFile(BASE_APK, "r") as zin, zipfile.ZipFile(unsigned_apk, "w", allowZip64=True) as zout:
+        # 1. Write new classes.dex first (overrides com.unity3d.player.UnityPlayerActivity)
+        zi = zipfile.ZipInfo("classes.dex", (2026, 1, 1, 0, 0, 0))
+        zi.compress_type = zipfile.ZIP_DEFLATED
+        zout.writestr(zi, new_dex.read_bytes())
+
+        # 2. Copy all entries from base 1.0 APK (rename original classes.dex -> classes2.dex, patch AndroidManifest.xml, strip META-INF/)
+        for item in zin.infolist():
+            name = item.filename
+            if name.startswith("META-INF/"):
+                continue
+            target_name = "classes2.dex" if name == "classes.dex" else name
+            data = zin.read(name)
+            if name == "AndroidManifest.xml":
+                data = patch_axml_package(data, OLD_PKG, NEW_PKG)
+            elif name == "resources.arsc":
+                data = patch_arsc_package(data, OLD_PKG, NEW_PKG)
+            out_info = zipfile.ZipInfo(target_name, item.date_time)
+            out_info.compress_type = item.compress_type
+            out_info.external_attr = item.external_attr
+            zout.writestr(out_info, data)
+
+        # 3. Embed pre-converted tftf/ payload
+        count = 0
+        for p in sorted(payload_tftf.rglob("*")):
+            if not p.is_file():
+                continue
+            rel = p.relative_to(payload_tftf).as_posix()
+            arcname = f"assets/tftf_payload/tftf/{rel}"
+            ctype = zipfile.ZIP_STORED if p.suffix.lower() in STORED_EXTS else zipfile.ZIP_DEFLATED
+            zout.write(p, arcname, compress_type=ctype)
+            count += 1
+
+        # 4. Embed pre-converted asset_cache/odr/ WAD
+        for p in sorted(payload_odr.rglob("*")):
+            if not p.is_file():
+                continue
+            rel = p.relative_to(payload_odr).as_posix()
+            arcname = f"assets/tftf_payload/asset_cache/odr/{rel}"
+            ctype = zipfile.ZIP_STORED if p.suffix.lower() in STORED_EXTS else zipfile.ZIP_DEFLATED
+            zout.write(p, arcname, compress_type=ctype)
+            count += 1
+
+    print(f"Packed {count} payload files into unsigned.apk ({unsigned_apk.stat().st_size / 1048576:.2f} MB) in {time.time() - t0:.1f}s")
+
+    # 5. zipalign (-p aligns .so to 4096-byte page boundary for Android 11+)
+    run([BUILD_TOOLS / "zipalign.exe", "-p", "-f", "4", unsigned_apk, aligned_apk])
+
+    # 6. apksigner sign (v1+v2+v3)
+    ensure_keystore()
+    run([
+        BUILD_TOOLS / "apksigner.bat", "sign",
+        "--ks", KEYSTORE,
+        "--ks-pass", "pass:android",
+        "--key-pass", "pass:android",
+        "--ks-key-alias", "androiddebugkey",
+        "--out", OUT_APK,
+        aligned_apk,
+    ])
+
+    # 7. apksigner verify
+    run([BUILD_TOOLS / "apksigner.bat", "verify", "--verbose", OUT_APK])
+
+    # Cleanup intermediates
+    unsigned_apk.unlink(missing_ok=True)
+    aligned_apk.unlink(missing_ok=True)
+    print(f"SUCCESS: {OUT_APK} ({OUT_APK.stat().st_size / 1048576:.2f} MB) total={time.time() - t0:.1f}s")
+
+
+def main():
+    new_dex = compile_dex()
+    build_apk(new_dex)
+
+
+if __name__ == "__main__":
+    main()
