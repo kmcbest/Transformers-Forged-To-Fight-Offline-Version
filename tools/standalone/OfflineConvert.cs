@@ -69,9 +69,9 @@ class OfflineMain
             }
             Console.WriteLine("      Copied " + copied + " base files (" + sw.Elapsed.TotalSeconds.ToString("F1") + "s)");
 
-            Console.WriteLine("[2/6] Converting 3.1.0 player data -> resources.bundle...");
+            Console.WriteLine("[2/6] Converting 3.1.0 player data + extracting native 9.2.0 shaders -> resources.bundle...");
             var stats = new ConvertStats();
-            var bundle = PlayerDataConverter.Convert(new ZipDataSource(z310), TreeDb.Load(treesBin), stats, s => { });
+            var bundle = PlayerDataConverter.Convert(new ZipDataSource(z310), TreeDb.Load(treesBin), stats, s => { }, apk92Path: apk92, unityVersion: "2020.3.31f1");
             File.WriteAllBytes(Path.Combine(tftfDir, "resources.bundle"), bundle);
             File.WriteAllText(Path.Combine(tftfDir, "shadermap.txt"), stats.ShaderMap);
             Console.WriteLine("      " + stats + " size=" + (bundle.Length / 1048576.0).ToString("F2") + " MB (" + sw.Elapsed.TotalSeconds.ToString("F1") + "s)");
@@ -104,6 +104,14 @@ class OfflineMain
                 Console.WriteLine("      moves301.bundle=" + (downgraded.Length / 1048576.0).ToString("F2") + " MB (" + sw.Elapsed.TotalSeconds.ToString("F1") + "s)");
             }
 
+            Console.WriteLine("[4.5/6] Mapping 9.2.0 + 3.0.1 projectile move aliases...");
+            byte[][] extraBundles = new[] {
+                ReadEntryBytes(netflix.Find("assets/assetpack/chromia_gs_kabam_odr/chromia_gs_kabam.assetbundle")),
+                ReadEntryBytes(netflix.Find("assets/assetpack/deadend_gs_deluxe2015_odr/deadend_gs_deluxe2015.assetbundle")),
+            };
+            int projCount = ProjectileMoveMapBuilder.Build(apk92, Path.Combine(tftfDir, "moves92.bundle"), Path.Combine(tftfDir, "moves301.bundle"), extraBundles, Path.Combine(tftfDir, "proj_movemap.txt"));
+            Console.WriteLine("      Mapped " + projCount + " projectile alias moves (" + sw.Elapsed.TotalSeconds.ToString("F1") + "s)");
+
             Console.WriteLine("[5/6] Building ODR content package (9.2.0 + downgraded Netflix 3.0.1)...");
             string odrDir = Path.Combine(tftfDir, "odr");
             OdrWadBuilder.Build(apk92, odrDir, "http://127.0.0.1:8090", "822754",
@@ -112,16 +120,24 @@ class OfflineMain
         }
         if (Directory.Exists(splitTmp)) Directory.Delete(splitTmp, true);
 
-        Console.WriteLine("[6/6] Moving toc.wad to Android cache hash & writing ready.txt (Version=7)...");
+        Console.WriteLine("[6/6] Moving toc.wad to Android cache hash & writing ready.txt (Version=8)...");
         // Android uses forward slash '/' in Path.Combine("/odr/wad/toc.zip", "toc.wad")
         string androidWadName = Sha1Hex("/odr/wad/toc.zip/toc.wad") + ".wad";
         string srcWad = Path.Combine(tftfDir, "odr", "toc.wad");
         string dstWad = Path.Combine(odrCacheDir, androidWadName);
         File.Move(srcWad, dstWad);
-        File.WriteAllText(Path.Combine(tftfDir, "ready.txt"), "7");
+        File.WriteAllText(Path.Combine(tftfDir, "ready.txt"), "8");
 
         Console.WriteLine("ALL DONE in " + sw.Elapsed.TotalSeconds.ToString("F1") + "s! Android WAD cache file: " + androidWadName);
         return 0;
+    }
+
+    static byte[] ReadEntryBytes(ZipArchiveEntry e)
+    {
+        if (e == null) return null;
+        var ms = new MemoryStream((int)Math.Max(e.Length, 16));
+        using (var src = e.Open()) src.CopyTo(ms);
+        return ms.ToArray();
     }
 
     static string Sha1Hex(string text)
