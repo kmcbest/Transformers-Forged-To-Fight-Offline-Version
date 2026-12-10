@@ -28,7 +28,7 @@ BASE_APK = _first_existing(
     REPO / "build" / "mono310" / "ShellProject" / "tftf-launcher-arm64-unity.apk",
     Path(r"d:\DLS\tftf-revival-launcher-1.0-arm64-release.apk"),
 )
-OUT_APK = REPO / "build" / "tftf-revival-1.0-standalone-920shaders-arm64.apk"
+OUT_APK = Path(os.environ["TFTF_OUT_APK"]) if os.environ.get("TFTF_OUT_APK") else (REPO / "build" / "tftf-revival-1.0-standalone-920shaders-arm64.apk")
 OLD_PKG = "unicronslair.bigrobot"
 NEW_PKG = "com.tftf.revival"
 
@@ -68,7 +68,11 @@ BUILD_TOOLS = _first_existing(
     ANDROID_SDK / "build-tools" / "34.0.0",
     ANDROID_SDK / "build-tools" / "36.0.0",
 )
-KEYSTORE = Path.home() / ".android" / "debug.keystore"
+KEYSTORE = _first_existing(
+    Path(os.environ["TFTF_KEYSTORE"]) if os.environ.get("TFTF_KEYSTORE") else None,
+    REPO / "tools" / "standalone" / "debug.keystore",
+    Path.home() / ".android" / "debug.keystore",
+)
 
 STORED_EXTS = {".wad", ".bundle", ".assetbundle", ".so", ".arsc", ".ogg", ".mp3", ".wav", ".png", ".jpg"}
 

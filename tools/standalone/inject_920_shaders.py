@@ -25,8 +25,20 @@ if hasattr(sys.stderr, "reconfigure"):
 import UnityPy
 from UnityPy.files.SerializedFile import FileIdentifier
 
-APK92 = Path(r"d:\Agent\tftf\com.kabam.bigrobot_9.2.0-123129100_minAPI23(arm64-v8a,armeabi-v7a)(nodpi)_apkmirror.com.apk")
-WORK_DIR = Path(r"d:\Agent\tftf-darabat\build\standalone_work")
+def _first_existing(*candidates) -> Path:
+    for p in candidates:
+        if p is not None and p.exists():
+            return p
+    return next(p for p in candidates if p is not None)
+
+
+REPO = Path(__file__).resolve().parent.parent.parent
+APK92 = _first_existing(
+    Path(os.environ["TFTF_APK92"]) if os.environ.get("TFTF_APK92") else None,
+    Path(r"E:\Agent\TFTF\com.kabam.bigrobot_9.2.0-123129100_minAPI23(arm64-v8a,armeabi-v7a)(nodpi)_apkmirror.com.apk"),
+    Path(r"d:\Agent\tftf\com.kabam.bigrobot_9.2.0-123129100_minAPI23(arm64-v8a,armeabi-v7a)(nodpi)_apkmirror.com.apk"),
+)
+WORK_DIR = REPO / "build" / "standalone_work"
 TFTF_DIR = WORK_DIR / "output" / "tftf"
 RES_BUNDLE = TFTF_DIR / "resources.bundle"
 RES_BUNDLE_ORIG = WORK_DIR / "resources.bundle.orig"
@@ -53,7 +65,26 @@ def should_skip(shader_name: str) -> bool:
     return False
 
 
-def build_format22_shader_sf(template_sf_bytes: bytes, shader_raw_list: list[bytes]) -> bytes:
+def detect_base_unity_version():
+    """Detect exact Unity version (e.g. 2020.3.31f1 vs 2020.3.31f1c1) from base APK's globalgamemanagers."""
+    base_apk = _first_existing(
+        Path(os.environ["TFTF_BASE_APK"]) if os.environ.get("TFTF_BASE_APK") else None,
+        REPO / "build" / "mono310" / "ShellProject" / "tftf-launcher-arm64-unity.apk",
+    )
+    if not base_apk.exists():
+        return None
+    try:
+        with zipfile.ZipFile(base_apk, "r") as z:
+            data = z.read("assets/bin/Data/globalgamemanagers")
+        m = re.search(rb"2020\.3\.\d+f\d+(?:c\d+)?", data[:256])
+        if m:
+            return m.group(0)
+    except Exception:
+        pass
+    return None
+
+
+def build_format22_shader_sf(template_sf_bytes: bytes, shader_raw_list: list[bytes], version_override: bytes = None) -> bytes:
     """Build a Unity 2020.3.31f1 Format-22 SerializedFile (HasTypeTree=false) holding ClassID=48 Shaders.
 
     Clones the exact ClassID=48 type hash (16 bytes) and version/platform header from a real 9.2.0 shader file.
@@ -93,6 +124,8 @@ def build_format22_shader_sf(template_sf_bytes: bytes, shader_raw_list: list[byt
     assert shader_type_entry is not None, "Template file did not contain ClassID=48"
 
     # Build metadata block (little-endian body)
+    if version_override:
+        ver_bytes = bytearray(version_override)
     meta = bytearray()
     meta += ver_bytes + b"\x00"
     meta += struct.pack("<i", target_platform)
@@ -237,8 +270,10 @@ def main():
     # Assign deterministic PathIDs 1..N
     ordered_names = sorted(found_raw.keys())
     name_to_pid = {n: idx for idx, n in enumerate(ordered_names, start=1)}
-    shader_sf_bytes = build_format22_shader_sf(template_bytes, [found_raw[n] for n in ordered_names])
-    print(f"Built {SHADER_NODE_NAME} (Format 22, 2020.3.31f1): {len(shader_sf_bytes)/1048576:.2f} MB")
+    ver_override = detect_base_unity_version()
+    shader_sf_bytes = build_format22_shader_sf(template_bytes, [found_raw[n] for n in ordered_names], version_override=ver_override)
+    ver_label = ver_override.decode("ascii") if ver_override else "2020.3.31f1"
+    print(f"Built {SHADER_NODE_NAME} (Format 22, {ver_label}): {len(shader_sf_bytes)/1048576:.2f} MB")
 
     # Quick self-verify cab-shaders92 before injecting
     test_env = UnityPy.load(shader_sf_bytes)
