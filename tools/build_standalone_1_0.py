@@ -16,17 +16,28 @@ if hasattr(sys.stderr, "reconfigure"):
 
 REPO = Path(__file__).resolve().parent.parent
 WORK = REPO / "build" / "standalone_work"
-BASE_APK = Path(os.environ.get("TFTF_BASE_APK", str(REPO / "build" / "mono310" / "ShellProject" / "tftf-launcher-arm64-unity.apk")))
-OUT_APK = REPO / "build" / "tftf-revival-1.0-standalone-arm64.apk"
-OLD_PKG = "unicronslair.bigrobot"
-NEW_PKG = "com.tftf.revival"
-
-
 def _first_existing(*candidates) -> Path:
     for p in candidates:
         if p is not None and p.exists():
             return p
     return next(p for p in candidates if p is not None)
+
+
+BASE_APK = _first_existing(
+    Path(os.environ["TFTF_BASE_APK"]) if os.environ.get("TFTF_BASE_APK") else None,
+    REPO / "build" / "mono310" / "ShellProject" / "tftf-launcher-arm64-unity.apk",
+    Path(r"d:\DLS\tftf-revival-launcher-1.0-arm64-release.apk"),
+)
+OUT_APK = REPO / "build" / "tftf-revival-1.0-standalone-920shaders-arm64.apk"
+OLD_PKG = "unicronslair.bigrobot"
+NEW_PKG = "com.tftf.revival"
+
+
+def _first_existing_sdk(*candidates) -> Path:
+    for p in candidates:
+        if p is not None and (p / "platforms").exists() and any((p / "platforms").glob("android-*/android.jar")) and (p / "build-tools").exists():
+            return p
+    return _first_existing(*candidates)
 
 
 JDK_BIN = _first_existing(
@@ -35,7 +46,7 @@ JDK_BIN = _first_existing(
     Path(r"E:\Agent\TFTF\toolchain\jdk-21\bin"),
     Path(r"d:\Agent\tftf\toolchain\jdk-17\bin"),
 )
-ANDROID_SDK = _first_existing(
+ANDROID_SDK = _first_existing_sdk(
     Path(os.environ["ANDROID_HOME"]) if os.environ.get("ANDROID_HOME") else None,
     Path(r"E:\Agent\TFTF\toolchain\android-sdk"),
     Path.home() / "AppData" / "Local" / "Android" / "Sdk",
@@ -43,6 +54,7 @@ ANDROID_SDK = _first_existing(
 ANDROID_JAR = _first_existing(
     ANDROID_SDK / "platforms" / "android-35" / "android.jar",
     ANDROID_SDK / "platforms" / "android-34" / "android.jar",
+    *sorted((ANDROID_SDK / "platforms").glob("android-*/android.jar"), reverse=True),
 )
 UNITY_ROOT = _first_existing(
     Path(os.environ["UNITY_2020_ROOT"]) if os.environ.get("UNITY_2020_ROOT") else None,
@@ -232,6 +244,24 @@ def patch_arsc_package(data: bytes, old_pkg: str, new_pkg: str) -> bytes:
     return data.replace(old_b, new_b)
 
 
+def patch_il2cpp_120fps(data: bytes) -> bytes:
+    """Patch UnityEngine.Application.set_targetFrameRate(int) tail-call arg to 120 FPS.
+
+    Verified from 1.0 arm64 dump.cs (RVA 0x19C9338):
+      0x19C936C: 2a1303e0  mov w0, w19  ->  52800f00  mov w0, #120
+    """
+    off = 0x19C936C
+    orig_insn = b"\xe0\x03\x13\x2a"  # mov w0, w19
+    new_insn = b"\x00\x0f\x80\x52"   # mov w0, #120
+    if len(data) <= off + 4 or data[off : off + 4] != orig_insn:
+        print("WARN: libil2cpp.so offset 0x19C936C did not match expected mov w0, w19; skipping 120 FPS patch")
+        return data
+    buf = bytearray(data)
+    buf[off : off + 4] = new_insn
+    print("Patched libil2cpp.so @ 0x19C936C: Application.set_targetFrameRate -> 120 FPS")
+    return bytes(buf)
+
+
 def build_apk(new_dex: Path):
     t0 = time.time()
     unsigned_apk = WORK / "unsigned.apk"
@@ -261,6 +291,8 @@ def build_apk(new_dex: Path):
                 data = patch_axml_package(data, OLD_PKG, NEW_PKG)
             elif name == "resources.arsc":
                 data = patch_arsc_package(data, OLD_PKG, NEW_PKG)
+            elif name == "lib/arm64-v8a/libil2cpp.so":
+                data = patch_il2cpp_120fps(data)
             out_info = zipfile.ZipInfo(target_name, item.date_time)
             out_info.compress_type = item.compress_type
             out_info.external_attr = item.external_attr

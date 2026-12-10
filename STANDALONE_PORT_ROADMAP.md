@@ -158,3 +158,41 @@ python tools\build_standalone_1_0.py
 ### 5.8 Windows 工具链自动下载与代理注意事项
 - Windows 自带 `curl.exe` 不会自动继承系统代理；脚本下载 GitHub Releases / Google DL 大包时应通过 `urllib.request.getproxies()` 自动读取系统代理并传 `-x`。
 - 759 MB 的 `android-ndk-r19c` 走代理偶发 `curl (56) schannel: server closed abruptly`，`curl --retry` 默认不重试 exit code 56，需在 Python 外层包裹 `curl -C -` 断点续传循环。
+
+---
+
+## 六、9.2.0 原厂二进制 Shader 注入、120 FPS 解锁与后续编译环境待办（2026-12-10）
+
+### 6.1 借鉴 `TFTF: UNBOUND` 的 9.2.0 原厂二进制 Shader 方案（实机已验证）
+拆解同样基于 Unity `2020.3.31f1` + 3.1.0 源码的社区复活版 `TFTFUbound.apk` 后，发现其核心思路与 Darabat 手写 `gen_shaders.py` 完全不同：**由于 Unity `2020.3.31f1` 与 Kabam 官方 9.2.0 APK 版本号完全一致，9.2.0 内的编译后二进制 Shader（`ClassID = 48`，Format 22，GLES3 `plats=[9]`）与 2020.3.31f1 运行时 100% 字节级兼容**。
+
+基于该发现，在免重编 `libil2cpp.so` 的前提下，已落地并实机验证了 `tools/standalone/inject_920_shaders.py`：
+- **独立 Format-22 节点注入**：从 9.2.0 APK 全量提取 **165 个零依赖原厂二进制 Shader**（1.90 MB，覆盖 `EB/PBR`、`EB/PBRSky`、`EB/PBRTerrain`、`EB/Transformers/Crystal`、`EB/Misc/ContactShadow`、全套 `EBG/UI/*` 全息/蓝图/血条/能量条、15 个 `EBRB` GPU 火花粒子及全套 `PostFX`），构造标准 Format-22 节点 `cab-shaders92` 注入 `resources.bundle`（LZ4 重压后包体从 64 MB 降至 18.94 MB，整包降至 657.29 MB）。
+- **无损重定向与防损坏铁律**：
+  - 将 `CAB-tftf-main` 的 `m_Container`（165 项）、`m_PreloadTable`（878 项）及 68 个纯 `Material` 节点的 `m_Shader` 重定向至 `cab-shaders92`，移除 `TFTF_SHADER=` 覆盖标记并从 `shadermap.txt` 移除（仅保留 14 条字体/文本类走 Alpha8 安全的 `TFTF/Text`）。
+  - **关键踩坑修复**：不可让 `UnityPy` 全量重序列化 `resources.bundle` 里的 1,581 个 `5.3.5p8` 节点，否则会破坏 `EditTeamPresentation` 上 `CharacterFilterSortPanelSplit._tooltipButton` 的序列化引用，导致点击“编辑小队”抛 `NullReferenceException` 界面卡死。已改为对所有含 `MonoBehaviour` 的节点（1,036 个）及未改动节点（1,513 个）通过 `fobj.reader.bytes` 实行 **100% 逐字节原样透传**，实机确认编辑小队与菜单画面均正常且观感明显提升。
+- **增量资产刷新不丢存档**：`UnityPlayerActivity.java` 新增独立版本标记 `tftf/standalone_rev.txt`（当前 `"920shaders-v2"`），覆盖安装时自动刷新内置资产，同时完整保留 `tftf/Server/logs/` 下的抽卡解锁与升级存档。
+
+### 6.2 120 FPS 解锁实测与 30Hz 战斗模拟根因
+- **已完成双层 120 FPS 解锁**：
+  1. `UnityPlayerActivity.java` 新增 `applyPreferredRefreshRate()`，按同分辨率自动选择最高 `<= 120Hz` 的 `Display.Mode`（120Hz/144Hz 机型优先 120Hz，90Hz 选 90Hz，不支持则自动回退 60Hz）。
+  2. `tools/build_standalone_1_0.py` 对官方 1.0 底包 `libil2cpp.so` 偏移 `0x19C936C`（`UnityEngine.Application.set_targetFrameRate(int)` 尾调用传参指令 `mov w0, w19`）做 4 字节原地补丁改为 `mov w0, #120`（`52800f00`）。
+- **实机现象与源码根因**：
+  - 实机开启系统帧率显示全程稳定 **120 Hz**，菜单与 UI 明显更丝滑，但**战斗中角色动作肉眼体感仍为 30 FPS**。
+  - 查阅 `Simulation.cs`（L7 & L175-240）确认根因：3.1.0 原版战斗模拟器将物理步长硬锁 `kFixedUpdateRate = 1f / 30f`（30Hz），且 `_moveManager.UpdateMode = Manual`、`_playerController[m].Simulate(DeltaTime)`、`_moveManager.Simulate(DeltaTime)`、`activeProjectiles[n].Simulate(DeltaTime)` 全部绑死在 `FixedUpdate()` 中执行，导致 120Hz 下每连续 4 帧画面角色位移和骨骼姿态完全相同。
+
+### 6.3 后续在 Unity 编译环境（`kmcfe` 源码构建机）需要落地的内容
+1. **合体 `kmcfe` 自编底包 + 9.2.0 原厂 Shader 注入管线**：
+   - 将 `tools/build_standalone_1_0.py` 的 `TFTF_BASE_APK` 指向 `kmcfe` 自编的 `tftf-launcher-arm64-unity.apk`（而非官方 1.0 底包），一次性带回 `kmcfe` 的 **SP3 后 HUD 恢复修复**、**3 档 `TftfSparkFx` 火花系统**与登录加速，同时叠加 165 个 9.2.0 原厂二进制 Shader。
+   - 在源码层直接修改 `compat310.py` 中的 `PerformanceManager` / `TFormMatineeContainer` 为 `Application.targetFrameRate = 120`（取代对官方底包的二进制指令补丁）。
+2. **实现真 60/120 FPS 丝滑战斗（解耦 `Simulation.cs` 30Hz 视觉步进）**：
+   - **优先方案（推荐，保判定与 P2P 兼容）**：保持战斗逻辑判定在 30Hz `FixedUpdate` 不变，在 `Simulation.cs` / `PlayerController` / 相机中为角色 3D 表现层、骨骼 `Animator` 与相机追踪增加 **`Update(Time.deltaTime)` 渲染帧插值**，使 120Hz 屏幕上每帧都有平滑过渡。
+   - **备选方案（仅限单机）**：测试调整 `ProjectSettings/TimeManager.asset` 的 `Fixed Timestep` 为 `1/60` 或 `1/120`，并验证招式速度与连招/重击窗口是否漂移（注意会破坏与 30Hz 节点的 P2P PVP 锁步）。
+3. **补齐 9.2.0 原厂 IBL 环境光贴图与 Shader 预热**：
+   - 借鉴 `TFTFUbound.apk`，从 9.2.0 提取原厂 `ui/characterrig/cubemaps/pbr-iem-0` 与 `pbr-pmrem-0` 替换 3.1.0 旧环境光贴图，提升角色金属 PBR 质感。
+   - 引入 `ShaderVariantCollection` 分批预热（如 `ShaderWarmup.Install`），消除首次进战或首次出招时编译 `Hidden/PBR_*` 引起的瞬时掉帧。
+4. **修复 9.2.0 新增角色投射物/重击特效隐形问题**：
+   - 实机发现猩猩队长（`optimusprimal_bw_mp32`）等 9.2.0 新增角色的远程小枪与重击没有可见子弹（仅有伤害判定），需在源码编译环境下排查 `character_fx` / `PrefabLib` 的特效路径映射与 `SpawnProjectile` 查找逻辑。
+5. **（下一阶段）70 角色 C# 技能系统移植与自定义角色合入**：
+   - 见第三节：离线 Python 导出技能 JSON 给 `.lbl` 加载 + 客户端建立 `TftfSkillDispatcher` 批量翻译 `skill_*.c` 至 C#。
+

@@ -5,8 +5,10 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.Display;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -33,6 +35,7 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
     private static final String TAG = "TFTF_STANDALONE";
     private static final String PAYLOAD_PREFIX = "assets/tftf_payload/";
     private static final String EXPECTED_READY = "7";
+    private static final String EXPECTED_REV = "920shaders-v2";
     private static final String EXPECTED_WAD = "asset_cache/odr/EAC011835656A43F907C26C42789C06A0C8B7EB8.wad";
 
     protected UnityPlayer mUnityPlayer; // don't change the name of this variable; referenced from native code
@@ -48,15 +51,19 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
         File base = getExternalFilesDir(null);
         if (base == null) return false;
         File ready = new File(base, "tftf/ready.txt");
+        File rev = new File(base, "tftf/standalone_rev.txt");
         File wad = new File(base, EXPECTED_WAD);
-        if (!ready.exists() || !wad.exists() || wad.length() < 100L * 1024L * 1024L)
+        if (!ready.exists() || !rev.exists() || !wad.exists() || wad.length() < 100L * 1024L * 1024L)
         {
             return false;
         }
-        try (BufferedReader br = new BufferedReader(new FileReader(ready)))
+        try (BufferedReader br = new BufferedReader(new FileReader(ready));
+             BufferedReader br2 = new BufferedReader(new FileReader(rev)))
         {
             String line = br.readLine();
-            return line != null && EXPECTED_READY.equals(line.trim());
+            String revLine = br2.readLine();
+            return line != null && EXPECTED_READY.equals(line.trim())
+                && revLine != null && EXPECTED_REV.equals(revLine.trim());
         }
         catch (Exception e)
         {
@@ -240,6 +247,11 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
         {
             out.write(EXPECTED_READY.getBytes(StandardCharsets.UTF_8));
         }
+        File rev = new File(base, "tftf/standalone_rev.txt");
+        try (FileOutputStream out = new FileOutputStream(rev))
+        {
+            out.write(EXPECTED_REV.getBytes(StandardCharsets.UTF_8));
+        }
 
         runOnUiThread(new Runnable()
         {
@@ -253,10 +265,59 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
         Log.i(TAG, "Embedded payload extracted successfully (" + (totalBytes / (1024L * 1024L)) + " MB)");
     }
 
+    private void applyPreferredRefreshRate()
+    {
+        if (Build.VERSION.SDK_INT < 23) return;
+        try
+        {
+            Display display = getWindowManager().getDefaultDisplay();
+            if (display == null) return;
+            Display.Mode current = display.getMode();
+            Display.Mode[] modes = display.getSupportedModes();
+            if (current == null || modes == null) return;
+            Display.Mode best = current;
+            for (Display.Mode m : modes)
+            {
+                if (m.getPhysicalWidth() != current.getPhysicalWidth()
+                        || m.getPhysicalHeight() != current.getPhysicalHeight())
+                    continue;
+                float hz = m.getRefreshRate();
+                if (hz <= 120.5f && hz > best.getRefreshRate())
+                {
+                    best = m;
+                }
+            }
+            if (best.getRefreshRate() > 120.5f)
+            {
+                // If current mode is >120Hz (e.g. 144Hz), prefer 120Hz if available, else 60Hz
+                for (Display.Mode m : modes)
+                {
+                    if (m.getPhysicalWidth() != current.getPhysicalWidth()
+                            || m.getPhysicalHeight() != current.getPhysicalHeight())
+                        continue;
+                    float hz = m.getRefreshRate();
+                    if (hz <= 120.5f && (best.getRefreshRate() > 120.5f || hz > best.getRefreshRate()))
+                    {
+                        best = m;
+                    }
+                }
+            }
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.preferredDisplayModeId = best.getModeId();
+            getWindow().setAttributes(lp);
+            Log.i(TAG, "Selected display refresh rate: " + best.getRefreshRate() + " Hz (modeId=" + best.getModeId() + ")");
+        }
+        catch (Exception e)
+        {
+            Log.w(TAG, "Failed to set preferred refresh rate", e);
+        }
+    }
+
     @Override protected void onCreate(Bundle savedInstanceState)
     {
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         super.onCreate(savedInstanceState);
+        applyPreferredRefreshRate();
 
         if (!isDataReady())
         {
