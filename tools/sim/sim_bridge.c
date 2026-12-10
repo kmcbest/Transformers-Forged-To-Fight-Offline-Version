@@ -1020,7 +1020,7 @@ int skill_bot_has_ranged_heavy(const char* bot_id) {
         "grimlock", "hound", "ironhide", "jazz", "jetfire",
         "megatron", "megatronus", "mixmaster", "necrotronus", "plane",
         "rodimus", "scorponok", "sharkticon", "shockwave", "starscream",
-        "slipstream", "soundwave", "soundblast", "tantrum", "thundercracker",
+        "slipstream", "soundwave", "soundblast", "thundercracker",
         "ultramagnus", "waspinator", "primal", "swoop", NULL
     };
     for (int i = 0; s_ranged_heavy_bots[i]; i++) {
@@ -1262,7 +1262,9 @@ SIM_API int sim_inject_buff(int target_idx, const char* mod_id, float duration_s
                                   strstr(mod_id, "strongarm_passive_armor") != NULL ||
                                   strstr(mod_id, "strongarm_righteous") != NULL ||
                                   strstr(mod_id, "strongarm_heavy_armor_break") != NULL ||
-                                  strstr(mod_id, "strongarm_sp2_armor_break") != NULL);
+                                  strstr(mod_id, "strongarm_sp2_armor_break") != NULL ||
+                                  strstr(mod_id, "dragstrip_ranged_oh_counter") != NULL ||
+                                  strstr(mod_id, "dragstrip_melee_oh_counter") != NULL);
             if (meta_existing && meta_existing->max_stacks > 1) {
                 is_multi_stack = 1;
             }

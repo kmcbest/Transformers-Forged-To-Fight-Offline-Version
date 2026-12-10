@@ -63,19 +63,13 @@
       "title_zh": "注射",
       "title_en": "Injection",
       "desc_zh": "",
-      "pua_icon": "E939",
-      "category": "basic",
-      "ui_trigger": "none",
-      "show_on_main_screen": true
+      "pua_icon": "E939"
     },
     {
       "title_zh": "生命传递",
       "title_en": "Life Transfer",
       "desc_zh": "",
-      "pua_icon": "E917",
-      "category": "basic",
-      "ui_trigger": "none",
-      "show_on_main_screen": true
+      "pua_icon": "E917"
     }
   ],
   "game_abilities": [
@@ -84,27 +78,21 @@
       "title_en": "Special Shield",
       "desc_zh": "对方发动特殊攻击时，有30%的概率激活一个护盾，降低30%的攻击伤害\n如果对方发起特殊攻击时对方处于注射状态，获得护盾的概率提升到70%，降低70%的攻击伤害\n如果对方发起特殊攻击时回春手处于注射状态，获得护盾的概率提升到100%，降低100%的攻击伤害",
       "pua_icon": "E515",
-      "category": "passive",
-      "ui_trigger": "特殊攻击护盾",
-      "show_on_main_screen": false
+      "ui_trigger": "特殊攻击护盾"
     },
     {
       "title_zh": "注射",
       "title_en": "Injection",
       "desc_zh": "重击命中时，给对手施加注射，3秒内如果未被对手击中，注射转化为攻击力80%的震击伤害，持续4.5秒。\n重击未命中，给自己施加注射，3秒内如果未被对手击中，注射转化为30%的攻击增益，持续4.5秒。",
       "pua_icon": "E939",
-      "category": "passive",
-      "ui_trigger": "注射",
-      "show_on_main_screen": false
+      "ui_trigger": "注射"
     },
     {
       "title_zh": "反射护盾",
       "title_en": "Reflecting Shield",
       "desc_zh": "连续承受两次远程普通攻击时，有50%的概率获得一个3秒的反射护盾，护盾生效状态下，敌人近战攻击的伤害的70%反射给对方",
       "pua_icon": "E502",
-      "category": "passive",
-      "ui_trigger": "反射护盾",
-      "show_on_main_screen": false
+      "ui_trigger": "反射护盾"
     }
   ],
   "abilities": [

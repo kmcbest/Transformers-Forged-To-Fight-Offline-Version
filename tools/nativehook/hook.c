@@ -6317,7 +6317,6 @@ static int bot_has_ranged_heavy(const char* bot_id) {
         "slipstream",
         "soundwave",
         "soundblast",
-        "tantrum",
         "thundercracker",
         "ultramagnus",
         "waspinator",
@@ -9065,7 +9064,7 @@ void* hook_186(void* this_pc, void* hitResult, void* method) {
                 flog("HIT_RESULT: pidx=%d al=%d dmg=%.1f crit=%d flags=0x%x hit_idx=%d",
                      p_idx, atk_level, dmg, is_crit_hit, flags, hit_idx);
             }
-            int attacker_hint = 1 - p_idx;
+            int attacker_hint = p_idx;
             const char* attacker_bot_hint = (attacker_hint == 0) ? g_p0_bot_id : g_p1_bot_id;
             int hit_is_ranged = (atk_level == 8 || (flags & 0x100) != 0 || hit_idx >= 100);
             if (!hit_is_ranged &&

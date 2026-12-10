@@ -63,10 +63,7 @@
       "title_zh": "极音速音爆后掠",
       "title_en": "Sonic Boom Wake",
       "desc_zh": "侧滑与闪避产生高频震荡波，打断敌方射击瞄准并击退对手。",
-      "pua_icon": "",
-      "category": "basic",
-      "ui_trigger": "none",
-      "show_on_main_screen": true
+      "pua_icon": ""
     }
   ],
   "game_abilities": [
@@ -75,9 +72,7 @@
       "title_en": "Brazen Bravado",
       "desc_zh": "战斗前 15 秒移动速度与暴击率提升 40%；生命值低于 30% 时闪避几率暴增 50%。",
       "pua_icon": "",
-      "category": "passive",
-      "ui_trigger": "浮夸吹嘘与绝地逃脱",
-      "show_on_main_screen": false
+      "ui_trigger": "浮夸吹嘘与绝地逃脱"
     }
   ],
   "abilities": [

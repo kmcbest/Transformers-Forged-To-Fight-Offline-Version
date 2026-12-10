@@ -81,37 +81,25 @@
       "title_zh": "流血",
       "title_en": "Bleed",
       "desc_zh": "流失的能量晶体会持续造成直接伤害。",
-      "pua_icon": "E401",
-      "category": "basic",
-      "ui_trigger": "none",
-      "show_on_main_screen": true
+      "pua_icon": "E401"
     },
     {
       "title_zh": "灵动反击",
       "title_en": "Counterpunch",
       "desc_zh": "成功闪避近战或前冲后获得反击契机，可打出硬直或眩晕。",
-      "pua_icon": "E50A",
-      "category": "basic",
-      "ui_trigger": "none",
-      "show_on_main_screen": true
+      "pua_icon": "E50A"
     },
     {
       "title_zh": "战术封锁",
       "title_en": "Tactical Lockdown",
       "desc_zh": "封印对手全部特殊攻击，期间对手无法发动任何特殊技。",
-      "pua_icon": "E419",
-      "category": "basic",
-      "ui_trigger": "none",
-      "show_on_main_screen": true
+      "pua_icon": "E419"
     },
     {
       "title_zh": "破甲",
       "title_en": "Armor Break",
       "desc_zh": "移除护甲增益，降低护甲评级并提升受到攻击的伤害量。",
-      "pua_icon": "E516",
-      "category": "basic",
-      "ui_trigger": "none",
-      "show_on_main_screen": true
+      "pua_icon": "E516"
     }
   ],
   "game_abilities": [
@@ -120,45 +108,35 @@
       "title_en": "Tactical Insight",
       "desc_zh": "100%概率规避不可阻挡状态对手的近战攻击，并获得30%的近战增益，持续3秒。",
       "pua_icon": "E509",
-      "category": "passive",
-      "ui_trigger": "战术洞察",
-      "show_on_main_screen": false
+      "ui_trigger": "战术洞察"
     },
     {
       "title_zh": "灵动反击",
       "title_en": "Nimble Counter",
       "desc_zh": "闪避对手前冲攻击或近战攻击时，有50%的概率得到一个反击锦囊，持续2秒，此时间内：\n- 如果击中对手，可将对手眩晕1.5秒\n- 如果攻击被对手闪避，则对对手施加1层50%的攻击减益，持续3秒。",
       "pua_icon": "E50A",
-      "category": "passive",
-      "ui_trigger": "灵动反击",
-      "show_on_main_screen": false
+      "ui_trigger": "灵动反击"
     },
     {
       "title_zh": "关节狙击",
       "title_en": "Joint Aim",
       "desc_zh": "远程攻击100%护甲穿透\n远程攻击命中或被防均有70%概率刷新对手身上的减益持续时间。",
       "pua_icon": "E409",
-      "category": "passive",
-      "ui_trigger": "关节狙击",
-      "show_on_main_screen": false
+      "ui_trigger": "关节狙击"
     },
     {
       "title_zh": "领袖威仪",
       "title_en": "Commander's Presence",
       "desc_zh": "受到DOT伤害时，每击中对手一次，DOT倒计时加速20%。",
       "pua_icon": "0xe41f",
-      "category": "passive",
-      "ui_trigger": "领袖威仪",
-      "show_on_main_screen": false
+      "ui_trigger": "领袖威仪"
     },
     {
       "title_zh": "破甲",
       "title_en": "Armor Break",
       "desc_zh": "远程暴击命中时施加1层50%的破甲减益，持续6秒，最大叠加1层。",
       "pua_icon": "0xe516",
-      "category": "passive",
-      "ui_trigger": "破甲",
-      "show_on_main_screen": false
+      "ui_trigger": "破甲"
     }
   ],
   "abilities": [

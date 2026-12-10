@@ -1,0 +1,43 @@
+{
+  "active": true,
+  "name": "dragstrip_test_04_sp3_double_bleed_and_power_lock_5s_vs_8s",
+  "banner": "#4 Drag Strip: SP3 2x Bleed (70% ATK 7s) + Power Lock 5s (Normal) vs 8s + Burst Burn (In Overheat)",
+  "qid": "1.1.1",
+  "auto_fight": 0,
+  "freeze_enemy_ai": 1,
+  "player_invincible": 1,
+  "dummy_invincible": 1,
+  "max_duration_ms": 22000,
+  "p0": { "bid": "dragstrip_gs_deluxe2016", "mana": 3.0, "hp_ratio": 1.0 },
+  "p1": { "bid": "prowl_gs_deluxe2016", "mana": 0.0, "hp_ratio": 1.0 },
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 6200 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "HEAVY", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 600 },
+    { "action": "RANGED", "repeat": 2 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 5000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 22000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "dragstrip_sp3_bleed", "min_count": 4 },
+      { "target": "P1", "mod_substr": "dragstrip_sp3_power_lock", "min_count": 2 },
+      { "target": "P1", "mod_substr": "dragstrip_sig_burst_burn", "min_count": 1 }
+    ],
+    "must_dot_tick": [
+      { "target": "P1", "min_ticks": 4, "min_dmg": 1.0 }
+    ],
+    "must_log_substrings": [
+      { "substr": "DRAGSTRIP_SP3_END: P0 applied 2x Bleed (7s) + 5.0s Power Lock (consumed_oh=0)", "min_count": 1 },
+      { "substr": "DRAGSTRIP_SP3_END: P0 applied 2x Bleed (7s) + 8.0s Power Lock (consumed_oh=1)", "min_count": 1 },
+      { "substr": "DRAGSTRIP_BURST_BURN: P0 SP3 ended -> applied Burn (4.0s", "min_count": 1 }
+    ]
+  }
+}

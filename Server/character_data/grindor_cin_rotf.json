@@ -87,28 +87,19 @@
       "title_zh": "护甲增益",
       "title_en": "Armor Buff",
       "desc_zh": "临时提升装甲厚度，降低受到攻击的伤害。",
-      "pua_icon": "E517",
-      "category": "basic",
-      "ui_trigger": "none",
-      "show_on_main_screen": true
+      "pua_icon": "E517"
     },
     {
       "title_zh": "暴击率减益",
       "title_en": "Crit Rate Debuff",
       "desc_zh": "降低对手攻击命中时触发暴击的几率。",
-      "pua_icon": "E912",
-      "category": "basic",
-      "ui_trigger": "none",
-      "show_on_main_screen": true
+      "pua_icon": "E912"
     },
     {
       "title_zh": "燃烧",
       "title_en": "Burn",
       "desc_zh": "持续造成能量伤害。",
-      "pua_icon": "E41D",
-      "category": "basic",
-      "ui_trigger": "none",
-      "show_on_main_screen": true
+      "pua_icon": "E41D"
     }
   ],
   "game_abilities": [
@@ -117,36 +108,28 @@
       "title_en": "Armor Buff",
       "desc_zh": "当受到攻击时，有8%的概率获得护甲增益，降低受到攻击伤害的41%，持续6秒",
       "pua_icon": "0xe517",
-      "category": "passive",
-      "ui_trigger": "护甲增益",
-      "show_on_main_screen": false
+      "ui_trigger": "护甲增益"
     },
     {
       "title_zh": "暴击率减益",
       "title_en": "Crit Debuff",
       "desc_zh": "当受到攻击时，有11%概率造成一层暴击率减益，降低对手暴击率40%，持续8秒\n每1层暴击率减益还会降低对手15%的格挡精通",
       "pua_icon": "E912",
-      "category": "passive",
-      "ui_trigger": "暴击率减益",
-      "show_on_main_screen": false
+      "ui_trigger": "暴击率减益"
     },
     {
       "title_zh": "天然护甲",
       "title_en": "Permanent Armor",
       "desc_zh": "+17%的永久护甲增益，无图标，不可被破甲移除",
       "pua_icon": "",
-      "category": "passive",
-      "ui_trigger": "天然护甲",
-      "show_on_main_screen": false
+      "ui_trigger": "天然护甲"
     },
     {
       "title_zh": "燃烧",
       "title_en": "Burn",
       "desc_zh": "重击如果暴击，100%概率造成燃烧，施加攻击力80%的伤害，持续6秒。",
       "pua_icon": "0xe41d",
-      "category": "passive",
-      "ui_trigger": "燃烧",
-      "show_on_main_screen": false
+      "ui_trigger": "燃烧"
     }
   ],
   "abilities": [

@@ -1,88 +1,223 @@
 #!/usr/bin/env python3
 """
-Bot Ability Implementation: 抢劫 (Dragstrip)
-============================================
+Bot Ability Implementation: 抢劫 (Drag Strip)
+=============================================
 Bot ID: dragstrip_gs_deluxe2016
-阵营: 霸天虎 (Decepticon) | 职业: 侦察兵 (Scout)
+阵营: 霸天虎 (Decepticon) | 职业: 勇士系 (Warrior, warr)
 
-【官方技能真理源对照 (来自 tools/new_bots_priority_specs.json 与 character_abilities)】：
+【新版技能真值对照 (Server/tftf_database.db -> character_abilities)】：
 -----------------------------------------------------------------------------
-1. [ID: 3516 | 觉醒技 - 卑鄙胜者 / Dirty Victory] (pua_icon: \uE607)
-   - 官方描述: "重击命中有45%概率窃取对方最大能量的10%，并施加1层流血，造成攻击力40%的伤害，持续5秒。"
-   - 实现方案:
-     a) dragstrip_sig_power_steal: 重击命中 45% 概率吸取对手 10% 最大能量 (30 点 Mana)。
-     b) dragstrip_sig_bleed: 重击命中 45% 概率施加 5 秒流血 (40% ATK 物理伤害)。
+1. [觉醒 - 卑鄙胜者 / Dirty Victory] (\uE906):
+   - 过热狂飙: 处于任意过热状态时，暴击伤害提升 20%，且前冲攻击不可防御概率提升至 50%。
+   - 得意忘形: 当前生命值百分比高于对手时，获得 1 层 20% 攻击增益 (dragstrip_sig_hp_lead_atk，C 侧显式结算)。
+   - 冷却系统爆裂: 在任意过热状态下施放特殊技（主动泄压退出过热）时，本次特殊技伤害额外提升 20%，
+     如命中，在技能结束后施加 1 层燃烧，4 秒内造成攻击力 60% 伤害 (dragstrip_sig_burst_burn)。
 
-2. [ID: 3524 | 被动 - 不可防御 / Unblockable] (pua_icon: \uE41F)
-   - 官方描述: "发动前冲攻击时有25%的概率不可防御  // 图标在前冲过程中出现，未触发则不出现"
-   - 实现方案:
-     dragstrip_dash_unblockable: 前冲攻击起手 25% 概率触发不可防御，无视敌方格挡。金黄图标 (E41F)。
+2. [被动核心 - 远程过热 / Ranged Overheat] (\uE41B):
+   - 重击命中后 10 秒内再使用 2 次重击或远程攻击（无论是否命中），进入远程过热（灰标带10s倒计时1~2 -> 红标3）。
+   - 期间: 远程与重击伤害 -80%；能量<2格时近战攻击能量功率 +100%；近战暴击 100% 施加 3s 50% ATK 流血。
+   - 使用特殊技或被击中时退出。
 
-3. [ID: 3525 | 被动 - 修复 / Repair] (pua_icon: \uE503)
-   - 官方描述: "成功叠加3层流血时，停止对手流血减益并触发修复，4秒内回复5%的最大生命值。"
-   - 实现方案:
-     a) dragstrip_bleed_stack_heal: 对手叠加达到 3 层流血时触发战地修复，4 秒回复 5% 最大生命值。翠绿图标 (E503)。
-     b) dragstrip_bleed_stack_consume: 清除并停止对手身上累积的流血减益。
+3. [被动核心 - 近战过热 / Melee Overheat] (\uE412):
+   - 累计命中 16 次近战攻击进入近战过热（灰标计数1~15 -> 红标16）。
+   - 期间: 近战攻击伤害 -50%；能量<2格时远程与远程重击能量功率 +100%；
+     远程与重击伤害 +70%、射速 +30%；重击命中 100% 施加 5s 减速 (\uE952)。
+   - 使用特殊技或被击中时退出。
 
-4. [ID: 3526 | 特殊技 1 - 流血 / SP1 Bleed] (pua_icon: \uE401)
-   - 官方描述: "80%概率施加流血，造成攻击力70%的伤害，持续7秒。"
-   - 实现方案:
-     dragstrip_sp1_bleed: SP1 命中 80% 概率施加 7 秒流血 (70% ATK 伤害)。
+4. [常规被动]:
+   - 暴击流血 (\uE401): 近战暴击 35% 概率施加 1 层流血，7 秒造成 40% ATK 伤害。
+   - 不可防御 (\uE41F): 前冲攻击 25% 概率不可防御（任意过热且觉醒时 50%；图标在前冲过程中出现，未触发不出现）。
 
-5. [ID: 3527 | 特殊技 1 - 暴击几率 / SP1 Crit Rate] (pua_icon: \uE40D)
-   - 官方描述: "最后一击命中后，增加50%的暴击几率，持续5秒。"
-   - 实现方案:
-     dragstrip_sp1_crit_rate: SP1 最后一击命中获得 50% 暴击几率提升，持续 5 秒。
-
-6. [ID: 3528 | 特殊技 2 - 暴击几率 / SP2 Crit Rate] (pua_icon: \uE40D)
-   - 官方描述: "最后一击命中后，增加80%的暴击几率，持续8秒。"
-   - 实现方案:
-     dragstrip_sp2_crit_rate: SP2 最后一击命中获得 80% 暴击几率提升，持续 8 秒。
-
-7. [ID: 3529 | 特殊技 2 - 规避克制 / SP2 Anti Evade] (pua_icon: \uE92A)
-   - 官方描述: "最后一击命中后，施加规避克制，完全禁止对方规避，持续8秒。"
-   - 实现方案:
-     dragstrip_sp2_anti_evade: SP2 最后一击命中对目标施加规避克制，完全封印对手近战与远程规避 8 秒。
-
-8. [ID: 3530 | 特殊技 3 - 双层流血 / SP3 Double Bleed] (pua_icon: \uE401)
-   - 官方描述: "技能完成时施加2层流血，每层造成攻击力70%的伤害，持续7秒。"
-   - 实现方案:
-     dragstrip_sp3_bleed_1 & dragstrip_sp3_bleed_2: SP3 完成时向目标施加 2 层独立流血，每层 70% ATK 持续 7 秒。
-
-9. [ID: 3531 | 特殊技 3 - 能量锁定 / SP3 Power Lock] (pua_icon: \uE523)
-   - 官方描述: "技能完成时100%概率触发能量锁定，阻止对方获得能量，持续5秒"
-   - 实现方案:
-     dragstrip_sp3_power_lock: SP3 完成时 100% 概率对目标施加 5 秒能量锁定。
+5. [特殊技]:
+   - SP1「分身突刺」: 最后一击命中 80% 概率施加流血 (70% ATK, 7s；消耗过热时 100%)；末击 +50% 暴击几率 5s。
+   - SP2「引力超载」: 最后一击命中施加 8s 减速 (阻止近/远程规避)；末击 +80% 暴击几率 8s。
+   - SP3「极速碾压」: 技能完成施加 2 层流血 (每层 70% ATK, 7s)；100% 能量锁定 5s（过热下发动延至 8s）。
 -----------------------------------------------------------------------------
 """
 
+from typing import Dict, Any, Tuple
 from ..core import (
     AbilityColor,
+    make_attack_boost_statmod,
     make_bleed_statmod,
+    make_burn_statmod,
     make_crit_rate_statmod,
-    make_heal_statmod,
-    make_power_leak_statmod,
     make_power_lock_statmod,
-    make_remove_statmod,
     make_statmod_appearance,
     validate_statmod,
     validate_appear,
+    validate_color_code,
 )
 from ..registry import register_bot
 
 BOT_ID = "dragstrip_gs_deluxe2016"
 
 
-@register_bot(BOT_ID, name_zh="抢劫", desc="飞虎队狡黠赛车手，前冲突袭不可防御、叠满3层流血自愈修复、SP1/SP2暴击几率爆发、SP2规避克制与SP3能量锁定")
-def build_dragstrip_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0):
+def _make_overheat_counter(
+    mod_id: str,
+    appr_id: str,
+    label: str,
+    desc: str,
+    pua_icon: str,
+    max_stacks: int,
+    duration: float = -1.0,
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    appr = make_statmod_appearance(
+        appr_id=appr_id,
+        callout_text=label,
+        desc=desc,
+        short_desc=label,
+        pua_icon=pua_icon,
+        color=AbilityColor.GRAY_COOLDOWN,
+        show_callout=False,
+        active_desc=f"{label}蓄能计数中",
+    )
+    mod = {
+        "id": mod_id,
+        "t": "passive",
+        "tm": "",
+        "tr": [],
+        "uit": [],
+        "pri": 0,
+        "trm": 0.0,
+        "trs": "",
+        "trr": "repeat",
+        "c": 1.0,
+        "m": 0.0,
+        "d": float(duration),
+        "s": "stack",
+        "ta": "self",
+        "mt": "buff",
+        "v": "",
+        "ms": "",
+        "st": max_stacks,
+        "g": mod_id,
+        "gc": 0.0,
+        "gcv": "",
+        "rcv": "",
+        "ti": 0,
+        "a": [appr_id],
+        "au": [],
+        "rh": 0.0,
+        "ra": 0.0,
+    }
+    validate_appear(appr)
+    validate_statmod(mod)
+    return {mod_id: mod}, {appr_id: appr}
+
+
+def _make_overheat_active(
+    mod_id: str,
+    appr_id: str,
+    label: str,
+    desc: str,
+    pua_icon: str,
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    appr = make_statmod_appearance(
+        appr_id=appr_id,
+        callout_text=label,
+        desc=desc,
+        short_desc=label,
+        pua_icon=pua_icon,
+        color=AbilityColor.RED_DEBUFF,
+        show_callout=True,
+        active_desc=f"{label}生效中",
+    )
+    mod = {
+        "id": mod_id,
+        "t": "buff",
+        "tm": "",
+        "tr": [],
+        "uit": [],
+        "pri": 0,
+        "trm": 0.0,
+        "trs": "",
+        "trr": "repeat",
+        "c": 1.0,
+        "m": 1.0,
+        "d": -1.0,
+        "s": "none",
+        "ta": "self",
+        "mt": "buff",
+        "v": "",
+        "ms": "",
+        "st": 1,
+        "g": mod_id,
+        "gc": 0.0,
+        "gcv": "",
+        "rcv": "",
+        "ti": 0,
+        "a": [appr_id],
+        "au": [],
+        "rh": 0.0,
+        "ra": 0.0,
+    }
+    validate_appear(appr)
+    validate_statmod(mod)
+    return {mod_id: mod}, {appr_id: appr}
+
+
+def _make_deceleration(
+    mod_id: str,
+    appr_id: str,
+    duration: float,
+    desc: str,
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    validate_color_code(AbilityColor.RED_DEBUFF_TC, f"{mod_id}_tc")
+    validate_color_code(AbilityColor.RED_DEBUFF_GB, f"{mod_id}_gb")
+    appr = make_statmod_appearance(
+        appr_id=appr_id,
+        callout_text="减速",
+        desc=desc,
+        short_desc="减速",
+        pua_icon="\uE952",
+        color=AbilityColor.RED_DEBUFF,
+        show_callout=True,
+        active_desc="无法触发近战与远程规避",
+    )
+    mod = {
+        "id": mod_id,
+        "t": "anti_evade",
+        "tm": "",
+        "tr": [],
+        "uit": [],
+        "pri": 0,
+        "trm": 0.0,
+        "trs": "",
+        "trr": "repeat",
+        "c": 1.0,
+        "m": 1.0,
+        "d": float(duration),
+        "s": "none",
+        "ta": "opponent",
+        "mt": "debuff",
+        "v": "",
+        "ms": "",
+        "st": 1,
+        "g": "deceleration_debuff",
+        "gc": 0.0,
+        "gcv": "",
+        "rcv": "",
+        "ti": 0,
+        "a": [appr_id],
+        "au": [],
+        "rh": 0.0,
+        "ra": 0.0,
+        "suppress_evade": True,
+    }
+    validate_appear(appr)
+    validate_statmod(mod)
+    return {mod_id: mod}, {appr_id: appr}
+
+
+@register_bot(BOT_ID, name_zh="抢劫", desc="霸天虎勇士系飞虎队赛车手，双过热切换、卑鄙胜者爆裂燃烧、不可防御突袭与减速流血锁能")
+def build_dragstrip_abilities(base_hp: float = 40154.0, base_atk: float = 3062.0) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
     """
-    根据基准属性生成抢劫全部专属能力修饰器。
-    基准 5星50级 HP = 34850.0, ATK = 3485.0
+    根据基准属性生成抢劫全套专属能力修饰器 (5★50 基准 HP=40154, ATK=3062)。
     """
-    mods = {}
-    appears = {}
-    buffs = {
-        # 规避克制 Debuff
+    mods: Dict[str, Any] = {}
+    appears: Dict[str, Any] = {}
+    buffs: Dict[str, Any] = {
         "anti_evade": {
             "id": "anti_evade",
             "iconTexture": "",
@@ -105,50 +240,140 @@ def build_dragstrip_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         },
     }
 
-    # -------------------------------------------------------------------------
-    # 1. [ID: 3516] 觉醒技 - 卑鄙胜者 (重击命中45%吸取10%能量 + 40% ATK流血 5s)
-    # -------------------------------------------------------------------------
-    # (1) 窃取能量 (扣除对手 10% 最大能量 = 30 Mana)
-    m_sig_steal, a_sig_steal = make_power_leak_statmod(
-        mod_id="dragstrip_sig_power_steal",
-        duration=0.5,
-        drain_bars=0.10,
-        chance=0.45,
-        trigger="onHit",
-        trigger_scope="level=Heavy",
-        appr_id="appr_dragstrip_power_steal",
-        callout_text="卑鄙胜者",
-        pua_icon="\uE607",
+    # 1. [觉醒 - 得意忘形] 当前生命占比高于对手时 +20% 攻击增益 (C 侧显式结算)
+    m_sig_atk, a_sig_atk = make_attack_boost_statmod(
+        mod_id="dragstrip_sig_hp_lead_atk",
+        duration=-1.0,
+        attack_bonus=0.20,
+        chance=1.0,
+        trigger="",
+        trigger_scope="",
+        appr_id="appr_dragstrip_sig_atk",
+        callout_text="攻击",
+        show_callout=True,
+        pua_icon="\uE406",
+        color_hex=AbilityColor.ORANGE_DAMAGE_TC,
+        gradient_bottom=AbilityColor.ORANGE_DAMAGE_GB,
+        stackable=False,
+        max_stacks=1,
+    )
+    mods.update(m_sig_atk)
+    appears.update(a_sig_atk)
+
+    # 2. [觉醒 - 冷却系统爆裂] 过热状态下放 SP 命中，结束施加 1 层燃烧 (4s, 60% ATK)
+    m_sig_burn, a_sig_burn = make_burn_statmod(
+        mod_id="dragstrip_sig_burst_burn",
+        duration=4.0,
+        total_dmg=float(round(base_atk * 0.60, 1)),
+        chance=1.0,
+        trigger="",
+        trigger_scope="",
+        appr_id="appr_dragstrip_sig_burn",
+        callout_text="燃烧",
+        pua_icon="\uE41D",
         color_hex=AbilityColor.RED_DEBUFF_TC,
         gradient_bottom=AbilityColor.RED_DEBUFF_GB,
+        stackable=True,
     )
-    mods.update(m_sig_steal)
-    appears.update(a_sig_steal)
+    mods.update(m_sig_burn)
+    appears.update(a_sig_burn)
 
-    # (2) 施加流血 40% ATK 5.0s
-    m_sig_bleed, a_sig_bleed = make_bleed_statmod(
-        mod_id="dragstrip_sig_bleed",
-        duration=5.0,
-        total_dmg=float(round(base_atk * 0.40)),
-        chance=0.45,
-        trigger="onHit",
-        trigger_scope="level=Heavy",
-        appr_id="appr_dragstrip_bleed",
+    # 3. [核心被动 - 远程过热] 灰标 10s 计数(1~2) + 红标固定生效
+    m_r_cnt, a_r_cnt = _make_overheat_counter(
+        mod_id="dragstrip_ranged_oh_counter",
+        appr_id="appr_dragstrip_ranged_oh_counter",
+        label="远程过热",
+        desc="10秒内再使用2次重击或远程攻击进入远程过热",
+        pua_icon="\uE41B",
+        max_stacks=3,
+        duration=10.0,
+    )
+    mods.update(m_r_cnt)
+    appears.update(a_r_cnt)
+
+    m_r_act, a_r_act = _make_overheat_active(
+        mod_id="dragstrip_ranged_overheat",
+        appr_id="appr_dragstrip_ranged_overheat",
+        label="远程过热",
+        desc="远程/重击伤害-80%，低能量近战回能+100%，近战暴击100%施加3秒流血",
+        pua_icon="\uE41B",
+    )
+    mods.update(m_r_act)
+    appears.update(a_r_act)
+
+    m_r_bleed, a_r_bleed = make_bleed_statmod(
+        mod_id="dragstrip_ranged_oh_crit_bleed",
+        duration=3.0,
+        total_dmg=float(round(base_atk * 0.50, 1)),
+        chance=1.0,
+        trigger="",
+        trigger_scope="",
+        appr_id="appr_dragstrip_ranged_oh_bleed",
         callout_text="流血",
         pua_icon="\uE401",
         color_hex=AbilityColor.RED_DEBUFF_TC,
         gradient_bottom=AbilityColor.RED_DEBUFF_GB,
+        stackable=True,
     )
-    mods.update(m_sig_bleed)
-    appears.update(a_sig_bleed)
+    mods.update(m_r_bleed)
+    appears.update(a_r_bleed)
 
-    # -------------------------------------------------------------------------
-    # 2. [ID: 3524] 被动 - 不可防御 (前冲攻击 25% 概率不可防御)
-    # -------------------------------------------------------------------------
-    appr_dash_unblockable = make_statmod_appearance(
+    # 4. [核心被动 - 近战过热] 灰标计数(1~15) + 红标固定生效 + 重击 5s 减速(E952)
+    m_m_cnt, a_m_cnt = _make_overheat_counter(
+        mod_id="dragstrip_melee_oh_counter",
+        appr_id="appr_dragstrip_melee_oh_counter",
+        label="近战过热",
+        desc="累计命中16次近战攻击进入近战过热",
+        pua_icon="\uE412",
+        max_stacks=16,
+        duration=-1.0,
+    )
+    mods.update(m_m_cnt)
+    appears.update(a_m_cnt)
+
+    m_m_act, a_m_act = _make_overheat_active(
+        mod_id="dragstrip_melee_overheat",
+        appr_id="appr_dragstrip_melee_overheat",
+        label="近战过热",
+        desc="近战伤害-50%，低能量远程/重击回能+100%，远程/重击+70%伤害与+30%射速，重击施加减速",
+        pua_icon="\uE412",
+    )
+    mods.update(m_m_act)
+    appears.update(a_m_act)
+
+    m_m_decel, a_m_decel = _make_deceleration(
+        mod_id="dragstrip_melee_oh_decel",
+        appr_id="appr_dragstrip_melee_oh_decel",
+        duration=5.0,
+        desc="近战过热重击命中施加减速5秒，阻止对手规避",
+    )
+    mods.update(m_m_decel)
+    appears.update(a_m_decel)
+
+    # 5. [常规被动] 暴击流血 (35%, 40% ATK, 7s) + 前冲不可防御 (25%/50%, 图标在前冲期间显示)
+    m_pas_bleed, a_pas_bleed = make_bleed_statmod(
+        mod_id="dragstrip_passive_crit_bleed",
+        duration=7.0,
+        total_dmg=float(round(base_atk * 0.40, 1)),
+        chance=1.0,
+        trigger="",
+        trigger_scope="",
+        appr_id="appr_dragstrip_passive_bleed",
+        callout_text="流血",
+        pua_icon="\uE401",
+        color_hex=AbilityColor.RED_DEBUFF_TC,
+        gradient_bottom=AbilityColor.RED_DEBUFF_GB,
+        stackable=True,
+    )
+    mods.update(m_pas_bleed)
+    appears.update(a_pas_bleed)
+
+    validate_color_code(AbilityColor.YELLOW_STATUS_TC, "dragstrip_unblockable_tc")
+    validate_color_code(AbilityColor.YELLOW_STATUS_GB, "dragstrip_unblockable_gb")
+    appears["appr_dragstrip_dash_unblockable"] = make_statmod_appearance(
         appr_id="appr_dragstrip_dash_unblockable",
         callout_text="不可防御",
-        desc="前冲攻击势不可挡，强行穿透对手格挡",
+        desc="前冲攻击不可防御",
         short_desc="不可防御",
         pua_icon="\uE41F",
         color=AbilityColor.YELLOW_STATUS,
@@ -156,17 +381,17 @@ def build_dragstrip_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
     )
     mod_dash_unblockable = {
         "id": "dragstrip_dash_unblockable",
-        "t": "unstoppable",
+        "t": "unblockable",
         "tm": "",
-        "tr": ["onPlayerStateEnter"],
-        "uit": ["onPlayerStateEnter"],
-        "pri": 1,
+        "tr": [],
+        "uit": [],
+        "pri": 0,
         "trm": 0.0,
-        "trs": "state=DashAttack",
+        "trs": "",
         "trr": "repeat",
-        "c": 0.25,
+        "c": 1.0,
         "m": 1.0,
-        "d": 1.5,
+        "d": 0.9,
         "s": "none",
         "ta": "self",
         "mt": "buff",
@@ -183,65 +408,27 @@ def build_dragstrip_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         "rh": 0.0,
         "ra": 0.0,
     }
-    validate_appear(appr_dash_unblockable)
     validate_statmod(mod_dash_unblockable)
-    appears[appr_dash_unblockable["id"]] = appr_dash_unblockable
     mods[mod_dash_unblockable["id"]] = mod_dash_unblockable
 
-    # -------------------------------------------------------------------------
-    # 3. [ID: 3525] 被动 - 修复 (成功叠加3层流血时停止流血，4s恢复5%最大生命)
-    # -------------------------------------------------------------------------
-    heal_amount = float(round(base_hp * 0.05))
-    m_heal, a_heal = make_heal_statmod(
-        mod_id="dragstrip_bleed_stack_heal",
-        duration=4.0,
-        heal_amount=heal_amount,
-        chance=1.0,
-        trigger="",
-        trigger_scope="",
-        appr_id="appr_dragstrip_repair",
-        callout_text="修复",
-        pua_icon="\uE503",
-        color_hex=AbilityColor.GREEN_HEALTH_TC,
-        gradient_bottom=AbilityColor.GREEN_HEALTH_GB,
-    )
-    mods.update(m_heal)
-    appears.update(a_heal)
-
-    # 停止对手流血减益
-    m_remove, a_remove = make_remove_statmod(
-        mod_id="dragstrip_bleed_stack_consume",
-        target_mod_id="dmg_bleed",
-        trigger="",
-        trigger_scope="",
-        callout_text="修复",
-        show_callout=False,
-    )
-    mods.update(m_remove)
-    appears.update(a_remove)
-
-    # -------------------------------------------------------------------------
-    # 4. [ID: 3526] 特殊技 1 - 流血 (80% 几率 70% ATK 7s)
-    # -------------------------------------------------------------------------
+    # 6. [SP1 分身突刺] 末击 80%/100% 流血(70% ATK, 7s) + 50% 暴击几率 5s
     m_sp1_bleed, a_sp1_bleed = make_bleed_statmod(
         mod_id="dragstrip_sp1_bleed",
         duration=7.0,
-        total_dmg=float(round(base_atk * 0.70)),
-        chance=0.80,
-        trigger="onSpecial1Hit",
+        total_dmg=float(round(base_atk * 0.70, 1)),
+        chance=1.0,
+        trigger="",
         trigger_scope="",
-        appr_id="appr_dragstrip_bleed",
+        appr_id="appr_dragstrip_sp1_bleed",
         callout_text="流血",
         pua_icon="\uE401",
         color_hex=AbilityColor.RED_DEBUFF_TC,
         gradient_bottom=AbilityColor.RED_DEBUFF_GB,
+        stackable=True,
     )
     mods.update(m_sp1_bleed)
     appears.update(a_sp1_bleed)
 
-    # -------------------------------------------------------------------------
-    # 5. [ID: 3527] 特殊技 1 - 暴击几率 (+50% 暴击几率持续 5s)
-    # -------------------------------------------------------------------------
     m_sp1_crit, a_sp1_crit = make_crit_rate_statmod(
         mod_id="dragstrip_sp1_crit_rate",
         duration=5.0,
@@ -252,15 +439,22 @@ def build_dragstrip_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         appr_id="appr_dragstrip_sp1_crit_rate",
         callout_text="暴击几率",
         pua_icon="\uE40D",
-        color_hex="F59E0B",
-        gradient_bottom="D97706",
+        color_hex=AbilityColor.ORANGE_DAMAGE_TC,
+        gradient_bottom=AbilityColor.ORANGE_DAMAGE_GB,
     )
     mods.update(m_sp1_crit)
     appears.update(a_sp1_crit)
 
-    # -------------------------------------------------------------------------
-    # 6. [ID: 3528] 特殊技 2 - 暴击几率 (+80% 暴击几率持续 8s)
-    # -------------------------------------------------------------------------
+    # 7. [SP2 引力超载] 末击施加 8s 减速 + 80% 暴击几率 8s
+    m_sp2_decel, a_sp2_decel = _make_deceleration(
+        mod_id="dragstrip_sp2_deceleration",
+        appr_id="appr_dragstrip_sp2_decel",
+        duration=8.0,
+        desc="阻止对手触发近战与远程规避，持续8秒",
+    )
+    mods.update(m_sp2_decel)
+    appears.update(a_sp2_decel)
+
     m_sp2_crit, a_sp2_crit = make_crit_rate_statmod(
         mod_id="dragstrip_sp2_crit_rate",
         duration=8.0,
@@ -271,102 +465,35 @@ def build_dragstrip_abilities(base_hp: float = 34850.0, base_atk: float = 3485.0
         appr_id="appr_dragstrip_sp2_crit_rate",
         callout_text="暴击几率",
         pua_icon="\uE40D",
-        color_hex="F59E0B",
-        gradient_bottom="D97706",
+        color_hex=AbilityColor.ORANGE_DAMAGE_TC,
+        gradient_bottom=AbilityColor.ORANGE_DAMAGE_GB,
     )
     mods.update(m_sp2_crit)
     appears.update(a_sp2_crit)
 
-    # -------------------------------------------------------------------------
-    # 7. [ID: 3529] 特殊技 2 - 规避克制 (最后一击完全禁止对手规避持续 8s)
-    # -------------------------------------------------------------------------
-    appr_anti_evade = make_statmod_appearance(
-        appr_id="appr_dragstrip_anti_evade",
-        callout_text="规避克制",
-        desc="完全禁止对手规避，持续8秒",
-        short_desc="封印规避",
-        pua_icon="\uE92A",
-        color=AbilityColor.RED_DEBUFF,
-        show_callout=True,
-    )
-    mod_anti_evade = {
-        "id": "dragstrip_sp2_anti_evade",
-        "t": "anti_evade",
-        "tm": "",
-        "tr": [],
-        "uit": [],
-        "pri": 0,
-        "trm": 0.0,
-        "trs": "",
-        "trr": "repeat",
-        "c": 1.0,
-        "m": 1.0,
-        "d": 8.0,
-        "s": "none",
-        "ta": "opponent",
-        "mt": "debuff",
-        "v": "",
-        "ms": "",
-        "st": 1,
-        "g": "anti_evade",
-        "gc": 0.0,
-        "gcv": "",
-        "rcv": "",
-        "ti": 0,
-        "a": ["appr_dragstrip_anti_evade"],
-        "au": [],
-        "rh": 0.0,
-        "ra": 0.0,
-    }
-    validate_appear(appr_anti_evade)
-    validate_statmod(mod_anti_evade)
-    appears[appr_anti_evade["id"]] = appr_anti_evade
-    mods[mod_anti_evade["id"]] = mod_anti_evade
-
-    # -------------------------------------------------------------------------
-    # 8. [ID: 3530] 特殊技 3 - 2层流血 (每层 70% ATK 持续 7s)
-    # -------------------------------------------------------------------------
-    # 第 1 层流血
-    m_sp3_bleed1, a_sp3_bleed1 = make_bleed_statmod(
-        mod_id="dragstrip_sp3_bleed_1",
+    # 8. [SP3 极速碾压] 完成施加 2 层流血(每层 70% ATK, 7s) + 100% 能量锁定 5s(过热延至 8s)
+    m_sp3_bleed, a_sp3_bleed = make_bleed_statmod(
+        mod_id="dragstrip_sp3_bleed",
         duration=7.0,
-        total_dmg=float(round(base_atk * 0.70)),
+        total_dmg=float(round(base_atk * 0.70, 1)),
         chance=1.0,
-        trigger="onSpecial3Expiry",
+        trigger="",
         trigger_scope="",
-        appr_id="appr_dragstrip_bleed",
+        appr_id="appr_dragstrip_sp3_bleed",
         callout_text="流血",
         pua_icon="\uE401",
         color_hex=AbilityColor.RED_DEBUFF_TC,
         gradient_bottom=AbilityColor.RED_DEBUFF_GB,
+        stackable=True,
     )
-    mods.update(m_sp3_bleed1)
-    appears.update(a_sp3_bleed1)
+    mods.update(m_sp3_bleed)
+    appears.update(a_sp3_bleed)
 
-    # 第 2 层流血
-    m_sp3_bleed2, _ = make_bleed_statmod(
-        mod_id="dragstrip_sp3_bleed_2",
-        duration=7.0,
-        total_dmg=float(round(base_atk * 0.70)),
-        chance=1.0,
-        trigger="onSpecial3Expiry",
-        trigger_scope="",
-        appr_id="appr_dragstrip_bleed",
-        callout_text="流血",
-        pua_icon="\uE401",
-        color_hex=AbilityColor.RED_DEBUFF_TC,
-        gradient_bottom=AbilityColor.RED_DEBUFF_GB,
-    )
-    mods.update(m_sp3_bleed2)
-
-    # -------------------------------------------------------------------------
-    # 9. [ID: 3531] 特殊技 3 - 能量锁定 (技能完成 100% 触发能量锁定 5s)
-    # -------------------------------------------------------------------------
     m_sp3_lock, a_sp3_lock = make_power_lock_statmod(
         mod_id="dragstrip_sp3_power_lock",
         duration=5.0,
         chance=1.0,
-        trigger="onSpecial3Expiry",
+        trigger="",
         trigger_scope="",
         appr_id="appr_dragstrip_power_lock",
         callout_text="能量锁定",

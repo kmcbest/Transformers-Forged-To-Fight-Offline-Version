@@ -75,28 +75,19 @@
       "title_zh": "近战增益",
       "title_en": "Melee Buff",
       "desc_zh": "临时增加近战普通攻击与近战重击的伤害。",
-      "pua_icon": "E412",
-      "category": "basic",
-      "ui_trigger": "none",
-      "show_on_main_screen": true
+      "pua_icon": "E412"
     },
     {
       "title_zh": "燃烧",
       "title_en": "Burn",
       "desc_zh": "持续造成能量伤害。",
-      "pua_icon": "E41D",
-      "category": "basic",
-      "ui_trigger": "none",
-      "show_on_main_screen": true
+      "pua_icon": "E41D"
     },
     {
       "title_zh": "不可阻挡",
       "title_en": "Unstoppable",
       "desc_zh": "进攻动作无视对手攻击冲击与受击打断。",
-      "pua_icon": "E915",
-      "category": "basic",
-      "ui_trigger": "none",
-      "show_on_main_screen": true
+      "pua_icon": "E915"
     }
   ],
   "game_abilities": [
@@ -105,27 +96,21 @@
       "title_en": "Melee Buff",
       "desc_zh": "受到攻击时，有14%的概率得到一层近战增益，增加近战伤害16%，持续5秒，可叠加。\n使用重击和特殊技时全程",
       "pua_icon": "E406",
-      "category": "passive",
-      "ui_trigger": "近战增益",
-      "show_on_main_screen": false
+      "ui_trigger": "近战增益"
     },
     {
       "title_zh": "燃烧",
       "title_en": "Burn",
       "desc_zh": "重击命中时有70%几率造成燃烧，施加攻击力50%的伤害，持续2秒。",
       "pua_icon": "E41D",
-      "category": "passive",
-      "ui_trigger": "燃烧",
-      "show_on_main_screen": false
+      "ui_trigger": "燃烧"
     },
     {
       "title_zh": "不可阻挡",
       "title_en": "Unstoppable",
       "desc_zh": "重击全程进入不可阻挡状态，并刷新身上所有近战增益的倒计时。",
       "pua_icon": "E915",
-      "category": "passive",
-      "ui_trigger": "不可阻挡",
-      "show_on_main_screen": false
+      "ui_trigger": "不可阻挡"
     }
   ],
   "abilities": [

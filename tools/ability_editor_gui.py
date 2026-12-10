@@ -19,6 +19,7 @@ import os
 import sys
 import re
 import json
+import datetime
 import sqlite3
 import subprocess
 import tkinter as tk
@@ -141,7 +142,7 @@ class InGamePreviewWindow(tk.Toplevel):
         title_lbl = tk.Label(f_left, text=name_zh, font=("Microsoft YaHei", 18, "bold"), fg="#ffffff", bg="#0d1b2d")
         title_lbl.pack(side=tk.LEFT)
 
-        sub_lbl = tk.Label(f_left, text=f" · {name_en}  [{bot_id}]", font=("Segoe UI", 12), fg="#8fa8c6", bg="#0d1b2d")
+        sub_lbl = tk.Label(f_left, text=f" · {name_en}  [{bot_id}]", font=("Microsoft YaHei", 12), fg="#8fa8c6", bg="#0d1b2d")
         sub_lbl.pack(side=tk.LEFT, padx=(4, 16))
 
         tag_class = tk.Label(f_left, text=f" {class_text} ", font=("Microsoft YaHei", 9, "bold"), fg="#ffffff", bg=class_color, padx=6, pady=2)
@@ -150,7 +151,7 @@ class InGamePreviewWindow(tk.Toplevel):
         tag_faction = tk.Label(f_left, text=f" {faction_text} ", font=("Microsoft YaHei", 9), fg="#e0e0e0", bg="#2c3e50", padx=6, pady=2)
         tag_faction.pack(side=tk.LEFT, padx=4)
 
-        tag_rank = tk.Label(f_left, text=" ★ 5阶 (Rank 5) ", font=("Segoe UI", 9, "bold"), fg="#111111", bg="#f1c40f", padx=6, pady=2)
+        tag_rank = tk.Label(f_left, text=" ★ 5阶 (Rank 5) ", font=("Microsoft YaHei", 9, "bold"), fg="#111111", bg="#f1c40f", padx=6, pady=2)
         tag_rank.pack(side=tk.LEFT, padx=4)
 
         f_right = tk.Frame(header, bg="#0d1b2d")
@@ -210,7 +211,7 @@ class InGamePreviewWindow(tk.Toplevel):
         basic_list = self.bot_data.get("basic_abilities", [])
         if not basic_list:
             # Fallback for legacy format
-            basic_list = [a for a in self.bot_data.get("abilities", []) if a.get("show_on_main_screen", False) or a.get("category") == "basic"]
+            basic_list = [a for a in self.bot_data.get("abilities", []) if a.get("show_on_main_screen", False)]
 
         if not basic_list:
             lbl_empty = tk.Label(f_main_sec, text="(暂无主界面基础能力卡片。可前往'机体能力列表'添加并勾选'主界面显示')", font=("Microsoft YaHei", 9), fg="#7f8c8d", bg="#0f1b2b", pady=8)
@@ -282,24 +283,38 @@ class InGamePreviewWindow(tk.Toplevel):
 
             tk.Frame(m_content, bg="#1e324d", height=1).pack(fill=tk.X, pady=6)
 
-        # 2. Game Abilities (Grouped by ui_trigger)
-        game_list = self.bot_data.get("game_abilities", [])
-        if not game_list:
-            # Fallback for legacy
-            game_list = [a for a in self.bot_data.get("abilities", []) if not a.get("show_on_main_screen", False) and a.get("category") != "basic"]
+        # 2. All Abilities (Passive / "能力" section includes BOTH show_on_main=True and False)
+        all_abs = self.bot_data.get("abilities", [])
+        if not all_abs:
+            all_abs = []
+            for b in self.bot_data.get("basic_abilities", []):
+                item = dict(b)
+                item.setdefault("ui_trigger", "none")
+                all_abs.append(item)
+            for g in self.bot_data.get("game_abilities", []):
+                all_abs.append(dict(g))
 
-        # Group by trigger
+        # Group by trigger: Passive ("none" / empty) always goes first under "能力"
+        passive_items = []
         grouped_abilities = {}
-        for ab in game_list:
-            tr = ab.get("ui_trigger") or ab.get("title_zh") or "被动"
-            # If standard code, map to display
-            if tr in TRIGGER_LABEL_MAP:
-                tr_display = TRIGGER_LABEL_MAP[tr].split(" ")[0]
+        for ab in all_abs:
+            tr = (ab.get("ui_trigger") or "none").strip()
+            if tr in ("none", "", "被动", "被动 (Passive)"):
+                passive_items.append(ab)
             else:
-                tr_display = tr
-            grouped_abilities.setdefault(tr_display, []).append(ab)
+                if tr in TRIGGER_LABEL_MAP:
+                    tr_display = TRIGGER_LABEL_MAP[tr].split(" ")[0]
+                else:
+                    tr_display = tr
+                grouped_abilities.setdefault(tr_display, []).append(ab)
 
+        ordered_groups = []
+        if passive_items:
+            ordered_groups.append(("能力", passive_items))
         for tr_name, ab_items in grouped_abilities.items():
+            ordered_groups.append((tr_name, ab_items))
+
+        for tr_name, ab_items in ordered_groups:
             f_group = tk.Frame(m_content, bg="#0d1827")
             f_group.pack(fill=tk.X, pady=4)
 
@@ -308,10 +323,12 @@ class InGamePreviewWindow(tk.Toplevel):
             for ab in ab_items:
                 p_hex = ab.get("pua_icon", "").strip()
                 p_tag = f"[{p_hex}] " if p_hex else "• "
+                ab_title = (ab.get("title_zh") or "").strip()
                 c_desc = _clean_comment(ab.get("desc_zh", ""))
-                tk.Label(f_group, text=f"  {p_tag}{c_desc}", font=("Microsoft YaHei", 9), fg="#d2dce6", bg="#0d1827", wraplength=880, justify=tk.LEFT).pack(anchor=tk.W, padx=(10, 0), pady=1)
+                title_prefix = f"{ab_title}：" if (ab_title and tr_name == "能力" and not c_desc.startswith(ab_title)) else ""
+                tk.Label(f_group, text=f"  {p_tag}{title_prefix}{c_desc}", font=("Microsoft YaHei", 9), fg="#d2dce6", bg="#0d1827", wraplength=880, justify=tk.LEFT).pack(anchor=tk.W, padx=(10, 0), pady=1)
 
-        if grouped_abilities:
+        if ordered_groups:
             tk.Frame(m_content, bg="#1e324d", height=1).pack(fill=tk.X, pady=6)
 
         # 3. Special Attacks (SP1 ~ SP3)
@@ -473,6 +490,8 @@ class AbilityStudioApp(tk.Tk):
         # Apply clean ttk style
         self.style = ttk.Style(self)
         self.style.theme_use("clam")
+        self.option_add("*Font", ("Microsoft YaHei", 9))
+        self.style.configure(".", font=("Microsoft YaHei", 9))
 
         self.all_bots = []
         self.filtered_bots = []
@@ -482,14 +501,21 @@ class AbilityStudioApp(tk.Tk):
 
         # In-memory SP effects data: {1: [effects], 2: [effects], 3: [effects]}
         self.sp_effects = {1: [], 2: [], 3: []}
+        self._is_loading_bot = False
+        self._last_saved_json = None
+        self._autosave_job = None
+        self._cur_ab_idx = None
+        self._cur_sp_eff_idx = {1: None, 2: None, 3: None}
 
         self._load_all_bots_metadata()
         self._build_ui()
         self._populate_bot_list()
 
-        # Keyboard shortcuts
+        # Keyboard shortcuts & focus-out / close autosave
         self.bind("<Control-s>", lambda e: self._save_current_bot())
         self.bind("<Control-p>", lambda e: self._open_in_game_preview())
+        self.bind("<FocusOut>", self._on_window_focus_out)
+        self.protocol("WM_DELETE_WINDOW", self._on_close_window)
 
     def _load_all_bots_metadata(self):
         """加载所有 78 位机器人的列表索引。"""
@@ -551,7 +577,7 @@ class AbilityStudioApp(tk.Tk):
         list_frame = ttk.Frame(left_frame)
         list_frame.pack(fill=tk.BOTH, expand=True, padx=4, pady=4)
 
-        self.bot_listbox = tk.Listbox(list_frame, font=("Segoe UI", 10), selectmode=tk.SINGLE, exportselection=False)
+        self.bot_listbox = tk.Listbox(list_frame, font=("Microsoft YaHei", 10), selectmode=tk.SINGLE, exportselection=False)
         scrollbar = ttk.Scrollbar(list_frame, orient=tk.VERTICAL, command=self.bot_listbox.yview)
         self.bot_listbox.config(yscrollcommand=scrollbar.set)
         self.bot_listbox.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
@@ -575,7 +601,7 @@ class AbilityStudioApp(tk.Tk):
         self.lbl_bot_title = ttk.Label(self.header_frame, text="请从左侧选择一名变形金刚", font=("Microsoft YaHei", 13, "bold"))
         self.lbl_bot_title.pack(side=tk.LEFT, padx=4)
 
-        self.lbl_bot_meta = ttk.Label(self.header_frame, text="", font=("Segoe UI", 10), foreground="#666666")
+        self.lbl_bot_meta = ttk.Label(self.header_frame, text="", font=("Microsoft YaHei", 10), foreground="#666666")
         self.lbl_bot_meta.pack(side=tk.LEFT, padx=12)
 
         # Prominent Live Preview Button in Header!
@@ -649,11 +675,13 @@ class AbilityStudioApp(tk.Tk):
         name_var = tk.StringVar()
         name_ent = ttk.Entry(f_row, textvariable=name_var, width=24)
         name_ent.pack(side=tk.LEFT, padx=4)
+        name_ent.bind("<FocusOut>", lambda e: self._schedule_autosave())
 
         ttk.Label(f_row, text="英文名称:", width=10).pack(side=tk.LEFT, padx=(12, 0))
         name_en_var = tk.StringVar()
         name_en_ent = ttk.Entry(f_row, textvariable=name_en_var, width=24)
         name_en_ent.pack(side=tk.LEFT, padx=4)
+        name_en_ent.bind("<FocusOut>", lambda e: self._schedule_autosave())
 
         ttk.Label(f_row, text="激活分类:", width=10).pack(side=tk.LEFT, padx=(12, 0))
         ttk.Label(f_row, text=f"onSpecial{sp_idx}Hit (特殊攻击{sp_idx}命中时)", foreground="#0066cc").pack(side=tk.LEFT, padx=4)
@@ -707,15 +735,21 @@ class AbilityStudioApp(tk.Tk):
 
         ttk.Label(f_e_meta, text="效果中文名:").pack(side=tk.LEFT)
         eff_title_var = tk.StringVar()
-        ttk.Entry(f_e_meta, textvariable=eff_title_var, width=18).pack(side=tk.LEFT, padx=4)
+        eff_title_ent = ttk.Entry(f_e_meta, textvariable=eff_title_var, width=18)
+        eff_title_ent.pack(side=tk.LEFT, padx=4)
+        eff_title_ent.bind("<FocusOut>", lambda e, idx=sp_idx: self._on_sp_field_focus_out(idx))
 
         ttk.Label(f_e_meta, text="效果英文名:").pack(side=tk.LEFT, padx=(10, 0))
         eff_title_en_var = tk.StringVar()
-        ttk.Entry(f_e_meta, textvariable=eff_title_en_var, width=18).pack(side=tk.LEFT, padx=4)
+        eff_title_en_ent = ttk.Entry(f_e_meta, textvariable=eff_title_en_var, width=18)
+        eff_title_en_ent.pack(side=tk.LEFT, padx=4)
+        eff_title_en_ent.bind("<FocusOut>", lambda e, idx=sp_idx: self._on_sp_field_focus_out(idx))
 
         ttk.Label(f_e_meta, text="PUA图标:").pack(side=tk.LEFT, padx=(10, 0))
         eff_pua_var = tk.StringVar()
-        ttk.Entry(f_e_meta, textvariable=eff_pua_var, width=10).pack(side=tk.LEFT, padx=4)
+        eff_pua_ent = ttk.Entry(f_e_meta, textvariable=eff_pua_var, width=10)
+        eff_pua_ent.pack(side=tk.LEFT, padx=4)
+        eff_pua_ent.bind("<FocusOut>", lambda e, idx=sp_idx: self._on_sp_field_focus_out(idx))
 
         ttk.Label(f_e_meta, text="(如 E503 / 0xe41f)", foreground="#666666").pack(side=tk.LEFT, padx=4)
 
@@ -725,8 +759,9 @@ class AbilityStudioApp(tk.Tk):
         f_e_desc = ttk.Frame(f_edit)
         f_e_desc.pack(fill=tk.BOTH, expand=True, pady=4)
         ttk.Label(f_e_desc, text="效果描述文本:").pack(side=tk.LEFT, anchor=tk.N)
-        eff_desc_text = scrolledtext.ScrolledText(f_e_desc, height=4, font=("Segoe UI", 9), wrap=tk.WORD)
+        eff_desc_text = scrolledtext.ScrolledText(f_e_desc, height=4, font=("Microsoft YaHei", 9), wrap=tk.WORD)
         eff_desc_text.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=4)
+        eff_desc_text.bind("<FocusOut>", lambda e, idx=sp_idx: self._on_sp_field_focus_out(idx))
 
         setattr(self, f"sp{sp_idx}_eff_title_var", eff_title_var)
         setattr(self, f"sp{sp_idx}_eff_title_en_var", eff_title_en_var)
@@ -750,6 +785,11 @@ class AbilityStudioApp(tk.Tk):
         if not sel:
             return
         idx = int(tree.item(sel[0])["values"][0]) - 1
+        prev_idx = self._cur_sp_eff_idx.get(sp_idx)
+        if not self._is_loading_bot and prev_idx is not None and prev_idx != idx:
+            self._apply_sp_effect_edit(sp_idx, silent=True, target_idx=prev_idx, reselect=False)
+            self._schedule_autosave()
+        self._cur_sp_eff_idx[sp_idx] = idx
         effects = self.sp_effects[sp_idx]
         if 0 <= idx < len(effects):
             eff = effects[idx]
@@ -760,14 +800,17 @@ class AbilityStudioApp(tk.Tk):
             txt.delete("1.0", tk.END)
             txt.insert("1.0", eff.get("desc_zh", ""))
 
-    def _apply_sp_effect_edit(self, sp_idx, silent=False):
+    def _apply_sp_effect_edit(self, sp_idx, silent=False, target_idx=None, reselect=True):
         tree = getattr(self, f"sp{sp_idx}_tree")
-        sel = tree.selection()
-        if not sel:
-            if not silent:
-                messagebox.showinfo("提示", "请先在效果列表中选中需要修改的行。")
-            return
-        idx = int(tree.item(sel[0])["values"][0]) - 1
+        if target_idx is None:
+            sel = tree.selection()
+            if not sel:
+                if not silent:
+                    messagebox.showinfo("提示", "请先在效果列表中选中需要修改的行。")
+                return
+            idx = int(tree.item(sel[0])["values"][0]) - 1
+        else:
+            idx = target_idx
         effects = self.sp_effects[sp_idx]
         if 0 <= idx < len(effects):
             eff = effects[idx]
@@ -778,11 +821,13 @@ class AbilityStudioApp(tk.Tk):
 
             self._refresh_sp_effects_tree(sp_idx)
             # Reselect
-            children = tree.get_children()
-            if 0 <= idx < len(children):
-                tree.selection_set(children[idx])
+            if reselect:
+                children = tree.get_children()
+                if 0 <= idx < len(children):
+                    tree.selection_set(children[idx])
             if not silent:
                 self.lbl_status.config(text=f"✔ 已更新 SP{sp_idx} 效果: {eff['title_zh']}", foreground="#008800")
+                self._schedule_autosave()
 
     def _add_sp_effect(self, sp_idx):
         sp_name = getattr(self, f"sp{sp_idx}_name_var").get().strip() or f"SP{sp_idx}"
@@ -799,6 +844,7 @@ class AbilityStudioApp(tk.Tk):
         if children:
             tree.selection_set(children[-1])
             self._on_sp_effect_selected(sp_idx, None)
+        self._schedule_autosave()
 
     def _delete_sp_effect(self, sp_idx):
         tree = getattr(self, f"sp{sp_idx}_tree")
@@ -811,7 +857,9 @@ class AbilityStudioApp(tk.Tk):
             t = effects[idx].get("title_zh", "")
             if messagebox.askyesno("确认删除", f"确定要删除 SP{sp_idx} 效果 [{t}] 吗？"):
                 effects.pop(idx)
+                self._cur_sp_eff_idx[sp_idx] = None
                 self._refresh_sp_effects_tree(sp_idx)
+                self._schedule_autosave()
 
     def _move_sp_effect(self, sp_idx, delta):
         tree = getattr(self, f"sp{sp_idx}_tree")
@@ -823,9 +871,11 @@ class AbilityStudioApp(tk.Tk):
         new_idx = idx + delta
         if 0 <= new_idx < len(effects):
             effects[idx], effects[new_idx] = effects[new_idx], effects[idx]
+            self._cur_sp_eff_idx[sp_idx] = new_idx
             self._refresh_sp_effects_tree(sp_idx)
             children = tree.get_children()
             tree.selection_set(children[new_idx])
+            self._schedule_autosave()
 
     # -------------------------------------------------------------------------
     # TAB 2: Signature Ability
@@ -836,15 +886,21 @@ class AbilityStudioApp(tk.Tk):
 
         ttk.Label(f_top, text="觉醒技名称:", width=12).pack(side=tk.LEFT)
         self.sig_title_var = tk.StringVar()
-        ttk.Entry(f_top, textvariable=self.sig_title_var, width=26).pack(side=tk.LEFT, padx=4)
+        sig_title_ent = ttk.Entry(f_top, textvariable=self.sig_title_var, width=26)
+        sig_title_ent.pack(side=tk.LEFT, padx=4)
+        sig_title_ent.bind("<FocusOut>", lambda e: self._schedule_autosave())
 
         ttk.Label(f_top, text="英文名称:", width=10).pack(side=tk.LEFT, padx=(12, 0))
         self.sig_title_en_var = tk.StringVar()
-        ttk.Entry(f_top, textvariable=self.sig_title_en_var, width=26).pack(side=tk.LEFT, padx=4)
+        sig_title_en_ent = ttk.Entry(f_top, textvariable=self.sig_title_en_var, width=26)
+        sig_title_en_ent.pack(side=tk.LEFT, padx=4)
+        sig_title_en_ent.bind("<FocusOut>", lambda e: self._schedule_autosave())
 
         ttk.Label(f_top, text="PUA 图标:").pack(side=tk.LEFT, padx=(12, 0))
         self.sig_pua_var = tk.StringVar()
-        ttk.Entry(f_top, textvariable=self.sig_pua_var, width=10).pack(side=tk.LEFT, padx=4)
+        sig_pua_ent = ttk.Entry(f_top, textvariable=self.sig_pua_var, width=10)
+        sig_pua_ent.pack(side=tk.LEFT, padx=4)
+        sig_pua_ent.bind("<FocusOut>", lambda e: self._schedule_autosave())
 
         f_tr = ttk.Frame(parent)
         f_tr.pack(fill=tk.X, pady=4)
@@ -852,12 +908,15 @@ class AbilityStudioApp(tk.Tk):
         self.sig_trigger_var = tk.StringVar(value="被动 (Passive)")
         sig_tr_combo = ttk.Combobox(f_tr, textvariable=self.sig_trigger_var, values=[opt[0] for opt in TRIGGER_OPTIONS], state="readonly", width=24)
         sig_tr_combo.pack(side=tk.LEFT, padx=4)
+        sig_tr_combo.bind("<<ComboboxSelected>>", lambda e: self._schedule_autosave())
+        sig_tr_combo.bind("<FocusOut>", lambda e: self._schedule_autosave())
         ttk.Label(f_tr, text="(推荐保持为'被动', 客户端可精准命中官方汉化)", foreground="#666666").pack(side=tk.LEFT, padx=8)
 
         f_desc = ttk.LabelFrame(parent, text="觉醒技官方描述 (Signature Description)", padding=8)
         f_desc.pack(fill=tk.BOTH, expand=True, pady=6)
-        self.sig_desc_text = scrolledtext.ScrolledText(f_desc, font=("Segoe UI", 10), wrap=tk.WORD)
+        self.sig_desc_text = scrolledtext.ScrolledText(f_desc, font=("Microsoft YaHei", 10), wrap=tk.WORD)
         self.sig_desc_text.pack(fill=tk.BOTH, expand=True)
+        self.sig_desc_text.bind("<FocusOut>", lambda e: self._schedule_autosave())
 
     # -------------------------------------------------------------------------
     # TAB 3: Abilities Table (Dual-Track, Custom Triggers Supported!)
@@ -904,26 +963,38 @@ class AbilityStudioApp(tk.Tk):
         f_meta.pack(fill=tk.X, pady=2)
         ttk.Label(f_meta, text="能力标题:").pack(side=tk.LEFT)
         self.cur_ab_title_var = tk.StringVar()
-        ttk.Entry(f_meta, textvariable=self.cur_ab_title_var, width=18).pack(side=tk.LEFT, padx=4)
+        ab_title_ent = ttk.Entry(f_meta, textvariable=self.cur_ab_title_var, width=18)
+        ab_title_ent.pack(side=tk.LEFT, padx=4)
+        ab_title_ent.bind("<FocusOut>", lambda e: self._on_ability_field_focus_out())
 
         ttk.Label(f_meta, text="触发分类 (Trigger):").pack(side=tk.LEFT, padx=(8, 0))
         self.cur_ab_tr_var = tk.StringVar()
         # Custom typing allowed!
         ab_tr_combo = ttk.Combobox(f_meta, textvariable=self.cur_ab_tr_var, values=[opt[0] for opt in TRIGGER_OPTIONS], state="normal", width=20)
         ab_tr_combo.pack(side=tk.LEFT, padx=4)
+        ab_tr_combo.bind("<<ComboboxSelected>>", lambda e: self._on_ability_field_focus_out())
+        ab_tr_combo.bind("<FocusOut>", lambda e: self._on_ability_field_focus_out())
 
         ttk.Label(f_meta, text="PUA图标:").pack(side=tk.LEFT, padx=(8, 0))
         self.cur_ab_pua_var = tk.StringVar()
-        ttk.Entry(f_meta, textvariable=self.cur_ab_pua_var, width=8).pack(side=tk.LEFT, padx=4)
+        ab_pua_ent = ttk.Entry(f_meta, textvariable=self.cur_ab_pua_var, width=8)
+        ab_pua_ent.pack(side=tk.LEFT, padx=4)
+        ab_pua_ent.bind("<FocusOut>", lambda e: self._on_ability_field_focus_out())
 
         self.cur_ab_show_var = tk.BooleanVar(value=True)
-        ttk.Checkbutton(f_meta, text="主界面卡片显示 (Show on Main)", variable=self.cur_ab_show_var).pack(side=tk.LEFT, padx=8)
+        ttk.Checkbutton(
+            f_meta,
+            text="主界面卡片显示 (Show on Main)",
+            variable=self.cur_ab_show_var,
+            command=self._on_ability_field_focus_out
+        ).pack(side=tk.LEFT, padx=8)
 
         f_desc = ttk.Frame(self.ab_edit_frame)
         f_desc.pack(fill=tk.BOTH, expand=True, pady=4)
         ttk.Label(f_desc, text="描述文本:").pack(side=tk.LEFT, anchor=tk.N)
-        self.cur_ab_desc_text = scrolledtext.ScrolledText(f_desc, height=4, font=("Segoe UI", 9), wrap=tk.WORD)
+        self.cur_ab_desc_text = scrolledtext.ScrolledText(f_desc, height=4, font=("Microsoft YaHei", 9), wrap=tk.WORD)
         self.cur_ab_desc_text.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=4)
+        self.cur_ab_desc_text.bind("<FocusOut>", lambda e: self._on_ability_field_focus_out())
 
         f_apply_row = ttk.Frame(self.ab_edit_frame)
         f_apply_row.pack(fill=tk.X, pady=2)
@@ -935,7 +1006,7 @@ class AbilityStudioApp(tk.Tk):
     # TAB 4: Synergies
     # -------------------------------------------------------------------------
     def _build_synergies_tab(self, parent):
-        lbl = ttk.Label(parent, text="当前机体协同奖励列表 (只读/展示)", font=("Segoe UI", 10, "bold"))
+        lbl = ttk.Label(parent, text="当前机体协同奖励列表 (只读/展示)", font=("Microsoft YaHei", 10, "bold"))
         lbl.pack(anchor=tk.W, pady=4)
 
         cols = ("idx", "title", "heroes", "desc")
@@ -994,14 +1065,24 @@ class AbilityStudioApp(tk.Tk):
     def _load_bot_by_index(self, idx):
         if idx < 0 or idx >= len(self.filtered_bots):
             return
+        # 切换英雄前先自动保存上一个英雄的修改
+        if self.current_bot_data and self.current_bot_id:
+            self._save_current_bot(silent=True)
+
+        self._is_loading_bot = True
+        self._cur_ab_idx = None
+        self._cur_sp_eff_idx = {1: None, 2: None, 3: None}
+
         bot_meta = self.filtered_bots[idx]
         self.current_bot_id = bot_meta["bot_id"]
         json_path = bot_meta["path"]
 
         try:
             with open(json_path, "r", encoding="utf-8") as f:
-                self.current_bot_data = json.load(f)
+                raw_text = f.read()
+                self.current_bot_data = json.loads(raw_text)
         except Exception as e:
+            self._is_loading_bot = False
             messagebox.showerror("读取错误", f"无法打开 {json_path}: {e}")
             return
 
@@ -1097,6 +1178,8 @@ class AbilityStudioApp(tk.Tk):
             self.syn_tree.insert("", tk.END, values=(syn_i, syn.get("title_zh", ""), h_str, syn.get("desc_zh", "")))
 
         self.lbl_status.config(text=f"已加载: {name_zh} ({self.current_bot_id})", foreground="#0066cc")
+        self._last_saved_json = json.dumps(self.current_bot_data, ensure_ascii=False, indent=2)
+        self._is_loading_bot = False
 
     def _refresh_abilities_tree(self):
         self.ab_tree.delete(*self.ab_tree.get_children())
@@ -1114,6 +1197,10 @@ class AbilityStudioApp(tk.Tk):
             return
         item = self.ab_tree.item(sel[0])
         idx = int(item["values"][0]) - 1
+        if not self._is_loading_bot and self._cur_ab_idx is not None and self._cur_ab_idx != idx:
+            self._apply_current_ability_edit(silent=True, target_idx=self._cur_ab_idx, reselect=False)
+            self._schedule_autosave()
+        self._cur_ab_idx = idx
         abilities = self.current_bot_data.get("abilities", [])
         if 0 <= idx < len(abilities):
             ab = abilities[idx]
@@ -1128,13 +1215,16 @@ class AbilityStudioApp(tk.Tk):
             self.cur_ab_desc_text.delete("1.0", tk.END)
             self.cur_ab_desc_text.insert("1.0", ab.get("desc_zh", ""))
 
-    def _apply_current_ability_edit(self, silent=False):
-        sel = self.ab_tree.selection()
-        if not sel:
-            if not silent:
-                messagebox.showinfo("提示", "请先在上方表格中选中需要修改的能力行。")
-            return
-        idx = int(self.ab_tree.item(sel[0])["values"][0]) - 1
+    def _apply_current_ability_edit(self, silent=False, target_idx=None, reselect=True):
+        if target_idx is None:
+            sel = self.ab_tree.selection()
+            if not sel:
+                if not silent:
+                    messagebox.showinfo("提示", "请先在上方表格中选中需要修改的能力行。")
+                return
+            idx = int(self.ab_tree.item(sel[0])["values"][0]) - 1
+        else:
+            idx = target_idx
         abilities = self.current_bot_data.get("abilities", [])
         if 0 <= idx < len(abilities):
             ab = abilities[idx]
@@ -1148,15 +1238,19 @@ class AbilityStudioApp(tk.Tk):
                 ab["ui_trigger"] = "none"
 
             ab["pua_icon"] = self.cur_ab_pua_var.get().strip()
-            ab["show_on_main_screen"] = self.cur_ab_show_var.get()
+            show_main = bool(self.cur_ab_show_var.get())
+            ab["show_on_main_screen"] = show_main
+            ab["category"] = "basic" if show_main else "passive"
             ab["desc_zh"] = self.cur_ab_desc_text.get("1.0", tk.END).strip()
 
             self._refresh_abilities_tree()
-            children = self.ab_tree.get_children()
-            if 0 <= idx < len(children):
-                self.ab_tree.selection_set(children[idx])
+            if reselect:
+                children = self.ab_tree.get_children()
+                if 0 <= idx < len(children):
+                    self.ab_tree.selection_set(children[idx])
             if not silent:
                 self.lbl_status.config(text=f"✔ 已更新能力: {ab['title_zh']}", foreground="#008800")
+                self._schedule_autosave()
 
     def _add_ability_row(self):
         if not self.current_bot_data:
@@ -1178,6 +1272,7 @@ class AbilityStudioApp(tk.Tk):
         if children:
             self.ab_tree.selection_set(children[-1])
             self._on_ability_row_selected(None)
+        self._schedule_autosave()
 
     def _delete_ability_row(self):
         sel = self.ab_tree.selection()
@@ -1189,7 +1284,9 @@ class AbilityStudioApp(tk.Tk):
             t = abilities[idx].get("title_zh", "")
             if messagebox.askyesno("确认删除", f"确定要删除能力 [{t}] 吗？"):
                 abilities.pop(idx)
+                self._cur_ab_idx = None
                 self._refresh_abilities_tree()
+                self._schedule_autosave()
 
     def _move_ability(self, delta):
         sel = self.ab_tree.selection()
@@ -1200,9 +1297,11 @@ class AbilityStudioApp(tk.Tk):
         new_idx = idx + delta
         if 0 <= new_idx < len(abilities):
             abilities[idx], abilities[new_idx] = abilities[new_idx], abilities[idx]
+            self._cur_ab_idx = new_idx
             self._refresh_abilities_tree()
             children = self.ab_tree.get_children()
             self.ab_tree.selection_set(children[new_idx])
+            self._schedule_autosave()
 
     # -------------------------------------------------------------------------
     # Open In-Game Preview Modal
@@ -1228,7 +1327,7 @@ class AbilityStudioApp(tk.Tk):
         basic_list = []
         game_list = []
         for ab in self.current_bot_data.get("abilities", []):
-            if ab.get("show_on_main_screen", False) or ab.get("category") == "basic":
+            if ab.get("show_on_main_screen", False):
                 basic_list.append(dict(ab))
             else:
                 game_list.append(dict(ab))
@@ -1247,11 +1346,55 @@ class AbilityStudioApp(tk.Tk):
         InGamePreviewWindow(self, self.current_bot_data)
 
     # -------------------------------------------------------------------------
-    # Save & Synchronize
+    # Auto-Save on FocusOut & Save / Synchronize
     # -------------------------------------------------------------------------
-    def _save_current_bot(self):
+    def _on_ability_field_focus_out(self):
+        if self._is_loading_bot or not self.current_bot_data:
+            return
+        self._apply_current_ability_edit(silent=True)
+        self._schedule_autosave()
+
+    def _on_sp_field_focus_out(self, sp_idx):
+        if self._is_loading_bot or not self.current_bot_data:
+            return
+        self._apply_sp_effect_edit(sp_idx, silent=True)
+        self._schedule_autosave()
+
+    def _on_window_focus_out(self, event):
+        # 仅在顶层主窗口失去焦点（切换到其他应用/窗口）时触发防抖自动保存
+        if event.widget is self and not self._is_loading_bot and self.current_bot_data:
+            self._schedule_autosave(delay_ms=100)
+
+    def _schedule_autosave(self, delay_ms=150):
+        if self._is_loading_bot or not self.current_bot_data or not self.current_bot_id:
+            return
+        if self._autosave_job is not None:
+            try:
+                self.after_cancel(self._autosave_job)
+            except Exception:
+                pass
+        self._autosave_job = self.after(delay_ms, self._run_autosave)
+
+    def _run_autosave(self):
+        self._autosave_job = None
+        if not self._is_loading_bot and self.current_bot_data and self.current_bot_id:
+            self._save_current_bot(silent=True)
+
+    def _on_close_window(self):
+        if self._autosave_job is not None:
+            try:
+                self.after_cancel(self._autosave_job)
+            except Exception:
+                pass
+            self._autosave_job = None
+        if self.current_bot_data and self.current_bot_id:
+            self._save_current_bot(silent=True)
+        self.destroy()
+
+    def _save_current_bot(self, silent=False):
         if not self.current_bot_data or not self.current_bot_id:
-            messagebox.showinfo("提示", "未选择任何英雄。")
+            if not silent:
+                messagebox.showinfo("提示", "未选择任何英雄。")
             return
 
         # 1. Commit active edits
@@ -1295,11 +1438,12 @@ class AbilityStudioApp(tk.Tk):
         sig["ui_trigger"] = TRIGGER_CODE_MAP.get(tr_label, "none")
         sig["desc_zh"] = sig_desc
 
-        # 4. Split abilities into basic_abilities and game_abilities
+        # 4. Split abilities into basic_abilities and game_abilities (strictly by show_on_main_screen)
         basic_list = []
         game_list = []
         for ab in self.current_bot_data.get("abilities", []):
-            if ab.get("show_on_main_screen", False) or ab.get("category") == "basic":
+            if ab.get("show_on_main_screen", False):
+                ab["category"] = "basic"
                 basic_list.append({
                     "title_zh": ab.get("title_zh", "").strip(),
                     "title_en": ab.get("title_en", "").strip(),
@@ -1307,6 +1451,7 @@ class AbilityStudioApp(tk.Tk):
                     "pua_icon": ab.get("pua_icon", "").strip()
                 })
             else:
+                ab["category"] = "passive"
                 tr = ab.get("ui_trigger") or ab.get("title_zh") or "none"
                 game_list.append({
                     "title_zh": ab.get("title_zh", "").strip(),
@@ -1318,20 +1463,32 @@ class AbilityStudioApp(tk.Tk):
         self.current_bot_data["basic_abilities"] = basic_list
         self.current_bot_data["game_abilities"] = game_list
 
+        serialized = json.dumps(self.current_bot_data, ensure_ascii=False, indent=2)
+        if silent and serialized == self._last_saved_json:
+            return
+
         # 5. Save JSON
         json_path = CHAR_DATA_DIR / f"{self.current_bot_id}.json"
         try:
             with open(json_path, "w", encoding="utf-8") as f:
-                json.dump(self.current_bot_data, f, ensure_ascii=False, indent=2)
+                f.write(serialized)
         except Exception as e:
-            messagebox.showerror("保存失败", f"写入 JSON 失败: {e}")
+            if not silent:
+                messagebox.showerror("保存失败", f"写入 JSON 失败: {e}")
+            else:
+                self.lbl_status.config(text=f"✖ 自动保存失败: {e}", foreground="#cc0000")
             return
 
         # 6. Sync to SQLite DB
         self._sync_to_sqlite(self.current_bot_data)
+        self._last_saved_json = serialized
 
-        self.lbl_status.config(text=f"✔ 已保存至 {json_path.name} 与 SQLite", foreground="#008800")
-        messagebox.showinfo("成功", f"英雄 [{self.current_bot_data.get('name_zh')}] 技能数据已成功保存！\n\n已更新:\n1. Server/character_data/{self.current_bot_id}.json\n2. Server/tftf_database.db")
+        now_str = datetime.datetime.now().strftime("%H:%M:%S")
+        if silent:
+            self.lbl_status.config(text=f"✔ 已自动保存至 {json_path.name} 与 SQLite ({now_str})", foreground="#008800")
+        else:
+            self.lbl_status.config(text=f"✔ 已保存至 {json_path.name} 与 SQLite ({now_str})", foreground="#008800")
+            messagebox.showinfo("成功", f"英雄 [{self.current_bot_data.get('name_zh')}] 技能数据已成功保存！\n\n已更新:\n1. Server/character_data/{self.current_bot_id}.json\n2. Server/tftf_database.db")
 
     def _sync_to_sqlite(self, data):
         """同步更新 Server/tftf_database.db。"""
