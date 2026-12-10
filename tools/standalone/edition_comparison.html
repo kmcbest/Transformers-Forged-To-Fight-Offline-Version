@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《百炼为战》离线进度版 vs 纪念版 — 版本对比说明</title>
+  <style>
+    :root {
+      --bg-deep: #090d16;
+      --bg-card: #111827;
+      --bg-card-2: #161f33;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --text-main: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --cyan: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.16);
+      --amber: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.16);
+      --emerald: #34d399;
+      --rose: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #05070c;
+      color: var(--text-main);
+      font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      justify-content: center;
+    }
+
+    .poster {
+      width: 750px;
+      background:
+        radial-gradient(circle at 12% 4%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.12), transparent 34%),
+        linear-gradient(180deg, #0b101d 0%, #090d16 45%, #070a12 100%);
+      padding: 36px 28px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle cybertronian grid overlay */
+    .poster::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    .hero {
+      text-align: center;
+      padding: 28px 24px 26px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(20, 29, 48, 0.94), rgba(12, 18, 32, 0.94));
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--cyan);
+      background: var(--cyan-glow);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      line-height: 1.25;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .hero h1 .hl-prog {
+      color: var(--cyan);
+    }
+
+    .hero h1 .hl-mem {
+      color: var(--amber);
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      color: var(--text-sub);
+      margin-bottom: 16px;
+    }
+
+    .coexist-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      color: #6ee7b7;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 10px;
+    }
+
+    /* Section Header */
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 21px;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 26px 0 14px;
+      letter-spacing: 0.4px;
+    }
+
+    .sec-title::before {
+      content: "";
+      width: 5px;
+      height: 22px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--cyan), var(--amber));
+      display: inline-block;
+    }
+
+    /* Two Edition Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .ed-card {
+      border-radius: 16px;
+      padding: 18px 18px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ed-card.prog {
+      border-top: 4px solid var(--cyan);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.08) 0%, var(--bg-card) 42%);
+    }
+
+    .ed-card.mem {
+      border-top: 4px solid var(--amber);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.08) 0%, var(--bg-card) 42%);
+    }
+
+    .ed-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+
+    .ed-card.prog .ed-tag {
+      color: var(--cyan);
+      background: var(--cyan-glow);
+    }
+
+    .ed-card.mem .ed-tag {
+      color: var(--amber);
+      background: var(--amber-glow);
+    }
+
+    .ed-name {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .ed-route {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .ed-desc {
+      font-size: 14.5px;
+      color: var(--text-sub);
+    }
+
+    .ed-meta {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.2);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .ed-meta strong {
+      color: var(--text-main);
+    }
+
+    /* Comparison Blocks (Mobile Friendly Stack) */
+    .cmp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cmp-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+
+    .cmp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .cmp-topic {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cmp-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(148, 163, 184, 0.12);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .cmp-rows {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .cmp-side {
+      background: rgba(15, 23, 42, 0.65);
+      border-radius: 12px;
+      padding: 12px 13px;
+      border: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .cmp-side.prog {
+      border-left: 3px solid var(--cyan);
+    }
+
+    .cmp-side.mem {
+      border-left: 3px solid var(--amber);
+    }
+
+    .side-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 5px;
+      letter-spacing: 0.3px;
+    }
+
+    .cmp-side.prog .side-label {
+      color: var(--cyan);
+    }
+
+    .cmp-side.mem .side-label {
+      color: var(--amber);
+    }
+
+    .side-text {
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    .side-text b {
+      color: #ffffff;
+    }
+
+    /* Highlights of Offline Progression Edition */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .feat-box {
+      background: var(--bg-card-2);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 14px;
+      padding: 14px 15px;
+    }
+
+    .feat-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-bottom: 5px;
+    }
+
+    .feat-body {
+      font-size: 13.5px;
+      color: var(--text-sub);
+    }
+
+    /* Notice / Roadmap Box */
+    .notice-box {
+      margin-top: 20px;
+      background: rgba(251, 113, 133, 0.08);
+      border: 1px solid rgba(251, 113, 133, 0.28);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+
+    .notice-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fda4af;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notice-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .notice-list li {
+      font-size: 13.8px;
+      color: var(--text-sub);
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .notice-list li::before {
+      content: "•";
+      color: #fda4af;
+      font-weight: 800;
+      position: absolute;
+      left: 0;
+    }
+
+    /* Footer Choice Guide */
+    .footer-pick {
+      margin-top: 20px;
+      border-radius: 16px;
+      padding: 16px 18px;
+      background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(22, 31, 51, 0.95));
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .pick-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      color: var(--text-sub);
+    }
+
+    .pick-row + .pick-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .pick-pill {
+      flex-shrink: 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin-top: 2px;
+    }
+
+    .pick-pill.prog {
+      background: var(--cyan-glow);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .pick-pill.mem {
+      background: var(--amber-glow);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .footnote {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="poster" id="poster">
+    <div class="content">
+
+      <!-- HERO -->
+      <header class="hero">
+        <div class="eyebrow">TRANSFORMERS: FORGED TO FIGHT · 双版本区分说明</div>
+        <h1>《百炼为战》<span class="hl-prog">离线进度版</span> vs <span class="hl-mem">纪念版</span></h1>
+        <p class="hero-sub">一套主打从零开荒养成与全模式联机，一套主打全员满配与完整技能爽战</p>
+        <div class="coexist-pill">✓ 独立包名 com.tftf.revival，可与纪念版同时安装共存，互不覆盖</div>
+      </header>
+
+      <!-- TWO EDITIONS AT A GLANCE -->
+      <div class="summary-grid">
+        <div class="ed-card prog">
+          <span class="ed-tag">本版 · 正向工程重构</span>
+          <div class="ed-name">离线进度版</div>
+          <div class="ed-route">Unity 2020.3 源码重编译 · 单体直装版</div>
+          <div class="ed-desc">拥有<b>真实本地存档与养成线</b>：打副本掉矿石火种、基地领水晶抽角色、角色升级战力实时上涨，并打通故事全章与 P2P 联机。</div>
+          <div class="ed-meta">关键词：<strong>真养成 · 开水晶 · 联机对战</strong></div>
+        </div>
+
+        <div class="ed-card mem">
+          <span class="ed-tag">姊妹版 · 逆向工程版</span>
+          <div class="ed-name">百炼为战 纪念版</div>
+          <div class="ed-route">9.2.0 客户端 + 原生 Hook · 深度还原版</div>
+          <div class="ed-desc"><b>全角色默认满配解锁</b>，专注还原各角色官服招牌技能、SP3 动态变形、极限连招手感与高难挑战关卡。</div>
+          <div class="ed-meta">关键词：<strong>全人物 · 满技能 · 极限连招</strong></div>
+        </div>
+      </div>
+
+      <!-- CORE COMPARISONS -->
+      <h2 class="sec-title">核心差异对比</h2>
+      <div class="cmp-list">
+
+        <div class="cmp-card">
+          <div class="cmp-head">
+            <span class="cmp-topic">🤖 角色解锁与养成进度</span>
+            <span class="cmp-badge">最核心区别</span>
+          </div>
+          <div class="cmp-rows">
+            <div class="cmp-side prog">
+              <div class="side-label">离线进度版</div>
+              <div class="side-text">
+                • <b>真实养成系统</b>：打赢战斗必掉 Ore-13 矿石与轮换派系 Spark 火种，升级/升阶后战力（PI）与血攻<b>持久成长并存本地</b>。<br>
+                • <b>水晶抽卡解锁</b>：基地定时产出 4h/12h/24h 免费水晶；<b>克劳莉娅</b>与<b>封锁</b>初始锁定，开机器人水晶（20% 概率）抽出后才入库，重复角色折算火种。
+              </div>
+            </div>
+            <div class="cmp-side mem">
+              <div class="side-label">纪念版</div>
+              <div class="side-text">
+                • <b>全员一步到位</b>：包含 9.2.0 与 Netflix 共 63+ 角色及扩展机体，默认全员<b>五星满级满阶</b>直接上场。<br>
+                • <b>无资源卡点</b>：固定满配战力，无需刷矿或等水晶冷却，打开即可使用全部角色收藏与全套 SP 能量槽。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cmp-card">
+          <div class="cmp-head">
+            <span class="cmp-topic">⚔️ 角色技能与战斗机制</span>
+            <span class="cmp-badge">玩法重心</span>
+          </div>
+          <div class="cmp-rows">
+            <div class="cmp-side prog">
+              <div class="side-label">离线进度版</div>
+              <div class="side-text">
+                • 目前处于起步底座阶段，<b>角色专属主动/被动技能尚未移植</b>（以基础格斗与等级属性加成为主）。<br>
+                • 后续将随源码编译环境推进，逐步把纪念版验证好的技能系统平移过来。
+              </div>
+            </div>
+            <div class="cmp-side mem">
+              <div class="side-label">纪念版</div>
+              <div class="side-text">
+                • 已完成 <b>70+ 角色独立技能逻辑</b>（流血、燃烧、概率规避、充能、双圣物切换等机制高度还原）。<br>
+                • 拥有独家调校的连招手感、SP3 完整变形过场、手势选放特殊技及“六道轮回”高难挑战。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cmp-card">
+          <div class="cmp-head">
+            <span class="cmp-topic">🌐 游戏模式与联机功能</span>
+            <span class="cmp-badge">单机 vs 轻联机</span>
+          </div>
+          <div class="cmp-rows">
+            <div class="cmp-side prog">
+              <div class="side-label">离线进度版</div>
+              <div class="side-text">
+                • 开放完整单人线：<b>故事模式（1 幕全 4 章）、日常/特殊图、基地建筑、水晶抽卡</b>（指挥官升级同步解锁）。<br>
+                • 支持 <b>去中心化 P2P 联机</b>：竞技场真人对战、在线突袭、全球/联盟聊天、创建/加入联盟并共享联盟任务（AvE）积分。
+              </div>
+            </div>
+            <div class="cmp-side mem">
+              <div class="side-label">纪念版</div>
+              <div class="side-text">
+                • <b>纯离线单机体验</b>：专注于本地 PVE 闯关、练习连招与机制体验。<br>
+                • 特色定制“六道轮回”6 职业高倍血量 Boss 挑战图，无联机PVP、联盟聊天等社交系统。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cmp-card">
+          <div class="cmp-head">
+            <span class="cmp-topic">🛠️ 安装包形态与画面表现</span>
+            <span class="cmp-badge">技术特性</span>
+          </div>
+          <div class="cmp-rows">
+            <div class="cmp-side prog">
+              <div class="side-label">离线进度版</div>
+              <div class="side-text">
+                • 由原版 3 选包繁琐启动器（需自备 1.54GB 文件）重做为 <b>657 MB 单体完整 APK</b>，首次启动自动释放资源即玩。<br>
+                • 注入 <b>165 个 9.2.0 原厂二进制 Shader</b>，菜单/全息/UI 清晰度大幅提升；系统刷新率解锁至 <b>120Hz</b>。
+              </div>
+            </div>
+            <div class="cmp-side mem">
+              <div class="side-label">纪念版</div>
+              <div class="side-text">
+                • 基于原厂 9.2.0 安装包深度打包，<b>人物 PBR 金属渲染与战斗特效表现最为原汁原味</b>。<br>
+                • 9.2.0 角色专属投射物、打击火花与 SP3 变形过场均已精准校准，稳定性成熟。
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- HIGHLIGHTS -->
+      <h2 class="sec-title">本次「离线进度版」特别封装亮点</h2>
+      <div class="feat-grid">
+        <div class="feat-box">
+          <div class="feat-title">📦 告别繁琐启动器，单体直装</div>
+          <div class="feat-body">PC 端预先完成 3.1.0 + 9.2.0 + Netflix 3.0.1 三包资产转换并封入包内，装上点开自动进度条释放，无需手动找 3 个大文件。</div>
+        </div>
+        <div class="feat-box">
+          <div class="feat-title">🎨 移植 9.2.0 原厂二进制 Shader</div>
+          <div class="feat-body">提取 165 个 9.2.0 原厂编译着色器注入资源包，菜单、全息界面与基础渲染焕然一新，并保持序列化零损坏不卡编辑小队。</div>
+        </div>
+        <div class="feat-box">
+          <div class="feat-title">💾 覆盖升级自动保留进度</div>
+          <div class="feat-body">内建独立资源版本标识，后续更新覆盖安装时自动刷新游戏资源，同时安全保留已抽到的角色、矿石与升级等级。</div>
+        </div>
+        <div class="feat-box">
+          <div class="feat-title">🔀 独立包名 · 60/120Hz 自适应</div>
+          <div class="feat-body">独立包名 com.tftf.revival 不与纪念版冲突；屏幕优先请求 120Hz 高刷（不支持高刷的设备自动回退 60Hz），菜单交互更跟手。</div>
+        </div>
+      </div>
+
+      <!-- CURRENT STATUS & KNOWN NOTES -->
+      <div class="notice-box">
+        <div class="notice-title">⚠ 当前体验提示 &amp; 已知待完善项（早期预览阶段）</div>
+        <ul class="notice-list">
+          <li><b>角色技能与战斗细节</b>：本版目前暂未移植角色专属技能；部分 9.2.0 角色（如猩猩队长）远程/重击子弹特效暂不显示，SP3 后偶发 UI 隐藏需后续合入源码级修复。</li>
+          <li><b>战斗动画步进</b>：屏幕与菜单已解锁 120Hz，但底层战斗模拟器目前仍为 30Hz 步进，战斗中体感帧率仍接近 30 帧，真 60/120 帧战斗插值将在后续编译版实装。</li>
+          <li><b>资源刷取小技巧</b>：当前版本中，任意模式获胜都会无限掉落 Ore-13 与轮换火种；各类水晶则通过基地定时免费领取生成。</li>
+        </ul>
+      </div>
+
+      <!-- FOOTER PICK GUIDE -->
+      <div class="footer-pick">
+        <div class="pick-row">
+          <span class="pick-pill prog">推荐「离线进度版」</span>
+          <div>想体验<b>从零攒矿、开水晶盲盒抽克劳莉娅、升级涨战力、推故事主线</b>，或想和朋友联机打竞技场、聊聊天、打联盟任务。</div>
+        </div>
+        <div class="pick-row">
+          <span class="pick-pill mem">推荐「纪念版」</span>
+          <div>想<b>开局全员五星满配、体验 70+ 角色完整原版技能机制</b>、享受最成熟的原厂金属 PBR 画质、粒子火花与高难格斗手感。</div>
+        </div>
+      </div>
+
+      <div class="footnote">基于 Gummygamer (Darabat) 正向重编工程与 9.2.0 原厂资产构建 · 两版可同时安装于同一台手机</div>
+    </div>
+  </div>
+</body>
+</html>
