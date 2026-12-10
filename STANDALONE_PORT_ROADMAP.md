@@ -196,3 +196,20 @@ python tools\build_standalone_1_0.py
 5. **（下一阶段）70 角色 C# 技能系统移植与自定义角色合入**：
    - 见第三节：离线 Python 导出技能 JSON 给 `.lbl` 加载 + 客户端建立 `TftfSkillDispatcher` 批量翻译 `skill_*.c` 至 C#。
 
+### 6.4 画质与性能档位解锁：战损贴图、高阶 PBR LOD 与残血冒烟
+手机实机日志（`device_unity.log`）与 3.1.0 源码排查确认，当前安卓画面质感仍有大幅提升空间——关键机制全部已在包内，仅因离线环境缺少设备性能档位下发而被默认关闭或压低：
+
+1. **开启实时战损贴图叠加（`CharacterDamage`）**：
+   - **现状根因**：手机日志出现 `CharacterDamage: AcquireTexture: nothing to release`。排查 `PerformanceInfo.cs`（L345）与 `PerformanceManager.cs`（L288-296）发现，未收到服务端性能档案时 `EnvironmentInfo.SetDefaults()` 默认将 `damageQuality = eDAMAGE_QUALITY.Off`，导致 `CharacterDamageManager.Init()` 从未初始化，尽管包内已有 `characterdamageconfig`、`damageatlas` 及注入的 9.2.0 原厂 `Hidden/EB/CharacterDamage` Shader，战损仍未生效。
+   - **编译机改动**：在 `compat310.py` 修改 `PerformanceInfo.SetDefaults()`（或 `PerformanceManager.ApplyOnce()`），直接强制 `damageQuality = eDAMAGE_QUALITY.On`（`TextureSize = 1024`、`MaxTextures = 5`）。
+2. **拉满全局着色器 `LOD 2100` 与特效画质档位**：
+   - **现状根因**：`PerformanceInfo.SetDefaults()` 默认 `lod = 1500`（见 `PerformanceInfo.cs:327`、`PerformanceManager.cs:325`），而 9.2.0 原厂 `Hidden/PBR_*` 的最高质量 SubShader（含 `EB_SECOND_DIRECTIONAL_LIGHT_ON` 双主光与 `MODE_CLEARCOAT` 车漆清漆高光）位于 **`LOD 2100`**；默认 `1500` 会错过最精致的高阶渲染通道。
+   - **编译机改动**：将 `EnvironmentInfo.SetDefaults()` 的默认 `lod` 提升至 `2100`（并确保开启合理的 `hdrLighting`、`postFXQuality`、`ContactShadowQuality`、各向异性过滤与 MSAA，同时注意在真 9.2.0 Shader 下校准曝光防止过曝）。
+3. **还原残血冒烟特效（`dmg_fx_low` / `dmg_fx_mid` / `dmg_fx_high`）**：
+   - **现状根因**：`Server/data/stat_modifiers.json`（L20-25）中已定义好三档残血特效修饰器（`dmg_fx_low` / `dmg_fx_mid` / `dmg_fx_high`，类型 `"t": "play_move"`），但当前离线版未挂血线触发逻辑。
+   - **编译机改动**：在战斗控制逻辑（如 `CharacterDamage` 或 `PlayerController` 血量更新回调 / 技能调度器）中，按当前归一化血量阈值（如 `<60%` / `<35%` / `<15%`）自动应用或切换对应 `dmg_fx_*` 特效。
+4. **角色贴图分辨率实测与跨端高清借用空间**：
+   - **实测安卓 9.2.0 & Netflix 3.0.1 贴图尺寸**：主色贴图 `main_a` / `wpns_a` 最高为 `1024×1024`，而法线/粗糙度/AO 贴图 `main_NM` / `main_tform_misc_RAOE` 往往被压到 `512×512` 甚至 `256×256`（例如猩猩队长 `main_NM` 与 `RAOE` 仅 `256×256`）。
+   - **后续优化方向**：苹果 IPA 的 Metal Shader 不可直接给安卓用，但 **`Texture2D` 像素可跨平台解包转码**。若后续取得官方 iOS 9.2.0 `.ipa` 验证其包含 `2048×2048` 或更高清的 `NM`/`RAOE` 贴图，可编写离线转码脚本注入安卓 `.wad` 进一步提升材质锐度。
+
+
