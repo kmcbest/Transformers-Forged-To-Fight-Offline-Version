@@ -447,7 +447,7 @@ BLOOM = r"""Shader "TFTF/Bloom"
     {
         float4 c = tex2D(_MainTex, uv);
         float l = dot(c.rgb, float3(0.3, 0.5, 0.2));
-        return c.rgb * (c.a + saturate((l - _BloomParams.x) / (1.0001 - _BloomParams.x)) * _BloomParams.y);
+        return c.rgb * (c.a * _BloomParams.w + saturate((l - _BloomParams.x) / (1.0001 - _BloomParams.x)) * _BloomParams.y);
     }
     float4 fragPre(v2f i) : SV_Target
     {

@@ -200,7 +200,9 @@ public static class ShaderFallback
 	public static Shader Find(string name)
 	{
 		if (string.IsNullOrEmpty(name)) return null;
-		Shader s = Shader.Find(name);
+		Shader s = TftfResources.FindBundleShader(name);
+		if (s != null) return s;
+		s = Shader.Find(name);
 		if (s != null) return s;
 		s = Resources.Load<Shader>("Shader310/" + Regex.Replace(name, "[^A-Za-z0-9]+", "_"));
 		// Text/font materials prefer the authored text shaders over a generated Shader310 stub. "Text" must not match "Texture"
@@ -292,7 +294,7 @@ public class TftfDiag : MonoBehaviour
 			QualitySettings.lodBias = Mathf.Max(2f, QualitySettings.lodBias);
 			Debug.Log("[DIAG] TFTF sun light created: supportsShadows=" + SystemInfo.supportsShadows + " quality=" + QualitySettings.names[QualitySettings.GetQualityLevel()] + " shadows=" + QualitySettings.shadows + " dist=" + QualitySettings.shadowDistance);
 		}
-		_sun.enabled = true;
+		_sun.enabled = (Application.platform != RuntimePlatform.Android);
 	}
 
 	// Every frame: the key light comes from the camera's upper left front (TFTF/PbrLite reads _TftfLightDir), and the shadow light matches it.
@@ -892,7 +894,7 @@ public class TftfBloom : MonoBehaviour
 	// bright surface. The donor shaders themselves (Android, and Windows on OpenGL Core) do not write the mask.
 	public static readonly bool AuthoredMasks = Application.platform == RuntimePlatform.IPhonePlayer      // Metal: stand-ins only
 		|| (Application.platform == RuntimePlatform.WindowsPlayer && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.OpenGLCore);
-	public static float Amount = AuthoredMasks ? 0.55f : 0.35f, Threshold = 0.90f, ThresholdGain = AuthoredMasks ? 0.12f : 0.30f;
+	public static float Amount = AuthoredMasks ? 0.55f : 0.45f, Threshold = AuthoredMasks ? 0.90f : 0.80f, ThresholdGain = AuthoredMasks ? 0.12f : 1.0f;
 	private static Material _mat;
 	private static bool _logged;
 
@@ -923,7 +925,7 @@ public class TftfBloom : MonoBehaviour
 		int w = Mathf.Max(16, src.width / 4), h = Mathf.Max(16, src.height / 4);
 		RenderTexture a = RenderTexture.GetTemporary(w, h, 0, src.format), b = RenderTexture.GetTemporary(w, h, 0, src.format);
 		RenderTexture c = RenderTexture.GetTemporary(w / 2, h / 2, 0, src.format), d = RenderTexture.GetTemporary(w / 2, h / 2, 0, src.format);
-		_mat.SetVector("_BloomParams", new Vector4(Threshold, ThresholdGain, Amount, 0f));
+		_mat.SetVector("_BloomParams", new Vector4(Threshold, ThresholdGain, Amount, AuthoredMasks ? 1f : 0f));
 		Graphics.Blit(src, a, _mat, 0);
 		Blur(a, b);
 		Graphics.Blit(a, c);
@@ -1703,6 +1705,34 @@ def apply(assets: Path):
                "\t\t\tlod = 1500;\n\t\t\thdrLighting = eLIGHTING.Default;\n\t\t\thiddenLayers = 0;\n\t\t\tdestruction = eDEFAULT.Default;\n\t\t\tgpuParticles = eDEFAULT.Default;\n\t\t\tanisotropic = eDEFAULT.ForceOff;",
                "\t\t\tlod = 2100;\n\t\t\thdrLighting = eLIGHTING.Prefer16Bit;\n\t\t\thiddenLayers = 0;\n\t\t\tdestruction = eDEFAULT.ForceOn;\n\t\t\tgpuParticles = eDEFAULT.ForceOn;\n\t\t\tanisotropic = eDEFAULT.ForceOn;",
                "P_GFX1a PerformanceInfo LOD 2100 + 16-bit HDR + GPU particles + destruction + aniso")
+    replace_in(main, "PerformanceInfo.cs",
+               "\t\t\tEnvironments[(int)value].destruction = (eDEFAULT)Dot.Integer(\"dstr\", obj2, 0);\n\t\t\tEnvironments[(int)value].gpuParticles = (eDEFAULT)Dot.Integer(\"gpup\", obj2, 0);",
+               "\t\t\tEnvironments[(int)value].destruction = (eDEFAULT)Dot.Integer(\"dstr\", obj2, 2);\n\t\t\tEnvironments[(int)value].gpuParticles = (eDEFAULT)Dot.Integer(\"gpup\", obj2, 2);",
+               "P_GFX1b PerformanceInfo JSON fallback destruction + gpuParticles ForceOn")
+    replace_in(fp, "EBRBSimulation.cs",
+               "\t\t\t\t_RBIntegratorCameraGOs[i].GetComponent<Camera>().enabled = false;",
+               "\t\t\t\t_RBIntegratorCameraGOs[i].GetComponent<Camera>().enabled = false;\n\t\t\t\t_RBIntegratorCameraGOs[i].GetComponent<Camera>().renderingPath = RenderingPath.Forward;",
+               "P_GFX4a EBRBSimulation Integrator Camera Forward renderingPath")
+    replace_in(fp, "EBRBSimulation.cs",
+               "\t\t\tgameObject.GetComponent<Camera>().enabled = false;\n\t\t\tgameObject.GetComponent<Camera>().orthographic = true;",
+               "\t\t\tgameObject.GetComponent<Camera>().enabled = false;\n\t\t\tgameObject.GetComponent<Camera>().renderingPath = RenderingPath.Forward;\n\t\t\tgameObject.GetComponent<Camera>().orthographic = true;",
+               "P_GFX4c EBRBSimulation F Integrator Camera Forward renderingPath")
+    replace_in(fp, "EBRBSimulation.cs",
+               "\t\t\tif (_RBInitShader == null)",
+               "\t\t\tShader _rbI = ShaderFallback.Find(\"Hidden/EB/RBInit\"); if (_rbI != null) _RBInitShader = _rbI;\n\t\t\tShader _rbG = ShaderFallback.Find(\"Hidden/EB/RBIntegrator\"); if (_rbG != null) _RBIntegratorShader = _rbG;\n\t\t\tShader _rbC = ShaderFallback.Find(\"Hidden/EB/RBCollisionReaction\"); if (_rbC != null) _RBCollisionReactionShader = _rbC;\n\t\t\tif (_RBInitShader != null && (_RBInitMaterial == null || _RBInitMaterial.shader != _RBInitShader)) { _RBInitMaterial = new Material(_RBInitShader); _RBInitMaterial.hideFlags = HideFlags.NotEditable; }\n\t\t\tif (_RBIntegratorShader != null && (_RBIntegratorMaterial == null || _RBIntegratorMaterial.shader != _RBIntegratorShader)) { _RBIntegratorMaterial = new Material(_RBIntegratorShader); _RBIntegratorMaterial.hideFlags = HideFlags.NotEditable; }\n\t\t\tif (_RBCollisionReactionShader != null && (_RBCollisionReactionMaterial == null || _RBCollisionReactionMaterial.shader != _RBCollisionReactionShader)) { _RBCollisionReactionMaterial = new Material(_RBCollisionReactionShader); _RBCollisionReactionMaterial.hideFlags = HideFlags.NotEditable; }\n\t\t\tif (_RBInitShader == null)",
+               "P_GFX4d EBRBSimulation refresh native 9.2.0 RB shaders in Init")
+    replace_in(fp, "EBRBSimulation.cs",
+               "\t\t\tActiveCollider = 0;\n\t\t\tif (EBRBBoundary.IsInitialized)",
+               "\t\t\tActiveCollider = 0;\n\t\t\tDebug.Log(\"[EBRB] reset colliders=\" + Colliders.Count + \" chunks=\" + _NumDestructableChunks + \" init=\" + (_RBInitShader != null ? _RBInitShader.name + \"/\" + _RBInitShader.GetInstanceID() : \"null\") + \" boundary=\" + EBRBBoundary.IsInitialized);\n\t\t\tif (EBRBBoundary.IsInitialized)",
+               "P_GFX4e EBRBSimulation reset diagnostic log")
+    replace_in(fp, "EBRBBoundary.cs",
+               "\t\t\t_RBBoundaryCameraGO.GetComponent<Camera>().enabled = false;",
+               "\t\t\t_RBBoundaryCameraGO.GetComponent<Camera>().enabled = false;\n\t\t\t_RBBoundaryCameraGO.GetComponent<Camera>().renderingPath = RenderingPath.Forward;",
+               "P_GFX4f EBRBBoundary Camera Forward renderingPath")
+    replace_in(fp, "EBRBParticleSimulation.cs",
+               "\t\t\t\t_ParticleIntegratorCameraGOs[j].GetComponent<Camera>().enabled = false;",
+               "\t\t\t\t_ParticleIntegratorCameraGOs[j].GetComponent<Camera>().enabled = false;\n\t\t\t\t_ParticleIntegratorCameraGOs[j].GetComponent<Camera>().renderingPath = RenderingPath.Forward;",
+               "P_GFX4b EBRBParticleSimulation Integrator Camera Forward renderingPath")
     replace_in(main, "PerformanceInfo.cs",
                "\t\t\tshadowQuality = eSHADOW_QUALITY.Med;",
                "\t\t\tshadowQuality = eSHADOW_QUALITY.High;",

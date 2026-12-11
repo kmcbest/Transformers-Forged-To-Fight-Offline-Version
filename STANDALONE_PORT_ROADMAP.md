@@ -212,4 +212,24 @@ python tools\build_standalone_1_0.py
    - **实测安卓 9.2.0 & Netflix 3.0.1 贴图尺寸**：主色贴图 `main_a` / `wpns_a` 最高为 `1024×1024`，而法线/粗糙度/AO 贴图 `main_NM` / `main_tform_misc_RAOE` 往往被压到 `512×512` 甚至 `256×256`（例如猩猩队长 `main_NM` 与 `RAOE` 仅 `256×256`）。
    - **后续优化方向**：苹果 IPA 的 Metal Shader 不可直接给安卓用，但 **`Texture2D` 像素可跨平台解包转码**。若后续取得官方 iOS 9.2.0 `.ipa` 验证其包含 `2048×2048` 或更高清的 `NM`/`RAOE` 贴图，可编写离线转码脚本注入安卓 `.wad` 进一步提升材质锐度。
 
+### 6.5 场地破坏（EBRB）、原厂 GPU 火花、Bloom 消雾与 Windows 快编踩坑记录（2026-12-12）
+本轮在 `kmcfe` 上打通了 **场地可破坏元素（`EBRBSimulation`）**、**原厂 GPU 火花（`EBRBParticleSimulation`）**、**Android 原厂 Shader 消雾去红**，并跑通了 **25 秒 Windows 快编调试管线**。关键踩坑与铁律如下：
+
+1. **原厂 9.2.0 `Hidden/EB/RB*` Shader 被 `Shader310` 假占位 Shader 劫持**：
+   - `EBRBSimulation` 与 `EBRBParticleSimulation` 通过 `ShaderFallback.Find("Hidden/EB/RB...")` 动态查找物理积分 Shader；此前 `ShaderFallback.Find` 先调 `Shader.Find`，直接命中了 `Resources/Shader310/` 里的空壳假 Shader。
+   - **根治**：在 `TftfResources` 挂载 `resources.bundle` 后惰性索引 `cab-shaders92` 中的原厂 9.2.0 Shader（`FindBundleShader`），让 `ShaderFallback.Find` 优先返回真实 Shader；同时在 `EBRBSimulation.Init()` 中重新刷新 3 个 RB Shader（避免 `Awake()` 早于 `resources.bundle` 挂载），并将 `EBRBSimulation`、`EBRBParticleSimulation`、`EBRBBoundary` 共 4 处运行时动态创建的 `Camera` 全部显式设为 `RenderingPath.Forward`，`PerformanceInfo.cs` JSON 兜底 `dstr`/`gpup` 改为 `2`（`ForceOn`）。
+2. **Android 端画面蒙雾/黄昏泛红 & 双重 Tone Mapping 变黑踩坑**：
+   - **根因 1（全屏蒙雾泛红）**：`TFTF_Bloom.shader` 原本在 `pre(uv)` 中无条件写 `c.rgb * (c.a + ...)`，假设非发光像素 `c.a == 0`（仅 Windows 占位 Shader 如此）。但在 Android 原厂 9.2.0 Shader 下所有不透明像素 `c.a == 1.0`，导致整屏（含亮橙色黄昏天空）被以 ~49% 强度模糊糊回画面，角色全身发红发灰。通过 `_BloomParams.w`（`AuthoredMasks ? 1f : 0f`）关闭 Android 的 `c.a` 遮罩项后，金属质感与暗部锐度立刻恢复。
+   - **根因 2（禁止二次 Tone Mapping）**：9.2.0 `Hidden/PBR*` 在 Forward 模式下自身已输出 Tone-Mapped 颜色，切勿在 `TFTF_Bloom.shader` 的 `fragComp` 里再叠一遍 ACES Tone Mapping，否则会造成双重压暗导致人物发黑。
+   - **同时在 Android 上关闭 `TftfDiag` 的合成白色方向光 `TftfSun`**（仅保留 `QualitySettings` 4x AA / 全分辨率贴图 / 各向异性过滤），避免与原厂 `EBLight` 叠加。
+3. **Windows 25 秒快编两大坑点（实测根治）**：
+   - **坑点 1（PowerShell 不等待 `Unity.exe`）**：Windows PowerShell 中直接 `& Unity.exe ...` 对 GUI 子系统程序会异步立即返回，导致看似 10 秒“编完”实则 `TFTF_Data\Managed\Assembly-CSharp*.dll` 仍是旧文件。**必须使用 `Start-Process -Wait -PassThru`** 等待编译真正结束并校验 DLL 时间戳。
+   - **坑点 2（必须跑 `jnistub.cs`，不要手加 Android 守卫）**：上游 `mono310/winbuild.ps1` 在 `Recompile310Build.BuildWindows` 之后会执行：
+     `dotnet run --file mono310\launcher\tools\jnistub.cs -- <output>\TFTF_Data\Managed`
+     2 秒内自动打桩 579 个 Android JNI / `android-signal` / 存储空间检测方法。跳过此步会依次撞上 `SDK_INT`、`currentActivity`、`android-signal`、`BenchmarkManager` 和“检测到低存储空间”弹窗；跑完 `jnistub.cs` 后零弹窗秒进游戏。
+   - **Windows 与 Android 定位边界**：同一套 `ShellProject` C# 代码可双端无缝切换编译，但 `cab-shaders92` 仅含 Android GLES3 字节码，故 Windows 端仅适合 25 秒快编调试玩法/子弹/UI 逻辑，最终画质仍以 Android Standalone APK（固定输出路径 `build/tftf-revival-1.0-standalone-arm64.apk`）为准。
+4. **分支与交付纪律**：
+   - `kmcfe` 保持独立；`git pull origin kmcfe` 仅同步个人仓库工作分支；未经明确确认不主动将 `upstream/development` 合入 `kmcfe`。
+   - 日常编译固定覆盖输出到 `build/tftf-revival-1.0-standalone-arm64.apk`，不反复生成新文件名浪费磁盘空间。
+
 

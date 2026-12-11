@@ -11,6 +11,30 @@ public static class TftfResources
     public static void Mount(AssetBundle bundle)
     {
         Bundle = bundle;
+        _bundleShaders = null;
+    }
+
+    // Native 9.2.0 shaders embedded in resources.bundle (cab-shaders92). Indexed lazily so dynamic ShaderFallback.Find
+    // calls (such as Hidden/EB/RB* destruction and GPU spark shaders) get the real shaders instead of Shader310 stubs.
+    static System.Collections.Generic.Dictionary<string, Shader> _bundleShaders;
+
+    public static Shader FindBundleShader(string name)
+    {
+        if (Bundle == null || string.IsNullOrEmpty(name)) return null;
+        if (_bundleShaders == null)
+        {
+            _bundleShaders = new System.Collections.Generic.Dictionary<string, Shader>(StringComparer.Ordinal);
+            foreach (var sh in Bundle.LoadAllAssets<Shader>())
+            {
+                if (sh == null || string.IsNullOrEmpty(sh.name)) continue;
+                if (_stubNames != null && _stubNames.ContainsKey(sh.GetInstanceID())) continue;
+                if (sh.isSupported && !_bundleShaders.ContainsKey(sh.name))
+                    _bundleShaders[sh.name] = sh;
+            }
+            Debug.Log("[TFTF] bundle native shaders indexed: " + _bundleShaders.Count);
+        }
+        Shader found;
+        return _bundleShaders.TryGetValue(name, out found) ? found : null;
     }
 
     // Move files of the 9.2.0 characters (the 3.1.0 moves bundle lacks them): the launcher copies the 9.2.0 APK's
