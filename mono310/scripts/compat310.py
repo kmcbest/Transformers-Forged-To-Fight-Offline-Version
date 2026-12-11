@@ -495,9 +495,9 @@ public class TftfDiag : MonoBehaviour
 				if (m == null || m.shader == null) continue;
 				if (m.name.EndsWith("_swap")) continue;      // already a stand-in
 				string n = m.shader.name;
-				// the blob "contact shadow" quads under the feet and hips use an opaque white-on-black mask on Windows stand-in shaders;
+				// the blob "contact shadow" quads under the feet and hips use an opaque white-on-black mask on Windows/iOS stand-in shaders;
 				// Android with native 9.2.0 shaders renders real ContactShadow cleanly.
-				if (Application.platform == RuntimePlatform.WindowsPlayer && n == "EB/Misc/ContactShadow") { if (r.enabled) r.enabled = false; continue; }
+				if ((Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.IPhonePlayer) && n == "EB/Misc/ContactShadow") { if (r.enabled) r.enabled = false; continue; }
 				// deferred light flare sprite-sheet quads (e.g. light_flare_fx_t_lightglows) draw as 4x2 checkerboards in Forward/ForwardWithRT
 				if (m.name.StartsWith("light_flare_") || m.name.Contains("lightglow")) { if (r.enabled) r.enabled = false; continue; }
 				// Keep donor PBR only when this graphics API can run it. Android bundles can carry named
@@ -890,8 +890,8 @@ public class TftfBloom : MonoBehaviour
 {
 	// Windows on Direct3D draws the donor materials with the authored stand-ins, which write emission masks: do not bloom every
 	// bright surface. The donor shaders themselves (Android, and Windows on OpenGL Core) do not write the mask.
-	public static readonly bool AuthoredMasks = Application.platform == RuntimePlatform.WindowsPlayer
-		&& SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.OpenGLCore;
+	public static readonly bool AuthoredMasks = Application.platform == RuntimePlatform.IPhonePlayer      // Metal: stand-ins only
+		|| (Application.platform == RuntimePlatform.WindowsPlayer && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.OpenGLCore);
 	public static float Amount = AuthoredMasks ? 0.55f : 0.35f, Threshold = 0.90f, ThresholdGain = AuthoredMasks ? 0.12f : 0.30f;
 	private static Material _mat;
 	private static bool _logged;
@@ -1675,20 +1675,20 @@ def apply(assets: Path):
     generic(fp); generic(main)
     third_party(assets)
     specific(fp, main)
-    # KMC-FE: case-insensitive MatineeActorTrack path matching (fixes SP3 vehicle/weapon transform tracks)
-    replace_in(fp, "EB/Animation/Matinee/MatineeActorTrack.cs",
-               "\t\t\t\tif (text.Equals(objectParents))",
-               "\t\t\t\tif (text.Equals(objectParents, StringComparison.OrdinalIgnoreCase))",
-               "KMC1 MatineeActorTrack case-insensitive FixupEntity")
-    # KMC-FE: guard Android-only AndroidBenchmark JNI in BenchmarkManager.Connect so jnistub does not stub out State = Connected (saves 30s on Windows login)
+    # Guard Android-only AndroidBenchmark JNI in BenchmarkManager.Connect so jnistub does not stub out State = Connected on Windows.
     replace_in(fp, "EB/Sparx/BenchmarkManager.cs",
                "\t\t\tif (_enableProcesses)\n\t\t\t{\n\t\t\t\tAndroidJavaClass androidJavaClass = new AndroidJavaClass(\"com.explodingbarrel.android.AndroidBenchmark\");",
                "#if UNITY_ANDROID && !UNITY_EDITOR\n\t\t\tif (_enableProcesses)\n\t\t\t{\n\t\t\t\tAndroidJavaClass androidJavaClass = new AndroidJavaClass(\"com.explodingbarrel.android.AndroidBenchmark\");",
-               "KMC2a BenchmarkManager AndroidBenchmark guard open")
+               "P_WIN1a BenchmarkManager AndroidBenchmark guard open")
     replace_in(fp, "EB/Sparx/BenchmarkManager.cs",
                "\t\t\t\t\t_api.ReportProcesses(hashtable2);\n\t\t\t\t}\n\t\t\t}\n\t\t\tbase.State = SubSystemState.Connected;",
                "\t\t\t\t\t_api.ReportProcesses(hashtable2);\n\t\t\t\t}\n\t\t\t}\n#endif\n\t\t\tbase.State = SubSystemState.Connected;",
-               "KMC2b BenchmarkManager AndroidBenchmark guard close")
+               "P_WIN1b BenchmarkManager AndroidBenchmark guard close")
+    # Case-insensitive MatineeActorTrack path matching so SP3 vehicle/weapon transform tracks bind reliably.
+    replace_in(fp, "EB/Animation/Matinee/MatineeActorTrack.cs",
+               "\t\t\t\tif (text.Equals(objectParents))",
+               "\t\t\t\tif (text.Equals(objectParents, StringComparison.OrdinalIgnoreCase))",
+               "P_SP3 MatineeActorTrack case-insensitive FixupEntity")
     # KMC-FE: auto-dismiss SplashScreenOverlay ("Play Now") once spinner clears for faster debug launches
     replace_in(main, "SplashScreenOverlay.cs",
                "\tprivate bool spinnerUp;\n",
@@ -1698,77 +1698,89 @@ def apply(assets: Path):
                "\t\t\tcenterAnchor.SafeSetActive(!spinnerUp);\n\t\t\tbottomAnchor.SafeSetActive(!spinnerUp);\n\t\t}",
                "\t\t\tcenterAnchor.SafeSetActive(!spinnerUp);\n\t\t\tbottomAnchor.SafeSetActive(!spinnerUp);\n\t\t\tif (!spinnerUp && !_autoDismissed)\n\t\t\t{\n\t\t\t\t_autoDismissed = true;\n\t\t\t\tOnDismiss(null);\n\t\t\t}\n\t\t}",
                "KMC3b SplashScreenOverlay auto-dismiss on ready")
-    # KMC-FE: unlock high graphics defaults (LOD 2100, 16-bit HDR, GPU particles, destruction, real-time CharacterDamage, High shadows/audio, aniso ForceOn)
+    # Unlock LOD 2100 (9.2.0 PBR dual-light/clearcoat), 16-bit HDR, GPU particles, destruction, real-time CharacterDamage, High shadows/audio, anisotropic ForceOn, and 3-tier low-HP smoke FX.
     replace_in(main, "PerformanceInfo.cs",
                "\t\t\tlod = 1500;\n\t\t\thdrLighting = eLIGHTING.Default;\n\t\t\thiddenLayers = 0;\n\t\t\tdestruction = eDEFAULT.Default;\n\t\t\tgpuParticles = eDEFAULT.Default;\n\t\t\tanisotropic = eDEFAULT.ForceOff;",
                "\t\t\tlod = 2100;\n\t\t\thdrLighting = eLIGHTING.Prefer16Bit;\n\t\t\thiddenLayers = 0;\n\t\t\tdestruction = eDEFAULT.ForceOn;\n\t\t\tgpuParticles = eDEFAULT.ForceOn;\n\t\t\tanisotropic = eDEFAULT.ForceOn;",
-               "KMC4a PerformanceInfo LOD 2100 + 16-bit HDR + GPU particles + destruction + aniso")
+               "P_GFX1a PerformanceInfo LOD 2100 + 16-bit HDR + GPU particles + destruction + aniso")
     replace_in(main, "PerformanceInfo.cs",
                "\t\t\tshadowQuality = eSHADOW_QUALITY.Med;",
                "\t\t\tshadowQuality = eSHADOW_QUALITY.High;",
-               "KMC4c PerformanceInfo shadowQuality High")
+               "P_GFX1c PerformanceInfo shadowQuality High")
     replace_in(main, "PerformanceInfo.cs",
                "\t\t\tdamageQuality = eDAMAGE_QUALITY.Off;",
                "\t\t\tdamageQuality = eDAMAGE_QUALITY.On;",
-               "KMC4d PerformanceInfo CharacterDamage On")
+               "P_GFX1d PerformanceInfo CharacterDamage On")
     replace_in(main, "PerformanceInfo.cs",
                "\t\t\taudioQuality = eAUDIO_QUALITY.Med;",
                "\t\t\taudioQuality = eAUDIO_QUALITY.High;",
-               "KMC4e PerformanceInfo audio High")
-    # KMC-FE: null-guard CharacterDamageManager.Init in case CharacterDamageConfig is missing
+               "P_GFX1e PerformanceInfo audio High")
     replace_in(main, "CharacterDamageManager.cs",
                "\t\tif (!_ManagerConfig.Enabled || !SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGB32))",
                "\t\tif (!_ManagerConfig.Enabled || damageConfig == null || !SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGB32))",
-               "KMC5 CharacterDamageManager null guard")
-    # KMC-FE: native C# 120 FPS unlock (replaces binary libil2cpp.so patch)
-    replace_in(main, "PerformanceManager.cs",
-               "Application.targetFrameRate = 60;",
-               "Application.targetFrameRate = 120;",
-               "KMC6a PerformanceManager 120 FPS")
-    replace_in(fp, "EB/Sparx/PerformanceManager.cs",
-               "Application.targetFrameRate = 60;",
-               "Application.targetFrameRate = 120;",
-               "KMC6b Sparx PerformanceManager 120 FPS")
-    replace_in(main, "TFormMatineeContainer.cs",
-               "\t\tApplication.targetFrameRate = 30;\n\t\tQualitySettings.vSyncCount = 2;\n\t\tUnityEngine.Time.fixedDeltaTime = 1f / 30f;",
-               "\t\tApplication.targetFrameRate = 120;\n\t\tQualitySettings.vSyncCount = 0;\n\t\tUnityEngine.Time.fixedDeltaTime = TftfNet.LockstepActive ? (1f / 30f) : (1f / 60f);",
-               "KMC6c TFormMatineeContainer 120 FPS / 60Hz sim")
-    replace_in(fp, "EB/Animation/Matinee/MatineeContainer.cs",
-               "\t\t\tApplication.targetFrameRate = 30;\n\t\t\tQualitySettings.vSyncCount = 2;",
-               "\t\t\tApplication.targetFrameRate = 120;\n\t\t\tQualitySettings.vSyncCount = 0;",
-               "KMC6d MatineeContainer 120 FPS")
-    # KMC-FE: 60Hz combat simulation & skeletal animation in offline mode (keeps 30Hz during P2P lockstep)
-    replace_in(main, "Simulation.cs",
-               "\t\tfloat fixedDeltaTime = timeScale * (1f / 30f);",
-               "\t\tfloat fixedDeltaTime = timeScale * (TftfNet.LockstepActive ? (1f / 30f) : (1f / 60f));",
-               "KMC6e Simulation 60Hz offline combat")
-    # KMC-FE: fix NGUI UIInput dropping Android TouchScreenKeyboard text on Done frame (enables Chinese IME input)
-    replace_in(fp, "UIInput.cs",
-               "\t\t\tstring text2 = ((!mKeyboard.done && mKeyboard.active) ? mKeyboard.text : mCached);",
-               "\t\t\tstring text2 = ((!mKeyboard.wasCanceled && (mKeyboard.active || mKeyboard.done)) ? mKeyboard.text : mCached);",
-               "KMC7a UIInput read TouchScreenKeyboard on Done")
-    replace_in(fp, "UIInput.cs",
-               "\t\t\t\tif (!mKeyboard.done && mKeyboard.active && (!string.IsNullOrEmpty(text2) || mTextEmpty))",
-               "\t\t\t\tif (!mKeyboard.wasCanceled && (mKeyboard.active || mKeyboard.done) && (!string.IsNullOrEmpty(text2) || mTextEmpty))",
-               "KMC7b UIInput commit TouchScreenKeyboard on Done")
-    # KMC-FE: resolve 9.2.0/3.0.1 projectile fire/explode moves via owner prefab name + proj_movemap.txt
-    replace_in(main, "EB/MoveEditor/MoveSet.cs",
-               "\t\t\tif (moveInfo != null)\n\t\t\t{\n\t\t\t\tmoveInfo.DeserializeFromTextAsset();",
-               "\t\t\tif (moveInfo != null)\n\t\t\t{\n\t\t\t\tif (moveInfo._asset == null && !string.IsNullOrEmpty(moveInfo._name))\n\t\t\t\t{\n\t\t\t\t\tmoveInfo._asset = TftfResources.ResolveDonorMove(base.gameObject.name, moveInfo._name);\n\t\t\t\t}\n\t\t\t\tmoveInfo.DeserializeFromTextAsset();",
-               "KMC8 MoveSet resolve donor projectile moves")
-    # KMC-FE: 3-tier low-HP damage smoke FX (move_core_damage_low/mid/high) driven by CharacterDamage
+               "P_GFX2 CharacterDamageManager null guard")
     replace_in(main, "CharacterDamage.cs",
                "\tprivate bool _Disabled;\n",
                "\tprivate bool _Disabled;\n\n\tprivate int _smokeTier;\n\n\tprivate EB.MoveEditor.MoveInfo _activeSmokeMove;\n",
-               "KMC9a CharacterDamage smoke FX fields")
+               "P_GFX3a CharacterDamage smoke FX fields")
+    # Smoke FX hooks anchor on the method signatures only; the game's own method bodies stay untouched and untracked.
     replace_in(main, "CharacterDamage.cs",
-               "\tpublic void OnDisable()\n\t{\n\t\tEB.Debug.Log(\"CharacterDamage: Disable\");\n\t\tReleaseTexture();\n\t\t_Disabled = true;\n\t}",
-               "\tprivate void ClearSmokeFx()\n\t{\n\t\tif (_activeSmokeMove != null && _PlayerController != null && _PlayerController.MoveSequencer != null)\n\t\t{\n\t\t\t_PlayerController.MoveSequencer.ExitMove(_activeSmokeMove._name);\n\t\t}\n\t\t_activeSmokeMove = null;\n\t\t_smokeTier = 0;\n\t}\n\n\tprivate void UpdateSmokeFx(float hp)\n\t{\n\t\tint tier = (hp <= 0f) ? 0 : (hp < 0.15f ? 3 : (hp < 0.35f ? 2 : (hp < 0.60f ? 1 : 0)));\n\t\tif (tier == _smokeTier) return;\n\t\tClearSmokeFx();\n\t\tif (tier == 0 || _PlayerController == null || _PlayerController.MoveSequencer == null) return;\n\t\tstring mvName = (tier == 3) ? \"move_core_damage_high\" : ((tier == 2) ? \"move_core_damage_mid\" : \"move_core_damage_low\");\n\t\tTextAsset ta = TftfResources.Load<TextAsset>(\"movedata92/\" + mvName);\n\t\tif (ta == null) return;\n\t\tEB.MoveEditor.MoveInfo mi = new EB.MoveEditor.MoveInfo(mvName, string.Empty, ta);\n\t\tmi.DeserializeFromTextAsset();\n\t\tmi.SetupPools();\n\t\tmi.InitOwner(_PlayerController.gameObject);\n\t\t_PlayerController.MoveSequencer.EnterMove(mi);\n\t\t_activeSmokeMove = mi;\n\t\t_smokeTier = tier;\n\t}\n\n\tpublic void OnDisable()\n\t{\n\t\tEB.Debug.Log(\"CharacterDamage: Disable\");\n\t\tClearSmokeFx();\n\t\tReleaseTexture();\n\t\t_Disabled = true;\n\t}",
-               "KMC9b CharacterDamage smoke FX methods")
+               r"(\tpublic void OnDisable\(\)\n\t\{\n)",
+               "\tprivate void ClearSmokeFx()\n\t{\n\t\tif (_activeSmokeMove != null && _PlayerController != null && _PlayerController.MoveSequencer != null)\n\t\t{\n\t\t\t_PlayerController.MoveSequencer.ExitMove(_activeSmokeMove._name);\n\t\t}\n\t\t_activeSmokeMove = null;\n\t\t_smokeTier = 0;\n\t}\n\n\tprivate void UpdateSmokeFx(float hp)\n\t{\n\t\tint tier = (hp <= 0f) ? 0 : (hp < 0.15f ? 3 : (hp < 0.35f ? 2 : (hp < 0.60f ? 1 : 0)));\n\t\tif (tier == _smokeTier) return;\n\t\tClearSmokeFx();\n\t\tif (tier == 0 || _PlayerController == null || _PlayerController.MoveSequencer == null) return;\n\t\tstring mvName = (tier == 3) ? \"move_core_damage_high\" : ((tier == 2) ? \"move_core_damage_mid\" : \"move_core_damage_low\");\n\t\tTextAsset ta = TftfResources.Load<TextAsset>(\"movedata92/\" + mvName);\n\t\tif (ta == null) return;\n\t\tEB.MoveEditor.MoveInfo mi = new EB.MoveEditor.MoveInfo(mvName, string.Empty, ta);\n\t\tmi.DeserializeFromTextAsset();\n\t\tmi.SetupPools();\n\t\tmi.InitOwner(_PlayerController.gameObject);\n\t\t_PlayerController.MoveSequencer.EnterMove(mi);\n\t\t_activeSmokeMove = mi;\n\t\t_smokeTier = tier;\n\t}\n\n\\1\t\tClearSmokeFx();\n",
+               "P_GFX3b CharacterDamage smoke FX methods", regex=True)
     replace_in(main, "CharacterDamage.cs",
-               "\tpublic void Update()\n\t{\n\t\tif (_Texture != null && _PlayerController != null)\n\t\t{\n\t\t\t_Texture.UpdateHealth(_PlayerController.Attributes.NormalizedHealth);\n\t\t}\n\t}",
-               "\tpublic void Update()\n\t{\n\t\tif (_PlayerController != null)\n\t\t{\n\t\t\tfloat hp = _PlayerController.Attributes.NormalizedHealth;\n\t\t\tif (_Texture != null) _Texture.UpdateHealth(hp);\n\t\t\tUpdateSmokeFx(hp);\n\t\t}\n\t}",
-               "KMC9c CharacterDamage update smoke FX")
+               r"(\tpublic void Update\(\)\n\t\{\n)",
+               "\\1\t\tif (_PlayerController != null) UpdateSmokeFx(_PlayerController.Attributes.NormalizedHealth);\n",
+               "P_GFX3c CharacterDamage update smoke FX", regex=True)
+    # Native C# 120 FPS target frame rate and 60Hz offline combat simulation (preserves 30Hz P2P lockstep).
+    replace_in(main, "PerformanceManager.cs",
+               "Application.targetFrameRate = 60;",
+               "Application.targetFrameRate = 120;",
+               "P_FPS1a PerformanceManager 120 FPS")
+    replace_in(fp, "EB/Sparx/PerformanceManager.cs",
+               "Application.targetFrameRate = 60;",
+               "Application.targetFrameRate = 120;",
+               "P_FPS1b Sparx PerformanceManager 120 FPS")
+    # Single-line anchors only (no decompiled blocks): each statement of the cinematic frame-rate setup is replaced on its own.
+    replace_in(main, "TFormMatineeContainer.cs",
+               "\t\tApplication.targetFrameRate = 30;",
+               "\t\tApplication.targetFrameRate = 120;",
+               "P_FPS1c TFormMatineeContainer 120 FPS")
+    replace_in(main, "TFormMatineeContainer.cs",
+               "\t\tQualitySettings.vSyncCount = 2;",
+               "\t\tQualitySettings.vSyncCount = 0;",
+               "P_FPS1c TFormMatineeContainer vSync off")
+    replace_in(main, "TFormMatineeContainer.cs",
+               "\t\tUnityEngine.Time.fixedDeltaTime = 1f / 30f;",
+               "\t\tUnityEngine.Time.fixedDeltaTime = TftfNet.LockstepActive ? (1f / 30f) : (1f / 60f);",
+               "P_FPS1c TFormMatineeContainer 60Hz offline sim")
+    replace_in(fp, "EB/Animation/Matinee/MatineeContainer.cs",
+               "\t\t\tApplication.targetFrameRate = 30;",
+               "\t\t\tApplication.targetFrameRate = 120;",
+               "P_FPS1d MatineeContainer 120 FPS")
+    replace_in(fp, "EB/Animation/Matinee/MatineeContainer.cs",
+               "\t\t\tQualitySettings.vSyncCount = 2;",
+               "\t\t\tQualitySettings.vSyncCount = 0;",
+               "P_FPS1d MatineeContainer vSync off")
+    replace_in(main, "Simulation.cs",
+               "\t\tfloat fixedDeltaTime = timeScale * (1f / 30f);",
+               "\t\tfloat fixedDeltaTime = timeScale * (TftfNet.LockstepActive ? (1f / 30f) : (1f / 60f));",
+               "P_FPS1e Simulation 60Hz offline combat")
+    # Fix NGUI UIInput dropping Android TouchScreenKeyboard text on the Done frame in Unity 2020.3 (fixes CJK/IME input).
+    replace_in(fp, "UIInput.cs",
+               "\t\t\tstring text2 = ((!mKeyboard.done && mKeyboard.active) ? mKeyboard.text : mCached);",
+               "\t\t\tstring text2 = ((!mKeyboard.wasCanceled && (mKeyboard.active || mKeyboard.done)) ? mKeyboard.text : mCached);",
+               "P_IME1a UIInput read TouchScreenKeyboard on Done")
+    replace_in(fp, "UIInput.cs",
+               "\t\t\t\tif (!mKeyboard.done && mKeyboard.active && (!string.IsNullOrEmpty(text2) || mTextEmpty))",
+               "\t\t\t\tif (!mKeyboard.wasCanceled && (mKeyboard.active || mKeyboard.done) && (!string.IsNullOrEmpty(text2) || mTextEmpty))",
+               "P_IME1b UIInput commit TouchScreenKeyboard on Done")
+    # Resolve 9.2.0 / Netflix 3.0.1 projectile fire/explode alias moves via owner prefab name + proj_movemap.txt.
+    # Anchored on the LoadMove signature only; the resolve runs first in the body, before the game's own code.
+    replace_in(main, "EB/MoveEditor/MoveSet.cs",
+               r"(\tpublic void LoadMove\(MoveInfo moveInfo\)\n\t\t\{\n)",
+               "\\1\t\t\tif (moveInfo != null && moveInfo._asset == null && !string.IsNullOrEmpty(moveInfo._name))\n\t\t\t{\n\t\t\t\tmoveInfo._asset = TftfResources.ResolveDonorMove(base.gameObject.name, moveInfo._name);\n\t\t\t}\n",
+               "P_PROJ1 MoveSet resolve donor projectile alias moves", regex=True)
     if os.environ.get("TFTF_VR") == "1":
         vr(fp, main)
     log_driven(assets.parent)

@@ -120,13 +120,13 @@ class OfflineMain
         }
         if (Directory.Exists(splitTmp)) Directory.Delete(splitTmp, true);
 
-        Console.WriteLine("[6/6] Moving toc.wad to Android cache hash & writing ready.txt (Version=8)...");
+        Console.WriteLine("[6/6] Moving toc.wad to Android cache hash & writing ready.txt (Version=9)...");
         // Android uses forward slash '/' in Path.Combine("/odr/wad/toc.zip", "toc.wad")
         string androidWadName = Sha1Hex("/odr/wad/toc.zip/toc.wad") + ".wad";
         string srcWad = Path.Combine(tftfDir, "odr", "toc.wad");
         string dstWad = Path.Combine(odrCacheDir, androidWadName);
         File.Move(srcWad, dstWad);
-        File.WriteAllText(Path.Combine(tftfDir, "ready.txt"), "8");
+        File.WriteAllText(Path.Combine(tftfDir, "ready.txt"), "9");
 
         Console.WriteLine("ALL DONE in " + sw.Elapsed.TotalSeconds.ToString("F1") + "s! Android WAD cache file: " + androidWadName);
         return 0;

@@ -18,7 +18,7 @@ public static class TftfStaticServer
     {
         if (listener != null) return;
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
-        // Stale legible.exe from a previous run can inherit the :8090 handle on Windows and block re-binding.
+        // A stale legible.exe child from a previous run can inherit the :8090 listening socket on Windows and block re-binding.
         try { foreach (var p in System.Diagnostics.Process.GetProcessesByName("legible")) { try { p.Kill(); p.WaitForExit(1000); } catch { } } } catch { }
 #endif
         listener = new TcpListener(IPAddress.Loopback, Port);

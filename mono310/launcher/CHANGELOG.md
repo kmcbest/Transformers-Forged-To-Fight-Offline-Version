@@ -2,6 +2,8 @@
 
 ## Table of contents
 
+- [1.1.1](#111)
+- [1.1](#11)
 - [1.0](#10)
 - [0.18](#018)
 - [0.17.1](#0171)
@@ -35,6 +37,51 @@
 - [0.3.0](#030)
 - [0.2.0](#020)
 - [0.1.0 (internal, never released)](#010-internal-never-released)
+
+## 1.1.1
+
+**New**
+
+- iOS build for iPhone and iPad (arm64, iOS 12 or later), made from the same Android game files: pick the 3.1.0 and
+  9.2.0 APKs and the Netflix 3.0.1 package with the Files picker. Fighters and maps draw with the stand-in shaders (the
+  iOS player has no OpenGL ES). After the install the app closes; open it again to play. See
+  [`shell/ios/README.md`](shell/ios/README.md).
+- On iOS, `tftf/player.log` and `tftf/crash.log` in the app's folder (visible in the Files app) record each run for bug
+  reports.
+
+**Fixed**
+
+- iOS: the app no longer closes right after opening (Unity's splash screen required a launch storyboard, which the
+  Linux build cannot compile).
+- iOS: crashes right after the Unity splash screen (the Linux build compiled the game's generated code with an aliasing
+  optimisation that Unity's own toolchain turns off).
+- iOS: black screen after the Unity logo: the game server stopped at once because it tried to run shell commands, which
+  iOS does not allow (`TFTF_NO_SHELL`).
+- iOS: the first-run screen could not read its own data files (streaming asset paths need `file://` there).
+- iOS: system frameworks other than the core ones are weak-linked, so a framework missing from a newer iOS no longer
+  stops the app from starting.
+
+## 1.1
+
+**New**
+
+- Fights use the 9.2.0 release's own compiled shaders on Android, taken from your 9.2.0 APK during install.
+- Battle damage shows on fighters as they lose health, with smoke at low health.
+- Higher default graphics settings: more detailed shaders, high shadows and anisotropic filtering.
+- Offline fights simulate at 60 Hz and the game targets 120 FPS on phones with fast displays. Online arena fights
+  keep the 30 Hz lockstep.
+- Nicknames can use any letters, including Chinese, Japanese and Korean.
+
+**Fixed**
+
+- Projectiles and explosions of the 9.2.0 and Netflix 3.0.1 bots (bullets, blasts, special shots) are visible again.
+- Text typed with the Android keyboard is no longer lost when you press Done.
+- SP3 special moves pick the right actor regardless of letter case, and the HUD fade and glow shaders render.
+- Missing EBG/UI shaders are completed, and placeholder Lambert shaders are no longer exported.
+
+**Changed**
+
+- Existing Android installs convert the game data once more on first start.
 
 ## 1.0
 
