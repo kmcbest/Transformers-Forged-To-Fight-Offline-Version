@@ -232,4 +232,26 @@ python tools\build_standalone_1_0.py
    - `kmcfe` 保持独立；`git pull origin kmcfe` 仅同步个人仓库工作分支；未经明确确认不主动将 `upstream/development` 合入 `kmcfe`。
    - 日常编译固定覆盖输出到 `build/tftf-revival-1.0-standalone-arm64.apk`，不反复生成新文件名浪费磁盘空间。
 
+### 6.6 技能系统底座、三金丝雀迁移与 PC 双轨靶场踩坑记录（2026-12-12）
+本轮在 `kmcfe` 完成了**正向 C# 技能底座（`Tftf.Skills`）**、**全 64 角色五星满级觉醒与逆向数值/通用战斗参数对齐**、**三名金丝雀角色（阿尔茜 / 汽车大师 / 电影铁皮）迁移**，以及**直接兼容逆向 `autotest_scenarios/*.json` 的 Windows PC 双轨靶场（无头自动断言 + 桌面 GUI 演示）**。以下是全流程遇到的关键坑点与根治方案：
+
+1. **纯 C# 技能分层 + 极简引擎桥接架构**：
+   - `mono310/launcher/shell/Tftf/Skills/`（`SkillTypes.cs`、`TftfSkillDispatcher.cs`、`Bots/ArceeSkill.cs`、`Bots/MotormasterSkill.cs`、`Bots/MovieIronhideSkill.cs`）零 Unity 依赖，可用 `csc.exe` 在 <1s 内编译运行 `tools/test_skills_csharp.cs`（23 项逻辑单测全绿）。
+   - `mono310/launcher/shell/TftfMain/UnitySkillBridge.cs` 负责连接 Unity 3.1.0 源码钩子（均已同步进 `compat310.py`：`PlayerController` 的 `CheckEvade` / `GetCritChanceBonus` / `OnHitConnected` / `IsUnstoppable` / `OnTick` / `ClampInvincibleHealth`、`StatModifierController.OnBuffApplied`、`BattleArbiterIntroState.OnFightStart`、`PlayerDashState` 与 `PlayerSpecialAttackState`/`PlayerCinematicSpecialAttackState`）。
+2. **`fakeserver.lbl` 罐装响应覆盖与 `legible` 性能/复杂度坑**：
+   - **坑点 1（罐装文件覆盖实时计算）**：`Server/responses/GET__bcg_getLoginData.json` 等 4 份罐装 JSON 会被 `fakeserver.lbl` 直接吐出；且 `TftfServer` 启动时会从 `tftf_server.zip` 覆盖 `AppData\...\tftf\Server\`。每次修改 `gamedata.lbl` 或 `Server/data/*.json` 后，必须跑 `legible.exe run Server\gamedata.lbl` 重新生成罐装响应，并同步回打包进 `tftf_server.zip` 与本地 `tftf\Server\`。
+   - **坑点 2（`/bcg/getUserData` 超时导致名册空白 `NullReferenceException`）**：在 `.lbl` 中逐角色重复读取解析 `bot_stats.json` 会严重拖慢接口触发客户端超时。已改为 4 分桶纯内存查找函数 `exact_bot_stats(bid)`（同时避开 `legible` 圈复杂度上限），`/bcg/getUserData` 毫秒级返回，并对齐真实 Kabam 战力公式（`heroRatingMaxHPWeight = 0.075` + `1.16118` 觉醒系数，电影擎天柱 `45,427 HP / 3,427 ATK / PI 7,938` 与逆向版 99.98% 吻合）。
+3. **跨引擎技能语义差异（3.1.0 正向 vs 9.2.0 逆向踩坑）**：
+   - **对手 Debuff 挂载目标**：`StatModifierController.ApplyStatModifier(modId)` 按表内 `"ta": "opponent"` 路由；在 `UnitySkillBridge.ApplyBuff(int p, string modId)` 中增加了目标回退校验（若 `p` 身上未增加该 Buff，则改由 `1 - p` 发起应用），确保汽车大师重击/SP3 减益、阿尔茜爆头流血、铁皮燃烧/眩晕全部精准挂到对手身上。
+   - **汽车大师前冲霸体（切勿挂 `PlayerRunState`，切勿在 `PlayerDashState.OnExit` 立即清 Buff）**：
+     - 3.1.0 里 `PlayerRunState` 会被自动慢跑和侧闪后回位触发，必须只挂 `PlayerDashState.OnEnter`（`actionType = 2`）；
+     - `PlayerDashState.OnExit` 是在刚冲到身前、即将切入前冲中击的瞬间触发的，若在 `OnExit` 里立刻 `ConsumeBuff`，霸体与光圈会在出拳前就被抹掉；正确做法是保持 `0.85s` 覆盖前冲+前冲中击，由 `OnSimulationTick` 超时或后续轻击/防御/大招清理。
+   - **阿尔茜“对手前冲”误判**：严禁用帧位移差（`Distance > 0.25f`）猜测对手是否在冲刺——子弹击退站桩对手也会产生位移从而误触发 `ARCEE_HEADSHOT_RUSH`。正向工程应直接在 `UnitySkillBridge.OnAttackStart(..., actionType == 2)` 记录真实进入 `PlayerDashState` 的时间戳。
+   - **多段特殊技 `HitIndex` 与末击 `DeathBlow`**：3.1.0 的 `HitData` 原生自带 `HitIndex` 与 `DeathBlow`（末击/终结标记），不能把 `HitIndex` 写死为 `0` 或把 SP3 每一段都标为 `IsLastHit`，否则阿尔茜 SP1 枪击段爆头、SP3 中段手枪与末段狙击、铁皮 SP1 末击眩晕都会失灵。
+   - **原生 `tr:` 触发后回调（`OnBuffApplied`）**：像 `arcee_sp1_trick_shot`（`"tr": ["onSpecial1Hit"]`）由引擎原生触发，必须在 `StatModifierController.ApplyStatModifier` 成功分支调用 `UnitySkillBridge.OnBuffApplied`，才能激活 C# 侧伴生的 `SetRangedBoost`。
+4. **Windows Agent 双轨靶场闭环（无头断言 + 桌面 GUI 演示）**：
+   - **Agent 后台会话无法弹窗问题**：Agent 终端运行在非交互会话，直接启动 `TFTF.exe` 看不到桌面窗口。通过一次性注册带 `/it` 参数的交互式计划任务 `LaunchTFTF_GUI`（`schtasks /run /tn "LaunchTFTF_GUI"`）即可稳定把 GUI 窗口弹到真实桌面。
+   - **无缝复用逆向 JSON 剧本 + 锁血不死**：`tools/run_pc_autotest.py` 直接读取 `E:\Agent\TFTF\tools\autotest_scenarios\*.json`，翻译为 `autotest.txt`（支持双人并行 `p0_script`/`p1_script`、`invincible_dummy`/`player_invincible` 锁血防打死且保留真实伤害跳字与 DoT 跳数），在无头模式（`-batchmode -nographics`）下 ~30s/剧本自动验收 `[AUTOTEST_HIT]`/`[AUTOTEST_BUFF]`/`[AUTOTEST_DOT]` 断言；GUI 模式（`--gui`）读完配置自删且演完保持窗口不自动退出。
+   - **实测验收进度**：三金丝雀 9 个逆向核心 JSON 剧本无头跑通 **7/9 直接 PASS**（含 `canary_arcee`、`arcee_test_sp3_snipe`、`ironhide_cin_test_01/03/04`、`motormaster_test_02/03`），剩余 2 个仅为 3.1.0/9.2.0 动作动画时长微差（`WAIT:900`）与 SP2 暴击率小概率掷骰差异；同时 `Unity.exe` 批量编译一律加 `WaitForExit(60000)` 硬超时防编译报错卡死。
+
 

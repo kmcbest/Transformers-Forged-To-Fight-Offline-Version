@@ -1729,6 +1729,59 @@ def apply(assets: Path):
                "\t\t\t_RBBoundaryCameraGO.GetComponent<Camera>().enabled = false;",
                "\t\t\t_RBBoundaryCameraGO.GetComponent<Camera>().enabled = false;\n\t\t\t_RBBoundaryCameraGO.GetComponent<Camera>().renderingPath = RenderingPath.Forward;",
                "P_GFX4f EBRBBoundary Camera Forward renderingPath")
+    # Skill dispatcher hooks (UnitySkillBridge -> TftfSkillDispatcher)
+    replace_in(main, "PlayerController.cs",
+               "\t\tif (!HasActionFlag(ActionFlags.Invulnerable) && !Attributes.Stunned)\n\t\t{\n\t\t\tif ((hitData.AttackType & AttackType.Melee) != 0 && Attributes.EvadeMelee)",
+               "\t\tif (!HasActionFlag(ActionFlags.Invulnerable) && !Attributes.Stunned)\n\t\t{\n\t\t\tbool skillEvade;\n\t\t\tif (UnitySkillBridge.CheckEvade(this, hitData, out skillEvade))\n\t\t\t{\n\t\t\t\tif (skillEvade)\n\t\t\t\t{\n\t\t\t\t\tstring evState = ((hitData.AttackType & AttackType.Ranged) != 0) ? \"EvadeRanged\" : \"EvadeMelee\";\n\t\t\t\t\tif (SwitchState(evState)) { result.Flags |= HitResultFlags.Invulnerable | HitResultFlags.Evaded; return; }\n\t\t\t\t}\n\t\t\t}\n\t\t\telse if ((hitData.AttackType & AttackType.Melee) != 0 && Attributes.EvadeMelee)",
+               "P_SKILL1a PlayerController CheckEvade hook")
+    replace_in(main, "PlayerController.cs",
+               "\t\tresult.Damage = ApplyPreDamage(result);\n\t\tif (result.Damage > 0f)\n\t\t{\n\t\t\tApplyDamage(result.Damage, knockoutIfDead: false);\n\t\t}\n\t\tresult.IsDeathBlow = hitData.DeathBlow && IsHealthDepleted;\n\t\tbool flag5 = !IsDead && Attributes.Unstoppable;",
+               "\t\tresult.Damage = ApplyPreDamage(result);\n\t\tUnitySkillBridge.OnHitConnected(instigator, this, hitData, result, flag, flag2);\n\t\tif (result.Damage > 0f)\n\t\t{\n\t\t\tApplyDamage(result.Damage, knockoutIfDead: false);\n\t\t}\n\t\tresult.IsDeathBlow = hitData.DeathBlow && IsHealthDepleted;\n\t\tbool flag5 = !IsDead && (Attributes.Unstoppable || UnitySkillBridge.IsUnstoppable(this));",
+               "P_SKILL1b PlayerController OnHitConnected + IsUnstoppable hook")
+    replace_in(main, "PlayerController.cs",
+               "\tpublic void Simulate(float deltaTime)\n\t{\n\t\tif (IsInCinematic)",
+               "\tpublic void Simulate(float deltaTime)\n\t{\n\t\tUnitySkillBridge.OnTick(this);\n\t\tif (IsInCinematic)",
+               "P_SKILL1c PlayerController Simulate OnTick hook")
+    replace_in(main, "BattleArbiterIntroState.cs",
+               "\t\tfor (int i = 0; i < 2; i++)\n\t\t{\n\t\t\tPlayerController fighter = base.StateMachine.GetFighter(i);\n\t\t\tfighter.StatModifierController.ApplyStatModifiers(\"onIntroStart\");\n\t\t}",
+               "\t\tfor (int i = 0; i < 2; i++)\n\t\t{\n\t\t\tPlayerController fighter = base.StateMachine.GetFighter(i);\n\t\t\tfighter.StatModifierController.ApplyStatModifiers(\"onIntroStart\");\n\t\t}\n\t\tUnitySkillBridge.OnFightStart();",
+               "P_SKILL2 BattleArbiterIntroState OnFightStart hook")
+    replace_in(main, "PlayerSpecialAttackState.cs",
+               "\t\tbase.StateMachine.UseSpecial(SpecialLevel);",
+               "\t\tbase.StateMachine.UseSpecial(SpecialLevel);\n\t\tUnitySkillBridge.OnSpecialState(base.StateMachine, SpecialLevel, true);",
+               "P_SKILL3a PlayerSpecialAttackState OnEnter hook")
+    replace_in(main, "PlayerSpecialAttackState.cs",
+               "\tpublic override void OnExit()\n\t{\n\t\tbase.OnExit();",
+               "\tpublic override void OnExit()\n\t{\n\t\tUnitySkillBridge.OnSpecialState(base.StateMachine, SpecialLevel, false);\n\t\tbase.OnExit();",
+               "P_SKILL3b PlayerSpecialAttackState OnExit hook")
+    replace_in(main, "PlayerCinematicSpecialAttackState.cs",
+               "\t\tbase.StateMachine.StatModifierController.ApplyStatModifiers(\"onSpecial3Activate\");",
+               "\t\tbase.StateMachine.StatModifierController.ApplyStatModifiers(\"onSpecial3Activate\");\n\t\tUnitySkillBridge.OnSpecialState(base.StateMachine, 3, true);",
+               "P_SKILL4a PlayerCinematicSpecialAttackState OnEnter hook")
+    replace_in(main, "PlayerCinematicSpecialAttackState.cs",
+               "\t\tbase.StateMachine.StatModifierController.ApplyStatModifiers(\"onSpecial3Expiry\");",
+               "\t\tbase.StateMachine.StatModifierController.ApplyStatModifiers(\"onSpecial3Expiry\");\n\t\tUnitySkillBridge.OnSpecialState(base.StateMachine, 3, false);",
+               "P_SKILL4b PlayerCinematicSpecialAttackState OnExit hook")
+    replace_in(main, "PlayerDashState.cs",
+               "\tpublic override void OnEnter(object initArgs)\n\t{\n\t\tbase.OnEnter(initArgs);",
+               "\tpublic override void OnEnter(object initArgs)\n\t{\n\t\tbase.OnEnter(initArgs);\n\t\tUnitySkillBridge.OnAttackStart(base.StateMachine, 2);",
+               "P_SKILL5a PlayerDashState OnEnter hook")
+    replace_in(main, "PlayerDashState.cs",
+               "\tpublic override void OnExit()\n\t{\n\t\tbase.OnExit();",
+               "\tpublic override void OnExit()\n\t{\n\t\tUnitySkillBridge.OnAttackEnded(base.StateMachine, 2);\n\t\tbase.OnExit();",
+               "P_SKILL5b PlayerDashState OnExit hook")
+    replace_in(main, "PlayerController.cs",
+               "\t\tflag2 = !flag && attributes.RollForCriticalHit(hitData.AttackLevel, Attributes.CritRateResist);",
+               "\t\tfloat critBonus = UnitySkillBridge.GetCritChanceBonus(instigator, hitData);\n\t\tflag2 = !flag && (critBonus >= 1.0f || attributes.RollForCriticalHit(hitData.AttackLevel, Attributes.CritRateResist - critBonus));",
+               "P_SKILL1d PlayerController GetCritChanceBonus hook")
+    replace_in(main, "PlayerController.cs",
+               "\t\t\tAttributes.ApplyDamage(amount);\n\t\t\tif (Attributes.NormalizedHealth <= 0f && knockoutIfDead && !TftfNetGlue.HoldKnockout(this))",
+               "\t\t\tAttributes.ApplyDamage(amount);\n\t\t\tTftfAutotest.ClampInvincibleHealth(this, amount);\n\t\t\tif (Attributes.NormalizedHealth <= 0f && knockoutIfDead && !TftfNetGlue.HoldKnockout(this))",
+               "P_SKILL1e PlayerController ClampInvincibleHealth hook")
+    replace_in(main, "StatModifierController.cs",
+               "\t\t\t\tbuffResult = target.ApplyBuff(_buffsController, statModifier, updateAttributes, useOverrideDuration, overrideDuration);",
+               "\t\t\t\tbuffResult = target.ApplyBuff(_buffsController, statModifier, updateAttributes, useOverrideDuration, overrideDuration);\n\t\t\t\tif (buffResult == BuffResult.Success && statModifier.Modifier != null)\n\t\t\t\t{\n\t\t\t\t\tUnitySkillBridge.OnBuffApplied(target.GetComponent<PlayerController>(), statModifier.Modifier.ID);\n\t\t\t\t}",
+               "P_SKILL6 StatModifierController OnBuffApplied hook")
     replace_in(fp, "EBRBParticleSimulation.cs",
                "\t\t\t\t_ParticleIntegratorCameraGOs[j].GetComponent<Camera>().enabled = false;",
                "\t\t\t\t_ParticleIntegratorCameraGOs[j].GetComponent<Camera>().enabled = false;\n\t\t\t\t_ParticleIntegratorCameraGOs[j].GetComponent<Camera>().renderingPath = RenderingPath.Forward;",
