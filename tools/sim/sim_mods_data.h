@@ -461,7 +461,7 @@ static const SimModMeta SIM_MODS[] = {
     { "megatron_rotf_sp3_crit_damage", "megatron_cin_rotf", 1, 1, 0, 0, 0.4000f, 2.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
     { "megatron_fusion_cd", "megatron_gs_leader2015", 4, 1, 0, 0, 0.0000f, 6.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
     { "megatron_fusion_cannon", "megatron_gs_leader2015", 4, 3, 0, 0, 0.0000f, -1.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
-    { "megatron_sp2_atk_debuff", "megatron_gs_leader2015", 4, 1, 1, 1, 0.4400f, 10.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
+    { "megatron_sp2_atk_debuff", "megatron_gs_leader2015", 4, 10, 1, 1, 0.4400f, 10.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
     { "megatron_sp3_shock", "megatron_gs_leader2015", 9, 10, 1, 1, 3.0000f, 20.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
     { "megatron_sp1_armor_break", "megatron_gs_leader2015", 6, 10, 1, 1, 0.3800f, 10.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
     { "megatron_debuff_fusion", "megatron_gs_leader2015", 0, 1, 0, 0, 1.0000f, 1.50f, 1.000f, 0x0000u, 0x7Fu, 0 },
@@ -663,15 +663,16 @@ static const SimModMeta SIM_MODS[] = {
     { "shockwave_sp3_charge", "shockwave_gs", 0, 10, 0, 0, 5.0000f, 7.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
     { "shockwave_sp3_shock", "shockwave_gs", 9, 10, 1, 1, 0.8500f, 4.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
     { "shockwave_sp3_repair_block", "shockwave_gs", 0, 1, 1, 1, 1.0000f, 11.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
-    { "sideswipe_cin_sig_cool", "sideswipe_cin_rotf", 1, 1, 0, 0, 3.0000f, 6.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
+    { "sideswipe_cin_sig_cool", "sideswipe_cin_rotf", 1, 1, 0, 0, 1.4000f, 8.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
+    { "sideswipe_cin_sig_anti_evade", "sideswipe_cin_rotf", 0, 1, 1, 1, 1.0000f, 8.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
     { "sideswipe_cin_ranged_evade_callout", "sideswipe_cin_rotf", 0, 1, 0, 0, 1.0000f, 0.80f, 1.000f, 0x0000u, 0x7Fu, 0 },
     { "sideswipe_cin_crit_bleed", "sideswipe_cin_rotf", 7, 10, 1, 1, 0.6500f, 4.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
     { "sideswipe_cin_bleed_crit_dmg", "sideswipe_cin_rotf", 1, 1, 0, 0, 0.7500f, -1.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
+    { "sideswipe_cin_anti_evade_passive", "sideswipe_cin_rotf", 0, 1, 1, 1, 0.7500f, -1.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
     { "sideswipe_cin_sp1_bleed", "sideswipe_cin_rotf", 7, 10, 1, 1, 1.1000f, 2.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
     { "sideswipe_cin_sp2_bleed", "sideswipe_cin_rotf", 7, 10, 1, 1, 1.0000f, 4.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
+    { "sideswipe_cin_sp3_bleed_multi", "sideswipe_cin_rotf", 7, 10, 1, 1, 0.3000f, 2.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
     { "sideswipe_cin_sp3_bleed", "sideswipe_cin_rotf", 7, 10, 1, 1, 1.5000f, 10.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
-    { "sideswipe_cin_sp_crit_dmg", "sideswipe_cin_rotf", 1, 1, 0, 0, 0.7500f, 6.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
-    { "sideswipe_cin_sp_anti_evade", "sideswipe_cin_rotf", 0, 1, 0, 0, 1.0000f, 6.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
     { "sideswipe_s1_crit_rate", "sideswipe_gs", 2, 1, 0, 0, 0.2550f, 5.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
     { "sideswipe_s1_stun", "sideswipe_gs", 0, 1, 1, 1, 1.0000f, 2.50f, 1.000f, 0x0000u, 0x7Fu, 0 },
     { "sideswipe_s2_burn", "sideswipe_gs", 8, 10, 1, 1, 0.8000f, 6.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
@@ -856,6 +857,6 @@ static const SimModMeta SIM_MODS[] = {
     { "windblade_sp2_armor_pierce", "windblade_gs", 0, 1, 0, 0, 1.0000f, 6.00f, 1.000f, 0x0000u, 0x7Fu, 0 },
     { "windblade_sp3_stun", "windblade_gs", 0, 1, 1, 1, 1.0000f, 3.00f, 0.350f, 0x0000u, 0x7Fu, 0 },
 };
-#define NUM_SIM_MODS 800
+#define NUM_SIM_MODS 801
 
 #endif // SIM_MODS_DATA_H

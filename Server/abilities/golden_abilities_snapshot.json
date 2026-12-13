@@ -29334,6 +29334,37 @@
     "sideswipe_cin_rotf": {
       "name_zh": "电影横炮",
       "mods": {
+        "sideswipe_cin_anti_evade_passive": {
+          "a": [
+            "appr_sideswipe_cin_anti_evade_passive"
+          ],
+          "au": [],
+          "c": 1.0,
+          "d": -1.0,
+          "g": "sideswipe_cin_anti_passive",
+          "gc": 0.0,
+          "gcv": "",
+          "id": "sideswipe_cin_anti_evade_passive",
+          "m": 0.75,
+          "ms": "",
+          "mt": "debuff",
+          "pri": 0,
+          "ra": 0.0,
+          "rcv": "",
+          "rh": 0.0,
+          "s": "none",
+          "st": 1,
+          "t": "buff",
+          "ta": "opponent",
+          "ti": 0,
+          "tm": "",
+          "tr": [],
+          "trm": 0.0,
+          "trr": "repeat",
+          "trs": "",
+          "uit": [],
+          "v": ""
+        },
         "sideswipe_cin_bleed_crit_dmg": {
           "a": [
             "appr_sideswipe_cin_bleed_crit_dmg"
@@ -29427,18 +29458,49 @@
           "uit": [],
           "v": ""
         },
+        "sideswipe_cin_sig_anti_evade": {
+          "a": [
+            "appr_sideswipe_cin_sig_anti_evade"
+          ],
+          "au": [],
+          "c": 1.0,
+          "d": 8.0,
+          "g": "sideswipe_cin_sig_anti",
+          "gc": 0.0,
+          "gcv": "",
+          "id": "sideswipe_cin_sig_anti_evade",
+          "m": 1.0,
+          "ms": "",
+          "mt": "debuff",
+          "pri": 0,
+          "ra": 0.0,
+          "rcv": "",
+          "rh": 0.0,
+          "s": "none",
+          "st": 1,
+          "t": "buff",
+          "ta": "opponent",
+          "ti": 0,
+          "tm": "",
+          "tr": [],
+          "trm": 0.0,
+          "trr": "repeat",
+          "trs": "",
+          "uit": [],
+          "v": ""
+        },
         "sideswipe_cin_sig_cool": {
           "a": [
             "appr_sideswipe_cin_sig_cool"
           ],
           "au": [],
           "c": 1.0,
-          "d": 6.0,
+          "d": 8.0,
           "g": "sideswipe_cin_cool",
           "gc": 0.0,
           "gcv": "",
           "id": "sideswipe_cin_sig_cool",
-          "m": 3.0,
+          "m": 1.4,
           "ms": "",
           "mt": "buff",
           "pri": 0,
@@ -29551,59 +29613,28 @@
           "uit": [],
           "v": ""
         },
-        "sideswipe_cin_sp_anti_evade": {
+        "sideswipe_cin_sp3_bleed_multi": {
           "a": [
-            "appr_sideswipe_cin_sp_anti_evade"
+            "appr_sideswipe_cin_sp3_bleed_multi"
           ],
           "au": [],
           "c": 1.0,
-          "d": 6.0,
-          "g": "sideswipe_cin_sp_anti",
+          "d": 2.0,
+          "g": "",
           "gc": 0.0,
           "gcv": "",
-          "id": "sideswipe_cin_sp_anti_evade",
-          "m": 1.0,
+          "id": "sideswipe_cin_sp3_bleed_multi",
+          "m": 1045.5,
           "ms": "",
-          "mt": "buff",
+          "mt": "debuff",
           "pri": 0,
           "ra": 0.0,
           "rcv": "",
           "rh": 0.0,
           "s": "none",
-          "st": 1,
-          "t": "anti_evade",
-          "ta": "self",
-          "ti": 0,
-          "tm": "",
-          "tr": [],
-          "trm": 0.0,
-          "trr": "repeat",
-          "trs": "",
-          "uit": [],
-          "v": ""
-        },
-        "sideswipe_cin_sp_crit_dmg": {
-          "a": [
-            "appr_sideswipe_cin_sp_crit_dmg"
-          ],
-          "au": [],
-          "c": 1.0,
-          "d": 6.0,
-          "g": "sideswipe_cin_sp_crit",
-          "gc": 0.0,
-          "gcv": "",
-          "id": "sideswipe_cin_sp_crit_dmg",
-          "m": 0.75,
-          "ms": "",
-          "mt": "buff",
-          "pri": 0,
-          "ra": 0.0,
-          "rcv": "",
-          "rh": 0.0,
-          "s": "none",
-          "st": 1,
-          "t": "crit_damage",
-          "ta": "self",
+          "st": 10,
+          "t": "dmg_bleed",
+          "ta": "opponent",
           "ti": 0,
           "tm": "",
           "tr": [],
@@ -29615,6 +29646,21 @@
         }
       },
       "appears": {
+        "appr_sideswipe_cin_anti_evade_passive": {
+          "a": "规避克制",
+          "f": "",
+          "gb": "B91C1C",
+          "gt": "EF4444",
+          "id": "appr_sideswipe_cin_anti_evade_passive",
+          "l": "流血期间规避概率降低75%",
+          "pl": "",
+          "ps": "规避克制",
+          "s": "",
+          "ss": "规避克制",
+          "st": "",
+          "t": "",
+          "tc": "EF4444"
+        },
         "appr_sideswipe_cin_bleed_crit_dmg": {
           "a": "暴击伤害",
           "f": "",
@@ -29659,6 +29705,21 @@
           "st": "规避",
           "t": "",
           "tc": "10B981"
+        },
+        "appr_sideswipe_cin_sig_anti_evade": {
+          "a": "规避克制",
+          "f": "",
+          "gb": "B91C1C",
+          "gt": "EF4444",
+          "id": "appr_sideswipe_cin_sig_anti_evade",
+          "l": "规避几率降低100%",
+          "pl": "",
+          "ps": "规避克制",
+          "s": "",
+          "ss": "规避克制",
+          "st": "规避克制",
+          "t": "",
+          "tc": "EF4444"
         },
         "appr_sideswipe_cin_sig_cool": {
           "a": "暴击伤害增益",
@@ -29720,35 +29781,20 @@
           "t": "",
           "tc": "EF4444"
         },
-        "appr_sideswipe_cin_sp_anti_evade": {
-          "a": "规避克制",
+        "appr_sideswipe_cin_sp3_bleed_multi": {
+          "a": "流血",
           "f": "",
-          "gb": "FFAA00",
-          "gt": "FFE000",
-          "id": "appr_sideswipe_cin_sp_anti_evade",
-          "l": "特殊技不可被规避",
-          "pl": "",
-          "ps": "规避克制",
-          "s": "",
-          "ss": "规避克制",
-          "st": "",
-          "t": "",
-          "tc": "FFE000"
-        },
-        "appr_sideswipe_cin_sp_crit_dmg": {
-          "a": "暴击伤害增益",
-          "f": "",
-          "gb": "FFAA00",
-          "gt": "FFE000",
-          "id": "appr_sideswipe_cin_sp_crit_dmg",
+          "gb": "B91C1C",
+          "gt": "EF4444",
+          "id": "appr_sideswipe_cin_sp3_bleed_multi",
           "l": "",
-          "pl": "暴击伤害增益生效中",
-          "ps": "暴击伤害增益",
+          "pl": "流血生效中",
+          "ps": "流血",
           "s": "",
           "ss": "",
-          "st": "暴击伤害增益",
-          "t": "",
-          "tc": "FFE000"
+          "st": "流血",
+          "t": "",
+          "tc": "EF4444"
         }
       },
       "buffs": {}

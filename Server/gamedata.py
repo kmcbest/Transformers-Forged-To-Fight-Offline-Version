@@ -291,7 +291,7 @@ _BOT_BASE_STATS = {
     "sharkticon_gs_warrior": (44700, 2990),
     "shockwave_gs": (38600, 2825),
     "sideswipe_gs": (39800, 3050),
-    "sideswipe_cin_rotf": (39343, 3366),
+    "sideswipe_cin_rotf": (36098, 3488),
     "skywarp_gs_leader2015": (37200, 2765),
     "slipstream_gs": (40800, 2980),
     "soundblaster_gs_mp13b": (37450, 2765),

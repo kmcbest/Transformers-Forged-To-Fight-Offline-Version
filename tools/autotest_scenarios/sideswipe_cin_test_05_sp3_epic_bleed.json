@@ -1,7 +1,7 @@
 {
   "active": true,
   "name": "sideswipe_cin_test_05_sp3_epic_bleed",
-  "banner": "#5 Movie Sideswipe SP3 末击必暴+100%史诗流血(10s 150%ATK) + 暴击伤害(+75%)联动",
+  "banner": "#5 Movie Sideswipe SP3 过程击60%流血(2s 30%ATK) + 末击必暴史诗流血(10s 150%ATK) + 流血双联动",
   "qid": "1.1.1",
   "auto_fight": 0,
   "freeze_enemy_ai": 1,
@@ -13,7 +13,7 @@
     "mana": 3.0
   },
   "p1": {
-    "bid": "optimusprime_cin_tf",
+    "bid": "ironhide_gs_kabam",
     "mana": 0.0
   },
   "p0_script": [
@@ -24,22 +24,21 @@
   "p1_script": [],
   "assertions": {
     "must_hit_connected": [
-      { "attacker": "P0", "sp": 3, "min_count": 1 }
+      { "attacker": "P0", "sp": 3, "min_count": 2 }
     ],
     "must_crit": [
       { "attacker": "P0", "sp": 3, "min_count": 1 }
     ],
     "must_apply_buffs": [
-      { "target": "P0", "mod_substr": "sideswipe_cin_sp_crit_dmg", "min_count": 1 },
       { "target": "P1", "mod_substr": "sideswipe_cin_sp3_bleed", "min_count": 1 },
-      { "target": "P0", "mod_substr": "sideswipe_cin_bleed_crit_dmg", "min_count": 1 }
+      { "target": "P0", "mod_substr": "sideswipe_cin_bleed_crit_dmg", "min_count": 1 },
+      { "target": "P1", "mod_substr": "sideswipe_cin_anti_evade_passive", "min_count": 1 }
     ],
     "must_dot_tick": [
       { "target": "P1", "min_ticks": 5, "min_dmg": 1.0 }
     ],
     "must_log_substrings": [
-      { "substr": "SIDESWIPE_CIN_SP3_BLEED: P0 SP3 lastHit (crit=1) inflicted bleed", "min_count": 1 },
-      { "substr": "exited SP3 -> cleared SP crit dmg & anti-evade", "min_count": 1 }
+      { "substr": "SIDESWIPE_CIN_SP3_BLEED: P0 SP3 lastHit (crit=1) inflicted bleed", "min_count": 1 }
     ]
   }
 }

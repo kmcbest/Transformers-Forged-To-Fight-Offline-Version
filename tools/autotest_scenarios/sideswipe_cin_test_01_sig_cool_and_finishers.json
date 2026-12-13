@@ -1,7 +1,7 @@
 {
   "active": true,
   "name": "sideswipe_cin_test_01_sig_cool_and_finishers",
-  "banner": "#1 Movie Sideswipe 觉醒我真酷(避开敌方特技+300%暴伤6s可刷新) & L4/M2必暴+75%暴伤叠加",
+  "banner": "#1 Movie Sideswipe 觉醒我真酷(避开特技+140%暴伤&100%红规避克制8s, SP冻结消耗) & L4/M2必暴",
   "qid": "1.1.1",
   "auto_fight": 0,
   "freeze_enemy_ai": 1,
@@ -10,49 +10,46 @@
   "max_duration_ms": 22000,
   "p0": {
     "bid": "sideswipe_cin_rotf",
-    "mana": 0.0
+    "mana": 1.0
   },
   "p1": {
     "bid": "optimusprime_cin_tf",
-    "mana": 2.0
+    "mana": 1.0
   },
   "p1_script": [
     { "action": "WAIT", "duration_ms": 900 },
     { "action": "SP1", "repeat": 1 },
-    { "action": "WAIT", "duration_ms": 2800 },
-    { "action": "SET_MANA", "target": "P1", "mana": 1.0 },
-    { "action": "SP1", "repeat": 1 },
-    { "action": "WAIT", "duration_ms": 12000 }
+    { "action": "WAIT", "duration_ms": 18000 }
   ],
   "p0_script": [
-    { "action": "DODGE", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 1000 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1500 },
+    { "action": "MEDIUM", "repeat": 2 },
     { "action": "WAIT", "duration_ms": 500 },
-    { "action": "DODGE", "repeat": 1 },
-    { "action": "WAIT", "duration_ms": 2600 },
-    { "action": "DODGE", "repeat": 1 },
-    { "action": "WAIT", "duration_ms": 1400 },
-    { "action": "DASH", "repeat": 1 },
-    { "action": "MEDIUM", "repeat": 2 },
-    { "action": "WAIT", "duration_ms": 1800 },
-    { "action": "DASH", "repeat": 1 },
+    { "action": "SET_MANA", "target": "P0", "mana": 1.0 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3000 },
     { "action": "LIGHT", "repeat": 4 },
-    { "action": "WAIT", "duration_ms": 1800 },
-    { "action": "MEDIUM", "repeat": 2 },
-    { "action": "WAIT", "duration_ms": 1500 }
+    { "action": "WAIT", "duration_ms": 2000 }
   ],
   "assertions": {
     "must_hit_connected": [
-      { "attacker": "P0", "sp": 0, "min_count": 4 }
+      { "attacker": "P0", "sp": 0, "min_count": 4 },
+      { "attacker": "P0", "sp": 1, "min_count": 1 }
     ],
     "must_crit": [
-      { "attacker": "P0", "sp": 0, "min_count": 2 }
+      { "attacker": "P0", "sp": 0, "min_count": 2 },
+      { "attacker": "P0", "sp": 1, "min_count": 1 }
     ],
     "must_apply_buffs": [
-      { "target": "P0", "mod_substr": "sideswipe_cin_sig_cool", "min_count": 1 }
+      { "target": "P0", "mod_substr": "sideswipe_cin_sig_cool", "min_count": 1 },
+      { "target": "P1", "mod_substr": "sideswipe_cin_sig_anti_evade", "min_count": 1 }
     ],
     "must_log_substrings": [
       { "substr": "SIDESWIPE_CIN_SIG_COOL:", "min_count": 1 },
-      { "substr": "SIDESWIPE_CIN_FINISHER_CDMG:", "min_count": 1 }
+      { "substr": "SIDESWIPE_CIN_SIG_COOL_SP_HOLD:", "min_count": 1 },
+      { "substr": "SIDESWIPE_CIN_SIG_COOL_SP_SPENT:", "min_count": 1 }
     ]
   }
 }
