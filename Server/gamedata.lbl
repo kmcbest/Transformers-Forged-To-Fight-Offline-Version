@@ -1136,9 +1136,88 @@ public function challenge_set_hash(): text
   "h_special_karmasix"
 end
 
-function is_custom_story_qid(qid: text): boolean
-  intent: check
-  qid == custom_story_qid() or qid == custom_story_act2_qid() or qid == custom_story_act3_qid() or qid == custom_story_standalone_qid() or qid == custom_story_motormaster_qid()
+function is_builtin_quest(qid: text): boolean
+  intent: check built-in quest ids in memory without touching disk
+  qid == "1.1.1" or qid == challenge_qid() or qid == custom_story_qid() or qid == custom_story_act2_qid() or qid == custom_story_act3_qid() or qid == custom_story_standalone_qid() or qid == custom_story_motormaster_qid()
+end
+
+function story_compiled_file(qid: text, kind: text): text
+  intent: return the path to a compiled imported story part file
+  path_join(path_join(data_dir(), "stories_compiled"), qid ++ "." ++ kind ++ ".json")
+end
+
+function load_custom_stories_index(): Json
+  intent: load the lightweight imported story index and progression tables
+  let path: text = path_join(data_dir(), "custom_stories_index.json")
+  if file_exists(path) then jsonout.parse_json(read_file(path)) else jsonout.json_obj([]) end
+end
+
+function load_compiled_story_part(qid: text, kind: text): Json
+  intent: load one compiled imported story component file when present
+  let path: text = story_compiled_file(qid, kind)
+  if file_exists(path) then jsonout.parse_json(read_file(path)) else jsonout.json_null() end
+end
+
+public function imported_story(qid: text): Json
+  intent: look up an imported story mission metadata entry by quest id
+  if not is_imported_story(qid) then jsonout.json_null() else load_compiled_story_part(qid, "meta") end
+end
+
+public function is_imported_story(qid: text): boolean
+  intent: check whether a quest id is an imported story without parsing json
+  if qid == "" or is_builtin_quest(qid) then false else file_exists(story_compiled_file(qid, "meta")) end
+end
+
+public function imported_story_qids(): a list of text
+  intent: list all imported custom story quest ids from index
+  let doc: Json = load_custom_stories_index()
+  let imported: Json = if jsonout.obj_has(doc, "importedQids") then jsonout.obj_get(doc, "importedQids") else jsonout.json_list([]) end
+  mutable out: a list of text = []
+  for item in jsonout.list_items(imported) do
+    let qid: text = jsonout.as_text(item)
+    if qid != "" then set out = append(out, qid) end
+  end
+  out
+end
+
+public function story_unlock_all(): boolean
+  intent: check whether custom story index enables unlock-all testing mode
+  let doc: Json = load_custom_stories_index()
+  jsonout.obj_has(doc, "unlockAll") and jsonout.as_bool(jsonout.obj_get(doc, "unlockAll"))
+end
+
+public function story_progression_order(): a list of text
+  intent: return the ordered chain of story mission ids for sequential unlocking
+  let doc: Json = load_custom_stories_index()
+  let order: Json = if jsonout.obj_has(doc, "progressionOrder") then jsonout.obj_get(doc, "progressionOrder") else jsonout.json_list([]) end
+  mutable out: a list of text = []
+  for item in jsonout.list_items(order) do
+    let qid: text = jsonout.as_text(item)
+    if qid != "" then set out = append(out, qid) end
+  end
+  if length(out) > 0 then out else [custom_story_qid(), custom_story_act2_qid(), custom_story_act3_qid(), custom_story_standalone_qid(), custom_story_motormaster_qid()] end
+end
+
+public function quest_reward_config(qid: text): Json
+  intent: return the configured XP and upgrade drop rules for a quest
+  let doc: Json = load_custom_stories_index()
+  let table: Json = if jsonout.obj_has(doc, "questRewards") then jsonout.obj_get(doc, "questRewards") else jsonout.json_obj([]) end
+  if jsonout.obj_has(table, qid) then jsonout.obj_get(table, qid) else jsonout.json_obj([]) end
+end
+
+function story_int(node: Json, key: text, fallback: integer): integer
+  intent: read an integer field from a story JSON node with fallback
+  if not jsonout.is_null(node) and jsonout.obj_has(node, key) then jsonout.as_int(jsonout.obj_get(node, key)) else fallback end
+end
+
+function story_text(node: Json, key: text, fallback: text): text
+  intent: read a text field from a story JSON node with fallback
+  if not jsonout.is_null(node) and jsonout.obj_has(node, key) then jsonout.as_text(jsonout.obj_get(node, key)) else fallback end
+end
+
+public function is_custom_story_qid(qid: text): boolean
+  intent: check whether a quest id belongs to the custom story campaign
+  qid == custom_story_qid() or qid == custom_story_act2_qid() or qid == custom_story_act3_qid() or qid == custom_story_standalone_qid() or qid == custom_story_motormaster_qid() or is_imported_story(qid)
 end
 
 public function custom_story_set_id(): text
@@ -1198,7 +1277,8 @@ end
 
 public function quest_dim_for(qid: text): integer
   intent: get
-  if qid == challenge_qid() then 33 else if qid == custom_story_act3_qid() then 5 else if qid == custom_story_act2_qid() then 4 else if qid == custom_story_standalone_qid() then 5 else if qid == custom_story_motormaster_qid() then 5 else if qid == custom_story_qid() then 4 else quest_dim() end
+  if is_imported_story(qid) then story_int(imported_story(qid), "dim", 5)
+  else if qid == challenge_qid() then 33 else if qid == custom_story_act3_qid() then 5 else if qid == custom_story_act2_qid() then 4 else if qid == custom_story_standalone_qid() then 5 else if qid == custom_story_motormaster_qid() then 5 else if qid == custom_story_qid() then 4 else quest_dim() end
 end
 
 public function quest_path_col_for(qid: text): integer
@@ -1208,12 +1288,14 @@ end
 
 public function quest_start_x_for(qid: text): integer
   intent: get
-  if qid == challenge_qid() then 16 else if qid == custom_story_motormaster_qid() then 2 else 0 end
+  if is_imported_story(qid) then story_int(imported_story(qid), "startX", 0)
+  else if qid == challenge_qid() then 16 else if qid == custom_story_motormaster_qid() then 2 else 0 end
 end
 
 public function quest_start_y_for(qid: text): integer
   intent: get
-  if qid == challenge_qid() then 16 else if qid == custom_story_motormaster_qid() then 1 else if qid == custom_story_act3_qid() or qid == custom_story_standalone_qid() then 2 else quest_path_col_for(qid) end
+  if is_imported_story(qid) then story_int(imported_story(qid), "startY", 2)
+  else if qid == challenge_qid() then 16 else if qid == custom_story_motormaster_qid() then 1 else if qid == custom_story_act3_qid() or qid == custom_story_standalone_qid() then 2 else quest_path_col_for(qid) end
 end
 
 public function quest_has_encounter_for(qid: text, row: integer): boolean
@@ -1221,9 +1303,26 @@ public function quest_has_encounter_for(qid: text, row: integer): boolean
   if qid == custom_story_standalone_qid() then row == 1 or row == 2 or row == 3 or row == 4 else if qid == custom_story_motormaster_qid() then row == 1 or row == 2 or row == 3 or row == 4 else if qid == custom_story_act3_qid() then row == 1 or row == 2 or row == 3 else if qid == custom_story_qid() then row == 1 or row == 2 or row == 3 else if qid == custom_story_act2_qid() then row == 1 or row == 2 or row == 3 else quest_has_encounter(row) end
 end
 
+function imported_encounter_node(qid: text, x: integer, y: integer): Json
+  intent: look up an imported encounter node by board coordinates
+  let st: Json = imported_story(qid)
+  let key: text = to_text(x) ++ "," ++ to_text(y)
+  if not jsonout.is_null(st) and jsonout.obj_has(st, "encounters") then
+    let encs: Json = jsonout.obj_get(st, "encounters")
+    if jsonout.obj_has(encs, key) then jsonout.obj_get(encs, key) else jsonout.json_null() end
+  else
+    jsonout.json_null()
+  end
+end
+
+function builtin_quest_has_encounter_at(qid: text, x: integer, y: integer): boolean
+  intent: check encounter position for built-in quests
+  if qid == challenge_qid() then challenge_has_encounter_at(x, y) else if qid == custom_story_act3_qid() then (x == 1 and y == 2) or (x == 2 and (y == 1 or y == 3)) or (x == 3 and y == 2) else if qid == custom_story_motormaster_qid() then (x == 1 and y == 2) or (x == 3 and y == 2) or (x == 2 and (y == 3 or y == 4)) else y == quest_path_col_for(qid) and quest_has_encounter_for(qid, x) end
+end
+
 public function quest_has_encounter_at(qid: text, x: integer, y: integer): boolean
   intent: check
-  if qid == challenge_qid() then challenge_has_encounter_at(x, y) else if qid == custom_story_act3_qid() then (x == 1 and y == 2) or (x == 2 and (y == 1 or y == 3)) or (x == 3 and y == 2) else if qid == custom_story_motormaster_qid() then (x == 1 and y == 2) or (x == 3 and y == 2) or (x == 2 and (y == 3 or y == 4)) else y == quest_path_col_for(qid) and quest_has_encounter_for(qid, x) end
+  if is_imported_story(qid) then not jsonout.is_null(imported_encounter_node(qid, x, y)) else builtin_quest_has_encounter_at(qid, x, y) end
 end
 
 function custom_story_encounter(row: integer): QuestEncounter
@@ -1299,25 +1398,26 @@ public function quest_encounter_for(qid: text, row: integer): QuestEncounter
   end
 end
 
+function act3_encounter_at(x: integer, y: integer): QuestEncounter
+  intent: get encounter at a coordinate for custom story act 3
+  if x == 1 and y == 2 then QuestEncounter { key: "jazz_gs_twm05", final_boss: false, label: "Jazz's Challenge" }
+  else if x == 2 and y == 1 then QuestEncounter { key: "grindor_cin_rotf", final_boss: false, label: "Grindor's Assault" }
+  else if x == 2 and y == 3 then QuestEncounter { key: "ironhide_cin_rotf", final_boss: false, label: "Ironhide's Stand" }
+  else QuestEncounter { key: "bludgeon_gs_rd20", final_boss: true, label: "Bludgeon's Return" } end
+end
+
 public function quest_encounter_at(qid: text, x: integer, y: integer): QuestEncounter
   intent: get
-  if qid == challenge_qid() then
-    challenge_encounter_at(x, y)
-  else if qid == custom_story_motormaster_qid() then
-    motormaster_encounter_at(x, y)
-  else if qid == custom_story_act3_qid() then
-    if x == 1 and y == 2 then
-      QuestEncounter { key: "jazz_gs_twm05", final_boss: false, label: "Jazz's Challenge" }
-    else if x == 2 and y == 1 then
-      QuestEncounter { key: "grindor_cin_rotf", final_boss: false, label: "Grindor's Assault" }
-    else if x == 2 and y == 3 then
-      QuestEncounter { key: "ironhide_cin_rotf", final_boss: false, label: "Ironhide's Stand" }
-    else
-      QuestEncounter { key: "bludgeon_gs_rd20", final_boss: true, label: "Bludgeon's Return" }
+  if is_imported_story(qid) then
+    let imp: Json = imported_encounter_node(qid, x, y)
+    if not jsonout.is_null(imp) then
+      return QuestEncounter { key: story_text(imp, "key", boss_blueprint()), final_boss: jsonout.obj_has(imp, "final_boss") and jsonout.as_bool(jsonout.obj_get(imp, "final_boss")), label: story_text(imp, "label", "Encounter") }
     end
-  else
-    quest_encounter_for(qid, x)
   end
+  if qid == challenge_qid() then challenge_encounter_at(x, y)
+  else if qid == custom_story_motormaster_qid() then motormaster_encounter_at(x, y)
+  else if qid == custom_story_act3_qid() then act3_encounter_at(x, y)
+  else quest_encounter_for(qid, x) end
 end
 
 public function resolve_quest_team(qid: text, team: a list of text): a list of text
@@ -1582,7 +1682,11 @@ public function build_user_data(team: a list of text): Json
   -- PR #14 (kmcbest, 358d5eb): BeginQuest never found an active team for it, so
   -- quest-begin looped forever instead of loading the map. custom_story_act3_qid()
   -- is this branch's own in-progress Act 3 continuation, added independently.
-  let active_teams: Json = jsonout.json_list([build_active_team("1.1.1-0", team), build_active_team(custom_story_qid() ++ "-0", team), build_active_team(custom_story_act2_qid() ++ "-0", team), build_active_team(custom_story_act3_qid() ++ "-0", team), build_active_team(custom_story_standalone_qid() ++ "-0", team), build_active_team(custom_story_motormaster_qid() ++ "-0", team), build_active_team(challenge_qid() ++ "-0", team)])
+  mutable team_list: a list of Json = [build_active_team("1.1.1-0", team), build_active_team(custom_story_qid() ++ "-0", team), build_active_team(custom_story_act2_qid() ++ "-0", team), build_active_team(custom_story_act3_qid() ++ "-0", team), build_active_team(custom_story_standalone_qid() ++ "-0", team), build_active_team(custom_story_motormaster_qid() ++ "-0", team), build_active_team(challenge_qid() ++ "-0", team)]
+  for iq in imported_story_qids() do
+    set team_list = append(team_list, build_active_team(iq ++ "-0", team))
+  end
+  let active_teams: Json = jsonout.json_list(team_list)
   jsonout.json_obj([jsonout.json_pair("userData", jsonout.json_obj([pair_int("blueprintsMax", 500), pair_int("teamSizeMax", team_size_max()), pair_int("teamCountMax", 5)])), jsonout.json_pair("updates", jsonout.json_obj([jsonout.json_pair("heroes", jsonout.json_list(user_hero_entries(owned()))), jsonout.json_pair("savedTeams", jsonout.json_list([build_saved_team("0", team)])), jsonout.json_pair("activeTeams", active_teams)])), jsonout.json_pair("deletes", jsonout.json_obj([]))])
 end
 
@@ -1644,7 +1748,10 @@ end
 
 public function build_dialogue_sets_for(qid: text): Json
   intent: build
-  if is_custom_story_qid(qid) then build_custom_story_dialogue_sets() else build_dialogue_sets() end
+  if is_imported_story(qid) then
+    let dt: Json = load_compiled_story_part(qid, "dialogue")
+    if not jsonout.is_null(dt) then dt else jsonout.json_obj([]) end
+  else if is_custom_story_qid(qid) then build_custom_story_dialogue_sets() else build_dialogue_sets() end
 end
 
 function summary_head_pairs(mission_id: text, set_id: text, hash: text, act: integer, chapter: integer, mission: integer, friendly_name: text, description: text): a list of Pair
@@ -1661,38 +1768,51 @@ end
 function custom_story_summary_act_for(mission_id: text): integer
   intent: get the summary act of one custom story mission
   -- Every custom story mission belongs to the one story act; the missions are told apart by chapter.
-  custom_story_summary_act()
+  if is_imported_story(mission_id) then story_int(imported_story(mission_id), "act", 1) else custom_story_summary_act() end
 end
 
 function custom_story_summary_mission_for(mission_id: text): integer
   intent: get the summary mission of one custom story mission
-  if mission_id == custom_story_standalone_qid() then 2 else if mission_id == custom_story_motormaster_qid() then 1 else custom_story_summary_mission() end
+  if is_imported_story(mission_id) then story_int(imported_story(mission_id), "mission", 1)
+  else if mission_id == custom_story_standalone_qid() then 2 else if mission_id == custom_story_motormaster_qid() then 1 else custom_story_summary_mission() end
 end
 
 function custom_story_summary_chapter_for(mission_id: text): integer
   intent: select the chapter number for a custom story mission
-  if mission_id == custom_story_motormaster_qid() then 4 else if mission_id == custom_story_act3_qid() or mission_id == custom_story_standalone_qid() then 3 else if mission_id == custom_story_act2_qid() then 2 else custom_story_summary_chapter() end
+  if is_imported_story(mission_id) then
+    let st: Json = imported_story(mission_id)
+    story_int(st, "chapterSlot", story_int(st, "chapter", 1))
+  else if mission_id == custom_story_motormaster_qid() then 4 else if mission_id == custom_story_act3_qid() or mission_id == custom_story_standalone_qid() then 3 else if mission_id == custom_story_act2_qid() then 2 else custom_story_summary_chapter() end
 end
 
 function custom_story_summary_name_for(mission_id: text): text
   intent: name one custom story mission for selection
-  if mission_id == custom_story_standalone_qid() then "Starscream's Device" else if mission_id == custom_story_motormaster_qid() then "Motormaster's Reckoning" else if mission_id == custom_story_act3_qid() then "Bludgeon's Reckoning" else if mission_id == custom_story_act2_qid() then "Resource Scanners" else "Bludgeon's Ambush" end
+  if is_imported_story(mission_id) then story_text(imported_story(mission_id), "friendlyName", mission_id)
+  else if mission_id == custom_story_standalone_qid() then "Starscream's Device" else if mission_id == custom_story_motormaster_qid() then "Motormaster's Reckoning" else if mission_id == custom_story_act3_qid() then "Bludgeon's Reckoning" else if mission_id == custom_story_act2_qid() then "Resource Scanners" else "Bludgeon's Ambush" end
 end
 
 function custom_story_summary_description_for(mission_id: text): text
   intent: describe one custom story mission for selection
-  if mission_id == custom_story_standalone_qid() then "Marissa and Prowl follow Starscream through a dust storm, then race to stop him from powering up his forces." else if mission_id == custom_story_motormaster_qid() then "Optimus Prime leads the Autobots into a new confrontation with Motormaster." else if mission_id == custom_story_act3_qid() then "Jazz leads the Autobots through a split assault on Grindor and Ironhide before the final duel." else if mission_id == custom_story_act2_qid() then "Marissa leads the Autobots to resources that can repair their ship." else "Optimus Prime confronts Bludgeon in the city streets." end
+  if is_imported_story(mission_id) then story_text(imported_story(mission_id), "description", "")
+  else if mission_id == custom_story_standalone_qid() then "Marissa and Prowl follow Starscream through a dust storm, then race to stop him from powering up his forces." else if mission_id == custom_story_motormaster_qid() then "Optimus Prime leads the Autobots into a new confrontation with Motormaster." else if mission_id == custom_story_act3_qid() then "Jazz leads the Autobots through a split assault on Grindor and Ironhide before the final duel." else if mission_id == custom_story_act2_qid() then "Marissa leads the Autobots to resources that can repair their ship." else "Optimus Prime confronts Bludgeon in the city streets." end
 end
 
 function custom_story_summary_image_for(mission_id: text): text
   intent: get the selection image of one custom story mission
-  if mission_id == custom_story_standalone_qid() then "stars_gs" else if mission_id == custom_story_act3_qid() then "bludge_gs" else if mission_id == custom_story_motormaster_qid() then "motormaster_gs_voyager2015" else "" end
+  if is_imported_story(mission_id) then story_text(imported_story(mission_id), "portraitImage", "")
+  else if mission_id == custom_story_standalone_qid() then "stars_gs" else if mission_id == custom_story_act3_qid() then "bludge_gs" else if mission_id == custom_story_motormaster_qid() then "motormaster_gs_voyager2015" else "" end
 end
 
 function custom_story_summary(mission_id: text, set_id: text): Json
   intent: build the summary of one of the custom story acts
   -- Quest-select portraits use the roster art base, not the blueprint id.
-  jsonout.json_obj(concat(summary_head_pairs(mission_id, set_id, custom_story_set_hash(), custom_story_summary_act_for(mission_id), custom_story_summary_chapter_for(mission_id), custom_story_summary_mission_for(mission_id), custom_story_summary_name_for(mission_id), custom_story_summary_description_for(mission_id)), summary_tail_pairs(mission_id, "normal", 1, 2, custom_story_summary_image_for(mission_id), build_custom_story_dialogue_sets())))
+  if is_imported_story(mission_id) then
+    let st: Json = load_compiled_story_part(mission_id, "meta")
+    let dtab: Json = build_dialogue_sets_for(mission_id)
+    jsonout.json_obj(concat(summary_head_pairs(mission_id, set_id, custom_story_set_hash(), story_int(st, "act", 1), story_int(st, "chapterSlot", story_int(st, "chapter", 1)), story_int(st, "mission", 1), story_text(st, "friendlyName", mission_id), story_text(st, "description", "")), summary_tail_pairs(mission_id, "normal", 1, 2, story_text(st, "portraitImage", ""), dtab)))
+  else
+    jsonout.json_obj(concat(summary_head_pairs(mission_id, set_id, custom_story_set_hash(), custom_story_summary_act_for(mission_id), custom_story_summary_chapter_for(mission_id), custom_story_summary_mission_for(mission_id), custom_story_summary_name_for(mission_id), custom_story_summary_description_for(mission_id)), summary_tail_pairs(mission_id, "normal", 1, 2, custom_story_summary_image_for(mission_id), build_custom_story_dialogue_sets())))
+  end
 end
 
 function challenge_summary(mission_id: text, set_id: text): Json
@@ -2702,11 +2822,21 @@ end
 function map_with_scenery(map: Json, qid: text): Json
   intent: pad a story board and place its authored scenery pieces on the padded tiles
   let dim: integer = quest_dim_for(qid)
-  if not is_custom_story_qid(qid) or dim > 5 then
+  if not is_custom_story_qid(qid) or dim > 8 then
     map
   else
     jsonout.obj_set(jsonout.obj_set(map, "grid", padded_grid(map, dim, qid)), "gridDimension", jsonout.json_int(dim + scenery_pad()))
   end
+end
+
+function build_imported_story_map(qid: text): Json
+  intent: build the base map object for an imported story JSON mission
+  let st: Json = load_compiled_story_part(qid, "board")
+  let dim: integer = story_int(st, "dim", 5)
+  let wcount: integer = story_int(st, "walkableCount", 1)
+  let grid: Json = if jsonout.obj_has(st, "grid") then jsonout.obj_get(st, "grid") else jsonout.json_list([]) end
+  let path: Json = if jsonout.obj_has(st, "path") then jsonout.obj_get(st, "path") else jsonout.json_list([]) end
+  jsonout.json_obj([pair_text("hash", "qm_" ++ qid), pair_int("v", 1), pair_text("mapHash", "qm_" ++ qid), pair_int("gridDimension", dim), jsonout.json_pair("grid", grid), pair_int("walkableCount", wcount), pair_int("visibleWalkableCount", wcount), jsonout.json_pair("pathData", jsonout.json_list([jsonout.json_obj([jsonout.json_pair("path", path)])])), pair_int("overrideZoom", 0)])
 end
 
 public function build_quest_map(qid: text): Json
@@ -2716,7 +2846,9 @@ end
 
 function build_quest_map_base(qid: text): Json
   intent: build the quest map for a quest id
-  if qid == custom_story_act3_qid() then
+  if is_imported_story(qid) then
+    build_imported_story_map(qid)
+  else if qid == custom_story_act3_qid() then
     build_custom_story_act3_map()
   else if qid == custom_story_standalone_qid() then
     build_custom_story_standalone_map()
@@ -2731,19 +2863,18 @@ function build_quest_map_base(qid: text): Json
   end
 end
 
+public function build_quest_enemy_custom(map_override: text, tod_index: integer, key: text, is_final_boss: boolean, custom_level: integer, custom_ai: text): Json
+  intent: build a quest battle enemy using optional per-node level and AI overrides
+  let selected_map: text = if map_override == "" then arena_level() else map_override end
+  let selected_tod: integer = if tod_index < 0 then arena_tod_index() else tod_index end
+  let lvl: integer = if custom_level > 0 then custom_level else enemy_level(is_final_boss) end
+  let ai: text = if custom_ai != "" then custom_ai else enemy_ai_profile(is_final_boss) end
+  jsonout.json_obj([pair_text("key", key), pair_text("entityType", "boss"), pair_text("parentEntityType", "boss"), pair_bool("isFinalBoss", is_final_boss), jsonout.json_pair("characters", jsonout.json_list([jsonout.json_text(key)])), pair_int("rank", 1), pair_int("level", lvl), pair_int("sig_lvl", 0), pair_int("flvl", 0), pair_int("aiType", 0), pair_text("aiString", ai), pair_text("aiPer", enemy_ai_personality()), pair_text("mapOverride", selected_map), pair_int("todIndex", selected_tod)])
+end
+
 public function build_quest_enemy_for(map_override: text, tod_index: integer, key: text, is_final_boss: boolean): Json
   intent: build
-  let selected_map: text = if map_override == "" then
-  arena_level()
-else
-  map_override
-end
-  let selected_tod: integer = if tod_index < 0 then
-  arena_tod_index()
-else
-  tod_index
-end
-  jsonout.json_obj([pair_text("key", key), pair_text("entityType", "boss"), pair_text("parentEntityType", "boss"), pair_bool("isFinalBoss", is_final_boss), jsonout.json_pair("characters", jsonout.json_list([jsonout.json_text(key)])), pair_int("rank", 1), pair_int("level", enemy_level(is_final_boss)), pair_int("sig_lvl", 0), pair_int("flvl", 0), pair_int("aiType", 0), pair_text("aiString", enemy_ai_profile(is_final_boss)), pair_text("aiPer", enemy_ai_personality()), pair_text("mapOverride", selected_map), pair_int("todIndex", selected_tod)])
+  build_quest_enemy_custom(map_override, tod_index, key, is_final_boss, 0, "")
 end
 
 public function build_quest_enemy(map_override: text, tod_index: integer): Json
@@ -2787,7 +2918,10 @@ end
 
 function revealed_tiles_for(qid: text): Json
   intent: build
-  if is_custom_story_qid(qid) then
+  if is_imported_story(qid) then
+    let st: Json = imported_story(qid)
+    if not jsonout.is_null(st) and jsonout.obj_has(st, "revealed") then jsonout.obj_get(st, "revealed") else jsonout.json_list([]) end
+  else if is_custom_story_qid(qid) then
   if qid == custom_story_act3_qid() then jsonout.json_list([vec2(0, 2), vec2(1, 2), vec2(2, 1), vec2(2, 3), vec2(3, 2)]) else if qid == custom_story_standalone_qid() then jsonout.json_list([vec2(0, 2), vec2(1, 2), vec2(2, 2), vec2(3, 2), vec2(4, 2)]) else if qid == custom_story_motormaster_qid() then jsonout.json_list([vec2(2, 1), vec2(2, 2), vec2(1, 2), vec2(3, 2), vec2(2, 3), vec2(2, 4)]) else jsonout.json_list([vec2(0, 1), vec2(1, 1), vec2(2, 1), vec2(3, 1)]) end
 else if qid == challenge_qid() then
   challenge_walkable_tiles()
@@ -2808,9 +2942,9 @@ public function build_quest_progression(qid: text, start_x: integer, start_y: in
   build_quest_progression_with_cleared(qid, start_x, start_y, team, jsonout.json_list([]))
 end
 
-function active_quest_instance(qid: text, set_id: text, qmap: Json, progression: Json): Json
-  intent: build the running instance of an active quest with its progression fields copied up
-  let base_instance: Json = jsonout.json_obj([pair_text("id", qid), pair_text("qid", qid), pair_int("index", 0), pair_int("instanceIndex", 0), pair_int("phase", 0), pair_int("startTime", 0), pair_int("expiryTime", 0), jsonout.json_pair("data", build_quest_summary(qid, set_id)), jsonout.json_pair("map", qmap)])
+function active_quest_instance_with_summary(qid: text, set_id: text, qmap: Json, progression: Json, summary: Json): Json
+  intent: build the running instance of an active quest with prebuilt summary and progression fields
+  let base_instance: Json = jsonout.json_obj([pair_text("id", qid), pair_text("qid", qid), pair_int("index", 0), pair_int("instanceIndex", 0), pair_int("phase", 0), pair_int("startTime", 0), pair_int("expiryTime", 0), jsonout.json_pair("data", summary), jsonout.json_pair("map", qmap)])
   let nested_instance: Json = jsonout.obj_set(base_instance, "progression", progression)
   jsonout.obj_set(jsonout.obj_set(jsonout.obj_set(jsonout.obj_set(jsonout.obj_set(jsonout.obj_set(nested_instance, "version", jsonout.obj_get(progression, "version")), "currentPos", jsonout.obj_get(progression, "currentPos")), "cleared", jsonout.obj_get(progression, "cleared")), "previouslyCleared", jsonout.obj_get(progression, "previouslyCleared")), "revealed", jsonout.obj_get(progression, "revealed")), "users", jsonout.obj_get(progression, "users"))
 end
@@ -2818,8 +2952,9 @@ end
 function build_active_quest_at(qid: text, set_id: text, team: a list of text, start_x: integer, start_y: integer, cleared: Json): Json
   intent: build the active quest record for a quest at a position
   let qmap: Json = build_quest_map(qid)
-  let instance: Json = active_quest_instance(qid, set_id, qmap, build_quest_progression_with_cleared(qid, start_x, start_y, team, cleared))
-  jsonout.json_obj([pair_text("uniqueId", qid), pair_text("qid", qid), pair_text("id", qid), pair_text("category", "PvE"), pair_text("mode", "PvE"), pair_text("setId", set_id), pair_text("hash", quest_set_hash_for(qid)), pair_int("phase", 0), jsonout.json_pair("data", build_quest_summary(qid, set_id)), jsonout.json_pair("map", qmap), jsonout.json_pair("progression", jsonout.json_obj([])), jsonout.json_pair("instances", jsonout.json_list([instance]))])
+  let summary: Json = build_quest_summary(qid, set_id)
+  let instance: Json = active_quest_instance_with_summary(qid, set_id, qmap, build_quest_progression_with_cleared(qid, start_x, start_y, team, cleared), summary)
+  jsonout.json_obj([pair_text("uniqueId", qid), pair_text("qid", qid), pair_text("id", qid), pair_text("category", "PvE"), pair_text("mode", "PvE"), pair_text("setId", set_id), pair_text("hash", quest_set_hash_for(qid)), pair_int("phase", 0), jsonout.json_pair("data", summary), jsonout.json_pair("map", qmap), jsonout.json_pair("progression", jsonout.json_obj([])), jsonout.json_pair("instances", jsonout.json_list([instance]))])
 end
 
 public function build_active_quest(qid: text, set_id: text, team: a list of text): Json
@@ -2907,13 +3042,27 @@ record MoveStep
   completed: boolean
 end
 
+function movedir_battle_enemy(step: MoveStep, encounter: QuestEncounter): Json
+  intent: build battleEnemy matching imported node overrides when present
+  let imp: Json = if is_imported_story(step.qid) then imported_encounter_node(step.qid, step.next_x, step.next_y) else jsonout.json_null() end
+  if not jsonout.is_null(imp) then
+    let arena_name: text = story_text(imp, "arena", "chicago")
+    let arena_tod: integer = story_int(imp, "arenaTod", 0)
+    let lvl: integer = story_int(imp, "enemyLevel", 0)
+    let ai: text = story_text(imp, "aiProfile", "")
+    build_quest_enemy_custom(arena_name, arena_tod, encounter.key, encounter.final_boss, lvl, ai)
+  else
+    let battle_arena: BoardTerrain = if is_custom_story_qid(step.qid) then encounter_arena_for(step.qid, step.next_x, "chicago", 0) else encounter_arena_for(step.qid, step.next_x, "", -1) end
+    build_quest_enemy_for(battle_arena.theme, battle_arena.tod, encounter.key, encounter.final_boss)
+  end
+end
+
 function movedir_results(step: MoveStep): a list of Json
   intent: list the move action and any battle action for a step
   let moved: Json = jsonout.json_obj([jsonout.json_pair("action", jsonout.json_obj([jsonout.json_pair("moveto", vec2(step.next_x, step.next_y))]))])
   if quest_has_encounter_at(step.qid, step.next_x, step.next_y) and not step.completed then
     let encounter: QuestEncounter = quest_encounter_at(step.qid, step.next_x, step.next_y)
-    let battle_arena: BoardTerrain = if is_custom_story_qid(step.qid) then encounter_arena_for(step.qid, step.next_x, "chicago", 0) else encounter_arena_for(step.qid, step.next_x, "", -1) end
-    let battle_enemy: Json = build_quest_enemy_for(battle_arena.theme, battle_arena.tod, encounter.key, encounter.final_boss)
+    let battle_enemy: Json = movedir_battle_enemy(step, encounter)
     let battle: Json = jsonout.json_obj([pair_int("x", step.next_x), pair_int("y", step.next_y), pair_bool("isFinalBoss", encounter.final_boss), jsonout.json_pair("battleEnemy", battle_enemy)])
     [moved, jsonout.json_obj([jsonout.json_pair("action", jsonout.json_obj([jsonout.json_pair("battle", battle)]))])]
   else

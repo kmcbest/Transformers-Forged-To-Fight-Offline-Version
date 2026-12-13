@@ -27,6 +27,7 @@ record ServerState
   team: a list of text
   positions: a list of Position
   active_qid: text
+  completed_quests: a list of text
 end
 
 record Roster
@@ -220,9 +221,23 @@ public function level_rewards_json(xp: integer): Json
   jsonout.json_obj([jsonout.json_pair("xp", jsonout.json_obj([pair_int("last_awarded_level", level), pair_int("prevLevelXp", level_xp_threshold(level)), pair_int("nextLevelXp", level_xp_threshold(level + 1))]))])
 end
 
+function xp_award_for(qid: text, is_final_boss: boolean, won: boolean): integer
+  intent: experience for one finished fight scaled by quest reward configuration
+  let cfg: Json = if qid != "" then gamedata.quest_reward_config(qid) else jsonout.json_obj([]) end
+  if not won then
+    if jsonout.obj_has(cfg, "xpLoss") then jsonout.as_int(jsonout.obj_get(cfg, "xpLoss")) else 40 end
+  else if is_final_boss and jsonout.obj_has(cfg, "xpBoss") then
+    jsonout.as_int(jsonout.obj_get(cfg, "xpBoss"))
+  else if jsonout.obj_has(cfg, "xpWin") then
+    jsonout.as_int(jsonout.obj_get(cfg, "xpWin"))
+  else
+    120
+  end
+end
+
 function xp_award(won: boolean): integer
   intent: experience for one finished fight
-  if won then 120 else 40 end
+  xp_award_for("", false, won)
 end
 
 public function xp_async_items(before: integer, after: integer): a list of Json
@@ -239,13 +254,18 @@ public function xp_async_items(before: integer, after: integer): a list of Json
   items
 end
 
-function award_fight_xp(outcome: text): a list of Json
-  intent: add the experience a finished fight earns and return the async messages announcing it
+function award_fight_xp_for(qid: text, is_final_boss: boolean, outcome: text): a list of Json
+  intent: add quest-scaled experience for a finished fight and return async messages
   let won: boolean = uppercase(outcome) == "WON"
   if not won and uppercase(outcome) != "LOST" then return [] end
   let before: integer = player_xp()
-  add_player_xp(xp_award(won))
+  add_player_xp(xp_award_for(qid, is_final_boss, won))
   xp_async_items(before, player_xp())
+end
+
+function award_fight_xp(outcome: text): a list of Json
+  intent: add the experience a finished fight earns and return the async messages announcing it
+  award_fight_xp_for("", false, outcome)
 end
 
 function account_alliance_result(data: Json, path: text): Json
@@ -328,29 +348,37 @@ function parse_position(fields: a list of text): Position
   Position { qid: unwrap_or(get(fields, 1), ""), x: unwrap_or(to_integer(unwrap_or(get(fields, 2), "0")), 0), y: unwrap_or(to_integer(unwrap_or(get(fields, 3), "1")), 1), pending: unwrap_or(get(fields, 5), "0") == "1", completed: unwrap_or(get(fields, 6), "0") == "1", cleared: if joined == "" then [] else split(joined, ";") end }
 end
 
+function merge_completed_quests(raw: text, existing: a list of text): a list of text
+  intent: merge comma-separated completed quest ids without duplicates
+  mutable out: a list of text = existing
+  for cq in split(raw, ",") do
+    if cq != "" and not contains(out, cq) then set out = append(out, cq) end
+  end
+  out
+end
+
 function state_from_lines(lines: a list of text): ServerState
-  intent: rebuild the saved squad and quest positions from the state file lines
+  intent: rebuild the saved squad, quest positions and completed quests from the state file lines
   mutable team: a list of text = []
   mutable positions: a list of Position = []
   mutable active_qid: text = ""
+  mutable completed_quests: a list of text = []
   for line in lines do
     let fields: a list of text = split(line, "|")
     let kind: text = unwrap_or(get(fields, 0), "")
-    if kind == "S" and unwrap_or(get(fields, 1), "") != "" then
-      set team = split(unwrap_or(get(fields, 1), ""), ",")
-    else if kind == "A" then
-      set active_qid = unwrap_or(get(fields, 1), "")
-    else if kind == "Q" and parse_position(fields).qid != "" then
-      set positions = append(positions, parse_position(fields))
-    end
+    let val: text = unwrap_or(get(fields, 1), "")
+    if kind == "S" and val != "" then set team = split(val, ",")
+    else if kind == "A" then set active_qid = val
+    else if kind == "C" and val != "" then set completed_quests = merge_completed_quests(val, completed_quests)
+    else if kind == "Q" and parse_position(fields).qid != "" then set positions = append(positions, parse_position(fields)) end
   end
-  ServerState { team: team, positions: positions, active_qid: active_qid }
+  ServerState { team: team, positions: positions, active_qid: active_qid, completed_quests: completed_quests }
 end
 
 function load_state(): ServerState
-  intent: get the saved squad and quest positions or an empty state
+  intent: get the saved squad, quest positions and completed quests or an empty state
   if not file_exists(state_file()) then
-    ServerState { team: [], positions: [], active_qid: "" }
+    ServerState { team: [], positions: [], active_qid: "", completed_quests: [] }
   else
     state_from_lines(split(read_file(state_file()), "\n"))
   end
@@ -361,6 +389,7 @@ function save_state(state: ServerState): nothing
   create_dir(log_dir())
   mutable lines: a list of text = ["S|" ++ join(state.team, ",")]
   if state.active_qid != "" then set lines = append(lines, "A|" ++ state.active_qid) end
+  if length(state.completed_quests) > 0 then set lines = append(lines, "C|" ++ join(state.completed_quests, ",")) end
   for position in state.positions do
     set lines = append(lines, "Q|" ++ position.qid ++ "|" ++ to_text(position.x) ++ "|" ++ to_text(position.y) ++ "|1|" ++ if position.pending then "1" else "0" end ++ "|" ++ if position.completed then "1" else "0" end ++ "|" ++ join(position.cleared, ";"))
   end
@@ -375,13 +404,13 @@ end
 public function reset_saved_team(): nothing
   intent: reset
   let state: ServerState = load_state()
-  save_state(ServerState { team: [], positions: state.positions, active_qid: state.active_qid })
+  save_state(ServerState { team: [], positions: state.positions, active_qid: state.active_qid, completed_quests: state.completed_quests })
 end
 
 public function reset_quest_positions(): nothing
   intent: reset
   let state: ServerState = load_state()
-  save_state(ServerState { team: state.team, positions: [], active_qid: "" })
+  save_state(ServerState { team: state.team, positions: [], active_qid: "", completed_quests: [] })
 end
 
 function set_saved_team(team: a list of text): nothing
@@ -391,27 +420,36 @@ function set_saved_team(team: a list of text): nothing
   let resolved: a list of text = gamedata.resolve_team(team)
   if length(team) > 0 and resolved == team then
   let state: ServerState = load_state()
-  save_state(ServerState { team: resolved, positions: state.positions, active_qid: state.active_qid })
+  save_state(ServerState { team: resolved, positions: state.positions, active_qid: state.active_qid, completed_quests: state.completed_quests })
 end
 end
 
-function position_exists(qid: text): boolean
-  intent: check
-  for position in load_state().positions do
+function position_exists_in(state: ServerState, qid: text): boolean
+  intent: check whether a quest position exists in an already loaded state
+  for position in state.positions do
     if position.qid == qid then return true end
   end
   false
 end
 
-function position_for(qid: text): Position
-  intent: get
-  let state: ServerState = load_state()
+function position_exists(qid: text): boolean
+  intent: check
+  position_exists_in(load_state(), qid)
+end
+
+function position_for_in(state: ServerState, qid: text): Position
+  intent: read a quest position from an already loaded state
   for position in state.positions do
     if position.qid == qid then
   return position
 end
   end
   Position { qid: qid, x: gamedata.quest_start_x_for(qid), y: gamedata.quest_start_y_for(qid), pending: false, completed: false, cleared: [] }
+end
+
+function position_for(qid: text): Position
+  intent: get
+  position_for_in(load_state(), qid)
 end
 
 function set_position(position: Position): nothing
@@ -428,19 +466,19 @@ function set_position(position: Position): nothing
     end
   end
   if not replaced then set positions = append(positions, position) end
-  save_state(ServerState { team: state.team, positions: positions, active_qid: state.active_qid })
+  save_state(ServerState { team: state.team, positions: positions, active_qid: state.active_qid, completed_quests: state.completed_quests })
 end
 
 function activate_quest(qid: text): nothing
   intent: persist the quest selected by the most recent supported begin or move
   if not supported_quest_qid(qid) then return end
   let state: ServerState = load_state()
-  save_state(ServerState { team: state.team, positions: state.positions, active_qid: qid })
+  save_state(ServerState { team: state.team, positions: state.positions, active_qid: qid, completed_quests: state.completed_quests })
 end
 
 function supported_quest_qid(qid: text): boolean
   intent: check whether a quest has an authored board in this server
-  qid == "1.1.1" or qid == gamedata.challenge_qid() or qid == gamedata.custom_story_qid() or qid == gamedata.custom_story_act2_qid() or qid == gamedata.custom_story_act3_qid() or qid == gamedata.custom_story_standalone_qid() or qid == gamedata.custom_story_motormaster_qid()
+  qid == "1.1.1" or qid == gamedata.challenge_qid() or gamedata.is_custom_story_qid(qid)
 end
 
 function roster_file(): text
@@ -2201,16 +2239,18 @@ end
 
 function is_custom_story(qid: text): boolean
   intent: check whether the quest is one of the custom story acts
-  qid == gamedata.custom_story_qid() or qid == gamedata.custom_story_act2_qid() or qid == gamedata.custom_story_act3_qid() or qid == gamedata.custom_story_standalone_qid() or qid == gamedata.custom_story_motormaster_qid()
+  gamedata.is_custom_story_qid(qid)
 end
 
 function begin_position(qid: text): Position
-  intent: save the quest start position keeping earlier progress and return it
+  intent: save the quest start position keeping earlier progress and resetting after a finished final boss run
   let previous: Position = position_for(qid)
-  let preserve_progress: boolean = position_exists(qid) and gamedata.quest_is_walkable(qid, previous.x, previous.y)
+  let finished_boss: boolean = previous.completed and gamedata.quest_encounter_at(qid, previous.x, previous.y).final_boss
+  let preserve_progress: boolean = position_exists(qid) and gamedata.quest_is_walkable(qid, previous.x, previous.y) and not finished_boss
   let begin_x: integer = if preserve_progress then previous.x else gamedata.quest_start_x_for(qid) end
   let begin_y: integer = if preserve_progress then previous.y else gamedata.quest_start_y_for(qid) end
-  let begun: Position = Position { qid: qid, x: begin_x, y: begin_y, pending: previous.pending and preserve_progress, completed: previous.completed and preserve_progress, cleared: previous.cleared }
+  let cleared_list: a list of text = if preserve_progress then previous.cleared else [] end
+  let begun: Position = Position { qid: qid, x: begin_x, y: begin_y, pending: previous.pending and preserve_progress, completed: previous.completed and preserve_progress, cleared: cleared_list }
   set_position(begun)
   activate_quest(qid)
   begun
@@ -2293,18 +2333,22 @@ function position_after_win(position: Position, effective_qid: text): Position
   Position { qid: position.qid, x: position.x, y: position.y, pending: if clears then false else position.pending end, completed: if clears then true else position.completed end, cleared: cleared }
 end
 
-function record_win(submitted: text): nothing
-  intent: save every position after applying a won match
+function record_win(submitted: text, is_final_boss: boolean): nothing
+  intent: save every position and record story quest completion after applying a won match
   let state: ServerState = load_state()
   let effective_qid: text = if submitted == "" then state.active_qid else normalize_qid(submitted) end
   mutable positions: a list of Position = []
+  mutable completed_quests: a list of text = state.completed_quests
   for position in state.positions do
     let point: text = to_text(position.x) ++ "," ++ to_text(position.y)
     let first_clear: boolean = position.pending and effective_qid != "" and position.qid == effective_qid and not contains(position.cleared, point)
     if first_clear then update_inventory_count("repair_kit", 1) end
     set positions = append(positions, position_after_win(position, effective_qid))
   end
-  save_state(ServerState { team: state.team, positions: positions, active_qid: state.active_qid })
+  if is_final_boss and effective_qid != "" and not contains(completed_quests, effective_qid) then
+    set completed_quests = append(completed_quests, effective_qid)
+  end
+  save_state(ServerState { team: state.team, positions: positions, active_qid: state.active_qid, completed_quests: completed_quests })
 end
 
 function resolved_outcome(req: Json): text
@@ -2357,24 +2401,32 @@ function resolved_envelope(path: text, btxt: text, outcome: text, quest_items: a
   if length(items) > 0 then spaced_envelope_async(jsonout.json_obj([]), items) else "" end
 end
 
-function resolve_match_response(path: text, btxt: text): text
-  intent: record a won quest match and report the outcome to the pvp reconciliation
-  let req: Json = request_object(btxt)
-  let outcome: text = resolved_outcome(req)
-  let won: boolean = uppercase(outcome) == "WON"
-  let state_before: ServerState = load_state()
-  let effective_qid: text = if json_text_or(req, "qid", "") == "" then state_before.active_qid else normalize_qid(json_text_or(req, "qid", "")) end
-  -- the async is built from the position BEFORE the win clears it
-  -- the client keys its active quests by the instance id ("2.1.1-0"): send the id back as it was submitted
-  let wire_qid: text = if json_text_or(req, "qid", "") != "" then json_text_or(req, "qid", "") else effective_qid ++ "-0" end
-  let async_items: a list of Json = if effective_qid != "" and (won or uppercase(outcome) == "LOST") then match_resolved_async(effective_qid, wire_qid, json_text_or(req, "id", ""), won) else [] end
-  if won then record_win(json_text_or(req, "qid", "")) end
-  let xp_items: a list of Json = concat(award_fight_xp(outcome), upgrades.award_fight_drop(won))
+function is_encounter_boss_now(qid: text): boolean
+  intent: check whether the current position in a quest holds the final boss
+  if qid == "" then false else gamedata.quest_encounter_at(qid, position_for(qid).x, position_for(qid).y).final_boss end
+end
+
+function report_pvp_match_outcome(path: text, outcome: text): nothing
+  intent: forward match outcome to P2P match reconciliation when applicable
   let peer: text = peer_key(path)
   let m: Match = match_for_peer(peer)
   if m.match_id != "" and outcome != "" then
     report_result_at(m.match_id, peer, normalize_outcome(outcome), current_time_ms())
   end
+end
+
+function resolve_match_response(path: text, btxt: text): text
+  intent: record a won quest match and report the outcome to the pvp reconciliation
+  let req: Json = request_object(btxt)
+  let outcome: text = resolved_outcome(req)
+  let won: boolean = uppercase(outcome) == "WON"
+  let req_qid: text = json_text_or(req, "qid", "")
+  let effective_qid: text = if req_qid == "" then load_state().active_qid else normalize_qid(req_qid) end
+  let is_boss_fight: boolean = is_encounter_boss_now(effective_qid)
+  let async_items: a list of Json = if effective_qid != "" and (won or uppercase(outcome) == "LOST") then match_resolved_async(effective_qid, if req_qid != "" then req_qid else effective_qid ++ "-0" end, json_text_or(req, "id", ""), won) else [] end
+  if won then record_win(req_qid, is_boss_fight) end
+  let xp_items: a list of Json = concat(award_fight_xp_for(effective_qid, is_boss_fight, outcome), upgrades.award_fight_drop_for(effective_qid, is_boss_fight, won))
+  report_pvp_match_outcome(path, outcome)
   resolved_envelope(path, btxt, outcome, if contains_text(path, "/quests_fight") then async_items else [] end, xp_items)
 end
 
@@ -3172,12 +3224,47 @@ function ave_dynamic(path: text, p: text, btxt: text): text
   else "" end
 end
 
+function story_progress_entry_in(state: ServerState, qid: text, unlocked: boolean, completed: boolean): Json
+  intent: encode one story quest progression entry using preloaded state
+  let has_pos: boolean = position_exists_in(state, qid)
+  let cleared_list: Json = if has_pos then cleared_json(position_for_in(state, qid).cleared) else jsonout.json_list([]) end
+  let cleared_cnt: integer = if has_pos then length(position_for_in(state, qid).cleared) else 0 end
+  jsonout.json_obj([pair_bool("unlocked", unlocked), pair_bool("completed", completed), pair_bool("mastered", completed), jsonout.json_pair("cleared", cleared_list), pair_int("visibleClearedCount", cleared_cnt)])
+end
+
+function canned_event_progression(): Json
+  intent: read the canned Event progression block for quest-progression
+  let canned_path: text = path_join(gamedata.resp_dir(), "GET__quests_quest-progression.json")
+  if not file_exists(canned_path) then return jsonout.json_obj([]) end
+  let base_res: Json = jsonout.obj_get(jsonout.parse_json(read_file(canned_path)), "result")
+  if jsonout.obj_has(base_res, "Event") then jsonout.obj_get(base_res, "Event") else jsonout.json_obj([]) end
+end
+
+public function quest_progression_response(): text
+  intent: dynamically compute Story progression so each chapter unlocks only after completing the previous mission
+  let state: ServerState = load_state()
+  let completed_list: a list of text = state.completed_quests
+  mutable story_pairs: a list of Pair = [jsonout.json_pair("1.1.1", story_progress_entry_in(state, "1.1.1", true, contains(completed_list, "1.1.1")))]
+  mutable prev_completed: boolean = true
+  mutable idx: integer = 0
+  let unlock_all: boolean = gamedata.story_unlock_all()
+  for qid in gamedata.story_progression_order() do
+    let is_unlocked: boolean = if unlock_all or idx == 0 then true else prev_completed end
+    let is_completed: boolean = contains(completed_list, qid)
+    set story_pairs = append(story_pairs, jsonout.json_pair(qid, story_progress_entry_in(state, qid, is_unlocked, is_completed)))
+    set prev_completed = is_completed
+    set idx = idx + 1
+  end
+  compact_envelope(jsonout.json_obj([jsonout.json_pair("Story", jsonout.json_obj(story_pairs)), jsonout.json_pair("Event", canned_event_progression())]))
+end
+
 function quest_dynamic(path: text, p: text, btxt: text): text
   intent: encode
   let raid_reply: text = raid_dynamic(path, p, btxt)
   let ave_reply: text = if raid_reply == "" then ave_dynamic(path, p, btxt) else "" end
   if raid_reply != "" then raid_reply
   else if ave_reply != "" then ave_reply
+  else if ends_with(p, "/quests/quest-progression") then quest_progression_response()
   else if contains_text(p, "/quests/quest-begin/") then quest_begin_response(p, btxt)
   else if contains_text(p, "/quests/quest-movedir/") then movedir_response(p)
   else if contains_text(p, "/matches/resolve-match/") then resolve_match_response(path, btxt)

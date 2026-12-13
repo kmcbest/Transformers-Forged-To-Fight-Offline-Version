@@ -106,6 +106,28 @@
       "arena": {
         "vary": true
       }
+    },
+    "2.5.1": {
+      "theme": "primordial",
+      "todIndex": 3,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "mine",
+          "karnak"
+        ]
+      }
+    },
+    "2.6.1": {
+      "theme": "ruinedcity",
+      "todIndex": 2,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "rust",
+          "chicago"
+        ]
+      }
     }
   }
 }

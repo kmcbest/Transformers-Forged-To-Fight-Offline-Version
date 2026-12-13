@@ -289,13 +289,70 @@ public function win_drop(wins: integer): a list of text
   [gamedata.ore_id("generic", 1), gamedata.ore_id("generic", 1), gamedata.ore_id("generic", 2), gamedata.ore_id(name, 1), gamedata.spark_id(name, spark_tier)]
 end
 
-public function award_fight_drop(won: boolean): a list of Json
-  intent: add the items a won fight drops and return the async message that shows them in the client
+function cfg_int(cfg: Json, key: text, fallback: integer): integer
+  intent: read an integer reward config field with fallback
+  if jsonout.obj_has(cfg, key) then jsonout.as_int(jsonout.obj_get(cfg, key)) else fallback end
+end
+
+function cfg_bool(cfg: Json, key: text, fallback: boolean): boolean
+  intent: read a boolean reward config field with fallback
+  if jsonout.obj_has(cfg, key) then jsonout.as_bool(jsonout.obj_get(cfg, key)) else fallback end
+end
+
+function ore_drops_for(name: text, cfg: Json): a list of text
+  intent: build Ore-13 drops from a quest reward config
+  let max_tier: integer = max(1, min(5, cfg_int(cfg, "oreTierMax", 2)))
+  let low_tier: integer = max(1, max_tier - 1)
+  let count: integer = max(1, min(10, cfg_int(cfg, "oreCount", 4)))
+  mutable items: a list of text = []
+  mutable i: integer = 0
+  while i < count do
+    let item_id: text = if i % 3 == 0 then gamedata.ore_id(name, low_tier) else if i == count - 1 then gamedata.ore_id("generic", max_tier) else gamedata.ore_id("generic", low_tier) end
+    set items = append(items, item_id)
+    set i = i + 1
+  end
+  items
+end
+
+function spark_drops_for(name: text, cfg: Json, is_final_boss: boolean): a list of text
+  intent: build Spark and optional boss bonus drops from a quest reward config
+  let max_ore_tier: integer = max(1, min(5, cfg_int(cfg, "oreTierMax", 2)))
+  let spark_tier: integer = max(1, min(4, cfg_int(cfg, "sparkTier", 1)))
+  let spark_count: integer = max(1, min(4, cfg_int(cfg, "sparkCount", 1)))
+  mutable items: a list of text = []
+  mutable s: integer = 0
+  while s < spark_count do
+    set items = append(items, gamedata.spark_id(name, spark_tier))
+    set s = s + 1
+  end
+  if is_final_boss and cfg_bool(cfg, "bossBonusSpark", true) then
+    set items = append(items, gamedata.ore_id("generic", max_ore_tier))
+    set items = append(items, gamedata.spark_id(name, min(4, spark_tier + 1)))
+  end
+  items
+end
+
+public function win_drop_for(qid: text, is_final_boss: boolean, wins: integer): a list of text
+  intent: build quest-scaled Ore-13 and Spark drops for a won fight
+  let cfg: Json = if qid != "" then gamedata.quest_reward_config(qid) else jsonout.json_obj([]) end
+  if jsonout.obj_keys_count(cfg) == 0 then return win_drop(wins) end
+  let classes: a list of text = gamedata.classes()
+  let name: text = gamedata.evo_class_name(unwrap_or(get(classes, wins % length(classes)), "braw"))
+  concat(ore_drops_for(name, cfg), spark_drops_for(name, cfg, is_final_boss))
+end
+
+public function award_fight_drop_for(qid: text, is_final_boss: boolean, won: boolean): a list of Json
+  intent: add the quest-scaled items a won fight drops and return the client refresh message
   if not won then return [] end
   let wins: integer = win_count()
-  change_counts([], win_drop(wins), wins + 1)
+  change_counts([], win_drop_for(qid, is_final_boss, wins), wins + 1)
   let result: Json = jsonout.json_obj([jsonout.json_pair("updates", jsonout.json_obj([jsonout.json_pair("inventory", inventory_json())])), jsonout.json_pair("deletes", jsonout.json_obj([]))])
   [jsonout.json_obj([pair_text("component", "BCGManager"), pair_text("channel", ""), pair_text("message", "redeem-ebp"), jsonout.json_pair("payload", jsonout.json_obj([jsonout.json_pair("result", result)]))])]
+end
+
+public function award_fight_drop(won: boolean): a list of Json
+  intent: add the items a won fight drops and return the async message that shows them in the client
+  award_fight_drop_for("", false, won)
 end
 
 public function grant_items(gained: a list of text): a list of Json

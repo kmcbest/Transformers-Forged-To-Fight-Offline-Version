@@ -254,4 +254,22 @@ python tools\build_standalone_1_0.py
    - **无缝复用逆向 JSON 剧本 + 锁血不死**：`tools/run_pc_autotest.py` 直接读取 `E:\Agent\TFTF\tools\autotest_scenarios\*.json`，翻译为 `autotest.txt`（支持双人并行 `p0_script`/`p1_script`、`invincible_dummy`/`player_invincible` 锁血防打死且保留真实伤害跳字与 DoT 跳数），在无头模式（`-batchmode -nographics`）下 ~30s/剧本自动验收 `[AUTOTEST_HIT]`/`[AUTOTEST_BUFF]`/`[AUTOTEST_DOT]` 断言；GUI 模式（`--gui`）读完配置自删且演完保持窗口不自动退出。
    - **实测验收进度**：三金丝雀 9 个逆向核心 JSON 剧本无头跑通 **7/9 直接 PASS**（含 `canary_arcee`、`arcee_test_sp3_snipe`、`ironhide_cin_test_01/03/04`、`motormaster_test_02/03`），剩余 2 个仅为 3.1.0/9.2.0 动作动画时长微差（`WAIT:900`）与 SP2 暴击率小概率掷骰差异；同时 `Unity.exe` 批量编译一律加 `WaitForExit(60000)` 硬超时防编译报错卡死。
 
+### 6.7 通用剧情导入器、逐关进度解锁与 Legible 42 秒卡死避坑记录（2026-12-13）
+本轮在 `kmcfe` 上打通了**零 LLM 消耗的通用剧情导入管线（`tools/import_story.py`）**、**按章逐关顺序解锁与掉落缩放引擎**、以及 **`--unlock-all` / `--progression` 模式切换**，并排查根治了一次严重的 **`legible` 解释器 42 秒阻塞导致登录缓慢与基地界面卡死**事故：
+
+1. **通用 Story JSON 导入管线与分幕槽位映射**：
+   - `tools/import_story.py` 校验 `Server/data/stories/*.json`（棋盘链接自动对称化、BFS 可达性校验、64 战斗角色 + `fte_marissa_t1` 蓝图白名单、`art_base` 头像映射），自动调用 `gen_story_scenery.layout()` 生成不遮挡路点的 3D 棋盘布景，并输出 `quest_terrain.json`、`story_scenery.json`、`GET__quests_quest-list.json`、`GET__quests_quest-progression.json`。
+   - **Act 2 分幕槽位坑点（`chapterSlot` 密集编号）**：客户端 UI 按 `Act -> Chapter(1..N)` 顺序排版；若 Act 2 直接把 `chapter` 填成 `5`，会导致 Act 2 前面出现 1～4 空章节槽位。导入器按每个 Act 内章节出现顺序生成密集 `chapterSlot`（`2.5.1 -> slot 1`、`2.6.1 -> slot 2`），完美对齐 UI。
+   - **顺序解锁与养成掉落**：`fakeserver.lbl` 在 `.fakeserver-state` 中新增 `C|<completed_quests>` 持久化，仅在击败 `final_boss` 后写入完成记录并解锁下一关；`upgrades.lbl` 与 `xp_award_for` 按各关 `questRewards` 动态发放 XP、Ore-13 与 Sparks；同时支持 `--unlock-all`（全解锁测试模式）与 `--progression`（严格顺序养成模式）一键切换。
+2. **核心大坑：`legible` 解释器无缓存重复解析单体 JSON 导致 42 秒阻塞（登录慢+基地卡死）**：
+   - **实机故障现象**：打包上 MuMu 模拟器后，登录过程极其漫长，进入基地界面后完全卡死。抓取 `logcat` 发现客户端向 `http://127.0.0.1:8080/quests/quest-active` 发出请求后 25 秒 `Read Timed out`，随后无限 `retry=1/2/3/4...`，连带 `[ALLIANCEMESH]` 与 `[AVEMESH]` 超时；查看设备侧 `/sdcard/Android/data/com.tftf.revival/files/tftf/server.log` 发现，其他接口均为 `20~300 ms`，唯独 `GET /quests/quest-active`（存档中有进行中的 `ave-master` 行动 `.fakeserver-ave.json`）每次耗时 **41.86~42.0 秒**。
+   - **根本原因**：`legible` 是无 JIT 的树遍历解释器且没有模块级内存缓存，而本地 HTTP 服务为单线程处理；此前将所有导入剧情的棋盘网格、遭遇节点和对话表全部塞进一个 **`37,903` 字节的 `custom_stories.json`**，且 `is_imported_story(qid)`、`quest_dim_for`、`quest_has_encounter_at`、`revealed_tiles_for` 等底层高频查询每次都整份读盘并重跑 `jsonout.parse_json`。一次 `quest-active` 触发了近 30 次全量读盘+解析，在 Android `/sdcard` FUSE 慢 I/O 与指令转译下直接放大到 42 秒，彻底堵死单线程服务队列。
+   - **避坑铁律与根治方案**：
+     1. **严禁在 `.lbl` 热路径里加载/解析大单体 JSON**（如 `38KB+` 集合文件），且**绝不能让内置关卡查询触碰外置 JSON**。
+     2. **索引与正文按职责拆表**：`import_story.py` 改为只生成超轻量索引 `Server/data/custom_stories_index.json`（<1KB，仅含 `unlockAll`、`progressionOrder`、`importedQids`、`questRewards`）与按章节隔离的 `Server/data/stories_compiled/<qid>.{meta,board,dialogue}.json`，同时清理旧 `custom_stories.json`（并在 `tools/repack_server_zip.py` 中主动剔除旧 ZIP 残留）。
+     3. **零读盘快路径（`is_builtin_quest`）**：在 `gamedata.lbl` 的 `is_imported_story(qid)` 最前方优先做纯内存字符串判定内置 ID（`1.1.1`、`1.1.2`、`2.1.1`~`2.4.1` 直接返回 `false`），其余 ID 仅先执行一次 `file_exists(...meta.json)`（`stat` 系统调用，零 JSON 解析）；同时合并 `custom_story_summary` 与 `build_active_quest_at` 的重复读取，`quest_progression_response()` 改为单次 `load_state()` 复用。
+   - **实测优化效果**：PC 端 `legible.exe` 单次耗时 `is_imported_story("1.1.1")` `61ms -> 0ms`、`build_quest_begin("2.1.1")` `1182ms -> 72ms`、`build_quest_begin("2.5.1")` `2244ms -> 69ms`、`ave.progression+active` `1249ms -> 128ms`、`quest-progression` `1163ms -> 10ms`；`test_ave.lbl` 23/23 全绿仅 6.6s，`test_fakeserver.lbl` 47 项功能测试全绿，新版 `EXPECTED_SERVER_REV = "v7-story-split-perf-fix"` 已随固定输出路径 `build/tftf-revival-1.0-standalone-arm64.apk` 打包完毕。
+   - **完整架构分析、去 Legible 演进路线与短期薄壳开发铁律**：详见独立技术文档 [SERVER_ARCHITECTURE_AND_LEGIBLE_RULES.md](SERVER_ARCHITECTURE_AND_LEGIBLE_RULES.md) 及仓库根目录 [AGENTS.md](AGENTS.md)。
+
+
 

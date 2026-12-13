@@ -409,23 +409,31 @@ function test_quest_list_slots_fit_client_summary_tables(): boolean
   ok
 end
 
+function sequential_unlock_after_211_ok(): boolean
+  intent: verify beating 2.1.1 unlocks 2.2.1 while keeping 2.3.1 locked
+  fakeserver.dynamic("/quests/quest-begin/2.1.1", "\{\}")
+  fakeserver.dynamic("/quests/quest-movedir/2.1.1-0/1/0", "")
+  resolve("\{\"results\":\{\"result\":\"WON\"\},\"qid\":\"2.1.1-0\"\}")
+  fakeserver.dynamic("/quests/quest-movedir/2.1.1-0/1/0", "")
+  resolve("\{\"results\":\{\"result\":\"WON\"\},\"qid\":\"2.1.1-0\"\}")
+  fakeserver.dynamic("/quests/quest-movedir/2.1.1-0/1/0", "")
+  resolve("\{\"results\":\{\"result\":\"WON\"\},\"qid\":\"2.1.1-0\"\}")
+  let story_after: Json = jsonout.obj_get(result(fakeserver.dynamic("/quests/quest-progression", "")), "Story")
+  jsonout.as_bool(jsonout.obj_get(jsonout.obj_get(story_after, "2.1.1"), "completed")) and jsonout.as_bool(jsonout.obj_get(jsonout.obj_get(story_after, "2.2.1"), "unlocked")) and not jsonout.as_bool(jsonout.obj_get(jsonout.obj_get(story_after, "2.3.1"), "unlocked"))
+end
+
 function test_every_custom_story_quest_is_unlocked_by_progression(): boolean
   intent: test
-  -- QuestSummary._unlocked is only ever set from /quests/quest-progression.
-  -- A custom story quest listed without an unlocked entry stays locked behind
-  -- "Unlock by completing the preceding Mission" for good.
-  let story: Json = jsonout.obj_get(result(fakeserver.resolve_response("GET", "/quests/quest-progression").body), "Story")
-  let sets: a list of Json = jsonout.list_items(result(fakeserver.resolve_response("GET", "/quests/quest-list").body))
-  mutable ok: boolean = true
-  for quest_set in sets do
-    for quest in jsonout.list_items(jsonout.obj_get(quest_set, "availableQuests")) do
-      let qid: text = jsonout.as_text(jsonout.obj_get(quest, "id"))
-      if starts_with(qid, "2.") then
-        set ok = ok and jsonout.obj_has(story, qid) and jsonout.as_bool(jsonout.obj_get(jsonout.obj_get(story, qid), "unlocked"))
-      end
-    end
+  fakeserver.reset_quest_positions()
+  let story_initial: Json = jsonout.obj_get(result(fakeserver.dynamic("/quests/quest-progression", "")), "Story")
+  let first_ok: boolean = jsonout.as_bool(jsonout.obj_get(jsonout.obj_get(story_initial, "2.1.1"), "unlocked"))
+  if gamedata.story_unlock_all() then
+    return first_ok and jsonout.as_bool(jsonout.obj_get(jsonout.obj_get(story_initial, "2.5.1"), "unlocked")) and jsonout.as_bool(jsonout.obj_get(jsonout.obj_get(story_initial, "2.6.1"), "unlocked"))
   end
-  ok
+  let initial_ok: boolean = first_ok and not jsonout.as_bool(jsonout.obj_get(jsonout.obj_get(story_initial, "2.2.1"), "unlocked"))
+  let unlocked_after: boolean = sequential_unlock_after_211_ok()
+  fakeserver.reset_quest_positions()
+  initial_ok and unlocked_after
 end
 
 function test_movedir_walks_full_board_after_wins(): boolean

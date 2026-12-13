@@ -1,0 +1,88 @@
+{
+  "unlockAll": true,
+  "progressionOrder": [
+    "2.1.1",
+    "2.2.1",
+    "2.3.1",
+    "2.3.2",
+    "2.4.1",
+    "2.5.1",
+    "2.6.1"
+  ],
+  "importedQids": [
+    "2.5.1",
+    "2.6.1"
+  ],
+  "questRewards": {
+    "2.1.1": {
+      "xpWin": 120,
+      "xpLoss": 40,
+      "xpBoss": 200,
+      "oreTierMax": 2,
+      "oreCount": 4,
+      "sparkTier": 1,
+      "sparkCount": 1,
+      "bossBonusSpark": true
+    },
+    "2.2.1": {
+      "xpWin": 150,
+      "xpLoss": 45,
+      "xpBoss": 250,
+      "oreTierMax": 2,
+      "oreCount": 5,
+      "sparkTier": 1,
+      "sparkCount": 1,
+      "bossBonusSpark": true
+    },
+    "2.3.1": {
+      "xpWin": 180,
+      "xpLoss": 50,
+      "xpBoss": 300,
+      "oreTierMax": 3,
+      "oreCount": 5,
+      "sparkTier": 2,
+      "sparkCount": 1,
+      "bossBonusSpark": true
+    },
+    "2.3.2": {
+      "xpWin": 200,
+      "xpLoss": 55,
+      "xpBoss": 350,
+      "oreTierMax": 3,
+      "oreCount": 5,
+      "sparkTier": 2,
+      "sparkCount": 1,
+      "bossBonusSpark": true
+    },
+    "2.4.1": {
+      "xpWin": 240,
+      "xpLoss": 65,
+      "xpBoss": 450,
+      "oreTierMax": 3,
+      "oreCount": 6,
+      "sparkTier": 2,
+      "sparkCount": 1,
+      "bossBonusSpark": true
+    },
+    "2.5.1": {
+      "xpWin": 220,
+      "xpLoss": 73,
+      "xpBoss": 352,
+      "oreTierMax": 4,
+      "oreCount": 8,
+      "sparkTier": 3,
+      "sparkCount": 2,
+      "bossBonusSpark": true
+    },
+    "2.6.1": {
+      "xpWin": 250,
+      "xpLoss": 83,
+      "xpBoss": 400,
+      "oreTierMax": 4,
+      "oreCount": 8,
+      "sparkTier": 3,
+      "sparkCount": 2,
+      "bossBonusSpark": true
+    }
+  }
+}

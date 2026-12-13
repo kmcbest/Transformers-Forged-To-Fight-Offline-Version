@@ -24,6 +24,8 @@ def rebuild_server_zip(zip_path: Path) -> None:
             if not name.startswith("Server/"):
                 # Drop any stray root entries like data/base_relics.json
                 continue
+            if name == "Server/data/custom_stories.json" or name.startswith("Server/data/stories_compiled/"):
+                continue
             old_entries[name] = zin.read(info.filename)
 
     # Refresh all .lbl files and data/ + responses/ files from repo Server/
