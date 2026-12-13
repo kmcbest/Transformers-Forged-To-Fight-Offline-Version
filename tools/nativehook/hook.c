@@ -10383,6 +10383,30 @@ int skill_fuse_target_debuffs(int target_player_index) {
             void* items = *(void**)((char*)list + 0x10);
             int32_t size = *(int32_t*)((char*)list + 0x18);
             if (items && obj_ok(items) && size > 0 && size < 128) {
+                // 预扫描：收集目标身上已存在的永久（已融合）减益 ID，确保每种减益（破甲/减攻/震击等）最多只融合 1 层
+                char perm_ids[32][64];
+                int perm_cnt = 0;
+                for (int i = 0; i < size; i++) {
+                    void* buff = *(void**)((char*)items + 0x20 + i * 8);
+                    if (!buff || !obj_ok(buff)) continue;
+                    if (*(uint8_t*)((char*)buff + 0x6C)) continue;
+                    float dur = *(float*)((char*)buff + 0x48);
+                    if (dur >= 0.0f) continue;
+                    void* id_str_obj = *(void**)((char*)buff + 0x28);
+                    char b_id[64] = {0};
+                    if (id_str_obj && obj_ok(id_str_obj)) read_str(id_str_obj, b_id, sizeof(b_id));
+                    if (!b_id[0]) continue;
+                    int dup = 0;
+                    for (int k = 0; k < perm_cnt; k++) {
+                        if (strcmp(perm_ids[k], b_id) == 0) { dup = 1; break; }
+                    }
+                    if (!dup && perm_cnt < 32) {
+                        strncpy(perm_ids[perm_cnt], b_id, 63);
+                        perm_ids[perm_cnt][63] = '\0';
+                        perm_cnt++;
+                    }
+                }
+
                 for (int i = 0; i < size; i++) {
                     void* buff = *(void**)((char*)items + 0x20 + i * 8);
                     if (!buff || !obj_ok(buff)) continue;
@@ -10419,6 +10443,20 @@ int skill_fuse_target_debuffs(int target_player_index) {
                     }
 
                     if (is_debuff && dur > 0.0f) {
+                        // 每种减益最多只能融合 1 层，已存在永久层时后续限时层保持倒计时不融合
+                        int already_fused = 0;
+                        for (int k = 0; k < perm_cnt; k++) {
+                            if (strcmp(perm_ids[k], b_id) == 0) {
+                                already_fused = 1;
+                                break;
+                            }
+                        }
+                        if (already_fused) {
+                            flog("SKILL_FUSE: Skipped '%s' on P%d (already has 1 permanent fused stack, keeping timed)",
+                                 b_id, target_player_index);
+                            continue;
+                        }
+
                         float orig_dur = *(float*)((char*)buff + 0x4C);
                         if (orig_dur <= 0.0f) orig_dur = dur;
 
@@ -10446,6 +10484,11 @@ int skill_fuse_target_debuffs(int target_player_index) {
                         *(float*)((char*)buff + 0x4C) = -1.0f; // _originalDuration
                         *(float*)((char*)buff + 0x50) = 0.0f;  // _time
                         *(float*)((char*)buff + 0x54) = 0.0f;  // _lastTickTime
+                        if (b_id[0] && perm_cnt < 32) {
+                            strncpy(perm_ids[perm_cnt], b_id, 63);
+                            perm_ids[perm_cnt][63] = '\0';
+                            perm_cnt++;
+                        }
                         fused_count++;
                         flog("SKILL_FUSE: Fused debuff '%s' on P%d to PERMANENT (-1.0s)", b_id, target_player_index);
                     }
@@ -13158,10 +13201,10 @@ static void sparkfx_set_shader_lod1800(void) {
 }
 
 static void sparkfx_force_high_perf_env(void* perf_mgr) {
-    if (!perf_mgr) return;
+    if (!perf_mgr || !tftf_get_enable_graphics_presets()) return;
     void* env_info = *(void**)((uintptr_t)perf_mgr + 0x20); // PerformanceInfo.EnvironmentInfo
     if (!env_info) return;
-    int presets_on = tftf_get_enable_graphics_presets();
+    int presets_on = 1;
     int gfx_refl = presets_on ? tftf_get_graphics_reflections() : 3;
     int gfx_fx = presets_on ? tftf_get_graphics_effects() : 3;
     int gfx_postfx = presets_on ? tftf_get_graphics_postfx() : 2;
@@ -13384,9 +13427,12 @@ void hook_222(void* this_ptr, void* method) {
 
 // slot 223 RB_PARTICLE_EMIT (0x00D712FC): RBParticleMoveEvent.Emit(MoveSequencer target)
 void hook_223(void* this_ptr, void* target, void* method) {
+    if (!tftf_get_enable_graphics_presets()) {
+        return; // Legacy mode: suppress new EBRB floor-bouncing hit sparks completely
+    }
     PROTECT({
-        int presets_on = tftf_get_enable_graphics_presets();
-        int spark_tier = presets_on ? tftf_get_fx_spark_tier() : 0;
+        int presets_on = 1;
+        int spark_tier = tftf_get_fx_spark_tier();
         if (this_ptr && spark_tier < 2) {
             static void* s_emit_evts[1024];
             static int s_evt_cnt = 0;

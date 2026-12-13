@@ -5,21 +5,21 @@ Bot Ability Implementation: 电影横炮 (Sideswipe ROTF)
 Bot ID: sideswipe_cin_rotf
 阵营: 汽车人 (Autobot) | 职业: 格斗系 (Warrior)
 
-【官方技能真理源对照 (来自 Upstash KV 数据库 sideswipe_cin_rotf)】：
+【官方技能真理源对照 (来自 Upstash KV 数据库 sideswipe_cin_rotf, 2026-12-13)】：
 -----------------------------------------------------------------------------
-1. [觉醒技 - 我真酷！ / I'm So Cool!] (category: signature, PUA: 0xE906)
-   - 官方描述: "主动闪避敌人的一次攻击时，获得1层180%的暴击伤害增益，使得他的下一次中等攻击（M1或M2）不可规避，命中时必定暴击。//多次闪避可叠加，直到下一次中等攻击命中"
+1. [觉醒技 - 我真酷！ / Damn I'm Cool!] (category: signature, PUA: 0xE906)
+   - 官方描述: "当横炮避开敌人的一次特殊攻击时，获得300%暴击伤害增益，持续6秒 //不可叠加，可刷新。闪避特殊技第一次攻击就算。"
    - 实现方案:
-     sideswipe_cin_sig_cool: tr=[]，由 skill_sideswipe_cin.c 在主动后闪/侧闪躲过攻击后叠加；
-     下一次 M1/M2 必定暴击、不可规避并按层数结算 +180%/层 暴击伤害，命中后清空层数。
+     sideswipe_cin_sig_cool: tr=[]，duration=6.0s，+300% 暴击伤害，st=1 不可叠加；
+     由 skill_sideswipe_cin.c 在 on_attack_ended 检测到敌方特殊技攻击落空/被闪避时（首段即触发）挂载并刷新 6 秒。
 
 2. [被动 - 暴击伤害增益] (category: passive, PUA: 0xE906)
-   - 官方描述: "轻度或中度连击的最后一击（L4或M2）不可以被规避，必定暴击并提升180%暴击伤害//可与招牌的爆伤叠加，直接结算，无图标，无callout字"
+   - 官方描述: "L4或M2不可以被规避，必定暴击并提升75%暴击伤害//可与招牌的爆伤叠加，直接结算，无图标，无callout字"
    - 实现方案:
-     由 skill_sideswipe_cin.c 精确识别 L4 / M2：不可规避、+100% 必暴、+180% 暴伤直接结算（无图标无 callout）。
+     由 skill_sideswipe_cin.c 精确识别 L4 / M2：不可规避、+100% 必暴、+75% 暴伤直接结算（可与招牌/流血联动暴伤叠加，无图标无 callout）。
 
 3. [被动 - 远程规避] (category: passive, PUA: 0xE518)
-   - 官方描述: "前冲或重击过程中有35%的概率穿透对方的基础远程和远程重击 // 参考风刃的重击，callout 同；如果没有触发穿透，则100%的概率触发规避 // callout绿字“规避”"
+   - 官方描述: "前冲或重击过程中有35%的概率穿透对方的基础远程和远程重击 // 参考风刃的重击，callout 同\n如果没有触发穿透，则100%的概率触发规避  // callout绿字“规避”"
    - 实现方案:
      由 skill_sideswipe_cin.c on_ranged_pierce_check (35% 穿透) 与 on_evade_check (未穿透 100% 规避) 协同，
      触发规避时附加绿色“规避” Callout (sideswipe_cin_ranged_evade_callout)。
@@ -29,25 +29,24 @@ Bot ID: sideswipe_cin_rotf
    - 实现方案:
      sideswipe_cin_crit_bleed: tr=[]，C 侧近战/重击暴击非格挡时 45% 施加 4.0s 流血 (65% ATK)。
 
-5. [被动 - 暴击几率] (category: passive, PUA: 0xE40D)
-   - 官方描述: "对正在流血的对手：所有攻击暴击几率提升24% //黄图标，对手有流血时出现，流血完全结束后消失"
+5. [被动 - 暴击伤害] (category: passive, PUA: 0xE906)
+   - 官方描述: "对正在流血的对手：所有暴击伤害提升75%  //黄图标，对手有流血时出现，流血完全结束后消失"
    - 实现方案:
-     sideswipe_cin_bleed_crit_rate: tr=[]，C 侧实时同步对手流血状态挂载/移除 +24% 暴击率黄图标。
+     sideswipe_cin_bleed_crit_dmg: tr=[]，C 侧实时同步对手流血状态挂载/移除 +75% 暴击伤害黄图标。
 
 6. [SP1 - 挑斩] (category: sp1)
-   - 驱散 (PUA: 无图标): "最后一击命中时有85%几率驱散对手的一个护甲增益。//技能无图标，触发成功时对方callout红字“护甲移除”"
-   - 流血 (PUA: 0xE401): "最后一击暴击时100%几率施加流血，在2秒内造成攻击力125%的伤害。"
-   - 暴击伤害增益 (PUA: 0xE906): "技能有效期增加75%的暴击伤害 // 黄图标，在技能结束后消失"
+   - 流血 (PUA: 0xE401): "最后一击100%暴击，不可被规避，并100%几率施加1层流血，在2秒内造成攻击力110%的伤害。"
+   - 暴击伤害增益 (PUA: 0xE906): "技能有效期增加75%的暴击伤害  // 黄图标，在技能结束后消失"
    - 规避克制 (PUA: 0xE92A): "技能全程不可被规避"
 
 7. [SP2 - 落日斩] (category: sp2)
    - 流血 (PUA: 0xE401): "所有攻击暴击时100%几率施加流血，在4秒内造成攻击力100%的伤害。"
-   - 暴击伤害增益 (PUA: 0xE906): "技能有效期增加75%的暴击伤害 // 黄图标，在技能结束后消失"
-   - 规避克制 (PUA: 0xE92A): "技能全程不可被规避"
+   - 暴击伤害增益 (PUA: 0xE906): "技能有效期增加75%的暴击伤害  // 黄图标，在技能结束后消失"
+   - 规避克制 (PUA: 0xE92A): "最后一击不可被规避"
 
 8. [SP3 - 不羁双刃] (category: sp3)
-   - 流血 (PUA: 0xE401): "最后一击命中时施加1层史诗级流血，在10秒内造成攻击力150%的伤害。"
-   - 暴击伤害增益 (PUA: 0xE906): "技能有效期增加75%的暴击伤害 // 黄图标，在技能结束后消失"
+   - 流血 (PUA: 0xE401): "最后一击必然暴击，命中时施加1层史诗级流血，在10秒内造成攻击力150%的伤害。"
+   - 暴击伤害增益 (PUA: 0xE906): "技能有效期增加75%的暴击伤害  // 黄图标，在技能结束后消失"
 -----------------------------------------------------------------------------
 """
 
@@ -55,8 +54,6 @@ from ..core import (
     AbilityColor,
     make_bleed_statmod,
     make_crit_damage_statmod,
-    make_crit_rate_statmod,
-    make_nullify_statmod,
     make_statmod_appearance,
     validate_appear,
     validate_statmod,
@@ -69,18 +66,18 @@ BOT_ID = "sideswipe_cin_rotf"
 @register_bot(
     BOT_ID,
     name_zh="电影横炮",
-    desc="格斗系双刃近战刺客，主动闪避叠层必暴、L4/M2终结暴击、前冲重击穿透规避远程、全段流血联动与SP爆发",
+    desc="格斗系双刃近战刺客，闪避敌方特技爆发+300%暴伤、L4/M2终结必暴、前冲重击穿透规避远程、流血暴伤联动与SP必暴爆发",
 )
 def build_sideswipe_cin_abilities(base_hp: float = 39343.0, base_atk: float = 3366.0):
     mods = {}
     appears = {}
     buffs = {}
 
-    # 1. [觉醒技 - 我真酷！] 主动闪避获得可叠加 +180% 暴击伤害增益 (下一次 M1/M2 必定暴击、不可规避并消耗)
+    # 1. [觉醒技 - 我真酷！] 避开敌人特殊攻击时获得 +300% 暴击伤害增益，持续 6 秒，不可叠加、可刷新
     m_cool, a_cool = make_crit_damage_statmod(
         mod_id="sideswipe_cin_sig_cool",
-        duration=-1.0,
-        crit_dmg_bonus=1.80,
+        duration=6.0,
+        crit_dmg_bonus=3.00,
         chance=1.0,
         trigger="",
         trigger_scope="",
@@ -90,7 +87,7 @@ def build_sideswipe_cin_abilities(base_hp: float = 39343.0, base_atk: float = 33
         color_hex=AbilityColor.YELLOW_STATUS_TC,
         gradient_bottom=AbilityColor.YELLOW_STATUS_GB,
     )
-    m_cool["sideswipe_cin_sig_cool"]["st"] = 10
+    m_cool["sideswipe_cin_sig_cool"]["st"] = 1
     m_cool["sideswipe_cin_sig_cool"]["g"] = "sideswipe_cin_cool"
     validate_statmod(m_cool["sideswipe_cin_sig_cool"])
     mods.update(m_cool)
@@ -156,47 +153,30 @@ def build_sideswipe_cin_abilities(base_hp: float = 39343.0, base_atk: float = 33
     mods.update(m_p_bleed)
     appears.update(a_p_bleed)
 
-    # 4. [被动 - 流血目标暴击率 +24%] 黄图标，对手流血期间存在、结束后消失
-    m_bleed_crit, a_bleed_crit = make_crit_rate_statmod(
-        mod_id="sideswipe_cin_bleed_crit_rate",
+    # 4. [被动 - 对流血目标暴击伤害 +75%] 黄图标，对手流血期间存在、结束后消失
+    m_bleed_cdmg, a_bleed_cdmg = make_crit_damage_statmod(
+        mod_id="sideswipe_cin_bleed_crit_dmg",
         duration=-1.0,
-        crit_bonus=0.24,
+        crit_dmg_bonus=0.75,
         chance=1.0,
         trigger="",
         trigger_scope="",
-        appr_id="appr_sideswipe_cin_bleed_crit_rate",
-        callout_text="暴击几率",
-        pua_icon="\uE40D",
+        appr_id="appr_sideswipe_cin_bleed_crit_dmg",
+        callout_text="暴击伤害",
+        pua_icon="\uE906",
         color_hex=AbilityColor.YELLOW_STATUS_TC,
         gradient_bottom=AbilityColor.YELLOW_STATUS_GB,
     )
-    m_bleed_crit["sideswipe_cin_bleed_crit_rate"]["g"] = "sideswipe_cin_bleed_crit"
-    validate_statmod(m_bleed_crit["sideswipe_cin_bleed_crit_rate"])
-    mods.update(m_bleed_crit)
-    appears.update(a_bleed_crit)
+    m_bleed_cdmg["sideswipe_cin_bleed_crit_dmg"]["g"] = "sideswipe_cin_bleed_cdmg"
+    validate_statmod(m_bleed_cdmg["sideswipe_cin_bleed_crit_dmg"])
+    mods.update(m_bleed_cdmg)
+    appears.update(a_bleed_cdmg)
 
-    # 5. [SP1 - 护甲移除驱散] 末击 85% 驱散对手 1 个护甲增益，仅弹对方红字“护甲移除”
-    m_sp1_null, a_sp1_null = make_nullify_statmod(
-        mod_id="sideswipe_cin_sp1_nullify",
-        target_categories=["armor"],
-        max_stacks_per_cat=1,
-        chance=1.0,
-        trigger="",
-        trigger_scope="",
-        appr_id="appr_sideswipe_cin_sp1_nullify",
-        callout_text="护甲移除",
-        pua_icon="\uE950",
-        color_hex=AbilityColor.RED_DEBUFF_TC,
-        gradient_bottom=AbilityColor.RED_DEBUFF_GB,
-    )
-    mods.update(m_sp1_null)
-    appears.update(a_sp1_null)
-
-    # 6. [SP1 - 末击暴击流血] 125% ATK 2 秒流血
+    # 5. [SP1 - 末击必暴流血] 110% ATK 2 秒流血
     m_sp1_bleed, a_sp1_bleed = make_bleed_statmod(
         mod_id="sideswipe_cin_sp1_bleed",
         duration=2.0,
-        total_dmg=float(round(base_atk * 1.25, 2)),
+        total_dmg=float(round(base_atk * 1.10, 2)),
         chance=1.0,
         trigger="",
         trigger_scope="",
@@ -208,7 +188,7 @@ def build_sideswipe_cin_abilities(base_hp: float = 39343.0, base_atk: float = 33
     mods.update(m_sp1_bleed)
     appears.update(a_sp1_bleed)
 
-    # 7. [SP2 - 暴击流血] 所有暴击命中 100% ATK 4 秒流血
+    # 6. [SP2 - 暴击流血] 所有暴击命中 100% ATK 4 秒流血
     m_sp2_bleed, a_sp2_bleed = make_bleed_statmod(
         mod_id="sideswipe_cin_sp2_bleed",
         duration=4.0,
@@ -224,7 +204,7 @@ def build_sideswipe_cin_abilities(base_hp: float = 39343.0, base_atk: float = 33
     mods.update(m_sp2_bleed)
     appears.update(a_sp2_bleed)
 
-    # 8. [SP3 - 史诗级流血] 末击命中 150% ATK 10 秒流血
+    # 7. [SP3 - 史诗级流血] 末击必暴命中 150% ATK 10 秒流血
     m_sp3_bleed, a_sp3_bleed = make_bleed_statmod(
         mod_id="sideswipe_cin_sp3_bleed",
         duration=10.0,
@@ -240,7 +220,7 @@ def build_sideswipe_cin_abilities(base_hp: float = 39343.0, base_atk: float = 33
     mods.update(m_sp3_bleed)
     appears.update(a_sp3_bleed)
 
-    # 9. [SP1/2/3 - 技能期暴击伤害 +75%] 黄图标，进入 SP 挂载、退出 SP 立即消失
+    # 8. [SP1/2/3 - 技能期暴击伤害 +75%] 黄图标，进入 SP 挂载、退出 SP 立即消失
     m_sp_cdmg, a_sp_cdmg = make_crit_damage_statmod(
         mod_id="sideswipe_cin_sp_crit_dmg",
         duration=6.0,
@@ -259,11 +239,11 @@ def build_sideswipe_cin_abilities(base_hp: float = 39343.0, base_atk: float = 33
     mods.update(m_sp_cdmg)
     appears.update(a_sp_cdmg)
 
-    # 10. [SP1/2 - 规避克制] 技能全程不可被规避，黄图标 E92A，退出 SP 立即消失
+    # 9. [SP1 - 规避克制] SP1 技能全程不可被规避，黄图标 E92A，退出 SP 立即消失
     appr_sp_anti = make_statmod_appearance(
         appr_id="appr_sideswipe_cin_sp_anti_evade",
         callout_text="规避克制",
-        desc="特殊技全程不可被规避",
+        desc="特殊技不可被规避",
         short_desc="规避克制",
         pua_icon="\uE92A",
         color=AbilityColor.YELLOW_STATUS,

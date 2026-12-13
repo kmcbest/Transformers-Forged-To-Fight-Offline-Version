@@ -10,22 +10,21 @@
 // 职业: 格斗系 (Warrior) | 阵营: 汽车人 (Autobot)
 // ===========================================================================
 // 1. [觉醒 - 我真酷！]
-//    - 主动闪避(后闪/侧闪)躲过敌人攻击时，获得 1 层 +180% 暴击伤害增益 (sideswipe_cin_sig_cool)；
-//    - 可叠加，使下一次中等攻击 (M1 或 M2) 不可规避、必定暴击，非格挡命中后清零所有层数。
+//    - 避开敌人的一次特殊攻击时（闪避特殊技第一次攻击就算），获得 +300% 暴击伤害增益 (sideswipe_cin_sig_cool)，
+//      持续 6 秒，不可叠加、可刷新。
 // 2. [被动 - L4/M2 终结爆发]
-//    - 轻度或中度连击最后一击 (L4 或 M2) 不可规避、必定暴击并提升 +180% 暴击伤害；
-//    - 可与招牌暴伤叠加，直接结算（无额外图标与 callout）。
+//    - L4 或 M2 不可被规避、必定暴击并提升 +75% 暴击伤害；
+//    - 可与招牌/流血联动暴伤叠加，直接结算（无额外图标与 callout）。
 // 3. [被动 - 前冲/重击远程穿透与规避]
-//    - 前冲或重击期间，35% 概率穿透敌方基础远程与远程重击；未触发穿透则 100% 触发规避。
-// 4. [被动 - 近战暴击流血 & 对流血目标暴击几率]
+//    - 前冲或重击期间，35% 概率穿透敌方基础远程与远程重击；未触发穿透则 100% 触发绿色“规避”。
+// 4. [被动 - 近战暴击流血 & 对流血目标暴击伤害]
 //    - 近战(含重击)暴击 45% 施加 65% ATK 4 秒流血；
-//    - 对手处于流血状态时挂载黄图标 +24% 暴击几率，流血结束后移除。
+//    - 对手处于流血状态时挂载黄图标 +75% 暴击伤害，流血完全结束后移除。
 // 5. [SP1 / SP2 / SP3]
 //    - 技能期间自身 +75% 暴击伤害 (退出 SP 立即回收)；
-//    - SP1 / SP2 全程不可被规避；
-//    - SP1 末击 85% 驱散对手 1 个护甲增益 + 暴击 100% 施加 125% ATK 2s 流血；
-//    - SP2 全段暴击 100% 施加 100% ATK 4s 流血；
-//    - SP3 末击命中 100% 施加 150% ATK 10s 流血。
+//    - SP1 全程不可被规避，末击 100% 暴击并 100% 施加 110% ATK 2s 流血；
+//    - SP2 最后一击不可被规避，全段暴击 100% 施加 100% ATK 4s 流血；
+//    - SP3 末击必然暴击并 100% 施加 150% ATK 10s 史诗级流血。
 // ===========================================================================
 
 static int      s_active_sp[2]            = {0, 0};
@@ -55,8 +54,8 @@ static int roll_ranged_pierce_window(int player_index) {
     return s_pierce_roll_res[player_index];
 }
 
-// 同步“对手流血 -> +24% 暴击率”黄图标
-static void sync_bleed_crit_rate_buff(int p) {
+// 同步“对手流血 -> +75% 暴击伤害”黄图标
+static void sync_bleed_crit_dmg_buff(int p) {
     if (p < 0 || p >= 2) return;
     const char* bid = skill_get_bot_id(p);
     if (!is_movie_sideswipe(bid)) return;
@@ -64,14 +63,14 @@ static void sync_bleed_crit_rate_buff(int p) {
     int opp = 1 - p;
     int opp_bleeding = skill_has_buff(opp, "bleed");
     if (opp_bleeding) {
-        if (!skill_has_buff(p, "sideswipe_cin_bleed_crit_rate")) {
-            skill_apply_buff_dur(p, "sideswipe_cin_bleed_crit_rate", -1.0f);
-            skill_log("SIDESWIPE_CIN: P%d gained +24%% crit rate (opponent P%d is bleeding)", p, opp);
+        if (!skill_has_buff(p, "sideswipe_cin_bleed_crit_dmg")) {
+            skill_apply_buff_dur(p, "sideswipe_cin_bleed_crit_dmg", -1.0f);
+            skill_log("SIDESWIPE_CIN: P%d gained +75%% crit dmg (opponent P%d is bleeding)", p, opp);
         }
     } else {
-        if (skill_has_buff(p, "sideswipe_cin_bleed_crit_rate")) {
-            skill_consume_buff(p, "sideswipe_cin_bleed_crit_rate", 99);
-            skill_log("SIDESWIPE_CIN: P%d lost +24%% crit rate (opponent P%d bleed ended)", p, opp);
+        if (skill_has_buff(p, "sideswipe_cin_bleed_crit_dmg")) {
+            skill_consume_buff(p, "sideswipe_cin_bleed_crit_dmg", 99);
+            skill_log("SIDESWIPE_CIN: P%d lost +75%% crit dmg (opponent P%d bleed ended)", p, opp);
         }
     }
 }
@@ -87,11 +86,11 @@ static void sideswipe_cin_on_fight_reset(int player_index) {
 
 static void sideswipe_cin_on_simulation_tick(uint64_t now_ms) {
     (void)now_ms;
-    sync_bleed_crit_rate_buff(0);
-    sync_bleed_crit_rate_buff(1);
+    sync_bleed_crit_dmg_buff(0);
+    sync_bleed_crit_dmg_buff(1);
 }
 
-// SP1 / SP2 / SP3 进出同步 +75% 暴击伤害 与 规避克制(SP1/2)
+// SP1 / SP2 / SP3 进出同步 +75% 暴击伤害 与 规避克制(SP1全程)
 static void sideswipe_cin_on_special_state(int player_index, int sp_level, int entered) {
     if (player_index < 0 || player_index >= 2) return;
     const char* bid = skill_get_bot_id(player_index);
@@ -100,11 +99,11 @@ static void sideswipe_cin_on_special_state(int player_index, int sp_level, int e
     if (entered) {
         s_active_sp[player_index] = sp_level;
         skill_apply_buff_dur(player_index, "sideswipe_cin_sp_crit_dmg", 6.0f);
-        if (sp_level == 1 || sp_level == 2) {
+        if (sp_level == 1) {
             skill_apply_buff_dur(player_index, "sideswipe_cin_sp_anti_evade", 6.0f);
         }
         skill_log("SIDESWIPE_CIN: P%d entered SP%d -> +75%% crit dmg%s",
-                  player_index, sp_level, (sp_level <= 2) ? " + Anti-Evade" : "");
+                  player_index, sp_level, (sp_level == 1) ? " + Anti-Evade(all)" : (sp_level == 2 ? " + Anti-Evade(last)" : ""));
     } else {
         if (s_active_sp[player_index] == sp_level) {
             s_active_sp[player_index] = 0;
@@ -116,7 +115,7 @@ static void sideswipe_cin_on_special_state(int player_index, int sp_level, int e
     }
 }
 
-// 反规避检定: SP1/SP2 全程、L4、M2、或持有“我真酷”叠层时的 M1/M2 均不可规避
+// 反规避检定: SP1 全程、SP2 最后一击、以及普攻 L4/M2 不可规避
 static int sideswipe_cin_on_anti_evade_check(int attacker_player_index, const SkillEvadeContext* ctx) {
     (void)ctx;
     if (attacker_player_index < 0 || attacker_player_index >= 2) return 0;
@@ -124,9 +123,13 @@ static int sideswipe_cin_on_anti_evade_check(int attacker_player_index, const Sk
     if (!is_movie_sideswipe(bid)) return 0;
 
     if (s_active_sp[attacker_player_index] == 1 ||
-        s_active_sp[attacker_player_index] == 2 ||
         skill_has_buff(attacker_player_index, "sideswipe_cin_sp_anti_evade")) {
-        skill_log("SIDESWIPE_CIN_ANTI_EVADE: P%d SP%d suppressed evade", attacker_player_index, s_active_sp[attacker_player_index]);
+        skill_log("SIDESWIPE_CIN_ANTI_EVADE: P%d SP1 suppressed evade", attacker_player_index);
+        return 1;
+    }
+
+    if (s_active_sp[attacker_player_index] == 2 && skill_is_current_hit_last()) {
+        skill_log("SIDESWIPE_CIN_ANTI_EVADE: P%d SP2 last hit suppressed evade", attacker_player_index);
         return 1;
     }
 
@@ -140,18 +143,13 @@ static int sideswipe_cin_on_anti_evade_check(int attacker_player_index, const Sk
         return 1;
     }
 
-    if (skill_has_buff(attacker_player_index, "sideswipe_cin_sig_cool") &&
-        (act == 2 || m_idx >= 1)) {
-        skill_log("SIDESWIPE_CIN_ANTI_EVADE: P%d I'm So Cool M-attack suppressed evade", attacker_player_index);
-        return 1;
-    }
-
     return 0;
 }
 
 // 必暴击检定:
-// - 招牌“我真酷！”激活期间，下一次 M1/M2 +100% 暴击率 (必定暴击)
 // - 被动 L4 或 M2 终结击 +100% 暴击率 (必定暴击)
+// - SP1 最后一击 +100% 暴击率 (必定暴击)
+// - SP3 最后一击 +100% 暴击率 (必然暴击)
 static int sideswipe_cin_on_crit_chance_mod(int player_index, int atk_level, float* out_bonus) {
     if (player_index < 0 || player_index >= 2 || !out_bonus) return 0;
     const char* bid = skill_get_bot_id(player_index);
@@ -160,14 +158,15 @@ static int sideswipe_cin_on_crit_chance_mod(int player_index, int atk_level, flo
     int l_idx = skill_get_combo_light_index(player_index);
     int m_idx = skill_get_combo_medium_index(player_index);
 
-    int is_l4 = (atk_level == 1 && l_idx >= 4);
-    int is_m2 = (atk_level == 2 && m_idx >= 2);
-    int has_cool = (atk_level == 2 && skill_has_buff(player_index, "sideswipe_cin_sig_cool"));
+    int is_l4       = (atk_level == 1  && l_idx >= 4);
+    int is_m2       = (atk_level == 2  && m_idx >= 2);
+    int is_sp1_last = (atk_level == 16 && skill_is_current_hit_last());
+    int is_sp3_last = (atk_level == 64 && skill_is_current_hit_last());
 
-    if (is_l4 || is_m2 || has_cool) {
+    if (is_l4 || is_m2 || is_sp1_last || is_sp3_last) {
         *out_bonus += 1.00f;
-        skill_log("SIDESWIPE_CIN_GUARANTEED_CRIT: P%d +100%% crit (al=%d l=%d m=%d last=%d cool=%d)",
-                  player_index, atk_level, l_idx, m_idx, skill_is_current_hit_last(), has_cool);
+        skill_log("SIDESWIPE_CIN_GUARANTEED_CRIT: P%d +100%% crit (al=%d l=%d m=%d last=%d)",
+                  player_index, atk_level, l_idx, m_idx, skill_is_current_hit_last());
         return 1;
     }
     return 0;
@@ -189,8 +188,6 @@ static int sideswipe_cin_on_ranged_pierce_check(int player_index, int atk_level)
 }
 
 // 远程兜底规避: 前冲/重击期间若未触发 35% 穿透，则 100% 触发绿色“规避” Callout
-static uint64_t s_last_passive_ranged_evade_ms[2] = {0, 0};
-
 static int sideswipe_cin_on_evade_check(SkillEvadeContext* ctx, int* out_evade) {
     if (!ctx || !out_evade) return 0;
     if (!ctx->is_ranged) return 0;
@@ -199,58 +196,50 @@ static int sideswipe_cin_on_evade_check(SkillEvadeContext* ctx, int* out_evade) 
     int p = ctx->player_index;
     if (!is_dash_or_heavy_active(p)) return 0;
 
-    // 若 35% 穿透检定尚未决定且本次命中了穿透，则交给穿透通道；未穿透则 100% 规避
+    // 若 35% 穿透检定命中了穿透，则交给穿透通道；未穿透则 100% 规避
     if (roll_ranged_pierce_window(p)) {
         *out_evade = 0;
         return 0;
     }
 
     *out_evade = 1;
-    s_last_passive_ranged_evade_ms[p] = skill_now_ms();
     skill_apply_buff_dur(p, "sideswipe_cin_ranged_evade_callout", 0.8f);
     skill_overlay("[%s] 极速闪影！规避远程打击！", p == 0 ? "电影横炮" : "敌方电影横炮");
     skill_log("SIDESWIPE_CIN_EVADE_RANGED: P%d evaded ranged attack during dash/heavy (callout 规避)", p);
     return 1;
 }
 
-// 觉醒技“我真酷！”：主动后闪/侧闪躲过敌人一次攻击时叠 1 层 +180% 暴伤
+// 觉醒技“我真酷！”：避开敌人的一次特殊攻击时（闪避特殊技第一次攻击就算），获得 +300% 暴击伤害增益，持续 6 秒（不可叠加、可刷新）
 static void sideswipe_cin_on_attack_ended(SkillAttackEndContext* ctx) {
     if (!ctx || !ctx->is_missed) return;
     if (!is_movie_sideswipe(ctx->target_bot_id)) return;
 
     int tp = ctx->target_player_index;
+    int ap = ctx->attacker_player_index;
     if (tp < 0 || tp >= 2) return;
 
+    // 仅限敌方特殊攻击 (SP1=16, SP2=32, SP3=64 或敌方处于特殊技状态)
+    int is_enemy_sp = ((ctx->attack_level & (16 | 32 | 64)) != 0) ||
+                      (ap >= 0 && ap <= 1 && skill_is_special_attacking(ap));
+    if (!is_enemy_sp) return;
+
     uint64_t now_ms = skill_now_ms();
-    // 若当前处于自身真实前冲/重击期间，或刚触发过前冲/重击被动远程规避，绝不计为主动闪避叠“我真酷！”
-    // 注：callout Buff (d=0.8s) 期间附带 100% evade_ranged，可能令结束后 ~900ms 才结算的远程弹道被视为规避，故对 al=8 扩展至 1200ms
-    if (skill_is_dash_attacking(tp) || skill_is_heavy_attacking(tp)) return;
-    if (s_last_passive_ranged_evade_ms[tp] > 0 && now_ms >= s_last_passive_ranged_evade_ms[tp]) {
-        uint64_t diff_ms = now_ms - s_last_passive_ranged_evade_ms[tp];
-        uint64_t suppress_ms = (ctx->attack_level == 8) ? 1200 : 600;
-        if (diff_ms <= suppress_ms) return;
-    }
-    if (skill_has_buff(tp, "sideswipe_cin_ranged_evade_callout")) return;
-
-    uint64_t back_ms = skill_get_last_backdash_ms(tp);
-    uint64_t side_ms = skill_get_last_sidestep_ms(tp);
-    uint64_t last_dodge_ms = (back_ms > side_ms) ? back_ms : side_ms;
-
-    // 严格要求处于主动闪避时间窗内 (850ms)，避免前冲/重击自带的被动远程规避误叠加招牌
-    bool active_dodge_window = (last_dodge_ms > 0 && now_ms >= last_dodge_ms && (now_ms - last_dodge_ms <= 850));
-    if (!active_dodge_window) return;
-
     if (ctx->event_id > 1 && ctx->event_id == s_last_dodge_ev_id[tp]) return;
-    if (s_last_cool_ms[tp] > 0 && now_ms >= s_last_cool_ms[tp] && (now_ms - s_last_cool_ms[tp] < 200)) return;
+    if (s_last_cool_ms[tp] > 0 && now_ms >= s_last_cool_ms[tp] && (now_ms - s_last_cool_ms[tp] < 150)) return;
 
     s_last_dodge_ev_id[tp] = ctx->event_id;
     s_last_cool_ms[tp] = now_ms;
-    skill_apply_buff_dur(tp, "sideswipe_cin_sig_cool", -1.0f);
-    int stacks = skill_count_buffs(tp, "sideswipe_cin_sig_cool");
-    skill_overlay("[%s] 我真酷！闪避叠层 (+%d%% 暴伤 x%d)",
-                  tp == 0 ? "电影横炮" : "敌方电影横炮", stacks * 180, stacks);
-    skill_log("SIDESWIPE_CIN_SIG_COOL: P%d actively dodged attack (al=%d) -> cool stacks=%d (+%d%% crit dmg)",
-              tp, ctx->attack_level, stacks, stacks * 180);
+
+    // 不可叠加、可刷新：先清旧再重新施加 6.0 秒
+    int was_active = skill_has_buff(tp, "sideswipe_cin_sig_cool");
+    if (was_active) {
+        skill_consume_buff(tp, "sideswipe_cin_sig_cool", 99);
+    }
+    skill_apply_buff_dur(tp, "sideswipe_cin_sig_cool", 6.0f);
+    skill_overlay("[%s] 我真酷！避开特技 (+300%% 暴伤 6秒)",
+                  tp == 0 ? "电影横炮" : "敌方电影横炮");
+    skill_log("SIDESWIPE_CIN_SIG_COOL: P%d avoided enemy SP (al=%d hit=%d) -> +300%% crit dmg 6.0s (%s)",
+              tp, ctx->attack_level, ctx->hit_index, was_active ? "refreshed" : "applied");
 }
 
 static void sideswipe_cin_on_hit_connected(SkillHitContext* ctx) {
@@ -261,37 +250,29 @@ static void sideswipe_cin_on_hit_connected(SkillHitContext* ctx) {
     int tp = ctx->target_player_index;
     if (ap < 0 || ap >= 2 || tp < 0 || tp >= 2) return;
 
-    int is_l4 = (ctx->special_index == 0 && !ctx->is_ranged &&
-                 ctx->action_type == 1 && (skill_get_combo_light_index(ap) >= 4 || ctx->hit_index == 3));
-    int is_m2 = (ctx->special_index == 0 && !ctx->is_ranged &&
-                 ctx->action_type == 2 && (skill_get_combo_medium_index(ap) >= 2 || ctx->hit_index == 1));
-    int is_m  = (ctx->special_index == 0 && !ctx->is_ranged && ctx->action_type == 2);
+    int is_l4 = (ctx->special_index == 0 && !ctx->is_ranged && !ctx->is_heavy &&
+                 ctx->action_type == 1 && skill_get_combo_light_index(ap) >= 4);
+    int is_m2 = (ctx->special_index == 0 && !ctx->is_ranged && !ctx->is_heavy &&
+                 ctx->action_type == 2 && skill_get_combo_medium_index(ap) >= 2);
 
-    int cool_stacks = skill_count_buffs(ap, "sideswipe_cin_sig_cool");
-
-    // 1. L4 或 M2 终结一击 +180% 暴击伤害 (与“我真酷！”叠加，无图标无 callout 直接按倍率差放大结算)
+    // 1. L4 或 M2 终结一击 +75% 暴击伤害 (可与招牌 +300% / 流血联动 +75% 叠加，无图标无 callout 直接结算)
     if ((is_l4 || is_m2) && ctx->is_crit) {
-        float cur_mult = 1.50f + 1.80f * (float)cool_stacks;
-        float target_mult = cur_mult + 1.80f;
+        float cur_mult = 1.50f
+                       + (skill_has_buff(ap, "sideswipe_cin_sig_cool") ? 3.00f : 0.0f)
+                       + (skill_has_buff(ap, "sideswipe_cin_bleed_crit_dmg") ? 0.75f : 0.0f);
+        float target_mult = cur_mult + 0.75f;
         ctx->modified_damage *= (target_mult / cur_mult);
-        skill_log("SIDESWIPE_CIN_FINISHER_CDMG: P%d %s crit scaled %.2fx -> %.2fx (cool=%d, dmg=%.1f)",
-                  ap, is_l4 ? "L4" : "M2", cur_mult, target_mult, cool_stacks, ctx->modified_damage);
+        skill_log("SIDESWIPE_CIN_FINISHER_CDMG: P%d %s crit scaled %.2fx -> %.2fx (dmg=%.1f)",
+                  ap, is_l4 ? "L4" : "M2", cur_mult, target_mult, ctx->modified_damage);
     }
 
-    // 2. 下一次中等攻击 (M1 或 M2) 命中后，消耗所有“我真酷！”层数
-    if (is_m && !ctx->is_blocked && cool_stacks > 0) {
-        skill_consume_buff(ap, "sideswipe_cin_sig_cool", 99);
-        skill_log("SIDESWIPE_CIN_SIG_COOL_SPENT: P%d Medium hit (%s) consumed %d cool stack(s)",
-                  ap, is_m2 ? "M2" : "M1", cool_stacks);
-    }
-
-    // 格挡门禁：以下流血与护甲驱散仅在未格挡命中时触发
+    // 格挡门禁：以下流血仅在未格挡命中时触发
     if (ctx->is_blocked) {
-        sync_bleed_crit_rate_buff(ap);
+        sync_bleed_crit_dmg_buff(ap);
         return;
     }
 
-    // 3. 被动：近战(含重击)暴击 45% 施加 65% ATK 4 秒流血
+    // 2. 被动：近战(含重击)暴击 45% 施加 65% ATK 4 秒流血
     if (ctx->special_index == 0 && !ctx->is_ranged && ctx->is_crit) {
         float r = skill_random_float();
         if (r < 0.45f) {
@@ -301,38 +282,29 @@ static void sideswipe_cin_on_hit_connected(SkillHitContext* ctx) {
         }
     }
 
-    // 4. SP1：末击 85% 驱散对手 1 个护甲增益 + 暴击 100% 施加 125% ATK 2s 流血
+    // 3. SP1：末击 100% 暴击、不可规避，100% 施加 110% ATK 2s 流血
     if (ctx->special_index == 1 && ctx->is_last_hit) {
-        float rn = skill_random_float();
-        if (rn < 0.85f) {
-            char removed_id[64] = {0};
-            if (skill_dispel_random_buff_by_category(tp, 0, 1, removed_id, sizeof(removed_id))) {
-                skill_overlay("[敌方] 护甲移除！(%s)", removed_id);
-                skill_log("SIDESWIPE_CIN_SP1_NULLIFY: P%d dispelled armor buff '%s' on P%d (roll=%.3f<0.85)",
-                          ap, removed_id, tp, rn);
-            }
-        }
-        if (ctx->is_crit) {
-            skill_apply_buff_dur(tp, "sideswipe_cin_sp1_bleed", 2.0f);
-            skill_log("SIDESWIPE_CIN_SP1_BLEED: P%d SP1 lastHit crit inflicted bleed (125%% ATK, 2s) on P%d", ap, tp);
-        }
+        skill_apply_buff_dur(tp, "sideswipe_cin_sp1_bleed", 2.0f);
+        skill_log("SIDESWIPE_CIN_SP1_BLEED: P%d SP1 lastHit (crit=%d) inflicted bleed (110%% ATK, 2s) on P%d",
+                  ap, ctx->is_crit ? 1 : 0, tp);
     }
 
-    // 5. SP2：所有暴击命中 100% 施加 100% ATK 4s 流血
+    // 4. SP2：所有暴击命中 100% 施加 100% ATK 4s 流血
     if (ctx->special_index == 2 && ctx->is_crit) {
         skill_apply_buff_dur(tp, "sideswipe_cin_sp2_bleed", 4.0f);
         skill_log("SIDESWIPE_CIN_SP2_BLEED: P%d SP2 hit%d crit inflicted bleed (100%% ATK, 4s) on P%d",
                   ap, ctx->hit_index, tp);
     }
 
-    // 6. SP3：末击命中 100% 施加 150% ATK 10s 史诗级流血
+    // 5. SP3：末击必然暴击并 100% 施加 150% ATK 10s 史诗级流血
     if (ctx->special_index == 3 && ctx->is_last_hit) {
         skill_apply_buff_dur(tp, "sideswipe_cin_sp3_bleed", 10.0f);
-        skill_log("SIDESWIPE_CIN_SP3_BLEED: P%d SP3 lastHit inflicted bleed (150%% ATK, 10s) on P%d", ap, tp);
+        skill_log("SIDESWIPE_CIN_SP3_BLEED: P%d SP3 lastHit (crit=%d) inflicted bleed (150%% ATK, 10s) on P%d",
+                  ap, ctx->is_crit ? 1 : 0, tp);
     }
 
-    // 命中后立即同步对手流血状态给予 +24% 暴击率
-    sync_bleed_crit_rate_buff(ap);
+    // 命中后立即同步对手流血状态给予 +75% 暴击伤害
+    sync_bleed_crit_dmg_buff(ap);
 }
 
 BotSkillModule g_module_sideswipe_cin = {

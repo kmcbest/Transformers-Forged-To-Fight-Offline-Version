@@ -165,7 +165,7 @@ def build_megatron_abilities(base_hp: float = 31000.0, base_atk: float = 2450.0)
         "mt": "debuff",
         "v": "",
         "ms": "",
-        "st": 1,                     # 仅限 1 层（含融合后永久 1 层），防止多段叠加清零对手攻击力
+        "st": 10,                    # 允许与 1 层融合永久减攻并存，后续限时层按各自倒计时过期（M2 可刷新）
         "g": "attack_debuff",
         "gc": 0.0,
         "gcv": "",

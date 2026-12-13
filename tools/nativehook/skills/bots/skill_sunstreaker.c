@@ -237,14 +237,16 @@ static void sunstreaker_on_hit_connected(SkillHitContext* ctx) {
     int ap = ctx->attacker_player_index;
     if (!sunstreaker_is_self(ctx->attacker_bot_id)) return;
 
-    // 1. L4 或 M2 命中 -> 5% 最大能量
-    int is_l4 = (ctx->action_type == 1 && (skill_get_combo_light_index(ap) >= 4 || ctx->hit_index == 3));
-    int is_m2 = (ctx->action_type == 2 && (skill_get_combo_medium_index(ap) >= 2 || ctx->hit_index == 1));
-    if (is_l4 || is_m2) {
-        skill_add_mana(ap, 0.15f); // 5% of 3.0 bars = 0.15
-        skill_apply_buff_dur(ap, "sunstreaker_combo_power_gain", 1.0f);
-        skill_log("SUNSTREAKER_POWER: P%d %s hit -> +5%% max power",
-                  ap, is_l4 ? "L4" : "M2");
+    // 1. 仅限普攻近战 L4 或 M2 命中 -> 5% 最大能量 (严格排除 M1/重击/远程/特技及多段重复触发)
+    if (ctx->special_index == 0 && !ctx->is_ranged && !ctx->is_heavy) {
+        int is_l4 = (ctx->action_type == 1 && skill_get_combo_light_index(ap) >= 4 && ctx->hit_index == 0);
+        int is_m2 = (ctx->action_type == 2 && skill_get_combo_medium_index(ap) >= 2 && ctx->hit_index == 0);
+        if (is_l4 || is_m2) {
+            skill_add_mana(ap, 0.15f); // 5% of 3.0 bars = 0.15
+            skill_apply_buff_dur(ap, "sunstreaker_combo_power_gain", 1.0f);
+            skill_log("SUNSTREAKER_POWER: P%d %s hit -> +5%% max power",
+                      ap, is_l4 ? "L4" : "M2");
+        }
     }
 
     // 2. 远程攻击命中时，20% 概率净化自身 1 个减益

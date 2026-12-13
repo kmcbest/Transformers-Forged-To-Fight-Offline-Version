@@ -1,7 +1,7 @@
 {
   "active": true,
   "name": "sideswipe_cin_test_03_melee_bleed_and_crit_link",
-  "banner": "#3 Movie Sideswipe 格挡不触发流血 + 近战暴击流血联动黄图标(+24%暴击率)及结束移除",
+  "banner": "#3 Movie Sideswipe 格挡不触发流血 + 近战暴击流血联动黄图标(+75%暴击伤害)及结束移除",
   "qid": "1.1.1",
   "auto_fight": 0,
   "freeze_enemy_ai": 1,
@@ -47,15 +47,15 @@
     ],
     "must_apply_buffs": [
       { "target": "P1", "mod_substr": "sideswipe_cin_crit_bleed", "min_count": 1 },
-      { "target": "P0", "mod_substr": "sideswipe_cin_bleed_crit_rate", "min_count": 1 }
+      { "target": "P0", "mod_substr": "sideswipe_cin_bleed_crit_dmg", "min_count": 1 }
     ],
     "must_dot_tick": [
       { "target": "P1", "min_ticks": 2, "min_dmg": 1.0 }
     ],
     "must_log_substrings": [
       { "substr": "SIDESWIPE_CIN_MELEE_BLEED:", "min_count": 1 },
-      { "substr": "gained +24% crit rate (opponent P1 is bleeding)", "min_count": 1 },
-      { "substr": "lost +24% crit rate (opponent P1 bleed ended)", "min_count": 1 }
+      { "substr": "gained +75% crit dmg (opponent P1 is bleeding)", "min_count": 1 },
+      { "substr": "lost +75% crit dmg (opponent P1 bleed ended)", "min_count": 1 }
     ]
   }
 }

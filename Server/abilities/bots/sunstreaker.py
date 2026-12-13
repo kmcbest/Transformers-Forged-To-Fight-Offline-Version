@@ -61,7 +61,7 @@ def build_sunstreaker_abilities(base_hp: float = 30000.0, base_atk: float = 3000
     appr_power["l"] = ""
     statmod_power = {
         "id": "sunstreaker_combo_power_gain",
-        "t": "power_gain",
+        "t": "buff",
         "tm": "",
         "tr": [],
         "uit": [],
@@ -70,7 +70,7 @@ def build_sunstreaker_abilities(base_hp: float = 30000.0, base_atk: float = 3000
         "trs": "",
         "trr": "repeat",
         "c": 1.0,
-        "m": 0.05,
+        "m": 0.0,
         "d": 1.0,
         "s": "none",
         "ta": "self",
