@@ -13516,6 +13516,47 @@ static int sparkfx_str_starts_with_ascii(void* il2cpp_str, const char* prefix) {
 }
 
 // slot 225 PARTICLE_MOVE_START (0x00B3B7F4): ParticleMoveEvent.OnStart(MoveSequencer, ActiveMoveEvent, SequencerMode)
+static void sparkfx_legacy_prune_hit_tree(void* tr, int depth) {
+    if (!tr || !obj_ok(tr) || depth > 2 || !g_base) return;
+    typedef int32_t (*fn_cnt_t)(void*, void*);
+    typedef void* (*fn_get_ch_t)(void*, int32_t, void*);
+    typedef void* (*fn_get_go_t)(void*, void*);
+    typedef void* (*fn_get_name_t)(void*, void*);
+    typedef void (*fn_set_act_t)(void*, uint8_t, void*);
+    typedef struct { float x, y, z; } Vec3_lg;
+    typedef void (*fn_set_sc_t)(void*, Vec3_lg*, void*);
+
+    fn_cnt_t get_cnt       = (fn_cnt_t)(g_base + 0x16B91F4);
+    fn_get_ch_t get_ch     = (fn_get_ch_t)(g_base + 0x16B95EC);
+    fn_get_go_t get_go     = (fn_get_go_t)(g_base + 0x1B4BD28);
+    fn_get_name_t get_name = (fn_get_name_t)(g_base + 0x16A16A0);
+    fn_set_act_t set_act   = (fn_set_act_t)(g_base + 0x1B50CA8);
+    fn_set_sc_t set_sc     = (fn_set_sc_t)(g_base + 0x16B8524);
+
+    int32_t n = get_cnt(tr, NULL);
+    if (n <= 0 || n > 32) return;
+    for (int32_t i = 0; i < n; i++) {
+        void* ch = get_ch(tr, i, NULL);
+        if (!ch || !obj_ok(ch)) continue;
+        void* n_str = get_name(ch, NULL);
+        char cname[64] = {0};
+        if (n_str && obj_ok(n_str)) read_str(n_str, cname, sizeof(cname));
+        if (strcmp(cname, "sparks_shower") == 0 ||
+            strcmp(cname, "sparks_shower_rear") == 0 ||
+            strcmp(cname, "forward_sparks") == 0 ||
+            strcmp(cname, "centre_sparks") == 0) {
+            void* go = get_go(ch, NULL);
+            if (go && obj_ok(go)) set_act(go, 0, NULL);
+        } else if (strcmp(cname, "rings") == 0 ||
+                   strcmp(cname, "fx_p_circle_piece_large") == 0) {
+            Vec3_lg v = { 0.38f, 0.38f, 0.38f };
+            set_sc(ch, &v, NULL);
+        } else {
+            sparkfx_legacy_prune_hit_tree(ch, depth + 1);
+        }
+    }
+}
+
 void hook_225(void* this_ptr, void* target, void* active_ev, int32_t mode, void* method) {
     if (H[225].orig) {
         ((void(*)(void*, void*, void*, int32_t, void*))H[225].orig)(this_ptr, target, active_ev, mode, method);
@@ -13528,12 +13569,28 @@ void hook_225(void* this_ptr, void* target, void* active_ev, int32_t mode, void*
             if (sparkfx_str_starts_with_ascii(pname, "fx_p_hit_")) {
                 void* ps = *(void**)((uintptr_t)this_ptr + 0x110); // ParticleMoveEvent._particle
                 if (ps && obj_ok(ps)) {
-                    float sc = (spark_tier == 0) ? 0.42f : ((spark_tier == 1) ? 0.68f : 1.00f);
                     typedef void* (*fn_get_tr_t)(void*, void*);
                     typedef struct { float x, y, z; } Vec3_sc;
                     typedef void (*fn_set_sc_t)(void*, Vec3_sc*, void*);
                     void* tr = ((fn_get_tr_t)(g_base + 0x01B4BCE8))(ps, NULL);
-                    if (tr && obj_ok(tr)) {
+                    if (!presets_on) {
+                        // Legacy mode: disable Pillar-3 baked heavy spark showers & restore stock ring/spark scale
+                        typedef void (*fn_ps_flt_t)(void*, float, void*);
+                        ((fn_ps_flt_t)(g_base + 0x21B14C4))(ps, 0.22f, NULL); // set_startLifetime
+                        ((fn_ps_flt_t)(g_base + 0x21B1570))(ps, 0.25f, NULL); // set_gravityModifier
+                        ((fn_ps_flt_t)(g_base + 0x21B0F24))(ps, 1.50f, NULL); // set_playbackSpeed
+                        if (tr && obj_ok(tr)) {
+                            Vec3_sc v = { 0.55f, 0.55f, 0.55f };
+                            ((fn_set_sc_t)(g_base + 0x016B8524))(tr, &v, NULL);
+                            sparkfx_legacy_prune_hit_tree(tr, 0);
+                        }
+                        static int s_ps_leg_logs = 0;
+                        if (s_ps_leg_logs < 6) {
+                            s_ps_leg_logs++;
+                            LOG("SPARKFX_PS_LEGACY: pruned Pillar-3 hit spark showers (localScale=0.55)");
+                        }
+                    } else if (tr && obj_ok(tr)) {
+                        float sc = (spark_tier == 0) ? 0.42f : ((spark_tier == 1) ? 0.68f : 1.00f);
                         Vec3_sc v = { sc, sc, sc };
                         ((fn_set_sc_t)(g_base + 0x016B8524))(tr, &v, NULL);
                         static int s_ps_logs = 0;
