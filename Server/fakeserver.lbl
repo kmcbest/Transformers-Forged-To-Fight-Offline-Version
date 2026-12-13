@@ -2447,11 +2447,14 @@ function raid_placement_result(placements: Json, success: boolean): Json
 end
 
 function raid_base_place(parts: a list of text, before: Json): Json
-  intent: validate and apply a boss placement at a real socket
+  intent: validate and apply a boss, tower, or relic placement at a real socket
+  let kind: text = unwrap_or(get(parts, 3), "")
   let key: text = unwrap_or(get(parts, 4), "")
   let socket: text = unwrap_or(get(parts, 8), "")
   let target: Json = raid_network.socket_at(socket)
-  let valid: boolean = unwrap_or(get(parts, 3), "") == "boss" and raid_network.txt(target, "entityType", "") == "boss" and contains(gamedata.owned(), key) and unwrap_or(get(parts, 5), "") == gamedata.base_id()
+  let sock_kind: text = raid_network.txt(target, "entityType", "")
+  let type_ok: boolean = (kind == "boss" and sock_kind == "boss" and contains(gamedata.owned(), key)) or (kind == "tower" and sock_kind == "tower" and key != "") or ((kind == "relic" or kind == "building") and sock_kind == "relic" and key != "")
+  let valid: boolean = type_ok and unwrap_or(get(parts, 5), "") == gamedata.base_id()
   let coordinates: boolean = unwrap_or(to_integer(unwrap_or(get(parts, 6), "-1")), -1) == raid_network.num(target, "x", -2) and unwrap_or(to_integer(unwrap_or(get(parts, 7), "-1")), -1) == raid_network.num(target, "y", -2)
   raid_placement_result(if valid and coordinates then raid_network.place(before, socket, key) else before end, valid and coordinates)
 end
@@ -2464,10 +2467,12 @@ function raid_base_remove(parts: a list of text, before: Json): Json
 end
 
 function raid_base_swap(parts: a list of text, before: Json): Json
-  intent: validate and swap two compatible boss sockets
+  intent: validate and swap two compatible boss, tower, or relic sockets
   let first: text = unwrap_or(get(parts, 4), "")
   let second: text = unwrap_or(get(parts, 5), "")
-  let valid: boolean = unwrap_or(get(parts, 3), "") == gamedata.base_id() and raid_network.txt(raid_network.socket_at(first), "entityType", "") == "boss" and raid_network.txt(raid_network.socket_at(second), "entityType", "") == "boss"
+  let t1: text = raid_network.txt(raid_network.socket_at(first), "entityType", "")
+  let t2: text = raid_network.txt(raid_network.socket_at(second), "entityType", "")
+  let valid: boolean = unwrap_or(get(parts, 3), "") == gamedata.base_id() and t1 == t2 and (t1 == "boss" or t1 == "tower" or t1 == "relic")
   raid_placement_result(if valid then raid_network.swap(before, first, second) else before end, valid)
 end
 

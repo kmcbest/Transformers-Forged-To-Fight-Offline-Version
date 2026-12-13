@@ -1782,6 +1782,14 @@ def apply(assets: Path):
                "\t\t\t\tbuffResult = target.ApplyBuff(_buffsController, statModifier, updateAttributes, useOverrideDuration, overrideDuration);",
                "\t\t\t\tbuffResult = target.ApplyBuff(_buffsController, statModifier, updateAttributes, useOverrideDuration, overrideDuration);\n\t\t\t\tif (buffResult == BuffResult.Success && statModifier.Modifier != null)\n\t\t\t\t{\n\t\t\t\t\tUnitySkillBridge.OnBuffApplied(target.GetComponent<PlayerController>(), statModifier.Modifier.ID);\n\t\t\t\t}",
                "P_SKILL6 StatModifierController OnBuffApplied hook")
+    replace_in(main, "HudFloatingText.cs",
+               "\t\t\t_transform.localPosition = position2;\n\t\t}\n\t\telse\n\t\t{\n\t\t\t_transform.localPosition = new Vector3(float.MaxValue, float.MaxValue);\n\t\t}",
+               "\t\t\tif (_label != null && !_label.isRendering) _label.isRendering = true;\n\t\t\t_transform.localPosition = position2;\n\t\t}\n\t\telse\n\t\t{\n\t\t\tif (_label != null) _label.isRendering = false;\n\t\t\tif (_glow != null) _glow.isRendering = false;\n\t\t}",
+               "P_GFX5 HudFloatingText avoid float.MaxValue NGUI abnormal mesh bounds")
+    replace_in(main, "BaseGachaBuilding.cs",
+               "\tprivate Vector3 _gachaCrystalPlacement = new Vector3(10.68f, 25f, -8.69f);",
+               "\tprivate Vector3 _gachaCrystalPlacement = new Vector3(0f, 25f, 0f);",
+               "P_GFX5b BaseGachaBuilding center floating crystal on tower")
     replace_in(fp, "EBRBParticleSimulation.cs",
                "\t\t\t\t_ParticleIntegratorCameraGOs[j].GetComponent<Camera>().enabled = false;",
                "\t\t\t\t_ParticleIntegratorCameraGOs[j].GetComponent<Camera>().enabled = false;\n\t\t\t\t_ParticleIntegratorCameraGOs[j].GetComponent<Camera>().renderingPath = RenderingPath.Forward;",

@@ -35,7 +35,8 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
     private static final String TAG = "TFTF_STANDALONE";
     private static final String PAYLOAD_PREFIX = "assets/tftf_payload/";
     private static final String EXPECTED_READY = "9";
-    private static final String EXPECTED_REV = "920shaders-v6";
+    private static final String EXPECTED_REV = "920shaders-v10-base";
+    private static final String EXPECTED_SERVER_REV = "v3-base-relic-edit";
     private static final String EXPECTED_WAD = "asset_cache/odr/EAC011835656A43F907C26C42789C06A0C8B7EB8.wad";
 
     protected UnityPlayer mUnityPlayer; // don't change the name of this variable; referenced from native code
@@ -71,8 +72,42 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
         }
     }
 
+    private void syncServerRev()
+    {
+        File base = getExternalFilesDir(null);
+        if (base == null) return;
+        File revFile = new File(base, "tftf/server_rev.txt");
+        String current = "";
+        if (revFile.exists())
+        {
+            try (BufferedReader br = new BufferedReader(new FileReader(revFile)))
+            {
+                String line = br.readLine();
+                if (line != null) current = line.trim();
+            }
+            catch (Exception ignored) {}
+        }
+        if (!EXPECTED_SERVER_REV.equals(current))
+        {
+            File extracted = new File(base, "tftf/Server/.extracted");
+            if (extracted.exists())
+            {
+                boolean deleted = extracted.delete();
+                Log.i(TAG, "Server rev changed (" + current + " -> " + EXPECTED_SERVER_REV + "), deleted .extracted=" + deleted);
+            }
+            File parent = revFile.getParentFile();
+            if (parent != null && !parent.exists()) parent.mkdirs();
+            try (FileOutputStream out = new FileOutputStream(revFile))
+            {
+                out.write(EXPECTED_SERVER_REV.getBytes(StandardCharsets.UTF_8));
+            }
+            catch (Exception ignored) {}
+        }
+    }
+
     private void startUnity()
     {
+        syncServerRev();
         String cmdLine = updateUnityCommandLineArguments(getIntent().getStringExtra("unity"));
         getIntent().putExtra("unity", cmdLine);
 

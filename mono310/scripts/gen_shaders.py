@@ -27,22 +27,30 @@ Hidden/EB/RBIntegrator|Hidden/EB/RBCollisionReaction|Hidden/EB/RBBoundary
 Hidden/EB/PostFx/LowResParticleAlphaReplacement|Hidden/EB/PostFx/LowResCompReplacement|Hidden/EB/PostFx/DepthReplacement
 Hidden/EB/PostFx/BloomLowResParticleComp|Hidden/EB/PostFX/ToneMapBlit|Hidden/EB/PostFX/NoToneMapBlit|Hidden/EB/PostFX/FXAA
 Hidden/EB/LensFlare|Hidden/EB/DepthBlur|Hidden/EB/CharacterDamage|Hidden/EB/Blur
-GUI/Text Shader (SoftClip)|TFTF/Text|Particles/Alpha Blended|Particles/Additive
+GUI/Text Shader (SoftClip)|TFTF/Text|TFTF/Text (SoftClip)|Unlit/Text (SoftClip)|Particles/Alpha Blended|Particles/Additive
+Hidden/EBG/UI/AdditiveColored (SoftClip)|Hidden/EBG/UI/AdditiveMultColoredAlpha8 (SoftClip)|Hidden/EBG/UI/AdditiveText (SoftClip)
+Hidden/EBG/UI/Blend (SoftClip)|Hidden/EBG/UI/BlendColored (SoftClip)|Hidden/EBG/UI/BlendColoredAlpha8 (SoftClip)
+Hidden/EBG/UI/BlendColoredMask (SoftClip)|Hidden/EBG/UI/BlendDesaturate (SoftClip)|Hidden/EBG/UI/BlendHologram (SoftClip)
+Hidden/EBG/UI/Blueprint (SoftClip)|Hidden/EBG/UI/HologramText (SoftClip)|Hidden/EBG/UI/OverlayColored (SoftClip)
+Hidden/GUI/Text Shader (SoftClip)|Hidden/TFTF/Text (SoftClip)|Hidden/Unlit/Text (SoftClip)
 Hidden/EB/PostFX/Generated/ParticleLowResVignetteBloomWarpFXAA""".replace("\n", "|").split("|")
 names = list(dict.fromkeys(n.strip() for n in names if n.strip()))
-TEXT = {"GUI/Text Shader", "GUI/Text Shader (SoftClip)", "TFTF/Text", "Unlit/Text", "Unlit - Text",
-        "EBG/UI/AdditiveText", "EBG/UI/AdditiveText (SoftClip)", "EBG/UI/HologramText", "EBG/UI/HologramText (SoftClip)"}
-ALPHA8 = {"EBG/UI/BlendColoredAlpha8", "EBG/UI/BlendColoredAlpha8 (AlphaClip)", "EBG/UI/BlendColoredAlpha8 (SoftClip)",
-          "EBG/UI/AdditiveMultColoredAlpha8", "EBG/UI/AdditiveMultColoredAlpha8 (AlphaClip)", "EBG/UI/AdditiveMultColoredAlpha8 (SoftClip)"}
+TEXT = {"GUI/Text Shader", "GUI/Text Shader (SoftClip)", "Hidden/GUI/Text Shader (SoftClip)",
+        "TFTF/Text", "TFTF/Text (SoftClip)", "Hidden/TFTF/Text (SoftClip)",
+        "Unlit/Text", "Unlit - Text", "Unlit/Text (SoftClip)", "Hidden/Unlit/Text (SoftClip)",
+        "EBG/UI/AdditiveText", "EBG/UI/AdditiveText (SoftClip)", "Hidden/EBG/UI/AdditiveText (SoftClip)",
+        "EBG/UI/HologramText", "EBG/UI/HologramText (SoftClip)", "Hidden/EBG/UI/HologramText (SoftClip)"}
+ALPHA8 = {"EBG/UI/BlendColoredAlpha8", "EBG/UI/BlendColoredAlpha8 (AlphaClip)", "EBG/UI/BlendColoredAlpha8 (SoftClip)", "Hidden/EBG/UI/BlendColoredAlpha8 (SoftClip)",
+          "EBG/UI/AdditiveMultColoredAlpha8", "EBG/UI/AdditiveMultColoredAlpha8 (AlphaClip)", "EBG/UI/AdditiveMultColoredAlpha8 (SoftClip)", "Hidden/EBG/UI/AdditiveMultColoredAlpha8 (SoftClip)"}
 FLAT = {"EBG/UI/BlendFlat", "EBG/UI/OpaqueFlat"}
-DESATURATE = {"EBG/UI/BlendDesaturate", "EBG/UI/BlendDesaturateColored", "EBG/UI/BlendDesaturate (AlphaClip)", "EBG/UI/BlendDesaturate (SoftClip)"}
-MASKED = {"EBG/UI/BlendColoredMask", "EBG/UI/BlendColoredMask (SoftClip)"}
+DESATURATE = {"EBG/UI/BlendDesaturate", "EBG/UI/BlendDesaturateColored", "EBG/UI/BlendDesaturate (AlphaClip)", "EBG/UI/BlendDesaturate (SoftClip)", "Hidden/EBG/UI/BlendDesaturate (SoftClip)"}
+MASKED = {"EBG/UI/BlendColoredMask", "EBG/UI/BlendColoredMask (SoftClip)", "Hidden/EBG/UI/BlendColoredMask (SoftClip)"}
 MULTIPASS = 8  # Hidden/EB/* effects index passes up to ~6 (Blur/DepthBlur/FXAA...)
 OPAQUE = {"EBG/UI/Opaque", "EBG/UI/OpaqueColored", "EBG/UI/OpaqueColoredDepth", "EBG/UI/OpaqueTint", "EBG/UI/OpaqueFlat", "Diffuse"}
 ADDITIVE = {"Hidden/Light/Flare", "Hidden/EB/LensFlare",
-            "EBG/UI/Additive", "EBG/UI/AdditiveColored", "EBG/UI/AdditiveColored (SoftClip)",
-            "EBG/UI/AdditiveMultColoredAlpha8", "EBG/UI/AdditiveMultColoredAlpha8 (AlphaClip)", "EBG/UI/AdditiveMultColoredAlpha8 (SoftClip)",
-            "EBG/UI/AdditiveText", "EBG/UI/AdditiveText (SoftClip)"}
+            "EBG/UI/Additive", "EBG/UI/AdditiveColored", "EBG/UI/AdditiveColored (SoftClip)", "Hidden/EBG/UI/AdditiveColored (SoftClip)",
+            "EBG/UI/AdditiveMultColoredAlpha8", "EBG/UI/AdditiveMultColoredAlpha8 (AlphaClip)", "EBG/UI/AdditiveMultColoredAlpha8 (SoftClip)", "Hidden/EBG/UI/AdditiveMultColoredAlpha8 (SoftClip)",
+            "EBG/UI/AdditiveText", "EBG/UI/AdditiveText (SoftClip)", "Hidden/EBG/UI/AdditiveText (SoftClip)"}
 
 PASS = '''        Pass
         {{
@@ -104,7 +112,21 @@ for n in names:
         one = MASK_PASS
     else:
         one = PASS
-    count = MULTIPASS if n.startswith(("Hidden/EB", "EB/")) else 1
+    if "(SoftClip)" in n:
+        one = one.replace(
+            "struct v2f { float4 vertex : SV_POSITION; fixed4 color : COLOR; float2 texcoord : TEXCOORD0; };",
+            "struct v2f { float4 vertex : SV_POSITION; fixed4 color : COLOR; float2 texcoord : TEXCOORD0; float2 worldPos : TEXCOORD1; };",
+        ).replace(
+            "float4 _MainTex_ST;",
+            "float4 _MainTex_ST; float4 _ClipSharpness;",
+        ).replace(
+            "o.texcoord = i.texcoord; o.color = i.color * _Color; return o;",
+            "o.texcoord = i.texcoord; o.worldPos = i.vertex.xy * _MainTex_ST.xy + _MainTex_ST.zw; o.color = i.color * _Color; return o;",
+        ).replace(
+            "fixed4 frag(v2f i) : SV_Target {",
+            "fixed4 frag(v2f i) : SV_Target { float2 _cf = (float2(1.0, 1.0) - abs(i.worldPos)) * _ClipSharpness.xy; fixed _ca = saturate(min(_cf.x, _cf.y)); i.color.a *= _ca;",
+        )
+    count = MULTIPASS if n.startswith(("Hidden/EB/", "EB/")) else 1
     tpl = TPL.replace('_MainTex ("Texture", 2D) = "white" {}', '_MainTex ("Texture", 2D) = "white" {}\n        _MaskTex ("Mask", 2D) = "white" {}') if n in MASKED else TPL
     f = out / (re.sub(r"[^A-Za-z0-9]+", "_", n) + ".shader")
     ui_op = op and n.startswith("EBG/UI/")
@@ -446,7 +468,7 @@ BLOOM = r"""Shader "TFTF/Bloom"
     float3 pre(float2 uv)
     {
         float4 c = tex2D(_MainTex, uv);
-        float l = dot(c.rgb, float3(0.3, 0.5, 0.2));
+        float l = max(c.r, max(c.g, c.b));
         return c.rgb * (c.a * _BloomParams.w + saturate((l - _BloomParams.x) / (1.0001 - _BloomParams.x)) * _BloomParams.y);
     }
     float4 fragPre(v2f i) : SV_Target

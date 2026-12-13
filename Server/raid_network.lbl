@@ -102,17 +102,40 @@ public function socket_at(id: text): Json
   obj(table, id)
 end
 
+function relic_entry(key: text, pos: Json): Json
+  intent: build one relic placement entry using base_relics.json metadata
+  let catalog: Json = jsonout.parse_json(read_file(path_join(gamedata.data_dir(), "base_relics.json")))
+  let info: Json = obj(catalog, key)
+  let model: text = txt(info, "modelId", "rlc1")
+  let name: text = txt(info, "name", key)
+  let img: text = txt(info, "img", "")
+  jsonout.json_obj([pt("entityType", "building"), pt("parentEntityType", "building"), pt("id", key), pt("key", key), pt("modelId", model), pt("name", name), pt("img", img), pn("rank", 5), pn("level", 50), jsonout.json_pair("position", pos)])
+end
+
+function placed_entity(sock_kind: text, key: text, pos: Json): Json
+  intent: build one placed base entity for boss, tower, or relic
+  if sock_kind == "tower" then
+    jsonout.json_obj([pt("entityType", "tower"), pt("parentEntityType", "bcg"), pt("key", key), pt("character", key), pn("rank", 4), pn("level", 50), jsonout.json_pair("position", pos)])
+  else if sock_kind == "relic" then
+    relic_entry(key, pos)
+  else
+    jsonout.json_obj([pt("entityType", "boss"), pt("parentEntityType", "bcg"), pt("key", key), pt("character", key), pn("rank", 5), pn("level", 50), pn("sig_lvl", 100), jsonout.json_pair("position", pos)])
+  end
+end
+
 public function place(placements: Json, socket: text, key: text): Json
-  intent: place one owned roster bot on a valid boss socket, removing its previous placement
+  intent: place one boss, tower, or relic on a valid socket, removing its previous placement
   let target: Json = socket_at(socket)
-  if txt(target, "entityType", "") != "boss" or not contains(gamedata.owned(), key) then placements else
+  let sock_kind: text = txt(target, "entityType", "")
+  let ok: boolean = (sock_kind == "boss" and contains(gamedata.owned(), key)) or ((sock_kind == "tower" or sock_kind == "relic") and key != "")
+  if not ok then placements else
     mutable next: Json = jsonout.json_obj([])
     for id in jsonout.obj_keys(placements) do
       let entity: Json = obj(placements, id)
       if id != socket and txt(entity, "key", "") != key then set next = jsonout.obj_set(next, id, entity) end
     end
-    let entity: Json = jsonout.json_obj([pt("entityType", "boss"), pt("parentEntityType", "bcg"), pt("key", key), pt("character", key), pn("rank", 1), pn("level", 1), pn("sig_lvl", 0), jsonout.json_pair("position", jsonout.json_obj([pn("x", num(target, "x", 0)), pn("y", num(target, "y", 0))]))])
-    jsonout.obj_set(next, socket, entity)
+    let pos: Json = jsonout.json_obj([pn("x", num(target, "x", 0)), pn("y", num(target, "y", 0))])
+    jsonout.obj_set(next, socket, placed_entity(sock_kind, key, pos))
   end
 end
 
@@ -120,7 +143,9 @@ public function swap(placements: Json, first: text, second: text): Json
   intent: swap two compatible base socket entities, allowing an empty socket
   let a: Json = socket_at(first)
   let b: Json = socket_at(second)
-  if first == second or txt(a, "entityType", "") != "boss" or txt(b, "entityType", "") != "boss" then placements else
+  let t1: text = txt(a, "entityType", "")
+  let t2: text = txt(b, "entityType", "")
+  if first == second or t1 != t2 or (t1 != "boss" and t1 != "tower" and t1 != "relic") then placements else
     mutable next: Json = without(without(placements, first), second)
     if jsonout.obj_has(placements, first) then set next = jsonout.obj_set(next, second, jsonout.obj_set(obj(placements, first), "position", jsonout.json_obj([pn("x", num(b, "x", 0)), pn("y", num(b, "y", 0))]))) end
     if jsonout.obj_has(placements, second) then set next = jsonout.obj_set(next, first, jsonout.obj_set(obj(placements, second), "position", jsonout.json_obj([pn("x", num(a, "x", 0)), pn("y", num(a, "y", 0))]))) end
