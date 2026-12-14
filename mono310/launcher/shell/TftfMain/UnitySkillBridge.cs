@@ -32,6 +32,7 @@ public sealed class UnitySkillBridge : ISkillBridge
     private readonly bool[] _lastHitIsRanged = new bool[2];
     private readonly bool[] _lastHitIsHeavy = new bool[2];
     private readonly bool[] _lastHitBlocked = new bool[2];
+    private bool _currentHitIsLast;
     private long _lastTickMs;
 
     private static void EnsureRegistered()
@@ -178,13 +179,34 @@ public sealed class UnitySkillBridge : ISkillBridge
         return TftfSkillDispatcher.Shared.CheckRangedPierce(tp, MapAttackLevel(hitData.AttackLevel));
     }
 
-    public static bool CheckUnblockable(PlayerController attacker, out bool unblockable)
+    public static void OnHitBegin()
+    {
+        EnsureRegistered();
+        Instance._currentHitIsLast = false;
+        TftfSkillDispatcher.Shared.NotifyHitBegin();
+    }
+
+    public static bool CheckAiSpecialBait(PlayerController pc)
+    {
+        EnsureRegistered();
+        int idx = GetFighterIndex(pc);
+        return idx >= 0 && TftfSkillDispatcher.Shared.CheckAiSpecialBait(idx);
+    }
+
+    public static bool CheckUnblockable(PlayerController attacker, HitData hitData, out bool unblockable)
     {
         EnsureRegistered();
         unblockable = false;
         int ap = GetFighterIndex(attacker);
         if (ap < 0) return false;
+        if (hitData != null)
+            Instance._currentHitIsLast = hitData.DeathBlow || hitData.AttackLevel == AttackLevel.Heavy;
         return TftfSkillDispatcher.Shared.CheckUnblockable(ap, out unblockable);
+    }
+
+    public static bool CheckUnblockable(PlayerController attacker, out bool unblockable)
+    {
+        return CheckUnblockable(attacker, null, out unblockable);
     }
 
     public static float GetCritChanceBonus(PlayerController attacker, HitData hitData)
@@ -197,6 +219,7 @@ public sealed class UnitySkillBridge : ISkillBridge
         int hitIdx = hitData.HitIndex;
         if (atkLevel >= 16 && hitIdx < Instance._spHitCount[ap]) hitIdx = Instance._spHitCount[ap];
         bool isLastHit = hitData.DeathBlow || hitData.AttackLevel == AttackLevel.Heavy;
+        Instance._currentHitIsLast = isLastHit;
         return TftfSkillDispatcher.Shared.GetCritChanceBonus(ap, atkLevel, hitIdx, isLastHit);
     }
 
@@ -575,6 +598,7 @@ public sealed class UnitySkillBridge : ISkillBridge
     public bool IsSpecialAttacking(int p) { var f = GetFighter(p); return f != null && f.IsSpecialAttacking; }
     public bool IsDashing(int p) { var f = GetFighter(p); return f != null && f.IsDashing; }
     public bool IsHitReacting(int p) { var f = GetFighter(p); return f != null && f.IsCurrentState("HitReact"); }
+    public bool IsCurrentHitLast() { return _currentHitIsLast; }
     public int GetCurrentAction(int p) { return (p >= 0 && p < 2) ? _currentAction[p] : 0; }
     public int GetComboLightIndex(int p) { var f = GetFighter(p); return f != null ? f.LightAttackIndex : 0; }
     public int GetComboMediumIndex(int p) { var f = GetFighter(p); return f != null ? f.MediumAttackIndex : 0; }

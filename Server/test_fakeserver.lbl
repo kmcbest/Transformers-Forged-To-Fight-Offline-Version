@@ -428,7 +428,7 @@ function test_every_custom_story_quest_is_unlocked_by_progression(): boolean
   let story_initial: Json = jsonout.obj_get(result(fakeserver.dynamic("/quests/quest-progression", "")), "Story")
   let first_ok: boolean = jsonout.as_bool(jsonout.obj_get(jsonout.obj_get(story_initial, "2.1.1"), "unlocked"))
   if gamedata.story_unlock_all() then
-    return first_ok and jsonout.as_bool(jsonout.obj_get(jsonout.obj_get(story_initial, "2.5.1"), "unlocked")) and jsonout.as_bool(jsonout.obj_get(jsonout.obj_get(story_initial, "2.6.1"), "unlocked"))
+    return first_ok and jsonout.as_bool(jsonout.obj_get(jsonout.obj_get(story_initial, "3.1.1"), "unlocked")) and jsonout.as_bool(jsonout.obj_get(jsonout.obj_get(story_initial, "3.2.1"), "unlocked"))
   end
   let initial_ok: boolean = first_ok and not jsonout.as_bool(jsonout.obj_get(jsonout.obj_get(story_initial, "2.2.1"), "unlocked"))
   let unlocked_after: boolean = sequential_unlock_after_211_ok()

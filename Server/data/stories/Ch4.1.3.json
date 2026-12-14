@@ -1,0 +1,266 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 1,
+  "chapterName": "第一章：赛博坦裂隙",
+  "mission": 3,
+  "qid": "4.1.3",
+  "friendlyName": "狂野猎场",
+  "description": "裂隙深处藏着一座原始竞技场，巨狰狞与失控的机器恐龙在其中混战取乐。联军闯入猎场抢夺导航信标，却在祭坛前撞上被狂性彻底点燃的猛虎狰狞。",
+  "portraitImage": "tantrum_gs_kabam",
+  "board": {
+    "dim": 6,
+    "theme": "primordial",
+    "todIndex": 4,
+    "arenaPool": ["karnak", "mine"],
+    "sceneryStyle": "auto",
+    "start": {"x": 0, "y": 2}
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 2,
+      "type": "start",
+      "lab": "起点：猎场围栏缺口",
+      "links": [
+        {"x": 1, "y": 2}
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "围栏哨卡：黄蜂勇士的猎哨",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 74,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_1_3_intro",
+      "dialoguePE": "",
+      "links": [
+        {"x": 0, "y": 2},
+        {"x": 2, "y": 1},
+        {"x": 2, "y": 3}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左路：反冲的幼虫看台",
+      "boss": "kickback_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 76,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_1_3_left",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 1}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右路：重装鲨鱼精斗兽",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 78,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 3}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "西看台：失控的钢锁",
+      "boss": "grimlock_gs_mp08",
+      "isFinalBoss": false,
+      "enemyLevel": 82,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_1_3_grimlock",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 1},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "东兽栏：爆破驱兽队",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 80,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 3},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "最终对决：巨狰狞的猎场祭坛",
+      "boss": "tantrum_gs_kabam",
+      "isFinalBoss": true,
+      "enemyLevel": 92,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_1_3_boss_pre",
+      "dialoguePE": "dlg_4_1_3_boss_post",
+      "links": [
+        {"x": 3, "y": 1},
+        {"x": 3, "y": 3}
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_1_3_intro": [
+      {
+        "character": "rhinox_gs_voyager2014",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "这座猎场的围栏是以巨无霸的囚笼工艺改建的，信标就锁在中央祭坛。"
+      },
+      {
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "导航信标能标出金盘其余碎片的落点，它必须回到我们手里。"
+      },
+      {
+        "character": "waspinator_gs_deluxe",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "黄蜂勇士成为猎场守卫啦！嗡嗡嗡，今天的猎物居然自己送上门！"
+      }
+    ],
+    "dlg_4_1_3_left": [
+      {
+        "character": "kickback_gs_kabam",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "看台上坐满了幼虫，表演开始吧！你们的残骸会是它们最好的晚餐！"
+      },
+      {
+        "character": "rhinox_gs_voyager2014",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "看台承重柱在我的射程里。塌一座看台，虫群自然先顾着逃命。"
+      }
+    ],
+    "dlg_4_1_3_grimlock": [
+      {
+        "character": "grimlock_gs_mp08",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "俺钢锁！又打了一遍！为什么一醒过来就在笼子里跟野兽打架！"
+      },
+      {
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "钢锁又被操控了！他现在完全认不出我们，只能先将他打停再说。"
+      }
+    ],
+    "dlg_4_1_3_boss_pre": [
+      {
+        "character": "tantrum_gs_kabam",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "竟敢闯进我的祭坛？！我是巨狰狞，这座猎场里所有咆哮都归我管辖！"
+      },
+      {
+        "character": "rhinox_gs_voyager2014",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "他的狂性不是天生的。祭坛在给他持续灌入裂隙深处的黑暗能量。"
+      },
+      {
+        "character": "tantrum_gs_kabam",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "黑暗让爪子更利，让咆哮更响！弱者才需要清醒，强者只需要狂怒！"
+      },
+      {
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "那就让你看看清醒的拳头！切断了祭坛的能量管，他就只是一头困兽！"
+      }
+    ],
+    "dlg_4_1_3_boss_post": [
+      {
+        "character": "tantrum_gs_kabam",
+        "side": "right",
+        "inShadow": true,
+        "style": "regular",
+        "line": "咆哮……终于停了。祭坛拿走了我的愤怒，也拿走了我全部的记忆。"
+      },
+      {
+        "character": "grimlock_gs_mp08",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "俺钢锁终于清醒了！这一次没有人骗俺，俺是自己走出来的，说话算话！"
+      },
+      {
+        "character": "rhinox_gs_voyager2014",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "信标拿到了。扫描显示它最近一次解锁记录，来自声波的访问密钥。"
+      },
+      {
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "声波的坐标刚刚激活，猎场地底正在生成一座高频声波的迷宫！"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 45000,
+    "xpPerFight": 580,
+    "oreTierMax": 5,
+    "oreCount": 10,
+    "sparkTier": 4,
+    "sparkCount": 2,
+    "bossBonusSpark": true,
+    "clearBonus": "T5 猎场矿石 + T4 职业火种 + 高级修理包"
+  }
+}

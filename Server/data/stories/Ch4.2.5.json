@@ -1,0 +1,252 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 2,
+  "chapterName": "第二章：元祖觉醒·震天尊",
+  "mission": 5,
+  "qid": "4.2.5",
+  "friendlyName": "混沌双翼",
+  "description": "王座前只剩最后一道屏障，元祖苏醒的倒计时在墙上跳动。震荡波的能量桥与惊破天的紫火雷先后压阵，眩晕以混沌双翼收尾，死死拖住联军的脚步，直到倒计时归零。",
+  "portraitImage": "grindor_cin_rotf",
+  "board": {
+    "dim": 6,
+    "theme": "unicron",
+    "todIndex": 1,
+    "arenaPool": ["karnak", "rust"],
+    "sceneryStyle": "auto",
+    "start": {"x": 0, "y": 2}
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 2,
+      "type": "start",
+      "lab": "起点：王座前庭",
+      "links": [
+        {"x": 1, "y": 2}
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "前庭哨位：鲨鱼精重装卫",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 106,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_2_5_intro",
+      "dialoguePE": "",
+      "links": [
+        {"x": 0, "y": 2},
+        {"x": 2, "y": 1},
+        {"x": 2, "y": 3}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左阶：技术军士的能量桥",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 109,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 1}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右阶：精英卫队长",
+      "boss": "sharkticon_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 111,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 3}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "王阶西柱：震荡波的逻辑防线",
+      "boss": "shockwave_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 113,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_2_5_shockwave",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 1},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "王阶东柱：惊破天的紫火雷",
+      "boss": "galvatron_gs_voyager2016",
+      "isFinalBoss": false,
+      "enemyLevel": 118,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_2_5_galvatron",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 3},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "最终对决：眩晕的混沌双翼",
+      "boss": "grindor_cin_rotf",
+      "isFinalBoss": true,
+      "enemyLevel": 122,
+      "aiProfile": "Hardest",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_2_5_boss_pre",
+      "dialoguePE": "dlg_4_2_5_boss_post",
+      "links": [
+        {"x": 3, "y": 1},
+        {"x": 3, "y": 3}
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_2_5_intro": [
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "王座前只剩最后一道屏障。眩晕的旋翼声里，我听见了震荡波的引擎。"
+      },
+      {
+        "character": "bumblebee_cin_dotm",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "计数器显示元祖苏醒只剩最后的倒计时！必须在归零前拆掉这道屏障！"
+      },
+      {
+        "character": "sharkticon_gs_brawler",
+        "side": "right",
+        "inShadow": true,
+        "style": "shout",
+        "line": "最后屏障的卫士已经上膛！跨过这道线的人，会被磨成王座的铺路石！"
+      }
+    ],
+    "dlg_4_2_5_shockwave": [
+      {
+        "character": "shockwave_gs",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "倒计时还剩七百二十秒。你们突破此处的最优解仍不存在，逻辑如此。"
+      },
+      {
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "又来这套！上次是百分之三，再上次是矿坑！他的逻辑总是输给拳头！"
+      }
+    ],
+    "dlg_4_2_5_galvatron": [
+      {
+        "character": "galvatron_gs_voyager2016",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "惊破天在此再战一场！紫火重铸的躯壳可以碎，王座的倒计时绝不能停！"
+      },
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "威震天还在你躯壳的深处！惊破天，想想紫火重铸之前你到底是谁！"
+      }
+    ],
+    "dlg_4_2_5_boss_pre": [
+      {
+        "character": "grindor_cin_rotf",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "最后屏障由我收尾。统帅快苏醒了，我的旋翼会替他清点所有祭品。"
+      },
+      {
+        "character": "jetfire_gs_leader2014",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "眩晕的旋翼就是他的盾！贴地飞，钻进他的下洗流，那里是他的盲区！"
+      },
+      {
+        "character": "grindor_cin_rotf",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "混沌双翼，输出全功率！把这片天和这群虫子，一起卷进王座的引力里！"
+      }
+    ],
+    "dlg_4_2_5_boss_post": [
+      {
+        "character": "grindor_cin_rotf",
+        "side": "right",
+        "inShadow": true,
+        "style": "regular",
+        "line": "屏障破了……倒计时也已经归零了。元祖的苏醒程序，此刻谁也拦不住了……"
+      },
+      {
+        "character": "galvatron_gs_voyager2016",
+        "side": "right",
+        "inShadow": true,
+        "style": "regular",
+        "line": "倒计时……终于归零了……擎天柱啊，替我看好赛博坦，我自己的账就由我自己去结……"
+      },
+      {
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "王座后的黑雾散开了！一个燃烧的身影正在站起来，能量读数超出仪表上限！"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 78000,
+    "xpPerFight": 950,
+    "oreTierMax": 5,
+    "oreCount": 10,
+    "sparkTier": 4,
+    "sparkCount": 4,
+    "bossBonusSpark": true,
+    "clearBonus": "T5 王座矿石 + T4 职业火种 + 觉醒程序"
+  }
+}

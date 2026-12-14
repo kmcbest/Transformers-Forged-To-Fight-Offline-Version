@@ -15,7 +15,53 @@ namespace Tftf.Skills
         {
             Register(new ArceeSkill());
             Register(new MotormasterSkill());
-            Register(new MovieIronhideSkill());
+            Register(new MovieIronhideSkill());
+            Register(new BlasterSkill());
+            Register(new ChromiaSkill());
+            Register(new G1BumblebeeSkill());
+            Register(new RatchetSkill());
+            Register(new BludgeonSkill());
+            Register(new ScorponokSkill());
+            Register(new MixmasterSkill());
+            Register(new CheetorSkill());
+            Register(new DinobotSkill());
+            Register(new HoundSkill());
+            Register(new G1IronhideSkill());
+            Register(new JetfireSkill());
+            Register(new MovieOptimusSkill());
+            Register(new MirageSkill());
+            Register(new RhinoxSkill());
+            Register(new RodimusSkill());
+            Register(new G1SideswipeSkill());
+            Register(new MovieSideswipeSkill());
+            Register(new UltraMagnusSkill());
+            Register(new WindbladeSkill());
+            Register(new BarricadeSkill());
+            Register(new BonecrusherSkill());
+            Register(new DriftSkill());
+            Register(new GrindorSkill());
+            Register(new MovieMegatronSkill());
+            Register(new NecrotronusSkill());
+            Register(new ShockwaveSkill());
+            Register(new SkywarpSkill());
+            Register(new SoundwaveSkill());
+            Register(new TantrumSkill());
+            Register(new ThundercrackerSkill());
+            Register(new OptimusPrimalSkill());
+            Register(new GrimlockSkill());
+            Register(new MovieBumblebeeSkill());
+            Register(new CyclonusSkill());
+            Register(new SoundblasterSkill());
+            Register(new SlipstreamSkill());
+            Register(new G1OptimusSkill());
+            Register(new StarscreamSkill());
+            Register(new HotRodSkill());
+            Register(new DirgeSkill());
+            Register(new KickbackSkill());
+            Register(new CliffjumperSkill());
+            Register(new SunstreakerSkill());
+            Register(new RamjetSkill());
+            Register(new JazzSkill());
         }
 
         public void Register(BotSkillBase handler)
@@ -46,9 +92,15 @@ namespace Tftf.Skills
         {
             if (Bridge == null) return;
             string bid = Bridge.GetBotId(playerIndex);
+            string oppBid = Bridge.GetBotId(1 - playerIndex);
             for (int i = 0; i < _handlers.Count; i++)
-                if (_handlers[i].Matches(bid))
-                    _handlers[i].OnAttackStart(playerIndex, actionType, Bridge);
+            {
+                var h = _handlers[i];
+                if (h.Matches(bid))
+                    h.OnAttackStart(playerIndex, actionType, Bridge);
+                if (h.Matches(oppBid))
+                    h.OnOpponentAttackStart(playerIndex, actionType, Bridge);
+            }
         }
 
         public void NotifyAttackEnded(int playerIndex, int attackLevel)
@@ -84,6 +136,27 @@ namespace Tftf.Skills
                 if (h.Matches(oppBid))
                     h.OnOpponentSpecialState(playerIndex, spLevel, entered, Bridge);
             }
+        }
+
+        public void NotifyHitBegin()
+        {
+            if (Bridge == null) return;
+            for (int i = 0; i < _handlers.Count; i++)
+                _handlers[i].OnHitBegin(Bridge);
+        }
+
+        public bool CheckAiSpecialBait(int playerIndex)
+        {
+            if (Bridge == null) return false;
+            string bid = Bridge.GetBotId(playerIndex);
+            string oppBid = Bridge.GetBotId(1 - playerIndex);
+            for (int i = 0; i < _handlers.Count; i++)
+            {
+                var h = _handlers[i];
+                if ((h.Matches(bid) || h.Matches(oppBid)) && h.OnAiSpecialBaitCheck(playerIndex, Bridge))
+                    return true;
+            }
+            return false;
         }
 
         public void NotifyHitConnected(SkillHitContext ctx)
@@ -202,9 +275,13 @@ namespace Tftf.Skills
             float mult = 1.0f;
             if (Bridge == null) return mult;
             string bid = Bridge.GetBotId(playerIndex);
+            string oppBid = Bridge.GetBotId(1 - playerIndex);
             for (int i = 0; i < _handlers.Count; i++)
-                if (_handlers[i].Matches(bid))
-                    _handlers[i].OnPowerGainRate(playerIndex, ref mult, Bridge);
+            {
+                var h = _handlers[i];
+                if (h.Matches(bid) || h.Matches(oppBid))
+                    h.OnPowerGainRate(playerIndex, ref mult, Bridge);
+            }
             return mult;
         }
 

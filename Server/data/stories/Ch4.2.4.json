@@ -1,0 +1,252 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 2,
+  "chapterName": "第二章：元祖觉醒·震天尊",
+  "mission": 4,
+  "qid": "4.2.4",
+  "friendlyName": "亡灵的低语",
+  "description": "内殿的墙壁里封存着无数还在低语的火种，被空间门拖走的战俘都成了墙的一部分。雷震与音板把守刀冢，被夺舍的威震天傀儡挡在深炉之前，五面怪的终极造物亡灵尊正在苏醒。",
+  "portraitImage": "necrotronus_gs_kabam",
+  "board": {
+    "dim": 6,
+    "theme": "primordial",
+    "todIndex": 5,
+    "arenaPool": ["mine", "karnak"],
+    "sceneryStyle": "auto",
+    "start": {"x": 0, "y": 2}
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 2,
+      "type": "start",
+      "lab": "起点：低语回廊",
+      "links": [
+        {"x": 1, "y": 2}
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "回廊哨位：鲨鱼精亡灵卫",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 102,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_2_4_intro",
+      "dialoguePE": "",
+      "links": [
+        {"x": 0, "y": 2},
+        {"x": 2, "y": 1},
+        {"x": 2, "y": 3}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左墓道：雷震的刀冢",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": false,
+      "enemyLevel": 110,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_2_4_bludgeon",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 1}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右墓道：鲨鱼精爆破掘进",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 105,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 3}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "深炉西口：音板的墙龛",
+      "boss": "soundblaster_gs_mp13b",
+      "isFinalBoss": false,
+      "enemyLevel": 108,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_2_4_soundblaster",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 1},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "深炉东口：威震天的傀儡",
+      "boss": "megatron_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 114,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 3},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "最终对决：亡灵尊的收割深炉",
+      "boss": "necrotronus_gs_kabam",
+      "isFinalBoss": true,
+      "enemyLevel": 120,
+      "aiProfile": "Hardest",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_2_4_boss_pre",
+      "dialoguePE": "dlg_4_2_4_boss_post",
+      "links": [
+        {"x": 3, "y": 1},
+        {"x": 3, "y": 3}
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_2_4_intro": [
+      {
+        "character": "wheeljack_gs_mp20",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "内殿的墙壁里全是低语，我拆开一块墙板，里面竟然封着一颗还在闪的火种。"
+      },
+      {
+        "character": "rhinox_gs_voyager2014",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "五面怪把拖进来的战俘都封进了墙里。这座内殿本身就是一座活着的监狱。"
+      },
+      {
+        "character": "sharkticon_gs_warrior",
+        "side": "right",
+        "inShadow": true,
+        "style": "shout",
+        "line": "墙在说话了！亡灵们的意志醒了，把他们的低语听成最后一次警告！"
+      }
+    ],
+    "dlg_4_2_4_bludgeon": [
+      {
+        "character": "bludgeon_gs_rd20",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "钢铁之神的刀冢里没有俘虏。雷震奉命把你们也钉进这面会呼吸的墙。"
+      },
+      {
+        "character": "wheeljack_gs_mp20",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "他的刀法里混着亡灵的步频，只要打塌他脚下的墙板，节奏就断了。"
+      }
+    ],
+    "dlg_4_2_4_soundblaster": [
+      {
+        "character": "soundblaster_gs_mp13b",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "主人已经不需要情报官了。这面墙给我留了个位置，我提前住进来了。"
+      },
+      {
+        "character": "blaster_gs_leader2016",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "音板老哥你怎么这就投降了？这面墙收留的从来不是住客，全是柴火啊！"
+      }
+    ],
+    "dlg_4_2_4_boss_pre": [
+      {
+        "character": "megatron_cin_rotf",
+        "side": "right",
+        "inShadow": true,
+        "style": "regular",
+        "line": "墙在呼唤……王座的钥匙……你们看见了吗，这面墙里封着的全是我的士兵……"
+      },
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "威震天！他们把你的残躯做成了傀儡！坚持住，我们这就斩断那些管子！"
+      },
+      {
+        "character": "necrotronus_gs_kabam",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "亡灵尊苏醒！这具傀儡连同你们的火种，都将充入第一炉收割燃料！"
+      }
+    ],
+    "dlg_4_2_4_boss_post": [
+      {
+        "character": "necrotronus_gs_kabam",
+        "side": "right",
+        "inShadow": true,
+        "style": "regular",
+        "line": "收割之炉熄了……主人啊，下一炉的柴火，你们要自己想办法去准备了……"
+      },
+      {
+        "character": "megatron_cin_rotf",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "管子断了……我清醒了片刻。都听着，擎天柱，那王座还没等到它真正的主人。"
+      },
+      {
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "墙里的呻吟停了，被封的火种一颗颗飘出来。王座的方向亮起了紫光。"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 73000,
+    "xpPerFight": 900,
+    "oreTierMax": 5,
+    "oreCount": 10,
+    "sparkTier": 4,
+    "sparkCount": 4,
+    "bossBonusSpark": true,
+    "clearBonus": "T5 亡灵矿石 + T4 职业火种 + 觉醒程序"
+  }
+}

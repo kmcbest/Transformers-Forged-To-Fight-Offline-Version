@@ -1,0 +1,250 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 2,
+  "chapterName": "第二章：元祖觉醒·震天尊",
+  "mission": 6,
+  "qid": "4.2.6",
+  "friendlyName": "终局：堕落金刚",
+  "description": "王座上的身影站起，元祖震天尊终于降临。狂飙最后一次出剑，雷震甘当铁砧，倒戈的声波献出最终协议的情报。两代领袖与全部联军一起，直面这位自宇宙诞生之初燃烧至今的堕落元祖。",
+  "portraitImage": "megatronus_gs_kabam",
+  "board": {
+    "dim": 6,
+    "theme": "primordial",
+    "todIndex": 3,
+    "arenaPool": ["karnak", "hongkong"],
+    "sceneryStyle": "auto",
+    "start": {"x": 0, "y": 2}
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 2,
+      "type": "start",
+      "lab": "起点：王座阶梯之下",
+      "links": [
+        {"x": 1, "y": 2}
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "阶梯哨位：狂飙的最后一剑",
+      "boss": "cyclonus_gs_uw06",
+      "isFinalBoss": false,
+      "enemyLevel": 110,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_2_6_intro",
+      "dialoguePE": "",
+      "links": [
+        {"x": 0, "y": 2},
+        {"x": 2, "y": 1},
+        {"x": 2, "y": 3}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左阶：雷震的铁砧阵",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": false,
+      "enemyLevel": 112,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_2_6_bludgeon",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 1}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右阶：战术军士的献祭阵",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 114,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 3}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "王座西翼：斗士的近卫",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 116,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 1},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "王座东翼：精英卫队终阵",
+      "boss": "sharkticon_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 118,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 3},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "最终对决：元祖震天尊降临",
+      "boss": "megatronus_gs_kabam",
+      "isFinalBoss": true,
+      "enemyLevel": 125,
+      "aiProfile": "Hardest",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_2_6_boss_pre",
+      "dialoguePE": "dlg_4_2_6_boss_post",
+      "links": [
+        {"x": 3, "y": 1},
+        {"x": 3, "y": 3}
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_2_6_intro": [
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "王座上的身影站起来了。所有裂隙的门、所有镜像与亡灵，都源于他的火种。"
+      },
+      {
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "巨无霸的传说里他叫震天尊，堕落的元祖。今天，传说要在我们手里收尾。"
+      },
+      {
+        "character": "cyclonus_gs_uw06",
+        "side": "right",
+        "inShadow": true,
+        "style": "shout",
+        "line": "狂飙最后一次出剑！不为五面怪，只为我心中真正认定的主人复仇！"
+      }
+    ],
+    "dlg_4_2_6_bludgeon": [
+      {
+        "character": "bludgeon_gs_rd20",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "吾神震天尊的加冕之路由钢铁铺成。雷震愿为最后一块垫脚的铁砧。"
+      },
+      {
+        "character": "ironhide_gs_kabam",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "又是你这块不开窍的老铁！行，今天就成全你，把你炼成最亮的铁砧！"
+      }
+    ],
+    "dlg_4_2_6_boss_pre": [
+      {
+        "character": "soundwave_gs",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "录音机。最终协议的全文在我这。他的火种核心在左胸第二层装甲之下。"
+      },
+      {
+        "character": "blaster_gs_leader2016",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "兄弟啊，你终于想通了！全体都听清声波的情报，目标他的火种核心！"
+      },
+      {
+        "character": "megatronus_gs_kabam",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "晚辈们吵够了吗？震天尊的怒火自宇宙诞生之初燃烧，你们的抵抗只是余烬。"
+      },
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "余烬也能燎原！两代领袖、汽车人与巨无霸，今天一起为所有宇宙而战！"
+      }
+    ],
+    "dlg_4_2_6_boss_post": [
+      {
+        "character": "megatronus_gs_kabam",
+        "side": "right",
+        "inShadow": true,
+        "style": "regular",
+        "line": "收割……失败了？不，多元熔炉的裂隙仍在敞开。等着吧，火种不会永远明亮……"
+      },
+      {
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "他的火种沉回裂隙深处了。裂隙没有闭合，但圣殿的锁链已经全部崩断。"
+      },
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "所有被收割的火种都自由了。汽车人与巨无霸的联军，守住了全部的宇宙。"
+      },
+      {
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "终端检测到大量新的爬塔入口与自由探索航路已经解锁！指挥官，尽情出发吧！"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 85000,
+    "xpPerFight": 1000,
+    "oreTierMax": 5,
+    "oreCount": 10,
+    "sparkTier": 4,
+    "sparkCount": 4,
+    "bossBonusSpark": true,
+    "clearBonus": "毕业级：T5 满额矿石 + T4 职业火种 + 觉醒程序 + 5星水晶"
+  }
+}

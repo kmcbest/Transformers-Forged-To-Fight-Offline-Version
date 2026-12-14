@@ -1,0 +1,262 @@
+{
+  "act": 2,
+  "actName": "ACT 2",
+  "chapter": 1,
+  "chapterName": "第一章：心智畸变",
+  "mission": 2,
+  "qid": "3.1.2",
+  "friendlyName": "迷雾信号塔",
+  "description": "震荡波撤退前激活了矿坑外围的中继塔，浓雾与假指令一起笼罩了整片采矿区。大黄蜂与爵士循着杂音摸向塔底，发现塔顶播放假命令的正是声波的克隆体音板。",
+  "portraitImage": "soundblaster_gs_mp13b",
+  "board": {
+    "dim": 5,
+    "theme": "primordial",
+    "todIndex": 4,
+    "arenaPool": ["mine", "rust"],
+    "sceneryStyle": "auto",
+    "start": {"x": 0, "y": 2}
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 2,
+      "type": "start",
+      "lab": "起点：浓雾矿区入口",
+      "links": [
+        {"x": 1, "y": 2}
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "塔下哨卡：雾中的鲨鱼精斥候",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 42,
+      "aiProfile": "Hardish",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "dlg_3_1_2_intro",
+      "dialoguePE": "",
+      "links": [
+        {"x": 0, "y": 2},
+        {"x": 2, "y": 1},
+        {"x": 2, "y": 3}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左路：锈蚀猎场上的路障",
+      "boss": "barricade_cin_dotm",
+      "isFinalBoss": false,
+      "enemyLevel": 46,
+      "aiProfile": "Hardish",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "dlg_3_1_2_left",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 2}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右路：重装鲨鱼精巡逻队",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 45,
+      "aiProfile": "Hardish",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 2}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "type": "encounter",
+      "lab": "中继塔底座：战术官的干扰阵列",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 50,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "dlg_3_1_2_jammer",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 1},
+        {"x": 2, "y": 3},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "最终对决：音板的干扰矩阵",
+      "boss": "soundblaster_gs_mp13b",
+      "isFinalBoss": true,
+      "enemyLevel": 58,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "dlg_3_1_2_boss_pre",
+      "dialoguePE": "dlg_3_1_2_boss_post",
+      "links": [
+        {"x": 3, "y": 2}
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_3_1_2_intro": [
+      {
+        "character": "bumblebee_cin_dotm",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "震荡波撤退前把外围中继塔全激活了，浓雾里到处都是干扰脉冲，频道只剩杂音。"
+      },
+      {
+        "character": "jazz_gs_twm05",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "塔顶那台东西在循环播放假命令，队伍再被灌进去一次就要自己人打自己人了。"
+      },
+      {
+        "character": "sharkticon_gs_scout",
+        "side": "right",
+        "inShadow": true,
+        "style": "shout",
+        "line": "主人的信号塔不许靠近！浓雾里每一块石头都长着眼睛，你们跑不掉！"
+      }
+    ],
+    "dlg_3_1_2_left": [
+      {
+        "character": "barricade_cin_dotm",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "迷雾是我的主场，汽车人。你们连我的车灯都看不清，还想摸到塔顶去？"
+      },
+      {
+        "character": "bumblebee_cin_dotm",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "路障！你在芝加哥欠下的账还没算完，今天别想再从雾里悄悄溜走！"
+      },
+      {
+        "character": "jazz_gs_twm05",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "别跟他硬碰，他的装甲在锈海里泡过，绕到侧后打尾翼更划算。"
+      }
+    ],
+    "dlg_3_1_2_jammer": [
+      {
+        "character": "sharkticon_gs_tactician",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "阵列已经覆盖整片矿区，你们听到的每一句命令，都是主人替你们编好的。"
+      },
+      {
+        "character": "jazz_gs_twm05",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "难怪刚才频道里有人在喊撤退，原来是假的。大黄蜂，按老规矩拆硬件！"
+      },
+      {
+        "character": "bumblebee_cin_dotm",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "收到！我把发声器整个拔下来，看它还怎么模仿我们的声音骗人！"
+      }
+    ],
+    "dlg_3_1_2_boss_pre": [
+      {
+        "character": "soundblaster_gs_mp13b",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "声波大人留下的频段由我音板继承，你们的声音，从今天起归我收藏。"
+      },
+      {
+        "character": "bumblebee_cin_dotm",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "原来是声波的克隆体藏在塔里，难怪指令怎么清都清不干净！"
+      },
+      {
+        "character": "soundblaster_gs_mp13b",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "低劣的机械生命体，连自己的声音都守不住，还想守住这颗星球？"
+      },
+      {
+        "character": "jazz_gs_twm05",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "他靠音波吃饭，那我们就让他听不见。大黄蜂，一起把这塔震塌！"
+      }
+    ],
+    "dlg_3_1_2_boss_post": [
+      {
+        "character": "soundblaster_gs_mp13b",
+        "side": "right",
+        "inShadow": true,
+        "style": "regular",
+        "line": "干扰矩阵崩了……可声波大人早已收到矿脉坐标，你们的胜利毫无意义。"
+      },
+      {
+        "character": "jazz_gs_twm05",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "塔塌了，杂音也散了，各小队终于能重新对上同一个指挥频道。"
+      },
+      {
+        "character": "blaster_gs_leader2016",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "录音机接上频道了！这段残响里还藏着一段被抹掉的坐标，我给你们放出来。"
+      },
+      {
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "总部解析完了，坐标指向矿坑主熔炉，那边正在被紫光持续加热。"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 21000,
+    "xpPerFight": 260,
+    "oreTierMax": 4,
+    "oreCount": 9,
+    "sparkTier": 3,
+    "sparkCount": 2,
+    "bossBonusSpark": true,
+    "clearBonus": "T3/T4 矿坑矿石 + T3 职业火种 + 修理包"
+  }
+}

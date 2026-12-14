@@ -141,6 +141,7 @@ namespace Tftf.Skills
         bool IsSpecialAttacking(int playerIndex);
         bool IsDashing(int playerIndex);
         bool IsHitReacting(int playerIndex);
+        bool IsCurrentHitLast();
         int GetCurrentAction(int playerIndex);
         int GetComboLightIndex(int playerIndex);
         int GetComboMediumIndex(int playerIndex);
@@ -189,11 +190,14 @@ namespace Tftf.Skills
         public virtual void OnFightReset(int playerIndex, ISkillBridge env) { }
         public virtual void OnSimulationTick(long nowMs, ISkillBridge env) { }
         public virtual void OnAttackStart(int playerIndex, int actionType, ISkillBridge env) { }
+        public virtual void OnOpponentAttackStart(int opponentIndex, int actionType, ISkillBridge env) { }
         public virtual void OnAttackEnded(int playerIndex, int attackLevel, ISkillBridge env) { }
         public virtual void OnAttackEnded(SkillAttackEndContext ctx, ISkillBridge env) { }
         public virtual void OnSpecialState(int playerIndex, int spLevel, bool entered, ISkillBridge env) { }
         public virtual void OnOpponentSpecialState(int opponentIndex, int spLevel, bool entered, ISkillBridge env) { }
         public virtual void OnHitConnected(SkillHitContext ctx, ISkillBridge env) { }
+        public virtual void OnHitBegin(ISkillBridge env) { }
+        public virtual bool OnAiSpecialBaitCheck(int playerIndex, ISkillBridge env) { return false; }
         public virtual bool OnBuffGated(SkillBuffGateContext ctx, ISkillBridge env) { return false; }
         public virtual void OnBuffApplied(int targetPlayerIndex, string modId, ISkillBridge env) { }
         public virtual void OnOpponentBuffApplied(int opponentIndex, string modId, ISkillBridge env) { }

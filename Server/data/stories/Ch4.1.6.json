@@ -1,0 +1,266 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 1,
+  "chapterName": "第一章：赛博坦裂隙",
+  "mission": 6,
+  "qid": "4.1.6",
+  "friendlyName": "裂隙守门人",
+  "description": "圣殿前的终局传送阵轰然运转，被紫火重铸的惊破天率狂飙与震荡波死守阵眼。击败他的一刻，元祖圣殿的大门缓缓开启，门后的低语预告着真正的收割才刚要开始。",
+  "portraitImage": "galvatron_gs_voyager2016",
+  "board": {
+    "dim": 6,
+    "theme": "primordial",
+    "todIndex": 3,
+    "arenaPool": ["karnak", "hongkong"],
+    "sceneryStyle": "auto",
+    "start": {"x": 0, "y": 2}
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 2,
+      "type": "start",
+      "lab": "起点：圣殿前庭",
+      "links": [
+        {"x": 1, "y": 2}
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "前庭哨卡：重装鲨鱼精英",
+      "boss": "sharkticon_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 86,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_1_6_intro",
+      "dialoguePE": "",
+      "links": [
+        {"x": 0, "y": 2},
+        {"x": 2, "y": 1},
+        {"x": 2, "y": 3}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左路：斗士的绞杀阵",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 88,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 1}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右路：卫队的封锁列",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 90,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 3}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "阵眼西柱：震荡波的能量桥",
+      "boss": "shockwave_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 92,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_1_6_shockwave",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 1},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "阵眼东柱：狂飙的最后防线",
+      "boss": "cyclonus_gs_uw06",
+      "isFinalBoss": false,
+      "enemyLevel": 94,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_1_6_cyclonus",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 3},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "最终对决：惊破天的终局传送阵",
+      "boss": "galvatron_gs_voyager2016",
+      "isFinalBoss": true,
+      "enemyLevel": 105,
+      "aiProfile": "Hardest",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_1_6_boss_pre",
+      "dialoguePE": "dlg_4_1_6_boss_post",
+      "links": [
+        {"x": 3, "y": 1},
+        {"x": 3, "y": 3}
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_1_6_intro": [
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "传送阵的震动传递到每一块装甲。撕开这道防线，圣殿就在眼前。"
+      },
+      {
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "两代领袖同进同退。猩猩队长请战打头阵，把阵眼留给擎天柱。"
+      },
+      {
+        "character": "sharkticon_gs_kabam",
+        "side": "right",
+        "inShadow": true,
+        "style": "shout",
+        "line": "圣殿禁地，凡人止步！守门人在阵眼等着，你们的终点就在这里！"
+      }
+    ],
+    "dlg_4_1_6_shockwave": [
+      {
+        "character": "shockwave_gs",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "你们能走到这里，概率仅有百分之三。接下来的概率，已趋近于零。"
+      },
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "那剩下百分之九十七里，每一次都是我们掀了你的算式，震荡波！"
+      }
+    ],
+    "dlg_4_1_6_cyclonus": [
+      {
+        "character": "cyclonus_gs_uw06",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "主人重铸之后，忠诚是我仅剩的东西。想碰阵眼，先跨过我的剑。"
+      },
+      {
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "你效忠的早已不是霸天虎的理想，而是把他重铸成这样的那只手。"
+      }
+    ],
+    "dlg_4_1_6_boss_pre": [
+      {
+        "character": "galvatron_gs_voyager2016",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "颤抖吧！威震天这个名字已在紫火里熔尽，我是神铸的惊破天！"
+      },
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "被那道门拖走的是威震天，站在这里的却只是一具更疯狂的躯壳！"
+      },
+      {
+        "character": "galvatron_gs_voyager2016",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "疯狂？这是升华！五面怪许诺我收割者的权杖，你们不过是祭品！"
+      },
+      {
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "擎天柱，他的炮充能比威震天快三成，等他炮口抬升的间隙再进身！"
+      }
+    ],
+    "dlg_4_1_6_boss_post": [
+      {
+        "character": "galvatron_gs_voyager2016",
+        "side": "right",
+        "inShadow": true,
+        "style": "regular",
+        "line": "权杖……不存在的，只是锁链。圣殿的门开了，而钥匙不是戒指，是我。"
+      },
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "传送阵熄灭了。圣殿大门后传来的低语，说的居然是收割的开始。"
+      },
+      {
+        "character": "megatronus_gs_kabam",
+        "side": "right",
+        "inShadow": true,
+        "style": "regular",
+        "line": "门已开，幕未落。元祖的圣殿属于第一代锻造者，欢迎来到终局。"
+      },
+      {
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "全员整备！圣殿就在门后，最后的战场，等我们亲手把它画上句号！"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 56000,
+    "xpPerFight": 720,
+    "oreTierMax": 5,
+    "oreCount": 10,
+    "sparkTier": 4,
+    "sparkCount": 3,
+    "bossBonusSpark": true,
+    "clearBonus": "T5 圣殿前庭矿石 + T4 职业火种 + 觉醒程序碎片"
+  }
+}

@@ -92,11 +92,11 @@ BUILTIN_STORY_META = {
 }
 
 DEFAULT_BUILTIN_REWARDS = {
-    "2.1.1": {"xpWin": 120, "xpLoss": 40, "xpBoss": 200, "oreTierMax": 2, "oreCount": 4, "sparkTier": 1, "sparkCount": 1, "bossBonusSpark": True},
-    "2.2.1": {"xpWin": 150, "xpLoss": 45, "xpBoss": 250, "oreTierMax": 2, "oreCount": 5, "sparkTier": 1, "sparkCount": 1, "bossBonusSpark": True},
-    "2.3.1": {"xpWin": 180, "xpLoss": 50, "xpBoss": 300, "oreTierMax": 3, "oreCount": 5, "sparkTier": 2, "sparkCount": 1, "bossBonusSpark": True},
-    "2.3.2": {"xpWin": 200, "xpLoss": 55, "xpBoss": 350, "oreTierMax": 3, "oreCount": 5, "sparkTier": 2, "sparkCount": 1, "bossBonusSpark": True},
-    "2.4.1": {"xpWin": 240, "xpLoss": 65, "xpBoss": 450, "oreTierMax": 3, "oreCount": 6, "sparkTier": 2, "sparkCount": 1, "bossBonusSpark": True},
+    "2.1.1": {"xpWin": 180, "xpLoss": 60, "xpBoss": 290, "oreTierMax": 4, "oreCount": 6, "sparkTier": 1, "sparkCount": 2, "bossBonusSpark": True},
+    "2.2.1": {"xpWin": 220, "xpLoss": 75, "xpBoss": 350, "oreTierMax": 4, "oreCount": 8, "sparkTier": 2, "sparkCount": 2, "bossBonusSpark": True},
+    "2.3.1": {"xpWin": 260, "xpLoss": 85, "xpBoss": 420, "oreTierMax": 4, "oreCount": 10, "sparkTier": 2, "sparkCount": 2, "bossBonusSpark": True},
+    "2.3.2": {"xpWin": 300, "xpLoss": 100, "xpBoss": 480, "oreTierMax": 5, "oreCount": 6, "sparkTier": 3, "sparkCount": 2, "bossBonusSpark": True},
+    "2.4.1": {"xpWin": 360, "xpLoss": 120, "xpBoss": 580, "oreTierMax": 5, "oreCount": 8, "sparkTier": 3, "sparkCount": 2, "bossBonusSpark": True},
 }
 
 NON_COMBAT_PORTRAIT_ONLY = {"fte_marissa_t1"}

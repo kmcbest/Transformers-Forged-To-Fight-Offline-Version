@@ -1,0 +1,266 @@
+{
+  "act": 2,
+  "actName": "ACT 2",
+  "chapter": 2,
+  "chapterName": "第二章：金盘与霸王",
+  "mission": 3,
+  "qid": "3.2.3",
+  "friendlyName": "巨无霸的觉醒",
+  "description": "金盘碎片注入林脉后，猩猩队长擎天圣的火种被辐射彻底点燃。黄豹与原始兽残部在林间发狂，汽车人与犀牛勇士一路突进圣坛，只为把这位跨时空的盟友从金盘的谎言里唤醒。",
+  "portraitImage": "optimusprimal_bw_mp32",
+  "board": {
+    "dim": 6,
+    "theme": "primordial",
+    "todIndex": 2,
+    "arenaPool": ["karnak", "mine"],
+    "sceneryStyle": "auto",
+    "start": {"x": 0, "y": 2}
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 2,
+      "type": "start",
+      "lab": "起点：圣坛林道",
+      "links": [
+        {"x": 1, "y": 2}
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "林间空地：失控的黄豹",
+      "boss": "cheetor_bw_transmetal",
+      "isFinalBoss": false,
+      "enemyLevel": 52,
+      "aiProfile": "Hardish",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "dlg_3_2_3_intro",
+      "dialoguePE": "",
+      "links": [
+        {"x": 0, "y": 2},
+        {"x": 2, "y": 1},
+        {"x": 2, "y": 3}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左路：矿道重装拦截",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 56,
+      "aiProfile": "Hardish",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 2}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右路：铁头的狂怒冲锋",
+      "boss": "tantrum_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 55,
+      "aiProfile": "Hardish",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "dlg_3_2_3_right",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 2}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "type": "encounter",
+      "lab": "圣坛外林：打不死的黄蜂勇士",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 60,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "dlg_3_2_3_waspinator",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 1},
+        {"x": 2, "y": 3},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "圣坛阶梯：五面怪的战术官",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 65,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 3, "y": 2},
+        {"x": 5, "y": 2}
+      ]
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "type": "encounter",
+      "lab": "最终对决：被金盘点燃的猩猩队长",
+      "boss": "optimusprimal_bw_mp32",
+      "isFinalBoss": true,
+      "enemyLevel": 72,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "dlg_3_2_3_boss_pre",
+      "dialoguePE": "dlg_3_2_3_boss_post",
+      "links": [
+        {"x": 4, "y": 2}
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_3_2_3_intro": [
+      {
+        "character": "cheetor_bw_transmetal",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "别靠近队长！金盘的光还在他脑袋里烧，谁敢靠近谁就是敌人！"
+      },
+      {
+        "character": "rhinox_gs_voyager2014",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "黄豹也被辐射带偏了，他现在分不清敌我，先按住他，别伤他火种。"
+      },
+      {
+        "character": "cheetor_bw_transmetal",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "少骗我！你们这些只会走路的两脚机器，全都是来抢金盘碎片的！"
+      }
+    ],
+    "dlg_3_2_3_right": [
+      {
+        "character": "tantrum_gs_kabam",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "紫光让我更强了！这一次我要把整座圣坛连同你们一起撞成碎片！"
+      },
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "他的装甲在紫光下硬化了，正面挡不住，先从侧面卸掉他的前肢。"
+      }
+    ],
+    "dlg_3_2_3_waspinator": [
+      {
+        "character": "waspinator_gs_deluxe",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "黄蜂勇士又回来了！被打散多少次都要回来，这次一定要赢一次！"
+      },
+      {
+        "character": "bumblebee_cin_dotm",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "这家伙真是打不死，不过每次回来都比上次更急躁，正好引他撞石柱。"
+      }
+    ],
+    "dlg_3_2_3_boss_pre": [
+      {
+        "character": "optimusprimal_bw_mp32",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "金盘说只有我能带领所有变形金刚。擎天柱，你的时代已经结束了！"
+      },
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "擎天圣，那不是预言，是五面怪借金盘塞进你火种的谎言。醒过来！"
+      },
+      {
+        "character": "rhinox_gs_voyager2014",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "队长，我是犀牛！你救过我的命，现在换我把你从那段光里拽出来！"
+      },
+      {
+        "character": "optimusprimal_bw_mp32",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "闭嘴！谁敢再提我的名字，我就把谁的装甲连火种一起撕下来！"
+      }
+    ],
+    "dlg_3_2_3_boss_post": [
+      {
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "我看见了。那段光一直在重复同一句谎话，而我居然真的信了它。"
+      },
+      {
+        "character": "rhinox_gs_voyager2014",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "金盘的辐射终于压下去了，队长，你的火种读数依旧是干净的。"
+      },
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "两代领袖并肩，才挡得住五面怪的收割。擎天圣，我们正式结盟。"
+      },
+      {
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "结盟信号已经发回总部，接下来该查清五面怪到底在收集什么了。"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 28500,
+    "xpPerFight": 360,
+    "oreTierMax": 5,
+    "oreCount": 8,
+    "sparkTier": 3,
+    "sparkCount": 3,
+    "bossBonusSpark": true,
+    "clearBonus": "T4/T5 圣坛矿石 + T3 职业火种 + 高级修理包"
+  }
+}

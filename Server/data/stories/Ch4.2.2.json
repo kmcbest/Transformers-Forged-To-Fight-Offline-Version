@@ -1,0 +1,252 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 2,
+  "chapterName": "第二章：元祖觉醒·震天尊",
+  "mission": 2,
+  "qid": "4.2.2",
+  "friendlyName": "寻觅者风暴",
+  "description": "寻觅者中队在圣殿上空织出一张无死角火网。冲锋先撞、闹翻天瞬移偷袭、惊天雷死守航道，统帅滑流坐镇最高空域。天火与风刃带队穿云破阵，直取这位新任寻觅者统帅。",
+  "portraitImage": "slipstream_gs",
+  "board": {
+    "dim": 6,
+    "theme": "ruinedcity",
+    "todIndex": 2,
+    "arenaPool": ["hongkong", "chicago"],
+    "sceneryStyle": "auto",
+    "start": {"x": 0, "y": 2}
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 2,
+      "type": "start",
+      "lab": "起点：圣殿低空爬升区",
+      "links": [
+        {"x": 1, "y": 2}
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "低空航路：冲锋的撞击编队",
+      "boss": "ramjet_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 94,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_2_2_intro",
+      "dialoguePE": "",
+      "links": [
+        {"x": 0, "y": 2},
+        {"x": 2, "y": 1},
+        {"x": 2, "y": 3}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左云道：闹翻天的瞬移骚扰",
+      "boss": "skywarp_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 99,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_2_2_left",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 1}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右云道：空降兵封锁阵",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 97,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 3}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "中空航道：惊天雷的旗舰航线",
+      "boss": "thundercracker_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 104,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_2_2_thundercracker",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 1},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "高空平台：斗士的护航编队",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 106,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 3},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "最终对决：滑流的无死角火网",
+      "boss": "slipstream_gs",
+      "isFinalBoss": true,
+      "enemyLevel": 112,
+      "aiProfile": "Hardest",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_2_2_boss_pre",
+      "dialoguePE": "dlg_4_2_2_boss_post",
+      "links": [
+        {"x": 3, "y": 1},
+        {"x": 3, "y": 3}
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_2_2_intro": [
+      {
+        "character": "jetfire_gs_leader2014",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "寻觅者把整片圣殿上空锁成了死区，每一道气流里都埋着锥头机的伏击。"
+      },
+      {
+        "character": "windblade_gs",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "高空风这么乱，他们的编队却整齐得像机器。真正的指挥在最上面那一层。"
+      },
+      {
+        "character": "ramjet_gs_deluxe2008",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "冲锋编队先把你们全都撞散！统帅说了，撞下来的每块碎片都算军功！"
+      }
+    ],
+    "dlg_4_2_2_left": [
+      {
+        "character": "skywarp_gs_leader2015",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "猜猜看这回我从哪个方向出现？瞬移加音爆，这才是恶作剧的艺术！"
+      },
+      {
+        "character": "windblade_gs",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "他的瞬移之间有冷却的间隙，贴着降落点的残影出刀，一击就足够了。"
+      }
+    ],
+    "dlg_4_2_2_thundercracker": [
+      {
+        "character": "thundercracker_gs_leader2015",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "圣殿的命令来自空中的那位新统帅。作为军人，惊天雷只负责封锁天空。"
+      },
+      {
+        "character": "jetfire_gs_leader2014",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "他上次在高空也说过同样的话，这次把答案换一换，问一问他的良心。"
+      }
+    ],
+    "dlg_4_2_2_boss_pre": [
+      {
+        "character": "slipstream_gs",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "五面怪许诺了我寻觅者统帅之位。滑流的编队，从不放走任何猎物。"
+      },
+      {
+        "character": "windblade_gs",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "你也不过是他们豢养的又一把刀而已！工具是没有资格谈论猎物的！"
+      },
+      {
+        "character": "slipstream_gs",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "那就用战斗来证明谁才是猎物！全编队听令，无死角齐射，覆盖空域！"
+      }
+    ],
+    "dlg_4_2_2_boss_post": [
+      {
+        "character": "slipstream_gs",
+        "side": "right",
+        "inShadow": true,
+        "style": "regular",
+        "line": "我的编队全灭了……记住这句话，圣殿深处有一场试炼，只认可真正的领袖。"
+      },
+      {
+        "character": "jetfire_gs_leader2014",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "高空防线撕开了。圣殿本体泛起金色的光，那应该就是她说的试炼。"
+      },
+      {
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "读数显示那里面没有敌人能量，只有一个个熟悉又陌生的友军信号。"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 64000,
+    "xpPerFight": 800,
+    "oreTierMax": 5,
+    "oreCount": 10,
+    "sparkTier": 4,
+    "sparkCount": 3,
+    "bossBonusSpark": true,
+    "clearBonus": "T5 高空矿石 + T4 职业火种 + 觉醒程序残片"
+  }
+}

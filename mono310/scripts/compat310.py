@@ -1784,8 +1784,12 @@ def apply(assets: Path):
                "P_SKILL1f PlayerController CheckRangedPierce + CheckReflectProj hook")
     replace_in(main, "PlayerController.cs",
                "\t\tif (attributes.Unblockable)\n\t\t{\n\t\t\tflag3 = true;\n\t\t}",
-               "\t\tbool skillUnblockable;\n\t\tif (attributes.Unblockable || (UnitySkillBridge.CheckUnblockable(instigator, out skillUnblockable) && skillUnblockable))\n\t\t{\n\t\t\tflag3 = true;\n\t\t}",
+               "\t\tbool skillUnblockable;\n\t\tif (attributes.Unblockable || (UnitySkillBridge.CheckUnblockable(instigator, hitData, out skillUnblockable) && skillUnblockable))\n\t\t{\n\t\t\tflag3 = true;\n\t\t}",
                "P_SKILL1g PlayerController CheckUnblockable hook")
+    replace_in(main, "PlayerController.cs",
+               "\t\tBuffTriggerParams triggerParams = new BuffTriggerParams(result);",
+               "\t\tUnitySkillBridge.OnHitBegin();\n\t\tBuffTriggerParams triggerParams = new BuffTriggerParams(result);",
+               "P_SKILL1j PlayerController ReceiveHit OnHitBegin hook")
     replace_in(main, "PlayerController.cs",
                "\t\t\tfloat attackerManaGain = attributes.GetAttackerManaGain(hitData.AttackLevel, hitData.Mana, flag);\n\t\t\tif (attackerManaGain > 0f)\n\t\t\t{\n\t\t\t\tinstigator.ApplyManaGain(attackerManaGain);\n\t\t\t}\n\t\t}\n\t\tfloat defenderManaGain = Attributes.GetDefenderManaGain(hitData.AttackLevel, hitData.Mana, flag);\n\t\tif (defenderManaGain > 0f)\n\t\t{\n\t\t\tApplyManaGain(defenderManaGain);\n\t\t}",
                "\t\t\tfloat attackerManaGain = attributes.GetAttackerManaGain(hitData.AttackLevel, hitData.Mana, flag) * UnitySkillBridge.GetPowerGainRateMult(instigator);\n\t\t\tif (attackerManaGain > 0f)\n\t\t\t{\n\t\t\t\tinstigator.ApplyManaGain(attackerManaGain);\n\t\t\t}\n\t\t}\n\t\tfloat defenderManaGain = Attributes.GetDefenderManaGain(hitData.AttackLevel, hitData.Mana, flag) * UnitySkillBridge.GetPowerGainRateMult(this);\n\t\tif (defenderManaGain > 0f)\n\t\t{\n\t\t\tApplyManaGain(defenderManaGain);\n\t\t}",

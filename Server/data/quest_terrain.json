@@ -107,7 +107,7 @@
         "vary": true
       }
     },
-    "2.5.1": {
+    "3.1.1": {
       "theme": "primordial",
       "todIndex": 3,
       "arena": {
@@ -118,7 +118,29 @@
         ]
       }
     },
-    "2.6.1": {
+    "3.1.2": {
+      "theme": "primordial",
+      "todIndex": 4,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "mine",
+          "rust"
+        ]
+      }
+    },
+    "3.1.3": {
+      "theme": "primordial",
+      "todIndex": 5,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "mine"
+        ]
+      }
+    },
+    "3.2.1": {
       "theme": "ruinedcity",
       "todIndex": 2,
       "arena": {
@@ -126,6 +148,193 @@
         "pool": [
           "rust",
           "chicago"
+        ]
+      }
+    },
+    "3.2.2": {
+      "theme": "primordial",
+      "todIndex": 1,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "rust"
+        ]
+      }
+    },
+    "3.2.3": {
+      "theme": "primordial",
+      "todIndex": 2,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "mine"
+        ]
+      }
+    },
+    "3.3.1": {
+      "theme": "quintessa",
+      "todIndex": 3,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "rust",
+          "mine"
+        ]
+      }
+    },
+    "3.3.2": {
+      "theme": "ruinedcity",
+      "todIndex": 1,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "hongkong",
+          "chicago"
+        ]
+      }
+    },
+    "3.3.3": {
+      "theme": "ruinedcity",
+      "todIndex": 2,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "hongkong",
+          "karnak"
+        ]
+      }
+    },
+    "4.1.1": {
+      "theme": "ruinedcity",
+      "todIndex": 1,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "chicago",
+          "rust"
+        ]
+      }
+    },
+    "4.1.2": {
+      "theme": "ruinedcity",
+      "todIndex": 2,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "hongkong",
+          "chicago"
+        ]
+      }
+    },
+    "4.1.3": {
+      "theme": "primordial",
+      "todIndex": 4,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "mine"
+        ]
+      }
+    },
+    "4.1.4": {
+      "theme": "ruinedcity",
+      "todIndex": 0,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "hongkong",
+          "mine"
+        ]
+      }
+    },
+    "4.1.5": {
+      "theme": "unicron",
+      "todIndex": 5,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "rust",
+          "karnak"
+        ]
+      }
+    },
+    "4.1.6": {
+      "theme": "primordial",
+      "todIndex": 3,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "hongkong"
+        ]
+      }
+    },
+    "4.2.1": {
+      "theme": "unicron",
+      "todIndex": 3,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "rust",
+          "mine"
+        ]
+      }
+    },
+    "4.2.2": {
+      "theme": "ruinedcity",
+      "todIndex": 2,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "hongkong",
+          "chicago"
+        ]
+      }
+    },
+    "4.2.3": {
+      "theme": "primordial",
+      "todIndex": 1,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "chicago"
+        ]
+      }
+    },
+    "4.2.4": {
+      "theme": "primordial",
+      "todIndex": 5,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "mine",
+          "karnak"
+        ]
+      }
+    },
+    "4.2.5": {
+      "theme": "unicron",
+      "todIndex": 1,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "rust"
+        ]
+      }
+    },
+    "4.2.6": {
+      "theme": "primordial",
+      "todIndex": 3,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "hongkong"
         ]
       }
     }

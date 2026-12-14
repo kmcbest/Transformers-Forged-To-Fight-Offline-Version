@@ -1,0 +1,273 @@
+{
+  "act": 2,
+  "actName": "ACT 2",
+  "chapter": 1,
+  "chapterName": "第一章：心智畸变",
+  "mission": 3,
+  "qid": "3.1.3",
+  "friendlyName": "畸变增幅炉",
+  "description": "顺着音板残响里的坐标，警车与千斤顶攻入矿坑主熔炉。被紫光强化到癫狂的搅拌大师率鲨鱼精重装卫队死守炉心，只要拔掉共振杆，整条矿脉的心智畸变增幅就会失效。",
+  "portraitImage": "mixmaster_cin_rotf",
+  "board": {
+    "dim": 6,
+    "theme": "primordial",
+    "todIndex": 5,
+    "arenaPool": ["karnak", "mine"],
+    "sceneryStyle": "auto",
+    "start": {"x": 0, "y": 2}
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 2,
+      "type": "start",
+      "lab": "起点：主熔炉坑道口",
+      "links": [
+        {"x": 1, "y": 2}
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "炉口哨卡：重装鲨鱼精",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 46,
+      "aiProfile": "Hardish",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "dlg_3_1_3_intro",
+      "dialoguePE": "",
+      "links": [
+        {"x": 0, "y": 2},
+        {"x": 2, "y": 1},
+        {"x": 2, "y": 3}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左路：爆破班的定向炸药",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 50,
+      "aiProfile": "Hardish",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "dlg_3_1_3_left",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 2}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右路：被紫光点燃的铁头",
+      "boss": "tantrum_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 49,
+      "aiProfile": "Hardish",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 2}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "type": "encounter",
+      "lab": "熔炉外廊：重装卫队",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 54,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 1},
+        {"x": 2, "y": 3},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "炉心平台：增幅炉守卫长",
+      "boss": "sharkticon_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 58,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "dlg_3_1_3_core",
+      "dialoguePE": "",
+      "links": [
+        {"x": 3, "y": 2},
+        {"x": 5, "y": 2}
+      ]
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "type": "encounter",
+      "lab": "最终对决：搅拌大师的紫光熔炉",
+      "boss": "mixmaster_cin_rotf",
+      "isFinalBoss": true,
+      "enemyLevel": 66,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "dlg_3_1_3_boss_pre",
+      "dialoguePE": "dlg_3_1_3_boss_post",
+      "links": [
+        {"x": 4, "y": 2}
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_3_1_3_intro": [
+      {
+        "character": "wheeljack_gs_mp20",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "坐标就指在这座主熔炉，炉温读数已经超过设计极限三倍，还在往上涨。"
+      },
+      {
+        "character": "prowl_gs_deluxe2016",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "门口那队鲨鱼精带的是浓缩矿渣炸弹，看来他们准备把整层矿道一起炸塌。"
+      },
+      {
+        "character": "sharkticon_gs_brawler",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "主人吩咐过，熔炉重地不留活口！先把这几个废物扔进炉口里去！"
+      }
+    ],
+    "dlg_3_1_3_left": [
+      {
+        "character": "sharkticon_gs_demolition",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "炸药已经埋好了！只要我按下去，你们和这条矿道一起变成矿渣！"
+      },
+      {
+        "character": "wheeljack_gs_mp20",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "他要炸断支撑柱，先打断引爆器！整条矿道塌下来谁也走不了！"
+      }
+    ],
+    "dlg_3_1_3_core": [
+      {
+        "character": "sharkticon_gs_kabam",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "增幅炉的紫光是主人的恩赐，站进去的战士都会变得无比强大！"
+      },
+      {
+        "character": "prowl_gs_deluxe2016",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "那不是恩赐，是高剂量辐射。他们的火种读数已经乱了，救不回来了。"
+      },
+      {
+        "character": "wheeljack_gs_mp20",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "别停手！只要把炉心的共振杆拔出来，整条矿脉的增幅就会失效！"
+      }
+    ],
+    "dlg_3_1_3_boss_pre": [
+      {
+        "character": "mixmaster_cin_rotf",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "新配方出炉了！矿石粉加紫光，再加一点点汽车人的火花，完美！"
+      },
+      {
+        "character": "wheeljack_gs_mp20",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "搅拌大师？他本该埋在赛博坦的废墟里，怎么会被五面怪捞出来用？"
+      },
+      {
+        "character": "mixmaster_cin_rotf",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "配方不重要，重要的是搅拌！你们这几块料，正好倒进炉子里试试！"
+      },
+      {
+        "character": "prowl_gs_deluxe2016",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "全员散开，别让他把整座炉子当成搅拌桶！千斤顶，去拔共振杆！"
+      }
+    ],
+    "dlg_3_1_3_boss_post": [
+      {
+        "character": "mixmaster_cin_rotf",
+        "side": "right",
+        "inShadow": true,
+        "style": "regular",
+        "line": "炉心漏了，配方失败。可五面怪大人还有别的配方，还有别的熔炉。"
+      },
+      {
+        "character": "wheeljack_gs_mp20",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "共振杆拔出来了，矿脉增幅在衰减，被强化的战车会慢慢清醒过来。"
+      },
+      {
+        "character": "prowl_gs_deluxe2016",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "别高兴太早，这层紫光不是天然形成的，炉底刻着五面怪的采集阵列。"
+      },
+      {
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "警车，卫星刚捕捉到一段跨维度求救波，来源是巨无霸的频道！"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 23000,
+    "xpPerFight": 300,
+    "oreTierMax": 5,
+    "oreCount": 6,
+    "sparkTier": 3,
+    "sparkCount": 2,
+    "bossBonusSpark": true,
+    "clearBonus": "T4/T5 熔炉矿石 + T3 职业火种 + 高级修理包"
+  }
+}

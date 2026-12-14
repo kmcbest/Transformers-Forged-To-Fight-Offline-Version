@@ -1,0 +1,273 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 1,
+  "chapterName": "第一章：赛博坦裂隙",
+  "mission": 4,
+  "qid": "4.1.4",
+  "friendlyName": "音爆迷宫",
+  "description": "猎场地底升起一座由高频声波编织的迷宫，声波与音板联手坐镇中枢。录音机与幻影搭档潜入，用反相声波一道道拆解陷阱，迷宫最深处的主控台上，情报官冷静地等待来客。",
+  "portraitImage": "soundwave_gs",
+  "board": {
+    "dim": 6,
+    "theme": "ruinedcity",
+    "todIndex": 0,
+    "arenaPool": ["hongkong", "mine"],
+    "sceneryStyle": "auto",
+    "start": {"x": 0, "y": 2}
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 2,
+      "type": "start",
+      "lab": "起点：迷宫入口声闸",
+      "links": [
+        {"x": 1, "y": 2}
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "声闸哨点：鲨鱼精斥候",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 78,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_1_4_intro",
+      "dialoguePE": "",
+      "links": [
+        {"x": 0, "y": 2},
+        {"x": 2, "y": 1},
+        {"x": 2, "y": 3}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左廊：技术军士的脉冲墙",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 82,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 1}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右廊：战术军士的回音阵",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 84,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_1_4_right",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 3}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "中枢外环：音板的干扰矩阵",
+      "boss": "soundblaster_gs_mp13b",
+      "isFinalBoss": false,
+      "enemyLevel": 88,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_1_4_soundblaster",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 1},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "换能器库：斗士的堵截",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 86,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 3},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "最终对决：声波的主控音障",
+      "boss": "soundwave_gs",
+      "isFinalBoss": true,
+      "enemyLevel": 96,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_1_4_boss_pre",
+      "dialoguePE": "dlg_4_1_4_boss_post",
+      "links": [
+        {"x": 3, "y": 1},
+        {"x": 3, "y": 3}
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_1_4_intro": [
+      {
+        "character": "blaster_gs_leader2016",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "整座迷宫都是声波用高频陷阱编出来的，强攻等于往耳朵里灌炮弹。"
+      },
+      {
+        "character": "mirage_gs_deluxe2016",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "交给我和录音机。隐形开路，反相声波抵消，一条通道一条通道拆。"
+      },
+      {
+        "character": "sharkticon_gs_scout",
+        "side": "right",
+        "inShadow": true,
+        "style": "shout",
+        "line": "声闸已识别入侵者！迷宫全面上电，让他们在音墙里晕到报废！"
+      }
+    ],
+    "dlg_4_1_4_right": [
+      {
+        "character": "sharkticon_gs_tactician",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "回音阵已就位！你们射出的每一发炮弹，都会被加倍弹回自己身上！"
+      },
+      {
+        "character": "blaster_gs_leader2016",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "回音阵最怕相位对冲。幻影贴上去，我给你唱一个完美的反调。"
+      }
+    ],
+    "dlg_4_1_4_soundblaster": [
+      {
+        "character": "soundblaster_gs_mp13b",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "上一座信号塔的那笔账，今天由我在主控台前向你们当面清算。"
+      },
+      {
+        "character": "mirage_gs_deluxe2016",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "可惜这里没有塔给你爬。你的音板阵列，我已经摸清了三处死角。"
+      },
+      {
+        "character": "blaster_gs_leader2016",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "录下来吧音板！今天这段旋律的名字，就叫汽车人的胜利进行曲！"
+      }
+    ],
+    "dlg_4_1_4_boss_pre": [
+      {
+        "character": "soundwave_gs",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "声波超群，汽车人低劣。你们拆掉的一百零七道音墙，数据已全部归档。"
+      },
+      {
+        "character": "blaster_gs_leader2016",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "声波！你替五面怪看守这片裂隙这么些年，到底换来了什么回报？"
+      },
+      {
+        "character": "soundwave_gs",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "协议内容无需披露。结论：忠诚回报为零。但我仍在此，因为协议未终结。"
+      },
+      {
+        "character": "mirage_gs_deluxe2016",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "连他自己都被协议算计了。录音机，别留手，打醒他比说服他更快。"
+      }
+    ],
+    "dlg_4_1_4_boss_post": [
+      {
+        "character": "soundwave_gs",
+        "side": "right",
+        "inShadow": true,
+        "style": "regular",
+        "line": "主控台功率缓缓归零……备注：协议的另一方，从未打算兑现任何承诺。"
+      },
+      {
+        "character": "blaster_gs_leader2016",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "他的记忆库我碰到了。五面怪的最终协议名单上，第一个就是声波自己。"
+      },
+      {
+        "character": "mirage_gs_deluxe2016",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "迷宫顶部裂开一道缝，锈红色的天光下有一支黑色的车队正在集结。"
+      },
+      {
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "那是暗黑擎天柱的镜像军团！他们劫走了声波的档案，朝圣殿方向去了！"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 48000,
+    "xpPerFight": 620,
+    "oreTierMax": 5,
+    "oreCount": 10,
+    "sparkTier": 4,
+    "sparkCount": 3,
+    "bossBonusSpark": true,
+    "clearBonus": "T5 音爆迷宫矿石 + T4 职业火种 + 4星水晶碎片"
+  }
+}

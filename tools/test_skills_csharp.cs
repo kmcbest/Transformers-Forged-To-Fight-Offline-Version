@@ -42,6 +42,7 @@ sealed class MockSkillBridge : ISkillBridge
     public bool[] SpecialAttacking = new bool[2];
     public bool[] Dashing = new bool[2];
     public bool[] HitReacting = new bool[2];
+    public bool CurrentHitIsLast = false;
     public List<string>[] Buffs = new List<string>[2] { new List<string>(), new List<string>() };
     public Dictionary<string, float>[] BuffDurations = new Dictionary<string, float>[2] { new Dictionary<string, float>(), new Dictionary<string, float>() };
     public int RefreshedDebuffCount = 0;
@@ -73,6 +74,7 @@ sealed class MockSkillBridge : ISkillBridge
     public bool IsSpecialAttacking(int p) { return SpecialAttacking[p]; }
     public bool IsDashing(int p) { return Dashing[p]; }
     public bool IsHitReacting(int p) { return HitReacting[p]; }
+    public bool IsCurrentHitLast() { return CurrentHitIsLast; }
     public int GetCurrentAction(int p) { return CurrentAction[p]; }
     public int GetComboLightIndex(int p) { return ComboLightIdx[p]; }
     public int GetComboMediumIndex(int p) { return ComboMediumIdx[p]; }
@@ -115,6 +117,9 @@ sealed class MockSkillBridge : ISkillBridge
         for (int i = 0; i < Buffs[targetIndex].Count; i++)
         {
             string id = Buffs[targetIndex][i];
+            if (id.IndexOf("debuff", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                id.IndexOf("armor_break", StringComparison.OrdinalIgnoreCase) >= 0)
+                continue;
             if (mask == DispelMask.All ||
                 ((mask & DispelMask.Armor) != 0 && id.IndexOf("armor", StringComparison.OrdinalIgnoreCase) >= 0) ||
                 ((mask & DispelMask.Melee) != 0 && (id.IndexOf("melee", StringComparison.OrdinalIgnoreCase) >= 0 || id.IndexOf("atk", StringComparison.OrdinalIgnoreCase) >= 0)))
@@ -198,6 +203,3122 @@ static class Program
         if (cond) { _passed++; Console.WriteLine("[PASS] " + name); }
         else { _failed++; Console.WriteLine("[FAIL] " + name); }
     }
+
+    static void TestBlasterSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "blaster_gs_leader2016";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        // 1. Amp Charge: SP1 +1, SP2 +4, capped at 10
+        disp.NotifySpecialState(0, 1, true);
+        Assert(env.CountBuffs(0, "blaster_amp_charge") == 1, "Blaster: SP1 grants +1 Amp Charge");
+        disp.NotifySpecialState(0, 2, true);
+        Assert(env.CountBuffs(0, "blaster_amp_charge") == 5, "Blaster: SP2 grants +4 Amp Charges");
+        disp.NotifySpecialState(0, 2, true);
+        disp.NotifySpecialState(0, 2, true);
+        Assert(env.CountBuffs(0, "blaster_amp_charge") == 10, "Blaster: Amp Charge caps at 10 stacks");
+
+        // 2. +6% damage per Amp Charge on ranged/heavy, not on basic melee
+        var rangedHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true };
+        env.Rng.Enqueue(0.95f); // skip interference for isolation
+        disp.NotifyHitConnected(rangedHit);
+        Assert(Math.Abs(rangedHit.ModifiedDamage - 160f) < 0.01f, "Blaster: 10 Amp Charges scale ranged dmg 100 -> 160 (+60%)");
+
+        var heavyHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsHeavy = true };
+        disp.NotifyHitConnected(heavyHit);
+        Assert(Math.Abs(heavyHit.ModifiedDamage - 160f) < 0.01f && env.HasBuff(1, "blaster_heavy_shock"),
+            "Blaster: Heavy scales +60% and applies 5s shock on unblocked hit");
+
+        var meleeHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true };
+        disp.NotifyHitConnected(meleeHit);
+        Assert(Math.Abs(meleeHit.ModifiedDamage - 100f) < 0.01f, "Blaster: Amp Charge does not scale basic melee damage");
+
+        // 3. Basic ranged 80% Interference (even on block)
+        env.Rng.Enqueue(0.50f);
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true, SpecialIndex = 0, IsBlocked = true });
+        Assert(env.HasBuff(1, "blaster_interference"), "Blaster: basic ranged applies Interference at <0.80");
+
+        // 4. Block shield duration: enter -> 30s, release -> 0.5s + 0.25s * amp (3.0s at 10 amp)
+        disp.NotifyBlockState(0, true);
+        Assert(env.HasBuff(0, "blaster_block_shield") && Math.Abs(env.GetBuffDuration(0, "blaster_block_shield") - 30.0f) < 0.01f,
+            "Blaster: block enter grants 30s shield");
+        disp.NotifyBlockState(0, false);
+        Assert(Math.Abs(env.GetBuffDuration(0, "blaster_block_shield") - 3.0f) < 0.01f,
+            "Blaster: block release sets shield duration 0.5 + 0.25*10 = 3.0s");
+
+        // 5. Defending: Interference -20% enemy ranged damage + Shield Unstoppable & 40% Repair
+        env.Hp[0] = 500f;
+        env.Atk[1] = 200f;
+        env.Rng.Enqueue(0.10f); // <0.40 repair
+        var inRanged = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true };
+        disp.NotifyHitConnected(inRanged);
+        Assert(Math.Abs(inRanged.ModifiedDamage - 80f) < 0.01f && env.UnstopMs[0] == 600 &&
+               env.HasBuff(0, "blaster_sig_absorb_unstoppable") && env.HasBuff(0, "blaster_sig_repair_basic") &&
+               Math.Abs(env.Hp[0] - 534f) < 0.01f,
+            "Blaster: defending Interference -20% ranged, Shield grants Unstoppable & 17% basic repair");
+
+        env.UnstopMs[0] = 0;
+        env.Rng.Enqueue(0.10f); // <0.40 repair on special
+        var inSp = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 1 };
+        disp.NotifyHitConnected(inSp);
+        Assert(Math.Abs(inSp.ModifiedDamage - 100f) < 0.01f && env.UnstopMs[0] == 600 &&
+               env.HasBuff(0, "blaster_sig_repair_special") && Math.Abs(env.Hp[0] - 602f) < 0.01f,
+            "Blaster: defending Shield on incoming SP grants Unstoppable & 34% special repair");
+    }
+
+    static void TestChromiaSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "chromia_gs_kabam";
+        env.BotIds[1] = "arcee_gs_deluxe2014";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        // 1. Ranged 60% Deceleration (works on block; roll >= 0.60 misses)
+        env.Rng.Enqueue(0.75f);
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true });
+        Assert(!env.HasBuff(1, "chromia_ranged_decel"), "Chromia: ranged decel roll>=0.60 does not apply");
+
+        env.Rng.Enqueue(0.40f);
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true, IsBlocked = true });
+        Assert(env.HasBuff(1, "chromia_ranged_decel"), "Chromia: ranged decel roll<0.60 applies on blocked ranged");
+
+        // 2. Anti-evade suppresses decelerated opponent's evade
+        bool evade;
+        env.Rng.Enqueue(0.01f);
+        bool antiHandled = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 1, BotId = env.BotIds[1], IsRanged = true }, out evade);
+        Assert(antiHandled && !evade, "Chromia: Deceleration suppresses opponent evade");
+        env.Rng.Clear(); // anti-evade short-circuited before defender rolled RNG
+
+        // 3. SP last hit -> Power Surge + Sig Evade + 30% Acrolight Bomb
+        env.Rng.Enqueue(0.20f); // <0.30 bomb
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, IsLastHit = true });
+        Assert(env.HasBuff(0, "chromia_sig_power_surge") && env.HasBuff(0, "chromia_sig_evade") && env.HasBuff(1, "chromia_acrolight_bomb"),
+            "Chromia: SP last hit grants Power Surge, Sig Evade, and plants Acrolight Bomb");
+
+        // 4. Sig ranged evade dual-branch truncation & green callout
+        env.Rng.Enqueue(0.10f); // <0.30 evade
+        bool evHandled1 = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = true }, out evade);
+        Assert(evHandled1 && evade, "Chromia: Sig ranged evade roll<0.30 returns handled=true, evade=true");
+        env.Rng.Enqueue(0.50f); // >=0.30 miss, still handled=true
+        bool evHandled2 = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = true }, out evade);
+        Assert(evHandled2 && !evade, "Chromia: Sig ranged evade roll>=0.30 dual-branch truncates (handled=true, evade=false)");
+        disp.NotifyEvadeTriggered(0, true);
+        Assert(env.HasBuff(0, "gp_evade_callout"), "Chromia: evade triggered applies gp_evade_callout");
+
+        // 5. Acrolight Bomb detonates after 5s -> ATK dmg + 2.5s stun
+        env.Atk[0] = 200f;
+        env.Hp[1] = 1000f;
+        env.TimeMs += 5000;
+        disp.Tick(env.TimeMs);
+        Assert(Math.Abs(env.Hp[1] - 800f) < 0.01f && env.HasBuff(1, "chromia_bomb_direct_dmg") &&
+               env.HasBuff(1, "chromia_bomb_stun") && Math.Abs(env.StunSec[1] - 2.5f) < 0.01f,
+            "Chromia: Acrolight Bomb detonates after 5s for ATK damage and 2.5s stun");
+
+        // 6. Unblocked hit on Chromia defuses Acrolight Bomb; ResetFight clears timers
+        env.ConsumeBuff(1, "chromia_acrolight_bomb", 99); // MockSkillBridge does not auto-expire 5s buff on Tick
+        env.ConsumeBuff(1, "chromia_bomb_stun", 1);
+        env.Hp[1] = 800f;
+        env.Rng.Enqueue(0.10f); // plant bomb again
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, IsLastHit = true });
+        Assert(env.HasBuff(1, "chromia_acrolight_bomb"), "Chromia: SP2 re-plants Acrolight Bomb");
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], IsBlocked = false });
+        Assert(!env.HasBuff(1, "chromia_acrolight_bomb"), "Chromia: hitting Chromia unblocked defuses Acrolight Bomb");
+        env.TimeMs += 5000;
+        disp.Tick(env.TimeMs);
+        Assert(Math.Abs(env.Hp[1] - 800f) < 0.01f && !env.HasBuff(1, "chromia_bomb_stun"),
+            "Chromia: defused Acrolight Bomb does not detonate");
+    }
+
+    static void TestG1BumblebeeSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "bumblebee_gs_kabam";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        // 1. Bee Brave close range (<=6.5) grants buffs & 4% remaining power/sec; clears when far
+        env.OppDist = 5.0f;
+        disp.Tick(env.TimeMs);
+        Assert(env.HasBuff(0, "bumblebee_close_power") && env.HasBuff(0, "bumblebee_close_melee"),
+            "G1Bumblebee: close range applies Bee Brave power & melee buffs");
+        env.TimeMs += 1000;
+        disp.Tick(env.TimeMs);
+        Assert(Math.Abs(env.Mana[0] - 0.12f) < 0.001f, "G1Bumblebee: Bee Brave grants 4% of remaining power (0.12) after 1s");
+
+        env.OppDist = 10.0f;
+        env.TimeMs += 1000;
+        disp.Tick(env.TimeMs);
+        Assert(!env.HasBuff(0, "bumblebee_close_power") && !env.HasBuff(0, "bumblebee_close_melee") && Math.Abs(env.Mana[0] - 0.12f) < 0.001f,
+            "G1Bumblebee: out of range clears Bee Brave buffs and stops power gain");
+
+        // 2. Close melee +10% applies to melee & SP melee (!IsRanged), not ranged
+        env.OppDist = 3.0f;
+        disp.Tick(env.TimeMs);
+        var meleeHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true };
+        disp.NotifyHitConnected(meleeHit);
+        var spMeleeHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 1, IsMelee = false, IsRanged = false };
+        disp.NotifyHitConnected(spMeleeHit);
+        var rangedHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true };
+        disp.NotifyHitConnected(rangedHit);
+        Assert(Math.Abs(meleeHit.ModifiedDamage - 110f) < 0.01f && Math.Abs(spMeleeHit.ModifiedDamage - 110f) < 0.01f && Math.Abs(rangedHit.ModifiedDamage - 100f) < 0.01f,
+            "G1Bumblebee: Bee Brave scales basic & SP melee +10% (!IsRanged), not ranged");
+
+        // 3. Shield Break: basic crit dispels all armor buffs -> 5s shock
+        env.ApplyBuff(1, "armor_up_1", 10.0f);
+        env.ApplyBuff(1, "armor_up_2", 10.0f);
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 0, IsCrit = true, IsMelee = true });
+        Assert(!env.HasBuff(1, "armor_up_1") && !env.HasBuff(1, "armor_up_2") && env.HasBuff(1, "bumblebee_shield_break_shock"),
+            "G1Bumblebee: basic crit clears all armor buffs and applies Shield Break Shock");
+
+        // 4. Unblocked hit consumes 1 stack of sidestep crit & SP3 crit; blocked does not
+        env.ApplyBuff(0, "bumblebee_sidestep_crit_rate", -1.0f);
+        env.ApplyBuff(0, "bumblebee_sidestep_crit_rate", -1.0f);
+        env.ApplyBuff(0, "bumblebee_sp3_crit_rate", -1.0f);
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsBlocked = true });
+        Assert(env.CountBuffs(0, "bumblebee_sidestep_crit_rate") == 2 && env.CountBuffs(0, "bumblebee_sp3_crit_rate") == 1,
+            "G1Bumblebee: blocked hit does not consume crit rate stacks");
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsBlocked = false });
+        Assert(env.CountBuffs(0, "bumblebee_sidestep_crit_rate") == 1 && env.CountBuffs(0, "bumblebee_sp3_crit_rate") == 0,
+            "G1Bumblebee: unblocked hit consumes 1 sidestep crit & 1 SP3 crit stack");
+
+        // 5. SP2 hit 0 -> 10s Power Lock; SP3 last hit -> 20x Crit Rate stacks
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, HitIndex = 0 });
+        Assert(env.HasBuff(1, "bumblebee_sp2_power_lock") && env.PowerLockMs[1] == 10000,
+            "G1Bumblebee: SP2 first hit applies 10s Power Lock");
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3, IsLastHit = true });
+        Assert(env.CountBuffs(0, "bumblebee_sp3_crit_rate") == 20,
+            "G1Bumblebee: SP3 last hit grants 20x Crit Rate stacks");
+
+        // 6. Melee evade triggered consumes dodge evade & applies gp_evade_callout
+        env.ApplyBuff(0, "bumblebee_dodge_evade_melee", -1.0f);
+        disp.NotifyEvadeTriggered(0, false);
+        Assert(!env.HasBuff(0, "bumblebee_dodge_evade_melee") && env.HasBuff(0, "gp_evade_callout"),
+            "G1Bumblebee: melee evade consumes dodge evade buff and applies gp_evade_callout");
+    }
+
+    static void TestRatchetSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "ratchet_gs_kabam";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        // 1. Ranged +20% crit chance, melee 0%
+        Assert(Math.Abs(disp.GetCritChanceBonus(0, 8, 0, false) - 0.20f) < 0.001f &&
+               Math.Abs(disp.GetCritChanceBonus(0, 1, 0, false)) < 0.001f,
+            "Ratchet: +20% crit chance on ranged (atkLevel=8), 0 on light");
+
+        // 2. SP2: missing HP power (+0.864 * lost) & repair (17% * missing HP)
+        env.MaxHp[0] = 1000f;
+        env.Hp[0] = 500f; // 50% missing
+        env.Mana[0] = 0f;
+        disp.NotifySpecialState(0, 2, true);
+        Assert(Math.Abs(env.Mana[0] - 0.432f) < 0.001f && Math.Abs(env.Hp[0] - 585f) < 0.01f &&
+               env.HasBuff(0, "ratchet_sp2_power_gain") && env.HasBuff(0, "ratchet_sp2_repair"),
+            "Ratchet: SP2 at 50% HP grants +0.432 mana and repairs 85 HP");
+
+        // 3. Emergency Repair: incoming dmg > 8% max HP -> 75% chance heal 80% excess
+        env.Hp[0] = 500f;
+        env.Rng.Enqueue(0.50f); // <0.75
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], ModifiedDamage = 180f });
+        Assert(Math.Abs(env.Hp[0] - 580f) < 0.01f, "Ratchet: Emergency Repair heals 80% of damage exceeding 8% max HP");
+
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], ModifiedDamage = 70f });
+        Assert(Math.Abs(env.Hp[0] - 580f) < 0.01f, "Ratchet: damage <= 8% max HP does not trigger Emergency Repair");
+
+        // 4. Heavy last hit below 50% HP -> Self Diagnosis (+10% HP, +0.60 mana, buffs)
+        env.Hp[0] = 400f;
+        env.Mana[0] = 0f;
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsHeavy = true, IsLastHit = true });
+        Assert(env.HasBuff(0, "ratchet_self_diagnosis") && env.HasBuff(0, "ratchet_self_diag_pwr") &&
+               Math.Abs(env.Hp[0] - 500f) < 0.01f && Math.Abs(env.Mana[0] - 0.60f) < 0.001f,
+            "Ratchet: Heavy last hit <50% HP triggers Self Diagnosis (+10% HP, +0.60 mana)");
+
+        // 5. Ranged crit -> 6.5s shock; SP3 last hit -> 4.0s shock
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true, IsCrit = true });
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3, IsLastHit = true });
+        Assert(env.HasBuff(1, "ratchet_ranged_shock") && env.HasBuff(1, "ratchet_sp3_shock"),
+            "Ratchet: ranged crit & SP3 last hit apply Shock debuffs");
+
+        // 6. SP1 last hit stun scales 40% + 20% per shock stack (2 shocks -> 80%)
+        env.Rng.Enqueue(0.70f); // >= 0.40 base, < 0.80 boosted
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, IsLastHit = true });
+        Assert(env.HasBuff(1, "ratchet_sp1_wrench_stun") && Math.Abs(env.StunSec[1] - 2.5f) < 0.01f,
+            "Ratchet: SP1 last hit with 2 Shocks scales stun chance to 80% and stuns 2.5s");
+    }
+
+        static void TestBludgeonSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "bludgeon_gs_rd20";
+            env.BotIds[1] = "optimusprime_cin_tf";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Normal crit bleed (25%): roll 0.50 misses, roll 0.10 hits
+            env.Rng.Enqueue(0.50f);
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                IsCrit = true, IsMelee = true
+            });
+            Assert(!env.HasBuff(1, "bludgeon_normal_crit_bleed"), "雷震: normal crit roll>=0.25 does not bleed");
+
+            env.Rng.Enqueue(0.10f);
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                IsCrit = true, IsMelee = true
+            });
+            Assert(env.HasBuff(1, "bludgeon_normal_crit_bleed") && Math.Abs(env.GetBuffDuration(1, "bludgeon_normal_crit_bleed") - 5.0f) < 0.01f,
+                "雷震: normal crit roll<0.25 applies 5s bleed");
+
+            // 2. SP sword crit bleed (85%): SP1 hit (non-last) roll 0.50 hits (0.50 < 0.85)
+            env.Rng.Enqueue(0.50f);
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 1, IsLastHit = false, IsCrit = true
+            });
+            Assert(env.HasBuff(1, "bludgeon_sp_crit_bleed"), "雷震: SP1 sword crit roll<0.85 applies sp crit bleed");
+
+            // 3. Struck by crit (60%) grants stackable 51% armor for 7s; Heavy start refreshes all stacks to 7s
+            env.Rng.Enqueue(0.30f);
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                IsCrit = true
+            });
+            env.ApplyBuff(0, "bludgeon_crit_struck_armor", 2.0f); // 2nd stack at lower duration
+            Assert(env.CountBuffs(0, "bludgeon_crit_struck_armor") == 2, "雷震: struck crit grants stackable armor");
+            disp.NotifyAttackStart(0, 4); // Heavy start refreshes all armor stacks
+            Assert(env.CountBuffs(0, "bludgeon_crit_struck_armor") == 2 && Math.Abs(env.GetBuffDuration(0, "bludgeon_crit_struck_armor") - 7.0f) < 0.01f,
+                "雷震: heavy start refreshes all armor stacks to 7s without adding stacks");
+
+            // 4. Heavy hit stun (19%)
+            env.ConsumeBuff(1, "gp_stun", 10);
+            env.StunSec[1] = 0f;
+            env.Rng.Enqueue(0.10f);
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                IsHeavy = true
+            });
+            Assert(env.HasBuff(1, "bludgeon_heavy_stun") && Math.Abs(env.StunSec[1] - 1.5f) < 0.01f,
+                "雷震: heavy hit roll<0.19 stuns target for 1.5s");
+
+            // 5. SP1 last hit bleed (50%)
+            env.Rng.Enqueue(0.40f);
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 1, IsLastHit = true
+            });
+            Assert(env.HasBuff(1, "bludgeon_sp1_bleed") && Math.Abs(env.GetBuffDuration(1, "bludgeon_sp1_bleed") - 6.0f) < 0.01f,
+                "雷震: SP1 last hit roll<0.50 applies 6s bleed");
+
+            // 6. SP2 last hit stun (64%)
+            env.ConsumeBuff(1, "gp_stun", 10);
+            env.StunSec[1] = 0f;
+            env.Rng.Enqueue(0.50f);
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 2, IsLastHit = true
+            });
+            Assert(env.HasBuff(1, "bludgeon_sp2_stun") && Math.Abs(env.StunSec[1] - 2.5f) < 0.01f,
+                "雷震: SP2 last hit roll<0.64 stuns target for 2.5s");
+
+            // 7. SP3 end stun (90%)
+            env.ConsumeBuff(1, "gp_stun", 10);
+            env.StunSec[1] = 0f;
+            env.Rng.Enqueue(0.80f);
+            disp.NotifySpecialState(0, 3, false);
+            Assert(env.HasBuff(1, "bludgeon_sp3_stun") && Math.Abs(env.StunSec[1] - 3.5f) < 0.01f,
+                "雷震: SP3 end roll<0.90 stuns target for 3.5s");
+
+            // 8. Metallikato: missed melee attack grants permanent buff, next unblocked crit consumes it
+            disp.NotifyAttackEnded(new SkillAttackEndContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                AttackLevel = 1, IsMissed = true
+            });
+            Assert(env.HasBuff(0, "bludgeon_metallikato_crit_dmg") && Math.Abs(env.GetBuffDuration(0, "bludgeon_metallikato_crit_dmg") - (-1.0f)) < 0.01f,
+                "雷震: missed melee attack grants Metallikato crit damage buff");
+
+            env.Rng.Enqueue(0.90f); // miss crit bleed so only metallikato consumption is tested
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                IsCrit = true, IsMelee = true
+            });
+            Assert(!env.HasBuff(0, "bludgeon_metallikato_crit_dmg"),
+                "雷震: next unblocked crit consumes Metallikato buff");
+        }
+
+        static void TestScorponokSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "scorponok_bw_kabam";
+            env.BotIds[1] = "optimusprime_cin_tf";
+            env.Atk[0] = 200f;
+            env.Hp[0] = 500f;
+            env.MaxHp[0] = 1000f;
+            env.Hp[1] = 1000f;
+            env.MaxHp[1] = 1000f;
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. 被动 - 毒液充能：首帧对齐后，充满 1 格和 2 格能量获得 2 层，攻击力 +40%
+            env.Mana[0] = 0.0f;
+            disp.Tick(env.TimeMs);
+            env.TimeMs += 500;
+            env.Mana[0] = 2.0f;
+            disp.Tick(env.TimeMs);
+            Assert(env.CountBuffs(0, "scorponok_venom_charge") == 2, "巨蝎勇士: 充满2格能量获得2层毒液充能");
+
+            var lightHit = new SkillHitContext
+            {
+                AttackerIndex = 0,
+                TargetIndex = 1,
+                AttackerBotId = env.BotIds[0],
+                TargetBotId = env.BotIds[1],
+                ModifiedDamage = 100f,
+                SpecialIndex = 0
+            };
+            disp.NotifyHitConnected(lightHit);
+            Assert(Math.Abs(lightHit.ModifiedDamage - 140f) < 0.01f, "巨蝎勇士: 2层毒液充能提升40%攻击伤害");
+
+            // 2. 觉醒 - 再生毒素：受到非特殊攻击修复 65% 所造成伤害
+            float hpBefore = env.Hp[0];
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 1,
+                TargetIndex = 0,
+                AttackerBotId = env.BotIds[1],
+                TargetBotId = env.BotIds[0],
+                ModifiedDamage = 100f,
+                SpecialIndex = 0
+            });
+            Assert(Math.Abs((env.Hp[0] - hpBefore) - 65f) < 0.01f, "巨蝎勇士: 再生毒素受到非特殊攻击回复65%伤害");
+
+            // 3. SP1/SP3 目眩：SP1 命中施加 scorponok_sp1_daze；SP3 退出兜底施加 scorponok_sp3_daze
+            disp.NotifySpecialState(0, 1, true);
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0,
+                TargetIndex = 1,
+                AttackerBotId = env.BotIds[0],
+                TargetBotId = env.BotIds[1],
+                SpecialIndex = 1
+            });
+            Assert(env.HasBuff(1, "scorponok_sp1_daze"), "巨蝎勇士: SP1命中施加目眩");
+
+            disp.NotifySpecialState(0, 3, true);
+            disp.NotifySpecialState(0, 3, false);
+            Assert(env.HasBuff(1, "scorponok_sp3_daze"), "巨蝎勇士: SP3结束兜底施加26秒目眩");
+
+            // 4. 重击转化毒液充能为逆火，对手释放SP触发每层 153% ATK 瞬间震击并消耗
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0,
+                TargetIndex = 1,
+                AttackerBotId = env.BotIds[0],
+                TargetBotId = env.BotIds[1],
+                IsHeavy = true,
+                SpecialIndex = 0,
+                ModifiedDamage = 100f
+            });
+            Assert(env.CountBuffs(0, "scorponok_venom_charge") == 0 && env.CountBuffs(1, "scorponok_venom_backfire_passive") == 2,
+                "巨蝎勇士: 重击将2层毒液充能转化为2层逆火");
+
+            float oppHpBefore = env.Hp[1];
+            disp.NotifySpecialState(1, 1, true);
+            float expectedShock = 200f * 1.53f * 2f;
+            Assert(Math.Abs((oppHpBefore - env.Hp[1]) - expectedShock) < 0.01f && env.CountBuffs(1, "scorponok_venom_backfire_passive") == 0,
+                "巨蝎勇士: 对手使用SP触发2层逆火153%ATK瞬间震击并消耗逆火");
+
+            // 5. SP2 末击转化 >=3 层逆火并自然到期触发 500% ATK 4秒震击 DOT
+            env.Mana[0] = 0.0f;
+            disp.Tick(env.TimeMs);
+            env.TimeMs += 100;
+            env.Mana[0] = 3.0f;
+            disp.Tick(env.TimeMs);
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0,
+                TargetIndex = 1,
+                AttackerBotId = env.BotIds[0],
+                TargetBotId = env.BotIds[1],
+                SpecialIndex = 2,
+                IsLastHit = true,
+                ModifiedDamage = 100f
+            });
+            Assert(env.CountBuffs(1, "scorponok_venom_backfire_sp2") == 3, "巨蝎勇士: SP2末击将3层毒液充能转化为3层逆火");
+            env.TimeMs += 12200;
+            disp.Tick(env.TimeMs);
+            Assert(env.HasBuff(1, "scorponok_backfire_expire_shock"), "巨蝎勇士: 3层逆火自然到期施加500%ATK震击");
+        }
+
+        static void TestMixmasterSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "mixmaster_cin_rotf";
+            env.BotIds[1] = "optimusprime_cin_tf";
+            env.Atk[0] = 200f;
+            env.Hp[0] = 500f;
+            env.MaxHp[0] = 1000f;
+            env.Hp[1] = 1000f;
+            env.MaxHp[1] = 1000f;
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. 被动 - 5秒蓄能：先叠满6层特殊伤害 (+27%/层)，再叠暴击伤害 (+18.9%/层)
+            disp.Tick(env.TimeMs); // 初始化 5s 计时并挂上 mixmaster_charge_cd
+            Assert(env.HasBuff(0, "mixmaster_charge_cd"), "搅拌者: 初始Tick挂上5秒蓄能倒计时图标");
+            for (int i = 0; i < 6; i++)
+            {
+                env.TimeMs += 5000;
+                disp.Tick(env.TimeMs);
+            }
+            Assert(env.CountBuffs(0, "mixmaster_special_dmg_buff") == 6, "搅拌者: 每5秒获得特殊伤害增益至上限6层");
+
+            env.TimeMs += 5000;
+            disp.Tick(env.TimeMs);
+            Assert(env.CountBuffs(0, "mixmaster_crit_dmg_buff") == 1, "搅拌者: 满6层特殊伤害后每5秒获得暴击伤害增益");
+
+            // 2. 特殊技伤害加成、暴击伤害加成及末击消耗全部增益
+            var spHit = new SkillHitContext
+            {
+                AttackerIndex = 0,
+                TargetIndex = 1,
+                AttackerBotId = env.BotIds[0],
+                TargetBotId = env.BotIds[1],
+                SpecialIndex = 2,
+                IsCrit = true,
+                IsLastHit = true,
+                ModifiedDamage = 100f
+            };
+            disp.NotifyHitConnected(spHit);
+            float expectedDmg = 100f * (1.0f + 0.189f * 1f) * (1.0f + 0.27f * 6f);
+            Assert(Math.Abs(spHit.ModifiedDamage - expectedDmg) < 0.05f, "搅拌者: SP暴击命中同时乘算6层特伤与1层暴伤");
+            Assert(env.CountBuffs(0, "mixmaster_special_dmg_buff") == 0 && env.CountBuffs(0, "mixmaster_crit_dmg_buff") == 0,
+                "搅拌者: 特殊技末击命中消耗全部特伤与暴伤增益");
+
+            // 3. 被动 - 破防暴击：目标身上有伤害减益时暴击几率 +50%
+            env.ApplyBuff(1, "mixmaster_ranged_acid", 9.0f);
+            float critBonus = disp.GetCritChanceBonus(0, 1, 0, false);
+            Assert(Math.Abs(critBonus - 0.50f) < 0.001f, "搅拌者: 对手有伤害减益时暴击率+50%");
+
+            // 4. 觉醒 - 震荡格挡：格挡物理攻击按损血减伤最多40%，适时格挡(<=380ms)招架反伤40%ATK并获1层蓄能
+            env.BlockEnterMs[0] = env.TimeMs - 500; // 非适时格挡 (>380ms)，测试减伤: 损血50% -> dr=20%
+            var blockedSp = new SkillHitContext
+            {
+                AttackerIndex = 1,
+                TargetIndex = 0,
+                AttackerBotId = env.BotIds[1],
+                TargetBotId = env.BotIds[0],
+                IsBlocked = true,
+                IsRanged = false,
+                SpecialIndex = 1,
+                ModifiedDamage = 100f
+            };
+            disp.NotifyHitConnected(blockedSp);
+            Assert(Math.Abs(blockedSp.ModifiedDamage - 80f) < 0.01f, "搅拌者: 损血50%时震荡格挡物理攻击减伤20%");
+
+            env.BlockEnterMs[0] = env.TimeMs - 200; // 适时格挡 (<=380ms) 基本近战攻击
+            float oppHpBefore = env.Hp[1];
+            var parryHit = new SkillHitContext
+            {
+                AttackerIndex = 1,
+                TargetIndex = 0,
+                AttackerBotId = env.BotIds[1],
+                TargetBotId = env.BotIds[0],
+                IsBlocked = true,
+                IsRanged = false,
+                SpecialIndex = 0,
+                ModifiedDamage = 100f
+            };
+            disp.NotifyHitConnected(parryHit);
+            Assert(parryHit.ModifiedDamage == 0f && Math.Abs((oppHpBefore - env.Hp[1]) - 80f) < 0.01f &&
+                   env.CountBuffs(0, "mixmaster_special_dmg_buff") == 1,
+                "搅拌者: 适时格挡基本近战免伤并反击40%ATK且获得1层特殊伤害蓄能");
+
+            // 5. OnTestRoll 门禁：远程酸液仅第1/2击判定，SP技能仅末击判定
+            bool rollRes;
+            bool handledRng3 = disp.CheckTestRoll(new SkillTestRollContext
+            {
+                OwnerBotId = env.BotIds[0],
+                ModifierId = "mixmaster_ranged_acid",
+                LastHitIndex = 2
+            }, out rollRes);
+            Assert(handledRng3 && !rollRes, "搅拌者: 远程酸液第3击拦截不触发");
+
+            bool handledSpNonLast = disp.CheckTestRoll(new SkillTestRollContext
+            {
+                OwnerBotId = env.BotIds[0],
+                ModifierId = "mixmaster_s2_burn",
+                CurrentHitIsLast = false
+            }, out rollRes);
+            Assert(handledSpNonLast && !rollRes, "搅拌者: SP2燃烧非末击拦截不触发");
+        }
+
+        static void TestCheetorSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "cheetor_bw_transmetal";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Power Guard: blocks leak/drain/power_burn on Cheetor
+            var burnGate = new SkillBuffGateContext { ModifierId = "generic_power_burn", TargetPlayerIndex = 0 };
+            bool gated = disp.CheckBuffGate(burnGate);
+            Assert(gated && !burnGate.AllowApplication, "Cheetor: Power Guard blocks power_burn debuff");
+
+            var leakGate = new SkillBuffGateContext { ModifierId = "power_leak_debuff", TargetPlayerIndex = 0 };
+            Assert(disp.CheckBuffGate(leakGate) && !leakGate.AllowApplication, "Cheetor: Power Guard blocks leak debuff");
+
+            // 2. Critical Bleed: 45% on unblocked melee crit
+            env.Rng.Enqueue(0.20f); // < 0.45 -> trigger
+            var critHit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f,
+                IsCrit = true, IsRanged = false, IsBlocked = false
+            };
+            disp.NotifyHitConnected(critHit);
+            Assert(env.HasBuff(1, "cheetor_crit_bleed"), "Cheetor: Melee crit triggers cheetor_crit_bleed on roll < 0.45");
+
+            // 3. Combo Power Gain: L4 and M2 grant +0.075 mana (+2.5% max) & buff
+            env.Mana[0] = 0.0f;
+            env.ComboLightIdx[0] = 4;
+            var l4Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                ActionType = 1, SpecialIndex = 0, HitIndex = 3,
+                BaseDamage = 100f, ModifiedDamage = 100f
+            };
+            disp.NotifyHitConnected(l4Hit);
+            Assert(Math.Abs(env.Mana[0] - 0.075f) < 0.001f && env.HasBuff(0, "cheetor_combo_power_gain"),
+                "Cheetor: L4 grants +2.5% max power (0.075 mana) and combo power buff");
+
+            env.ComboMediumIdx[0] = 2;
+            var m2Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                ActionType = 2, SpecialIndex = 0, HitIndex = 0,
+                BaseDamage = 100f, ModifiedDamage = 100f
+            };
+            disp.NotifyHitConnected(m2Hit);
+            Assert(Math.Abs(env.Mana[0] - 0.15f) < 0.001f, "Cheetor: M2 grants additional +2.5% max power (0.15 mana total)");
+
+            // 4. Heavy Ranged Pierce (35%) vs Evade (65% -> 100% evade)
+            env.Rng.Enqueue(0.10f); // < 0.35 -> pierce
+            env.HeavyAttacking[0] = true;
+            disp.NotifyAttackStart(0, 4);
+            Assert(disp.CheckRangedPierce(0, 4), "Cheetor: Heavy rolls < 0.35 -> ranged pierce active");
+
+            env.Rng.Enqueue(0.80f); // >= 0.35 -> no pierce, 100% evade ranged
+            disp.NotifyAttackStart(0, 4);
+            bool heavyEvade;
+            bool heavyHandled = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = true }, out heavyEvade);
+            Assert(!disp.CheckRangedPierce(0, 4) && heavyHandled && heavyEvade,
+                "Cheetor: Heavy without pierce evades ranged 100%");
+            env.HeavyAttacking[0] = false;
+            disp.Tick(3000); // expire heavy window
+
+            // 5. SP1: last hit applies bleed + heal block; removing bleed clears heal block on tick
+            var sp1Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 1, IsLastHit = true,
+                BaseDamage = 100f, ModifiedDamage = 100f
+            };
+            disp.NotifyHitConnected(sp1Hit);
+            Assert(env.HasBuff(1, "cheetor_sp1_bleed") && env.HasBuff(1, "cheetor_sp1_heal_block"),
+                "Cheetor: SP1 last hit applies bleed and heal block");
+
+            env.ConsumeBuff(1, "cheetor_sp1_bleed", 99);
+            env.ConsumeBuff(1, "cheetor_crit_bleed", 99);
+            disp.Tick(3100);
+            Assert(!env.HasBuff(1, "cheetor_sp1_heal_block"),
+                "Cheetor: Heal block clears on tick once target bleed is removed");
+
+            // 6. SP2: missing opponent mana dmg amp (0 mana -> +50%) + 12s power rate buff
+            env.Mana[1] = 0.0f;
+            var sp2Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 2, IsLastHit = true,
+                BaseDamage = 100f, ModifiedDamage = 100f
+            };
+            disp.NotifyHitConnected(sp2Hit);
+            Assert(Math.Abs(sp2Hit.ModifiedDamage - 150f) < 0.01f && env.HasBuff(0, "cheetor_sp2_power_buff"),
+                "Cheetor: SP2 vs 0-mana target deals +50% dmg (150) and grants power buff");
+
+            // 7. SP3: missing opponent mana dmg amp (1.5/3.0 mana -> +50%) + 10s power lock + 3% power burn
+            env.Mana[1] = 1.5f;
+            var sp3Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 3, IsLastHit = true,
+                BaseDamage = 100f, ModifiedDamage = 100f
+            };
+            disp.NotifyHitConnected(sp3Hit);
+            Assert(Math.Abs(sp3Hit.ModifiedDamage - 150f) < 0.01f &&
+                   env.HasBuff(1, "cheetor_sp3_power_lock") && env.PowerLockMs[1] == 10000 &&
+                   Math.Abs(env.Mana[1] - 1.41f) < 0.001f && env.HasBuff(1, "cheetor_sp3_power_burn"),
+                "Cheetor: SP3 scales by opponent missing mana, applies power lock, and burns 3% mana");
+
+            // 8. Signature Feral Strike: filling mana bar activates buff; +40% crit, 100% armor pen, anti-evade, 25% melee evade, ability lock, evade callout
+            env.Mana[0] = 1.0f;
+            disp.Tick(3200);
+            Assert(env.HasBuff(0, "cheetor_signature_feral_strike"),
+                "Cheetor: Filling 1 mana bar activates Feral Strike");
+
+            float critBonus = disp.GetCritChanceBonus(0, 1, 0, false);
+            Assert(Math.Abs(critBonus - 0.40f) < 0.001f, "Cheetor: Feral Strike adds +40% crit chance");
+
+            var feralHit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f
+            };
+            disp.NotifyHitConnected(feralHit);
+            Assert(Math.Abs(feralHit.ArmorPenetration - 1.0f) < 0.001f,
+                "Cheetor: Feral Strike sets ArmorPenetration = 1.0");
+
+            var oppEvadeCtx = new SkillEvadeContext { PlayerIndex = 1, BotId = env.BotIds[1], IsRanged = false };
+            bool oppEvade;
+            bool antiHandled = disp.CheckEvade(oppEvadeCtx, out oppEvade);
+            Assert(antiHandled && !oppEvade, "Cheetor: Feral Strike blocks opponent evade via OnAntiEvadeCheck");
+
+            env.Rng.Enqueue(0.10f); // < 0.25 -> melee evade hit
+            bool feralEvadePass;
+            bool feralEvadeHandled = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = false }, out feralEvadePass);
+            env.Rng.Enqueue(0.80f); // >= 0.25 -> melee evade miss (must still return true)
+            bool feralEvadeMiss;
+            bool feralMissHandled = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = false }, out feralEvadeMiss);
+            Assert(feralEvadeHandled && feralEvadePass && feralMissHandled && !feralEvadeMiss,
+                "Cheetor: Feral Strike 25% melee evade truncates both hit and miss branches");
+
+            disp.NotifyEvadeTriggered(0, false);
+            Assert(env.HasBuff(0, "gp_evade_callout"), "Cheetor: OnEvadeTriggered applies gp_evade_callout");
+
+            var oppSkillGate = new SkillBuffGateContext { ModifierId = "megatron_armor_up", TargetPlayerIndex = 1 };
+            Assert(disp.CheckBuffGate(oppSkillGate) && !oppSkillGate.AllowApplication,
+                "Cheetor: Feral Strike suppresses opponent skill buffs");
+        }
+
+        static void TestDinobotSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "dinobot_bw_kabam";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Armor Piercing: melee 65%, melee crit 100%, ranged 0%
+            var meleeHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true };
+            disp.NotifyHitConnected(meleeHit);
+            Assert(Math.Abs(meleeHit.ArmorPenetration - 0.65f) < 0.001f, "Dinobot: melee grants 65% armor penetration");
+
+            var meleeCrit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true, IsCrit = true };
+            disp.NotifyHitConnected(meleeCrit);
+            Assert(Math.Abs(meleeCrit.ArmorPenetration - 1.00f) < 0.001f, "Dinobot: melee crit grants 100% armor penetration");
+
+            var rangedHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true };
+            disp.NotifyHitConnected(rangedHit);
+            Assert(Math.Abs(rangedHit.ArmorPenetration) < 0.001f, "Dinobot: ranged does not gain armor penetration");
+
+            // 2. Well-timed block proficiency (<= 380ms -> -50% blocked damage)
+            env.BlockEnterMs[0] = 1000;
+            env.TimeMs = 1300;
+            env.Atk[1] = 300f;
+            env.Hp[1] = 1000f;
+            env.Rng.Enqueue(0.90f); // skip melee reflect for clean damage check
+            var wtbHit = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true, IsBlocked = true };
+            disp.NotifyHitConnected(wtbHit);
+            Assert(Math.Abs(wtbHit.ModifiedDamage - 50f) < 0.01f && Math.Abs(env.Hp[1] - 1000f) < 0.01f,
+                "Dinobot: well-timed block <=380ms halves blocked damage (100 -> 50)");
+
+            // 3. Blocking Dash attack -> 100% 40% Armor Break (9s) + 20% opp atk reflect
+            env.TimeMs = 2000;
+            env.DashAttacking[1] = true;
+            env.Hp[1] = 1000f;
+            var dashBlk = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true, IsBlocked = true };
+            disp.NotifyHitConnected(dashBlk);
+            env.DashAttacking[1] = false;
+            Assert(env.HasBuff(1, "dinobot_dash_block_break") && Math.Abs(env.Hp[1] - 940f) < 0.01f,
+                "Dinobot: blocking dash applies 9s armor break and reflects 20% opp ATK (60)");
+
+            // 4. Blocking normal melee -> 60% chance to reflect 10% opp atk
+            env.Hp[1] = 1000f;
+            env.Rng.Enqueue(0.40f);
+            var meleeBlk = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true, IsBlocked = true };
+            disp.NotifyHitConnected(meleeBlk);
+            Assert(Math.Abs(env.Hp[1] - 970f) < 0.01f, "Dinobot: blocking melee reflects 10% opp ATK (30) when roll < 0.60");
+
+            // 5. SP3 repair only on bite hits (1..3), not hit 0 or laser hits 4..7
+            var sp3Intro = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3, HitIndex = 0 };
+            disp.NotifyHitConnected(sp3Intro);
+            Assert(env.CountBuffs(0, "dinobot_sp3_repair") == 0, "Dinobot: SP3 hit 0 skips repair");
+
+            env.Rng.Enqueue(0.30f);
+            var sp3Bite = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3, HitIndex = 2 };
+            disp.NotifyHitConnected(sp3Bite);
+            var sp3Laser = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3, HitIndex = 4 };
+            disp.NotifyHitConnected(sp3Laser);
+            Assert(env.CountBuffs(0, "dinobot_sp3_repair") == 1, "Dinobot: SP3 bite hit 2 grants repair and laser hit 4 skips");
+
+            // 6. Sig Survival of the Fittest: +20% blocked dmg vs armor-broken opp & 20% unblockable
+            env.BlockEnterMs[1] = 2000;
+            env.TimeMs = 2500;
+            env.Rng.Enqueue(0.50f); // roll >= 0.20 -> not unblockable -> blocked dmg +20%
+            disp.NotifyAttackStart(0, 1);
+            bool unblockable;
+            bool handled = disp.CheckUnblockable(0, out unblockable);
+            var sigBlocked = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true, IsBlocked = true };
+            disp.NotifyHitConnected(sigBlocked);
+            Assert(!handled && !unblockable && Math.Abs(sigBlocked.ModifiedDamage - 120f) < 0.01f,
+                "Dinobot: sig boosts blocked damage +20% vs armor-broken target");
+
+            env.TimeMs = 2700;
+            env.Rng.Enqueue(0.10f); // roll < 0.20 -> unblockable + callout on landing
+            disp.NotifyAttackStart(0, 1);
+            handled = disp.CheckUnblockable(0, out unblockable);
+            var sigBreak = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true, IsBlocked = false };
+            disp.NotifyHitConnected(sigBreak);
+            Assert(handled && unblockable && env.HasBuff(0, "dinobot_sig_callout"),
+                "Dinobot: sig 20% unblockable breaks guard and triggers callout vs armor-broken target");
+        }
+
+        static void TestHoundSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "hound_cin_tlk";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Init defaults to Inferno; ranged block hold 0.6s switches to Precision & cleanses stun/daze
+            env.TimeMs = 1000;
+            disp.Tick(1000);
+            Assert(env.HasBuff(0, "hound_mode_inferno"), "Hound: initializes in Inferno Ammo mode");
+
+            env.OppDist = 12f;
+            env.ApplyBuff(0, "stun", 2.0f);
+            env.ApplyBuff(0, "daze", 2.0f);
+            disp.NotifyBlockState(0, true);
+            env.TimeMs = 1600;
+            disp.Tick(1600);
+            disp.NotifyBlockState(0, false);
+            Assert(env.HasBuff(0, "hound_mode_precision") && !env.HasBuff(0, "hound_mode_inferno") &&
+                   !env.HasBuff(0, "stun") && !env.HasBuff(0, "daze"),
+                "Hound: ranged 0.6s block switches to Precision Ammo and cleanses stun/daze");
+
+            // 2. Precision Ammo: ranged anti-evade, +50% ranged crit, shot 2/3 dispels armor
+            var evadeCtx = new SkillEvadeContext { PlayerIndex = 1, BotId = env.BotIds[1], IsRanged = true };
+            bool evadeOut;
+            bool evadeHandled = disp.CheckEvade(evadeCtx, out evadeOut);
+            float critBonus = disp.GetCritChanceBonus(0, 8, 0, false);
+            Assert(evadeHandled && !evadeOut && Math.Abs(critBonus - 0.50f) < 0.001f,
+                "Hound: Precision Ammo grants ranged anti-evade and +50% ranged crit chance");
+
+            env.ApplyBuff(1, "megatron_armor_up", 10.0f);
+            env.Rng.Enqueue(0.50f); // < 0.60 on shot 2 (HitIndex=1)
+            var precShot2 = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true, HitIndex = 1, IsBlocked = true };
+            disp.NotifyHitConnected(precShot2);
+            Assert(!env.HasBuff(1, "megatron_armor_up"), "Hound: Precision 2nd shot dispels opponent armor buff");
+
+            // 3. Switch back to Inferno; ranged crit burns, 3rd shot refreshes debuffs, +80% crit dmg vs burning
+            env.TimeMs = 2000;
+            disp.NotifyBlockState(0, true);
+            env.TimeMs = 2600;
+            disp.Tick(2600);
+            disp.NotifyBlockState(0, false);
+            var infCrit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true, HitIndex = 0, IsCrit = true };
+            disp.NotifyHitConnected(infCrit);
+            int beforeRefresh = env.RefreshedDebuffCount;
+            var infShot3 = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true, HitIndex = 2 };
+            disp.NotifyHitConnected(infShot3);
+            float critDmgBonus = disp.GetCritDamageBonus(0, 8);
+            Assert(env.HasBuff(1, "hound_inferno_burn") && env.RefreshedDebuffCount > beforeRefresh && Math.Abs(critDmgBonus - 0.80f) < 0.001f,
+                "Hound: Inferno ranged crit burns, 3rd shot refreshes debuffs, +80% crit dmg vs burning");
+
+            // 4. Heavy hit -> +10% armor + 50% crit res debuff
+            env.Rng.Enqueue(0.30f);
+            var heavyHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsHeavy = true };
+            disp.NotifyHitConnected(heavyHit);
+            Assert(env.HasBuff(0, "hound_armor_up") && env.HasBuff(1, "hound_heavy_crit_res_debuff"),
+                "Hound: heavy hit grants armor up and applies crit resistance debuff");
+
+            // 5. Sig Warrior Ballerina: evading ranged -> +200% dmg, +40% speed, 5s
+            disp.NotifyEvadeTriggered(0, true);
+            Assert(env.HasBuff(0, "hound_sig_ranged_boost") && Math.Abs(env.RangedDmgBonus[0] - 2.0f) < 0.001f && Math.Abs(env.RangedSpeedBonus[0] - 0.40f) < 0.001f,
+                "Hound: evading ranged triggers Warrior Ballerina (+200% dmg, +40% speed)");
+
+            // 6. SP1 (Inferno burn) & SP2 (bleed + burn) & SP3 (armor + melee-triggered 20s crit res debuff)
+            var sp1Last = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, IsLastHit = true };
+            disp.NotifyHitConnected(sp1Last);
+            env.Rng.Enqueue(0.40f);
+            var sp2Mid = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, IsLastHit = false };
+            disp.NotifyHitConnected(sp2Mid);
+            env.Rng.Enqueue(0.40f);
+            var sp2Last = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, IsLastHit = true };
+            disp.NotifyHitConnected(sp2Last);
+            Assert(env.HasBuff(1, "hound_sp1_burn") && env.HasBuff(1, "hound_sp2_bleed") && env.HasBuff(1, "hound_sp2_burn"),
+                "Hound: SP1 Inferno burn and SP2 bleed/burn apply properly");
+
+            disp.NotifySpecialState(0, 3, false);
+            var oppMelee = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], IsMelee = true };
+            disp.NotifyHitConnected(oppMelee);
+            Assert(env.CountBuffs(0, "hound_armor_up") >= 2 && env.HasBuff(1, "hound_sp3_crit_res_debuff") &&
+                   Math.Abs(env.BuffDurations[1]["hound_sp3_crit_res_debuff"] - 20.0f) < 0.01f,
+                "Hound: SP3 exit grants armor & crit res debuff that starts 20s timer on opponent melee hit");
+        }
+
+        static void TestG1IronhideSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "ironhide_gs_kabam";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Battle start: 5x 4% passive armor
+            disp.Tick(env.TimeMs);
+            Assert(env.CountBuffs(0, "ironhide_gs_passive_armor_up") == 5, "G1Ironhide: battle start grants 5x passive armor");
+
+            // 2. Gaining new armor has 50% chance to grant +20% melee buff; scales SP melee (!IsRanged)
+            env.Rng.Enqueue(0.10f); // <0.50 -> +20% melee
+            disp.NotifyBuffApplied(0, "ironhide_gs_passive_armor_up");
+            Assert(env.CountBuffs(0, "ironhide_gs_armor_melee_buff") == 1, "G1Ironhide: new armor procs +20% melee buff");
+            var spMelee = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 1, IsMelee = false, IsRanged = false
+            };
+            disp.NotifyHitConnected(spMelee);
+            Assert(Math.Abs(spMelee.ModifiedDamage - 120f) < 0.01f, "G1Ironhide: melee buff scales SP melee (!IsRanged) 100 -> 120");
+
+            // 3. Struck (even blocked) has 30% chance to grant 12% armor
+            env.Rng.Enqueue(0.10f); // <0.30
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                IsBlocked = true, IsMelee = true
+            });
+            Assert(env.CountBuffs(0, "ironhide_gs_struck_armor_up") == 1, "G1Ironhide: struck while blocking procs 12% armor");
+
+            // 4. M2 hit when armor < 5 grants M2 armor; refresh does not trigger OnBuffApplied melee
+            env.ConsumeBuff(0, "ironhide_gs_passive_armor_up", 5);
+            env.ConsumeBuff(0, "ironhide_gs_struck_armor_up", 1);
+            env.ComboMediumIdx[0] = 2;
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                ActionType = 2, SpecialIndex = 0, HitIndex = 0, IsMelee = true
+            });
+            Assert(env.CountBuffs(0, "ironhide_gs_m2_armor_up") == 1, "G1Ironhide: M2 hit grants 2% armor when stacks < 5");
+
+            // 5. Block 1.5s Purify consumes 1 armor & removes 1 debuff
+            env.ApplyBuff(0, "dmg_bleed", 5.0f);
+            env.BlockEnterMs[0] = env.TimeMs;
+            disp.NotifyBlockState(0, true);
+            Assert(env.HasBuff(0, "ironhide_gs_block_purify"), "G1Ironhide: entering block with debuff + armor starts purify");
+            env.TimeMs += 1500;
+            disp.Tick(env.TimeMs);
+            Assert(!env.HasBuff(0, "dmg_bleed") && env.CountBuffs(0, "ironhide_gs_m2_armor_up") == 0,
+                "G1Ironhide: 1.5s block purifies debuff and consumes 1 armor");
+
+            // 6. SP1 exit (+35% melee), SP last hit consumes <=5 armor to stun, Heavy vs stunned +200%
+            disp.NotifySpecialState(0, 1, false);
+            Assert(env.HasBuff(0, "ironhide_sp1_melee_buff"), "G1Ironhide: SP1 exit grants +35% melee buff");
+            for (int k = 0; k < 5; k++) env.ApplyBuff(0, "ironhide_gs_passive_armor_up", 10.0f);
+            env.Rng.Enqueue(0.10f); // < 50% stun chance
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 1, IsLastHit = true, BaseDamage = 100f, ModifiedDamage = 100f
+            });
+            Assert(env.HasBuff(1, "ironhide_gs_sp_stun") && env.CountBuffs(0, "ironhide_gs_passive_armor_up") == 0,
+                "G1Ironhide: SP last hit consumes 5 armor and stuns target");
+
+            var heavyVsStun = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                IsHeavy = true, IsMelee = true, BaseDamage = 100f, ModifiedDamage = 100f
+            };
+            disp.NotifyHitConnected(heavyVsStun);
+            // 100 * (1 + 0.20 + 0.35) + 200 = 355
+            Assert(Math.Abs(heavyVsStun.ModifiedDamage - 355f) < 0.05f,
+                "G1Ironhide: Heavy vs stunned adds +200% base damage on top of melee buffs");
+
+            // 7. SP2 Unstoppable 7s -> 3x armor; SP3 debuff down
+            disp.NotifySpecialState(0, 2, false);
+            Assert(env.UnstopMs[0] == 7000 && env.HasBuff(0, "ironhide_sp2_unstoppable"),
+                "G1Ironhide: SP2 exit grants 7s Unstoppable");
+            env.TimeMs += 7000;
+            disp.Tick(env.TimeMs);
+            Assert(env.CountBuffs(0, "ironhide_sp2_armor_up") == 3,
+                "G1Ironhide: SP2 Unstoppable expiry grants 3x 4% armor");
+            disp.NotifySpecialState(0, 3, false);
+            Assert(env.HasBuff(1, "ironhide_gs_sp3_debuff_down"),
+                "G1Ironhide: SP3 exit applies Debuff Down to opponent");
+
+            // 8. Sig Trithyllium Body: HP <= 75% -> melee reflect 75% ATK
+            env.Hp[0] = 740f;
+            disp.Tick(env.TimeMs);
+            Assert(env.HasBuff(0, "ironhide_gs_sig_melee_reflect"),
+                "G1Ironhide: <=75% HP activates Trithyllium Body melee reflect");
+            float oppHpBefore = env.Hp[1];
+            env.Rng.Enqueue(0.95f); // skip struck armor proc
+            env.Rng.Enqueue(0.10f); // <0.90 reflect proc
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                IsMelee = true, IsRanged = false, IsBlocked = false, ModifiedDamage = 50f
+            });
+            Assert(Math.Abs((oppHpBefore - env.Hp[1]) - 150f) < 0.05f,
+                "G1Ironhide: Trithyllium Body reflects 75% ATK (150) on unblocked melee hit");
+        }
+
+        static void TestJetfireSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "jetfire_gs_leader2014";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Fresh ranged parry reflects 100%, grants Parry Shield + 1 Energy Charge (+5% power gain)
+            env.BlockEnterMs[0] = env.TimeMs;
+            env.TimeMs += 100; // within 380ms parry window
+            float refl;
+            bool reflected = disp.CheckReflectProj(0, out refl);
+            Assert(reflected && Math.Abs(refl - 1.0f) < 0.01f &&
+                   env.HasBuff(0, "jetfire_parry_shield") &&
+                   env.CountBuffs(0, "jetfire_energy_charge") == 1 &&
+                   Math.Abs(disp.GetPowerGainRateMult(0) - 1.05f) < 0.001f,
+                "Jetfire: fresh ranged parry reflects 100%, grants shield + 1 charge (+5% power rate)");
+
+            // 2. Fresh melee parry negates block damage, stuns attacker 1s, grants +1 charge
+            var meleeParry = new SkillHitContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                IsBlocked = true, IsRanged = false, SpecialIndex = 0, BaseDamage = 100f, ModifiedDamage = 100f
+            };
+            disp.NotifyHitConnected(meleeParry);
+            Assert(meleeParry.ModifiedDamage == 0f && env.HasBuff(1, "gp_stun") &&
+                   Math.Abs(env.StunSec[1] - 1.0f) < 0.01f &&
+                   env.CountBuffs(0, "jetfire_energy_charge") == 2,
+                "Jetfire: fresh melee parry negates damage, stuns 1s, grants +1 charge");
+
+            // 3. Heavy hit consumes 1 charge & applies 4s shock
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                IsHeavy = true, IsBlocked = false
+            });
+            Assert(env.CountBuffs(0, "jetfire_energy_charge") == 1 && env.HasBuff(1, "jetfire_heavy_shock"),
+                "Jetfire: unblocked Heavy consumes 1 charge and applies heavy shock");
+
+            // 4. Sig Damage Control: HP < 75% hold block 1s -> consumes 1 charge & applies sig repair
+            env.Hp[0] = 600f;
+            disp.NotifyBlockState(0, true);
+            env.TimeMs += 1000;
+            disp.Tick(env.TimeMs);
+            Assert(env.CountBuffs(0, "jetfire_energy_charge") == 0 && env.HasBuff(0, "jetfire_sig_repair"),
+                "Jetfire: Damage Control below 75% HP consumes 1 charge on 1s block for repair");
+            disp.NotifyBlockState(0, false);
+
+            // 5. SP1 consumes 5 charges -> +100% ranged dmg, +20% speed, last hit Power Lock
+            for (int k = 0; k < 5; k++) disp.NotifyBuffApplied(0, "jetfire_energy_charge");
+            disp.NotifySpecialState(0, 1, true);
+            Assert(Math.Abs(env.RangedDmgBonus[0] - 1.0f) < 0.01f &&
+                   Math.Abs(env.RangedSpeedBonus[0] - 0.20f) < 0.01f &&
+                   env.HasBuff(0, "jetfire_sp1_ranged_buff"),
+                "Jetfire: SP1 consumes 5 charges -> +100% ranged dmg, +20% speed");
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 1, IsLastHit = true, IsBlocked = false
+            });
+            Assert(env.HasBuff(1, "jetfire_sp1_power_lock") && env.PowerLockMs[1] == 8000,
+                "Jetfire: SP1 with >=5 charges applies 8s Power Lock on last hit");
+
+            // 6. SP2 consumes 5 charges -> 5 shield stacks, last hit Heal Block
+            for (int k = 0; k < 5; k++) disp.NotifyBuffApplied(0, "jetfire_energy_charge");
+            disp.NotifySpecialState(0, 2, true);
+            Assert(env.CountBuffs(0, "jetfire_sp2_shield") == 5,
+                "Jetfire: SP2 consumes 5 charges -> 5 shield stacks");
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 2, IsLastHit = true, IsBlocked = false
+            });
+            Assert(env.HasBuff(1, "jetfire_sp2_heal_block"),
+                "Jetfire: SP2 with >=5 charges applies 15s Heal Block on last hit");
+
+            // 7. SP3 converts 3 charges into 3 shock stacks & exit grants 3 charges
+            for (int k = 0; k < 3; k++) disp.NotifyBuffApplied(0, "jetfire_energy_charge");
+            disp.NotifySpecialState(0, 3, true);
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 3, IsLastHit = true, IsBlocked = false
+            });
+            disp.NotifySpecialState(0, 3, false);
+            Assert(env.CountBuffs(1, "jetfire_sp3_shock") == 3 && env.CountBuffs(0, "jetfire_energy_charge") == 3,
+                "Jetfire: SP3 converts 3 charges to shock stacks and grants 3 charges on exit");
+        }
+
+        static void TestMovieOptimusSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "optimusprime_cin_tf";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Passive 10% proc +60% melee buff & explicit scaling (!IsRanged)
+            env.Rng.Enqueue(0.05f); // <0.10 proc melee buff
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                IsMelee = true, BaseDamage = 100f, ModifiedDamage = 100f
+            });
+            Assert(env.HasBuff(0, "optimusprime_cin_tf_melee_buff"),
+                "MovieOptimus: unblocked attack 10% proc grants +60% melee buff");
+
+            env.Rng.Enqueue(0.95f); // skip re-proc
+            var meleeHit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 2, IsMelee = false, IsRanged = false, BaseDamage = 100f, ModifiedDamage = 100f
+            };
+            env.Rng.Enqueue(0.95f); // skip SP2 bleed
+            disp.NotifyHitConnected(meleeHit);
+            Assert(Math.Abs(meleeHit.ModifiedDamage - 160f) < 0.01f,
+                "MovieOptimus: melee buff scales SP melee (!IsRanged) 100 -> 160");
+            env.ConsumeBuff(0, "optimusprime_cin_tf_melee_buff", 5);
+
+            // 2. Willpower: bleeding heals 35% of dmg; >1 bleed purifies excess to +10% max power (+0.30 mana)
+            env.Hp[0] = 500f;
+            env.ApplyBuff(0, "dmg_bleed", 5.0f);
+            env.Rng.Enqueue(0.95f);
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                IsMelee = true, BaseDamage = 100f, ModifiedDamage = 100f
+            });
+            Assert(Math.Abs(env.Hp[0] - 535f) < 0.01f,
+                "MovieOptimus: Willpower heals 35% of damage dealt while bleeding");
+
+            env.ApplyBuff(0, "dmg_bleed", 5.0f); // 2nd bleed
+            disp.NotifyBuffApplied(0, "dmg_bleed");
+            disp.Tick(env.TimeMs);
+            Assert(env.CountBuffs(0, "dmg_bleed") == 1 &&
+                   Math.Abs(env.Mana[0] - 0.30f) < 0.001f &&
+                   env.HasBuff(0, "optimusprime_cin_tf_purify"),
+                "MovieOptimus: Willpower purifies excess bleed into +0.30 mana");
+            env.ConsumeBuff(0, "dmg_bleed", 5);
+
+            // 3. SP1 missing-HP scaling: at 50% HP -> +75% dmg
+            env.Hp[0] = 500f;
+            disp.NotifySpecialState(0, 1, true);
+            Assert(env.HasBuff(0, "optimusprime_cin_tf_sp1_dmg_boost"),
+                "MovieOptimus: SP1 entry below full HP applies dmg boost indicator");
+            env.Rng.Enqueue(0.95f); // skip melee proc
+            env.Rng.Enqueue(0.20f); // <0.60 SP1 bleed
+            var sp1Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 1, IsMelee = false, IsRanged = false, BaseDamage = 100f, ModifiedDamage = 100f
+            };
+            disp.NotifyHitConnected(sp1Hit);
+            disp.NotifySpecialState(0, 1, false);
+            Assert(Math.Abs(sp1Hit.ModifiedDamage - 175f) < 0.01f &&
+                   !env.HasBuff(0, "optimusprime_cin_tf_sp1_dmg_boost") &&
+                   env.HasBuff(1, "optimusprime_cin_tf_sp1_bleed"),
+                "MovieOptimus: SP1 at 50% HP deals +75% dmg, applies SP1 bleed, clears indicator on exit");
+
+            // 4. Sig "I'll take you all on!": HP < 20% once per fight -> 90% armor + 3x 44.4% melee
+            env.Hp[0] = 150f;
+            disp.Tick(env.TimeMs);
+            Assert(env.HasBuff(0, "optimusprime_cin_tf_sig_armor") &&
+                   env.CountBuffs(0, "optimusprime_cin_tf_sig_melee") == 3,
+                "MovieOptimus: HP < 20% triggers sig armor + 3x melee");
+            env.Rng.Enqueue(0.95f);
+            var sigHit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                IsMelee = true, BaseDamage = 100f, ModifiedDamage = 100f
+            };
+            disp.NotifyHitConnected(sigHit);
+            Assert(Math.Abs(sigHit.ModifiedDamage - 233.2f) < 0.1f,
+                "MovieOptimus: 3x sig melee scales damage 100 -> 233.2 (+133.2%)");
+
+            // 5. SP2 first 2 hits bleed (90%), hit 2 skipped; SP3 bleed (60%)
+            env.Rng.Enqueue(0.95f); // skip melee proc
+            env.Rng.Enqueue(0.85f); // <0.90 SP2 hit 1 bleed
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 2, HitIndex = 1
+            });
+            Assert(env.HasBuff(1, "optimusprime_cin_tf_sp2_bleed"),
+                "MovieOptimus: SP2 hit 1 applies bleed (<0.90)");
+
+            env.ConsumeBuff(1, "optimusprime_cin_tf_sp2_bleed", 5);
+            env.Rng.Enqueue(0.95f); // skip melee proc (hit_index >= 2 short-circuits before SP2 roll)
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 2, HitIndex = 2
+            });
+            Assert(!env.HasBuff(1, "optimusprime_cin_tf_sp2_bleed"),
+                "MovieOptimus: SP2 hit_index >= 2 does not apply bleed");
+
+            env.Rng.Enqueue(0.95f); // skip melee proc
+            env.Rng.Enqueue(0.50f); // <0.60 SP3 bleed
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 3, HitIndex = 0
+            });
+            Assert(env.HasBuff(1, "optimusprime_cin_tf_sp3_bleed"),
+                "MovieOptimus: SP3 applies bleed (<0.60)");
+        }
+
+        static void TestMirageSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "mirage_gs_deluxe2016";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Heavy Attack: purifies burn & enables ranged pierce for 1.5s
+            env.ApplyBuff(0, "dmg_burn", 5.0f);
+            disp.NotifyAttackStart(0, 4);
+            Assert(!env.HasBuff(0, "dmg_burn") && env.HasBuff(0, "mirage_heavy_range_evade"),
+                "Mirage: Heavy start purifies burn and activates ranged pierce buff");
+            Assert(disp.CheckRangedPierce(0, 4),
+                "Mirage: CheckRangedPierce returns true during heavy attack");
+            env.TimeMs += 1600;
+            disp.Tick(env.TimeMs);
+            Assert(!env.HasBuff(0, "mirage_heavy_range_evade") && !disp.CheckRangedPierce(0, 4),
+                "Mirage: Heavy ranged pierce expires after 1500ms tick");
+
+            // 2. Power Flow (+30% power gain) & knockdown 15s cooldown recovery
+            env.ApplyBuff(0, "mirage_power_flow", -1.0f);
+            Assert(Math.Abs(disp.GetPowerGainRateMult(0) - 1.30f) < 0.01f,
+                "Mirage: Power Flow grants 1.30x power gain rate");
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsHeavy = true
+            });
+            Assert(!env.HasBuff(0, "mirage_power_flow") && env.HasBuff(0, "mirage_power_flow_cd"),
+                "Mirage: Knockdown puts Power Flow on 15s cooldown");
+            env.TimeMs += 15100;
+            disp.Tick(env.TimeMs);
+            Assert(env.HasBuff(0, "mirage_power_flow") && !env.HasBuff(0, "mirage_power_flow_cd"),
+                "Mirage: Power Flow restores after 15s cooldown");
+
+            // 3. SP1 K.E.R.S (+50% ranged speed) + Disruption Mode (60% ranged drains 9% max mana = -0.27)
+            env.Mana[1] = 1.5f;
+            disp.NotifySpecialState(0, 1, true);
+            Assert(env.HasBuff(0, "mirage_kers_sp1_speed") && env.HasBuff(0, "mirage_mode_disruption") &&
+                   Math.Abs(env.RangedSpeedBonus[0] - 0.50f) < 0.01f && !env.HasBuff(0, "mirage_power_flow"),
+                "Mirage: SP1 grants K.E.R.S speed, Disruption Mode, and exits Power Flow");
+            disp.NotifySpecialState(0, 1, false);
+            env.Rng.Enqueue(0.10f);
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true
+            });
+            Assert(Math.Abs(env.Mana[1] - 1.23f) < 0.01f && env.HasBuff(1, "mirage_disrupt_drain_hit"),
+                "Mirage: Disruption Mode ranged hit drains 0.27 mana and applies drain debuff");
+
+            // 4. SP2 K.E.R.S (unblockable melee) + Incapacitation Mode (-4.75% ATK per hit, stun every 7)
+            disp.NotifySpecialState(0, 2, true);
+            Assert(env.HasBuff(0, "mirage_kers_sp2_unblockable") && env.HasBuff(0, "mirage_mode_incapacitation") &&
+                   !env.HasBuff(0, "mirage_mode_disruption") && Math.Abs(env.RangedSpeedBonus[0]) < 0.01f,
+                "Mirage: SP2 clears SP1 mode/speed and activates K.E.R.S unblockable + Incapacitation Mode");
+            disp.NotifySpecialState(0, 2, false);
+            bool unblockable;
+            Assert(disp.CheckUnblockable(0, out unblockable) && unblockable,
+                "Mirage: K.E.R.S SP2 makes basic melee unblockable");
+            for (int i = 0; i < 7; i++)
+            {
+                disp.NotifyHitConnected(new SkillHitContext
+                {
+                    AttackerIndex = 0, TargetIndex = 1,
+                    AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                    BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true
+                });
+            }
+            Assert(env.CountBuffs(1, "mirage_incap_atk_debuff") == 7 && env.HasBuff(1, "mirage_incap_stun") &&
+                   Math.Abs(env.StunSec[1] - 1.5f) < 0.01f,
+                "Mirage: Incapacitation Mode stacks 7 attack debuffs and stuns 1.5s on 7th hit");
+
+            var weakenedHit = new SkillHitContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true
+            };
+            disp.NotifyHitConnected(weakenedHit);
+            float expectedWeak = 100f * (1.0f - 7f * 0.0475f);
+            Assert(Math.Abs(weakenedHit.ModifiedDamage - expectedWeak) < 0.1f,
+                "Mirage: Incapacitation stacks weaken opponent outgoing hit and exit SP mode to Power Flow");
+            Assert(!env.HasBuff(0, "mirage_mode_incapacitation") && env.HasBuff(0, "mirage_power_flow"),
+                "Mirage: Struck unblocked in tactical mode exits mode and restores Power Flow");
+
+            // 5. SP3 K.E.R.S (+90% ATK) + Agility Mode (dodge grants +15% permanent ATK stacks)
+            disp.NotifySpecialState(0, 3, true);
+            disp.NotifySpecialState(0, 3, false);
+            env.LastBackdashMs[0] = env.TimeMs;
+            disp.NotifyAttackEnded(new SkillAttackEndContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                IsMissed = true, Flags = HitResultFlagBits.Evaded, EventId = 42
+            });
+            env.TimeMs += 300;
+            disp.NotifyEvadeTriggered(0, false);
+            Assert(env.CountBuffs(0, "mirage_agility_atk_stack") == 2,
+                "Mirage: Agility Mode dodge and evade grant 2 permanent +15% ATK stacks");
+
+            var boostedHit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true
+            };
+            disp.NotifyHitConnected(boostedHit);
+            // +90% (KERS SP3) + 2*15% (Agility) = +120% -> 220
+            Assert(Math.Abs(boostedHit.ModifiedDamage - 220f) < 0.1f,
+                "Mirage: K.E.R.S SP3 (+90%) and 2 Agility stacks (+30%) scale damage to 220");
+
+            // 6. Passive Special Shield: opponent SP grants shield reducing incoming ranged damage by 90%
+            env.ConsumeBuff(1, "mirage_incap_atk_debuff", 99);
+            disp.NotifySpecialState(1, 1, true);
+            Assert(env.HasBuff(0, "mirage_special_shield"),
+                "Mirage: Opponent SP activation grants Mirage Special Shield");
+            var shieldedRangedHit = new SkillHitContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                BaseDamage = 200f, ModifiedDamage = 200f, IsRanged = true, IsBlocked = true
+            };
+            disp.NotifyHitConnected(shieldedRangedHit);
+            Assert(Math.Abs(shieldedRangedHit.ModifiedDamage - 20f) < 0.1f,
+                "Mirage: Special Shield reduces incoming ranged damage by 90% (200 -> 20)");
+        }
+
+        static void TestRhinoxSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "rhinox_gs_voyager2014";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            env.Atk[1] = 200f;
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Passive Shields: initialized to 6 stacks on first Tick
+            disp.Tick(env.TimeMs);
+            Assert(env.CountBuffs(0, "rhinox_shield_buff") == 6,
+                "Rhinox: Simulation tick initializes 6 passive shields");
+
+            // 2. Shield Burn/Shock DOT potency reduction (-35%)
+            disp.NotifyBuffApplied(0, "dmg_burn");
+            Assert(env.ModifiedDotCount == 1,
+                "Rhinox: Active shield reduces Burn/Shock DOT potency via ModifyActiveDots");
+
+            // 3. Awakened Overclock: caps incoming hit at 60% opponent ATK (120) & applies shock on unblocked over-cap hit
+            var bigHit = new SkillHitContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                BaseDamage = 180f, ModifiedDamage = 180f, IsMelee = true
+            };
+            disp.NotifyHitConnected(bigHit);
+            Assert(Math.Abs(bigHit.ModifiedDamage - 120f) < 0.01f &&
+                   env.HasBuff(1, "rhinox_overclock_shock") &&
+                   env.CountBuffs(0, "rhinox_shield_buff") == 5,
+                "Rhinox: Overclock caps dmg at 60% opp ATK, shocks attacker, and melee hit consumes 1 shield");
+
+            // 4. Deplete remaining 5 shields -> 8s recharge -> restore 6 shields
+            for (int i = 0; i < 5; i++)
+            {
+                disp.NotifyHitConnected(new SkillHitContext
+                {
+                    AttackerIndex = 1, TargetIndex = 0,
+                    AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                    BaseDamage = 50f, ModifiedDamage = 50f, IsMelee = true, IsBlocked = true
+                });
+            }
+            Assert(env.CountBuffs(0, "rhinox_shield_buff") == 0 && env.HasBuff(0, "rhinox_shield_recharge"),
+                "Rhinox: Depleting all 6 shields triggers 8s recharge");
+            env.TimeMs += 8100;
+            disp.Tick(env.TimeMs);
+            Assert(env.CountBuffs(0, "rhinox_shield_buff") == 6 && !env.HasBuff(0, "rhinox_shield_recharge"),
+                "Rhinox: Shields recharge back to 6 stacks after 8s");
+
+            // 5. Passive Bleed melee boost (+20% basic melee dmg vs bleeding target)
+            env.ApplyBuff(1, "dmg_bleed", 5.0f);
+            var meleeVsBleed = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true, SpecialIndex = 0
+            };
+            disp.NotifyHitConnected(meleeVsBleed);
+            Assert(Math.Abs(meleeVsBleed.ModifiedDamage - 120f) < 0.01f,
+                "Rhinox: Basic melee deals +20% damage vs bleeding target (100 -> 120)");
+
+            // 6. Heavy Power Lock: 4s power lock + 12% max mana drain (-0.36); 30% chance within 16s
+            env.Mana[1] = 2.0f;
+            env.Rng.Enqueue(0.99f); // first lock is 100% chance
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsHeavy = true
+            });
+            Assert(env.HasBuff(1, "rhinox_heavy_power_lock") && env.PowerLockMs[1] == 4000 &&
+                   Math.Abs(env.Mana[1] - 1.64f) < 0.01f,
+                "Rhinox: Heavy hit applies 4s power lock and drains 0.36 mana");
+            env.TimeMs += 5000;
+            env.Rng.Enqueue(0.50f); // within 16s, chance is 30% -> miss
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsHeavy = true
+            });
+            Assert(Math.Abs(env.Mana[1] - 1.64f) < 0.01f,
+                "Rhinox: Heavy power lock chance drops to 30% within 16s cooldown");
+
+            // 7. SP1 Nullify & Bleed conversion (1 stack per dispelled melee/ranged/special category)
+            env.ApplyBuff(1, "melee_buff", 10.0f);
+            env.ApplyBuff(1, "ranged_dmg", 10.0f);
+            env.ApplyBuff(1, "special_dmg", 10.0f);
+            disp.NotifySpecialState(0, 1, true);
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 1, IsLastHit = true
+            });
+            Assert(!env.HasBuff(1, "melee_buff") && !env.HasBuff(1, "ranged_dmg") && !env.HasBuff(1, "special_dmg") &&
+                   env.CountBuffs(1, "rhinox_sp1_nullify_bleed") == 3,
+                "Rhinox: SP1 dispels melee/ranged/special buffs and applies 3 bleed stacks");
+
+            // 8. SP3 High-HP bonus (>90% HP -> +55%) & 30% bleed on last hit
+            env.Hp[1] = 950f;
+            env.MaxHp[1] = 1000f;
+            env.Rng.Enqueue(0.10f);
+            var sp3Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 3, IsLastHit = true
+            };
+            disp.NotifyHitConnected(sp3Hit);
+            Assert(Math.Abs(sp3Hit.ModifiedDamage - 155f) < 0.01f && env.HasBuff(1, "rhinox_sp3_bleed"),
+                "Rhinox: SP3 deals +55% damage vs >90% HP target and applies SP3 bleed on 30% roll");
+        }
+
+        static void TestRodimusSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "rodimusprime_gs_mp09";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Dash purify: 70% purifies 1 debuff on actionType 2/32
+            env.ApplyBuff(0, "dmg_bleed", 5.0f);
+            env.Rng.Enqueue(0.50f);
+            disp.NotifyAttackStart(0, 2);
+            Assert(!env.HasBuff(0, "dmg_bleed") && env.HasBuff(0, "rodimus_dash_purify"),
+                "Rodimus: dash purify cleanses 1 debuff at 70% roll");
+
+            // 2. Awakening (Rodimus Arise): +10% ATK stack per 10% missing HP, scales damage
+            env.Hp[0] = 700f; // 30% lost -> 3 stacks
+            disp.Tick(1100);
+            Assert(env.CountBuffs(0, "rodimus_sig_arise_atk") == 3,
+                "Rodimus: 30% missing HP grants 3 Arise ATK stacks");
+
+            var ariseHit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 1, HitIndex = 0
+            };
+            disp.NotifyHitConnected(ariseHit);
+            Assert(Math.Abs(ariseHit.ModifiedDamage - 130f) < 0.01f,
+                "Rodimus: 3 Arise stacks scale damage 100 -> 130 (+30%)");
+
+            env.Hp[0] = 900f; // 10% lost -> reduces to 1 stack
+            disp.Tick(1200);
+            Assert(env.CountBuffs(0, "rodimus_sig_arise_atk") == 1,
+                "Rodimus: healing back to 90% HP reduces Arise to 1 stack");
+
+            // 3. Melee combo ender (M2): 50% dispel melee + 50% dispel armor
+            env.ApplyBuff(1, "melee_buff", 5.0f);
+            env.ApplyBuff(1, "armor_up", 5.0f);
+            env.ComboMediumIdx[0] = 2;
+            env.Rng.Enqueue(0.20f);
+            env.Rng.Enqueue(0.20f);
+            var m2Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 2, HitIndex = 1
+            };
+            disp.NotifyHitConnected(m2Hit);
+            Assert(!env.HasBuff(1, "melee_buff") && !env.HasBuff(1, "armor_up") &&
+                   env.HasBuff(1, "rodimus_melee_nullify_melee") && env.HasBuff(1, "rodimus_melee_nullify_armor"),
+                "Rodimus: M2 combo ender dispels melee and armor buffs");
+
+            // 4. Heavy hit: clears all armor buffs and applies armor break equal to target buff count
+            env.ApplyBuff(1, "armor_up", 5.0f);
+            env.ApplyBuff(1, "melee_buff", 5.0f);
+            var heavyHit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 4, IsHeavy = true
+            };
+            disp.NotifyHitConnected(heavyHit);
+            Assert(!env.HasBuff(1, "armor_up") && env.CountBuffs(1, "rodimus_heavy_armor_break") == 2,
+                "Rodimus: heavy clears armor and applies 2x 15% armor break for 2 target buffs");
+
+            // 5. SP1: dispels unstoppable on start, 50% dispel 1 buff on hit, grants 50% armor up on exit if opp has buffs
+            env.SetUnstoppable(1, 3000);
+            env.ApplyBuff(1, "unstoppable", 3.0f);
+            disp.NotifySpecialState(0, 1, true);
+            Assert(!env.IsUnstoppable(1) && !env.HasBuff(1, "unstoppable") && env.HasBuff(1, "rodimus_sp1_nullify"),
+                "Rodimus: SP1 start dispels Unstoppable on opponent");
+            env.ApplyBuff(1, "power_gain", 5.0f);
+            env.Rng.Enqueue(0.25f); // SP1 hit dispels melee_buff (from earlier), leaving power_gain
+            var sp1Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 16, SpecialIndex = 1
+            };
+            disp.NotifyHitConnected(sp1Hit);
+            disp.NotifySpecialState(0, 1, false);
+            Assert(env.HasBuff(0, "rodimus_sp1_armor_up"),
+                "Rodimus: SP1 exit grants armor up when opponent still has buffs");
+
+            // 6. SP2: HP < 5% grants 5% repair; each hit 100% dispels 1 melee + 1 armor
+            env.Buffs[1].Clear();
+            env.Hp[0] = 40f;
+            disp.NotifySpecialState(0, 2, true);
+            env.ApplyBuff(1, "melee_buff", 5.0f);
+            env.ApplyBuff(1, "armor_up", 5.0f);
+            var sp2Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 32, SpecialIndex = 2
+            };
+            disp.NotifyHitConnected(sp2Hit);
+            Assert(env.HasBuff(0, "rodimus_sp2_repair") && !env.HasBuff(1, "melee_buff") &&
+                   !env.HasBuff(1, "armor_up") && env.HasBuff(1, "rodimus_sp2_nullify"),
+                "Rodimus: SP2 repairs below 5% HP and dispels melee + armor on hit");
+
+            // 7. SP3: HP < 10% grants 10% repair, activates armor pierce and sets 100% ArmorPenetration
+            env.Hp[0] = 90f;
+            disp.NotifySpecialState(0, 3, true);
+            var sp3Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 64, SpecialIndex = 3
+            };
+            disp.NotifyHitConnected(sp3Hit);
+            Assert(env.HasBuff(0, "rodimus_sp3_armor_pierce") && env.HasBuff(0, "rodimus_sp3_repair") &&
+                   Math.Abs(sp3Hit.ArmorPenetration - 1.0f) < 0.001f,
+                "Rodimus: SP3 grants 10% repair below 10% HP and 100% armor penetration");
+        }
+
+        static void TestG1SideswipeSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "sideswipe_gs";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. 被动受击蓄能：累计被7次普通攻击实打中触发4秒38%近战规避（格挡与特殊技不计数）
+            var blockedHit = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], IsBlocked = true };
+            disp.NotifyHitConnected(blockedHit);
+            var spHit = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], SpecialIndex = 1 };
+            disp.NotifyHitConnected(spHit);
+            Assert(env.CountBuffs(0, "sideswipe_evade_counter") == 0, "G1Sideswipe: blocked and SP hits do not add evade counter");
+
+            for (int i = 0; i < 6; i++)
+            {
+                disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0] });
+            }
+            Assert(env.CountBuffs(0, "sideswipe_evade_counter") == 6 && !env.HasBuff(0, "sideswipe_melee_evade"),
+                "G1Sideswipe: 6 basic hits stack 6 evade counters");
+
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0] });
+            Assert(!env.HasBuff(0, "sideswipe_evade_counter") && env.HasBuff(0, "sideswipe_melee_evade"),
+                "G1Sideswipe: 7th basic hit converts counters into sideswipe_melee_evade");
+
+            // 规避双支截断 + Evade Callout
+            bool evade;
+            env.Rng.Enqueue(0.20f);
+            bool handledHit = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = false }, out evade);
+            Assert(handledHit && evade, "G1Sideswipe: 38% melee evade passes on roll 0.20");
+            disp.NotifyEvadeTriggered(0, false);
+            Assert(env.HasBuff(0, "gp_evade_callout"), "G1Sideswipe: OnEvadeTriggered applies gp_evade_callout");
+
+            env.Rng.Enqueue(0.60f);
+            bool handledMiss = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = false }, out evade);
+            Assert(handledMiss && !evade, "G1Sideswipe: 38% melee evade miss returns true with evade=false (dual-branch truncation)");
+
+            // 2. 暴击率叠层与被击倒失去最多5层
+            for (int i = 0; i < 6; i++)
+            {
+                disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsCrit = true });
+            }
+            Assert(env.CountBuffs(0, "sideswipe_crit_rate_stack") == 6, "G1Sideswipe: 6 crits grant 6 crit rate stacks");
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], IsHeavy = true });
+            Assert(env.CountBuffs(0, "sideswipe_crit_rate_stack") == 1, "G1Sideswipe: knockdown loses 5 crit rate stacks (6 -> 1)");
+
+            // 3. 重击净化自身震击 & 重击命中刷新暴伤倒计时
+            env.ApplyBuff(0, "dmg_shock", 5.0f);
+            disp.NotifyAttackStart(0, 4);
+            Assert(!env.HasBuff(0, "dmg_shock"), "G1Sideswipe: Heavy start cleanses dmg_shock");
+
+            env.ApplyBuff(0, "sideswipe_evade_dash_crit_damage", 1.0f);
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsHeavy = true });
+            Assert(Math.Abs(env.GetBuffDuration(0, "sideswipe_evade_dash_crit_damage") - 6.0f) < 0.01f,
+                "G1Sideswipe: Heavy hit refreshes crit damage buff to 6.0s");
+
+            // 4. SP1 暴击率进出 & 末击40%眩晕
+            disp.NotifySpecialState(0, 1, true);
+            Assert(env.HasBuff(0, "sideswipe_s1_crit_rate"), "G1Sideswipe: entering SP1 grants sideswipe_s1_crit_rate");
+            disp.NotifySpecialState(0, 1, false);
+            Assert(!env.HasBuff(0, "sideswipe_s1_crit_rate"), "G1Sideswipe: exiting SP1 clears sideswipe_s1_crit_rate");
+
+            bool rollRes;
+            bool gatedStun = disp.CheckTestRoll(new SkillTestRollContext { OwnerBotId = env.BotIds[0], ModifierId = "sideswipe_s1_stun", CurrentHitIsLast = false }, out rollRes);
+            Assert(gatedStun && !rollRes, "G1Sideswipe: CheckTestRoll blocks sideswipe_s1_stun on non-last hit");
+            env.Rng.Enqueue(0.20f);
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, IsLastHit = true });
+            Assert(env.HasBuff(1, "sideswipe_s1_stun"), "G1Sideswipe: SP1 last hit stuns opponent on roll 0.20 < 0.40");
+
+            // 5. SP2 末击近战规避与燃烧
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, IsLastHit = true });
+            Assert(env.HasBuff(0, "sideswipe_s2_melee_evade") && env.HasBuff(1, "sideswipe_s2_burn"),
+                "G1Sideswipe: SP2 last hit grants melee evade and applies burn");
+
+            // 6. SP3 末击燃烧 & 驱散仅非末击
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3, IsLastHit = true });
+            Assert(env.HasBuff(1, "sideswipe_s3_burn"), "G1Sideswipe: SP3 last hit applies burn");
+            bool gatedNullify = disp.CheckTestRoll(new SkillTestRollContext { OwnerBotId = env.BotIds[0], ModifierId = "sideswipe_s3_nullify", CurrentHitIsLast = true }, out rollRes);
+            Assert(gatedNullify && !rollRes, "G1Sideswipe: CheckTestRoll skips sideswipe_s3_nullify on last hit");
+
+            // 7. 闪避远程回能 & 闪避前冲暴伤
+            env.TimeMs = 2000;
+            env.LastBackdashMs[0] = 1800;
+            disp.NotifyAttackEnded(new SkillAttackEndContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], EventId = 10, AttackLevel = 8, IsMissed = true });
+            Assert(env.HasBuff(0, "sideswipe_evade_ranged_power"), "G1Sideswipe: dodging ranged attack grants sideswipe_evade_ranged_power");
+
+            env.Buffs[0].Clear();
+            env.TimeMs = 3000;
+            env.LastSidestepMs[0] = 2850;
+            env.DashAttacking[1] = true;
+            disp.NotifyAttackEnded(new SkillAttackEndContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], EventId = 11, AttackLevel = 2, IsMissed = true });
+            Assert(env.HasBuff(0, "sideswipe_evade_dash_crit_damage"), "G1Sideswipe: dodging dash attack grants +108% crit dmg");
+        }
+
+        static void TestMovieSideswipeSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "sideswipe_cin_rotf";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. 觉醒技“我真酷！”：主动闪避叠加，M1/M2 必暴击 + 不可规避，命中后消耗
+            env.TimeMs = 2000;
+            env.LastSidestepMs[0] = 1850;
+            disp.NotifyAttackEnded(new SkillAttackEndContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], EventId = 101, AttackLevel = 1, IsMissed = true });
+            Assert(env.CountBuffs(0, "sideswipe_cin_sig_cool") == 1, "MovieSideswipe: active dodge grants 1 stack of sideswipe_cin_sig_cool");
+
+            env.CurrentAction[0] = 2;
+            env.ComboMediumIdx[0] = 1;
+            bool evade;
+            bool antiCool = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 1, BotId = env.BotIds[1], IsRanged = false }, out evade);
+            float coolCritBonus = disp.GetCritChanceBonus(0, 2, 0, false);
+            Assert(antiCool && !evade && Math.Abs(coolCritBonus - 1.00f) < 0.01f,
+                "MovieSideswipe: I'm So Cool makes Medium un-evadable and +100% crit");
+
+            var m1Hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], ActionType = 2, IsCrit = true };
+            disp.NotifyHitConnected(m1Hit);
+            Assert(!env.HasBuff(0, "sideswipe_cin_sig_cool"), "MovieSideswipe: unblocked Medium hit consumes sideswipe_cin_sig_cool");
+
+            // 2. 被动 L4 / M2 终结爆发：不可规避、+100% 暴击率、+180% 暴击伤害直接结算
+            env.CurrentAction[0] = 1;
+            env.ComboMediumIdx[0] = 0;
+            env.ComboLightIdx[0] = 4;
+            bool antiL4 = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 1, BotId = env.BotIds[1], IsRanged = false }, out evade);
+            float l4CritBonus = disp.GetCritChanceBonus(0, 1, 3, true);
+            Assert(antiL4 && !evade && Math.Abs(l4CritBonus - 1.00f) < 0.01f,
+                "MovieSideswipe: L4 finisher is un-evadable and +100% crit");
+
+            var l4Hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], ActionType = 1, HitIndex = 3, BaseDamage = 150f, ModifiedDamage = 150f, IsCrit = true };
+            env.Rng.Enqueue(0.90f); // skip passive bleed roll
+            disp.NotifyHitConnected(l4Hit);
+            Assert(Math.Abs(l4Hit.ModifiedDamage - 330f) < 0.1f, "MovieSideswipe: L4 crit scales 150 (1.5x) -> 330 (3.3x)");
+
+            // 3. 前冲/重击 35% 穿透远程，未穿透则 100% 规避并挂载 Callout
+            env.ComboLightIdx[0] = 0;
+            env.HeavyAttacking[0] = true;
+            env.TimeMs = 3000;
+            env.Rng.Enqueue(0.10f);
+            bool pierced = disp.CheckRangedPierce(0, 8);
+            bool evHandledAfterPierce = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = true }, out evade);
+            Assert(pierced && evHandledAfterPierce && !evade,
+                "MovieSideswipe: roll 0.10 < 0.35 pierces ranged attack without evading");
+
+            env.TimeMs = 3500; // new 350ms roll window
+            env.Rng.Enqueue(0.80f);
+            bool notPierced = !disp.CheckRangedPierce(0, 8);
+            bool evadedRanged = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = true }, out evade);
+            disp.NotifyEvadeTriggered(0, true);
+            Assert(notPierced && evadedRanged && evade && env.HasBuff(0, "sideswipe_cin_ranged_evade_callout") && env.HasBuff(0, "gp_evade_callout"),
+                "MovieSideswipe: roll 0.80 >= 0.35 triggers 100% ranged evade + callout");
+
+            // 4. 近战暴击 45% 流血 + 对流血目标 +24% 暴击几率同步
+            env.HeavyAttacking[0] = false;
+            env.Buffs[0].Clear();
+            env.Rng.Enqueue(0.20f);
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], ActionType = 1, HitIndex = 0, IsMelee = true, IsCrit = true });
+            Assert(env.HasBuff(1, "sideswipe_cin_crit_bleed") && env.HasBuff(0, "sideswipe_cin_bleed_crit_rate"),
+                "MovieSideswipe: melee crit inflicts bleed and syncs +24% crit rate buff");
+
+            env.ConsumeBuff(1, "sideswipe_cin_crit_bleed", 99);
+            disp.Tick(3600);
+            Assert(!env.HasBuff(0, "sideswipe_cin_bleed_crit_rate"),
+                "MovieSideswipe: bleed ending removes +24% crit rate buff on tick");
+
+            // 5. SP1 / SP2 / SP3：SP暴伤与反规避进出、SP1驱散护甲+暴击流血、SP2暴击流血、SP3史诗流血
+            disp.NotifySpecialState(0, 1, true);
+            bool spAntiEvade = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 1, BotId = env.BotIds[1], IsRanged = false }, out evade);
+            Assert(env.HasBuff(0, "sideswipe_cin_sp_crit_dmg") && env.HasBuff(0, "sideswipe_cin_sp_anti_evade") && spAntiEvade && !evade,
+                "MovieSideswipe: SP1 grants +75% crit dmg & anti-evade");
+
+            env.ApplyBuff(1, "armor_up", 5.0f);
+            env.Rng.Enqueue(0.50f); // < 0.85 nullify
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, IsLastHit = true, IsCrit = true });
+            Assert(!env.HasBuff(1, "armor_up") && env.HasBuff(1, "sideswipe_cin_sp1_bleed"),
+                "MovieSideswipe: SP1 last hit dispels armor and crit inflicts SP1 bleed");
+
+            disp.NotifySpecialState(0, 1, false);
+            Assert(!env.HasBuff(0, "sideswipe_cin_sp_crit_dmg") && !env.HasBuff(0, "sideswipe_cin_sp_anti_evade"),
+                "MovieSideswipe: exiting SP1 clears SP crit dmg and anti-evade");
+
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, IsCrit = true });
+            Assert(env.HasBuff(1, "sideswipe_cin_sp2_bleed"), "MovieSideswipe: SP2 crit inflicts SP2 bleed");
+
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3, IsLastHit = true });
+            Assert(env.HasBuff(1, "sideswipe_cin_sp3_bleed"), "MovieSideswipe: SP3 last hit inflicts epic bleed");
+        }
+
+        static void TestUltraMagnusSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "ultramagnus_gs_leader";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Ranged passive: 100% dispels 1 attack or melee buff
+            env.ApplyBuff(1, "attack_buff", 5.0f);
+            var rangedHit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 8, IsRanged = true
+            };
+            disp.NotifyHitConnected(rangedHit);
+            Assert(!env.HasBuff(1, "attack_buff") && env.HasBuff(1, "ultramagnus_ranged_nullify"),
+                "UltraMagnus: basic ranged dispels attack/melee buff");
+
+            // 2. Resistance switching (L4 -> phys resist, M2 -> energy resist) & damage filtering
+            env.ComboLightIdx[0] = 4;
+            var l4Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 1, HitIndex = 3, IsLastHit = true
+            };
+            disp.NotifyHitConnected(l4Hit);
+            Assert(env.CountBuffs(0, "ultramagnus_phys_resist") == 1,
+                "UltraMagnus: L4 grants 1 phys resist stack");
+
+            env.ComboMediumIdx[0] = 2;
+            var m2Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 2, HitIndex = 1, IsLastHit = true
+            };
+            disp.NotifyHitConnected(m2Hit);
+            Assert(env.CountBuffs(0, "ultramagnus_energy_resist") == 1 && env.CountBuffs(0, "ultramagnus_phys_resist") == 0,
+                "UltraMagnus: M2 grants 1 energy resist stack and consumes 1 phys resist");
+
+            // Incoming energy ranged hit shifts to energy resist (now 2 stacks -> -5.0% damage)
+            var oppEnergyHit = new SkillHitContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 8, IsRanged = true
+            };
+            disp.NotifyHitConnected(oppEnergyHit);
+            float filteredEnergyDmg = disp.FilterDamage(0, 100f);
+            Assert(env.CountBuffs(0, "ultramagnus_energy_resist") == 2 && Math.Abs(filteredEnergyDmg - 95.0f) < 0.01f,
+                "UltraMagnus: incoming energy ranged adds energy resist (2x) and filters 100 -> 95.0");
+
+            // Incoming physical melee hit shifts to phys resist (1 stack -> -3.5% damage)
+            var oppPhysHit = new SkillHitContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 1, IsMelee = true
+            };
+            disp.NotifyHitConnected(oppPhysHit);
+            float filteredPhysDmg = disp.FilterDamage(0, 100f);
+            Assert(env.CountBuffs(0, "ultramagnus_phys_resist") == 1 && Math.Abs(filteredPhysDmg - 96.5f) < 0.01f,
+                "UltraMagnus: incoming physical hit shifts to phys resist and filters 100 -> 96.5");
+
+            // 3. Heavy hit: 65% burn
+            env.Rng.Enqueue(0.40f);
+            var heavyHit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 4, IsHeavy = true
+            };
+            disp.NotifyHitConnected(heavyHit);
+            Assert(env.HasBuff(1, "ultramagnus_heavy_burn"),
+                "UltraMagnus: heavy hit applies burn at 65% roll");
+
+            // 4. SP1: 50% armor pierce + shatter all armor buffs and apply equal armor break stacks
+            env.ApplyBuff(1, "armor_up", 5.0f);
+            env.ApplyBuff(1, "armor_up", 5.0f);
+            disp.NotifySpecialState(0, 1, true);
+            var sp1Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 16, SpecialIndex = 1, HitIndex = 0
+            };
+            disp.NotifyHitConnected(sp1Hit);
+            Assert(env.HasBuff(0, "ultramagnus_sp1_armor_pierce") && Math.Abs(sp1Hit.ArmorPenetration - 0.50f) < 0.001f &&
+                   !env.HasBuff(1, "armor_up") && env.CountBuffs(1, "ultramagnus_sp1_armor_break") == 2,
+                "UltraMagnus: SP1 gives 50% pierce, clears 2 armor ups and applies 2x armor break");
+
+            // 5. SP2: 75% armor pierce, hit 0 shatter break (min 1 stack when 0 armor), last hit 65% burn
+            env.Buffs[1].Clear();
+            disp.NotifySpecialState(0, 2, true);
+            var sp2Hit0 = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 32, SpecialIndex = 2, HitIndex = 0, IsRanged = false
+            };
+            disp.NotifyHitConnected(sp2Hit0);
+            env.Rng.Enqueue(0.30f);
+            var sp2Last = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 32, SpecialIndex = 2, HitIndex = 2, IsLastHit = true, IsRanged = true
+            };
+            disp.NotifyHitConnected(sp2Last);
+            Assert(env.HasBuff(0, "ultramagnus_sp2_armor_pierce") && Math.Abs(sp2Hit0.ArmorPenetration - 0.75f) < 0.001f &&
+                   env.CountBuffs(1, "ultramagnus_sp2_armor_break") == 1 && env.HasBuff(1, "ultramagnus_sp2_burn"),
+                "UltraMagnus: SP2 gives 75% pierce, min 1x armor break on hit 0, and burn on last hit");
+
+            // 6. SP3: hit 0 shatter break + last hit 65% burn
+            env.Buffs[1].Clear();
+            env.ApplyBuff(1, "armor_up", 5.0f);
+            disp.NotifySpecialState(0, 3, true);
+            var sp3Hit0 = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 64, SpecialIndex = 3, HitIndex = 0
+            };
+            disp.NotifyHitConnected(sp3Hit0);
+            env.Rng.Enqueue(0.10f);
+            var sp3Last = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 64, SpecialIndex = 3, HitIndex = 4, IsLastHit = true
+            };
+            disp.NotifyHitConnected(sp3Last);
+            Assert(!env.HasBuff(1, "armor_up") && env.CountBuffs(1, "ultramagnus_sp3_armor_break") == 1 &&
+                   env.HasBuff(1, "ultramagnus_sp3_burn"),
+                "UltraMagnus: SP3 shatters armor on hit 0 and applies burn on last hit");
+        }
+
+        static void TestWindbladeSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "windblade_gs";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. 剑刃暴击率 (+25% 近战/SP1/SP2) + 觉醒决心 (对手已损生命最高 +25%)
+            float fullHpBlade = disp.GetCritChanceBonus(0, 1, 0, false);
+            float fullHpRanged = disp.GetCritChanceBonus(0, 8, 0, false);
+            Assert(Math.Abs(fullHpBlade - 0.25f) < 0.001f && Math.Abs(fullHpRanged) < 0.001f,
+                "Windblade: full opp HP gives +25% crit on blade and 0% on ranged");
+
+            env.Hp[1] = 500f;
+            env.MaxHp[1] = 1000f;
+            float halfHpBlade = disp.GetCritChanceBonus(0, 16, 0, false);
+            float halfHpRanged = disp.GetCritChanceBonus(0, 8, 0, false);
+            Assert(Math.Abs(halfHpBlade - 0.375f) < 0.001f && Math.Abs(halfHpRanged - 0.125f) < 0.001f,
+                "Windblade: 50% opp HP adds +12.5% Resolution (+37.5% SP1, +12.5% ranged)");
+
+            // 2. 近战暴击 66% 触发 4s 流血
+            env.Rng.Enqueue(0.30f);
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsMelee = true, IsCrit = true });
+            Assert(env.HasBuff(1, "windblade_crit_bleed"), "Windblade: melee crit on roll 0.30 < 0.66 inflicts windblade_crit_bleed");
+
+            // 3. 重击全程远程穿透
+            env.TimeMs = 2000;
+            disp.NotifyAttackStart(0, 0x100);
+            Assert(env.HasBuff(0, "windblade_heavy_range_immune") && disp.CheckRangedPierce(0, 8) && disp.CheckRangedPierce(0, 4),
+                "Windblade: heavy start grants windblade_heavy_range_immune and pierces ranged/ranged-heavy");
+            disp.NotifyAttackEnded(new SkillAttackEndContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], AttackLevel = 4 });
+            Assert(!env.HasBuff(0, "windblade_heavy_range_immune") && !disp.CheckRangedPierce(0, 8),
+                "Windblade: heavy attack end clears range immune");
+
+            // 4. 对流血对手远程命中 35% 眩晕 1.5s
+            env.Rng.Enqueue(0.20f);
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true });
+            Assert(env.HasBuff(1, "windblade_bleed_remote_stun") && Math.Abs(env.StunSec[1] - 1.5f) < 0.01f,
+                "Windblade: ranged hit on bleeding opponent stuns 1.5s on roll 0.20 < 0.35");
+
+            // 5. SP1：驱散所有能量增益并追加 80% ATK 瞬伤，末击施加 6s 震击
+            env.Atk[0] = 200f;
+            env.ApplyBuff(1, "power_gain", 6.0f);
+            env.ApplyBuff(1, "power_gain", 6.0f);
+            var sp1Last = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, IsLastHit = true, BaseDamage = 100f, ModifiedDamage = 100f };
+            disp.NotifyHitConnected(sp1Last);
+            Assert(!env.HasBuff(1, "power_gain") && Math.Abs(sp1Last.ModifiedDamage - 260f) < 0.1f &&
+                   env.HasBuff(1, "windblade_sp1_power_nullify") && env.HasBuff(1, "windblade_sp1_shock"),
+                "Windblade: SP1 nullifies power buffs (+80% ATK burst 100->260) and applies 6s storm shock");
+
+            // 6. SP2：末击获得 6s 100% 护甲穿透
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, IsLastHit = true });
+            var afterSp2 = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], ArmorPenetration = 0f };
+            disp.NotifyHitConnected(afterSp2);
+            Assert(env.HasBuff(0, "windblade_sp2_armor_pierce") && Math.Abs(afterSp2.ArmorPenetration - 1.0f) < 0.001f,
+                "Windblade: SP2 last hit grants 6s 100% armor penetration");
+
+            // 7. SP3：技能结束 35% 概率造成 3.0s 眩晕
+            env.Rng.Enqueue(0.20f);
+            disp.NotifySpecialState(0, 3, false);
+            Assert(env.HasBuff(1, "windblade_sp3_stun") && Math.Abs(env.StunSec[1] - 3.0f) < 0.01f,
+                "Windblade: SP3 exit stuns opponent 3.0s on roll 0.20 < 0.35");
+        }
+
+        static void TestBarricadeSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "barricade_cin_dotm";
+            env.BotIds[1] = "optimusprime_cin_tf";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Knockdown standup (+900ms) -> 85% melee evade, 85% ranged evade, 40% crit rate
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                IsHeavy = true, IsBlocked = false
+            });
+            env.TimeMs += 900;
+            env.Rng.Enqueue(0.50f); // <0.85 melee evade
+            env.Rng.Enqueue(0.50f); // <0.85 ranged evade
+            env.Rng.Enqueue(0.20f); // <0.40 crit rate
+            disp.Tick(env.TimeMs);
+            Assert(env.HasBuff(0, "barricade_knockdown_evade_melee") &&
+                   env.HasBuff(0, "barricade_knockdown_evade_ranged") &&
+                   env.HasBuff(0, "barricade_knockdown_crit_rate"),
+                "Barricade: knockdown standup grants melee evade, ranged evade, and crit rate buffs");
+
+            // 2. Evade dual-branch truncation (hit & miss both return true) + gp_evade_callout
+            bool evade;
+            env.Rng.Enqueue(0.10f); // <0.85 evade
+            bool evHandled1 = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = false }, out evade);
+            Assert(evHandled1 && evade, "Barricade: melee evade roll<0.85 returns handled=true, evade=true");
+            env.TimeMs += 100; // past 80ms cache window
+            env.Rng.Enqueue(0.95f); // >=0.85 miss, must still return true
+            bool evHandled2 = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = true }, out evade);
+            Assert(evHandled2 && !evade, "Barricade: ranged evade roll>=0.85 dual-branch truncates (handled=true, evade=false)");
+            disp.NotifyEvadeTriggered(0, false);
+            Assert(env.HasBuff(0, "gp_evade_callout"), "Barricade: evade triggered applies gp_evade_callout");
+
+            // 3. Melee crit damage bonus scales with opponent mana (+144% at 3.0 mana, 0 on ranged)
+            env.Mana[1] = 1.5f; // 50% -> +72%
+            float meleeBonus = disp.GetCritDamageBonus(0, 1);
+            float sp1MeleeBonus = disp.GetCritDamageBonus(0, 16);
+            float rangedBonus = disp.GetCritDamageBonus(0, 8);
+            Assert(Math.Abs(meleeBonus - 0.72f) < 0.001f && Math.Abs(sp1MeleeBonus - 0.72f) < 0.001f && Math.Abs(rangedBonus) < 0.001f,
+                "Barricade: melee & SP crit damage bonus is +72% at 1.5 opponent mana, 0 on ranged");
+
+            // 4. Ranged basic (even blocked) 20% Backfire & SP1 last hit Backfire; opponent SP detonates & consumes all
+            env.Rng.Enqueue(0.10f); // <0.20 ranged backfire
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 0, IsRanged = true, IsBlocked = true
+            });
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 1, IsLastHit = true, IsBlocked = false
+            });
+            Assert(env.HasBuff(1, "barricade_backfire_ranged") && env.HasBuff(1, "barricade_backfire_sp1"),
+                "Barricade: ranged basic and SP1 last hit apply stackable Backfire");
+            env.Atk[0] = 250f;
+            env.Hp[1] = 1000f;
+            disp.NotifySpecialState(1, 1, true);
+            Assert(Math.Abs(env.Hp[1] - 500f) < 0.01f &&
+                   !env.HasBuff(1, "barricade_backfire_ranged") && !env.HasBuff(1, "barricade_backfire_sp1"),
+                "Barricade: opponent SP activation detonates 2 Backfire stacks (500 dmg) and consumes them");
+
+            // 5. SP2 last hit steals 36% of opponent mana & applies callout debuff
+            env.Mana[0] = 0.0f;
+            env.Mana[1] = 2.0f;
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 2, IsLastHit = true, IsBlocked = false
+            });
+            Assert(Math.Abs(env.Mana[0] - 0.72f) < 0.001f && Math.Abs(env.Mana[1] - 1.28f) < 0.001f &&
+                   env.HasBuff(1, "barricade_sp2_power_steal"),
+                "Barricade: SP2 last hit steals 36% opponent mana (2.0 -> 1.28, self +0.72)");
+
+            // 6. SP3 activation grants 25s crit rate buff
+            disp.NotifySpecialState(0, 3, true);
+            Assert(env.HasBuff(0, "barricade_sp3_crit_rate") && Math.Abs(env.GetBuffDuration(0, "barricade_sp3_crit_rate") - 25.0f) < 0.01f,
+                "Barricade: SP3 activation grants 25s crit rate buff");
+        }
+
+        static void TestBonecrusherSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "bonecrusher_cin_rotf";
+            env.BotIds[1] = "arcee_gs_deluxe2014";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Struck by melee crit -> 90% 7s bleed + Pure Hate (atk/pwr buffs & debuffs) + anti-evade
+            env.Rng.Enqueue(0.50f); // <0.90
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                IsMelee = true, IsCrit = true, IsBlocked = false
+            });
+            Assert(env.HasBuff(1, "bonecrusher_struck_crit_bleed") &&
+                   env.HasBuff(0, "bonecrusher_hate_atk_buff") && env.HasBuff(0, "bonecrusher_hate_pwr_buff") &&
+                   env.HasBuff(1, "bonecrusher_hate_atk_debuff") && env.HasBuff(1, "bonecrusher_hate_pwr_debuff") &&
+                   env.HasBuff(1, "bonecrusher_anti_evade"),
+                "Bonecrusher: melee crit taken inflicts 7s bleed, Pure Hate buffs/debuffs, and anti-evade");
+
+            // 2. Heavy & SP1/SP2/SP3 bleed rolls + explicit attack_buff / attack_debuff scaling
+            env.Rng.Enqueue(0.50f); // <0.70 heavy bleed
+            var heavyHit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsHeavy = true, IsBlocked = false
+            };
+            disp.NotifyHitConnected(heavyHit);
+            Assert(Math.Abs(heavyHit.ModifiedDamage - 116f) < 0.01f && env.HasBuff(1, "bonecrusher_heavy_bleed"),
+                "Bonecrusher: 1 hate_atk_buff scales attack +16% (100 -> 116) and heavy hit inflicts 5.6s bleed");
+
+            // Opponent hit on Bonecrusher is reduced by 2 stacks of hate_atk_debuff (-32% -> 68)
+            var oppHit = new SkillHitContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true, IsCrit = false, IsBlocked = false
+            };
+            disp.NotifyHitConnected(oppHit);
+            Assert(Math.Abs(oppHit.ModifiedDamage - 68f) < 0.01f,
+                "Bonecrusher: 2 hate_atk_debuff stacks scale opponent damage 100 -> 68 (-32%)");
+
+            // SP1 (90%), SP2 (71%), SP3 (45%)
+            env.Rng.Enqueue(0.80f); // <0.90
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1 });
+            env.Rng.Enqueue(0.60f); // <0.71
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2 });
+            env.Rng.Enqueue(0.30f); // <0.45
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3 });
+            Assert(env.HasBuff(1, "bonecrusher_sp1_bleed") &&
+                   env.HasBuff(1, "bonecrusher_sp2_bleed") &&
+                   env.HasBuff(1, "bonecrusher_sp3_bleed"),
+                "Bonecrusher: SP1/SP2/SP3 inflict respective bleeds when rolls pass");
+
+            // 3. Anti-evade: >=4 stacks (100% reduction) suppresses defender evade unconditionally
+            bool evade;
+            bool antiHandled = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 1, BotId = env.BotIds[1], IsRanged = true }, out evade);
+            Assert(antiHandled && !evade, "Bonecrusher: 4+ anti-evade stacks suppress opponent evade (100%)");
+
+            // 4. Opponent SP grants +22% Heavy/SP crit chance buff (not basic light)
+            disp.NotifySpecialState(1, 1, true);
+            float heavyCritBonus = disp.GetCritChanceBonus(0, 4, 0, true);
+            float spCritBonus = disp.GetCritChanceBonus(0, 16, 0, true);
+            float lightCritBonus = disp.GetCritChanceBonus(0, 1, 0, false);
+            Assert(env.HasBuff(0, "bonecrusher_sp_crit_buff") &&
+                   Math.Abs(heavyCritBonus - 0.22f) < 0.001f &&
+                   Math.Abs(spCritBonus - 0.22f) < 0.001f &&
+                   Math.Abs(lightCritBonus) < 0.001f,
+                "Bonecrusher: opponent SP grants +22% crit chance for Heavy/SP only");
+
+            // 5. OnSimulationTick trims excess Pure Hate & anti-evade stacks when opponent bleeds drop
+            env.ConsumeBuff(1, "bonecrusher_sp1_bleed", 1);
+            env.ConsumeBuff(1, "bonecrusher_sp2_bleed", 1);
+            env.ConsumeBuff(1, "bonecrusher_sp3_bleed", 1);
+            disp.Tick(env.TimeMs + 100);
+            Assert(env.CountBuffs(0, "bonecrusher_hate_atk_buff") == 2 &&
+                   env.CountBuffs(1, "bonecrusher_hate_atk_debuff") == 2 &&
+                   env.CountBuffs(1, "bonecrusher_anti_evade") == 2,
+                "Bonecrusher: OnSimulationTick trims excess Pure Hate and anti-evade stacks to match active bleeds");
+        }
+
+        static void TestDriftSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "drift_cin_aoe";
+            env.BotIds[1] = "arcee_gs_deluxe2014";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Heavy hit below 5 combo immediately enters Focus Level 1 (5 stacks + crit rate + anti-evade)
+            var heavyHit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsHeavy = true
+            };
+            disp.NotifyHitConnected(heavyHit);
+            Assert(env.CountBuffs(0, "drift_focus_crit_rate") == 5 &&
+                   Math.Abs(disp.GetCritChanceBonus(0, 1, 0, false) - 0.35f) < 0.001f,
+                "Drift: Heavy hit jumps to 5 combo Focus Level 1 (+35% crit chance)");
+
+            // Anti-evade suppresses Arcee's ranged evade when roll < 0.85f
+            env.TimeMs += 100;
+            env.Rng.Clear();
+            env.Rng.Enqueue(0.50f); // Drift anti-evade < 0.85 -> suppress
+            env.Rng.Enqueue(0.05f); // would pass Arcee evade if not suppressed
+            bool oppEvade;
+            bool handled = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 1, BotId = env.BotIds[1], IsRanged = true }, out oppEvade);
+            Assert(handled && !oppEvade, "Drift: Focus Level 1 suppresses opponent evade (85%)");
+
+            // 2. Reach 10 combo -> Focus Level 2 (blue icon, +45% crit dmg stat)
+            for (int i = 0; i < 5; i++)
+            {
+                disp.NotifyHitConnected(new SkillHitContext
+                {
+                    AttackerIndex = 0, TargetIndex = 1,
+                    AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                    BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true
+                });
+            }
+            Assert(env.CountBuffs(0, "drift_focus_crit_rate") == 0 &&
+                   env.CountBuffs(0, "drift_focus_crit_dmg") == 10 &&
+                   env.HasBuff(0, "drift_focus_crit_dmg_stat"),
+                "Drift: 10 combo transitions to Focus Level 2 (+45% crit dmg)");
+
+            // 3. Reach 15 combo -> Focus Level 3 (purple icon, preserves crit dmg stat & +150% bleed duration)
+            for (int i = 0; i < 5; i++)
+            {
+                disp.NotifyHitConnected(new SkillHitContext
+                {
+                    AttackerIndex = 0, TargetIndex = 1,
+                    AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                    BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true
+                });
+            }
+            Assert(env.CountBuffs(0, "drift_focus_crit_dmg") == 0 &&
+                   env.CountBuffs(0, "drift_focus_bleed_boost") == 15 &&
+                   env.HasBuff(0, "drift_focus_crit_dmg_stat"),
+                "Drift: 15 combo transitions to Focus Level 3 (bleed boost)");
+
+            // 4. Sword crit bleed under Focus Level 3 (2.0s * 2.5 = 5.0s)
+            env.Rng.Clear();
+            env.Rng.Enqueue(0.30f); // < 0.65f
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true, IsCrit = true
+            });
+            Assert(env.HasBuff(1, "drift_sword_crit_bleed") &&
+                   Math.Abs(env.BuffDurations[1]["drift_sword_crit_bleed"] - 5.0f) < 0.01f,
+                "Drift: Sword crit applies bleed with 2.5x duration in Focus Level 3");
+
+            // 5. SP1/SP2/SP3 bleeds (with Focus Level 3 active -> 2.5x duration)
+            env.Rng.Clear();
+            env.Rng.Enqueue(0.50f); // SP1 < 0.85f
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 1, HitIndex = 0, IsMelee = true
+            });
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 2, HitIndex = 2, IsLastHit = true, IsMelee = true
+            });
+            env.Rng.Clear();
+            env.Rng.Enqueue(0.40f); // SP3 mid < 0.60f
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 3, HitIndex = 1, IsLastHit = false, IsMelee = true
+            });
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 3, HitIndex = 3, IsLastHit = true, IsMelee = true
+            });
+            Assert(env.HasBuff(1, "drift_sp1_bleed") &&
+                   Math.Abs(env.BuffDurations[1]["drift_sp1_bleed"] - 7.5f) < 0.01f &&
+                   env.HasBuff(1, "drift_sp2_bleed") &&
+                   Math.Abs(env.BuffDurations[1]["drift_sp2_bleed"] - 25.0f) < 0.01f &&
+                   env.HasBuff(1, "drift_sp3_bleed_multi") &&
+                   env.HasBuff(1, "drift_sp3_bleed_finisher"),
+                "Drift: SP1, SP2, and SP3 apply expected bleed debuffs");
+
+            // 6. Melee evade vs bleeding opponent (25% at Focus Level 3) & green evade callout
+            disp.Tick(env.TimeMs);
+            Assert(env.HasBuff(0, "drift_evade_buff"), "Drift: Evade buff synced while opponent bleeding");
+            env.TimeMs += 100;
+            env.Rng.Clear();
+            env.Rng.Enqueue(0.22f); // passes 25% (Focus 3)
+            bool driftEvade;
+            bool evadeHandled = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = false }, out driftEvade);
+            if (evadeHandled && driftEvade) disp.NotifyEvadeTriggered(0, false);
+            Assert(evadeHandled && driftEvade && env.HasBuff(0, "gp_evade_callout"),
+                "Drift: Focus Level 3 grants 25% melee evade vs bleeding opponent + callout");
+
+            // 7. Being struck resets combo & focus, and non-bleeding opponent disables melee evade (dual-branch truncation)
+            disp.NotifyHitReactEnter(0);
+            Assert(env.CountBuffs(0, "drift_focus_bleed_boost") == 0 &&
+                   !env.HasBuff(0, "drift_focus_crit_dmg_stat") &&
+                   Math.Abs(disp.GetCritChanceBonus(0, 1, 0, false)) < 0.001f,
+                "Drift: HitReact resets combo and all focus buffs");
+
+            env.Buffs[1].Clear();
+            disp.Tick(env.TimeMs + 100);
+            env.TimeMs += 200;
+            env.Rng.Clear();
+            env.Rng.Enqueue(0.01f);
+            bool noBleedEvade;
+            bool noBleedHandled = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = false }, out noBleedEvade);
+            Assert(!env.HasBuff(0, "drift_evade_buff") && noBleedHandled && !noBleedEvade,
+                "Drift: Non-bleeding opponent clears evade buff and truncates evade to false");
+        }
+
+        static void TestGrindorSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "grindor_cin_rotf";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Natural 17% armor + struck passives (8% armor, 11% crit debuff)
+            env.Rng.Enqueue(0.05f); // < 0.08 armor proc
+            env.Rng.Enqueue(0.05f); // < 0.11 crit debuff proc
+            var defHit = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f };
+            disp.NotifyHitConnected(defHit);
+            Assert(Math.Abs(defHit.ModifiedDamage - 83f) < 0.01f &&
+                   env.HasBuff(0, "grindor_hit_armor") &&
+                   env.HasBuff(1, "grindor_struck_crit_debuff"),
+                "Grindor: Natural -17% dmg & struck passive procs armor + crit debuff");
+
+            // 2. Perforate (+110% * oppManaRatio) on melee/SP hit 0 & Block Proficiency reduction (-15% per crit debuff)
+            env.Mana[1] = 1.5f; // 50% mana
+            var perfHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true, IsBlocked = true };
+            disp.NotifyHitConnected(perfHit);
+            // Perforate: 100 * (1 + 1.10 * 0.5) = 155; 1 crit debuff -> eff_bp = 0.35 -> scale = 0.65/0.50 = 1.3 -> 155 * 1.3 = 201.5
+            Assert(Math.Abs(perfHit.ModifiedDamage - 201.5f) < 0.05f,
+                "Grindor: Perforate scales melee by opp mana & crit debuff reduces block proficiency");
+
+            // 3. Heavy crit applies 6s burn
+            var heavyCrit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsHeavy = true, IsCrit = true, IsRanged = true };
+            disp.NotifyHitConnected(heavyCrit);
+            Assert(env.HasBuff(1, "grindor_heavy_crit_burn"),
+                "Grindor: Heavy crit applies grindor_heavy_crit_burn");
+
+            // 4. SP1 last hit applies crit debuff & rolls SP2 (35%) / SP3 (75%) disable
+            env.Rng.Enqueue(0.20f); // < 0.35 lock SP2
+            env.Rng.Enqueue(0.50f); // < 0.75 lock SP3
+            var sp1Last = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 1, HitIndex = 1, IsLastHit = true };
+            disp.NotifyHitConnected(sp1Last);
+            Assert(env.HasBuff(1, "grindor_sp1_crit_debuff") &&
+                   env.HasBuff(1, "grindor_sp1_disable_sp2") &&
+                   env.HasBuff(1, "grindor_sp1_disable_sp3"),
+                "Grindor: SP1 last hit applies crit debuff & disables SP2/SP3");
+
+            // 5. SP2 scales up to +40% by opp mana & 50% locks SP3
+            env.Mana[1] = 3.0f; // 100% mana
+            env.Rng.Enqueue(0.25f); // < 0.50 lock SP3
+            var sp2Last = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 2, HitIndex = 1, IsLastHit = true };
+            disp.NotifyHitConnected(sp2Last);
+            Assert(Math.Abs(sp2Last.ModifiedDamage - 140f) < 0.05f &&
+                   env.HasBuff(1, "grindor_sp2_disable_sp3"),
+                "Grindor: SP2 scales +40% at max opp mana & locks SP3");
+
+            // 6. SP3 last hit +50% crit chance, locks SP2+SP3, perm crit debuff, burn on crit
+            Assert(Math.Abs(disp.GetCritChanceBonus(0, 64, 2, true) - 0.50f) < 0.001f &&
+                   Math.Abs(disp.GetCritChanceBonus(0, 64, 0, false)) < 0.001f,
+                "Grindor: SP3 last hit grants +50% crit chance");
+            var sp3Last = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 3, HitIndex = 2, IsLastHit = true, IsCrit = true };
+            disp.NotifyHitConnected(sp3Last);
+            Assert(env.HasBuff(1, "grindor_sp3_disable_sp2") &&
+                   env.CountBuffs(1, "grindor_sp2_disable_sp3") >= 2 &&
+                   env.HasBuff(1, "grindor_sp3_crit_debuff") &&
+                   env.HasBuff(1, "grindor_sp3_crit_burn"),
+                "Grindor: SP3 last hit locks SP2+SP3, applies perm crit debuff & crit burn");
+        }
+
+        static void TestMovieMegatronSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "megatron_cin_rotf";
+            env.BotIds[1] = "optimusprime_gs_leader";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. HP thresholds 80% / 60% / 40% trigger 4s Unstoppable
+            env.Hp[0] = 750f; // 75% <= 80%
+            disp.Tick(1100);
+            Assert(env.IsUnstoppable(0) && env.CountBuffs(0, "megatron_rotf_hp_unstoppable") == 1,
+                "Movie Megatron: <=80% HP grants 4s Unstoppable");
+            env.Hp[0] = 350f; // 35% <= 60% & 40%
+            disp.Tick(1200);
+            Assert(env.CountBuffs(0, "megatron_rotf_hp_unstoppable") == 3,
+                "Movie Megatron: crossing 60% and 40% triggers remaining Unstoppable stages");
+
+            // 2. Heavy whiff while Unstoppable grants +40% ATK (10s) and scales hit damage
+            disp.NotifyAttackStart(0, 4);
+            disp.NotifyAttackEnded(new SkillAttackEndContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], AttackLevel = 4, IsMissed = true });
+            Assert(env.HasBuff(0, "megatron_rotf_heavy_whiff_atk"),
+                "Movie Megatron: Heavy whiff while unstoppable grants +40% attack_buff");
+
+            // 3. Basic hit applies 1 impair charge & scales by attack_buff (+40%)
+            var basicHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f };
+            disp.NotifyHitConnected(basicHit);
+            Assert(Math.Abs(basicHit.ModifiedDamage - 140f) < 0.05f &&
+                   env.CountBuffs(1, "megatron_rotf_hit_impair_charge") == 1,
+                "Movie Megatron: attack_buff scales damage +40% & hit applies 1 impair charge");
+
+            // 4. SP1 last hit applies 10 impair charges; Heavy crit chance +5%/charge & consumes charges for +2% crit dmg/charge
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, HitIndex = 1, IsLastHit = true });
+            Assert(env.CountBuffs(1, "megatron_rotf_hit_impair_charge") == 11,
+                "Movie Megatron: SP1 last hit applies +10 impair charges (total 11)");
+            Assert(Math.Abs(disp.GetCritChanceBonus(0, 4, 0, true) - 0.55f) < 0.001f,
+                "Movie Megatron: 11 impair charges grant +55% Heavy crit chance");
+
+            var heavyCrit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsHeavy = true, IsCrit = true };
+            disp.NotifyHitConnected(heavyCrit);
+            // 100 * 1.40 (atk_buff) * (1 + (11 + 1) * 0.02) = 140 * 1.24 = 173.6
+            Assert(Math.Abs(heavyCrit.ModifiedDamage - 173.6f) < 0.05f &&
+                   env.CountBuffs(1, "megatron_rotf_hit_impair_charge") == 0 &&
+                   env.HasBuff(0, "megatron_rotf_heavy_crit_dmg"),
+                "Movie Megatron: Heavy crit adds 1 then consumes 12 charges for +24% crit dmg");
+
+            // 5. SP2 end grants 6s +40% ranged dmg & speed boost
+            disp.NotifySpecialState(0, 2, false);
+            Assert(env.HasBuff(0, "megatron_rotf_sp2_ranged_boost") &&
+                   Math.Abs(env.RangedDmgBonus[0] - 0.40f) < 0.001f &&
+                   Math.Abs(env.RangedSpeedBonus[0] - 0.40f) < 0.001f,
+                "Movie Megatron: SP2 end grants 6s +40% ranged boost");
+
+            // 6. SP3 hit 0 applies 20 impair charges, SP3 last hit consumes for +40% crit dmg
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3, HitIndex = 0 });
+            Assert(env.CountBuffs(1, "megatron_rotf_hit_impair_charge") == 20 &&
+                   env.HasBuff(0, "megatron_rotf_sp3_crit_rate"),
+                "Movie Megatron: SP3 hit 0 applies 20 impair charges & SP3 crit rate");
+            var sp3Last = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 3, HitIndex = 2, IsLastHit = true };
+            disp.NotifyHitConnected(sp3Last);
+            // 100 * 1.40 (atk_buff) * 1.40 (20 * 2%) = 196
+            Assert(Math.Abs(sp3Last.ModifiedDamage - 196f) < 0.05f &&
+                   env.CountBuffs(1, "megatron_rotf_hit_impair_charge") == 0 &&
+                   env.HasBuff(0, "megatron_rotf_sp3_crit_damage"),
+                "Movie Megatron: SP3 last hit consumes 20 charges for +40% crit dmg");
+
+            // 7. Signature All Hail Megaton!: lethal >=10% max HP bypasses vs sub-10% drop saves at 1 HP and heals 30% over 3s
+            env.Hp[0] = 150f; // 15% HP
+            float filteredSmall = disp.FilterDamage(0, 80f); // drops to 70 < 100 (10% maxHp), not lethal >= 10%
+            Assert(Math.Abs(filteredSmall - 80f) < 0.01f && env.HasBuff(0, "megatron_rotf_sig_repair"),
+                "Movie Megatron: Sig triggers below 10% HP when hit < 10% max HP");
+            disp.Tick(2000);
+            disp.Tick(2500);
+            Assert(env.Hp[0] > 150f, "Movie Megatron: Sig repair ticks restore HP");
+
+            disp.ResetFight();
+            env.Buffs[0].Clear();
+            env.Hp[0] = 80f;
+            float filteredLethal = disp.FilterDamage(0, 120f); // lethal >= 100 (10% maxHp) -> bypassed
+            Assert(Math.Abs(filteredLethal - 120f) < 0.01f && !env.HasBuff(0, "megatron_rotf_sig_repair"),
+                "Movie Megatron: Lethal hit >=10% max HP bypasses Sig repair");
+        }
+
+        static void TestNecrotronusSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "necrotronus_gs_kabam";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Basic hits grant Titan Charges (up to 40) + explicit attack_buff scaling (+1.5%/stack) + Overwhelming at 20
+            for (int i = 0; i < 19; i++)
+            {
+                var h = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true };
+                disp.NotifyHitConnected(h);
+            }
+            Assert(env.CountBuffs(0, "necrotronus_titan_charge") == 19 && !env.HasBuff(0, "necrotronus_overwhelming_power"),
+                "Necrotronus: 19 basic hits grant 19 Titan Charges without Overwhelming Power");
+
+            var hit20 = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true };
+            disp.NotifyHitConnected(hit20);
+            Assert(Math.Abs(hit20.ModifiedDamage - 128.5f) < 0.01f &&
+                   env.CountBuffs(0, "necrotronus_titan_charge") == 20 &&
+                   env.HasBuff(0, "necrotronus_overwhelming_power") &&
+                   env.HasBuff(0, "necrotronus_signature_outrage"),
+                "Necrotronus: 19 charges scale dmg +28.5% (128.5), 20th hit activates Overwhelming Power + Outrage");
+
+            // Cap at 40 charges
+            for (int i = 0; i < 25; i++)
+            {
+                var h = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true };
+                disp.NotifyHitConnected(h);
+            }
+            Assert(env.CountBuffs(0, "necrotronus_titan_charge") == 40,
+                "Necrotronus: Titan Charges cap at 40 (Signature Outrage)");
+
+            // 2. Heavy Crit Rate: +1% per Titan Charge
+            float heavyCritBonus = disp.GetCritChanceBonus(0, 4, 0, false);
+            Assert(Math.Abs(heavyCritBonus - 0.40f) < 0.001f,
+                "Necrotronus: Heavy crit chance bonus is +40% at 40 Titan Charges");
+
+            // 3. Overwhelming Power: +30% melee damage taken (including SP melee !IsRanged), not ranged
+            var oppSpMelee = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 1, IsMelee = false, IsRanged = false };
+            disp.NotifyHitConnected(oppSpMelee);
+            var oppRanged = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true };
+            disp.NotifyHitConnected(oppRanged);
+            Assert(Math.Abs(oppSpMelee.ModifiedDamage - 130f) < 0.01f && Math.Abs(oppRanged.ModifiedDamage - 100f) < 0.01f,
+                "Necrotronus: Overwhelming Power amplifies incoming non-ranged dmg +30% (100 -> 130) but not ranged");
+
+            // 4. Overwhelming Bleed: 100% single non-stacking bleed refresh on unblocked hit
+            Assert(env.CountBuffs(1, "necrotronus_overwhelming_bleed") == 1,
+                "Necrotronus: Overwhelming Power refreshes single bleed without stacking");
+
+            // 5. Anti-Evade on melee (20% suppression)
+            env.Rng.Enqueue(0.10f);
+            var evCtx = new SkillEvadeContext { PlayerIndex = 1, BotId = env.BotIds[1], IsRanged = false };
+            bool evOut;
+            bool evHandled = disp.CheckEvade(evCtx, out evOut);
+            Assert(evHandled && !evOut, "Necrotronus: Melee anti-evade suppresses opponent evade on roll < 0.20");
+
+            // 6. Opponent SP start -> 30% Unstoppable (0.95s)
+            env.Rng.Enqueue(0.20f);
+            disp.NotifySpecialState(1, 1, true);
+            Assert(env.HasBuff(0, "necrotronus_unstoppable") && env.IsUnstoppable(0),
+                "Necrotronus: Opponent SP triggers 0.95s Unstoppable on roll < 0.30");
+
+            // 7. Power Rate Debuff when opponent mana > self mana
+            env.Mana[0] = 0.5f;
+            env.Mana[1] = 1.5f;
+            disp.Tick(2000);
+            bool debuffOn = env.HasBuff(1, "necrotronus_power_rate_debuff");
+            env.Mana[0] = 2.0f;
+            disp.Tick(2100);
+            bool debuffOff = !env.HasBuff(1, "necrotronus_power_rate_debuff");
+            Assert(debuffOn && debuffOff,
+                "Necrotronus: Power Rate Debuff applies when opp mana > self mana and clears when opp mana <= self mana");
+
+            // 8. SP1 (consumes 10, 60% power rate), SP2 (consumes 15 -> exits Overwhelming, 65% crit), SP3 (consumes 20, 85% bleed)
+            env.Rng.Enqueue(0.50f);
+            disp.NotifySpecialState(0, 1, true);
+            var sp1Hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 1, IsLastHit = true };
+            disp.NotifyHitConnected(sp1Hit);
+            Assert(env.CountBuffs(0, "necrotronus_titan_charge") == 30 && env.HasBuff(0, "necrotronus_sp1_power_rate"),
+                "Necrotronus: SP1 consumes 10 charges (40 -> 30) and grants power rate buff");
+
+            env.Rng.Enqueue(0.50f);
+            disp.NotifySpecialState(0, 2, true);
+            var sp2Hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 2, IsLastHit = true };
+            disp.NotifyHitConnected(sp2Hit);
+            Assert(env.CountBuffs(0, "necrotronus_titan_charge") == 15 &&
+                   !env.HasBuff(0, "necrotronus_overwhelming_power") &&
+                   !env.HasBuff(0, "necrotronus_signature_outrage") &&
+                   env.HasBuff(0, "necrotronus_sp2_crit_buff"),
+                "Necrotronus: SP2 consumes 15 charges (30 -> 15), exits Overwhelming/Outrage, grants crit buff");
+
+            for (int i = 0; i < 10; i++)
+            {
+                var h = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true };
+                disp.NotifyHitConnected(h);
+            }
+            env.Rng.Enqueue(0.50f);
+            disp.NotifySpecialState(0, 3, true);
+            var sp3Hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 3, IsLastHit = true };
+            disp.NotifyHitConnected(sp3Hit);
+            Assert(env.CountBuffs(0, "necrotronus_titan_charge") == 5 && env.HasBuff(1, "necrotronus_sp3_bleed"),
+                "Necrotronus: SP3 consumes 20 charges (25 -> 5) and inflicts SP3 bleed");
+        }
+
+        static void TestShockwaveSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "shockwave_gs";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+            env.TimeMs = 1000;
+
+            // 1. Block energy ranged (< 3 charges -> 0 damage + gain 1 charge up to 3)
+            bool zeroDmgAll = true;
+            for (int i = 0; i < 3; i++)
+            {
+                var blk = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true, IsBlocked = true };
+                disp.NotifyHitConnected(blk);
+                if (Math.Abs(blk.ModifiedDamage) > 0.01f) zeroDmgAll = false;
+            }
+            var blk4 = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true, IsBlocked = true };
+            disp.NotifyHitConnected(blk4);
+            Assert(zeroDmgAll && env.CountBuffs(0, "shockwave_block_energy_charge") == 3 && Math.Abs(blk4.ModifiedDamage - 100f) < 0.01f,
+                "Shockwave: Blocking energy ranged (<3 charges) takes 0 dmg and caps at 3 charges; 4th hit not absorbed");
+
+            // Physical ranged (arcee in MockSkillBridge) does NOT absorb or grant charge
+            disp.ResetFight();
+            env.TimeMs = 1000;
+            env.BotIds[1] = "arcee_gs_deluxe2014";
+            var physBlk = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true, IsBlocked = true };
+            disp.NotifyHitConnected(physBlk);
+            Assert(Math.Abs(physBlk.ModifiedDamage - 100f) < 0.01f && env.CountBuffs(0, "shockwave_block_energy_charge") == 0,
+                "Shockwave: Blocking physical ranged does not zero dmg or grant charge");
+
+            // Restore energy opponent and gain 3 charges via blocking
+            env.BotIds[1] = "megatron_gs_leader2015";
+            for (int i = 0; i < 3; i++)
+            {
+                var blk = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true, IsBlocked = true };
+                disp.NotifyHitConnected(blk);
+            }
+
+            // 2. Basic ranged hit consumes 1 charge and applies 1 ranged shock + power leak
+            var rangedHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true, SpecialIndex = 0 };
+            disp.NotifyHitConnected(rangedHit);
+            Assert(env.CountBuffs(0, "shockwave_block_energy_charge") == 2 &&
+                   env.CountBuffs(1, "shockwave_ranged_shock") == 1 &&
+                   env.HasBuff(1, "shockwave_shock_power_leak") &&
+                   env.PowerLeakMs[1] == 4000,
+                "Shockwave: Basic ranged consumes 1 charge (3 -> 2) and inflicts 1 shock + power leak");
+
+            // 3. Heavy hit inflicts N shocks without consuming charges
+            var heavyHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsHeavy = true, SpecialIndex = 0 };
+            disp.NotifyHitConnected(heavyHit);
+            Assert(env.CountBuffs(0, "shockwave_block_energy_charge") == 2 &&
+                   env.CountBuffs(1, "shockwave_heavy_shock") == 2,
+                "Shockwave: Heavy hit inflicts 2 heavy shocks without consuming charges");
+
+            // 4. SP1 activate (+3 charges -> 5) and SP1 last hit (5 shocks)
+            disp.NotifySpecialState(0, 1, true);
+            var sp1Hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 1, IsLastHit = true };
+            disp.NotifyHitConnected(sp1Hit);
+            Assert(env.CountBuffs(0, "shockwave_block_energy_charge") == 5 &&
+                   env.CountBuffs(1, "shockwave_sp1_shock") == 5,
+                "Shockwave: SP1 grants +3 charges (2 -> 5) and last hit inflicts 5 SP1 shocks");
+
+            // 5. SP2 activate (+3 -> 8), SP2 last hit repair block, SP2 exit consumes pierce
+            disp.NotifySpecialState(0, 2, true);
+            env.ApplyBuff(0, "shockwave_sp2_pierce", 3.5f);
+            var sp2Hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 2, IsLastHit = true };
+            disp.NotifyHitConnected(sp2Hit);
+            disp.NotifySpecialState(0, 2, false);
+            Assert(env.CountBuffs(0, "shockwave_block_energy_charge") == 8 &&
+                   env.HasBuff(1, "shockwave_sp2_repair_block") &&
+                   !env.HasBuff(0, "shockwave_sp2_pierce"),
+                "Shockwave: SP2 grants +3 charges (5 -> 8), applies 6.5s repair block, and clears pierce on exit");
+
+            // 6. SP3 activate (+5 capped at 10) and SP3 last hit (10 shocks + 11s repair block)
+            disp.NotifySpecialState(0, 3, true);
+            var sp3Hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 3, IsLastHit = true };
+            disp.NotifyHitConnected(sp3Hit);
+            Assert(env.CountBuffs(0, "shockwave_block_energy_charge") == 10 &&
+                   env.CountBuffs(1, "shockwave_sp3_shock") == 10 &&
+                   env.HasBuff(1, "shockwave_sp3_repair_block"),
+                "Shockwave: SP3 caps charges at 10 and last hit inflicts 10 shocks + 11s repair block");
+
+            // 7. Shock purification sync clears power leak
+            env.ConsumeBuff(1, "shockwave_ranged_shock", 99);
+            env.ConsumeBuff(1, "shockwave_heavy_shock", 99);
+            env.ConsumeBuff(1, "shockwave_sp1_shock", 99);
+            env.ConsumeBuff(1, "shockwave_sp3_shock", 99);
+            disp.Tick(1500);
+            Assert(!env.HasBuff(1, "shockwave_shock_power_leak") && env.PowerLeakMs[1] == 0,
+                "Shockwave: Clearing all shocks stops accompanying power leak");
+
+            // 8. Signature Undo: crossing mana bar activates 4s Undo and heals damage taken upon expiry
+            disp.ResetFight();
+            env.TimeMs = 2000;
+            env.Hp[0] = 1000f;
+            env.Mana[0] = 1.0f;
+            env.Rng.Enqueue(0.20f);
+            disp.Tick(2000);
+            bool undoStarted = env.HasBuff(0, "shockwave_sig_undo");
+            env.Hp[0] = 720f;
+            disp.Tick(4000);
+            env.Hp[0] = 600f;
+            disp.Tick(6000);
+            Assert(undoStarted && Math.Abs(env.Hp[0] - 1000f) < 0.01f && !env.HasBuff(0, "shockwave_sig_undo"),
+                "Shockwave: Signature Undo activates on bar cross and heals 400 dmg taken after 4s");
+        }
+
+        static void TestSkywarpSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "skywarp_gs_leader2015";
+            env.BotIds[1] = "optimusprime_gs_leader2014";
+            env.TimeMs = 1000;
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Teleport Charge: +1 every 8s, capped at 3
+            disp.Tick(9000);
+            Assert(env.CountBuffs(0, "skywarp_teleport_charge_start") == 1, "Skywarp: 8s tick grants +1 Teleport Charge");
+            disp.Tick(17000);
+            disp.Tick(25000);
+            disp.Tick(33000);
+            Assert(env.CountBuffs(0, "skywarp_teleport_charge_start") == 3, "Skywarp: Teleport Charge caps at 3");
+
+            // 2. Crit taken loses charge: 25% normal, 50% Warrior
+            env.BotClasses[1] = BotClassMask.Tactician;
+            env.Rng.Enqueue(0.30f); // >= 0.25f, keeps charge
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsCrit = true
+            });
+            Assert(env.CountBuffs(0, "skywarp_teleport_charge_start") == 3, "Skywarp: non-Warrior crit roll 0.30 keeps charge");
+
+            env.BotClasses[1] = BotClassMask.Warrior;
+            env.Rng.Enqueue(0.40f); // < 0.50f, loses 1 charge
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsCrit = true
+            });
+            Assert(env.CountBuffs(0, "skywarp_teleport_charge_start") == 2, "Skywarp: Warrior crit roll 0.40 loses 1 charge");
+
+            // 3. Teleport Attack on SP1/SP2: +27% crit, unblockable, cleanse shock, 50% power lock
+            env.ApplyBuff(0, "dmg_shock", 5.0f);
+            disp.NotifySpecialState(0, 1, true);
+            bool unblockable;
+            bool hasUnblock = disp.CheckUnblockable(0, out unblockable);
+            float critBonus = disp.GetCritChanceBonus(0, 16, 0, false);
+            Assert(hasUnblock && unblockable && Math.Abs(critBonus - 0.27f) < 0.001f && !env.HasBuff(0, "dmg_shock") && env.HasBuff(0, "skywarp_cleanse_shock"),
+                "Skywarp: Teleport Attack grants unblockable, +27% SP crit, and cleanses shock");
+
+            env.Rng.Enqueue(0.20f); // < 0.50f -> power lock
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 1, ActionType = 16, BaseDamage = 100f, ModifiedDamage = 100f
+            });
+            Assert(env.HasBuff(1, "skywarp_teleport_power_lock"), "Skywarp: Teleport Attack applies 8s power lock");
+            disp.NotifySpecialState(0, 1, false);
+            Assert(!disp.CheckUnblockable(0, out unblockable), "Skywarp: exiting SP clears Teleport Attack state");
+
+            // 4. SP1 Power Burn: basic ranged/heavy drains 0.24 mana while burn state active
+            env.Mana[1] = 1.0f;
+            env.ApplyBuff(0, "skywarp_sp1_burn_state", 9.0f);
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                ActionType = 8, IsRanged = true, BaseDamage = 100f, ModifiedDamage = 100f
+            });
+            Assert(Math.Abs(env.Mana[1] - 0.76f) < 0.001f && env.HasBuff(1, "skywarp_sp1_burn_drain"),
+                "Skywarp: SP1 Power Burn drains 0.24 mana on ranged hit");
+
+            // 5. SP2 Repair Block on last hit
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 2, ActionType = 32, IsLastHit = true, BaseDamage = 100f, ModifiedDamage = 100f
+            });
+            Assert(env.HasBuff(1, "skywarp_sp2_repair_block"), "Skywarp: SP2 last hit applies 12s repair block");
+
+            // 6. SP3 Power Steal & permanent Power Flow when opponent drops to 0
+            env.Mana[0] = 0.0f;
+            env.Mana[1] = 1.20f;
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 3, ActionType = 64, IsLastHit = true, BaseDamage = 100f, ModifiedDamage = 100f
+            });
+            Assert(Math.Abs(env.Mana[0] - 1.20f) < 0.001f && env.Mana[1] <= 0.001f && env.CountBuffs(0, "skywarp_sp3_power_flow") == 1,
+                "Skywarp: SP3 steals up to 1.50 mana and grants permanent Power Flow at 0 enemy mana");
+
+            // 7. Awakened Cut & Run Evade (dual-branch) + Evade Special grants charge (once per 1500ms)
+            env.TimeMs = 40000;
+            env.SpecialAttacking[1] = true;
+            bool evaded;
+            env.Rng.Enqueue(0.85f); // >= 0.70f miss branch still handled
+            bool handledMiss = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = false }, out evaded);
+            Assert(handledMiss && !evaded && env.CountBuffs(0, "skywarp_teleport_charge_start") == 2,
+                "Skywarp: Cut & Run miss branch truncates and preserves charges");
+
+            env.Rng.Enqueue(0.30f); // < 0.70f hit branch evades and consumes 1 charge
+            bool handledHit = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = false }, out evaded);
+            Assert(handledHit && evaded && env.CountBuffs(0, "skywarp_teleport_charge_start") == 1,
+                "Skywarp: Cut & Run evades SP and consumes 1 charge");
+
+            disp.NotifyEvadeTriggered(0, false);
+            disp.NotifyEvadeTriggered(0, false); // within 1500ms deduplicated
+            Assert(env.HasBuff(0, "gp_evade_callout") && env.CountBuffs(0, "skywarp_teleport_charge_start") == 2,
+                "Skywarp: Evade Special triggers green callout and grants 1 charge per special");
+        }
+
+        static void TestSoundwaveSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "soundwave_gs";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Basic attacks gain 0 power; special attacks keep normal power gain
+            env.SpecialAttacking[0] = false;
+            Assert(Math.Abs(disp.GetPowerGainRateMult(0)) < 0.001f, "Soundwave: basic attacks grant 0 power");
+            env.SpecialAttacking[0] = true;
+            Assert(Math.Abs(disp.GetPowerGainRateMult(0) - 1.0f) < 0.001f, "Soundwave: special attacks retain 1.0x power gain");
+            env.SpecialAttacking[0] = false;
+
+            // 2. Heavy hit starts power flow (+5.7%/s = 0.171 bars/s) up to 2 bars & crossing bar 1 triggers 9s Sonic Shield
+            var heavyHit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsHeavy = true, IsLastHit = true
+            };
+            disp.NotifyHitConnected(heavyHit);
+            Assert(env.HasBuff(0, "soundwave_heavy_power_flow"), "Soundwave: heavy hit activates power flow");
+
+            disp.Tick(env.TimeMs); // init lastTickMs
+            env.TimeMs += 6000;
+            disp.Tick(env.TimeMs); // +1.026 bars -> crosses 1.0 -> Sonic Shield
+            Assert(env.Mana[0] > 1.0f && env.Mana[0] < 1.1f, "Soundwave: heavy power flow charges at ~0.171 bars/s");
+            Assert(env.HasBuff(0, "soundwave_sig_sonic_shield"), "Soundwave: crossing bar 1 activates Sonic Shield");
+
+            // 3. Sonic Shield reflects ranged projectiles (140%) and blocked fallback zeroes damage
+            float reflectMod;
+            env.Rng.Enqueue(0.10f);
+            bool reflected = disp.CheckReflectProj(0, out reflectMod);
+            Assert(reflected && Math.Abs(reflectMod - 1.40f) < 0.01f, "Soundwave: Sonic Shield reflects projectile at 140%");
+
+            float oppHpBefore = env.Hp[1];
+            var rangedBlocked = new SkillHitContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true, IsBlocked = true
+            };
+            env.Rng.Enqueue(0.10f);
+            disp.NotifyHitConnected(rangedBlocked);
+            Assert(Math.Abs(rangedBlocked.ModifiedDamage) < 0.01f && Math.Abs((oppHpBefore - env.Hp[1]) - 140f) < 0.1f,
+                "Soundwave: Sonic Shield blocked-ranged fallback zeroes incoming dmg and deals 140% back");
+
+            // 4. Heavy power flow caps at 2.0 bars and clears icon
+            env.TimeMs += 6000;
+            disp.Tick(env.TimeMs);
+            Assert(Math.Abs(env.Mana[0] - 2.0f) < 0.01f && !env.HasBuff(0, "soundwave_heavy_power_flow"),
+                "Soundwave: heavy power flow stops at 2.0 bars");
+
+            // 5. SP1 last hit: 60% stun + 85% power leak
+            var sp1Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 1, IsLastHit = true
+            };
+            env.Rng.Enqueue(0.10f); // stun roll < 0.60
+            env.Rng.Enqueue(0.10f); // leak roll < 0.85
+            disp.NotifyHitConnected(sp1Hit);
+            Assert(env.HasBuff(1, "soundwave_sp1_stun") && Math.Abs(env.StunSec[1] - 1.5f) < 0.01f,
+                "Soundwave: SP1 last hit inflicts 1.5s stun");
+            Assert(env.HasBuff(1, "soundwave_sp1_power_leak") && env.PowerLeakMs[1] == 4000,
+                "Soundwave: SP1 last hit inflicts 4s power leak");
+
+            // 6. SP2 last hit: shock + 6.7%/s power flow up to 3 bars, cancelled on special cast
+            env.Mana[0] = 1.5f;
+            var sp2Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 2, IsLastHit = true
+            };
+            disp.NotifyHitConnected(sp2Hit);
+            Assert(env.HasBuff(1, "soundwave_sp2_shock") && env.HasBuff(0, "soundwave_sp2_power_flow"),
+                "Soundwave: SP2 applies shock and SP2 power flow");
+            disp.NotifySpecialState(0, 1, true);
+            Assert(!env.HasBuff(0, "soundwave_sp2_power_flow"), "Soundwave: casting special stops power flow");
+
+            // 7. SP3 last hit: shock + 60% stun + 70% power lock
+            var sp3Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 3, IsLastHit = true
+            };
+            env.Rng.Enqueue(0.10f); // stun
+            env.Rng.Enqueue(0.10f); // power lock
+            disp.NotifyHitConnected(sp3Hit);
+            Assert(env.HasBuff(1, "soundwave_sp3_shock") && env.HasBuff(1, "soundwave_sp3_stun") &&
+                   env.HasBuff(1, "soundwave_sp3_power_lock") && env.PowerLockMs[1] == 8000,
+                "Soundwave: SP3 applies shock, stun, and 8s power lock");
+        }
+
+        static void TestTantrumSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "tantrum_gs_kabam";
+            env.BotIds[1] = "optimusprime_gs_kabam";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Innate armor: -10% incoming hit damage
+            var incoming = new SkillHitContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true
+            };
+            disp.NotifyHitConnected(incoming);
+            Assert(Math.Abs(incoming.ModifiedDamage - 90f) < 0.01f, "Tantrum: innate armor reduces incoming damage by 10%");
+
+            // 2. Dash grants melee buff (+24% non-ranged damage, ranged unaffected)
+            disp.NotifyAttackStart(0, 2);
+            Assert(env.CountBuffs(0, "tantrum_dash_melee_buff") == 1, "Tantrum: dash grants 1 melee buff");
+            var meleeHit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true, IsRanged = false
+            };
+            disp.NotifyHitConnected(meleeHit);
+            Assert(Math.Abs(meleeHit.ModifiedDamage - 124f) < 0.01f, "Tantrum: 1 melee buff boosts non-ranged dmg by +24%");
+
+            var rangedHit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true
+            };
+            disp.NotifyHitConnected(rangedHit);
+            Assert(Math.Abs(rangedHit.ModifiedDamage - 100f) < 0.01f, "Tantrum: melee buff does not scale ranged dmg");
+
+            // 3. Block charge: 1.5s * (1 - 0.08 * 1) = 1.38s -> grants 4.5s unstoppable
+            disp.NotifyBlockState(0, true);
+            Assert(env.HasBuff(0, "tantrum_block_charge"), "Tantrum: blocking starts charge buff");
+            env.TimeMs += 1380;
+            disp.Tick(env.TimeMs);
+            Assert(!env.HasBuff(0, "tantrum_block_charge") && env.HasBuff(0, "tantrum_block_unstoppable") && env.IsUnstoppable(0),
+                "Tantrum: completing block charge grants 4.5s unstoppable");
+
+            // 4. Backdash preserves stacks while unstoppable, loses all when not unstoppable
+            disp.NotifyDodgeEnter(0, false);
+            Assert(env.CountBuffs(0, "tantrum_dash_melee_buff") == 1, "Tantrum: backdash while unstoppable preserves melee stacks");
+            env.SetUnstoppable(0, 0);
+            disp.NotifyDodgeEnter(0, true); // sidestep preserves
+            Assert(env.CountBuffs(0, "tantrum_dash_melee_buff") == 1, "Tantrum: sidestep preserves melee stacks");
+            disp.NotifyDodgeEnter(0, false); // backdash without unstoppable clears
+            Assert(env.CountBuffs(0, "tantrum_dash_melee_buff") == 0, "Tantrum: backdash without unstoppable loses all melee stacks");
+
+            // 5. Signature Frenzy on every 3rd melee gain: purifies DOTs, +70% crit, blocks new damaging debuffs
+            env.ApplyBuff(0, "dmg_bleed", 5.0f);
+            env.TimeMs += 600; disp.NotifyAttackStart(0, 2);
+            env.TimeMs += 600; disp.NotifyAttackStart(0, 2);
+            env.Rng.Enqueue(0.90f); // skip 20% unstop for determinism
+            env.TimeMs += 600; disp.NotifyAttackStart(0, 2);
+            Assert(env.HasBuff(0, "tantrum_sig_frenzy") && !env.HasBuff(0, "dmg_bleed"),
+                "Tantrum: 3rd melee stack triggers Frenzy and purifies damaging debuffs");
+            Assert(Math.Abs(disp.GetCritChanceBonus(0, 1, 0, false) - 0.70f) < 0.01f,
+                "Tantrum: Frenzy adds +70% crit chance");
+            var gateCtx = new SkillBuffGateContext { TargetPlayerIndex = 0, ModifierId = "dmg_burn", AllowApplication = true };
+            bool gated = disp.CheckBuffGate(gateCtx);
+            Assert(gated && !gateCtx.AllowApplication, "Tantrum: Frenzy blocks new damaging debuffs");
+
+            // 6. SP1 burn & SP2 stun (3 stacks = 30% chance)
+            var sp1Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 1, IsLastHit = true
+            };
+            env.Rng.Enqueue(0.25f); // < 0.30
+            disp.NotifyHitConnected(sp1Hit);
+            Assert(env.HasBuff(1, "tantrum_sp1_burn"), "Tantrum: SP1 last hit applies burn based on melee stacks");
+
+            var sp2Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 2, IsLastHit = true
+            };
+            env.Rng.Enqueue(0.25f); // < 0.30
+            disp.NotifyHitConnected(sp2Hit);
+            Assert(env.HasBuff(1, "tantrum_sp2_stun") && Math.Abs(env.StunSec[1] - 3.0f) < 0.01f,
+                "Tantrum: SP2 last hit applies 3s stun based on melee stacks");
+
+            // 7. SP3 end grants 7.5s unstoppable + 3 melee buffs (and triggers Frenzy again)
+            env.Rng.Enqueue(0.90f);
+            disp.NotifySpecialState(0, 3, false);
+            Assert(env.HasBuff(0, "tantrum_sp3_unstoppable") && env.CountBuffs(0, "tantrum_sp3_melee_buff") == 3,
+                "Tantrum: SP3 exit grants unstoppable and +3 melee stacks");
+        }
+
+        static void TestThundercrackerSkill()
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "thundercracker_gs_leader2015";
+            env.BotIds[1] = "optimusprime_gs_kabam";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            // 1. Zero crit: crit chance mod -10f and IsCrit forced false
+            Assert(disp.GetCritChanceBonus(0, 1, 0, false) <= -5.0f, "Thundercracker: crit chance bonus forces zero crit");
+            var critAttempt = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true, IsCrit = true
+            };
+            disp.NotifyHitConnected(critAttempt);
+            Assert(!critAttempt.IsCrit, "Thundercracker: forces hit IsCrit to false");
+
+            // 2. Signature Arising: opponent attack buff at start grants +20% permanent attack buff
+            env.ApplyBuff(1, "attack_buff", 5.0f);
+            disp.NotifyBuffApplied(1, "attack_buff");
+            Assert(env.HasBuff(0, "thundercracker_sig_atk_buff"), "Thundercracker: opponent attack buff triggers +20% perm atk buff");
+
+            // 3. Heavy start purifies curable debuffs -> unblocked heavy last hit converts to burn stacks
+            env.ApplyBuff(0, "dmg_bleed", 5.0f);
+            env.ApplyBuff(0, "dmg_shock", 5.0f);
+            disp.NotifyAttackStart(0, 4);
+            Assert(!env.HasBuff(0, "dmg_bleed") && !env.HasBuff(0, "dmg_shock"),
+                "Thundercracker: heavy start purifies curable debuffs");
+            var heavyHit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsHeavy = true, IsMelee = true, IsLastHit = true
+            };
+            disp.NotifyHitConnected(heavyHit);
+            Assert(env.CountBuffs(1, "thundercracker_purify_burn") == 2,
+                "Thundercracker: heavy hit converts 2 purified debuffs into 2 burn stacks");
+            Assert(Math.Abs(heavyHit.ModifiedDamage - 120f) < 0.01f,
+                "Thundercracker: sig atk buff (+20%) scales outgoing hit damage");
+
+            // 4. Ranged hit grants 10% melee buff; 5 clean melee hits grant 17% sig melee buff
+            var rangedHit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true
+            };
+            disp.NotifyHitConnected(rangedHit);
+            Assert(env.HasBuff(0, "thundercracker_ranged_melee_buff"), "Thundercracker: ranged hit grants 10% melee buff");
+
+            for (int i = 0; i < 4; i++) // +1 heavy melee above = 5 clean melee hits
+            {
+                var mHit = new SkillHitContext
+                {
+                    AttackerIndex = 0, TargetIndex = 1,
+                    AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                    BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true
+                };
+                disp.NotifyHitConnected(mHit);
+            }
+            Assert(env.HasBuff(0, "thundercracker_sig_melee_buff"), "Thundercracker: 5 clean melee hits grant 17% sig melee buff");
+
+            // 5. Sidestep in melee range vs melee-attacking opponent grants 0.2s unstoppable
+            env.OppDist = 3.0f;
+            env.MeleeAttacking[1] = true;
+            disp.NotifyDodgeEnter(0, true);
+            Assert(env.HasBuff(0, "thundercracker_sidestep_unstoppable") && env.IsUnstoppable(0),
+                "Thundercracker: melee sidestep vs melee attack grants 0.2s unstoppable");
+
+            // 6. Block Master: blocking ground vehicle melee reduces dmg 30%; parry on heavy grants melee buff
+            env.BlockEnterMs[0] = env.TimeMs;
+            env.TimeMs += 200;
+            var blockedVehHeavy = new SkillHitContext
+            {
+                AttackerIndex = 1, TargetIndex = 0,
+                AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true, IsHeavy = true, IsBlocked = true
+            };
+            disp.NotifyHitConnected(blockedVehHeavy);
+            Assert(Math.Abs(blockedVehHeavy.ModifiedDamage - 70f) < 0.01f &&
+                   env.HasBuff(0, "thundercracker_parry_melee_buff") &&
+                   env.HasBuff(0, "thundercracker_block_master"),
+                "Thundercracker: block master reduces vehicle melee dmg by 30% and parrying heavy grants melee buff");
+
+            // 7. SP1 grants melee buff on hit >= 1; SP2 scales +2% per melee stack; SP3 applies shock + modifies DOTs
+            var sp1Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 1, HitIndex = 1
+            };
+            disp.NotifyHitConnected(sp1Hit);
+            Assert(env.HasBuff(0, "thundercracker_sp1_melee_buff"), "Thundercracker: SP1 hit>=1 grants 10% melee buff");
+
+            // Now has: 1 ranged (10%), 1 sig (17%), 1 parry (10%), 1 sp1 (10%) = 4 melee stacks -> +8% SP2 dmg (and * 1.20 sig atk buff)
+            var sp2Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 2
+            };
+            disp.NotifyHitConnected(sp2Hit);
+            Assert(Math.Abs(sp2Hit.ModifiedDamage - 129.6f) < 0.1f, "Thundercracker: SP2 scales +2% per melee stack (4 stacks -> 120*1.08=129.6)");
+
+            env.ConsumeBuff(1, "thundercracker_purify_burn", 99); // clear prior burn so ModifyActiveDots triggers
+            int beforeDotMods = env.ModifiedDotCount;
+            var sp3Hit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                SpecialIndex = 3, IsLastHit = true
+            };
+            disp.NotifyHitConnected(sp3Hit);
+            Assert(env.HasBuff(1, "thundercracker_sp3_shock") && env.ModifiedDotCount == beforeDotMods + 1,
+                "Thundercracker: SP3 applies shock and scales DOT multiplier by melee + opp buffs");
+        }
 
     static void Main()
     {
@@ -378,7 +3499,427 @@ static class Program
         Assert(Math.Abs(env.GetHp(0) - 700f) < 0.01f && env.HasBuff(1, "gp_stun") && Math.Abs(env.StunSec[1] - 2.5f) < 0.01f,
             "P0 Contract: Heal & StunPlayer work");
 
+        TestBlasterSkill();
+        TestChromiaSkill();
+        TestG1BumblebeeSkill();
+        TestRatchetSkill();
+        TestBludgeonSkill();
+        TestScorponokSkill();
+        TestMixmasterSkill();
+        TestCheetorSkill();
+        TestDinobotSkill();
+        TestHoundSkill();
+        TestG1IronhideSkill();
+        TestJetfireSkill();
+        TestMovieOptimusSkill();
+        TestMirageSkill();
+        TestRhinoxSkill();
+        TestRodimusSkill();
+        TestG1SideswipeSkill();
+        TestMovieSideswipeSkill();
+        TestUltraMagnusSkill();
+        TestWindbladeSkill();
+        TestBarricadeSkill();
+        TestBonecrusherSkill();
+        TestDriftSkill();
+        TestGrindorSkill();
+        TestMovieMegatronSkill();
+        TestNecrotronusSkill();
+        TestShockwaveSkill();
+        TestSkywarpSkill();
+        TestSoundwaveSkill();
+        TestTantrumSkill();
+        TestThundercrackerSkill();
+        TestOptimusPrimalSkill();
+        TestGrimlockSkill();
+        TestMovieBumblebeeSkill();
+        TestCyclonusSkill();
+        TestSoundblasterSkill();
+        TestSlipstreamSkill();
+        TestG1OptimusSkill();
+        TestStarscreamSkill();
+        TestHotRodSkill();
+        TestDirgeSkill();
+        TestKickbackSkill();
+        TestCliffjumperSkill();
+        TestSunstreakerSkill();
+        TestRamjetSkill();
+        TestJazzSkill();
         Console.WriteLine(string.Format("\nSummary: {0} passed, {1} failed", _passed, _failed));
         Environment.Exit(_failed == 0 ? 0 : 1);
+    }
+
+    static void TestOptimusPrimalSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "optimusprimal_bw_mp32";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        disp.Tick(env.TimeMs);
+        env.TimeMs += 6000;
+        disp.Tick(env.TimeMs);
+        Assert(env.CountBuffs(0, "optimusprimal_passive_armor_up") == 1, "OptimusPrimal: regens armor after 6s");
+
+        disp.NotifyAttackStart(0, 4);
+        Assert(env.CountBuffs(0, "optimusprimal_passive_armor_up") == 0 && env.CountBuffs(0, "optimusprimal_convert_melee_buff") == 1,
+            "OptimusPrimal: Heavy converts armor to melee buff");
+
+        var hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true };
+        disp.NotifyHitConnected(hit);
+        Assert(Math.Abs(hit.ModifiedDamage - 118f) < 0.01f, "OptimusPrimal: melee buff scales dmg 100 -> 118");
+
+        disp.NotifySpecialState(0, 3, false);
+        Assert(env.CountBuffs(0, "optimusprimal_passive_armor_up") == 10 && env.HasBuff(1, "optimusprimal_sp3_atk_debuff"),
+            "OptimusPrimal: SP3 grants 10 armor + enemy atk debuff");
+        var inc = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f };
+        disp.NotifyHitConnected(inc);
+        Assert(Math.Abs(inc.ModifiedDamage - 80f) < 0.01f, "OptimusPrimal: SP3 atk debuff reduces incoming dmg 100 -> 80");
+    }
+
+    static void TestGrimlockSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "grimlock_gs_mp08";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        env.ApplyBuff(0, "bleed", 4.0f);
+        disp.NotifyBuffApplied(0, "bleed");
+        env.Rng.Enqueue(0.10f);
+        env.TimeMs += 1100;
+        disp.Tick(env.TimeMs);
+        Assert(!env.HasBuff(0, "bleed") && env.HasBuff(0, "grimlock_dino_rage") && env.HasBuff(0, "grimlock_sig_melee_buff"),
+            "Grimlock: purifies DOT after 1s + triggers dino rage + sig melee");
+
+        disp.NotifySpecialState(0, 1, true);
+        var spHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 1, IsLastHit = true };
+        disp.NotifyHitConnected(spHit);
+        Assert(Math.Abs(spHit.ModifiedDamage - 142f) < 0.01f && env.HasBuff(1, "grimlock_sp1_burn"),
+            "Grimlock: explicit sig(+30%)+sp1(+12%) melee buffs scale special melee & apply SP1 burn");
+    }
+
+    static void TestMovieBumblebeeSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "bumblebee_cin_dotm";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        env.Rng.Enqueue(0.10f);
+        bool evade;
+        bool handled = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = false }, out evade);
+        Assert(handled && evade, "MovieBumblebee: melee mode evades melee");
+
+        env.Rng.Enqueue(0.99f);
+        env.TimeMs += 100;
+        handled = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = false }, out evade);
+        Assert(handled && !evade, "MovieBumblebee: dual-branch miss returns handled=true evade=false");
+
+        env.Rng.Enqueue(0.10f);
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, IsLastHit = true });
+        Assert(env.HasBuff(1, "bumblebee_cin_dotm_sp1_armor_break") && env.HasBuff(0, "bumblebee_cin_dotm_knockdown_atk"),
+            "MovieBumblebee: SP1 applies armor break and knockdown attack stack");
+    }
+
+    static void TestCyclonusSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "cyclonus_gs";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        env.Mana[0] = 1.0f;
+        disp.Tick(env.TimeMs);
+        Assert(env.HasBuff(0, "cyclonus_dark_energy_power_fill"), "Cyclonus: gaining 1 power bar grants Dark Energy");
+
+        for (int i = 0; i < 5; i++)
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0] });
+        Assert(env.HasBuff(0, "cyclonus_disc1_resistance") && Math.Abs(disp.FilterDamage(0, 100f) - 72f) < 0.01f,
+            "Cyclonus: 5 melee hits taken activates Disc 1 resistance (-28% dmg)");
+    }
+
+    static void TestSoundblasterSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "soundblaster_gs_mp13b";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true });
+        disp.NotifySpecialState(0, 1, false);
+        Assert(env.HasBuff(1, "soundblaster_odd_atk_debuff") && Math.Abs(disp.FilterDamage(0, 100f) - 70f) < 0.01f,
+            "Soundblaster: odd combo SP triggers atk debuff (-30% incoming dmg)");
+    }
+
+    static void TestSlipstreamSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "slipstream_gs";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        disp.NotifyAttackStart(0, 4);
+        Assert(disp.CheckRangedPierce(0, 8), "Slipstream: heavy grants ranged pierce");
+
+        env.Mana[1] = 3.0f;
+        env.Rng.Enqueue(0.20f); // ranged atk buff
+        env.Rng.Enqueue(0.10f); // backstab
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true, IsCrit = true });
+        env.Rng.Enqueue(0.50f); // backstab choose power_drain (index 1 of 3)
+        env.TimeMs += 600;
+        disp.Tick(env.TimeMs);
+        Assert(env.HasBuff(1, "slipstream_power_drain") && Math.Abs(disp.GetPowerGainRateMult(1) - 0.70f) < 0.001f,
+            "Slipstream: crit backstab applies power_drain (-30% power gain rate on opp)");
+    }
+
+    static void TestG1OptimusSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "fte_optimus_gs_t3";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        disp.NotifyAttackStart(0, 4);
+        env.Rng.Enqueue(0.10f);
+        var hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 1, HitIndex = 1, IsCrit = true };
+        disp.NotifyHitConnected(hit);
+        Assert(Math.Abs(hit.ModifiedDamage - 215.2f) < 0.05f && env.HasBuff(1, "optimus_sp1_armor_break") && env.HasBuff(1, "optimus_sig_armor_break_bleed"),
+            "G1Optimus: explicit heavy atk buff (+115.2%), SP1 armor break, and sig bleed on crit");
+    }
+
+    static void TestStarscreamSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "fte_stars_gs_t3";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        env.Atk[0] = 200f;
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        env.ApplyBuff(1, "test_armor_up", 6.0f);
+        env.Rng.Enqueue(0.90f); // skip sig nullify
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true });
+        Assert(env.HasBuff(1, "starscream_null_ray_dispel") && Math.Abs(env.Hp[1] - 810f) < 0.1f,
+            "Starscream: null ray dispels armor buff & deals 95% ATK shock dmg");
+
+        env.HeavyAttacking[1] = true;
+        env.Rng.Enqueue(0.90f);
+        bool evade;
+        bool handled = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = false }, out evade);
+        Assert(handled && !evade, "Starscream: heavy evade dual-branch handles miss cleanly");
+        disp.NotifyEvadeTriggered(0, false);
+        Assert(env.HasBuff(0, "gp_evade_callout"), "Starscream: OnEvadeTriggered emits gp_evade_callout");
+    }
+
+    static void TestHotRodSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "hotrod_gs_tr";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        env.Rng.Enqueue(0.10f); // accel SP1 crit dmg
+        disp.NotifySpecialState(0, 1, true);
+        Assert(env.HasBuff(0, "hotrod_sig_accel_power") && env.HasBuff(0, "hotrod_sp1_crit_dmg") && Math.Abs(disp.GetPowerGainRateMult(0) - 2.20f) < 0.001f,
+            "HotRod: Acceleration grants +120% power rate");
+
+        env.Rng.Enqueue(0.10f); // ranged 60% decel
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true });
+        Assert(env.HasBuff(1, "hotrod_deceleration") && Math.Abs(disp.GetPowerGainRateMult(1) - 0.625f) < 0.001f,
+            "HotRod: Deceleration cuts opponent power gain rate by 37.5%");
+        env.ApplyBuff(1, "fake_opp_evade", 5.0f);
+        bool oppEvade;
+        bool antiHandled = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 1, BotId = env.BotIds[1], IsRanged = false }, out oppEvade);
+        Assert(antiHandled && !oppEvade, "HotRod: OnAntiEvadeCheck denies decelerated opponent evade");
+
+        env.Rng.Enqueue(0.10f); // heavy stun
+        env.HitReacting[1] = true;
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsHeavy = true, IsCrit = true });
+        Assert(!env.HasBuff(1, "gp_stun"), "HotRod: Heavy wakeup stun waits during hitreact");
+        env.HitReacting[1] = false;
+        disp.NotifyHitReactExit(1);
+        Assert(env.HasBuff(1, "hotrod_heavy_crit_stun") && env.HasBuff(1, "gp_stun"), "HotRod: Heavy wakeup stun fires on hitreact exit");
+    }
+
+    static void TestDirgeSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "dirge_gs_deluxe2008";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        disp.Tick(env.TimeMs);
+        Assert(env.HasBuff(1, "dirge_fear_debuff") && env.HasBuff(0, "dirge_fear_crit_buff"), "Dirge: initializes Fear at fight start");
+
+        env.Rng.Enqueue(0.10f); // <0.20 dispel Fear
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], ActionType = 1 });
+        Assert(!env.HasBuff(1, "dirge_fear_debuff") && env.HasBuff(1, "dirge_fear_shadow"), "Dirge: light hit dispels Fear into Fear Shadow");
+
+        for (int i = 0; i < 3; i++)
+        {
+            env.TimeMs += 300;
+            disp.NotifyDodgeEnter(1, true);
+        }
+        Assert(env.HasBuff(1, "dirge_fear_debuff") && !env.HasBuff(1, "dirge_fear_shadow"), "Dirge: 3 shadow dodges restore Fear");
+
+        env.TimeMs += 300;
+        disp.NotifyDodgeEnter(1, true);
+        var oppHit = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true };
+        disp.NotifyHitConnected(oppHit);
+        Assert(env.HasBuff(1, "dirge_evade_atk_debuff") && Math.Abs(oppHit.ModifiedDamage - 60f) < 0.01f, "Dirge: evade under Fear applies -40% ATK debuff");
+
+        disp.NotifyEvadeTriggered(0, false);
+        Assert(env.HasBuff(0, "dirge_sig_mockery"), "Dirge: evading feared melee triggers Grim Mockery");
+    }
+
+    static void TestKickbackSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "kickback_gs_kabam";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        env.ApplyBuff(0, "shock", 5.0f);
+        disp.NotifyAttackStart(0, 4);
+        Assert(!env.HasBuff(0, "shock") && env.HasBuff(0, "kickback_heavy_power_gain") && env.Mana[0] > 0.08f,
+            "Kickback: heavy start cleanses shock into power gain");
+
+        env.Rng.Enqueue(0.10f); // heavy T-Cog disrupt (<0.80)
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsCrit = true, IsHeavy = true });
+        Assert((env.HasBuff(1, "power_leak") || env.HasBuff(1, "kickback_crit_power_leak")) && env.HasBuff(1, "kickback_tcog_disrupt") &&
+               Math.Abs(disp.GetPowerGainRateMult(0) - 1.50f) < 0.001f && Math.Abs(disp.GetPowerGainRateMult(1) - 0.70f) < 0.001f,
+            "Kickback: crit applies power_leak (+50% self rate) and heavy T-Cog disrupt (-30% opp rate)");
+
+        disp.NotifyAttackStart(1, 4);
+        Assert(env.HasBuff(1, "gp_stun") && !env.HasBuff(1, "kickback_tcog_disrupt"), "Kickback: T-Cog disrupt stuns opponent on heavy start");
+    }
+
+    static void TestCliffjumperSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "cliffjumper_gs_kabam";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true });
+        Assert(env.HasBuff(0, "cliffjumper_sig_first_crit") && env.CountBuffs(1, "cliffjumper_ranged_glass_gas") == 1,
+            "Cliffjumper: First to Fight grants +30% crit and ranged applies Glass Gas");
+
+        for (int i = 0; i < 9; i++)
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true });
+        env.SpecialAttacking[0] = true;
+        env.CurrentHitIsLast = true;
+        bool unblk;
+        bool handled = disp.CheckUnblockable(0, out unblk);
+        Assert(handled && unblk, "Cliffjumper: >=10 Glass Gas makes SP2 last hit unblockable via IsCurrentHitLast");
+
+        disp.NotifyAttackStart(0, 32);
+        var sp2Hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 2 };
+        disp.NotifyHitConnected(sp2Hit);
+        // +20% clean_special_boost, +50% (10 gas), +20% SP2 >=3 gas -> 100 * 1.2 * 1.5 * 1.2 = 216
+        Assert(Math.Abs(sp2Hit.ModifiedDamage - 216f) < 0.1f, "Cliffjumper: scales clean special (+20%), gas (+50%), SP2 bonus (+20%)");
+    }
+
+    static void TestSunstreakerSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "sunstreaker_gs";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        disp.Tick(env.TimeMs);
+        Assert(env.HasBuff(0, "sunstreaker_pristine_evade") && env.HasBuff(0, "sunstreaker_pristine_armor"),
+            "Sunstreaker: >60% HP activates Pristine State");
+
+        env.Hp[0] = 350f;
+        env.TimeMs += 250;
+        env.Rng.Enqueue(0.10f);
+        env.Rng.Enqueue(0.10f);
+        disp.Tick(env.TimeMs);
+        Assert(env.HasBuff(0, "sunstreaker_low_hp_unstoppable") && env.HasBuff(0, "sunstreaker_sig_perm_melee"),
+            "Sunstreaker: <40% HP triggers Blemish Unstoppable & Sig permanent melee");
+
+        var hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true };
+        disp.NotifyHitConnected(hit);
+        Assert(Math.Abs(hit.ModifiedDamage - 110f) < 0.01f, "Sunstreaker: sig_perm_melee explicitly scales melee dmg 100 -> 110");
+    }
+
+    static void TestRamjetSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "ramjet_gs";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        disp.NotifyHitBegin();
+        var rCtx = new SkillTestRollContext { ModifierId = "ramjet_s1_burn", OwnerBotId = env.BotIds[0], OwnerPlayerIndex = 0, TargetPlayerIndex = 1 };
+        env.Rng.Enqueue(0.80f); // n = 1 + (int)(0.8 * 4) = 4 stacks
+        disp.NotifyTestRollPost(rCtx, true);
+        bool stack4;
+        bool handled = disp.CheckTestRoll(new SkillTestRollContext { ModifierId = "ramjet_s1_burn_stack_4", OwnerBotId = env.BotIds[0], OwnerPlayerIndex = 0 }, out stack4);
+        Assert(handled && stack4, "Ramjet: SP1 roll decides 4 stacks and passes stack_4 check");
+
+        env.Rng.Enqueue(0.10f); // momentum gain
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsHeavy = true });
+        var spHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 1 };
+        disp.NotifyHitConnected(spHit);
+        Assert(env.CountBuffs(0, "ramjet_sig_momentum") == 1 && Math.Abs(spHit.ModifiedDamage - 110f) < 0.01f,
+            "Ramjet: Momentum boosts SP dmg +10%/stack");
+    }
+
+    static void TestJazzSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "jazz_gs_twm05";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsHeavy = true });
+        Assert(env.HasBuff(1, "jazz_confused") && disp.CheckAiSpecialBait(1),
+            "Jazz: Heavy inflicts Confused and enables CheckAiSpecialBait on opponent");
+
+        bool oppEvade;
+        bool anti = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 1, BotId = env.BotIds[1], IsRanged = false }, out oppEvade);
+        Assert(anti && !oppEvade, "Jazz: Confused opponent cannot evade");
+
+        var inc = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, IsBlocked = true };
+        disp.NotifyHitConnected(inc);
+        Assert(Math.Abs(inc.ModifiedDamage - 84f) < 0.01f, "Jazz: Confused reduces opponent ATK by 16% (100 -> 84)");
+
+        env.Mana[1] = 1.05f;
+        env.Attacking[1] = true;
+        disp.NotifyDodgeEnter(0, true);
+        Assert(env.Mana[1] < 0.90f && env.HasBuff(0, "jazz_sig_exhaust_stun") == false && env.HasBuff(1, "jazz_sig_exhaust_stun"),
+            "Jazz: dodge drains 6% max power and triggers Exhaustion Stun on power bar loss");
     }
 }

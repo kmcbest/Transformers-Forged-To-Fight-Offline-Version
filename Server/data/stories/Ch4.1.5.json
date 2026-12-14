@@ -1,0 +1,266 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 1,
+  "chapterName": "第一章：赛博坦裂隙",
+  "mission": 5,
+  "qid": "4.1.5",
+  "friendlyName": "暗影镜像",
+  "description": "锈红天光下横着一面巨大的力场镜廊，暗黑擎天柱率腐化汽车人镜像层层阻击。穿过跳崖者与漂移的黑影，镜廊尽头，擎天柱终于与另一个漆黑的自己迎面相对。",
+  "portraitImage": "nemesisprime_gs_voyager2015",
+  "board": {
+    "dim": 6,
+    "theme": "unicron",
+    "todIndex": 5,
+    "arenaPool": ["rust", "karnak"],
+    "sceneryStyle": "auto",
+    "start": {"x": 0, "y": 2}
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 2,
+      "type": "start",
+      "lab": "起点：力场镜廊入口",
+      "links": [
+        {"x": 1, "y": 2}
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "镜廊前哨：腐化跳崖者",
+      "boss": "cliffjumper_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 82,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_1_5_intro",
+      "dialoguePE": "",
+      "links": [
+        {"x": 0, "y": 2},
+        {"x": 2, "y": 1},
+        {"x": 2, "y": 3}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左廊：腐化救护车",
+      "boss": "ratchet_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 84,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_1_5_left",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 1}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右廊：腐化探长",
+      "boss": "hound_cin_tlk",
+      "isFinalBoss": false,
+      "enemyLevel": 86,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 3}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "镜厅西翼：腐化横炮",
+      "boss": "sideswipe_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 88,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 1},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "镜厅东翼：腐化漂移",
+      "boss": "drift_cin_aoe",
+      "isFinalBoss": false,
+      "enemyLevel": 90,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_1_5_drift",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 3},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "最终对决：暗黑擎天柱",
+      "boss": "nemesisprime_gs_voyager2015",
+      "isFinalBoss": true,
+      "enemyLevel": 100,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_1_5_boss_pre",
+      "dialoguePE": "dlg_4_1_5_boss_post",
+      "links": [
+        {"x": 3, "y": 1},
+        {"x": 3, "y": 3}
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_1_5_intro": [
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "镜廊的另一头有我的能量签名，一种被涂成漆黑的、扭曲的版本。"
+      },
+      {
+        "character": "bumblebee_cin_dotm",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "腐化镜像的火种都锁着枷锁，打碎枷锁他们就自由了，别下死手。"
+      },
+      {
+        "character": "cliffjumper_gs_kabam",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "主人教导说，正义是弱者的谎言！跳崖者只信胜利，不信什么自由！"
+      }
+    ],
+    "dlg_4_1_5_left": [
+      {
+        "character": "ratchet_gs_kabam",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "诊断结论：你们的火种已经病得不轻。治疗方案，全部拆解回炉。"
+      },
+      {
+        "character": "bumblebee_cin_dotm",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "连救护车都被改成了破坏者！枷锁在后颈第三节，瞄准那里打！"
+      }
+    ],
+    "dlg_4_1_5_drift": [
+      {
+        "character": "drift_cin_aoe",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "刀刃不问对错，只问主人的命令。出刀吧，让我看看原型的成色。"
+      },
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "他的刀法还是漂移的刀法，只是眼神空了。打碎枷锁，把他还给自己。"
+      }
+    ],
+    "dlg_4_1_5_boss_pre": [
+      {
+        "character": "nemesisprime_gs_voyager2015",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "欢迎你，擎天柱。我即是你亲手舍弃的一切：犹豫、怜悯，还有软弱。"
+      },
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "怜悯不是软弱！你由我的阴影铸成，却永远不懂阴影为何存在！"
+      },
+      {
+        "character": "nemesisprime_gs_voyager2015",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "那就不必懂！五面怪给了我重生的使命，抹平一切混乱，只留秩序！"
+      },
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "你颈后的枷锁和其他镜像一样。今天我不是来消灭你，是来斩断它。"
+      }
+    ],
+    "dlg_4_1_5_boss_post": [
+      {
+        "character": "nemesisprime_gs_voyager2015",
+        "side": "right",
+        "inShadow": true,
+        "style": "regular",
+        "line": "枷锁碎了……黑暗退去。原来我一直替制造我的人，看守着他的恐惧。"
+      },
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "镜廊塌了一半，圣殿的轮廓在雾后显形。五面怪最怕的就在那扇门后。"
+      },
+      {
+        "character": "bumblebee_cin_dotm",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "脱枷的镜像们自发列队了，他们把圣殿的兵力布防图交了出来。"
+      },
+      {
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "布防图确认：终局传送阵由惊破天亲自坐镇，狂飙与震荡波分守两翼！"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 52000,
+    "xpPerFight": 660,
+    "oreTierMax": 5,
+    "oreCount": 10,
+    "sparkTier": 4,
+    "sparkCount": 3,
+    "bossBonusSpark": true,
+    "clearBonus": "T5 镜廊矿石 + T4 职业火种 + 高级修理包"
+  }
+}

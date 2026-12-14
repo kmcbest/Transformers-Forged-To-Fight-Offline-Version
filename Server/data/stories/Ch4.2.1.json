@@ -1,0 +1,252 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 2,
+  "chapterName": "第二章：元祖觉醒·震天尊",
+  "mission": 1,
+  "qid": "4.2.1",
+  "friendlyName": "堕落圣物卫队",
+  "description": "跨入元祖圣殿的外殿，被收割文明的残骸在两侧陈列成廊。圣物能量将守卫的火种重新点燃，封锁、反冲与汽车大师残部死守祭坛，绝不让联军再向王座推进一步。",
+  "portraitImage": "deadend_gs_deluxe2015",
+  "board": {
+    "dim": 6,
+    "theme": "unicron",
+    "todIndex": 3,
+    "arenaPool": ["rust", "mine"],
+    "sceneryStyle": "auto",
+    "start": {"x": 0, "y": 2}
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 2,
+      "type": "start",
+      "lab": "起点：元祖外殿长廊",
+      "links": [
+        {"x": 1, "y": 2}
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "长廊哨位：鲨鱼精斥候",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 90,
+      "aiProfile": "Hardish",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_2_1_intro",
+      "dialoguePE": "",
+      "links": [
+        {"x": 0, "y": 2},
+        {"x": 2, "y": 1},
+        {"x": 2, "y": 3}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左厅：汽车大师的残部",
+      "boss": "motormaster_gs_voyager2015",
+      "isFinalBoss": false,
+      "enemyLevel": 95,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_2_1_left",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 1}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右厅：鲨鱼精爆破卫",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 93,
+      "aiProfile": "Hardish",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 3}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "祭坛外环：反冲的虫群巢",
+      "boss": "kickback_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 101,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_2_1_kickback",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 1},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "祭坛侧殿：技术军士的圣物电网",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 104,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 3},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "最终对决：封锁的圣物祭坛",
+      "boss": "deadend_gs_deluxe2015",
+      "isFinalBoss": true,
+      "enemyLevel": 108,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_2_1_boss_pre",
+      "dialoguePE": "dlg_4_2_1_boss_post",
+      "links": [
+        {"x": 3, "y": 1},
+        {"x": 3, "y": 3}
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_2_1_intro": [
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "跨过元祖圣殿的门槛才明白，外殿两侧陈列的全是被收割文明的残骸。"
+      },
+      {
+        "character": "bumblebee_cin_dotm",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "圣物能量把守卫们的熄灭火种重新点燃了，他们的眼睛全都在发光。"
+      },
+      {
+        "character": "sharkticon_gs_scout",
+        "side": "right",
+        "inShadow": true,
+        "style": "shout",
+        "line": "圣物在上，胆大的侵入者止步！守卫队的镰刀已经很多年没有开荤了！"
+      }
+    ],
+    "dlg_4_2_1_left": [
+      {
+        "character": "motormaster_gs_voyager2015",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "又是你们这群公路上的垃圾！在圣物的加持下，我的每一根排气管都写满力量！"
+      },
+      {
+        "character": "ironhide_gs_kabam",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "汽车大师的残部也投靠了五面怪？看来特技派的车队彻底散架了！"
+      }
+    ],
+    "dlg_4_2_1_kickback": [
+      {
+        "character": "kickback_gs_kabam",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "圣物已经说过了，只要吞下你们的火种，幼虫们就能长出金属翅膀！"
+      },
+      {
+        "character": "ironhide_gs_kabam",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "上次密林里结下的仇还没报，这次连幼虫巢带圣物祭坛一起端掉！"
+      }
+    ],
+    "dlg_4_2_1_boss_pre": [
+      {
+        "character": "deadend_gs_deluxe2015",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "何必挣扎呢？收割名单上早就写好了你们的名字，悲观一点，认命吧。"
+      },
+      {
+        "character": "jazz_gs_twm05",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "封锁又开始念他的那套丧气经了。伙计，这份名单今天就要作废咯！"
+      },
+      {
+        "character": "deadend_gs_deluxe2015",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "被圣物强化的封锁不会再悲观了！现在我只负责乐观地消灭你们！"
+      }
+    ],
+    "dlg_4_2_1_boss_post": [
+      {
+        "character": "deadend_gs_deluxe2015",
+        "side": "right",
+        "inShadow": true,
+        "style": "regular",
+        "line": "圣物的光熄灭了……原来悲观的我才是对的，这里真不是什么好地方。"
+      },
+      {
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "外殿的圣物阵列停转了。可内层的引擎轰鸣越来越响，那是寻觅者的编队。"
+      },
+      {
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "卫星看到大批锥头机升空了，整个圣殿上空正在被编织成一张火网！"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 60000,
+    "xpPerFight": 760,
+    "oreTierMax": 5,
+    "oreCount": 10,
+    "sparkTier": 4,
+    "sparkCount": 3,
+    "bossBonusSpark": true,
+    "clearBonus": "T5 圣物矿石 + T4 职业火种 + 觉醒程序残片"
+  }
+}

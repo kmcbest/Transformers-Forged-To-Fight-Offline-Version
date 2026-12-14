@@ -1,0 +1,255 @@
+{
+  "act": 2,
+  "actName": "ACT 2",
+  "chapter": 3,
+  "chapterName": "第三章：霸天虎铁幕",
+  "mission": 1,
+  "qid": "3.3.1",
+  "friendlyName": "锈海燃料港",
+  "description": "威震天退守锈海燃料枢纽，汽车人联手突袭补给线。清掉浮桥哨卡与特技派的封锁线后，冷酷的狂飙在泵站深处亮剑，誓要为霸天虎守住最后一滴燃料。",
+  "portraitImage": "cyclonus_gs_uw06",
+  "board": {
+    "dim": 5,
+    "theme": "quintessa",
+    "todIndex": 3,
+    "arenaPool": ["rust", "mine"],
+    "sceneryStyle": "auto",
+    "start": {"x": 0, "y": 2}
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 2,
+      "type": "start",
+      "lab": "起点：锈海浮桥",
+      "links": [
+        {"x": 1, "y": 2}
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "浮桥哨卡：鲨鱼精斥候",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 55,
+      "aiProfile": "Hardish",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "dlg_3_3_1_intro",
+      "dialoguePE": "",
+      "links": [
+        {"x": 0, "y": 2},
+        {"x": 2, "y": 1},
+        {"x": 2, "y": 3}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左路：汽车大师的封锁线",
+      "boss": "motormaster_gs_voyager2015",
+      "isFinalBoss": false,
+      "enemyLevel": 60,
+      "aiProfile": "Hardish",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "dlg_3_3_1_left",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 2}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右路：挽歌的绝望警戒",
+      "boss": "deadend_gs_deluxe2015",
+      "isFinalBoss": false,
+      "enemyLevel": 59,
+      "aiProfile": "Hardish",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "dlg_3_3_1_right",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 2}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "type": "encounter",
+      "lab": "燃料泵站：技术军士的管网",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 64,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 1},
+        {"x": 2, "y": 3},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "最终对决：狂飙的燃料王座",
+      "boss": "cyclonus_gs_uw06",
+      "isFinalBoss": true,
+      "enemyLevel": 74,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "dlg_3_3_1_boss_pre",
+      "dialoguePE": "dlg_3_3_1_boss_post",
+      "links": [
+        {"x": 3, "y": 2}
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_3_3_1_intro": [
+      {
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "侦察机回报，威震天把整条燃料补给线搬进了这片锈海，泵站油压高得吓人。"
+      },
+      {
+        "character": "ironhide_gs_kabam",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "我的火种在上次紫光里清醒过来，这笔账正好找霸天虎当面算清楚。"
+      },
+      {
+        "character": "sharkticon_gs_scout",
+        "side": "right",
+        "inShadow": true,
+        "style": "shout",
+        "line": "燃料重地禁止通行！凡是靠近泵站的废铁，一律给我沉进锈海里！"
+      }
+    ],
+    "dlg_3_3_1_left": [
+      {
+        "character": "motormaster_gs_voyager2015",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "锈海就是我的公路，我的规矩是超载者死！汽车人，来当我的刹车片吧！"
+      },
+      {
+        "character": "ironhide_gs_kabam",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "汽车大师！你的特技派在芝加哥欠下的修理费，今天连本带利一起还！"
+      },
+      {
+        "character": "jazz_gs_twm05",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "他整车都是撞击加固件，正面别硬顶，专打他的转向节最省事。"
+      }
+    ],
+    "dlg_3_3_1_right": [
+      {
+        "character": "deadend_gs_deluxe2015",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "何必呢，你们赢不了狂飙，我们也迟早沉进锈海，挣扎毫无意义。"
+      },
+      {
+        "character": "jazz_gs_twm05",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "挽歌又开始念丧气经了。伙计，悲观可挡不住爵士的即兴发挥！"
+      }
+    ],
+    "dlg_3_3_1_boss_pre": [
+      {
+        "character": "cyclonus_gs_uw06",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "威震天不在时，由我代理锈海防务。你们的多管闲事，到此为止。"
+      },
+      {
+        "character": "ironhide_gs_kabam",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "狂飙！替威震天看守燃料港能换回什么？你的一腔忠诚一文不值！"
+      },
+      {
+        "character": "cyclonus_gs_uw06",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "忠诚从不需要回报来衡量。我效忠的是霸天虎的理想，仅此而已。"
+      },
+      {
+        "character": "cyclonus_gs_uw06",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "新昆特莎的紫光照不进我的火种，狂飙的剑也绝不后退半步！"
+      }
+    ],
+    "dlg_3_3_1_boss_post": [
+      {
+        "character": "cyclonus_gs_uw06",
+        "side": "right",
+        "inShadow": true,
+        "style": "regular",
+        "line": "燃料港的火势已经失控，撤退。让威震天大人来收拾这残局吧。"
+      },
+      {
+        "character": "ironhide_gs_kabam",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "补给线烧断了。可狂飙临走前提到，威震天早已升空去了别处。"
+      },
+      {
+        "character": "jazz_gs_twm05",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "雷达有动静，一大片霸天虎机群正朝着都市高空的方向集结。"
+      },
+      {
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "总部确认了，那是寻觅者中队的航线，都市上空正在被全面封锁。"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 30500,
+    "xpPerFight": 380,
+    "oreTierMax": 5,
+    "oreCount": 8,
+    "sparkTier": 3,
+    "sparkCount": 3,
+    "bossBonusSpark": true,
+    "clearBonus": "T4/T5 锈海燃料矿石 + T3 职业火种 + 4星水晶碎片"
+  }
+}

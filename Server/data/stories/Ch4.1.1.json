@@ -1,0 +1,266 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 1,
+  "chapterName": "第一章：赛博坦裂隙",
+  "mission": 1,
+  "qid": "4.1.1",
+  "friendlyName": "裂隙边缘的先锋",
+  "description": "穿过暗紫空间门，眼前是裂隙撕碎的赛博坦城区残骸。狂暴的碎骨魔与路障先锋群盘踞裂隙边缘，联军的先头部队刚一落地就被推土机铲刀与狂怒的咆哮包围。",
+  "portraitImage": "bonecrusher_cin_rotf",
+  "board": {
+    "dim": 5,
+    "theme": "ruinedcity",
+    "todIndex": 1,
+    "arenaPool": ["chicago", "rust"],
+    "sceneryStyle": "auto",
+    "start": {"x": 0, "y": 2}
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 2,
+      "type": "start",
+      "lab": "起点：空间门落点",
+      "links": [
+        {"x": 1, "y": 2}
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "落点警戒：鲨鱼精斥候",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 66,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_1_1_intro",
+      "dialoguePE": "",
+      "links": [
+        {"x": 0, "y": 2},
+        {"x": 2, "y": 1},
+        {"x": 2, "y": 3}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左路：路障的先遣哨",
+      "boss": "barricade_cin_dotm",
+      "isFinalBoss": false,
+      "enemyLevel": 70,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_1_1_left",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 1}
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右路：重装鲨鱼精斗士",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 72,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 1, "y": 2},
+        {"x": 3, "y": 3}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "废墟大道：爆破清道夫",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 74,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 1},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "断塔平台：眩晕的旋翼阵地",
+      "boss": "grindor_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 78,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_1_1_grindor",
+      "dialoguePE": "",
+      "links": [
+        {"x": 2, "y": 3},
+        {"x": 4, "y": 2}
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "最终对决：碎骨魔的狂怒",
+      "boss": "bonecrusher_cin_rotf",
+      "isFinalBoss": true,
+      "enemyLevel": 84,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_1_1_boss_pre",
+      "dialoguePE": "dlg_4_1_1_boss_post",
+      "links": [
+        {"x": 3, "y": 1},
+        {"x": 3, "y": 3}
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_1_1_intro": [
+      {
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "我们果然穿过了那道暗紫色的门，这片城区的每一块残骸都来自赛博坦。"
+      },
+      {
+        "character": "bumblebee_cin_dotm",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "导航全部失灵，信号只能靠一步一探。前面的哨兵已经发现落点了。"
+      },
+      {
+        "character": "sharkticon_gs_scout",
+        "side": "right",
+        "inShadow": true,
+        "style": "shout",
+        "line": "跨维度侵入体已确认！先锋集群全面启动围猎，一个活口都不许放走！"
+      }
+    ],
+    "dlg_4_1_1_left": [
+      {
+        "character": "barricade_cin_dotm",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "又是你们！追到天边也要管闲事？这片裂隙城区早就是先锋军的地盘了！"
+      },
+      {
+        "character": "bumblebee_cin_dotm",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "路障，又是第三次了！每次你都喊得最响，倒下也总是最快的那一个。"
+      }
+    ],
+    "dlg_4_1_1_grindor": [
+      {
+        "character": "grindor_cin_rotf",
+        "side": "right",
+        "inShadow": false,
+        "style": "regular",
+        "line": "统帅有令，凡从紫色门里出来的东西，一律绞碎后送回矿脉回炉。"
+      },
+      {
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "inShadow": false,
+        "style": "shout",
+        "line": "他提到矿脉回炉！小心，他们要把我们当成锻造的原料来处理！"
+      }
+    ],
+    "dlg_4_1_1_boss_pre": [
+      {
+        "character": "bonecrusher_cin_rotf",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "你们这些门外的异类垃圾！我恨异类，我恨空间门，全部拆成碎块！"
+      },
+      {
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "他的狂怒不是伪装。是门后的什么东西把他的火种烧成了这样。"
+      },
+      {
+        "character": "bonecrusher_cin_rotf",
+        "side": "right",
+        "inShadow": false,
+        "style": "shout",
+        "line": "碎骨魔不解释，碎骨魔只负责碾碎！把你们的旗帜连同骨头一起碾碎！"
+      },
+      {
+        "character": "bumblebee_cin_dotm",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "和疯子没法谈判。全体按预案分散包抄，先卸掉他的铲臂关节！"
+      }
+    ],
+    "dlg_4_1_1_boss_post": [
+      {
+        "character": "bonecrusher_cin_rotf",
+        "side": "right",
+        "inShadow": true,
+        "style": "regular",
+        "line": "碾不动了……先锋集群的坐标已经上报，后面的防线你们根本撕不开。"
+      },
+      {
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "他的记忆是残缺的，只记得命令。这些敌人也许和我们一样是受害者。"
+      },
+      {
+        "character": "bumblebee_cin_dotm",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "城心方向有高频通讯脉冲，那座通讯塔还站着，信号正是从塔顶发出。"
+      },
+      {
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "inShadow": false,
+        "style": "regular",
+        "line": "总部勉强解析了回波，塔上守军的能量签名居然是汽车人的制式。"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 39000,
+    "xpPerFight": 500,
+    "oreTierMax": 5,
+    "oreCount": 9,
+    "sparkTier": 4,
+    "sparkCount": 2,
+    "bossBonusSpark": true,
+    "clearBonus": "T4/T5 裂隙矿石 + T4 职业火种 + 4星水晶碎片"
+  }
+}
