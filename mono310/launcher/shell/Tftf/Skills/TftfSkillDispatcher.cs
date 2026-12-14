@@ -60,13 +60,30 @@ namespace Tftf.Skills
                     _handlers[i].OnAttackEnded(playerIndex, attackLevel, Bridge);
         }
 
+        public void NotifyAttackEnded(SkillAttackEndContext ctx)
+        {
+            if (Bridge == null || ctx == null) return;
+            for (int i = 0; i < _handlers.Count; i++)
+            {
+                var h = _handlers[i];
+                if (h.Matches(ctx.AttackerBotId) || h.Matches(ctx.TargetBotId))
+                    h.OnAttackEnded(ctx, Bridge);
+            }
+        }
+
         public void NotifySpecialState(int playerIndex, int spLevel, bool entered)
         {
             if (Bridge == null) return;
             string bid = Bridge.GetBotId(playerIndex);
+            string oppBid = Bridge.GetBotId(1 - playerIndex);
             for (int i = 0; i < _handlers.Count; i++)
-                if (_handlers[i].Matches(bid))
-                    _handlers[i].OnSpecialState(playerIndex, spLevel, entered, Bridge);
+            {
+                var h = _handlers[i];
+                if (h.Matches(bid))
+                    h.OnSpecialState(playerIndex, spLevel, entered, Bridge);
+                if (h.Matches(oppBid))
+                    h.OnOpponentSpecialState(playerIndex, spLevel, entered, Bridge);
+            }
         }
 
         public void NotifyHitConnected(SkillHitContext ctx)
@@ -92,8 +109,14 @@ namespace Tftf.Skills
         public void NotifyBuffApplied(int targetPlayerIndex, string modId)
         {
             if (Bridge == null || string.IsNullOrEmpty(modId)) return;
+            string oppBid = Bridge.GetBotId(1 - targetPlayerIndex);
             for (int i = 0; i < _handlers.Count; i++)
-                _handlers[i].OnBuffApplied(targetPlayerIndex, modId, Bridge);
+            {
+                var h = _handlers[i];
+                h.OnBuffApplied(targetPlayerIndex, modId, Bridge);
+                if (h.Matches(oppBid))
+                    h.OnOpponentBuffApplied(targetPlayerIndex, modId, Bridge);
+            }
         }
 
         /// <summary>
@@ -140,6 +163,151 @@ namespace Tftf.Skills
                 if (_handlers[i].Matches(bid))
                     _handlers[i].OnCritChanceMod(attackerIndex, atkLevel, hitIndex, isLastHit, ref bonus, Bridge);
             return bonus;
+        }
+
+        public float GetCritDamageBonus(int attackerIndex, int atkLevel)
+        {
+            float bonus = 0f;
+            if (Bridge == null) return bonus;
+            string bid = Bridge.GetBotId(attackerIndex);
+            for (int i = 0; i < _handlers.Count; i++)
+                if (_handlers[i].Matches(bid))
+                    _handlers[i].OnCritDamageMod(attackerIndex, atkLevel, ref bonus, Bridge);
+            return bonus;
+        }
+
+        public bool CheckTestRoll(SkillTestRollContext ctx, out bool rollResult)
+        {
+            rollResult = false;
+            if (Bridge == null || ctx == null) return false;
+            for (int i = 0; i < _handlers.Count; i++)
+            {
+                var h = _handlers[i];
+                if (h.Matches(ctx.OwnerBotId) && h.OnTestRoll(ctx, out rollResult, Bridge))
+                    return true;
+            }
+            return false;
+        }
+
+        public void NotifyTestRollPost(SkillTestRollContext ctx, bool rollResult)
+        {
+            if (Bridge == null || ctx == null) return;
+            for (int i = 0; i < _handlers.Count; i++)
+                if (_handlers[i].Matches(ctx.OwnerBotId))
+                    _handlers[i].OnTestRollPost(ctx, rollResult, Bridge);
+        }
+
+        public float GetPowerGainRateMult(int playerIndex)
+        {
+            float mult = 1.0f;
+            if (Bridge == null) return mult;
+            string bid = Bridge.GetBotId(playerIndex);
+            for (int i = 0; i < _handlers.Count; i++)
+                if (_handlers[i].Matches(bid))
+                    _handlers[i].OnPowerGainRate(playerIndex, ref mult, Bridge);
+            return mult;
+        }
+
+        public void NotifyBlockState(int playerIndex, bool entered)
+        {
+            if (Bridge == null) return;
+            string bid = Bridge.GetBotId(playerIndex);
+            string oppBid = Bridge.GetBotId(1 - playerIndex);
+            for (int i = 0; i < _handlers.Count; i++)
+            {
+                var h = _handlers[i];
+                if (h.Matches(bid))
+                    h.OnBlockState(playerIndex, entered, Bridge);
+                if (h.Matches(oppBid))
+                    h.OnOpponentBlockState(playerIndex, entered, Bridge);
+            }
+        }
+
+        public void NotifyDodgeEnter(int playerIndex, bool isSidestep)
+        {
+            if (Bridge == null) return;
+            string bid = Bridge.GetBotId(playerIndex);
+            string oppBid = Bridge.GetBotId(1 - playerIndex);
+            for (int i = 0; i < _handlers.Count; i++)
+            {
+                var h = _handlers[i];
+                if (h.Matches(bid))
+                    h.OnDodgeEnter(playerIndex, isSidestep, Bridge);
+                if (h.Matches(oppBid))
+                    h.OnOpponentDodgeEnter(playerIndex, isSidestep, Bridge);
+            }
+        }
+
+        public void NotifyHitReactEnter(int playerIndex)
+        {
+            if (Bridge == null) return;
+            string bid = Bridge.GetBotId(playerIndex);
+            for (int i = 0; i < _handlers.Count; i++)
+                if (_handlers[i].Matches(bid))
+                    _handlers[i].OnHitReactEnter(playerIndex, Bridge);
+        }
+
+        public void NotifyHitReactExit(int victimIndex)
+        {
+            if (Bridge == null) return;
+            string oppBid = Bridge.GetBotId(1 - victimIndex);
+            for (int i = 0; i < _handlers.Count; i++)
+                if (_handlers[i].Matches(oppBid))
+                    _handlers[i].OnOpponentHitReactExit(victimIndex, Bridge);
+        }
+
+        public bool CheckReflectProj(int playerIndex, out float reflectMod)
+        {
+            reflectMod = 0f;
+            if (Bridge == null) return false;
+            string bid = Bridge.GetBotId(playerIndex);
+            for (int i = 0; i < _handlers.Count; i++)
+                if (_handlers[i].Matches(bid) && _handlers[i].OnReflectProj(playerIndex, ref reflectMod, Bridge))
+                    return true;
+            return false;
+        }
+
+        public bool CheckUnblockable(int attackerIndex, out bool unblockable)
+        {
+            unblockable = false;
+            if (Bridge == null) return false;
+            string bid = Bridge.GetBotId(attackerIndex);
+            for (int i = 0; i < _handlers.Count; i++)
+                if (_handlers[i].Matches(bid) && _handlers[i].OnUnblockableCheck(attackerIndex, out unblockable, Bridge))
+                    return true;
+            return false;
+        }
+
+        public float GetProjectileSpeedMult(int playerIndex, bool isHeavy)
+        {
+            float mult = 1.0f;
+            if (Bridge == null) return mult;
+            string bid = Bridge.GetBotId(playerIndex);
+            for (int i = 0; i < _handlers.Count; i++)
+                if (_handlers[i].Matches(bid))
+                    _handlers[i].OnProjectileSpeed(playerIndex, isHeavy, ref mult, Bridge);
+            return mult;
+        }
+
+        public bool CheckRangedPierce(int playerIndex, int atkLevel)
+        {
+            if (Bridge == null) return false;
+            string bid = Bridge.GetBotId(playerIndex);
+            for (int i = 0; i < _handlers.Count; i++)
+                if (_handlers[i].Matches(bid) && _handlers[i].OnRangedPierceCheck(playerIndex, atkLevel, Bridge))
+                    return true;
+            return false;
+        }
+
+        public float FilterDamage(int targetIndex, float finalDamage)
+        {
+            if (Bridge == null) return finalDamage;
+            float dmg = finalDamage;
+            string bid = Bridge.GetBotId(targetIndex);
+            for (int i = 0; i < _handlers.Count; i++)
+                if (_handlers[i].Matches(bid))
+                    dmg = _handlers[i].OnFilterDamage(targetIndex, dmg, Bridge);
+            return dmg;
         }
     }
 }

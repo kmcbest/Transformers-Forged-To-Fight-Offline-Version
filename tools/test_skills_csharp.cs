@@ -20,31 +20,80 @@ sealed class MockSkillBridge : ISkillBridge
     public bool[] DashUnstop = new bool[2];
     public long[] UnstopMs = new long[2];
     public float[] RangedDmgBonus = new float[2];
+    public float[] RangedSpeedBonus = new float[2];
+    public long[] LastSidestepMs = new long[2];
+    public long[] LastBackdashMs = new long[2];
+    public long[] LastMeleeMs = new long[2];
+    public long[] BlockEnterMs = new long[2];
+    public long[] PowerLockMs = new long[2];
+    public long[] PowerLeakMs = new long[2];
+    public float[] StunSec = new float[2];
+    public int[] BotClasses = new int[2] { BotClassMask.None, BotClassMask.None };
+    public string[] BotFactions = new string[2] { "autobot", "decepticon" };
+    public float[] TotalCritChance = new float[2] { 0.2f, 0.2f };
+    public int[] CurrentAction = new int[2];
+    public int[] ComboLightIdx = new int[2];
+    public int[] ComboMediumIdx = new int[2];
+    public bool[] InCombo = new bool[2];
+    public bool[] DashAttacking = new bool[2];
+    public bool[] Attacking = new bool[2];
+    public bool[] MeleeAttacking = new bool[2];
+    public bool[] HeavyAttacking = new bool[2];
+    public bool[] SpecialAttacking = new bool[2];
+    public bool[] Dashing = new bool[2];
+    public bool[] HitReacting = new bool[2];
     public List<string>[] Buffs = new List<string>[2] { new List<string>(), new List<string>() };
+    public Dictionary<string, float>[] BuffDurations = new Dictionary<string, float>[2] { new Dictionary<string, float>(), new Dictionary<string, float>() };
+    public int RefreshedDebuffCount = 0;
+    public int ModifiedDotCount = 0;
 
     public long NowMs() { return TimeMs; }
     public float RandomFloat() { return Rng.Count > 0 ? Rng.Dequeue() : 0.0f; }
     public string GetBotId(int p) { return BotIds[p]; }
+    public int GetBotClass(int p) { return BotClasses[p]; }
+    public string GetBotFaction(int p) { return BotFactions[p]; }
     public float GetHp(int p) { return Hp[p]; }
+    public float GetMaxHp(int p) { return MaxHp[p]; }
     public float GetHpRatio(int p) { return MaxHp[p] > 0f ? Hp[p] / MaxHp[p] : 0f; }
     public float GetAttack(int p) { return Atk[p]; }
+    public float GetMana(int p) { return Mana[p]; }
+    public float GetTotalCritChance(int p) { return TotalCritChance[p]; }
     public float GetOpponentDistance(int p) { return OppDist; }
     public long GetLastDashMs(int p) { return LastDashMs[p]; }
+    public long GetLastSidestepMs(int p) { return LastSidestepMs[p]; }
+    public long GetLastBackdashMs(int p) { return LastBackdashMs[p]; }
+    public long GetLastMeleeMs(int p) { return LastMeleeMs[p]; }
+    public long GetBlockEnterMs(int p) { return BlockEnterMs[p]; }
     public bool IsInMeleeRange(int p) { return OppDist < 4f; }
-    public bool IsInCombo(int p) { return false; }
-    public bool IsDashAttacking(int p) { return false; }
-    public int GetComboLightIndex(int p) { return 0; }
-    public int GetComboMediumIndex(int p) { return 0; }
+    public bool IsInCombo(int p) { return InCombo[p]; }
+    public bool IsDashAttacking(int p) { return DashAttacking[p]; }
+    public bool IsAttacking(int p) { return Attacking[p]; }
+    public bool IsMeleeAttacking(int p) { return MeleeAttacking[p]; }
+    public bool IsHeavyAttacking(int p) { return HeavyAttacking[p]; }
+    public bool IsSpecialAttacking(int p) { return SpecialAttacking[p]; }
+    public bool IsDashing(int p) { return Dashing[p]; }
+    public bool IsHitReacting(int p) { return HitReacting[p]; }
+    public int GetCurrentAction(int p) { return CurrentAction[p]; }
+    public int GetComboLightIndex(int p) { return ComboLightIdx[p]; }
+    public int GetComboMediumIndex(int p) { return ComboMediumIdx[p]; }
 
-    public void AddMana(int p, float delta) { Mana[p] += delta; }
+    public void AddMana(int p, float delta) { if (delta > 0f && PowerLockMs[p] > 0) return; Mana[p] = Math.Max(0f, Math.Min(3f, Mana[p] + delta)); }
+    public void Heal(int p, float amount) { if (amount > 0f) Hp[p] = Math.Min(MaxHp[p], Hp[p] + amount); }
     public void DealDamage(int p, float amount) { Hp[p] -= amount; }
-    public void ApplyBuff(int p, string modId, float duration = 0f) { Buffs[p].Add(modId); }
+    public void StunPlayer(int p, float durationSec) { StunSec[p] = durationSec; Buffs[p].Add("gp_stun"); }
+    public void ApplyBuff(int p, string modId, float duration = 0f) { Buffs[p].Add(modId); BuffDurations[p][modId] = duration; }
     public bool HasBuff(int p, string modId) { return Buffs[p].Contains(modId); }
     public int CountBuffs(int p, string modId)
     {
         int c = 0;
         foreach (var b in Buffs[p]) if (b == modId) c++;
         return c;
+    }
+    public float GetBuffDuration(int p, string buffIdSubstr)
+    {
+        foreach (var kv in BuffDurations[p])
+            if (kv.Key.IndexOf(buffIdSubstr, StringComparison.OrdinalIgnoreCase) >= 0) return kv.Value;
+        return 0f;
     }
     public void ConsumeBuff(int p, string modId, int count)
     {
@@ -54,12 +103,90 @@ sealed class MockSkillBridge : ISkillBridge
             if (Buffs[p][i] == modId) { Buffs[p].RemoveAt(i); removed++; }
         }
     }
+    public bool IsBurning(int p) { return HasBuff(p, "dmg_burn") || HasBuff(p, "burn"); }
+    public bool DispelRandomBuffByCategory(int targetIndex, bool dispelMelee, bool dispelArmor, out string removedId)
+    {
+        int mask = (dispelMelee ? DispelMask.Melee : 0) | (dispelArmor ? DispelMask.Armor : 0);
+        return DispelRandomBuffByMask(targetIndex, mask == 0 ? DispelMask.All : mask, out removedId);
+    }
+    public bool DispelRandomBuffByMask(int targetIndex, int mask, out string removedId)
+    {
+        removedId = "";
+        for (int i = 0; i < Buffs[targetIndex].Count; i++)
+        {
+            string id = Buffs[targetIndex][i];
+            if (mask == DispelMask.All ||
+                ((mask & DispelMask.Armor) != 0 && id.IndexOf("armor", StringComparison.OrdinalIgnoreCase) >= 0) ||
+                ((mask & DispelMask.Melee) != 0 && (id.IndexOf("melee", StringComparison.OrdinalIgnoreCase) >= 0 || id.IndexOf("atk", StringComparison.OrdinalIgnoreCase) >= 0)))
+            {
+                removedId = id;
+                Buffs[targetIndex].RemoveAt(i);
+                return true;
+            }
+        }
+        return false;
+    }
+    public int DispelAllArmorBuffs(int targetIndex)
+    {
+        int c = 0; string id;
+        while (DispelRandomBuffByMask(targetIndex, DispelMask.Armor, out id)) c++;
+        return c;
+    }
+    public int RefreshTargetDebuffs(int targetIndex) { RefreshedDebuffCount++; return Buffs[targetIndex].Count; }
+    public int ModifyActiveDots(int targetIndex, float dmgMult, float remDurMult) { ModifiedDotCount++; return Buffs[targetIndex].Count; }
     public void SetUnstoppable(int p, long durationMs) { UnstopMs[p] = durationMs; }
+    public bool IsUnstoppable(int p) { return UnstopMs[p] > 0 || DashUnstop[p]; }
     public void SetDashUnstoppable(int p, long durationMs) { DashUnstop[p] = durationMs > 0; }
     public bool IsDashUnstoppable(int p) { return DashUnstop[p]; }
     public void ClearDashUnstoppable(int p) { DashUnstop[p] = false; }
-    public void SetRangedBoost(int p, long durationMs, float dmgBonus, float speedBonus) { RangedDmgBonus[p] = dmgBonus; }
+    public void SetRangedBoost(int p, long durationMs, float dmgBonus, float speedBonus) { RangedDmgBonus[p] = dmgBonus; RangedSpeedBonus[p] = speedBonus; }
+    public void SetPowerLock(int p, long durationMs) { PowerLockMs[p] = durationMs; }
+    public void SetPowerLeak(int p, long durationMs, float stepPerSec) { PowerLeakMs[p] = durationMs; }
+    public bool BotIsPhysicalRanged(string botId) { return !string.IsNullOrEmpty(botId) && botId.IndexOf("arcee") >= 0; }
+    public bool BotHasRangedHeavy(string botId) { return !string.IsNullOrEmpty(botId) && botId.IndexOf("ironhide_cin") >= 0; }
+    public void Overlay(string msg) { }
     public void Log(string msg) { }
+}
+
+sealed class ContractProbeSkill : BotSkillBase
+{
+    public override string BotPrefix { get { return "probe_bot"; } }
+    public override string DisplayNameZh { get { return "契约探针"; } }
+
+    public int MissedEndCount = 0;
+    public int BlockEnterCount = 0;
+    public int OppBlockExitCount = 0;
+    public int SidestepCount = 0;
+    public int HitReactEnterCount = 0;
+    public int OppHitReactExitCount = 0;
+    public int OppSpecialCount = 0;
+    public int OppBuffAppliedCount = 0;
+    public int TestRollPostCount = 0;
+
+    public override void OnAttackEnded(SkillAttackEndContext ctx, ISkillBridge env)
+    {
+        if (ctx.IsMissed) MissedEndCount++;
+    }
+    public override bool OnTestRoll(SkillTestRollContext ctx, out bool rollResult, ISkillBridge env)
+    {
+        if (ctx.ModifierId == "probe_guaranteed") { rollResult = true; return true; }
+        rollResult = false; return false;
+    }
+    public override void OnTestRollPost(SkillTestRollContext ctx, bool rollResult, ISkillBridge env) { TestRollPostCount++; }
+    public override bool OnPowerGainRate(int p, ref float mult, ISkillBridge env) { mult *= 1.5f; return true; }
+    public override void OnBlockState(int p, bool entered, ISkillBridge env) { if (entered) BlockEnterCount++; }
+    public override void OnOpponentBlockState(int opp, bool entered, ISkillBridge env) { if (!entered) OppBlockExitCount++; }
+    public override void OnDodgeEnter(int p, bool isSidestep, ISkillBridge env) { if (isSidestep) SidestepCount++; }
+    public override void OnHitReactEnter(int p, ISkillBridge env) { HitReactEnterCount++; }
+    public override void OnOpponentHitReactExit(int v, ISkillBridge env) { OppHitReactExitCount++; }
+    public override void OnOpponentSpecialState(int opp, int sp, bool entered, ISkillBridge env) { if (entered) OppSpecialCount++; }
+    public override void OnOpponentBuffApplied(int opp, string modId, ISkillBridge env) { OppBuffAppliedCount++; }
+    public override bool OnReflectProj(int p, ref float reflectMod, ISkillBridge env) { reflectMod = 1.0f; return true; }
+    public override bool OnUnblockableCheck(int ap, out bool unblockable, ISkillBridge env) { unblockable = true; return true; }
+    public override bool OnProjectileSpeed(int p, bool isHeavy, ref float speedMult, ISkillBridge env) { speedMult *= 1.4f; return true; }
+    public override bool OnRangedPierceCheck(int p, int atkLevel, ISkillBridge env) { return atkLevel == 4; }
+    public override float OnFilterDamage(int tp, float finalDamage, ISkillBridge env) { return finalDamage * 0.5f; }
+    public override bool OnCritDamageMod(int ap, int atkLevel, ref float bonus, ISkillBridge env) { bonus += 0.35f; return true; }
 }
 
 static class Program
@@ -197,6 +324,59 @@ static class Program
         env.Rng.Enqueue(0.10f); // would pass, but already used once this fight
         disp.NotifySpecialState(0, 1, true);
         Assert(!env.HasBuff(0, "ironhide_sig_obliteration"), "Movie Ironhide: Obliteration strictly once per fight");
+
+        // === P0 + P1 CONTRACT PROBE TESTS ===
+        var pDisp = new TftfSkillDispatcher();
+        var probe = new ContractProbeSkill();
+        pDisp.Register(probe);
+        env = new MockSkillBridge();
+        env.BotIds[0] = "probe_bot_g1";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        pDisp.Bridge = env;
+
+        pDisp.NotifyAttackEnded(new SkillAttackEndContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsMissed = true });
+        Assert(probe.MissedEndCount == 1, "P0 Contract: OnAttackEnded(SkillAttackEndContext) delivers IsMissed");
+
+        bool rollRes;
+        var rollCtx = new SkillTestRollContext { ModifierId = "probe_guaranteed", OwnerBotId = env.BotIds[0], OwnerPlayerIndex = 0 };
+        bool rollHandled = pDisp.CheckTestRoll(rollCtx, out rollRes);
+        pDisp.NotifyTestRollPost(rollCtx, rollRes);
+        Assert(rollHandled && rollRes && probe.TestRollPostCount == 1, "P0 Contract: CheckTestRoll + NotifyTestRollPost work");
+
+        Assert(Math.Abs(pDisp.GetPowerGainRateMult(0) - 1.5f) < 0.001f, "P0 Contract: GetPowerGainRateMult scales power gain");
+
+        pDisp.NotifyBlockState(0, true);
+        pDisp.NotifyBlockState(1, false);
+        pDisp.NotifyDodgeEnter(0, true);
+        pDisp.NotifyHitReactEnter(0);
+        pDisp.NotifyHitReactExit(1);
+        pDisp.NotifySpecialState(1, 2, true);
+        pDisp.NotifyBuffApplied(1, "megatron_armor");
+        Assert(probe.BlockEnterCount == 1 && probe.OppBlockExitCount == 1 && probe.SidestepCount == 1 &&
+               probe.HitReactEnterCount == 1 && probe.OppHitReactExitCount == 1 &&
+               probe.OppSpecialCount == 1 && probe.OppBuffAppliedCount == 1,
+            "P0/P1 Contract: Block/Dodge/HitReact/OppSpecial/OppBuffApplied fan-out works");
+
+        float refl; bool unblk;
+        Assert(pDisp.CheckReflectProj(0, out refl) && refl > 0.5f &&
+               pDisp.CheckUnblockable(0, out unblk) && unblk &&
+               Math.Abs(pDisp.GetProjectileSpeedMult(0, true) - 1.4f) < 0.001f &&
+               pDisp.CheckRangedPierce(0, 4) &&
+               Math.Abs(pDisp.FilterDamage(0, 200f) - 100f) < 0.01f &&
+               Math.Abs(pDisp.GetCritDamageBonus(0, 1) - 0.35f) < 0.001f,
+            "P0/P1 Contract: Reflect/Unblockable/ProjSpeed/RangedPierce/FilterDamage/CritDmg work");
+
+        env.ApplyBuff(1, "test_armor_up", 6.0f);
+        string removedId;
+        Assert(Math.Abs(env.GetBuffDuration(1, "test_armor_up") - 6.0f) < 0.01f &&
+               env.DispelRandomBuffByCategory(1, false, true, out removedId) && removedId == "test_armor_up",
+            "P0 Contract: Buff duration tracking & DispelRandomBuffByCategory work");
+
+        env.Hp[0] = 500f;
+        env.Heal(0, 200f);
+        env.StunPlayer(1, 2.5f);
+        Assert(Math.Abs(env.GetHp(0) - 700f) < 0.01f && env.HasBuff(1, "gp_stun") && Math.Abs(env.StunSec[1] - 2.5f) < 0.01f,
+            "P0 Contract: Heal & StunPlayer work");
 
         Console.WriteLine(string.Format("\nSummary: {0} passed, {1} failed", _passed, _failed));
         Environment.Exit(_failed == 0 ? 0 : 1);

@@ -1,5 +1,7 @@
-// Unity Assembly-CSharp bridge connecting PlayerController / BattleArbiter to Tftf.Skills.TftfSkillDispatcher.
+// Unity Assembly-CSharp bridge connecting PlayerController / BattleArbiter / StatModifierController
+// to Tftf.Skills.TftfSkillDispatcher (P0 + P1 complete bridge).
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Tftf.Skills;
 
@@ -9,12 +11,27 @@ public sealed class UnitySkillBridge : ISkillBridge
 
     private readonly long[] _unstopEndMs = new long[2];
     private readonly long[] _dashUnstopEndMs = new long[2];
+    private readonly long[] _stunEndMs = new long[2];
+    private readonly long[] _powerLockEndMs = new long[2];
+    private readonly long[] _powerLeakEndMs = new long[2];
+    private readonly float[] _powerLeakStep = new float[2];
+    private readonly long[] _lastPowerLeakMs = new long[2];
     private readonly long[] _lastDashMs = new long[2];
-    private readonly Vector3[] _prevPos = new Vector3[2];
-    private readonly bool[] _hasPrevPos = new bool[2];
+    private readonly long[] _lastSidestepMs = new long[2];
+    private readonly long[] _lastBackdashMs = new long[2];
+    private readonly long[] _lastMeleeMs = new long[2];
+    private readonly long[] _blockEnterMs = new long[2];
+    private readonly int[] _currentAction = new int[2];
     private readonly long[] _rangedBoostEndMs = new long[2];
     private readonly float[] _rangedDmgBonus = new float[2];
+    private readonly float[] _rangedSpeedBonus = new float[2];
     private readonly int[] _spHitCount = new int[2];
+    private readonly int[] _lastSpecialIdx = new int[2];
+    private readonly int[] _lastHitIdx = new int[2];
+    private readonly bool[] _lastHitIsLast = new bool[2];
+    private readonly bool[] _lastHitIsRanged = new bool[2];
+    private readonly bool[] _lastHitIsHeavy = new bool[2];
+    private readonly bool[] _lastHitBlocked = new bool[2];
     private long _lastTickMs;
 
     private static void EnsureRegistered()
@@ -37,6 +54,18 @@ public sealed class UnitySkillBridge : ISkillBridge
         return -1;
     }
 
+    private static int MapAttackLevel(AttackLevel level)
+    {
+        if (level == AttackLevel.Light) return 1;
+        if (level == AttackLevel.Medium) return 2;
+        if (level == AttackLevel.Heavy) return 4;
+        if (level == AttackLevel.Ranged) return 8;
+        if (level == AttackLevel.Special1) return 16;
+        if (level == AttackLevel.Special2) return 32;
+        if (level == AttackLevel.Special3) return 64;
+        return 0;
+    }
+
     public static void OnFightStart()
     {
         EnsureRegistered();
@@ -44,14 +73,31 @@ public sealed class UnitySkillBridge : ISkillBridge
         {
             Instance._unstopEndMs[i] = 0;
             Instance._dashUnstopEndMs[i] = 0;
+            Instance._stunEndMs[i] = 0;
+            Instance._powerLockEndMs[i] = 0;
+            Instance._powerLeakEndMs[i] = 0;
+            Instance._powerLeakStep[i] = 0f;
+            Instance._lastPowerLeakMs[i] = 0;
             Instance._lastDashMs[i] = 0;
-            Instance._hasPrevPos[i] = false;
+            Instance._lastSidestepMs[i] = 0;
+            Instance._lastBackdashMs[i] = 0;
+            Instance._lastMeleeMs[i] = 0;
+            Instance._blockEnterMs[i] = 0;
+            Instance._currentAction[i] = 0;
             Instance._rangedBoostEndMs[i] = 0;
             Instance._rangedDmgBonus[i] = 0f;
+            Instance._rangedSpeedBonus[i] = 0f;
+            Instance._spHitCount[i] = 0;
+            Instance._lastSpecialIdx[i] = 0;
+            Instance._lastHitIdx[i] = 0;
+            Instance._lastHitIsLast[i] = false;
+            Instance._lastHitIsRanged[i] = false;
+            Instance._lastHitIsHeavy[i] = false;
+            Instance._lastHitBlocked[i] = false;
         }
         Instance._lastTickMs = 0;
         TftfSkillDispatcher.Shared.ResetFight();
-        // Start with 3 full power bars for Player 0 (testing convenience)
+        // Start with 3 full power bars for Player 0 during autotest/testing convenience
         var p0 = GetFighter(0);
         if (p0 != null && p0.Attributes != null)
             p0.ApplyManaGain(p0.Attributes.MaxMana);
@@ -64,7 +110,20 @@ public sealed class UnitySkillBridge : ISkillBridge
         long now = Instance.NowMs();
         if (now - Instance._lastTickMs < 33) return;
         Instance._lastTickMs = now;
-        // Track exact dash timestamps via OnAttackStart(actionType == 2) instead of position deltas
+
+        // Drive active power leaks (drain mana per 0.5s tick)
+        for (int i = 0; i < 2; i++)
+        {
+            if (Instance._powerLeakEndMs[i] > now && Instance._powerLeakStep[i] > 0f)
+            {
+                if (now - Instance._lastPowerLeakMs[i] >= 500)
+                {
+                    Instance._lastPowerLeakMs[i] = now;
+                    Instance.AddMana(i, -Instance._powerLeakStep[i] * 0.5f);
+                }
+            }
+        }
+
         TftfSkillDispatcher.Shared.Tick(now);
     }
 
@@ -74,6 +133,13 @@ public sealed class UnitySkillBridge : ISkillBridge
         if (idx < 0) return false;
         long now = Instance.NowMs();
         return (Instance._unstopEndMs[idx] > now) || (Instance._dashUnstopEndMs[idx] > now);
+    }
+
+    public static bool IsStunned(PlayerController pc)
+    {
+        int idx = GetFighterIndex(pc);
+        if (idx < 0) return false;
+        return Instance._stunEndMs[idx] > Instance.NowMs();
     }
 
     public static bool CheckEvade(PlayerController defender, HitData hitData, out bool shouldEvade)
@@ -95,21 +161,81 @@ public sealed class UnitySkillBridge : ISkillBridge
         return handled;
     }
 
+    public static bool CheckReflectProj(PlayerController defender, out float reflectMod)
+    {
+        EnsureRegistered();
+        reflectMod = 0f;
+        int tp = GetFighterIndex(defender);
+        if (tp < 0) return false;
+        return TftfSkillDispatcher.Shared.CheckReflectProj(tp, out reflectMod);
+    }
+
+    public static bool CheckRangedPierce(PlayerController defender, HitData hitData)
+    {
+        EnsureRegistered();
+        int tp = GetFighterIndex(defender);
+        if (tp < 0 || hitData == null) return false;
+        return TftfSkillDispatcher.Shared.CheckRangedPierce(tp, MapAttackLevel(hitData.AttackLevel));
+    }
+
+    public static bool CheckUnblockable(PlayerController attacker, out bool unblockable)
+    {
+        EnsureRegistered();
+        unblockable = false;
+        int ap = GetFighterIndex(attacker);
+        if (ap < 0) return false;
+        return TftfSkillDispatcher.Shared.CheckUnblockable(ap, out unblockable);
+    }
+
     public static float GetCritChanceBonus(PlayerController attacker, HitData hitData)
     {
         EnsureRegistered();
         int ap = GetFighterIndex(attacker);
         if (ap < 0 || hitData == null) return 0f;
-        int atkLevel = 1;
-        if (hitData.AttackLevel == AttackLevel.Medium) atkLevel = 2;
-        else if (hitData.AttackLevel == AttackLevel.Heavy) atkLevel = 4;
-        else if (hitData.AttackLevel == AttackLevel.Special1) atkLevel = 16;
-        else if (hitData.AttackLevel == AttackLevel.Special2) atkLevel = 32;
-        else if (hitData.AttackLevel == AttackLevel.Special3) atkLevel = 64;
+        int atkLevel = MapAttackLevel(hitData.AttackLevel);
+        if (atkLevel == 0) atkLevel = 1;
         int hitIdx = hitData.HitIndex;
         if (atkLevel >= 16 && hitIdx < Instance._spHitCount[ap]) hitIdx = Instance._spHitCount[ap];
         bool isLastHit = hitData.DeathBlow || hitData.AttackLevel == AttackLevel.Heavy;
         return TftfSkillDispatcher.Shared.GetCritChanceBonus(ap, atkLevel, hitIdx, isLastHit);
+    }
+
+    public static float GetCritDamageBonus(PlayerController attacker, HitData hitData)
+    {
+        EnsureRegistered();
+        int ap = GetFighterIndex(attacker);
+        if (ap < 0 || hitData == null) return 0f;
+        return TftfSkillDispatcher.Shared.GetCritDamageBonus(ap, MapAttackLevel(hitData.AttackLevel));
+    }
+
+    public static float GetPowerGainRateMult(PlayerController pc)
+    {
+        EnsureRegistered();
+        int idx = GetFighterIndex(pc);
+        if (idx < 0) return 1.0f;
+        if (Instance._powerLockEndMs[idx] > Instance.NowMs()) return 0f;
+        return TftfSkillDispatcher.Shared.GetPowerGainRateMult(idx);
+    }
+
+    public static float GetProjectileSpeedMult(PlayerController owner, HitData hitData)
+    {
+        EnsureRegistered();
+        int idx = GetFighterIndex(owner);
+        if (idx < 0) return 1.0f;
+        bool isHeavy = hitData != null && hitData.AttackLevel == AttackLevel.Heavy;
+        float mult = TftfSkillDispatcher.Shared.GetProjectileSpeedMult(idx, isHeavy);
+        if (Instance._rangedBoostEndMs[idx] > Instance.NowMs() && Instance._rangedSpeedBonus[idx] > 0f)
+            mult *= (1.0f + Instance._rangedSpeedBonus[idx]);
+        return mult;
+    }
+
+    public static float FilterDamage(PlayerController target, float amount)
+    {
+        EnsureRegistered();
+        int tp = GetFighterIndex(target);
+        if (tp < 0 || amount <= 0f) return amount;
+        float filtered = TftfSkillDispatcher.Shared.FilterDamage(tp, amount);
+        return filtered < 0f ? 0f : filtered;
     }
 
     public static void OnHitConnected(PlayerController attacker, PlayerController target, HitData hitData, HitResultData result, bool isBlocked, bool isCrit)
@@ -127,11 +253,19 @@ public sealed class UnitySkillBridge : ISkillBridge
         bool isRanged = (hitData.AttackType & AttackType.Ranged) != 0;
         bool isMelee = (hitData.AttackType & AttackType.Melee) != 0;
         bool isHeavy = hitData.AttackLevel == AttackLevel.Heavy;
+        int actionType = MapAttackLevel(hitData.AttackLevel);
 
         // Apply active ranged boost (e.g. Arcee SP1)
         float dmg = result.Damage;
         if (isRanged && Instance._rangedBoostEndMs[ap] > Instance.NowMs() && Instance._rangedDmgBonus[ap] > 0f)
             dmg *= (1.0f + Instance._rangedDmgBonus[ap]);
+
+        // Apply dynamic crit damage bonus if crit
+        if (isCrit)
+        {
+            float critDmgBonus = TftfSkillDispatcher.Shared.GetCritDamageBonus(ap, actionType);
+            if (critDmgBonus > 0f) dmg *= (1.0f + critDmgBonus);
+        }
 
         int hitIdx = hitData.HitIndex;
         if (spIdx > 0)
@@ -139,6 +273,14 @@ public sealed class UnitySkillBridge : ISkillBridge
             if (hitIdx < Instance._spHitCount[ap]) hitIdx = Instance._spHitCount[ap];
             Instance._spHitCount[ap]++;
         }
+
+        bool isLastHit = hitData.DeathBlow || isHeavy;
+        Instance._lastSpecialIdx[ap] = spIdx;
+        Instance._lastHitIdx[ap] = hitIdx;
+        Instance._lastHitIsLast[ap] = isLastHit;
+        Instance._lastHitIsRanged[ap] = isRanged;
+        Instance._lastHitIsHeavy[ap] = isHeavy;
+        Instance._lastHitBlocked[ap] = isBlocked;
 
         var ctx = new SkillHitContext
         {
@@ -148,9 +290,12 @@ public sealed class UnitySkillBridge : ISkillBridge
             TargetBotId = Instance.GetBotId(tp),
             BaseDamage = dmg,
             ModifiedDamage = dmg,
+            ArmorPenetration = 0f,
+            HitFlags = (uint)result.Flags,
+            ActionType = actionType,
             SpecialIndex = spIdx,
             HitIndex = hitIdx,
-            IsLastHit = hitData.DeathBlow || isHeavy,
+            IsLastHit = isLastHit,
             IsHeavy = isHeavy,
             IsRanged = isRanged,
             IsMelee = isMelee,
@@ -158,6 +303,11 @@ public sealed class UnitySkillBridge : ISkillBridge
             IsBlocked = isBlocked
         };
         TftfSkillDispatcher.Shared.NotifyHitConnected(ctx);
+        if (ctx.ArmorPenetration > 0f && target.Attributes != null && target.Attributes.ArmorRating > 0f)
+        {
+            float penBonus = Mathf.Clamp(ctx.ArmorPenetration, 0f, 1.0f) * 0.25f;
+            ctx.ModifiedDamage *= (1.0f + penBonus);
+        }
         result.Damage = ctx.ModifiedDamage;
         if (TftfAutotest.IsActive)
         {
@@ -176,7 +326,11 @@ public sealed class UnitySkillBridge : ISkillBridge
         int idx = GetFighterIndex(pc);
         if (idx >= 0)
         {
-            if (entered) Instance._spHitCount[idx] = 0;
+            if (entered)
+            {
+                Instance._spHitCount[idx] = 0;
+                Instance._currentAction[idx] = spLevel == 1 ? 16 : (spLevel == 2 ? 32 : 64);
+            }
             TftfSkillDispatcher.Shared.NotifySpecialState(idx, spLevel, entered);
         }
     }
@@ -187,7 +341,10 @@ public sealed class UnitySkillBridge : ISkillBridge
         int idx = GetFighterIndex(pc);
         if (idx >= 0)
         {
-            if (actionType == 2) Instance._lastDashMs[idx] = Instance.NowMs();
+            long now = Instance.NowMs();
+            Instance._currentAction[idx] = actionType;
+            if (actionType == 2) Instance._lastDashMs[idx] = now;
+            if (actionType == 1 || actionType == 2 || actionType == 4) Instance._lastMeleeMs[idx] = now;
             TftfSkillDispatcher.Shared.NotifyAttackStart(idx, actionType);
         }
     }
@@ -199,12 +356,147 @@ public sealed class UnitySkillBridge : ISkillBridge
         if (idx >= 0) TftfSkillDispatcher.Shared.NotifyAttackEnded(idx, attackLevel);
     }
 
+    public static void OnAttackEnded(PlayerController attacker, HitResultData data)
+    {
+        EnsureRegistered();
+        int ap = GetFighterIndex(attacker);
+        if (ap < 0 || data == null) return;
+        int tp = 1 - ap;
+        uint flags = (uint)data.Flags;
+        bool hasLand = (flags & (HitResultFlagBits.Hit | HitResultFlagBits.Blocked | HitResultFlagBits.Cancelled | HitResultFlagBits.Reflected)) != 0;
+        bool hasMiss = (flags & (HitResultFlagBits.Missed | HitResultFlagBits.Evaded | HitResultFlagBits.Avoided | HitResultFlagBits.Invulnerable)) != 0;
+        var ctx = new SkillAttackEndContext
+        {
+            AttackerIndex = ap,
+            TargetIndex = tp,
+            AttackerBotId = Instance.GetBotId(ap),
+            TargetBotId = Instance.GetBotId(tp),
+            EventId = data.Id,
+            AttackLevel = MapAttackLevel(data.AttackLevel),
+            HitIndex = data.HitIndex,
+            AttackCount = data.AttackCount,
+            Flags = flags,
+            IsLastHit = (flags & HitResultFlagBits.LastHit) != 0,
+            IsMissed = !hasLand && hasMiss,
+            Damage = data.Damage
+        };
+        TftfSkillDispatcher.Shared.NotifyAttackEnded(ctx);
+    }
+
+    public static void OnBlockState(PlayerController pc, bool entered)
+    {
+        EnsureRegistered();
+        int idx = GetFighterIndex(pc);
+        if (idx >= 0)
+        {
+            Instance._blockEnterMs[idx] = entered ? Instance.NowMs() : 0;
+            TftfSkillDispatcher.Shared.NotifyBlockState(idx, entered);
+        }
+    }
+
+    public static void OnDodgeEnter(PlayerController pc, bool isSidestep)
+    {
+        EnsureRegistered();
+        int idx = GetFighterIndex(pc);
+        if (idx >= 0)
+        {
+            long now = Instance.NowMs();
+            if (isSidestep) Instance._lastSidestepMs[idx] = now;
+            else Instance._lastBackdashMs[idx] = now;
+            TftfSkillDispatcher.Shared.NotifyDodgeEnter(idx, isSidestep);
+        }
+    }
+
+    public static void OnHitReactEnter(PlayerController pc)
+    {
+        EnsureRegistered();
+        int idx = GetFighterIndex(pc);
+        if (idx >= 0) TftfSkillDispatcher.Shared.NotifyHitReactEnter(idx);
+    }
+
+    public static void OnHitReactExit(PlayerController pc)
+    {
+        EnsureRegistered();
+        int idx = GetFighterIndex(pc);
+        if (idx >= 0) TftfSkillDispatcher.Shared.NotifyHitReactExit(idx);
+    }
+
+    public static bool CheckBuffGate(PlayerController targetPc, string modId)
+    {
+        EnsureRegistered();
+        int tp = GetFighterIndex(targetPc);
+        if (tp < 0 || string.IsNullOrEmpty(modId)) return true;
+        int ap = 1 - tp;
+        var ctx = new SkillBuffGateContext
+        {
+            ModifierId = modId,
+            TargetPlayerIndex = tp,
+            CurrentSpecialIndex = Instance._lastSpecialIdx[ap],
+            LastHitIndex = Instance._lastHitIdx[ap],
+            CurrentHitIsLast = Instance._lastHitIsLast[ap],
+            LastHitBlocked = Instance._lastHitBlocked[ap],
+            AllowApplication = true
+        };
+        if (TftfSkillDispatcher.Shared.CheckBuffGate(ctx))
+            return ctx.AllowApplication;
+        return true;
+    }
+
     public static void OnBuffApplied(PlayerController targetPc, string modId)
     {
         EnsureRegistered();
         int idx = GetFighterIndex(targetPc);
         if (idx >= 0 && !string.IsNullOrEmpty(modId))
             TftfSkillDispatcher.Shared.NotifyBuffApplied(idx, modId);
+    }
+
+    public static bool CheckTestRoll(StatModifier statMod, float roll, float chance, out bool rollResult)
+    {
+        EnsureRegistered();
+        rollResult = false;
+        if (statMod == null || statMod.Modifier == null || statMod.Owner == null) return false;
+        var ownerPc = statMod.Owner.GetComponent<PlayerController>();
+        int ownerIdx = GetFighterIndex(ownerPc);
+        if (ownerIdx < 0) return false;
+        var ctx = new SkillTestRollContext
+        {
+            ModifierId = statMod.Modifier.ID,
+            OwnerBotId = Instance.GetBotId(ownerIdx),
+            OwnerPlayerIndex = ownerIdx,
+            TargetPlayerIndex = 1 - ownerIdx,
+            CurrentSpecialIndex = Instance._lastSpecialIdx[ownerIdx],
+            LastHitIndex = Instance._lastHitIdx[ownerIdx],
+            CurrentHitIsLast = Instance._lastHitIsLast[ownerIdx],
+            IsRanged = Instance._lastHitIsRanged[ownerIdx],
+            IsHeavy = Instance._lastHitIsHeavy[ownerIdx],
+            Roll = roll,
+            Chance = chance
+        };
+        return TftfSkillDispatcher.Shared.CheckTestRoll(ctx, out rollResult);
+    }
+
+    public static void NotifyTestRollPost(StatModifier statMod, float roll, float chance, bool rollResult)
+    {
+        EnsureRegistered();
+        if (statMod == null || statMod.Modifier == null || statMod.Owner == null) return;
+        var ownerPc = statMod.Owner.GetComponent<PlayerController>();
+        int ownerIdx = GetFighterIndex(ownerPc);
+        if (ownerIdx < 0) return;
+        var ctx = new SkillTestRollContext
+        {
+            ModifierId = statMod.Modifier.ID,
+            OwnerBotId = Instance.GetBotId(ownerIdx),
+            OwnerPlayerIndex = ownerIdx,
+            TargetPlayerIndex = 1 - ownerIdx,
+            CurrentSpecialIndex = Instance._lastSpecialIdx[ownerIdx],
+            LastHitIndex = Instance._lastHitIdx[ownerIdx],
+            CurrentHitIsLast = Instance._lastHitIsLast[ownerIdx],
+            IsRanged = Instance._lastHitIsRanged[ownerIdx],
+            IsHeavy = Instance._lastHitIsHeavy[ownerIdx],
+            Roll = roll,
+            Chance = chance
+        };
+        TftfSkillDispatcher.Shared.NotifyTestRollPost(ctx, rollResult);
     }
 
     // === ISkillBridge implementation ===
@@ -220,9 +512,46 @@ public sealed class UnitySkillBridge : ISkillBridge
         return bp != null && bp.Character != null ? bp.Character : "";
     }
 
+    public int GetBotClass(int playerIndex)
+    {
+        var f = GetFighter(playerIndex);
+        if (f == null || f.Attributes == null) return BotClassMask.None;
+        string name = f.Attributes.Class.ToString().ToLowerInvariant();
+        if (name.IndexOf("braw") >= 0) return BotClassMask.Brawler;
+        if (name.IndexOf("tact") >= 0) return BotClassMask.Tactician;
+        if (name.IndexOf("scou") >= 0) return BotClassMask.Scout;
+        if (name.IndexOf("demo") >= 0) return BotClassMask.Demolition;
+        if (name.IndexOf("warr") >= 0) return BotClassMask.Warrior;
+        if (name.IndexOf("tech") >= 0) return BotClassMask.Tech;
+        return BotClassMask.None;
+    }
+
+    public string GetBotFaction(int playerIndex)
+    {
+        string bid = GetBotId(playerIndex).ToLowerInvariant();
+        if (bid.IndexOf("megatron") >= 0 || bid.IndexOf("starscream") >= 0 || bid.IndexOf("soundwave") >= 0 ||
+            bid.IndexOf("shockwave") >= 0 || bid.IndexOf("barricade") >= 0 || bid.IndexOf("bonecrusher") >= 0 ||
+            bid.IndexOf("motormaster") >= 0 || bid.IndexOf("ramjet") >= 0 || bid.IndexOf("thundercracker") >= 0 ||
+            bid.IndexOf("skywarp") >= 0 || bid.IndexOf("galvatron") >= 0 || bid.IndexOf("cyclonus") >= 0 ||
+            bid.IndexOf("bludgeon") >= 0 || bid.IndexOf("blackout") >= 0 || bid.IndexOf("grindor") >= 0 ||
+            bid.IndexOf("mixmaster") >= 0 || bid.IndexOf("nemesis") >= 0 || bid.IndexOf("waspinator") >= 0 ||
+            bid.IndexOf("scorponok") >= 0 || bid.IndexOf("tantrum") >= 0 || bid.IndexOf("kickback") >= 0 ||
+            bid.IndexOf("slipstream") >= 0 || bid.IndexOf("deadend") >= 0 || bid.IndexOf("dragstrip") >= 0 ||
+            bid.IndexOf("breakdown") >= 0 || bid.IndexOf("swindle") >= 0 || bid.IndexOf("onslaught") >= 0 ||
+            bid.IndexOf("dirge") >= 0 || bid.IndexOf("blitzwing") >= 0 || bid.IndexOf("necrotronus") >= 0 ||
+            bid.IndexOf("soundblaster") >= 0 || bid.IndexOf("acidstorm") >= 0 || bid.IndexOf("sunstorm") >= 0 ||
+            bid.IndexOf("ionstorm") >= 0 || bid.IndexOf("novastorm") >= 0 || bid.IndexOf("bitstream") >= 0 ||
+            bid.IndexOf("hotlink") >= 0)
+            return "decepticon";
+        return "autobot";
+    }
+
     public float GetHp(int p) { var f = GetFighter(p); return f != null && f.Attributes != null ? f.Attributes.Health : 0f; }
+    public float GetMaxHp(int p) { var f = GetFighter(p); return f != null && f.Attributes != null ? f.Attributes.MaxHealth : 0f; }
     public float GetHpRatio(int p) { var f = GetFighter(p); return f != null && f.Attributes != null ? f.Attributes.NormalizedHealth : 0f; }
     public float GetAttack(int p) { var f = GetFighter(p); return f != null && f.Attributes != null ? f.Attributes.Attack : 0f; }
+    public float GetMana(int p) { var f = GetFighter(p); return f != null && f.Attributes != null ? f.Attributes.NormalizedMana * 3.0f : 0f; }
+    public float GetTotalCritChance(int p) { var f = GetFighter(p); return f != null && f.Attributes != null ? f.Attributes.GetCritChance(0f) : 0f; }
 
     public float GetOpponentDistance(int p)
     {
@@ -232,35 +561,68 @@ public sealed class UnitySkillBridge : ISkillBridge
     }
 
     public long GetLastDashMs(int p) { return (p >= 0 && p < 2) ? _lastDashMs[p] : 0; }
+    public long GetLastSidestepMs(int p) { return (p >= 0 && p < 2) ? _lastSidestepMs[p] : 0; }
+    public long GetLastBackdashMs(int p) { return (p >= 0 && p < 2) ? _lastBackdashMs[p] : 0; }
+    public long GetLastMeleeMs(int p) { return (p >= 0 && p < 2) ? _lastMeleeMs[p] : 0; }
+    public long GetBlockEnterMs(int p) { return (p >= 0 && p < 2) ? _blockEnterMs[p] : 0; }
+
     public bool IsInMeleeRange(int p) { return GetOpponentDistance(p) < 4.0f; }
-    public bool IsInCombo(int p) { return false; }
-    public bool IsDashAttacking(int p) { return false; }
-    public int GetComboLightIndex(int p) { return 0; }
-    public int GetComboMediumIndex(int p) { return 0; }
+    public bool IsInCombo(int p) { var f = GetFighter(p); return f != null && (f.LightAttackIndex != 0 || f.MediumAttackIndex != 0); }
+    public bool IsDashAttacking(int p) { var f = GetFighter(p); return f != null && f.IsDashAttacking; }
+    public bool IsAttacking(int p) { var f = GetFighter(p); return f != null && f.IsAttacking; }
+    public bool IsMeleeAttacking(int p) { var f = GetFighter(p); return f != null && f.IsCurrentState("Attack"); }
+    public bool IsHeavyAttacking(int p) { var f = GetFighter(p); return f != null && f.IsHeavyAttacking; }
+    public bool IsSpecialAttacking(int p) { var f = GetFighter(p); return f != null && f.IsSpecialAttacking; }
+    public bool IsDashing(int p) { var f = GetFighter(p); return f != null && f.IsDashing; }
+    public bool IsHitReacting(int p) { var f = GetFighter(p); return f != null && f.IsCurrentState("HitReact"); }
+    public int GetCurrentAction(int p) { return (p >= 0 && p < 2) ? _currentAction[p] : 0; }
+    public int GetComboLightIndex(int p) { var f = GetFighter(p); return f != null ? f.LightAttackIndex : 0; }
+    public int GetComboMediumIndex(int p) { var f = GetFighter(p); return f != null ? f.MediumAttackIndex : 0; }
 
     public void AddMana(int p, float delta)
     {
         var f = GetFighter(p);
         if (f != null && f.Attributes != null)
         {
+            if (delta > 0f && _powerLockEndMs[p] > NowMs()) return;
             float perBar = f.Attributes.MaxMana > 0f ? (f.Attributes.MaxMana / 3.0f) : 300f;
             f.ApplyManaGain(delta * perBar);
         }
     }
-    public void DealDamage(int p, float amount) { var f = GetFighter(p); if (f != null && amount > 0f) f.ApplyDamage(amount, knockoutIfDead: false); }
+
+    public void Heal(int p, float amount)
+    {
+        var f = GetFighter(p);
+        if (f != null && amount > 0f) f.ApplyHealing(amount);
+    }
+
+    public void DealDamage(int p, float amount)
+    {
+        var f = GetFighter(p);
+        if (f != null && amount > 0f) f.ApplyDamage(amount, knockoutIfDead: false);
+    }
+
+    public void StunPlayer(int targetIndex, float durationSec)
+    {
+        if (targetIndex < 0 || targetIndex > 1 || durationSec <= 0f) return;
+        long endMs = NowMs() + (long)(durationSec * 1000f);
+        if (endMs > _stunEndMs[targetIndex]) _stunEndMs[targetIndex] = endMs;
+        ApplyBuff(targetIndex, "gp_stun", durationSec);
+    }
 
     public void ApplyBuff(int p, string modId, float duration = 0f)
     {
         if (string.IsNullOrEmpty(modId)) return;
+        bool useDur = duration > 0f || duration < 0f;
         int before = CountBuffs(p, modId);
         var f = GetFighter(p);
         if (f != null && f.StatModifierController != null)
-            f.StatModifierController.ApplyStatModifier(modId);
+            f.StatModifierController.ApplyStatModifier(modId, true, useDur, duration);
         if (CountBuffs(p, modId) == before)
         {
             var opp = GetFighter(1 - p);
             if (opp != null && opp.StatModifierController != null)
-                opp.StatModifierController.ApplyStatModifier(modId);
+                opp.StatModifierController.ApplyStatModifier(modId, true, useDur, duration);
         }
     }
 
@@ -268,21 +630,53 @@ public sealed class UnitySkillBridge : ISkillBridge
     {
         var f = GetFighter(p);
         if (f == null || f.BuffsController == null || string.IsNullOrEmpty(modId)) return false;
-        return f.BuffsController.HasBuffWithId(modId) || f.BuffsController.HasBuff(modId);
+        if (f.BuffsController.HasBuffWithId(modId) || f.BuffsController.HasBuff(modId)) return true;
+        var list = f.BuffsController.Buffs;
+        if (list != null)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                var b = list[i];
+                if (b != null && ((b.ID != null && b.ID.IndexOf(modId, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                                  (b.BuffType != null && b.BuffType.IndexOf(modId, StringComparison.OrdinalIgnoreCase) >= 0)))
+                    return true;
+            }
+        }
+        return false;
     }
 
     public int CountBuffs(int p, string modId)
     {
         var f = GetFighter(p);
-        if (f == null || f.BuffsController == null || f.BuffsController.Buffs == null) return 0;
+        if (f == null || f.BuffsController == null || f.BuffsController.Buffs == null || string.IsNullOrEmpty(modId)) return 0;
         int count = 0;
         var list = f.BuffsController.Buffs;
         for (int i = 0; i < list.Count; i++)
         {
             var b = list[i];
-            if (b != null && (b.ID == modId || b.BuffType == modId)) count++;
+            if (b != null && ((b.ID != null && (b.ID == modId || b.ID.IndexOf(modId, StringComparison.OrdinalIgnoreCase) >= 0)) ||
+                              (b.BuffType != null && b.BuffType == modId)))
+                count++;
         }
         return count;
+    }
+
+    public float GetBuffDuration(int p, string buffIdSubstr)
+    {
+        var f = GetFighter(p);
+        if (f == null || f.BuffsController == null || f.BuffsController.Buffs == null || string.IsNullOrEmpty(buffIdSubstr)) return 0f;
+        float maxRem = 0f;
+        var list = f.BuffsController.Buffs;
+        for (int i = 0; i < list.Count; i++)
+        {
+            var b = list[i];
+            if (b != null && ((b.ID != null && b.ID.IndexOf(buffIdSubstr, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                              (b.BuffType != null && b.BuffType.IndexOf(buffIdSubstr, StringComparison.OrdinalIgnoreCase) >= 0)))
+            {
+                if (b.TimeRemaining > maxRem) maxRem = b.TimeRemaining;
+            }
+        }
+        return maxRem;
     }
 
     public void ConsumeBuff(int p, string modId, int count)
@@ -292,7 +686,106 @@ public sealed class UnitySkillBridge : ISkillBridge
             f.BuffsController.RemoveBuffsByID(modId, count);
     }
 
+    public bool IsBurning(int p)
+    {
+        return HasBuff(p, "dmg_burn") || HasBuff(p, "burn");
+    }
+
+    private static bool MatchesDispelMask(Buff b, int mask)
+    {
+        if (b == null || b.ModType != BuffModTypes.buff) return false;
+        if (mask == DispelMask.All) return true;
+        string id = (b.ID ?? "").ToLowerInvariant();
+        string tp = (b.BuffType ?? "").ToLowerInvariant();
+        if ((mask & DispelMask.Melee) != 0 && (tp.IndexOf("attack") >= 0 || tp.IndexOf("melee") >= 0 || id.IndexOf("melee") >= 0 || id.IndexOf("atk") >= 0)) return true;
+        if ((mask & DispelMask.Armor) != 0 && (tp.IndexOf("armor") >= 0 || id.IndexOf("armor") >= 0)) return true;
+        if ((mask & DispelMask.Crit) != 0 && (tp.IndexOf("crit") >= 0 || id.IndexOf("crit") >= 0)) return true;
+        if ((mask & DispelMask.Power) != 0 && (tp.IndexOf("power") >= 0 || id.IndexOf("power") >= 0)) return true;
+        if ((mask & DispelMask.Unstoppable) != 0 && (tp.IndexOf("unstop") >= 0 || id.IndexOf("unstop") >= 0)) return true;
+        return false;
+    }
+
+    public bool DispelRandomBuffByCategory(int targetIndex, bool dispelMelee, bool dispelArmor, out string removedId)
+    {
+        int mask = 0;
+        if (dispelMelee) mask |= DispelMask.Melee;
+        if (dispelArmor) mask |= DispelMask.Armor;
+        if (mask == 0) mask = DispelMask.All;
+        return DispelRandomBuffByMask(targetIndex, mask, out removedId);
+    }
+
+    public bool DispelRandomBuffByMask(int targetIndex, int mask, out string removedId)
+    {
+        removedId = "";
+        var f = GetFighter(targetIndex);
+        if (f == null || f.BuffsController == null || f.BuffsController.Buffs == null) return false;
+        var candidates = new List<string>();
+        var list = f.BuffsController.Buffs;
+        for (int i = 0; i < list.Count; i++)
+        {
+            if (MatchesDispelMask(list[i], mask) && !string.IsNullOrEmpty(list[i].ID))
+                candidates.Add(list[i].ID);
+        }
+        if (candidates.Count == 0) return false;
+        int pick = Mathf.Clamp((int)(RandomFloat() * candidates.Count), 0, candidates.Count - 1);
+        removedId = candidates[pick];
+        f.BuffsController.RemoveBuffsByID(removedId, 1);
+        return true;
+    }
+
+    public int DispelAllArmorBuffs(int targetIndex)
+    {
+        int removed = 0;
+        string id;
+        while (DispelRandomBuffByMask(targetIndex, DispelMask.Armor, out id) && removed < 32)
+            removed++;
+        return removed;
+    }
+
+    public int RefreshTargetDebuffs(int targetIndex)
+    {
+        var f = GetFighter(targetIndex);
+        if (f == null || f.BuffsController == null || f.BuffsController.Buffs == null) return 0;
+        int debuffs = 0;
+        var list = f.BuffsController.Buffs;
+        for (int i = 0; i < list.Count; i++)
+            if (list[i] != null && list[i].ModType == BuffModTypes.debuff) debuffs++;
+        if (debuffs > 0) f.BuffsController.RefreshBuffs(BuffModTypes.debuff);
+        return debuffs;
+    }
+
+    public int ModifyActiveDots(int targetIndex, float dmgMult, float remDurMult)
+    {
+        var f = GetFighter(targetIndex);
+        if (f == null || f.BuffsController == null || f.BuffsController.Buffs == null) return 0;
+        int modified = 0;
+        var list = f.BuffsController.Buffs;
+        for (int i = 0; i < list.Count; i++)
+        {
+            var b = list[i];
+            if (b != null && b.BuffType != null && b.BuffType.StartsWith("dmg_", StringComparison.OrdinalIgnoreCase))
+            {
+                if (dmgMult > 0f) b.Amount *= dmgMult;
+                if (remDurMult > 0f && b.Duration > 0f)
+                {
+                    float rem = b.TimeRemaining;
+                    b.Duration = b.TimeElapsed + rem * remDurMult;
+                }
+                modified++;
+            }
+        }
+        return modified;
+    }
+
     public void SetUnstoppable(int p, long durationMs) { if (p >= 0 && p < 2) _unstopEndMs[p] = durationMs > 0 ? NowMs() + durationMs : 0; }
+    public bool IsUnstoppable(int p)
+    {
+        if (p < 0 || p > 1) return false;
+        long now = NowMs();
+        if (_unstopEndMs[p] > now || _dashUnstopEndMs[p] > now) return true;
+        var f = GetFighter(p);
+        return f != null && f.Attributes != null && f.Attributes.Unstoppable;
+    }
     public void SetDashUnstoppable(int p, long durationMs) { if (p >= 0 && p < 2) _dashUnstopEndMs[p] = durationMs > 0 ? NowMs() + durationMs : 0; }
     public bool IsDashUnstoppable(int p) { return p >= 0 && p < 2 && _dashUnstopEndMs[p] > NowMs(); }
     public void ClearDashUnstoppable(int p) { if (p >= 0 && p < 2) _dashUnstopEndMs[p] = 0; }
@@ -302,7 +795,44 @@ public sealed class UnitySkillBridge : ISkillBridge
         if (p < 0 || p > 1) return;
         _rangedBoostEndMs[p] = NowMs() + durationMs;
         _rangedDmgBonus[p] = dmgBonus;
+        _rangedSpeedBonus[p] = speedBonus;
     }
 
+    public void SetPowerLock(int targetIndex, long durationMs)
+    {
+        if (targetIndex < 0 || targetIndex > 1) return;
+        _powerLockEndMs[targetIndex] = durationMs > 0 ? NowMs() + durationMs : 0;
+    }
+
+    public void SetPowerLeak(int targetIndex, long durationMs, float stepPerSec)
+    {
+        if (targetIndex < 0 || targetIndex > 1) return;
+        long now = NowMs();
+        _powerLeakEndMs[targetIndex] = durationMs > 0 ? now + durationMs : 0;
+        _powerLeakStep[targetIndex] = stepPerSec;
+        _lastPowerLeakMs[targetIndex] = now;
+    }
+
+    public bool BotIsPhysicalRanged(string botId)
+    {
+        if (string.IsNullOrEmpty(botId)) return false;
+        string b = botId.ToLowerInvariant();
+        return b.IndexOf("hound") >= 0 || b.IndexOf("ironhide_cin") >= 0 || b.IndexOf("barricade") >= 0 ||
+               b.IndexOf("blackout") >= 0 || b.IndexOf("grindor") >= 0 || b.IndexOf("mixmaster") >= 0 ||
+               b.IndexOf("bumblebee_cin") >= 0 || b.IndexOf("sideswipe") >= 0 || b.IndexOf("prowl") >= 0 ||
+               b.IndexOf("drift") >= 0 || b.IndexOf("arcee") >= 0 || b.IndexOf("chromia") >= 0;
+    }
+
+    public bool BotHasRangedHeavy(string botId)
+    {
+        if (string.IsNullOrEmpty(botId)) return false;
+        string b = botId.ToLowerInvariant();
+        return b.IndexOf("ironhide_cin") >= 0 || b.IndexOf("hound") >= 0 || b.IndexOf("mixmaster") >= 0 ||
+               b.IndexOf("shockwave") >= 0 || b.IndexOf("megatron_cin") >= 0 || b.IndexOf("galvatron") >= 0 ||
+               b.IndexOf("blaster") >= 0 || b.IndexOf("soundwave") >= 0 || b.IndexOf("soundblaster") >= 0 ||
+               b.IndexOf("waspinator") >= 0 || b.IndexOf("jetfire") >= 0 || b.IndexOf("ramjet") >= 0;
+    }
+
+    public void Overlay(string message) { Debug.Log("[TFTFSKILL_HUD] " + message); }
     public void Log(string message) { Debug.Log("[TFTFSKILL] " + message); }
 }

@@ -1776,12 +1776,68 @@ def apply(assets: Path):
                "P_SKILL1d PlayerController GetCritChanceBonus hook")
     replace_in(main, "PlayerController.cs",
                "\t\t\tAttributes.ApplyDamage(amount);\n\t\t\tif (Attributes.NormalizedHealth <= 0f && knockoutIfDead && !TftfNetGlue.HoldKnockout(this))",
-               "\t\t\tAttributes.ApplyDamage(amount);\n\t\t\tTftfAutotest.ClampInvincibleHealth(this, amount);\n\t\t\tif (Attributes.NormalizedHealth <= 0f && knockoutIfDead && !TftfNetGlue.HoldKnockout(this))",
-               "P_SKILL1e PlayerController ClampInvincibleHealth hook")
+               "\t\t\tamount = UnitySkillBridge.FilterDamage(this, amount);\n\t\t\tAttributes.ApplyDamage(amount);\n\t\t\tTftfAutotest.ClampInvincibleHealth(this, amount);\n\t\t\tif (Attributes.NormalizedHealth <= 0f && knockoutIfDead && !TftfNetGlue.HoldKnockout(this))",
+               "P_SKILL1e PlayerController FilterDamage + ClampInvincibleHealth hook")
+    replace_in(main, "PlayerController.cs",
+               "\t\tif ((result.Flags & HitResultFlags.Projectile) != 0 && Attributes.ReflectProjectileModifier > 0f)\n\t\t{\n\t\t\tresult.Flags |= HitResultFlags.Invulnerable | HitResultFlags.Reflected;\n\t\t\treturn;\n\t\t}",
+               "\t\tif ((hitData.AttackType & AttackType.Ranged) != 0 && UnitySkillBridge.CheckRangedPierce(this, hitData))\n\t\t{\n\t\t\tresult.Flags |= HitResultFlags.Invulnerable | HitResultFlags.Avoided;\n\t\t\treturn;\n\t\t}\n\t\tfloat skillReflectMod;\n\t\tbool skillReflect = UnitySkillBridge.CheckReflectProj(this, out skillReflectMod);\n\t\tif ((result.Flags & HitResultFlags.Projectile) != 0 && (Attributes.ReflectProjectileModifier > 0f || (skillReflect && skillReflectMod > 0f)))\n\t\t{\n\t\t\tresult.Flags |= HitResultFlags.Invulnerable | HitResultFlags.Reflected;\n\t\t\treturn;\n\t\t}",
+               "P_SKILL1f PlayerController CheckRangedPierce + CheckReflectProj hook")
+    replace_in(main, "PlayerController.cs",
+               "\t\tif (attributes.Unblockable)\n\t\t{\n\t\t\tflag3 = true;\n\t\t}",
+               "\t\tbool skillUnblockable;\n\t\tif (attributes.Unblockable || (UnitySkillBridge.CheckUnblockable(instigator, out skillUnblockable) && skillUnblockable))\n\t\t{\n\t\t\tflag3 = true;\n\t\t}",
+               "P_SKILL1g PlayerController CheckUnblockable hook")
+    replace_in(main, "PlayerController.cs",
+               "\t\t\tfloat attackerManaGain = attributes.GetAttackerManaGain(hitData.AttackLevel, hitData.Mana, flag);\n\t\t\tif (attackerManaGain > 0f)\n\t\t\t{\n\t\t\t\tinstigator.ApplyManaGain(attackerManaGain);\n\t\t\t}\n\t\t}\n\t\tfloat defenderManaGain = Attributes.GetDefenderManaGain(hitData.AttackLevel, hitData.Mana, flag);\n\t\tif (defenderManaGain > 0f)\n\t\t{\n\t\t\tApplyManaGain(defenderManaGain);\n\t\t}",
+               "\t\t\tfloat attackerManaGain = attributes.GetAttackerManaGain(hitData.AttackLevel, hitData.Mana, flag) * UnitySkillBridge.GetPowerGainRateMult(instigator);\n\t\t\tif (attackerManaGain > 0f)\n\t\t\t{\n\t\t\t\tinstigator.ApplyManaGain(attackerManaGain);\n\t\t\t}\n\t\t}\n\t\tfloat defenderManaGain = Attributes.GetDefenderManaGain(hitData.AttackLevel, hitData.Mana, flag) * UnitySkillBridge.GetPowerGainRateMult(this);\n\t\tif (defenderManaGain > 0f)\n\t\t{\n\t\t\tApplyManaGain(defenderManaGain);\n\t\t}",
+               "P_SKILL1h PlayerController GetPowerGainRateMult hook")
+    replace_in(main, "PlayerController.cs",
+               "\t\t\t\tStatModifierController.ApplyStatModifiers(\"onAttackEnded\", new BuffTriggerParams(value));",
+               "\t\t\t\tStatModifierController.ApplyStatModifiers(\"onAttackEnded\", new BuffTriggerParams(value));\n\t\t\t\tUnitySkillBridge.OnAttackEnded(this, value);",
+               "P_SKILL1i PlayerController ReportCachedHitResults OnAttackEnded hook")
     replace_in(main, "StatModifierController.cs",
                "\t\t\t\tbuffResult = target.ApplyBuff(_buffsController, statModifier, updateAttributes, useOverrideDuration, overrideDuration);",
-               "\t\t\t\tbuffResult = target.ApplyBuff(_buffsController, statModifier, updateAttributes, useOverrideDuration, overrideDuration);\n\t\t\t\tif (buffResult == BuffResult.Success && statModifier.Modifier != null)\n\t\t\t\t{\n\t\t\t\t\tUnitySkillBridge.OnBuffApplied(target.GetComponent<PlayerController>(), statModifier.Modifier.ID);\n\t\t\t\t}",
-               "P_SKILL6 StatModifierController OnBuffApplied hook")
+               "\t\t\t\tif (statModifier.Modifier == null || UnitySkillBridge.CheckBuffGate(target.GetComponent<PlayerController>(), statModifier.Modifier.ID))\n\t\t\t\t{\n\t\t\t\t\tbuffResult = target.ApplyBuff(_buffsController, statModifier, updateAttributes, useOverrideDuration, overrideDuration);\n\t\t\t\t\tif (buffResult == BuffResult.Success && statModifier.Modifier != null)\n\t\t\t\t\t{\n\t\t\t\t\t\tUnitySkillBridge.OnBuffApplied(target.GetComponent<PlayerController>(), statModifier.Modifier.ID);\n\t\t\t\t\t}\n\t\t\t\t}",
+               "P_SKILL6 StatModifierController CheckBuffGate + OnBuffApplied hook")
+    replace_in(main, "StatModifierController.cs",
+               "\t\troll = Random.value;\n\t\treturn roll < chance;",
+               "\t\troll = Random.value;\n\t\tbool skillRollRes;\n\t\tbool res = UnitySkillBridge.CheckTestRoll(statModifier, roll, chance, out skillRollRes) ? skillRollRes : (roll < chance);\n\t\tUnitySkillBridge.NotifyTestRollPost(statModifier, roll, chance, res);\n\t\treturn res;",
+               "P_SKILL6b StatModifierController CheckTestRoll + NotifyTestRollPost hook")
+    replace_in(main, "PlayerBlockState.cs",
+               "\tpublic override void OnEnter(object initArgs)\n\t{\n\t\tbase.OnEnter(initArgs);",
+               "\tpublic override void OnEnter(object initArgs)\n\t{\n\t\tbase.OnEnter(initArgs);\n\t\tUnitySkillBridge.OnBlockState(base.StateMachine, true);",
+               "P_SKILL7a PlayerBlockState OnEnter hook")
+    replace_in(main, "PlayerBlockState.cs",
+               "\tpublic override void OnExit()\n\t{\n\t\tbase.OnExit();",
+               "\tpublic override void OnExit()\n\t{\n\t\tUnitySkillBridge.OnBlockState(base.StateMachine, false);\n\t\tbase.OnExit();",
+               "P_SKILL7b PlayerBlockState OnExit hook")
+    replace_in(main, "PlayerDodgeState.cs",
+               "\tpublic override void OnEnter(object initArgs)\n\t{\n\t\tbase.OnEnter(initArgs);",
+               "\tpublic override void OnEnter(object initArgs)\n\t{\n\t\tbase.OnEnter(initArgs);\n\t\tUnitySkillBridge.OnDodgeEnter(base.StateMachine, false);",
+               "P_SKILL7c PlayerDodgeState OnEnter hook")
+    replace_in(main, "PlayerSidestepState.cs",
+               "\tpublic override void OnEnter(object initArgs)\n\t{\n\t\tbase.OnEnter(initArgs);",
+               "\tpublic override void OnEnter(object initArgs)\n\t{\n\t\tbase.OnEnter(initArgs);\n\t\tUnitySkillBridge.OnDodgeEnter(base.StateMachine, true);",
+               "P_SKILL7d PlayerSidestepState OnEnter hook")
+    replace_in(main, "PlayerHitReactState.cs",
+               "\tpublic override void OnEnter(object initArgs)\n\t{\n\t\tbase.OnEnter(initArgs);",
+               "\tpublic override void OnEnter(object initArgs)\n\t{\n\t\tbase.OnEnter(initArgs);\n\t\tUnitySkillBridge.OnHitReactEnter(base.StateMachine);",
+               "P_SKILL7e PlayerHitReactState OnEnter hook")
+    replace_in(main, "PlayerHitReactState.cs",
+               "\tpublic override void OnExit()\n\t{\n\t\tbase.OnExit();",
+               "\tpublic override void OnExit()\n\t{\n\t\tUnitySkillBridge.OnHitReactExit(base.StateMachine);\n\t\tbase.OnExit();",
+               "P_SKILL7f PlayerHitReactState OnExit hook")
+    replace_in(main, "PlayerAttackState.cs",
+               "\t\tbase.OnEnter(initArgs);\n\t}",
+               "\t\tbase.OnEnter(initArgs);\n\t\tUnitySkillBridge.OnAttackStart(base.StateMachine, (_attackLevel == AttackLevel.Medium) ? 2 : 1);\n\t}",
+               "P_SKILL7g PlayerAttackState OnEnter hook")
+    replace_in(main, "PlayerNewHeavyAttackState.cs",
+               "\t\tbase.OnEnter(initArgs);\n\t}",
+               "\t\tbase.OnEnter(initArgs);\n\t\tUnitySkillBridge.OnAttackStart(base.StateMachine, 4);\n\t}",
+               "P_SKILL7h PlayerNewHeavyAttackState OnEnter hook")
+    replace_in(main, "Projectile.cs",
+               "\t\t\t_speed = attributes.GetProjectileSpeed(_speed);",
+               "\t\t\t_speed = attributes.GetProjectileSpeed(_speed) * UnitySkillBridge.GetProjectileSpeedMult(owner, hitData);",
+               "P_SKILL8 Projectile GetProjectileSpeedMult hook")
     replace_in(main, "HudFloatingText.cs",
                "\t\t\t_transform.localPosition = position2;\n\t\t}\n\t\telse\n\t\t{\n\t\t\t_transform.localPosition = new Vector3(float.MaxValue, float.MaxValue);\n\t\t}",
                "\t\t\tif (_label != null && !_label.isRendering) _label.isRendering = true;\n\t\t\t_transform.localPosition = position2;\n\t\t}\n\t\telse\n\t\t{\n\t\t\tif (_label != null) _label.isRendering = false;\n\t\t\tif (_glow != null) _glow.isRendering = false;\n\t\t}",

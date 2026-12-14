@@ -193,8 +193,8 @@ python tools\build_standalone_1_0.py
    - 引入 `ShaderVariantCollection` 分批预热（如 `ShaderWarmup.Install`），消除首次进战或首次出招时编译 `Hidden/PBR_*` 引起的瞬时掉帧。
 4. **修复 9.2.0 新增角色投射物/重击特效隐形问题**：
    - 实机发现猩猩队长（`optimusprimal_bw_mp32`）等 9.2.0 新增角色的远程小枪与重击没有可见子弹（仅有伤害判定），需在源码编译环境下排查 `character_fx` / `PrefabLib` 的特效路径映射与 `SpawnProjectile` 查找逻辑。
-5. **（下一阶段）70 角色 C# 技能系统移植与自定义角色合入**：
-   - 见第三节：离线 Python 导出技能 JSON 给 `.lbl` 加载 + 客户端建立 `TftfSkillDispatcher` 批量翻译 `skill_*.c` 至 C#。
+5. **（下一阶段）全角色 C# 技能系统扩充与自定义角色合入**：
+   - 详见第三节、**第 6.6 节（已落地的 `Tftf.Skills` 底座与三金丝雀）** 及 **第七节（全角色批量迁移补充）**。
 
 ### 6.4 画质与性能档位解锁：战损贴图、高阶 PBR LOD 与残血冒烟
 手机实机日志（`device_unity.log`）与 3.1.0 源码排查确认，当前安卓画面质感仍有大幅提升空间——关键机制全部已在包内，仅因离线环境缺少设备性能档位下发而被默认关闭或压低：
@@ -270,6 +270,33 @@ python tools\build_standalone_1_0.py
      3. **零读盘快路径（`is_builtin_quest`）**：在 `gamedata.lbl` 的 `is_imported_story(qid)` 最前方优先做纯内存字符串判定内置 ID（`1.1.1`、`1.1.2`、`2.1.1`~`2.4.1` 直接返回 `false`），其余 ID 仅先执行一次 `file_exists(...meta.json)`（`stat` 系统调用，零 JSON 解析）；同时合并 `custom_story_summary` 与 `build_active_quest_at` 的重复读取，`quest_progression_response()` 改为单次 `load_state()` 复用。
    - **实测优化效果**：PC 端 `legible.exe` 单次耗时 `is_imported_story("1.1.1")` `61ms -> 0ms`、`build_quest_begin("2.1.1")` `1182ms -> 72ms`、`build_quest_begin("2.5.1")` `2244ms -> 69ms`、`ave.progression+active` `1249ms -> 128ms`、`quest-progression` `1163ms -> 10ms`；`test_ave.lbl` 23/23 全绿仅 6.6s，`test_fakeserver.lbl` 47 项功能测试全绿，新版 `EXPECTED_SERVER_REV = "v7-story-split-perf-fix"` 已随固定输出路径 `build/tftf-revival-1.0-standalone-arm64.apk` 打包完毕。
    - **完整架构分析、去 Legible 演进路线与短期薄壳开发铁律**：详见独立技术文档 [SERVER_ARCHITECTURE_AND_LEGIBLE_RULES.md](SERVER_ARCHITECTURE_AND_LEGIBLE_RULES.md) 及仓库根目录 [AGENTS.md](AGENTS.md)。
+
+---
+
+## 七、源码工程技能重做与全角色批量迁移补充（衔接 6.6 金丝雀验证）
+
+### 7.1 资产与数据边界：什么随停服丢失、什么完整保留
+1. **随 Kabam 停服丢失的部分（服务端配方）**：
+   - 从 `BCGManagerBase.cs` 可确认，`statMods`、`statModAppears`、`heroes`（各角色挂载的 `stat_mods` 列表与成长参数）、`attributeGrowthDefs` 与 `buffsSet` 均在开机时由 `/bcg/getLoginData` 等接口从服务端动态下发，客户端 APK 并不内置各角色专属配方。
+   - 因此无论本分支还是 PrimeDEV 的《UNBOUND》，原版技能还原的数据起点一致——均需**依据留存的官方技能原文描述、数值、截图与实机录屏进行重构**。
+2. **完整保留在客户端内的部分（复用原厂底座）**：
+   - **动作与打击分段**：角色模型、骨骼、普攻/重击/SP1~SP3 分段、近战/投射物判定、特效粒子与受击硬直全部完整保存在 `moves.assetbundle` 与角色 AssetBundle 中。
+   - **数据驱动技能引擎**：3.1.0 C# 源码已原生内置 `BuffEffectFactory`（29 类通用效果）、`TFormBuffEffectFactory`（31 类变形金刚专属效果）、`TFormBuffTriggerConstants`（34 种触发器）、`Gameplay/AttributeDefs` 属性定义（`AttributeManager`）、`Tecnica_Bold_116` PUA 字体图标字形，以及原生 `StatModifierDebugDrawer` 调试面板体系。
+3. **逆向库已沉淀的现成真理源**：
+   - 逆向工程库已完成校对的 70+ 角色官方中文技能数据库（`Server/character_data/*.json` / `Server/tftf_database.db`）与 `Server/abilities/bots/*.py`（精确数值、持续时间、PUA 码点、色彩、触发意图）直接作为配方导出源（`tools/export_canary_abilities.py` 已验证该导出链路）。
+
+### 7.2 面向 60+ 角色批量迁移的共享底座收敛原则
+6.6 节已通过 3 名金丝雀角色验证了 **“纯 C# `BotSkillBase`（<1s `csc.exe` 单测）+ `UnitySkillBridge` + `export_canary_abilities.py`”** 路线的可行性；在向全角色扩充时，**凡跨多角色复用的共性机制应继续下沉至共享底座（`UnitySkillBridge` / `compat310.py` / 原厂工厂）**，避免在每个 `Bots/*Skill.cs` 里重复造轮子：
+
+1. **修复未知 `trs` 静默失效与共性数值缩放**：
+   - 原版 `BuffConditionFactory` 对不认识的 `trs` 键会静默落入 `BuffFloatCondition` 按 `0.0` 比较，应在调试构建中输出显式警告日志；同时对 `attack_buff` / `attack_debuff` 倍率乘算、SP `!isRanged` 近战口径、`evade_*` 概率双支截断与绿字 `规避` Callout 等高频规则保持在 `UnitySkillBridge` / `BotSkillBase` 统一复用。
+2. **修复 `sig_lvl > 0` 详情页闪退并打通觉醒技能缩放**：
+   - `ABILITY_AUTHORING.md` 记录了早期 `sig_lvl > 0` 导致角色详情界面崩溃的问题。批量迁移前需确认并修复 `compat310.py` 中对应详情面板对 `sig_lvl > 0` 的空指针/解析异常，使全角色觉醒招牌技可随招牌等级正常缩放数值与展示。
+3. **全量导出须遵守 Legible 薄壳与分片性能红线（衔接 6.7 节教训）**：
+   - 扩展 `export_canary_abilities.py` 导出全量 64+ 角色 `stat_modifiers.json` / `stat_mod_appears.json` 时，**严禁让 `.lbl` 在登录或选人热路径中反复整份重解析超大型 JSON**；需遵循 [SERVER_ARCHITECTURE_AND_LEGIBLE_RULES.md](SERVER_ARCHITECTURE_AND_LEGIBLE_RULES.md) 中“单次读取 + 按需查询 + 罐装响应预生成（`legible run Server/gamedata.lbl` + `repack_server_zip.py`）”原则。
+4. **分批迁移与双轨验证节奏**：
+   - 依托 `tools/test_skills_csharp.cs`（秒级纯 C# 单测）与 `tools/run_pc_autotest.py`（直接复用逆向库 `autotest_scenarios/*.json` 无头/GUI 双轨靶场），按 **“基础 DOT/属性型 → 条件判定型 → 多段/规避型 → 专属机制型（模式切换/特殊充能）”** 分四批推进迁移与回归验收。
+
 
 
 
