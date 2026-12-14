@@ -33,10 +33,28 @@ def encode_script(steps):
         elif act == "SET_MANA":
             val = float(st.get("mana", st.get("value", 1.0)))
             out.append(f"SET_MANA:{val}")
+        elif act == "APPLY_BUFF":
+            mod_id = str(st.get("mod_id", st.get("buff_id", st.get("id", "")))).strip()
+            if mod_id:
+                out.append(f"APPLY_BUFF:{mod_id}")
         else:
             rep = int(st.get("repeat", 1))
             out.append(f"{act}:{rep}")
     return ",".join(out)
+
+
+def encode_initial_buffs(buffs):
+    if not buffs:
+        return ""
+    out = []
+    for b in buffs:
+        bid = str(b.get("id", b.get("mod_id", ""))).strip()
+        if not bid:
+            continue
+        dur = float(b.get("dur", b.get("duration", 0.0)))
+        stacks = int(b.get("stacks", b.get("count", 1)))
+        out.append(f"{bid}:{dur}:{stacks}")
+    return ";".join(out)
 
 
 def write_cfg(sc):
@@ -53,6 +71,8 @@ def write_cfg(sc):
         f"p0_invincible={1 if sc.get('player_invincible', 1) else 0}",
         f"p1_invincible={1 if p1.get('invincible_dummy', 1) else 0}",
         f"p1_freeze_ai={1 if p1.get('freeze_ai', 1) else 0}",
+        f"p0_initial_buffs={encode_initial_buffs(p0.get('initial_buffs', []))}",
+        f"p1_initial_buffs={encode_initial_buffs(p1.get('initial_buffs', []))}",
         f"p0_script={encode_script(sc.get('p0_script', []))}",
         f"p1_script={encode_script(sc.get('p1_script', []))}",
     ]

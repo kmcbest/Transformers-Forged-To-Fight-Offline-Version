@@ -97,6 +97,7 @@ public sealed class UnitySkillBridge : ISkillBridge
             Instance._lastHitBlocked[i] = false;
         }
         Instance._lastTickMs = 0;
+        _registeredFighters.Clear();
         TftfSkillDispatcher.Shared.ResetFight();
         // Start with 3 full power bars for Player 0 during autotest/testing convenience
         var p0 = GetFighter(0);
@@ -589,7 +590,7 @@ public sealed class UnitySkillBridge : ISkillBridge
     public long GetLastMeleeMs(int p) { return (p >= 0 && p < 2) ? _lastMeleeMs[p] : 0; }
     public long GetBlockEnterMs(int p) { return (p >= 0 && p < 2) ? _blockEnterMs[p] : 0; }
 
-    public bool IsInMeleeRange(int p) { return GetOpponentDistance(p) < 4.0f; }
+    public bool IsInMeleeRange(int p) { var f = GetFighter(p); return f != null && f.IsInMeleeRange(); }
     public bool IsInCombo(int p) { var f = GetFighter(p); return f != null && (f.LightAttackIndex != 0 || f.MediumAttackIndex != 0); }
     public bool IsDashAttacking(int p) { var f = GetFighter(p); return f != null && f.IsDashAttacking; }
     public bool IsAttacking(int p) { var f = GetFighter(p); return f != null && f.IsAttacking; }
@@ -634,20 +635,101 @@ public sealed class UnitySkillBridge : ISkillBridge
         ApplyBuff(targetIndex, "gp_stun", durationSec);
     }
 
+    private static int _dynModIndex = 9000;
+    private static readonly HashSet<int> _registeredFighters = new HashSet<int>();
+
+    private static bool ModBelongsToBot(string bid, string modId)
+    {
+        if (string.IsNullOrEmpty(bid) || string.IsNullOrEmpty(modId)) return false;
+        string b = bid.ToLowerInvariant();
+        string m = modId.ToLowerInvariant();
+        if (m.StartsWith("gp_") || m.StartsWith("kit_") || m == "my_test_mod") return false;
+
+        // Disambiguate G1 vs Movie variants
+        if (b.StartsWith("bumblebee_cin_dotm")) return m.StartsWith("bumblebee_cin_dotm_");
+        if (b.StartsWith("bumblebee_gs")) return m.StartsWith("bumblebee_") && !m.StartsWith("bumblebee_cin_dotm_");
+        if (b.StartsWith("ironhide_gs")) return m.StartsWith("ironhide_gs_");
+        if (b.StartsWith("ironhide_cin")) return m.StartsWith("ironhide_") && !m.StartsWith("ironhide_gs_");
+        if (b.StartsWith("megatron_cin_rotf")) return m.StartsWith("megatron_rotf_");
+        if (b.StartsWith("megatron_gs")) return m.StartsWith("megatron_") && !m.StartsWith("megatron_rotf_") && !m.StartsWith("megatronus_");
+        if (b.StartsWith("optimusprime_cin_tf")) return m.StartsWith("optimusprime_cin_tf_");
+        if (b.StartsWith("optimusprime_gs")) return m.StartsWith("optimus_") && !m.StartsWith("optimusprime_cin_tf_") && !m.StartsWith("optimusprimal_");
+        if (b.StartsWith("optimusprimal")) return m.StartsWith("optimusprimal_") || m.StartsWith("primal_");
+        if (b.StartsWith("sideswipe_cin")) return m.StartsWith("sideswipe_cin_");
+        if (b.StartsWith("sideswipe_gs")) return m.StartsWith("sideswipe_") && !m.StartsWith("sideswipe_cin_");
+        if (b.StartsWith("rodimusprime")) return m.StartsWith("rodimus_") || m.StartsWith("rodimusprime_");
+
+        int us = b.IndexOf('_');
+        string root = (us > 0) ? b.Substring(0, us) : b;
+        return m.StartsWith(root + "_");
+    }
+
+    public static void RegisterBotNativeStatMods(PlayerController pc)
+    {
+        if (pc == null || pc.StatModifierController == null) return;
+        int iid = pc.GetInstanceID();
+        if (_registeredFighters.Contains(iid)) return;
+        if (BCGManager.Instance == null || BCGManager.Instance.StatModifierData == null) return;
+        _registeredFighters.Add(iid);
+        int idx = GetFighterIndex(pc);
+        string bid = (idx >= 0) ? Instance.GetBotId(idx) : "";
+        if (string.IsNullOrEmpty(bid) && pc.gameObject != null)
+            bid = pc.gameObject.name.Replace("(Clone)", "").Trim();
+        if (string.IsNullOrEmpty(bid)) return;
+
+        var existing = new HashSet<string>();
+        if (pc.Attributes != null && pc.Attributes.AttributeData != null && pc.Attributes.AttributeData.StatMods != null)
+        {
+            var smList = pc.Attributes.AttributeData.StatMods;
+            for (int i = 0; i < smList.Count; i++) existing.Add(smList[i]);
+        }
+
+        int added = 0;
+        foreach (var kv in BCGManager.Instance.StatModifierData)
+        {
+            string modId = kv.Key;
+            if (existing.Contains(modId)) continue;
+            if (ModBelongsToBot(bid, modId))
+            {
+                TFormStatModsUtil.RegisterStatModifier(pc.StatModifierController, modId);
+                existing.Add(modId);
+                added++;
+            }
+        }
+        if (added > 0)
+            Debug.Log("[SKILL] Auto-registered " + added + " stat_mods for " + bid);
+    }
+
     public void ApplyBuff(int p, string modId, float duration = 0f)
     {
         if (string.IsNullOrEmpty(modId)) return;
         bool useDur = duration > 0f || duration < 0f;
-        int before = CountBuffs(p, modId);
         var f = GetFighter(p);
-        if (f != null && f.StatModifierController != null)
-            f.StatModifierController.ApplyStatModifier(modId, true, useDur, duration);
-        if (CountBuffs(p, modId) == before)
+        var opp = GetFighter(1 - p);
+        if (f == null || f.StatModifierController == null) return;
+
+        BCGStatModifier def = BCGHelper.GetStatModifier(modId);
+        bool targetIsOpp = (def != null && def.Target == BuffTargetTypes.opponent);
+        PlayerController src = (targetIsOpp && opp != null && opp.StatModifierController != null) ? opp : f;
+
+        StatModifier sm = src.StatModifierController.GetStatModifier(modId);
+        if (sm != null)
         {
-            var opp = GetFighter(1 - p);
-            if (opp != null && opp.StatModifierController != null)
-                opp.StatModifierController.ApplyStatModifier(modId, true, useDur, duration);
+            src.StatModifierController.ApplyStatModifier(sm, true, useDur, duration);
+            return;
         }
+        if (def != null && src.BuffsController != null)
+        {
+            _dynModIndex++;
+            StatModifier dyn = new StatModifier(def, src.BuffsController, def.Modifier, _dynModIndex, BuffValidationLogger.Instance);
+            src.StatModifierController.ApplyStatModifier(dyn, true, useDur, duration);
+            return;
+        }
+
+        int before = CountBuffs(p, modId);
+        f.StatModifierController.ApplyStatModifier(modId, true, useDur, duration);
+        if (CountBuffs(p, modId) == before && opp != null && opp.StatModifierController != null)
+            opp.StatModifierController.ApplyStatModifier(modId, true, useDur, duration);
     }
 
     public bool HasBuff(int p, string modId)

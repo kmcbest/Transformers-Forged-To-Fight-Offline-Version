@@ -119,33 +119,52 @@ else
 end
 end
 
+function arena_varies_from_node(node: Json): boolean
+  intent: check whether one arena policy node opted in to per-encounter variety
+  if jsonout.is_null(node) then
+    false
+  else if jsonout.obj_has(node, "vary") then
+    jsonout.as_bool(jsonout.obj_get(node, "vary"))
+  else
+    false
+  end
+end
+
 public function arena_varies(qid: text): boolean
   intent: check whether one quest opted in to per-encounter arena variety
-  let node: Json = arena_node_for(qid)
-  if jsonout.is_null(node) then
-  false
-else if jsonout.obj_has(node, "vary") then
-  jsonout.as_bool(jsonout.obj_get(node, "vary"))
-else
-  false
+  arena_varies_from_node(arena_node_for(qid))
 end
+
+function arena_pool_from_node(node: Json): a list of text
+  intent: list the arena levels one arena policy node may draw from
+  let all: a list of text = ["chicago", "hongkong", "karnak", "mine", "rust"]
+  if jsonout.is_null(node) then
+    all
+  else if jsonout.obj_has(node, "pool") then
+    mutable picked: a list of text = []
+    for entry in jsonout.list_items(jsonout.obj_get(node, "pool")) do
+      set picked = append(picked, jsonout.as_text(entry))
+    end
+    if length(picked) == 0 then all else picked end
+  else
+    all
+  end
 end
 
 function arena_pool_for(qid: text): a list of text
   intent: list the arena levels one quest may draw from, defaulting to all five shipped
-  let node: Json = arena_node_for(qid)
-  let all: a list of text = ["chicago", "hongkong", "karnak", "mine", "rust"]
-  if jsonout.is_null(node) then
-  all
-else if jsonout.obj_has(node, "pool") then
-  mutable picked: a list of text = []
-  for entry in jsonout.list_items(jsonout.obj_get(node, "pool")) do
-    set picked = append(picked, jsonout.as_text(entry))
-  end
-  if length(picked) == 0 then all else picked end
-else
-  all
+  arena_pool_from_node(arena_node_for(qid))
 end
+
+function pick_arena_from_pool(qid: text, row: integer, pool: a list of text, fallback_level: text, fallback_tod: integer): BoardTerrain
+  intent: pick a deterministic arena and time of day from an arena pool
+  let size: integer = length(pool)
+  if size == 0 then
+    BoardTerrain { theme: fallback_level, tod: fallback_tod }
+  else
+    let seed: integer = arena_seed(qid, row)
+    BoardTerrain { theme: unwrap_or(get(pool, seed % size), "chicago"), tod: (seed / size) % 3 }
+  end
 end
 
 public function encounter_arena_for(qid: text, row: integer, fallback_level: text, fallback_tod: integer): BoardTerrain
@@ -153,18 +172,12 @@ public function encounter_arena_for(qid: text, row: integer, fallback_level: tex
   -- Opt-in per quest in data/quest_terrain.json ("arena": {"vary": true}); every Story quest
   -- and the 1.1.2 challenge are on. Callers must pass the same row (the encounter x) for the
   -- map payload and the movedir battle so the preview and the fight pick one arena.
-  if not arena_varies(qid) then
-  BoardTerrain { theme: fallback_level, tod: fallback_tod }
-else
-  let pool: a list of text = arena_pool_for(qid)
-  let size: integer = length(pool)
-  if size == 0 then
-  BoardTerrain { theme: fallback_level, tod: fallback_tod }
-else
-  let seed: integer = arena_seed(qid, row)
-  BoardTerrain { theme: unwrap_or(get(pool, seed % size), "chicago"), tod: (seed / size) % 3 }
-end
-end
+  let node: Json = arena_node_for(qid)
+  if not arena_varies_from_node(node) then
+    BoardTerrain { theme: fallback_level, tod: fallback_tod }
+  else
+    pick_arena_from_pool(qid, row, arena_pool_from_node(node), fallback_level, fallback_tod)
+  end
 end
 
 public function quest_board_terrain(qid: text): BoardTerrain
@@ -255,7 +268,7 @@ end
 
 function roster_part_1_a(): a list of RosterEntry
   intent: return part 1 of the roster_part_1 table
-  [RosterEntry { bid: "fte_optimus_gs_t3", faction: "autobot", klass: "tact", star: 5 }, RosterEntry { bid: "fte_marissa_t1", faction: "autobot", klass: "tact", star: 5 }, RosterEntry { bid: "fte_stars_gs_t3", faction: "decepticon", klass: "tact", star: 5 }, RosterEntry { bid: "arcee_gs_deluxe2014", faction: "autobot", klass: "tact", star: 5 }, RosterEntry { bid: "blaster_gs_leader2016", faction: "autobot", klass: "tech", star: 5 }, RosterEntry { bid: "bumblebee_cin_dotm", faction: "autobot", klass: "tact", star: 5 }, RosterEntry { bid: "bumblebee_gs_kabam", faction: "autobot", klass: "scou", star: 5 }, RosterEntry { bid: "cheetor_bw_transmetal", faction: "autobot", klass: "scou", star: 5 }, RosterEntry { bid: "cliffjumper_gs_kabam", faction: "autobot", klass: "demo", star: 5 }, RosterEntry { bid: "dinobot_bw_kabam", faction: "autobot", klass: "tact", star: 5 }, RosterEntry { bid: "drift_cin_aoe", faction: "autobot", klass: "warr", star: 5 }]
+  [RosterEntry { bid: "fte_optimus_gs_t3", faction: "autobot", klass: "tact", star: 5 }, RosterEntry { bid: "fte_marissa_t1", faction: "autobot", klass: "tact", star: 5 }, RosterEntry { bid: "fte_stars_gs_t3", faction: "decepticon", klass: "tact", star: 5 }, RosterEntry { bid: "arcee_gs_deluxe2014", faction: "autobot", klass: "warr", star: 5 }, RosterEntry { bid: "blaster_gs_leader2016", faction: "autobot", klass: "tech", star: 5 }, RosterEntry { bid: "bumblebee_cin_dotm", faction: "autobot", klass: "tact", star: 5 }, RosterEntry { bid: "bumblebee_gs_kabam", faction: "autobot", klass: "scou", star: 5 }, RosterEntry { bid: "cheetor_bw_transmetal", faction: "autobot", klass: "scou", star: 5 }, RosterEntry { bid: "cliffjumper_gs_kabam", faction: "autobot", klass: "demo", star: 5 }, RosterEntry { bid: "dinobot_bw_kabam", faction: "autobot", klass: "tact", star: 5 }, RosterEntry { bid: "drift_cin_aoe", faction: "autobot", klass: "warr", star: 5 }]
 end
 
 function roster_part_1_b(): a list of RosterEntry
@@ -293,7 +306,7 @@ end
 -- follow from them through star_hp/star_atk and the class multipliers.
 function roster_netflix(): a list of RosterEntry
   intent: return the bots of the Netflix release
-  [RosterEntry { bid: "chromia_gs_kabam", faction: "autobot", klass: "scou", star: 5 }, RosterEntry { bid: "deadend_gs_deluxe2015", faction: "decepticon", klass: "warr", star: 5 }]
+  [RosterEntry { bid: "chromia_gs_kabam", faction: "autobot", klass: "warr", star: 5 }, RosterEntry { bid: "deadend_gs_deluxe2015", faction: "decepticon", klass: "demo", star: 5 }]
 end
 
 public function crystal_bots(): a list of text
@@ -616,12 +629,25 @@ end
   uppercase(substring(token, 0, 1)) ++ substring(token, 1, text_length(token) - 1)
 end
 
-function blueprint_identity_pairs(entry: RosterEntry): a list of Pair
+function localized_bot_name(names_table: Json, bid: text, fallback_en: text): Json
+  intent: build the multi language name dictionary for a bot from bot_names table
+  if not jsonout.is_null(names_table) and jsonout.obj_has(names_table, bid) then
+    let rec: Json = jsonout.obj_get(names_table, bid)
+    let en_name: text = jsonout.as_text(jsonout.obj_get(rec, "en"))
+    let zh_name: text = jsonout.as_text(jsonout.obj_get(rec, "zh"))
+    jsonout.json_obj([pair_text("en", en_name), pair_text("zh-CN", zh_name), pair_text("zh-TW", zh_name)])
+  else
+    jsonout.json_obj([pair_text("en", fallback_en)])
+  end
+end
+
+function blueprint_identity_pairs(entry: RosterEntry, names_table: Json): a list of Pair
   intent: list the id, class, name, model and art pairs of a blueprint
   let model: text = model_id(entry.bid)
   let art: text = art_base(entry.bid)
   let name: text = display_name(entry.bid)
-  [pair_text("id", entry.bid), pair_text("et", "bot"), pair_text("c", entry.bid), pair_int("r", entry.star), pair_int("rm", entry.star), pair_text("a", entry.faction), pair_text("cl", entry.klass), pair_text("name", name), pair_text("name_s", name), pair_text("m", model), pair_text("mdl", model), pair_text("i", art), pair_text("img", art), pair_text("ma", art), pair_text("map_asset", art)]
+  let loc_name: Json = localized_bot_name(names_table, entry.bid, name)
+  [pair_text("id", entry.bid), pair_text("et", "bot"), pair_text("c", entry.bid), pair_int("r", entry.star), pair_int("rm", entry.star), pair_text("a", entry.faction), pair_text("cl", entry.klass), pair_text("name", name), pair_text("name_s", name), jsonout.json_pair("name_loc", loc_name), jsonout.json_pair("name_s_loc", loc_name), pair_text("m", model), pair_text("mdl", model), pair_text("i", art), pair_text("img", art), pair_text("ma", art), pair_text("map_asset", art)]
 end
 
 function blueprint_stat_pairs(entry: RosterEntry): a list of Pair
@@ -675,9 +701,10 @@ end
 
 public function build_blueprints(): Json
   intent: build the blueprint of every roster bot keyed by bid
+  let names_table: Json = load_data("bot_names")
   mutable output: a list of Pair = []
   for entry in roster() do
-    set output = append(output, jsonout.json_pair(entry.bid, jsonout.json_obj(concat(blueprint_identity_pairs(entry), blueprint_stat_pairs(entry)))))
+    set output = append(output, jsonout.json_pair(entry.bid, jsonout.json_obj(concat(blueprint_identity_pairs(entry, names_table), blueprint_stat_pairs(entry)))))
   end
   jsonout.json_obj(concat(output, module_blueprint_pairs()))
 end
@@ -712,12 +739,14 @@ end
 
 public function build_characters(): Json
   intent: build
+  let names_table: Json = load_data("bot_names")
   mutable output: a list of Pair = []
   for entry in roster() do
     let base: text = art_base(entry.bid)
     let name: text = display_name(entry.bid)
+    let loc_name: Json = localized_bot_name(names_table, entry.bid, name)
     let model: text = model_id(entry.bid)
-    let character: Json = jsonout.json_obj([pair_text("id", entry.bid), pair_text("name", name), pair_text("name_s", name), pair_text("sg", ""), pair_text("gen", generation_tag(entry.bid)), pair_text("aip", ""), pair_text("sps", ""), pair_text("i", base), pair_text("img", base), pair_text("m", model), pair_text("mdl", model), pair_text("ma", base), pair_text("map_asset", base), pair_text("hc", entry.faction), pair_text("hero_colour", entry.faction)])
+    let character: Json = jsonout.json_obj([pair_text("id", entry.bid), pair_text("name", name), pair_text("name_s", name), jsonout.json_pair("name_loc", loc_name), jsonout.json_pair("name_s_loc", loc_name), pair_text("sg", ""), pair_text("gen", generation_tag(entry.bid)), pair_text("aip", ""), pair_text("sps", ""), pair_text("i", base), pair_text("img", base), pair_text("m", model), pair_text("mdl", model), pair_text("ma", base), pair_text("map_asset", base), pair_text("hc", entry.faction), pair_text("hero_colour", entry.faction)])
     set output = append(output, jsonout.json_pair(entry.bid, character))
   end
   jsonout.json_obj(concat(output, module_character_pairs()))
@@ -2009,7 +2038,7 @@ end
 
 function challenge_encounter_tile(key: text, final_boss: boolean, label: text, links: Json): Json
   intent: build
-  let arena: BoardTerrain = encounter_arena_for(challenge_qid(), length(key), "", -1)
+  let arena: BoardTerrain = pick_arena_from_pool(challenge_qid(), length(key), ["chicago", "hongkong", "karnak", "mine", "rust"], "", -1)
   let enemy: Json = build_quest_enemy_for(arena.theme, arena.tod, key, final_boss)
   jsonout.json_obj([pair_bool("walkable", true), pair_bool("hidden", false), pair_bool("final", final_boss), pair_text("lab", label), jsonout.json_pair("links", links), jsonout.json_pair("visibleLinks", links), pair_text("boss", key), jsonout.json_pair("entities", jsonout.json_obj([jsonout.json_pair(key, enemy)]))])
 end

@@ -27,6 +27,8 @@ public class TftfAutotest : MonoBehaviour
     private bool _p1FreezeAi = true;
     private string _p0ScriptRaw = "";
     private string _p1ScriptRaw = "";
+    private string _p0InitBuffsRaw = "";
+    private string _p1InitBuffsRaw = "";
     private string _expectRaw = "";
 
     private readonly HashSet<string> _seenBuffs = new HashSet<string>();
@@ -38,6 +40,7 @@ public class TftfAutotest : MonoBehaviour
     private bool _enabled;
     private bool _launched;
     private bool _runningActions;
+    private PlayerInput _p1Input;
     private float _readySince;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -105,6 +108,8 @@ public class TftfAutotest : MonoBehaviour
             else if (k == "p1_freeze_ai" || k == "ai_passive") _p1FreezeAi = (v == "1" || v.Equals("true", StringComparison.OrdinalIgnoreCase));
             else if (k == "p0_script" || k == "actions") _p0ScriptRaw = v;
             else if (k == "p1_script") _p1ScriptRaw = v;
+            else if (k == "p0_initial_buffs") _p0InitBuffsRaw = v;
+            else if (k == "p1_initial_buffs") _p1InitBuffsRaw = v;
             else if (k == "expect") _expectRaw = v;
         }
         Debug.Log("[AUTOTEST] enabled name=" + _name + " p0=" + _p0Bid + " p1=" + _p1Bid +
@@ -138,6 +143,7 @@ public class TftfAutotest : MonoBehaviour
         }
         else if (_runningActions && BattleArbiter.IsInitialized)
         {
+            if (_p1Input != null) _p1Input.Simulate(Time.deltaTime);
             SampleBuffs(0, BattleArbiter.Instance.GetFighter(0));
             SampleBuffs(1, BattleArbiter.Instance.GetFighter(1));
         }
@@ -247,6 +253,7 @@ public class TftfAutotest : MonoBehaviour
             inp = pc.gameObject.AddComponent<PlayerInput>();
             inp.Init();
         }
+        if (idx == 1) _p1Input = inp;
         PlayerController p0 = BattleArbiter.Instance.GetFighter(0);
         PlayerController p1 = BattleArbiter.Instance.GetFighter(1);
 
@@ -290,13 +297,28 @@ public class TftfAutotest : MonoBehaviour
             {
                 if (pc.Attributes != null) pc.Attributes.Mana = Mathf.Clamp(argF * (pc.Attributes.MaxMana / 3f), 0f, pc.Attributes.MaxMana);
             }
+            else if (actUp == "APPLY_BUFF")
+            {
+                if (!string.IsNullOrEmpty(argStr))
+                    UnitySkillBridge.Instance.ApplyBuff(idx, argStr, 0f);
+            }
             else
             {
                 for (int r = 0; r < rep; r++)
                 {
-                    if (actUp == "DODGE")
+                    if (actUp == "DODGE" || actUp == "BACK")
                     {
                         inp.OnDetectSwipe(SwipeDirection.Left);
+                        yield return new WaitForSeconds(0.25f);
+                    }
+                    else if (actUp == "SIDESTEP_LEFT")
+                    {
+                        inp.OnDetectSwipe(SwipeDirection.Up);
+                        yield return new WaitForSeconds(0.25f);
+                    }
+                    else if (actUp == "SIDESTEP_RIGHT")
+                    {
+                        inp.OnDetectSwipe(SwipeDirection.Down);
                         yield return new WaitForSeconds(0.25f);
                     }
                     else if (actUp == "DASH" || actUp == "MEDIUM")
@@ -308,6 +330,11 @@ public class TftfAutotest : MonoBehaviour
                     }
                     else if (actUp == "LIGHT" || actUp == "RANGED")
                     {
+                        if (actUp == "RANGED" && pc.IsInMeleeRange())
+                        {
+                            inp.OnDetectSwipe(SwipeDirection.Left);
+                            yield return new WaitForSeconds(0.32f);
+                        }
                         inp.OnReceiveAttackInput();
                         yield return new WaitForSeconds(0.05f);
                         inp.OnReleaseAttackInput();
@@ -361,6 +388,8 @@ public class TftfAutotest : MonoBehaviour
         }
 
         yield return new WaitForSeconds(0.25f);
+        ApplyInitialBuffs(0, _p0InitBuffsRaw);
+        ApplyInitialBuffs(1, _p1InitBuffsRaw);
         LogState("fight_main", p0, p1);
 
         bool p0Done = false;
@@ -387,5 +416,25 @@ public class TftfAutotest : MonoBehaviour
         yield return new WaitForSeconds(0.2f);
         if (Application.isBatchMode)
             Application.Quit(0);
+    }
+
+    private void ApplyInitialBuffs(int targetIdx, string raw)
+    {
+        if (string.IsNullOrEmpty(raw)) return;
+        string[] entries = raw.Split(';');
+        for (int i = 0; i < entries.Length; i++)
+        {
+            string e = entries[i].Trim();
+            if (e.Length == 0) continue;
+            string[] parts = e.Split(':');
+            string modId = parts[0].Trim();
+            float dur = 0f;
+            int stacks = 1;
+            if (parts.Length > 1) float.TryParse(parts[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out dur);
+            if (parts.Length > 2) int.TryParse(parts[2].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out stacks);
+            if (stacks < 1) stacks = 1;
+            for (int s = 0; s < stacks; s++)
+                UnitySkillBridge.Instance.ApplyBuff(targetIdx, modId, dur);
+        }
     }
 }

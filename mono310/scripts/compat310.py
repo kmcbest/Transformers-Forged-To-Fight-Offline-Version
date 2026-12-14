@@ -488,7 +488,7 @@ public class TftfDiag : MonoBehaviour
 		string[] prefs = new string[] { "_base_tex", "_BaseTex", "_MainTex", "_BaseMap", "_AlbedoTex", "_Albedo", "_DiffuseTex", "_Diffuse" };
 		foreach (Renderer r in Object.FindObjectsOfType<Renderer>())
 		{
-			if (r.name == "Sky") AddSkyGlowMask(r);
+			if (r.name == "Sky" && EB.Rendering.EBGBuffer.GetCurrentRenderPath(EB.Rendering.EBGBuffer.eMRT_BUFFER.kMain) == EB.Rendering.EBGBuffer.eRENDER_PATH.Forward) AddSkyGlowMask(r);
 			Material[] mats = r.sharedMaterials;
 			bool changed = false;
 			for (int i = 0; i < mats.Length; i++)
@@ -638,6 +638,8 @@ public class TftfDiag : MonoBehaviour
 	{
 		string n = m.shader.name;
 		if (m.name.EndsWith("_swap") || m.name.StartsWith("skybox")) return false;
+		if (m.name.Contains("LightMerged") || m.name.StartsWith("AreaLight") || m.name.StartsWith("SpotLight") || m.name.StartsWith("PointLight") || m.name.StartsWith("TubeLight")) return false;
+		if (Application.platform == RuntimePlatform.Android && m.shader.isSupported) return false;
 		if (n.StartsWith("EB/Particle/") && (!m.shader.isSupported || Application.platform == RuntimePlatform.WindowsPlayer)) return true;
 		if (!(n.StartsWith("Hidden/PBR") || n.Length == 0 || !m.shader.isSupported)) return false;
 		return m.renderQueue >= 2500 || m.name.StartsWith("fx_") || m.HasProperty("_particle_lifetime_color_tex");
@@ -708,6 +710,20 @@ public class TftfDiag : MonoBehaviour
 		foreach (Material m in Resources.FindObjectsOfTypeAll<Material>())
 		{
 			if (m == null || m.shader == null || !_fxSeen.Add(m.GetInstanceID())) continue;
+			if (Application.platform == RuntimePlatform.Android && (!m.shader.isSupported || m.shader.name.Length == 0))
+			{
+				string lightShader = null;
+				if (m.name.StartsWith("AreaLight")) lightShader = "EB/Light/AreaLight";
+				else if (m.name.StartsWith("SpotLight")) lightShader = "EB/Light/SpotLight";
+				else if (m.name.StartsWith("PointLight")) lightShader = "EB/Light/PointLight";
+				else if (m.name.StartsWith("TubeLight")) lightShader = "EB/Light/TubeLight";
+				if (lightShader != null)
+				{
+					Shader ls = ShaderFallback.Find(lightShader);
+					if (ls != null && ls.isSupported) { m.shader = ls; Debug.Log("[DIAG] restored deferred light shader " + m.name + " -> " + ls.name); }
+					continue;
+				}
+			}
 			if (IsBrokenFx(m)) ConvertFx(m);
 		}
 	}
@@ -759,7 +775,8 @@ public class TftfDiag : MonoBehaviour
 			ConvertLoadedFx();
 			SwapPbr();
 			EnsureSun();
-			foreach (Camera bc in Camera.allCameras) if (bc.name == "RigCamera" && bc.GetComponent<TftfBloom>() == null) bc.gameObject.AddComponent<TftfBloom>();
+			if (EB.Rendering.EBGBuffer.GetCurrentRenderPath(EB.Rendering.EBGBuffer.eMRT_BUFFER.kMain) == EB.Rendering.EBGBuffer.eRENDER_PATH.Forward)
+				foreach (Camera bc in Camera.allCameras) if (bc.name == "RigCamera" && bc.GetComponent<TftfBloom>() == null) bc.gameObject.AddComponent<TftfBloom>();
 			// The 16:9 UI viewport leaves bars on wider phones: clear them to black instead of Unity's default skybox.
 			RenderSettings.skybox = null;
 			foreach (Camera sc in Camera.allCameras) if (sc.clearFlags == CameraClearFlags.Skybox && sc.targetTexture == null) { sc.clearFlags = CameraClearFlags.SolidColor; sc.backgroundColor = Color.black; }
@@ -1261,11 +1278,12 @@ public class TftfPercentPlacer : MonoBehaviour
     if os.environ.get("TFTF_SHELL") == "1":
         replace_in(fp, "TftfDiag.cs", "_next = Time.realtimeSinceStartup + 15f;", "_next = Time.realtimeSinceStartup + 3600f;",
                    "P43 diagnostics logged once instead of every 15 s")
-    # P29: GetRenderPath(kMain) always answers Forward (9.2.0 PBR shaders include built-in tone mapping; 3.1.0 ForwardWithRT/Deferred PostFX mismatches 9.2.0 uniforms)
+    # P29: GetRenderPath(kMain) answers Forward on non-Android (Windows/iOS lack native GLES3 9.2.0 PostFX/Light shaders);
+    # Android uses native 9.2.0 resources.bundle shaders -> unlock real Deferred / ForwardWithRT + EBPostFX!
     replace_in(fp, "EB/Rendering/EBGBuffer.cs",
                "\t\tpublic static eRENDER_PATH GetRenderPath(eMRT_BUFFER buffer, bool nativeResolution, bool hasPostFX)\n\t\t{\n",
-               "\t\tpublic static eRENDER_PATH GetRenderPath(eMRT_BUFFER buffer, bool nativeResolution, bool hasPostFX)\n\t\t{\n\t\t\tif (buffer == eMRT_BUFFER.kMain)\n\t\t\t{\n\t\t\t\t_RenderPath[0] = eRENDER_PATH.Forward;\n\t\t\t\treturn eRENDER_PATH.Forward;\n\t\t\t}\n",
-               "P29 EBGBuffer forward render path for the main buffer")
+               "\t\tpublic static eRENDER_PATH GetRenderPath(eMRT_BUFFER buffer, bool nativeResolution, bool hasPostFX)\n\t\t{\n\t\t\tif (buffer == eMRT_BUFFER.kMain && Application.platform != RuntimePlatform.Android)\n\t\t\t{\n\t\t\t\t_RenderPath[0] = eRENDER_PATH.Forward;\n\t\t\t\treturn eRENDER_PATH.Forward;\n\t\t\t}\n",
+               "P29 EBGBuffer forward on non-Android, native Deferred/PostFX on Android")
     # P30: Dictionary<T,..>(EnumComparer<T>) throws TypeLoadException under Unity 2020 Mono: use the default comparer
     for root in (fp, main):
         replace_in(root, "EnumMap.cs", "new Dictionary<T, string>(kComparer);", "new Dictionary<T, string>();", "P30 EnumMap default comparer")
@@ -1309,10 +1327,30 @@ public class EnumComparer<T> : IEqualityComparer<T> where T : struct
                "AnimationClipPair[] clips = animatorOverrideController.clips;",
                "AnimationClipPair[] clips = (currentOverride != null) ? currentOverride.clips : animatorOverrideController.clips;",
                "P59b matinee clip swap keeps the fighter's overrides")
-    # P12: forward camera path (3.1.0 PostFX pipeline mismatches 9.2.0 shaders; bloom is handled cleanly by TftfBloom)
+    # P12: enable real HasPostFX() & Deferred LightCamera on Android (using native 9.2.0 resources.bundle shaders); keep Forward on Windows/iOS
     replace_in(fp, "EB/Rendering/EBDeferredCamera.cs",
                "_renderPath = EBGBuffer.GetRenderPath(EBGBuffer.eMRT_BUFFER.kMain, nativeResolution, HasPostFX());",
-               "_renderPath = EBGBuffer.GetRenderPath(EBGBuffer.eMRT_BUFFER.kMain, nativeResolution, false);", "P12 EBDeferredCamera forced to Forward render path")
+               "_renderPath = EBGBuffer.GetRenderPath(EBGBuffer.eMRT_BUFFER.kMain, nativeResolution, Application.platform == RuntimePlatform.Android ? HasPostFX() : false);\n\t\t\tUnityEngine.Debug.Log(\"[EDC] renderPath=\" + _renderPath + \" hasPostFX=\" + HasPostFX());", "P12 EBDeferredCamera native PostFX/Deferred on Android")
+    replace_in(fp, "EB/Rendering/EBDeferredCamera.cs",
+               "_LightGO = new GameObject(\"LightCamera\", typeof(Camera));",
+               "_LightGO = new GameObject(\"LightCamera\", typeof(Camera));\n\t\t\t\t_LightGO.GetComponent<Camera>().renderingPath = UnityEngine.RenderingPath.Forward;",
+               "P12b LightCamera explicit Forward rendering path (avoid VertexLit)")
+    replace_in(fp, "EB/Rendering/EBPostFXDepth.cs",
+               "_DepthCamera = gameObject.GetComponent<Camera>();",
+               "_DepthCamera = gameObject.GetComponent<Camera>();\n\t\t\t\t\t_DepthCamera.renderingPath = UnityEngine.RenderingPath.Forward;",
+               "P12c PostFXDepth camera explicit Forward rendering path")
+    replace_in(fp, "EB/Rendering/EBPostFXParticleLowRes.cs",
+               "_ParticleLowResCamera = gameObject.GetComponent<Camera>();",
+               "_ParticleLowResCamera = gameObject.GetComponent<Camera>();\n\t\t\t_ParticleLowResCamera.renderingPath = UnityEngine.RenderingPath.Forward;",
+               "P12d PostFXParticleLowRes camera explicit Forward rendering path")
+    replace_in(fp, "EB/Rendering/EBPostFXWarp.cs",
+               "_WarpCamera = gameObject.GetComponent<Camera>();",
+               "_WarpCamera = gameObject.GetComponent<Camera>();\n\t\t\t_WarpCamera.renderingPath = UnityEngine.RenderingPath.Forward;",
+               "P12e PostFXWarp camera explicit Forward rendering path")
+    replace_in(fp, "EB/Rendering/EBShadowMap.cs",
+               "ShadowCamera = gameObject.GetComponent<Camera>();",
+               "ShadowCamera = gameObject.GetComponent<Camera>();\n\t\t\t\tShadowCamera.renderingPath = UnityEngine.RenderingPath.Forward;",
+               "P12f ShadowCamera explicit Forward rendering path")
     replace_in(fp, "EB/Rendering/EBDeferredCamera.cs",
                "\t\t\tEBPlanarReflectionManager.Instance.Render(GetComponent<Camera>());",
                "\t\t\ttry { EBPlanarReflectionManager.Instance.Render(GetComponent<Camera>()); } catch (System.Exception) { }",
@@ -1703,8 +1741,12 @@ def apply(assets: Path):
     # Unlock LOD 2100 (9.2.0 PBR dual-light/clearcoat), 16-bit HDR, GPU particles, destruction, real-time CharacterDamage, High shadows/audio, anisotropic ForceOn, and 3-tier low-HP smoke FX.
     replace_in(main, "PerformanceInfo.cs",
                "\t\t\tlod = 1500;\n\t\t\thdrLighting = eLIGHTING.Default;\n\t\t\thiddenLayers = 0;\n\t\t\tdestruction = eDEFAULT.Default;\n\t\t\tgpuParticles = eDEFAULT.Default;\n\t\t\tanisotropic = eDEFAULT.ForceOff;",
-               "\t\t\tlod = 2100;\n\t\t\thdrLighting = eLIGHTING.Prefer16Bit;\n\t\t\thiddenLayers = 0;\n\t\t\tdestruction = eDEFAULT.ForceOn;\n\t\t\tgpuParticles = eDEFAULT.ForceOn;\n\t\t\tanisotropic = eDEFAULT.ForceOn;",
-               "P_GFX1a PerformanceInfo LOD 2100 + 16-bit HDR + GPU particles + destruction + aniso")
+               "\t\t\tlod = 2100;\n\t\t\thdrLighting = eLIGHTING.Prefer8Bit;\n\t\t\thiddenLayers = 0;\n\t\t\tdestruction = eDEFAULT.ForceOn;\n\t\t\tgpuParticles = eDEFAULT.ForceOn;\n\t\t\tanisotropic = eDEFAULT.ForceOn;",
+               "P_GFX1a PerformanceInfo LOD 2100 + 8-bit Deferred + GPU particles + destruction + aniso")
+    replace_in(main, "PerformanceInfo.cs",
+               "\t\t\tEnvironments[(int)value].hdrLighting = (eLIGHTING)Dot.Integer(\"hdrl\", obj2, 0);",
+               "\t\t\tEnvironments[(int)value].hdrLighting = eLIGHTING.Prefer8Bit;",
+               "P_GFX1f PerformanceInfo JSON hdrLighting Prefer8Bit (no NaN, no 4x 10-bit blowout)")
     replace_in(main, "PerformanceInfo.cs",
                "\t\t\tEnvironments[(int)value].destruction = (eDEFAULT)Dot.Integer(\"dstr\", obj2, 0);\n\t\t\tEnvironments[(int)value].gpuParticles = (eDEFAULT)Dot.Integer(\"gpup\", obj2, 0);",
                "\t\t\tEnvironments[(int)value].destruction = (eDEFAULT)Dot.Integer(\"dstr\", obj2, 2);\n\t\t\tEnvironments[(int)value].gpuParticles = (eDEFAULT)Dot.Integer(\"gpup\", obj2, 2);",
@@ -1778,10 +1820,11 @@ def apply(assets: Path):
                "\t\t\tAttributes.ApplyDamage(amount);\n\t\t\tif (Attributes.NormalizedHealth <= 0f && knockoutIfDead && !TftfNetGlue.HoldKnockout(this))",
                "\t\t\tamount = UnitySkillBridge.FilterDamage(this, amount);\n\t\t\tAttributes.ApplyDamage(amount);\n\t\t\tTftfAutotest.ClampInvincibleHealth(this, amount);\n\t\t\tif (Attributes.NormalizedHealth <= 0f && knockoutIfDead && !TftfNetGlue.HoldKnockout(this))",
                "P_SKILL1e PlayerController FilterDamage + ClampInvincibleHealth hook")
-    replace_in(main, "PlayerController.cs",
-               "\t\tif ((result.Flags & HitResultFlags.Projectile) != 0 && Attributes.ReflectProjectileModifier > 0f)\n\t\t{\n\t\t\tresult.Flags |= HitResultFlags.Invulnerable | HitResultFlags.Reflected;\n\t\t\treturn;\n\t\t}",
-               "\t\tif ((hitData.AttackType & AttackType.Ranged) != 0 && UnitySkillBridge.CheckRangedPierce(this, hitData))\n\t\t{\n\t\t\tresult.Flags |= HitResultFlags.Invulnerable | HitResultFlags.Avoided;\n\t\t\treturn;\n\t\t}\n\t\tfloat skillReflectMod;\n\t\tbool skillReflect = UnitySkillBridge.CheckReflectProj(this, out skillReflectMod);\n\t\tif ((result.Flags & HitResultFlags.Projectile) != 0 && (Attributes.ReflectProjectileModifier > 0f || (skillReflect && skillReflectMod > 0f)))\n\t\t{\n\t\t\tresult.Flags |= HitResultFlags.Invulnerable | HitResultFlags.Reflected;\n\t\t\treturn;\n\t\t}",
-               "P_SKILL1f PlayerController CheckRangedPierce + CheckReflectProj hook")
+    for _none_tok in ("0", "HitResultFlags.None"):
+        replace_in(main, "PlayerController.cs",
+                   f"\t\tif ((result.Flags & HitResultFlags.Projectile) != {_none_tok} && Attributes.ReflectProjectileModifier > 0f)\n\t\t{{\n\t\t\tresult.Flags |= HitResultFlags.Invulnerable | HitResultFlags.Reflected;\n\t\t\treturn;\n\t\t}}",
+                   "\t\tif ((hitData.AttackType & AttackType.Ranged) != 0 && UnitySkillBridge.CheckRangedPierce(this, hitData))\n\t\t{\n\t\t\tresult.Flags |= HitResultFlags.Invulnerable | HitResultFlags.Avoided;\n\t\t\treturn;\n\t\t}\n\t\tfloat skillReflectMod;\n\t\tbool skillReflect = UnitySkillBridge.CheckReflectProj(this, out skillReflectMod);\n\t\tif ((result.Flags & HitResultFlags.Projectile) != 0 && (Attributes.ReflectProjectileModifier > 0f || (skillReflect && skillReflectMod > 0f)))\n\t\t{\n\t\t\tresult.Flags |= HitResultFlags.Invulnerable | HitResultFlags.Reflected;\n\t\t\treturn;\n\t\t}",
+                   "P_SKILL1f PlayerController CheckRangedPierce + CheckReflectProj hook")
     replace_in(main, "PlayerController.cs",
                "\t\tif (attributes.Unblockable)\n\t\t{\n\t\t\tflag3 = true;\n\t\t}",
                "\t\tbool skillUnblockable;\n\t\tif (attributes.Unblockable || (UnitySkillBridge.CheckUnblockable(instigator, hitData, out skillUnblockable) && skillUnblockable))\n\t\t{\n\t\t\tflag3 = true;\n\t\t}",
@@ -1798,14 +1841,23 @@ def apply(assets: Path):
                "\t\t\t\tStatModifierController.ApplyStatModifiers(\"onAttackEnded\", new BuffTriggerParams(value));",
                "\t\t\t\tStatModifierController.ApplyStatModifiers(\"onAttackEnded\", new BuffTriggerParams(value));\n\t\t\t\tUnitySkillBridge.OnAttackEnded(this, value);",
                "P_SKILL1i PlayerController ReportCachedHitResults OnAttackEnded hook")
+    replace_in(main, "PlayerController.cs",
+               "\t\t\tfor (int l = 0; l < TuningGameplay.Instance.GlobalStatMods.Length; l++)\n\t\t\t{\n\t\t\t\tstring key4 = TuningGameplay.Instance.GlobalStatMods[l];\n\t\t\t\tTFormStatModsUtil.RegisterStatModifier(StatModifierController, key4);\n\t\t\t}",
+               "\t\t\tfor (int l = 0; l < TuningGameplay.Instance.GlobalStatMods.Length; l++)\n\t\t\t{\n\t\t\t\tstring key4 = TuningGameplay.Instance.GlobalStatMods[l];\n\t\t\t\tTFormStatModsUtil.RegisterStatModifier(StatModifierController, key4);\n\t\t\t}\n\t\t\tUnitySkillBridge.RegisterBotNativeStatMods(this);",
+               "P_SKILL1k PlayerController RegisterBotNativeStatMods hook")
     replace_in(main, "StatModifierController.cs",
                "\t\t\t\tbuffResult = target.ApplyBuff(_buffsController, statModifier, updateAttributes, useOverrideDuration, overrideDuration);",
                "\t\t\t\tif (statModifier.Modifier == null || UnitySkillBridge.CheckBuffGate(target.GetComponent<PlayerController>(), statModifier.Modifier.ID))\n\t\t\t\t{\n\t\t\t\t\tbuffResult = target.ApplyBuff(_buffsController, statModifier, updateAttributes, useOverrideDuration, overrideDuration);\n\t\t\t\t\tif (buffResult == BuffResult.Success && statModifier.Modifier != null)\n\t\t\t\t\t{\n\t\t\t\t\t\tUnitySkillBridge.OnBuffApplied(target.GetComponent<PlayerController>(), statModifier.Modifier.ID);\n\t\t\t\t\t}\n\t\t\t\t}",
                "P_SKILL6 StatModifierController CheckBuffGate + OnBuffApplied hook")
+    for _rng_expr in ("Random.value", "TftfNet.RandomValue(-1)"):
+        replace_in(main, "PlayerController.cs",
+               "\t\t\tfor (int l = 0; l < TuningGameplay.Instance.GlobalStatMods.Length; l++)\n\t\t\t{\n\t\t\t\tstring key4 = TuningGameplay.Instance.GlobalStatMods[l];\n\t\t\t\tTFormStatModsUtil.RegisterStatModifier(StatModifierController, key4);\n\t\t\t}",
+               "\t\t\tfor (int l = 0; l < TuningGameplay.Instance.GlobalStatMods.Length; l++)\n\t\t\t{\n\t\t\t\tstring key4 = TuningGameplay.Instance.GlobalStatMods[l];\n\t\t\t\tTFormStatModsUtil.RegisterStatModifier(StatModifierController, key4);\n\t\t\t}\n\t\t\tUnitySkillBridge.RegisterBotNativeStatMods(this);",
+               "P_SKILL1k PlayerController RegisterBotNativeStatMods hook")
     replace_in(main, "StatModifierController.cs",
-               "\t\troll = Random.value;\n\t\treturn roll < chance;",
-               "\t\troll = Random.value;\n\t\tbool skillRollRes;\n\t\tbool res = UnitySkillBridge.CheckTestRoll(statModifier, roll, chance, out skillRollRes) ? skillRollRes : (roll < chance);\n\t\tUnitySkillBridge.NotifyTestRollPost(statModifier, roll, chance, res);\n\t\treturn res;",
-               "P_SKILL6b StatModifierController CheckTestRoll + NotifyTestRollPost hook")
+                   f"\t\troll = {_rng_expr};\n\t\treturn roll < chance;",
+                   f"\t\troll = {_rng_expr};\n\t\tbool skillRollRes;\n\t\tbool res = UnitySkillBridge.CheckTestRoll(statModifier, roll, chance, out skillRollRes) ? skillRollRes : (roll < chance);\n\t\tUnitySkillBridge.NotifyTestRollPost(statModifier, roll, chance, res);\n\t\treturn res;",
+                   "P_SKILL6b StatModifierController CheckTestRoll + NotifyTestRollPost hook")
     replace_in(main, "PlayerBlockState.cs",
                "\tpublic override void OnEnter(object initArgs)\n\t{\n\t\tbase.OnEnter(initArgs);",
                "\tpublic override void OnEnter(object initArgs)\n\t{\n\t\tbase.OnEnter(initArgs);\n\t\tUnitySkillBridge.OnBlockState(base.StateMachine, true);",
