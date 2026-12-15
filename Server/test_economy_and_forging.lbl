@@ -1,0 +1,54 @@
+use gamedata
+use forging
+use jsonout
+
+function assert_eq_int(label: text, got: integer, want: integer): integer
+  intent: assert two integers match and print result
+  if got == want then
+    print("[ok] " ++ label ++ " = " ++ to_text(got))
+    0
+  else
+    print("[!] " ++ label ++ ": got " ++ to_text(got) ++ ", want " ++ to_text(want))
+    1
+  end
+end
+
+function test_ore_and_gold(): integer
+  intent: verify Ore-13 experience, class bonus, feed gold, sell gold and rankup gold
+  assert_eq_int("generic T1 iso", gamedata.ore_iso_value_for("generic", 1), 75) + assert_eq_int("generic T5 iso", gamedata.ore_iso_value_for("generic", 5), 19225) + assert_eq_int("class T1 iso", gamedata.ore_iso_value_for("braw", 1), 200) + assert_eq_int("class T5 iso", gamedata.ore_iso_value_for("braw", 5), 50000) + assert_eq_int("same_class T5 iso (1.25x)", gamedata.evo_iso_for_bot("ore_brawler_t5", "motormaster_gs_voyager2015"), 62500) + assert_eq_int("generic T5 feed gold", gamedata.ore_feed_gold("generic", 5), 20243) + assert_eq_int("class T5 feed gold", gamedata.ore_feed_gold("braw", 5), 58245) + assert_eq_int("class T5 sell gold", gamedata.ore_sell_gold("braw", 5), 26437) + assert_eq_int("5* R1 rankup gold", gamedata.rankup_gold(5, 1), 109375) + assert_eq_int("5* R5 rankup gold", gamedata.rankup_gold(5, 5), 1148175)
+end
+
+function test_forging_math(): integer
+  intent: verify sharkticon double sig exp and Forge_shards formulas
+  let normal_sig_diff: integer = forging.level_exp(false, 4, 1, 1, 10, 1.0) - forging.level_exp(false, 4, 1, 1, 0, 1.0)
+  let shark_sig_diff: integer = forging.level_exp(true, 4, 1, 1, 10, 1.0) - forging.level_exp(true, 4, 1, 1, 0, 1.0)
+  let shark_shards_r3: integer = forging.forge_shards(true, 3, 3, 30, 10)
+  let bot_shards_4r1: integer = forging.forge_shards(false, 4, 1, 10, 0)
+  assert_eq_int("4* normal 10 sig exp", normal_sig_diff, 11000) + assert_eq_int("4* shark 10 sig exp (2x)", shark_sig_diff, 22000) + assert_eq_int("shark R3 L30 sig10 shards", shark_shards_r3, 1430) + assert_eq_int("4* bot R1 L10 sig0 shards", bot_shards_4r1, 150)
+end
+
+function test_rankup_bug_and_mfl(): integer
+  intent: verify rankup pts[0] discount bug and mfl 75 to 100 unlock
+  let bid: text = "optimusprime_cin_tf"
+  forging.save_forge_state(bid, 50, 0, 75, 0)
+  forging.mark_rankup_discount(bid)
+  let after_disc: a list of integer = forging.apply_forge_exp(bid, 5, 1928, false)
+  let after_unlock: a list of integer = forging.apply_forge_exp(bid, 5, 100, true)
+  assert_eq_int("rankup bug: 5* F50->F51 needs pts[0]=1928", unwrap_or(get(after_disc, 0), 0), 51) + assert_eq_int("rankup discount cleared", unwrap_or(get(after_disc, 3), 1), 0) + assert_eq_int("mfl unlocked 75->100", unwrap_or(get(after_unlock, 2), 75), 100)
+end
+
+function test_fodder_pts0_loss_bug(): integer
+  intent: verify forged fodder loses level zero pts[0] in sell_hero
+  let bid: text = "optimusprime_cin_tf"
+  let req: Json = jsonout.json_obj([jsonout.json_pair("target", jsonout.json_text(bid)), jsonout.json_pair("fodder", jsonout.json_text(bid)), jsonout.json_pair("targetStar", jsonout.json_int(5)), jsonout.json_pair("fodderStar", jsonout.json_int(4)), jsonout.json_pair("fodderRank", jsonout.json_int(1)), jsonout.json_pair("fodderLevel", jsonout.json_int(1)), jsonout.json_pair("fodderSig", jsonout.json_int(0)), jsonout.json_pair("fodderFlvl", jsonout.json_int(1)), jsonout.json_pair("fodderRemain", jsonout.json_int(0))])
+  let sold: Json = forging.sell_hero(req)
+  assert_eq_int("fodder F1 loses pts[0]=254 (gained=8160)", jsonout.as_int(jsonout.obj_get(sold, "gainedExp")), 8160)
+end
+
+let total_errs: integer = test_ore_and_gold() + test_forging_math() + test_rankup_bug_and_mfl() + test_fodder_pts0_loss_bug()
+if total_errs > 0 then
+  print("FAILED with " ++ to_text(total_errs) ++ " error(s)")
+  exit_process(1)
+else
+  print("ALL ECONOMY & FORGING TESTS PASSED")
+end

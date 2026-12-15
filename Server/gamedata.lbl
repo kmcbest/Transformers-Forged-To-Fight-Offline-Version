@@ -309,37 +309,149 @@ function roster_netflix(): a list of RosterEntry
   [RosterEntry { bid: "chromia_gs_kabam", faction: "autobot", klass: "warr", star: 5 }, RosterEntry { bid: "deadend_gs_deluxe2015", faction: "decepticon", klass: "demo", star: 5 }]
 end
 
+public function current_edition(): text
+  intent: return the active server edition museum or progression, defaulting to progression
+  let raw: text = unwrap_or(env_get("TFTF_EDITION"), "progression")
+  if raw == "museum" then "museum" else "progression" end
+end
+
+public function is_museum_edition(): boolean
+  intent: check whether the server is running in museum edition
+  current_edition() == "museum"
+end
+
+public function experimental_bots(): a list of text
+  intent: list experimental bots only exposed in museum edition
+  ["fte_marissa_t1"]
+end
+
+public function is_experimental_bot(bid: text): boolean
+  intent: check whether a bot is marked experimental
+  contains(experimental_bots(), bid)
+end
+
+public function starter_progression_bots(): a list of text
+  intent: list the starter squad owned immediately in a fresh progression profile
+  ["optimusprime_cin_tf", "bumblebee_cin_dotm", "ironhide_cin_rotf", "ratchet_gs_kabam", "megatron_gs_leader2015"]
+end
+
 public function crystal_bots(): a list of text
-  intent: all Kabam + Netflix bots are owned immediately in kmcfe
-  []
+  intent: list bots that must be unlocked by crystals in the active edition
+  if is_museum_edition() then
+    []
+  else
+    let starters: a list of text = starter_progression_bots()
+    mutable locked: a list of text = []
+    for entry in roster() do
+      if not is_experimental_bot(entry.bid) and not contains(starters, entry.bid) then
+        set locked = append(locked, entry.bid)
+      end
+    end
+    locked
+  end
+end
+
+function roster_museum_a(): a list of RosterEntry
+  intent: return first half of museum exclusive bots from assets_redeco
+  [RosterEntry { bid: "acidstorm_gs_leader2015", faction: "decepticon", klass: "tech", star: 5 }, RosterEntry { bid: "bitstream_gs_leader2015", faction: "decepticon", klass: "tech", star: 5 }, RosterEntry { bid: "blackout_cin_tf", faction: "decepticon", klass: "demo", star: 5 }, RosterEntry { bid: "blastoff_gs", faction: "decepticon", klass: "demo", star: 5 }, RosterEntry { bid: "blitzwing_gs", faction: "decepticon", klass: "tact", star: 5 }, RosterEntry { bid: "brawl_gs", faction: "decepticon", klass: "braw", star: 5 }, RosterEntry { bid: "breakdown_gs", faction: "decepticon", klass: "scou", star: 5 }, RosterEntry { bid: "bugbite_gs_kabam", faction: "mercenary", klass: "braw", star: 5 }, RosterEntry { bid: "dragstrip_gs_deluxe2016", faction: "decepticon", klass: "warr", star: 5 }, RosterEntry { bid: "elita_one_gs", faction: "autobot", klass: "tact", star: 5 }, RosterEntry { bid: "hotlink_gs_leader2015", faction: "decepticon", klass: "braw", star: 5 }, RosterEntry { bid: "ionstorm_gs_leader2015", faction: "decepticon", klass: "tact", star: 5 }, RosterEntry { bid: "lifeline_gs_deluxe2014", faction: "autobot", klass: "tech", star: 5 }, RosterEntry { bid: "novastorm_gs_leader2015", faction: "decepticon", klass: "demo", star: 5 }]
+end
+
+function roster_museum_b(): a list of RosterEntry
+  intent: return second half of museum exclusive bots from assets_redeco
+  [RosterEntry { bid: "onslaught_gs", faction: "decepticon", klass: "demo", star: 5 }, RosterEntry { bid: "optimusprime_sg_voyager2015", faction: "autobot", klass: "braw", star: 5 }, RosterEntry { bid: "sideswipe_cin_rotf", faction: "autobot", klass: "warr", star: 5 }, RosterEntry { bid: "starsaber_gs_leader2014", faction: "autobot", klass: "tact", star: 5 }, RosterEntry { bid: "starscream_ghost_gs", faction: "decepticon", klass: "scou", star: 5 }, RosterEntry { bid: "strongarm_gs", faction: "autobot", klass: "tact", star: 5 }, RosterEntry { bid: "sunstorm_gs_leader2015", faction: "decepticon", klass: "warr", star: 5 }, RosterEntry { bid: "swindle_gs", faction: "decepticon", klass: "tech", star: 5 }, RosterEntry { bid: "swoop_gs_deluxe2008", faction: "autobot", klass: "tech", star: 5 }, RosterEntry { bid: "tarn_gs", faction: "decepticon", klass: "braw", star: 5 }, RosterEntry { bid: "thrust_gs_deluxe2008", faction: "mercenary", klass: "scou", star: 5 }, RosterEntry { bid: "ultramagnus_sg_leader", faction: "autobot", klass: "demo", star: 5 }, RosterEntry { bid: "vortex_gs", faction: "decepticon", klass: "warr", star: 5 }, RosterEntry { bid: "wildrider_gs_deluxe2016", faction: "decepticon", klass: "braw", star: 5 }]
 end
 
 public function roster(): a list of RosterEntry
-  intent: build
-  mutable result: a list of RosterEntry = []
-  for entry in roster_part_1() do
-    set result = append(result, entry)
+  intent: build active edition roster including 28 museum exclusive bots only in museum edition
+  let base: a list of RosterEntry = concat(concat(roster_part_1(), roster_part_2()), concat(roster_part_3(), roster_netflix()))
+  if is_museum_edition() then
+    concat(base, concat(roster_museum_a(), roster_museum_b()))
+  else
+    base
   end
-  for entry in roster_part_2() do
-    set result = append(result, entry)
+end
+
+public function base_bid(bid: text): text
+  intent: strip star tier suffix _1s through _4s to recover canonical bot blueprint id
+  let len: integer = text_length(bid)
+  if len > 3 and (ends_with(bid, "_1s") or ends_with(bid, "_2s") or ends_with(bid, "_3s") or ends_with(bid, "_4s")) then
+    substring(bid, 0, len - 3)
+  else
+    bid
   end
-  for entry in roster_part_3() do
-    set result = append(result, entry)
+end
+
+public function bid_star(bid: text): integer
+  intent: decode star tier from blueprint suffix or default to five star
+  if ends_with(bid, "_1s") then 1
+  else if ends_with(bid, "_2s") then 2
+  else if ends_with(bid, "_3s") then 3
+  else if ends_with(bid, "_4s") then 4
+  else 5 end
+end
+
+public function star_bid(base: text, star: integer): text
+  intent: encode canonical bot id at target star tier one through five
+  if star >= 1 and star <= 4 then base ++ "_" ++ to_text(star) ++ "s" else base end
+end
+
+public function max_rank_for_star(star: integer): integer
+  intent: return maximum rank allowed for a star tier one through five
+  if star <= 1 then 2
+  else if star == 2 then 3
+  else if star == 3 then 4
+  else if star == 4 then 5
+  else 6 end
+end
+
+public function progression_starter_bots(): a list of text
+  intent: return the six starter hero cards granted to a fresh progression profile
+  ["fte_optimus_gs_t3_1s", "fte_optimus_gs_t3_2s", "ratchet_gs_kabam_1s", "ratchet_gs_kabam_2s", "ironhide_cin_rotf_1s", "ironhide_cin_rotf_2s"]
+end
+
+function owned_file(): text
+  intent: return the progression owned bots state file path
+  path_join(state_folder(), ".fakeserver-owned")
+end
+
+public function progression_owned_bots(): a list of text
+  intent: read persisted progression owned bots or return starter cards when uninitialized
+  if not file_exists(owned_file()) then return progression_starter_bots() end
+  mutable bids: a list of text = []
+  for line in split(read_file(owned_file()), "\n") do
+    if trim(line) != "" then set bids = append(bids, trim(line)) end
   end
-  for entry in roster_netflix() do
-    set result = append(result, entry)
-  end
-  result
+  if length(bids) == 0 then progression_starter_bots() else bids end
+end
+
+public function grant_owned_bot(bid: text): boolean
+  intent: add a bot card to progression owned state and return true when newly unlocked
+  let current: a list of text = progression_owned_bots()
+  if contains(current, bid) then return false end
+  create_dir(state_folder())
+  write_file(owned_file(), join(append(current, bid), "\n") ++ "\n")
+  true
+end
+
+public function reset_owned_bots(): nothing
+  intent: reset progression owned bots to the default six starter cards
+  create_dir(state_folder())
+  write_file(owned_file(), join(progression_starter_bots(), "\n") ++ "\n")
 end
 
 public function owned(): a list of text
-  intent: the bots the player owns, every roster bot except the crystal bots not unlocked yet
-  let locked: a list of text = locked_bots()
-  mutable result: a list of text = []
-  for entry in roster() do
-    if not contains(locked, entry.bid) then set result = append(result, entry.bid) end
+  intent: the bots the player owns in the active edition
+  if is_museum_edition() then
+    mutable result: a list of text = []
+    for entry in roster() do
+      if not is_experimental_bot(entry.bid) then
+        set result = append(result, entry.bid)
+      end
+    end
+    result
+  else
+    progression_owned_bots()
   end
-  result
 end
 
 public function module_catalog_items(): a list of Json
@@ -412,12 +524,14 @@ end
 end
 
 function roster_entry(bid: text): RosterEntry
-  intent: find
-  mutable result: RosterEntry = RosterEntry { bid: bid, faction: "decepticon", klass: "tact", star: 5 }
+  intent: find roster entry for canonical or star suffixed blueprint id
+  let canonical: text = base_bid(bid)
+  let star: integer = bid_star(bid)
+  mutable result: RosterEntry = RosterEntry { bid: bid, faction: "decepticon", klass: "tact", star: star }
   for entry in roster() do
-    if entry.bid == bid then
-  set result = entry
-end
+    if entry.bid == canonical then
+      set result = RosterEntry { bid: bid, faction: entry.faction, klass: entry.klass, star: if canonical == bid then entry.star else star end }
+    end
   end
   result
 end
@@ -512,27 +626,110 @@ end
 
 function exact_bot_stats(bid: text): Stats
   intent: find exact 5-star max HP and ATK for one bot
+  let canonical: text = base_bid(bid)
   mutable result: Stats = Stats { hp: 0, atk: 0 }
-  for entry in exact_bot_stats_bucket(bid) do
-    if entry.bid == bid then set result = Stats { hp: entry.hp, atk: entry.atk } end
+  for entry in exact_bot_stats_bucket(canonical) do
+    if entry.bid == canonical then set result = Stats { hp: entry.hp, atk: entry.atk } end
   end
   result
 end
 
-public function base_stats(bid: text, rank: integer, level: integer): Stats
-  intent: build
-  let entry: RosterEntry = roster_entry(bid)
-  let rank_mult: decimal = 1 + 0.35 * to_decimal(max(1, rank) - 1)
-  let level_add: decimal = to_decimal(max(1, level) - 1) * level_growth()
-  let level_factor: decimal = 1 + level_add
-  let factor: decimal = rank_mult * level_factor
-  let exact: Stats = exact_bot_stats(bid)
-  if exact.hp > 0 and exact.atk > 0 then
+function round_pos(v: decimal): integer
+  intent: round a non negative decimal to the nearest integer
+  to_integer(v + 0.5)
+end
+
+function star_hp_ratio(star: integer): decimal
+  intent: return the health multiplier of a star tier relative to five star
+  if star <= 1 then 0.0625
+  else if star == 2 then 0.125
+  else if star == 3 then 0.25
+  else if star == 4 then 0.5
+  else 1.0 end
+end
+
+function star_atk_ratio(star: integer): decimal
+  intent: return the attack multiplier of a star tier relative to five star
+  if star <= 1 then 1.0 / 12.0
+  else if star == 2 then 1.0 / 6.0
+  else if star == 3 then 1.0 / 3.0
+  else if star == 4 then 2.0 / 3.0
+  else 1.0 end
+end
+
+function rank_level_start_mult(rank: integer): decimal
+  intent: return the level one stat multiplier for a rank from one to six
+  if rank <= 1 then 1.0
+  else if rank == 2 then 1.63
+  else if rank == 3 then 2.33
+  else if rank == 4 then 3.03
+  else if rank == 5 then 3.73
+  else 4.43 end
+end
+
+function rank_level_end_mult(rank: integer): decimal
+  intent: return the max level stat multiplier for a rank from one to six
+  if rank <= 1 then 1.63
+  else if rank == 2 then 2.33
+  else if rank == 3 then 3.03
+  else if rank == 4 then 3.73
+  else if rank == 5 then 4.43
+  else 5.20 end
+end
+
+public function level_mult(rank: integer, level: integer): decimal
+  intent: compute piecewise linear stat multiplier for a rank and level
+  let r: integer = max(1, min(6, rank))
+  let lmax: integer = 10 * r
+  let l: integer = max(1, min(lmax, level))
+  let ms: decimal = rank_level_start_mult(r)
+  let me: decimal = rank_level_end_mult(r)
+  ms + (to_decimal(l - 1) / to_decimal(lmax - 1)) * (me - ms)
+end
+
+function stat_at_from_exact(exact: Stats, s: integer, r: integer, level: integer, f: integer): Stats
+  intent: scale exact maxed five star stats down to any star, rank, level and forge level
+  if s == 5 and r == 6 and level >= 60 and f == 100 then
     exact
-  else if bid == final_boss_bid() then
-    final_boss_stats_at(level, factor)
   else
-    Stats { hp: to_integer(to_decimal(star_hp(entry.star)) * class_hp_mult(entry.klass) * factor), atk: to_integer(to_decimal(star_atk(entry.star)) * class_atk_mult(entry.klass) * factor) }
+    let base_hp5: decimal = to_decimal(round_pos(to_decimal(exact.hp) / 6.76))
+    let base_atk5: decimal = to_decimal(round_pos(to_decimal(exact.atk) / 6.76))
+    let scale: decimal = level_mult(r, level) * (1.0 + 0.003 * to_decimal(f))
+    Stats { hp: round_pos(base_hp5 * star_hp_ratio(s) * scale), atk: round_pos(base_atk5 * star_atk_ratio(s) * scale) }
+  end
+end
+
+function stat_at_fallback(bid: text, s: integer, r: integer, level: integer, f: integer): Stats
+  intent: compute fallback stats from class multipliers when exact table has no entry
+  let entry: RosterEntry = roster_entry(bid)
+  let scale: decimal = level_mult(r, level) * (1.0 + 0.003 * to_decimal(f))
+  Stats { hp: round_pos(to_decimal(star_hp(s)) * class_hp_mult(entry.klass) * scale), atk: round_pos(to_decimal(star_atk(s)) * class_atk_mult(entry.klass) * scale) }
+end
+
+public function stat_at(bid: text, star: integer, rank: integer, level: integer, flvl: integer): Stats
+  intent: compute dynamic health and attack for any star, rank, level and forge level
+  let exact: Stats = exact_bot_stats(bid)
+  let s: integer = max(1, min(5, star))
+  let r: integer = max(1, min(6, rank))
+  let f: integer = max(0, min(100, flvl))
+  if exact.hp > 0 and exact.atk > 0 then
+    stat_at_from_exact(exact, s, r, level, f)
+  else
+    stat_at_fallback(bid, s, r, level, f)
+  end
+end
+
+public function base_stats(bid: text, rank: integer, level: integer): Stats
+  intent: build stats for a bot at a rank and level
+  let entry: RosterEntry = roster_entry(bid)
+  if is_museum_edition() then
+    stat_at(bid, entry.star, 6, 60, 100)
+  else if bid == final_boss_bid() then
+    let rank_mult: decimal = 1 + 0.35 * to_decimal(max(1, rank) - 1)
+    let level_factor: decimal = 1 + to_decimal(max(1, level) - 1) * level_growth()
+    final_boss_stats_at(level, rank_mult * level_factor)
+  else
+    stat_at(bid, entry.star, rank, level, 0)
   end
 end
 
@@ -563,17 +760,23 @@ function art_overrides_c(): a list of TextEntry
   [TextEntry { key: "motormaster_gs_voyager2015", value: "motorm_gs" }, TextEntry { key: "necrotronus_gs_kabam", value: "necrotro_gs" }, TextEntry { key: "nemesisprime_gs_voyager2015", value: "nemesis_p" }, TextEntry { key: "shockwave_gs", value: "shock_c" }, TextEntry { key: "soundblaster_gs_mp13b", value: "soundblast_gs" }, TextEntry { key: "soundwave_gs", value: "sound_gs" }, TextEntry { key: "thundercracker_gs_leader2015", value: "thunder_gs" }, TextEntry { key: "waspinator_gs_deluxe", value: "wasp_bw" }, TextEntry { key: "sharkticon_gs_kabam", value: "npc_shark_gold" }, TextEntry { key: "sharkticon_gs_brawler", value: "npc_shark_braw" }, TextEntry { key: "sharkticon_gs_demolition", value: "npc_shark_demo" }, TextEntry { key: "sharkticon_gs_scout", value: "npc_shark_scou" }, TextEntry { key: "sharkticon_gs_tactician", value: "npc_shark_tact" }, TextEntry { key: "sharkticon_gs_tech", value: "npc_shark_tech" }, TextEntry { key: "sharkticon_gs_warrior", value: "npc_shark_warr" }]
 end
 
+function art_overrides_museum(): a list of TextEntry
+  intent: return art overrides for museum exclusive bots matching assets_redeco portrait filenames
+  [TextEntry { key: "elita_one_gs", value: "elita_one_gs" }, TextEntry { key: "optimusprime_sg_voyager2015", value: "optimus_sg" }, TextEntry { key: "starsaber_gs_leader2014", value: "starsaber" }, TextEntry { key: "ultramagnus_sg_leader", value: "ultram_sg" }, TextEntry { key: "acidstorm_gs_leader2015", value: "acidstorm" }, TextEntry { key: "bitstream_gs_leader2015", value: "bitstream" }, TextEntry { key: "dragstrip_gs_deluxe2016", value: "dragstrip" }, TextEntry { key: "wildrider_gs_deluxe2016", value: "wildrider" }, TextEntry { key: "breakdown_gs", value: "breakdown" }, TextEntry { key: "hotlink_gs_leader2015", value: "hotlink" }, TextEntry { key: "ionstorm_gs_leader2015", value: "ionstorm" }, TextEntry { key: "novastorm_gs_leader2015", value: "novastorm" }, TextEntry { key: "starscream_ghost_gs", value: "starscream_ghost_gs" }, TextEntry { key: "sunstorm_gs_leader2015", value: "sunstorm" }, TextEntry { key: "thrust_gs_deluxe2008", value: "thrust" }, TextEntry { key: "blackout_cin_tf", value: "blackout_c_tf" }, TextEntry { key: "sideswipe_cin_rotf", value: "sideswipe_cin_rotf" }, TextEntry { key: "swoop_gs_deluxe2008", value: "swoop" }]
+end
+
 public function art_overrides(): a list of TextEntry
   intent: return
-  concat(concat(art_overrides_a(), art_overrides_b()), art_overrides_c())
+  concat(concat(art_overrides_a(), art_overrides_b()), concat(art_overrides_c(), art_overrides_museum()))
 end
 
 public function art_base(bid: text): text
   intent: find
+  let canonical: text = base_bid(bid)
   mutable result: text = ""
   mutable found: boolean = false
   for entry in art_overrides() do
-    if entry.key == bid then
+    if entry.key == canonical then
   set result = entry.value
   set found = true
 end
@@ -581,11 +784,11 @@ end
   if found then
   result
 else
-  let parts: a list of text = split(bid, "_")
+  let parts: a list of text = split(canonical, "_")
   if length(parts) >= 2 then
   unwrap_or(get(parts, 0), "") ++ "_" ++ unwrap_or(get(parts, 1), "")
 else
-  bid
+  canonical
 end
 end
 end
@@ -597,9 +800,10 @@ end
 
 public function model_id(bid: text): text
   intent: find
-  mutable result: text = bid
+  let canonical: text = base_bid(bid)
+  mutable result: text = canonical
   for entry in model_overrides() do
-    if entry.key == bid then
+    if entry.key == canonical then
   set result = entry.value
 end
   end
@@ -608,7 +812,7 @@ end
 
 public function generation_tag(bid: text): text
   intent: classify the bot generation from its bid for the transform sound and faction icon
-  let parts: a list of text = split(bid, "_")
+  let parts: a list of text = split(base_bid(bid), "_")
   if contains(parts, "cin") then
   "movie"
 else if contains(parts, "bw") or contains(["rhinox", "waspinator"], unwrap_or(get(parts, 0), "")) then
@@ -620,8 +824,9 @@ end
 
 public function display_name(bid: text): text
   intent: build
-  if bid == "deadend_gs_deluxe2015" then return "Dead End" end
-  let parts: a list of text = split(bid, "_")
+  let canonical: text = base_bid(bid)
+  if canonical == "deadend_gs_deluxe2015" then return "Dead End" end
+  let parts: a list of text = split(canonical, "_")
   mutable token: text = unwrap_or(get(parts, 0), "")
   if token == "fte" and length(parts) > 1 then
   set token = unwrap_or(get(parts, 1), "")
@@ -631,8 +836,9 @@ end
 
 function localized_bot_name(names_table: Json, bid: text, fallback_en: text): Json
   intent: build the multi language name dictionary for a bot from bot_names table
-  if not jsonout.is_null(names_table) and jsonout.obj_has(names_table, bid) then
-    let rec: Json = jsonout.obj_get(names_table, bid)
+  let canonical: text = base_bid(bid)
+  if not jsonout.is_null(names_table) and jsonout.obj_has(names_table, canonical) then
+    let rec: Json = jsonout.obj_get(names_table, canonical)
     let en_name: text = jsonout.as_text(jsonout.obj_get(rec, "en"))
     let zh_name: text = jsonout.as_text(jsonout.obj_get(rec, "zh"))
     jsonout.json_obj([pair_text("en", en_name), pair_text("zh-CN", zh_name), pair_text("zh-TW", zh_name)])
@@ -643,17 +849,19 @@ end
 
 function blueprint_identity_pairs(entry: RosterEntry, names_table: Json): a list of Pair
   intent: list the id, class, name, model and art pairs of a blueprint
-  let model: text = model_id(entry.bid)
-  let art: text = art_base(entry.bid)
-  let name: text = display_name(entry.bid)
-  let loc_name: Json = localized_bot_name(names_table, entry.bid, name)
-  [pair_text("id", entry.bid), pair_text("et", "bot"), pair_text("c", entry.bid), pair_int("r", entry.star), pair_int("rm", entry.star), pair_text("a", entry.faction), pair_text("cl", entry.klass), pair_text("name", name), pair_text("name_s", name), jsonout.json_pair("name_loc", loc_name), jsonout.json_pair("name_s_loc", loc_name), pair_text("m", model), pair_text("mdl", model), pair_text("i", art), pair_text("img", art), pair_text("ma", art), pair_text("map_asset", art)]
+  let canonical: text = base_bid(entry.bid)
+  let model: text = model_id(canonical)
+  let art: text = art_base(canonical)
+  let name: text = display_name(canonical)
+  let loc_name: Json = localized_bot_name(names_table, canonical, name)
+  [pair_text("id", entry.bid), pair_text("et", "bot"), pair_text("c", canonical), pair_int("r", entry.star), pair_int("rm", entry.star), pair_text("a", entry.faction), pair_text("cl", entry.klass), pair_text("name", name), pair_text("name_s", name), jsonout.json_pair("name_loc", loc_name), jsonout.json_pair("name_s_loc", loc_name), pair_text("m", model), pair_text("mdl", model), pair_text("i", art), pair_text("img", art), pair_text("ma", art), pair_text("map_asset", art)]
 end
 
 function blueprint_stat_pairs(entry: RosterEntry): a list of Pair
   intent: list the special attack ratio and flag pairs of a blueprint
   let ratios: a list of decimal = special_damage_ratios(entry.bid, entry.star)
-  [pair_dec("s1", unwrap_or(get(ratios, 0), 0.0)), pair_dec("s2", unwrap_or(get(ratios, 1), 0.0)), pair_dec("s3", unwrap_or(get(ratios, 2), 0.0)), pair_int("msa", max_special_attacks(entry.bid, entry.star)), pair_int("mr", hero_max_rank()), pair_int("max_rank", hero_max_rank()), pair_dec("ab", 100.0), pair_int("gg", 1), pair_int("mfl", 0), pair_int("nfr", 0), pair_text("fcpg", ""), pair_text("fhpag", "")]
+  let mr: integer = max_rank_for_star(entry.star)
+  [pair_dec("s1", unwrap_or(get(ratios, 0), 0.0)), pair_dec("s2", unwrap_or(get(ratios, 1), 0.0)), pair_dec("s3", unwrap_or(get(ratios, 2), 0.0)), pair_int("msa", max_special_attacks(entry.bid, entry.star)), pair_int("mr", mr), pair_int("max_rank", mr), pair_dec("ab", 100.0), pair_int("gg", 1), pair_int("mfl", 0), pair_int("nfr", 0), pair_text("fcpg", ""), pair_text("fhpag", "")]
 end
 
 function module_blueprint_identity_pairs(mod: Json): a list of Pair
@@ -699,12 +907,27 @@ function module_character_pairs(): a list of Pair
   output
 end
 
+function blueprint_pair_for_star(entry: RosterEntry, star: integer, names_table: Json): Pair
+  intent: build one blueprint pair for a roster entry at a specific star tier
+  let s_entry: RosterEntry = RosterEntry { bid: star_bid(entry.bid, star), faction: entry.faction, klass: entry.klass, star: star }
+  jsonout.json_pair(s_entry.bid, jsonout.json_obj(concat(blueprint_identity_pairs(s_entry, names_table), blueprint_stat_pairs(s_entry))))
+end
+
 public function build_blueprints(): Json
-  intent: build the blueprint of every roster bot keyed by bid
+  intent: build the blueprint of every roster bot keyed by bid including multi star variants in progression
   let names_table: Json = load_data("bot_names")
+  let museum: boolean = is_museum_edition()
   mutable output: a list of Pair = []
   for entry in roster() do
-    set output = append(output, jsonout.json_pair(entry.bid, jsonout.json_obj(concat(blueprint_identity_pairs(entry, names_table), blueprint_stat_pairs(entry)))))
+    if museum then
+      if not is_experimental_bot(entry.bid) then
+        set output = append(output, blueprint_pair_for_star(entry, entry.star, names_table))
+      end
+    else
+      for star in [1, 2, 3, 4, 5] do
+        set output = append(output, blueprint_pair_for_star(entry, star, names_table))
+      end
+    end
   end
   jsonout.json_obj(concat(output, module_blueprint_pairs()))
 end
@@ -892,10 +1115,11 @@ end
 -- registers in the fight is attributable. Mirrored by C.carried in proofs/Campaign.bend.
 public function carried_abilities(campaign: Json, bid: text): a list of text
   intent: return the kit, or the active batch for the probe bot, or nothing for any other bot
+  let canonical: text = base_bid(bid)
   let active: text = jsonout.as_text(jsonout.obj_get(campaign, "active"))
   if active == "" then
-  kit_abilities(bid)
-else if bid == jsonout.as_text(jsonout.obj_get(campaign, "bot")) then
+  kit_abilities(canonical)
+else if canonical == jsonout.as_text(jsonout.obj_get(campaign, "bot")) then
   jsonout.obj_keys(active_probe_rows(campaign))
 else
   no_abilities()
@@ -958,13 +1182,18 @@ function no_abilities(): a list of text
 end
 
 -- The one accessor every builder calls. Do not re-derive assignment anywhere else.
-public function bot_abilities_json(bid: text): Json
-  intent: build
+function bot_abilities_json_with(campaign: Json, bid: text): Json
+  intent: encode carried ability ids of a bot as a json list using preloaded campaign
   mutable items: a list of Json = []
-  for aid in bot_abilities(bid) do
+  for aid in carried_abilities(campaign, bid) do
     set items = append(items, jsonout.json_text(aid))
   end
   jsonout.json_list(items)
+end
+
+public function bot_abilities_json(bid: text): Json
+  intent: build
+  bot_abilities_json_with(load_campaign(), bid)
 end
 
 function hero_base_identity_pairs(bid: text, rank: integer, star: integer, stats: Stats): a list of Pair
@@ -1001,28 +1230,48 @@ function hero_base_zero_pairs(): a list of Pair
   zero_pairs(["cr", "rcr", "rcd", "spb", "pjb", "cpw", "ap", "bp", "il", "il2", "il3", "is4", "eg", "fg", "ar", "hr", "hm", "am", "hrhp", "hra"])
 end
 
-function hero_base_mod_pairs(bid: text): a list of Pair
-  intent: list the modifier and item pairs of a base hero
-  [jsonout.json_pair("stat_mods", bot_abilities_json(bid)), jsonout.json_pair("sig_mods", jsonout.json_list(if bid == "SIG_TEST_DISABLED" then [jsonout.json_text("my_test_mod")] else [] end)), jsonout.json_pair("buff_mods", jsonout.json_list([])), jsonout.json_pair("i", jsonout.json_list([])), jsonout.json_pair("i2", jsonout.json_list([])), jsonout.json_pair("i3", jsonout.json_list([])), jsonout.json_pair("i4", jsonout.json_list([]))]
+function hero_base_mod_pairs_with(bid: text, campaign: Json): a list of Pair
+  intent: list the modifier and item pairs of a base hero using preloaded campaign
+  let mods: Json = bot_abilities_json_with(campaign, bid)
+  [jsonout.json_pair("stat_mods", mods), jsonout.json_pair("sig_mods", jsonout.json_list(if bid == "SIG_TEST_DISABLED" then [jsonout.json_text("my_test_mod")] else [] end)), jsonout.json_pair("buff_mods", jsonout.json_list([])), jsonout.json_pair("i", jsonout.json_list([])), jsonout.json_pair("i2", jsonout.json_list([])), jsonout.json_pair("i3", jsonout.json_list([])), jsonout.json_pair("i4", jsonout.json_list([]))]
+end
+
+function build_hero_base_with(bid: text, rank: integer, campaign: Json): Json
+  intent: build the base record of one hero at a rank using preloaded campaign
+  let entry: RosterEntry = roster_entry(bid)
+  let stats: Stats = base_stats(bid, rank, 1)
+  jsonout.json_obj(concat(concat(hero_base_identity_pairs(bid, rank, entry.star, stats), hero_base_combat_pairs(stats.hp, entry.klass)), concat(hero_base_zero_pairs(), hero_base_mod_pairs_with(bid, campaign))))
 end
 
 public function build_hero_base(bid: text, rank: integer): Json
   intent: build the base record of one hero at a rank
-  let entry: RosterEntry = roster_entry(bid)
-  let stats: Stats = base_stats(bid, rank, 1)
-  jsonout.json_obj(concat(concat(hero_base_identity_pairs(bid, rank, entry.star, stats), hero_base_combat_pairs(stats.hp, entry.klass)), concat(hero_base_zero_pairs(), hero_base_mod_pairs(bid))))
+  build_hero_base_with(bid, rank, load_campaign())
+end
+
+function hero_ranks_pair(bid: text, max_rank: integer, campaign: Json): Pair
+  intent: build the rank map pair for one hero blueprint id
+  mutable ranks: a list of Pair = []
+  for rank in range(1, max_rank + 1) do
+    set ranks = append(ranks, jsonout.json_pair(to_text(rank), build_hero_base_with(bid, rank, campaign)))
+  end
+  jsonout.json_pair(bid, jsonout.json_obj(ranks))
 end
 
 public function build_heroes(): Json
-  intent: the hero base of every roster bot, locked crystal bots too so an unlock needs no new login data
+  intent: the hero base of every roster bot including multi star tiers in progression
+  let museum: boolean = is_museum_edition()
+  let campaign: Json = load_campaign()
   mutable output: a list of Pair = []
   for entry in roster() do
-    let bid: text = entry.bid
-    mutable ranks: a list of Pair = []
-    for rank in range(1, hero_max_rank() + 1) do
-      set ranks = append(ranks, jsonout.json_pair(to_text(rank), build_hero_base(bid, rank)))
+    if museum then
+      if not is_experimental_bot(entry.bid) then
+        set output = append(output, hero_ranks_pair(entry.bid, hero_max_rank(), campaign))
+      end
+    else
+      for star in [1, 2, 3, 4, 5] do
+        set output = append(output, hero_ranks_pair(star_bid(entry.bid, star), max_rank_for_star(star), campaign))
+      end
     end
-    set output = append(output, jsonout.json_pair(bid, jsonout.json_obj(ranks)))
   end
   jsonout.json_obj(output)
 end
@@ -1049,14 +1298,21 @@ public function build_login_data(): Json
   jsonout.json_obj([pair_text("cdn", cdn()), pair_int("sigLvlMax", 99), pair_int("ratingPrecision", 4), pair_dec("heroRatingAttackWeight", 1.0), pair_dec("heroRatingMaxHPWeight", 0.075), jsonout.json_pair("attributeGrowthDefs", jsonout.json_list([])), jsonout.json_pair("statMods", build_stat_modifiers()), jsonout.json_pair("statModAppears", build_stat_mod_appears()), jsonout.json_pair("heroes", build_heroes()), jsonout.json_pair("blueprints", build_blueprints()), jsonout.json_pair("evoBlueprints", build_evo_blueprints()), jsonout.json_pair("characters", build_characters()), jsonout.json_pair("synergyBonuses", jsonout.json_obj([])), jsonout.json_pair("attackValues", build_attack_values()), jsonout.json_pair("blueprintBonuses", build_blueprint_bonuses()), jsonout.json_pair("heroClasses", build_hero_classes()), jsonout.json_pair("staminaRegen", jsonout.json_obj([])), jsonout.json_pair("rarityProperties", build_rarity_properties()), jsonout.json_pair("evoCosts", build_evo_costs()), jsonout.json_pair("curves", jsonout.json_obj([]))])
 end
 
-function hero_entry_stat_pairs(bid: text, rank: integer, level: integer, xp: integer, stats: Stats): a list of Pair
-  intent: list the identity, experience and stat pairs of a hero entry
-  [pair_text("entity_type", "bot"), pair_text("bid", bid), pair_int("rank", rank), pair_int("level", level), pair_int("sig_lvl", 100), pair_int("required_xp", hero_xp_to_next(level) - xp), pair_int("max_xp", hero_xp_to_next(level)), pair_int("stamina", 100), pair_int("stamina_ts", 0), pair_int("stamina_full_ts", 0), pair_text("stt", ""), pair_int("max_hp", stats.hp), pair_int("attack", stats.atk), pair_int("rating", rating_for(stats.hp, stats.atk)), pair_int("rating_attack", to_integer(to_decimal(stats.atk) * 1.16118 + 0.5)), pair_int("rating_hp", to_integer(to_decimal(stats.hp) * 0.075 * 1.16118 + 0.5)), pair_int("rating_attack_base", stats.atk), pair_int("rating_hp_base", to_integer(to_decimal(stats.hp) * 0.075 + 0.5))]
+function hero_entry_stat_pairs_full(bid: text, rank: integer, level: integer, xp: integer, sig_lvl: integer, stats: Stats): a list of Pair
+  intent: list the identity, experience and stat pairs of a hero entry with explicit sig level
+  let sig_mult: decimal = if sig_lvl > 0 then 1.16118 else 1.0 end
+  [pair_text("entity_type", "bot"), pair_text("bid", bid), pair_int("rank", rank), pair_int("level", level), pair_int("sig_lvl", sig_lvl), pair_int("required_xp", max(0, hero_xp_to_next(level) - xp)), pair_int("max_xp", hero_xp_to_next(level)), pair_int("stamina", 100), pair_int("stamina_ts", 0), pair_int("stamina_full_ts", 0), pair_text("stt", ""), pair_int("max_hp", stats.hp), pair_int("attack", stats.atk), pair_int("rating", rating_for(stats.hp, stats.atk)), pair_int("rating_attack", to_integer(to_decimal(stats.atk) * sig_mult + 0.5)), pair_int("rating_hp", to_integer(to_decimal(stats.hp) * 0.075 * sig_mult + 0.5)), pair_int("rating_attack_base", stats.atk), pair_int("rating_hp_base", to_integer(to_decimal(stats.hp) * 0.075 + 0.5))]
 end
 
-function hero_entry_extra_pairs(bid: text, star: integer): a list of Pair
-  intent: list the special attack, modifier and mana pairs of a hero entry
-  [pair_int("special_attacks", max_special_attacks(bid, star)), jsonout.json_pair("stat_mods", bot_abilities_json(bid)), jsonout.json_pair("sig_mods", jsonout.json_list([])), jsonout.json_pair("buff_mods", jsonout.json_list([])), jsonout.json_pair("pvpb", jsonout.json_obj([])), jsonout.json_pair("exc", jsonout.json_obj([])), pair_dec("mana_gain", mana_gain_rate()), pair_int("mana_start", diag_mana_start()), pair_int("flvl", 100), pair_int("req_fxp", 0), pair_int("max_fxp", 100), pair_int("mfl", 100)]
+function hero_entry_extra_pairs_full(bid: text, star: integer, flvl: integer, mfl: integer): a list of Pair
+  intent: list the special attack, modifier, mana and forge pairs of a hero entry
+  [pair_int("special_attacks", max_special_attacks(bid, star)), jsonout.json_pair("stat_mods", bot_abilities_json(bid)), jsonout.json_pair("sig_mods", jsonout.json_list([])), jsonout.json_pair("buff_mods", jsonout.json_list([])), jsonout.json_pair("pvpb", jsonout.json_obj([])), jsonout.json_pair("exc", jsonout.json_obj([])), pair_dec("mana_gain", mana_gain_rate()), pair_int("mana_start", diag_mana_start()), pair_int("flvl", flvl), pair_int("req_fxp", 0), pair_int("max_fxp", 100), pair_int("mfl", mfl)]
+end
+
+public function build_hero_entry_full(bid: text, star: integer, rank: integer, level: integer, xp: integer, sig_lvl: integer, flvl: integer, mfl: integer): Json
+  intent: build one hero entry at explicit star, rank, level, xp, sig and forge state
+  let stats: Stats = stat_at(bid, star, rank, level, flvl)
+  jsonout.json_obj(concat(hero_entry_stat_pairs_full(bid, rank, level, xp, sig_lvl, stats), hero_entry_extra_pairs_full(bid, star, flvl, mfl)))
 end
 
 public function build_hero_entry(bid: text, rank: integer, level: integer): Json
@@ -1067,12 +1323,26 @@ end
 public function build_hero_entry_xp(bid: text, rank: integer, level: integer, xp: integer): Json
   intent: build the entry of one hero at a rank and level holding some experience toward the next level
   let entry: RosterEntry = roster_entry(bid)
-  jsonout.json_obj(concat(hero_entry_stat_pairs(bid, rank, level, xp, base_stats(bid, rank, level)), hero_entry_extra_pairs(bid, entry.star)))
+  if is_museum_edition() then
+    build_museum_hero_entry(bid, entry.star)
+  else
+    build_hero_entry_full(bid, entry.star, rank, level, xp, 0, 0, 75)
+  end
+end
+
+function build_museum_hero_entry(bid: text, star: integer): Json
+  intent: build one maxed museum hero entry at rank 6 level 60 with exact full stats
+  let stats: Stats = stat_at(bid, 5, 6, 60, 100)
+  jsonout.json_obj(concat(hero_entry_stat_pairs_full(bid, 6, 60, 0, 100, stats), hero_entry_extra_pairs_full(bid, star, 100, 100)))
 end
 
 public function default_team(): a list of text
-  intent: return
-  ["optimusprime_cin_tf", "optimusprimal_bw_mp32", "megatron_gs_leader2015"]
+  intent: return default squad for the active edition
+  if is_museum_edition() then
+    ["optimusprime_cin_tf", "optimusprimal_bw_mp32", "megatron_gs_leader2015"]
+  else
+    ["fte_optimus_gs_t3_2s", "ratchet_gs_kabam_2s", "ironhide_cin_rotf_2s"]
+  end
 end
 
 public function boss_blueprint(): text
@@ -1456,10 +1726,11 @@ public function resolve_quest_team(qid: text, team: a list of text): a list of t
 end
 
 function roster_has_bid(bid: text): boolean
-  intent: find
+  intent: find canonical or star suffixed bot in roster
+  let canonical: text = base_bid(bid)
   mutable found: boolean = false
   for entry in roster() do
-    if entry.bid == bid then
+    if entry.bid == canonical then
   set found = true
 end
   end
@@ -1703,20 +1974,26 @@ public function build_active_team(activity_id: text, heroes: a list of text): Js
   jsonout.json_obj([pair_text("aid", activity_id), pair_text("type", "PvE"), jsonout.json_pair("modes", jsonout.json_list([jsonout.json_text("PvE")])), jsonout.json_pair("heroes", json_hero_object(bids)), pair_int("expire", 0)])
 end
 
-public function build_user_data(team: a list of text): Json
-  intent: build
-  -- QuestFlow checks BCG.GetActiveTeam(quest.uniqueId) before loading the map.
-  -- Missing the custom mission's instance key sends it back to BeginQuest.
-  -- challenge_qid() (the Karma Six Special Mission) registration lands via upstream
-  -- PR #14 (kmcbest, 358d5eb): BeginQuest never found an active team for it, so
-  -- quest-begin looped forever instead of loading the map. custom_story_act3_qid()
-  -- is this branch's own in-progress Act 3 continuation, added independently.
+public function build_user_data_teams(team: a list of text, raid_team: a list of text): Json
+  intent: build user data with separate saved teams for quests and raid
   mutable team_list: a list of Json = [build_active_team("1.1.1-0", team), build_active_team(custom_story_qid() ++ "-0", team), build_active_team(custom_story_act2_qid() ++ "-0", team), build_active_team(custom_story_act3_qid() ++ "-0", team), build_active_team(custom_story_standalone_qid() ++ "-0", team), build_active_team(custom_story_motormaster_qid() ++ "-0", team), build_active_team(challenge_qid() ++ "-0", team)]
   for iq in imported_story_qids() do
     set team_list = append(team_list, build_active_team(iq ++ "-0", team))
   end
+  if is_museum_edition() then
+    for mq in ["1.1.3", "1.1.4", "1.1.6", "1.1.7"] do
+      set team_list = append(team_list, build_active_team(mq ++ "-0", team))
+    end
+    set team_list = append(team_list, build_active_team("1.1.5-0", ["rodimusprime_gs_mp09"]))
+  end
   let active_teams: Json = jsonout.json_list(team_list)
-  jsonout.json_obj([jsonout.json_pair("userData", jsonout.json_obj([pair_int("blueprintsMax", 500), pair_int("teamSizeMax", team_size_max()), pair_int("teamCountMax", 5)])), jsonout.json_pair("updates", jsonout.json_obj([jsonout.json_pair("heroes", jsonout.json_list(user_hero_entries(owned()))), jsonout.json_pair("savedTeams", jsonout.json_list([build_saved_team("0", team)])), jsonout.json_pair("activeTeams", active_teams)])), jsonout.json_pair("deletes", jsonout.json_obj([]))])
+  let saved_teams: Json = jsonout.json_list([build_saved_team("0", team), build_saved_team("ava-attack", raid_team)])
+  jsonout.json_obj([jsonout.json_pair("userData", jsonout.json_obj([pair_int("blueprintsMax", 500), pair_int("teamSizeMax", team_size_max()), pair_int("teamCountMax", 5)])), jsonout.json_pair("updates", jsonout.json_obj([jsonout.json_pair("heroes", jsonout.json_list(user_hero_entries(owned()))), jsonout.json_pair("savedTeams", saved_teams), jsonout.json_pair("activeTeams", active_teams)])), jsonout.json_pair("deletes", jsonout.json_obj([]))])
+end
+
+public function build_user_data(team: a list of text): Json
+  intent: build user data using one team for both quests and raid
+  build_user_data_teams(team, team)
 end
 
 function mission_part(parts: a list of text, index: integer): integer
@@ -3455,8 +3732,8 @@ end
 -- upgradeitems_odr pack: upgradeitems/ore_t1, ore_brawler_t1 ... spk_brawler_t1 ...
 
 public function hero_max_rank(): integer
-  intent: the highest rank a bot can reach
-  5
+  intent: the highest rank a five star bot can reach
+  6
 end
 
 public function hero_max_level(rank: integer): integer
@@ -3489,19 +3766,53 @@ public function spark_id(name: text, tier: integer): text
   "spark_" ++ name ++ "_t" ++ to_text(tier)
 end
 
+public function ore_iso_value_for(klass: text, tier: integer): integer
+  intent: return real Ore-13 experience value for generic or class ore at a tier
+  let tbl: a list of integer = if klass == "generic" then [75, 225, 925, 4525, 19225] else [200, 800, 3000, 12000, 50000] end
+  unwrap_or(get(tbl, tier - 1), 0)
+end
+
 public function ore_iso_value(tier: integer): integer
-  intent: the experience one Ore-13 of a tier gives
-  unwrap_or(get([50, 150, 500, 1500, 5000], tier - 1), 0)
+  intent: the experience one generic Ore-13 of a tier gives
+  ore_iso_value_for("generic", tier)
+end
+
+public function ore_feed_gold(klass: text, tier: integer): integer
+  intent: return gold cost to feed one Ore-13 of a tier
+  let tbl: a list of integer = if klass == "generic" then [78, 236, 974, 4764, 20243] else [221, 904, 3380, 13777, 58245] end
+  unwrap_or(get(tbl, tier - 1), 0)
+end
+
+public function ore_sell_gold(klass: text, tier: integer): integer
+  intent: return gold value received when selling one Ore-13 of a tier
+  let tbl: a list of integer = if klass == "generic" then [35, 105, 434, 2126, 9035] else [105, 423, 1586, 6345, 26437] end
+  unwrap_or(get(tbl, tier - 1), 0)
+end
+
+public function rankup_gold(star: integer, rank: integer): integer
+  intent: return gold cost to rank up a bot from a rank to the next rank
+  let tbl: a list of integer = if star >= 5 then [0, 109375, 196875, 354375, 637875, 1148175] else if star == 4 then [0, 31250, 56250, 101250, 182250] else if star == 3 then [0, 12500, 22500, 40500] else if star == 2 then [0, 5000, 9000] else [0, 1500] end
+  unwrap_or(get(tbl, rank), 0)
 end
 
 public function same_class_bonus(): decimal
   intent: the experience multiplier of a class ore used on a bot of the same class
-  1.2
+  1.25
+end
+
+function evo_item_feed_gold(kind: text, klass: text, tier: integer): integer
+  intent: return feed gold cost for a blueprint ore item or zero for sparks
+  if kind == "blueprint" then ore_feed_gold(klass, tier) else 0 end
+end
+
+function evo_item_sell_gold(kind: text, klass: text, tier: integer): integer
+  intent: return sell gold value for a blueprint ore item or zero for sparks
+  if kind == "blueprint" then ore_sell_gold(klass, tier) else 0 end
 end
 
 function evo_item(id: text, kind: text, image: text, klass: text, tier: integer, name: text, description: text, iso: integer): Json
-  intent: encode one upgrade item in the BCGEvoBlueprintBase wire shape
-  jsonout.json_obj([pair_text("id", id), pair_text("t", kind), pair_text("type", kind), pair_text("i", image), pair_text("imgID", image), pair_text("f", name), pair_text("friendly_name", name), pair_text("d", description), pair_text("description", description), pair_int("rm", tier), pair_text("c", klass), pair_text("class", klass), pair_int("dm", 999), pair_int("defaultMax", 999), pair_int("iso", iso), pair_int("base_iso_value", iso), pair_int("co", 0), pair_int("conversion_cost", 0), pair_int("sc", 0), pair_int("base_coin_value", 0), pair_bool("e", true), pair_bool("enabled", true), pair_bool("shc", false), pair_bool("showConversion", false)])
+  intent: encode one upgrade item with real feed gold and sell gold in BCGEvoBlueprintBase wire shape
+  jsonout.json_obj([pair_text("id", id), pair_text("t", kind), pair_text("type", kind), pair_text("i", image), pair_text("imgID", image), pair_text("f", name), pair_text("friendly_name", name), pair_text("d", description), pair_text("description", description), pair_int("rm", tier), pair_text("c", klass), pair_text("class", klass), pair_int("dm", 999), pair_int("defaultMax", 999), pair_int("iso", iso), pair_int("base_iso_value", iso), pair_int("co", evo_item_feed_gold(kind, klass, tier)), pair_int("conversion_cost", evo_item_feed_gold(kind, klass, tier)), pair_int("sc", evo_item_sell_gold(kind, klass, tier)), pair_int("base_coin_value", evo_item_sell_gold(kind, klass, tier)), pair_bool("e", true), pair_bool("enabled", true), pair_bool("shc", false), pair_bool("showConversion", false)])
 end
 
 function ore_item(klass: text, tier: integer): Json
@@ -3510,7 +3821,7 @@ function ore_item(klass: text, tier: integer): Json
   let image: text = if klass == "generic" then "ore_t" ++ to_text(tier) else "ore_" ++ name ++ "_t" ++ to_text(tier) end
   let label: text = "Tier " ++ to_text(tier) ++ " " ++ title_word(name) ++ " Ore-13"
   let description: text = if klass == "generic" then "Gives any bot upgrade experience." else "Gives upgrade experience, with a bonus on " ++ title_word(name) ++ " bots." end
-  evo_item(ore_id(name, tier), "blueprint", image, klass, tier, label, description, ore_iso_value(tier))
+  evo_item(ore_id(name, tier), "blueprint", image, klass, tier, label, description, ore_iso_value_for(klass, tier))
 end
 
 function spark_item(klass: text, tier: integer): Json
@@ -3564,7 +3875,7 @@ public function build_evo_costs(): Json
       for id in rank_up_recipe(entry.bid, rank) do
         set recipe = append(recipe, jsonout.json_text(id))
       end
-      set pairs = append(pairs, jsonout.json_pair(entry.bid ++ to_text(rank), jsonout.json_obj([pair_text("id", entry.bid), pair_int("r", rank), pair_int("sc", 0), jsonout.json_pair("re", jsonout.json_list(recipe))])))
+      set pairs = append(pairs, jsonout.json_pair(entry.bid ++ to_text(rank), jsonout.json_obj([pair_text("id", entry.bid), pair_int("r", rank), pair_int("sc", rankup_gold(entry.star, rank)), jsonout.json_pair("re", jsonout.json_list(recipe))])))
     end
   end
   jsonout.json_obj(pairs)
@@ -3664,8 +3975,30 @@ public function saved_progress(bid: text): a list of integer
   progress
 end
 
+public function load_ui_profiles(): Json
+  intent: load per bot signature and ui ability mod ids from Server/data/ui_profiles.json
+  let path: text = path_join(data_dir(), "ui_profiles.json")
+  if file_exists(path) then jsonout.parse_json(read_file(path)) else jsonout.json_obj([]) end
+end
+
+public function attach_ui_profile(entry: Json, profiles: Json): Json
+  intent: attach signature and ui ability mod ids to one user hero entry using preloaded profiles
+  let bid: text = base_bid(jsonout.as_text(jsonout.obj_get(entry, "bid")))
+  if not jsonout.obj_has(profiles, bid) then return entry end
+  let prof: Json = jsonout.obj_get(profiles, bid)
+  let sig_list: Json = jsonout.obj_get(prof, "sig")
+  let ui_items: a list of Json = jsonout.list_items(jsonout.obj_get(prof, "ui"))
+  let existing: a list of Json = jsonout.list_items(jsonout.obj_get(entry, "stat_mods"))
+  let merged_mods: Json = jsonout.json_list(concat(existing, ui_items))
+  jsonout.obj_set(jsonout.obj_set(entry, "sig_mods", sig_list), "stat_mods", merged_mods)
+end
+
 public function build_saved_hero_entry(bid: text): Json
-  intent: the user hero record of a bot at its saved rank, level and experience
-  let progress: a list of integer = saved_progress(bid)
-  build_hero_entry_xp(bid, 5, 50, 0)
+  intent: the user hero record of a bot at its saved rank, level and experience, or full maxed stats in museum edition
+  if is_museum_edition() then
+    build_museum_hero_entry(bid, 5)
+  else
+    let progress: a list of integer = saved_progress(bid)
+    build_hero_entry_xp(bid, unwrap_or(get(progress, 0), 1), unwrap_or(get(progress, 1), 1), unwrap_or(get(progress, 2), 0))
+  end
 end

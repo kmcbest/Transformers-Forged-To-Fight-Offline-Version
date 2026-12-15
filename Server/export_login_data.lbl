@@ -1,0 +1,12 @@
+use jsonout
+use gamedata
+
+function main(): nothing
+  intent: prebake edition specific GET__bcg_getLoginData json for instant zero latency login
+  let edition: text = gamedata.current_edition()
+  let fname: text = if edition == "museum" then "GET__bcg_getLoginData_museum.json" else "GET__bcg_getLoginData_progression.json" end
+  let out_path: text = path_join(gamedata.resp_dir(), fname)
+  let body: text = jsonout.encode_compact(jsonout.json_obj([jsonout.json_pair("error", jsonout.json_null()), jsonout.json_pair("result", gamedata.build_login_data())]))
+  write_file(out_path, body)
+  print("Wrote " ++ out_path ++ " (" ++ to_text(text_length(body)) ++ " bytes)")
+end

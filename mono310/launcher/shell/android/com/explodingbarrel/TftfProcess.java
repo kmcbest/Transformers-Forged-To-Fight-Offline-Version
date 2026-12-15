@@ -14,6 +14,11 @@ public final class TftfProcess {
 
     public static Process start(String executable, String workingDirectory, String logPath,
                                 String odrPath, String port) throws Exception {
+        return start(executable, workingDirectory, logPath, odrPath, port, null, null);
+    }
+
+    public static Process start(String executable, String workingDirectory, String logPath,
+                                String odrPath, String port, String logDir, String edition) throws Exception {
         ProcessBuilder builder = new ProcessBuilder(executable, "run", "Server/run_local.lbl");
         builder.directory(new File(workingDirectory));
         builder.redirectErrorStream(true);
@@ -21,6 +26,12 @@ public final class TftfProcess {
         builder.environment().put("LEGIBLE_BIND", "127.0.0.1");
         builder.environment().put("TFTF_TUTORIAL_BLOCKLIST", "");
         builder.environment().put("TFTF_ODR_DIR", odrPath);
+        if (logDir != null && !logDir.isEmpty()) {
+            builder.environment().put("TFTF_LOG_DIR", logDir);
+        }
+        if (edition != null && !edition.isEmpty()) {
+            builder.environment().put("TFTF_EDITION", edition);
+        }
         final Process child = builder.start();
         final File log = new File(logPath);
         Thread logger = new Thread(new Runnable() {

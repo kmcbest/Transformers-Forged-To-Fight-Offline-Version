@@ -291,7 +291,7 @@ public static class TftfResources
             bool isAlpha8Font = ft != null && ft.format == TextureFormat.Alpha8;
             bool isFontNamed = (ft != null && ft.name != null && (ft.name.IndexOf("font", StringComparison.OrdinalIgnoreCase) >= 0 || ft.name.IndexOf("arial", StringComparison.OrdinalIgnoreCase) >= 0))
                             || (m.name != null && m.name.IndexOf("font", StringComparison.OrdinalIgnoreCase) >= 0);
-            if ((isAlpha8Font || isFontNamed) && m.shader != null && m.shader.name != "TFTF/Text" && !m.shader.name.StartsWith("GUI/Text"))
+            if ((isAlpha8Font || isFontNamed) && m.shader != null && !m.shader.name.Contains("TFTF/Text") && !m.shader.name.StartsWith("GUI/Text") && !m.shader.name.Contains("Clip"))
             {
                 var ts = ShaderFallback.Find("TFTF/Text");
                 if (ts != null) { m.shader = ts; fixedCount++; }

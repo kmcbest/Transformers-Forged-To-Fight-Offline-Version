@@ -1,6 +1,7 @@
 use jsonout
 use gamedata
 use server_paths
+use forging
 
 -- Bot improvement: the saved rank, level and experience of every bot, the upgrade item inventory (Ore-13 and
 -- Sparks, defined in gamedata), the /bcg/upgrade-hero and /bcg/evolve-hero handlers and the items won fights drop.
@@ -164,22 +165,28 @@ end
 -- user data
 
 function with_progress(entries: a list of Json): a list of Json
-  intent: replace every bot record with its saved progress, leaving modules alone
+  intent: replace every bot record with its saved progress and ui ability profiles, leaving modules alone
+  let profiles: Json = gamedata.load_ui_profiles()
   mutable out: a list of Json = []
   for entry in entries do
     let bot: boolean = jsonout.as_text(jsonout.obj_get(entry, "entity_type")) == "bot"
-    set out = append(out, if bot then hero_entry(jsonout.as_text(jsonout.obj_get(entry, "bid"))) else entry end)
+    set out = append(out, if bot then gamedata.attach_ui_profile(hero_entry(jsonout.as_text(jsonout.obj_get(entry, "bid"))), profiles) else entry end)
   end
   out
 end
 
-public function user_data(team: a list of text): Json
-  intent: the getUserData reply with saved bot progress and the upgrade item inventory
-  let base: Json = gamedata.build_user_data(team)
+public function user_data_teams(team: a list of text, raid_team: a list of text): Json
+  intent: the getUserData reply with saved bot progress, separate quest and raid teams, and inventory
+  let base: Json = gamedata.build_user_data_teams(team, raid_team)
   let updates: Json = jsonout.obj_get(base, "updates")
   let heroes: a list of Json = with_progress(jsonout.list_items(jsonout.obj_get(updates, "heroes")))
   let updated: Json = jsonout.obj_set(jsonout.obj_set(updates, "heroes", jsonout.json_list(heroes)), "inventory", inventory_json())
   jsonout.obj_set(base, "updates", updated)
+end
+
+public function user_data(team: a list of text): Json
+  intent: the getUserData reply with saved bot progress and the upgrade item inventory
+  user_data_teams(team, team)
 end
 
 function hero_update(bid: text): Json
@@ -275,6 +282,7 @@ public function evolve_hero(req: Json): text
   let at_cap: boolean = unwrap_or(get(progress, 1), 1) >= gamedata.hero_max_level(rank)
   if bid == "" or not at_cap or rank >= gamedata.hero_max_rank() or not owns_all(recipe) then return refusal() end
   change_counts(recipe, [], win_count())
+  forging.mark_rankup_discount(bid)
   save_hero_progress(bid, rank + 1, 1, 0)
   envelope(hero_update(bid))
 end

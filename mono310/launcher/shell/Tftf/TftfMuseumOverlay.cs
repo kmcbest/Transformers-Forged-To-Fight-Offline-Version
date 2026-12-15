@@ -1,0 +1,185 @@
+// Newly authored. Museum Edition read-only AssetBundle overlay layer.
+// When TFTF_EDITION == "museum", overlays modified vanilla bundles, combiner maps, moves.assetbundle,
+// and 28 Museum-exclusive bots from <tftf>/museum_overlay/ without touching vanilla 9.2.0 WAD.
+// When TFTF_EDITION == "progression", every method is an instant no-op so progression loads 100% vanilla assets.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+public static class TftfMuseumOverlay
+{
+    public static bool IsActive { get; private set; }
+    public static string OverlayDir { get; private set; }
+
+    static readonly Dictionary<string, string> _files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    static readonly Dictionary<string, string> _rawFiles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    static readonly Dictionary<string, string> _customStrings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    static readonly Dictionary<string, AssetBundle> _loaded = new Dictionary<string, AssetBundle>(StringComparer.OrdinalIgnoreCase);
+
+    public static void Init(string tftfRoot, string edition)
+    {
+        _files.Clear();
+        _rawFiles.Clear();
+        _customStrings.Clear();
+        LoadCustomStrings(Path.Combine(tftfRoot, "Server/data/museum_custom_strings.txt"));
+        IsActive = string.Equals(edition, TftfProfileManager.EditionMuseum, StringComparison.OrdinalIgnoreCase);
+        if (!IsActive)
+        {
+            OverlayDir = null;
+            Debug.Log("[TFTF] museum overlay disabled (edition=" + (edition ?? "null") + ")");
+            return;
+        }
+        string dir = Path.Combine(tftfRoot, "museum_overlay");
+        if (!Directory.Exists(dir))
+        {
+            string envDir = Environment.GetEnvironmentVariable("TFTF_MUSEUM_OVERLAY_DIR");
+            if (!string.IsNullOrEmpty(envDir) && Directory.Exists(envDir)) dir = envDir;
+        }
+        OverlayDir = dir;
+        if (!Directory.Exists(dir))
+        {
+            Debug.Log("[TFTF] museum overlay directory not present: " + dir);
+            return;
+        }
+        foreach (string path in Directory.GetFiles(dir, "*.assetbundle", SearchOption.TopDirectoryOnly))
+        {
+            string stem = Path.GetFileNameWithoutExtension(path);
+            if (!string.IsNullOrEmpty(stem)) _files[stem] = path;
+        }
+        IndexPortraitsDir(Path.Combine(dir, "portraits"));
+        IndexPortraitsDir(dir);
+        Debug.Log("[TFTF] museum overlay active: dir=" + dir + " bundles=" + _files.Count + " raw=" + _rawFiles.Count);
+    }
+
+    static void IndexPortraitsDir(string dir)
+    {
+        if (!Directory.Exists(dir)) return;
+        foreach (string ext in new[] { "*.png", "*.jpg" })
+        {
+            foreach (string path in Directory.GetFiles(dir, ext, SearchOption.TopDirectoryOnly))
+            {
+                string stem = Path.GetFileNameWithoutExtension(path);
+                if (!string.IsNullOrEmpty(stem) && !_rawFiles.ContainsKey(stem))
+                    _rawFiles[stem] = path;
+            }
+        }
+    }
+
+    static void LoadCustomStrings(string path)
+    {
+        if (!File.Exists(path)) return;
+        try
+        {
+            foreach (string raw in File.ReadAllLines(path))
+            {
+                int tab = raw.IndexOf('\t');
+                if (tab <= 0 || tab >= raw.Length - 1) continue;
+                string k = raw.Substring(0, tab).Trim();
+                string v = raw.Substring(tab + 1).Trim();
+                if (k.Length > 0 && v.Length > 0) _customStrings[k] = v;
+            }
+            Debug.Log("[TFTF] loaded custom localization strings: " + _customStrings.Count);
+        }
+        catch (Exception e) { Debug.LogWarning("[TFTF] custom strings load failed: " + e.Message); }
+    }
+
+    public static string TryLocalize(string id)
+    {
+        if (string.IsNullOrEmpty(id)) return null;
+        string val;
+        if (_customStrings.Count > 0 && _customStrings.TryGetValue(id, out val)) return val;
+        if (!id.StartsWith("ID_", StringComparison.Ordinal))
+        {
+            for (int i = 0; i < id.Length; i++)
+                if (id[i] > 127) return id;
+        }
+        return null;
+    }
+
+    public static string TryResolveRawFile(string relativeFilePath)
+    {
+        if (!IsActive || _rawFiles.Count == 0 || string.IsNullOrEmpty(relativeFilePath)) return null;
+        string stem = Path.GetFileNameWithoutExtension(relativeFilePath);
+        if (string.IsNullOrEmpty(stem)) return null;
+        string full;
+        return _rawFiles.TryGetValue(stem, out full) && File.Exists(full) ? full : null;
+    }
+
+    public static string MovesBundlePath()
+    {
+        if (!IsActive) return null;
+        string path;
+        return _files.TryGetValue("moves", out path) && File.Exists(path) ? path : null;
+    }
+
+    static AssetBundle LoadCached(string stem)
+    {
+        AssetBundle ab;
+        if (_loaded.TryGetValue(stem, out ab) && ab != null) return ab;
+        string fullPath;
+        if (!_files.TryGetValue(stem, out fullPath) || !File.Exists(fullPath)) return null;
+        try
+        {
+            ab = AssetBundle.LoadFromFile(fullPath);
+            if (ab != null)
+            {
+                TftfResources.FixMaterialShaders(ab);
+                _loaded[stem] = ab;
+                Debug.Log("[TFTF] museum overlay loaded: " + stem);
+            }
+            return ab;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[TFTF] museum overlay load failed for " + stem + ": " + e.Message);
+            return null;
+        }
+    }
+
+    public static AssetBundle TryLoadExistingEntry(string entryFileName)
+    {
+        if (!IsActive || _files.Count == 0 || string.IsNullOrEmpty(entryFileName)) return null;
+        string file = Path.GetFileName(entryFileName);
+        if (string.IsNullOrEmpty(file) || !file.EndsWith(".assetbundle", StringComparison.OrdinalIgnoreCase)) return null;
+        string stem = Path.GetFileNameWithoutExtension(file);
+        if (string.Equals(stem, "moves", StringComparison.OrdinalIgnoreCase)) return null;
+        return _files.ContainsKey(stem) ? LoadCached(stem) : null;
+    }
+
+    static string MatchOverlayStem(string seg)
+    {
+        if (string.IsNullOrEmpty(seg) || string.Equals(seg, "moves", StringComparison.OrdinalIgnoreCase)) return null;
+        if (_files.ContainsKey(seg)) return seg;
+        foreach (string suf in new[] { "_lw", "_hw", "_ui", "_lod0", "_lod1" })
+        {
+            if (seg.EndsWith(suf, StringComparison.OrdinalIgnoreCase) && seg.Length > suf.Length)
+            {
+                string trimmed = seg.Substring(0, seg.Length - suf.Length);
+                if (_files.ContainsKey(trimmed)) return trimmed;
+            }
+        }
+        return null;
+    }
+
+    public static AssetBundle TryLoadByAssetPath(string normalizedPath, out string bundleId)
+    {
+        bundleId = null;
+        if (!IsActive || _files.Count == 0 || string.IsNullOrEmpty(normalizedPath)) return null;
+        string[] segs = normalizedPath.Split('/');
+        for (int i = segs.Length - 1; i >= 0; i--)
+        {
+            string stem = MatchOverlayStem(segs[i]);
+            if (stem != null)
+            {
+                AssetBundle ab = LoadCached(stem);
+                if (ab != null)
+                {
+                    bundleId = stem + ".assetbundle";
+                    return ab;
+                }
+            }
+        }
+        return null;
+    }
+}

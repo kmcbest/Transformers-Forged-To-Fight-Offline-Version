@@ -84,7 +84,12 @@ public class TftfBootstrap : MonoBehaviour
         string path = Path.Combine(dir, "resources.bundle");
         Debug.Log("[TFTF] bootstrap, bundle=" + path + " exists=" + File.Exists(path));
         if (!File.Exists(path)) { Debug.LogError("[TFTF] converted resources bundle missing"); yield break; }
+        TftfProfileManager.MigrateLegacySavesIfNeeded(dir);
+#if !UNITY_ANDROID || UNITY_EDITOR
+        yield return TftfProfileMenu.ShowAndWait(dir);
+#endif
         yield return TftfServer.Start(dir);
+        TftfMuseumOverlay.Init(dir, TftfServer.ActiveEdition);
         var req = AssetBundle.LoadFromFileAsync(path);
         yield return req;
         var bundle = req.assetBundle;
@@ -93,6 +98,14 @@ public class TftfBootstrap : MonoBehaviour
         TftfResources.MountShaderMap(Path.Combine(dir, "shadermap.txt"));
         TftfTextureProbe.Start(dir);
         TftfResources.Etc1Fix = File.Exists(Path.Combine(dir, "etc1fix.txt"));
+        string museumMoves = TftfMuseumOverlay.MovesBundlePath();
+        if (!string.IsNullOrEmpty(museumMoves))
+        {
+            var mmreq = AssetBundle.LoadFromFileAsync(museumMoves);
+            yield return mmreq;
+            if (mmreq.assetBundle != null) TftfResources.MountDonorMoves(mmreq.assetBundle);
+            else Debug.LogError("[TFTF] museum overlay moves failed to load: " + museumMoves);
+        }
         foreach (var movesName in new[] { "moves92.bundle", "moves301.bundle" })     // each is unloaded after mounting: same identity
         {
             string movesPath = Path.Combine(dir, movesName);

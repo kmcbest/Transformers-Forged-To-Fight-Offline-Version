@@ -1,0 +1,66 @@
+use gamedata
+use jsonout
+
+function assert_eq_int(label: text, got: integer, want: integer): integer
+  intent: assert two integers match and print result
+  if got == want then
+    print("[ok] " ++ label ++ " = " ++ to_text(got))
+    0
+  else
+    print("[!] " ++ label ++ ": got " ++ to_text(got) ++ ", want " ++ to_text(want))
+    1
+  end
+end
+
+function assert_stat(label: text, bid: text, star: integer, rank: integer, lvl: integer, flvl: integer, want_hp: integer, want_atk: integer): integer
+  intent: assert stat_at matches expected health and attack
+  let s: Stats = gamedata.stat_at(bid, star, rank, lvl, flvl)
+  assert_eq_int(label ++ " hp", s.hp, want_hp) + assert_eq_int(label ++ " atk", s.atk, want_atk)
+end
+
+function assert_true(label: text, cond: boolean): integer
+  intent: assert a boolean condition is true
+  if cond then
+    print("[ok] " ++ label)
+    0
+  else
+    print("[!] " ++ label ++ " FAILED")
+    1
+  end
+end
+
+function test_4d_curve_5star(): integer
+  intent: verify five star rank, level and forge curve nodes for G1 Optimus Prime
+  let bid: text = "fte_optimus_gs_t3"
+  let r1l10: Stats = gamedata.stat_at(bid, 5, 1, 10, 0)
+  let r2l1: Stats = gamedata.stat_at(bid, 5, 2, 1, 0)
+  assert_stat("5* R1 L1 F0", bid, 5, 1, 1, 0, 6240, 444) + assert_eq_int("R1L10==R2L1 hp", r1l10.hp, r2l1.hp) + assert_eq_int("R1L10==R2L1 atk", r1l10.atk, r2l1.atk) + assert_stat("5* R6 L1 F0", bid, 5, 6, 1, 0, 27643, 1967) + assert_stat("5* R6 L60 F0", bid, 5, 6, 60, 0, 32448, 2309) + assert_stat("5* R6 L60 F100", bid, 5, 6, 60, 100, 42182, 3001)
+end
+
+function test_4d_curve_stars(): integer
+  intent: verify one to four star scaling ratios for G1 Optimus Prime
+  let bid: text = "fte_optimus_gs_t3"
+  assert_stat("4* R1 L1 F0", bid, 4, 1, 1, 0, 3120, 296) + assert_stat("3* R1 L1 F0", bid, 3, 1, 1, 0, 1560, 148) + assert_stat("2* R1 L1 F0", bid, 2, 1, 1, 0, 780, 74) + assert_stat("1* R1 L1 F0", bid, 1, 1, 1, 0, 390, 37)
+end
+
+function test_museum_mode(owned_list: a list of text): integer
+  intent: verify museum edition exposes full maxed roster and experimental bots
+  let hero: Json = gamedata.build_saved_hero_entry("fte_optimus_gs_t3")
+  assert_true("museum is_museum_edition", gamedata.is_museum_edition()) + assert_eq_int("museum crystal_bots empty", length(gamedata.crystal_bots()), 0) + assert_true("museum hides marissa", not contains(owned_list, "fte_marissa_t1")) + assert_eq_int("museum owns all 91 bots", length(owned_list), 91) + assert_eq_int("museum hero rank=6", jsonout.as_int(jsonout.obj_get(hero, "rank")), 6) + assert_eq_int("museum hero level=60", jsonout.as_int(jsonout.obj_get(hero, "level")), 60) + assert_eq_int("museum hero flvl=100", jsonout.as_int(jsonout.obj_get(hero, "flvl")), 100) + assert_eq_int("museum hero max_hp=42182", jsonout.as_int(jsonout.obj_get(hero, "max_hp")), 42182)
+end
+
+function test_progression_mode(owned_list: a list of text): integer
+  intent: verify progression edition hides experimental bots and starts at rank one level one
+  let hero: Json = gamedata.build_saved_hero_entry("optimusprime_cin_tf")
+  assert_true("default edition is progression", gamedata.current_edition() == "progression") + assert_true("progression hides experimental bot", not contains(owned_list, "fte_marissa_t1")) + assert_true("progression has crystal bots to unlock", length(gamedata.crystal_bots()) > 50) + assert_eq_int("progression fresh hero rank=1", jsonout.as_int(jsonout.obj_get(hero, "rank")), 1) + assert_eq_int("progression fresh hero level=1", jsonout.as_int(jsonout.obj_get(hero, "level")), 1) + assert_eq_int("progression fresh hero flvl=0", jsonout.as_int(jsonout.obj_get(hero, "flvl")), 0) + assert_eq_int("progression fresh hero mfl=75", jsonout.as_int(jsonout.obj_get(hero, "mfl")), 75)
+end
+
+let owned_list: a list of text = gamedata.owned()
+let ed_errs: integer = if gamedata.is_museum_edition() then test_museum_mode(owned_list) else test_progression_mode(owned_list) end
+let total_errs: integer = test_4d_curve_5star() + test_4d_curve_stars() + ed_errs
+if total_errs > 0 then
+  print("FAILED with " ++ to_text(total_errs) ++ " error(s)")
+  exit_process(1)
+else
+  print("ALL PASSED (edition=" ++ gamedata.current_edition() ++ ")")
+end

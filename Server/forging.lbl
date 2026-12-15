@@ -1,0 +1,245 @@
+use jsonout
+use gamedata
+use server_paths
+
+-- Forging engine (/bcg/sell-hero): Level_exp (with Sharkticon 2x), Forge_shards,
+-- mfl 75->100 unlock, and intentional parity for both classic Kabam forge bugs:
+--   1. Rank-up resets current forge level exp requirement to pts[0] (one-shot discount).
+--   2. Forged fodder loses level-0 pts[0] and attenuates exp above forge level 75.
+
+function state_dir(): text
+  intent: return the active profile state folder
+  let override: text = unwrap_or(env_get("TFTF_LOG_DIR"), "")
+  if override != "" then override else path_join(server_paths.entry_directory("Server/fakeserver.lbl"), "logs") end
+end
+
+function forge_file(): text
+  intent: return path to per bot forge state file
+  path_join(state_dir(), ".fakeserver-forge")
+end
+
+function load_forge_tables(): Json
+  intent: load arrPts and arrCumul tables from Server/data/forge_tables.json
+  let p: text = path_join(path_join(server_paths.entry_directory("Server/fakeserver.lbl"), "data"), "forge_tables.json")
+  jsonout.parse_json(read_file(p))
+end
+
+function ceil_pos(v: decimal): integer
+  intent: round a non negative decimal up to the next integer
+  let i: integer = to_integer(v)
+  if to_decimal(i) < v then i + 1 else i end
+end
+
+function shark_level_base(star: integer, rank: integer): decimal
+  intent: return base level exp for a sharkticon fodder
+  let tbl: a list of decimal = if star == 2 then [168.0, 283.0, 739.0] else if star == 3 then [1144.0, 1350.0, 2415.0, 4683.0] else [6880.0, 7834.0, 10144.0, 15884.0, 29768.0] end
+  unwrap_or(get(tbl, max(0, min(length(tbl) - 1, rank - 1))), 0.0)
+end
+
+function shark_level_slope(star: integer, rank: integer): decimal
+  intent: return per level exp slope for a sharkticon fodder
+  let tbl: a list of decimal = if star == 2 then [18.0, 42.0, 76.0] else if star == 3 then [24.0, 100.0, 140.0, 240.0] else [160.0, 200.0, 340.0, 580.0, 1504.0] end
+  unwrap_or(get(tbl, max(0, min(length(tbl) - 1, rank - 1))), 0.0)
+end
+
+function bot_level_base(star: integer, rank: integer): decimal
+  intent: return base level exp for a normal bot fodder
+  let tbl: a list of decimal = if star <= 1 then [15.0, 67.0] else if star == 2 then [159.0, 262.0, 699.0] else if star == 3 then [1132.0, 1300.0, 2343.0, 4563.0] else [6800.0, 7734.0, 9974.0, 15594.0, 29016.0] end
+  unwrap_or(get(tbl, max(0, min(length(tbl) - 1, rank - 1))), 0.0)
+end
+
+function bot_level_slope(star: integer, rank: integer): decimal
+  intent: return per level exp slope for a normal bot fodder
+  let tbl: a list of decimal = if star <= 1 then [5.0, 7.5] else if star == 2 then [9.0, 21.0, 38.0] else if star == 3 then [12.0, 50.0, 70.0, 120.0] else [80.0, 100.0, 170.0, 290.0, 752.0] end
+  unwrap_or(get(tbl, max(0, min(length(tbl) - 1, rank - 1))), 0.0)
+end
+
+function sig_exp_per_level(is_shark: boolean, star: integer): integer
+  intent: return forge exp per signature level for sharkticon or normal bot
+  let base: integer = if star == 2 then 31 else if star == 3 then 220 else if star >= 4 then 1100 else 0 end
+  if is_shark then base * 2 else base end
+end
+
+public function level_exp(is_shark: boolean, star: integer, rank: integer, level: integer, sig: integer, f_bonus: decimal): integer
+  intent: compute fodder forge experience with class or same bot bonus and sharkticon double sig
+  let lv: decimal = to_decimal(max(1, level) - 1)
+  let base: decimal = if is_shark then shark_level_base(star, rank) else bot_level_base(star, rank) end
+  let slope: decimal = if is_shark then shark_level_slope(star, rank) else bot_level_slope(star, rank) end
+  let sig_part: decimal = to_decimal(sig_exp_per_level(is_shark, star) * max(0, sig))
+  ceil_pos(sig_part + (base + slope * lv) * f_bonus)
+end
+
+public function forge_shards(is_shark: boolean, star: integer, rank: integer, level: integer, sig: integer): integer
+  intent: compute higher star crystal shards refunded when forging a fodder bot
+  if is_shark then
+    let base: integer = if rank < 4 then 300 else if rank == 4 then 600 else 500 end
+    base + rank * 100 + level + sig * 80
+  else
+    let tier_mult: integer = 2 * star * star - 10 * star + 13
+    let r_dec: decimal = to_decimal(rank)
+    let inner: decimal = 7.5 * r_dec * r_dec - 12.5 * r_dec + 25.0 + to_decimal(level + 11 * sig)
+    to_integer(to_decimal(tier_mult) * inner + 0.5)
+  end
+end
+
+function table_val(tbl: Json, key: text, idx: integer): integer
+  intent: read one integer element from a forge table array
+  let items: a list of Json = jsonout.list_items(jsonout.obj_get(tbl, key))
+  let safe_idx: integer = max(0, min(length(items) - 1, idx))
+  jsonout.as_int(unwrap_or(get(items, safe_idx), jsonout.json_int(0)))
+end
+
+public function pts_at(tbl: Json, star: integer, flvl: integer): integer
+  intent: return forge exp needed for one forge level at a star tier
+  let s: integer = max(2, min(5, star))
+  table_val(tbl, "arrPts_" ++ to_text(s), flvl)
+end
+
+public function cumul_at(tbl: Json, star: integer, flvl: integer): integer
+  intent: return cumulative forge exp up to a forge level at a star tier
+  let s: integer = max(2, min(5, star))
+  table_val(tbl, "arrCumul_" ++ to_text(s), flvl)
+end
+
+public function max_forge_cap(star: integer, mfl: integer): integer
+  intent: return effective forge level cap for a star tier and unlock state
+  let star_cap: integer = if star <= 2 then 49 else 100 end
+  min(star_cap, mfl)
+end
+
+-- Kabam Bug #2: forged fodder loses pts[0] (5/42/254) and exp above level 75 suffers attenuation.
+public function fodder_inherited_exp(tbl: Json, star: integer, flvl: integer, remain: integer): integer
+  intent: compute inherited forge exp from a forged fodder replicating classic Kabam level zero loss and over 75 attenuation
+  if flvl <= 0 then
+    max(0, remain)
+  else
+    let p0: integer = pts_at(tbl, star, 0)
+    if flvl <= 75 then
+      max(0, cumul_at(tbl, star, flvl - 1) + remain - p0)
+    else
+      let base75: integer = max(0, cumul_at(tbl, star, 74) - p0)
+      let overflow: integer = max(0, cumul_at(tbl, star, flvl - 1) - cumul_at(tbl, star, 74) + remain)
+      base75 + overflow / 2
+    end
+  end
+end
+
+function state_lines(path: text): a list of text
+  intent: read non empty lines from a state file
+  mutable lines: a list of text = []
+  if file_exists(path) then
+    for line in split(read_file(path), "\n") do
+      if trim(line) != "" then set lines = append(lines, trim(line)) end
+    end
+  end
+  lines
+end
+
+function parse_int_field(parts: a list of text, idx: integer, fallback: integer): integer
+  intent: parse one pipe separated integer field
+  unwrap_or(to_integer(unwrap_or(get(parts, idx), "")), fallback)
+end
+
+-- Stored line format: bid|flvl|fxp|mfl|rankup_discount
+public function read_forge_state(bid: text): a list of integer
+  intent: read saved forge level, remaining exp, max forge level and rankup discount flag
+  mutable res: a list of integer = [0, 0, 75, 0]
+  for line in state_lines(forge_file()) do
+    let parts: a list of text = split(line, "|")
+    if unwrap_or(get(parts, 0), "") == bid then
+      set res = [parse_int_field(parts, 1, 0), parse_int_field(parts, 2, 0), parse_int_field(parts, 3, 75), parse_int_field(parts, 4, 0)]
+    end
+  end
+  res
+end
+
+public function save_forge_state(bid: text, flvl: integer, fxp: integer, mfl: integer, discount: integer): nothing
+  intent: persist per bot forge state to the active profile directory
+  mutable lines: a list of text = []
+  for line in state_lines(forge_file()) do
+    if unwrap_or(get(split(line, "|"), 0), "") != bid then set lines = append(lines, line) end
+  end
+  set lines = append(lines, bid ++ "|" ++ to_text(flvl) ++ "|" ++ to_text(fxp) ++ "|" ++ to_text(mfl) ++ "|" ++ to_text(discount))
+  create_dir(state_dir())
+  write_file(forge_file(), join(lines, "\n") ++ "\n")
+end
+
+-- Kabam Bug #1: ranking up a bot with flvl > 0 resets the current forge level requirement to pts[0] once.
+public function mark_rankup_discount(bid: text): nothing
+  intent: flag one shot forge rankup discount when a forged bot ranks up
+  let st: a list of integer = read_forge_state(bid)
+  let flvl: integer = unwrap_or(get(st, 0), 0)
+  let fxp: integer = unwrap_or(get(st, 1), 0)
+  let mfl: integer = unwrap_or(get(st, 2), 75)
+  if flvl > 0 and flvl < mfl then
+    save_forge_state(bid, flvl, fxp, mfl, 1)
+  end
+end
+
+function step_need(tbl: Json, star: integer, flvl: integer, discount: integer): integer
+  intent: return exp needed for the current forge level honoring rankup discount bug
+  if discount == 1 and flvl > 0 then pts_at(tbl, star, 0) else pts_at(tbl, star, flvl) end
+end
+
+public function apply_forge_exp(bid: text, star: integer, added_exp: integer, unlock_100: boolean): a list of integer
+  intent: apply forge exp to a target bot with rankup discount bug parity and mfl unlock
+  let tbl: Json = load_forge_tables()
+  let st: a list of integer = read_forge_state(bid)
+  mutable flvl: integer = unwrap_or(get(st, 0), 0)
+  mutable fxp: integer = unwrap_or(get(st, 1), 0) + max(0, added_exp)
+  let mfl: integer = if unlock_100 then 100 else unwrap_or(get(st, 2), 75) end
+  mutable discount: integer = unwrap_or(get(st, 3), 0)
+  let cap: integer = max_forge_cap(star, mfl)
+  mutable looping: boolean = true
+  while looping and flvl < cap do
+    let need: integer = step_need(tbl, star, flvl, discount)
+    if need > 0 and fxp >= need then
+      set fxp = fxp - need
+      set flvl = flvl + 1
+      set discount = 0
+    else
+      set looping = false
+    end
+  end
+  if flvl >= cap then set fxp = 0 end
+  save_forge_state(bid, flvl, fxp, mfl, discount)
+  [flvl, fxp, mfl, discount]
+end
+
+function req_text(req: Json, key: text, fallback: text): text
+  intent: read text field from json request with fallback
+  if jsonout.obj_has(req, key) then jsonout.as_text(jsonout.obj_get(req, key)) else fallback end
+end
+
+function req_int(req: Json, key: text, fallback: integer): integer
+  intent: read integer field from json request with fallback
+  if jsonout.obj_has(req, key) then jsonout.as_int(jsonout.obj_get(req, key)) else fallback end
+end
+
+function forge_bonus(fodder_bid: text, target_bid: text): decimal
+  intent: return same bot 1.2 or same class 1.1 forge multiplier
+  if fodder_bid == "" then 1.0
+  else if fodder_bid == target_bid then 1.2
+  else if gamedata.bot_klass(fodder_bid) == gamedata.bot_klass(target_bid) then 1.1
+  else 1.0 end
+end
+
+function sell_hero_reply(target_bid: text, gained: integer, res: a list of integer, shards: integer, is_shark: boolean): Json
+  intent: encode sell hero forging response object
+  let stype: text = if is_shark then "sharkticon" else "bot" end
+  jsonout.json_obj([jsonout.json_pair("ok", jsonout.json_bool(true)), jsonout.json_pair("bid", jsonout.json_text(target_bid)), jsonout.json_pair("gainedExp", jsonout.json_int(gained)), jsonout.json_pair("flvl", jsonout.json_int(unwrap_or(get(res, 0), 0))), jsonout.json_pair("fxp", jsonout.json_int(unwrap_or(get(res, 1), 0))), jsonout.json_pair("mfl", jsonout.json_int(unwrap_or(get(res, 2), 75))), jsonout.json_pair("shards", jsonout.json_int(shards)), jsonout.json_pair("shardType", jsonout.json_text(stype))])
+end
+
+public function sell_hero(req: Json): Json
+  intent: handle /bcg/sell-hero forging request returning updated target hero and refunded shards
+  let target_bid: text = req_text(req, "target", req_text(req, "bid", ""))
+  let fodder_bid: text = req_text(req, "fodder", "")
+  let target_star: integer = req_int(req, "targetStar", 5)
+  let fodder_star: integer = req_int(req, "fodderStar", max(1, target_star - 1))
+  let is_shark: boolean = starts_with(fodder_bid, "sharkticon_")
+  let tbl: Json = load_forge_tables()
+  let gained: integer = level_exp(is_shark, fodder_star, req_int(req, "fodderRank", 1), req_int(req, "fodderLevel", 1), req_int(req, "fodderSig", 0), forge_bonus(fodder_bid, target_bid)) + fodder_inherited_exp(tbl, fodder_star, req_int(req, "fodderFlvl", 0), req_int(req, "fodderRemain", 0))
+  let res: a list of integer = apply_forge_exp(target_bid, target_star, gained, fodder_bid != "" and fodder_bid == target_bid and fodder_star == target_star - 1)
+  let shards: integer = forge_shards(is_shark, fodder_star, req_int(req, "fodderRank", 1), req_int(req, "fodderLevel", 1), req_int(req, "fodderSig", 0))
+  sell_hero_reply(target_bid, gained, res, shards, is_shark)
+end

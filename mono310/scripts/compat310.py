@@ -205,6 +205,15 @@ public static class ShaderFallback
 		s = Shader.Find(name);
 		if (s != null) return s;
 		s = Resources.Load<Shader>("Shader310/" + Regex.Replace(name, "[^A-Za-z0-9]+", "_"));
+		if (s != null) return s;
+		if (name.Contains("(TextureClip)"))
+		{
+			string softName = name.Replace("(TextureClip)", "(SoftClip)");
+			s = Shader.Find(softName);
+			if (s != null) return s;
+			s = Resources.Load<Shader>("Shader310/" + Regex.Replace(softName, "[^A-Za-z0-9]+", "_"));
+			if (s != null) return s;
+		}
 		// Text/font materials prefer the authored text shaders over a generated Shader310 stub. "Text" must not match "Texture"
 		// (NGUI's "(TextureClip)", "Unlit/Texture"): TFTF/Text paints black texels in the vertex colour, so images got white patches.
 		if (Regex.IsMatch(name, "Text(?!ure)|Font", RegexOptions.IgnoreCase))
@@ -215,7 +224,12 @@ public static class ShaderFallback
 				if (t != null) return t;
 			}
 		}
-		if (s != null) return s;
+		if (name.Contains("(SoftClip)") || name.Contains("(TextureClip)"))
+		{
+			bool isTxt = Regex.IsMatch(name, "Text(?!ure)|Font", RegexOptions.IgnoreCase);
+			s = Resources.Load<Shader>(isTxt ? "Shader310/Hidden_TFTF_Text_SoftClip_" : "Shader310/Hidden_EBG_UI_BlendColored_SoftClip_");
+			if (s != null) return s;
+		}
 		// Never hand back null: a Material(null) throws and the game turns that into a critical error.
 		foreach (string fb in new string[] { "Sprites/Default", "UI/Default", "Unlit/Transparent", "Hidden/Internal-Colored" })
 		{
@@ -1984,6 +1998,55 @@ def apply(assets: Path):
                r"(\tpublic void LoadMove\(MoveInfo moveInfo\)\n\t\t\{\n)",
                "\\1\t\t\tif (moveInfo != null && moveInfo._asset == null && !string.IsNullOrEmpty(moveInfo._name))\n\t\t\t{\n\t\t\t\tmoveInfo._asset = TftfResources.ResolveDonorMove(base.gameObject.name, moveInfo._name);\n\t\t\t}\n",
                "P_PROJ1 MoveSet resolve donor projectile alias moves", regex=True)
+    # Museum Edition read-only AssetBundle overlay hooks (no-op in Progression Edition).
+    replace_in(fp, "EB/Localizer.cs",
+               "\t\tpublic static string GetString(string id)\n\t\t{\n\t\t\tGetString(id, out var value);\n\t\t\treturn value;\n\t\t}",
+               "\t\tpublic static string GetString(string id)\n\t\t{\n\t\t\tstring customLoc = TftfMuseumOverlay.TryLocalize(id);\n\t\t\tif (customLoc != null) return customLoc;\n\t\t\tGetString(id, out var value);\n\t\t\treturn value;\n\t\t}",
+               "P_MUSEUM_LOC Localizer custom special attack names")
+    replace_in(fp, "UIDrawCall.cs",
+               "\t\t\tmDynamicMat.SetTexture(\"_ClipTex\", clipTexture);\n\t\t\treturn;",
+               "\t\t\tmDynamicMat.SetTexture(\"_ClipTex\", clipTexture);\n\t\t\tSetClippingLegacy(drawCallClipRange, clipSoftness);\n\t\t\treturn;",
+               "P_NGUI_CLIP UIDrawCall set SoftClip uniforms on TextureMask panels")
+    replace_in(fp, "UIDrawCall.cs",
+               "\t\tmDynamicMat.SetVector(\"_ClipSharpness\", vector);",
+               "\t\tmDynamicMat.SetVector(\"_ClipSharpness\", vector);\n\t\tSetClipping(0, cr, soft, 0f);",
+               "P_NGUI_CLIP2 UIDrawCall mirror ClipRange0 in SetClippingLegacy")
+    replace_in(main, "TutorialManagerHelper.cs",
+               "\tpublic static bool IsTutorialComplete(string tutorialID)\n\t{\n",
+               "\tpublic static bool IsTutorialComplete(string tutorialID)\n\t{\n\t\tif (TftfMuseumOverlay.IsActive) return true;\n",
+               "P_MUSEUM_NOTUT skip all tutorials and unlock popups in Museum Edition")
+    replace_in(main, "HeroesScreen.cs",
+               "\t\t\theroPortrait.isGlowing = heroData != null && heroData.isValid && !HasSeenHero(heroData.blueprintId);",
+               "\t\t\theroPortrait.isGlowing = !TftfMuseumOverlay.IsActive && heroData != null && heroData.isValid && !HasSeenHero(heroData.blueprintId);",
+               "P_MUSEUM_NOGLOW suppress green unseen card glow in Museum Edition")
+    replace_in(main, "HeroPortrait.cs",
+               "\t\t\t_infoButtonContainer.SafeSetActive(_sizingConfig != null && _sizingConfig.showInfoButton && (onClickCallback != null || onInfoButtonClickCallback != null));",
+               "\t\t\t_infoButtonContainer.SafeSetActive(false);",
+               "P_HERO_NO_INFO1 hide info icon on hero portrait card")
+    replace_in(main, "HeroPortrait.cs",
+               "\t\t\t_infoButtonContainer.SafeSetActive(_sizingConfig != null && _sizingConfig.showInfoButton && (onClickCallback != null || onInfoButtonClickCallback != null) && !flag2);",
+               "\t\t\t_infoButtonContainer.SafeSetActive(false);",
+               "P_HERO_NO_INFO2 hide info icon on hero portrait card refresh")
+    replace_in(main, "CharacterDetailScreen.cs",
+               "\t\t\t\tresult = _normalHeightCameraPosition;\n\t\t\t\tresult.z = _normalHeightCameraPosition.z * actorSize.y / _characterHeightAverage;\n\t\t\t\tresult.y = baseBounds.center.y + actorSize.y / 2f * _characterHeightOffset;",
+               "\t\t\t\tresult = _normalHeightCameraPosition;\n\t\t\t\tfloat realH = Mathf.Max(actorSize.y, baseBounds.size.y * 0.82f);\n\t\t\t\tresult.z = _normalHeightCameraPosition.z * (realH / _characterHeightAverage);\n\t\t\t\tresult.y = baseBounds.center.y + realH / 2f * _characterHeightOffset;",
+               "P_DETAIL_CAM CharacterDetailScreen real bounds camera framing")
+    replace_in(fp, "EB/Sparx/ODRManager.cs",
+               "\t\t\t\t\t\tassetBundle = AssetBundle.LoadFromFile(wadFilePath, 0u, zipEntry.Offset);",
+               "\t\t\t\t\t\tassetBundle = TftfMuseumOverlay.TryLoadExistingEntry(entryFileName) ?? AssetBundle.LoadFromFile(wadFilePath, 0u, zipEntry.Offset);",
+               "P_MUSEUM_ODR1 ODRManager overlay inline AssetBundleData")
+    replace_in(fp, "EB/Sparx/ODRManager.cs",
+               "\t\t\t\t\tassetBundle2 = AssetBundle.LoadFromFile(wadFilePath, 0u, zipEntryOffset);",
+               "\t\t\t\t\tassetBundle2 = TftfMuseumOverlay.TryLoadExistingEntry(entryFileName) ?? AssetBundle.LoadFromFile(wadFilePath, 0u, zipEntryOffset);",
+               "P_MUSEUM_ODR2 ODRManager overlay manifest AssetBundle")
+    replace_in(fp, "EB/Sparx/ODRManager.cs",
+               "\t\t\tstring httpPathForMountedRawFile = GetHttpPathForMountedRawFile(relativeFilePath);",
+               "\t\t\tstring museumRaw = TftfMuseumOverlay.TryResolveRawFile(relativeFilePath);\n\t\t\tif (!string.IsNullOrEmpty(museumRaw)) { alreadyCached = true; return museumRaw; }\n\t\t\tstring httpPathForMountedRawFile = GetHttpPathForMountedRawFile(relativeFilePath);",
+               "P_MUSEUM_ODR_RAW ODRManager overlay raw portraits")
+    replace_in(fp, "EB/AssetBundleManager.cs",
+               "\t\tprivate AssetBundleInfo FindBundleInfo(string path)\n\t\t{\n\t\t\tpath = PathName(path);\n\t\t\tAssetBundleInfo value = null;\n\t\t\t_pathToAssetBundleInfo.TryGetValue(path, out value);\n\t\t\treturn value;\n\t\t}",
+               "\t\tprivate AssetBundleInfo TryLoadMuseumOverlayInfo(string path)\n\t\t{\n\t\t\tstring bid;\n\t\t\tAssetBundle ab = TftfMuseumOverlay.TryLoadByAssetPath(path, out bid);\n\t\t\tif (ab == null || string.IsNullOrEmpty(bid)) return null;\n\t\t\tAssetBundleInfo info;\n\t\t\tif (!_bundles.TryGetValue(bid, out info))\n\t\t\t{\n\t\t\t\tinfo = new AssetBundleInfo { id = bid, bundle = ab };\n\t\t\t\tforeach (string an in ab.GetAllAssetNames())\n\t\t\t\t{\n\t\t\t\t\tstring norm = PathName(an);\n\t\t\t\t\tinfo.paths[norm] = an;\n\t\t\t\t\t_pathToAssetBundleInfo[norm] = info;\n\t\t\t\t\tstring stripped = an.StartsWith(\"assets/\", StringComparison.OrdinalIgnoreCase) ? an.Substring(7) : an;\n\t\t\t\t\tint dot = stripped.LastIndexOf('.');\n\t\t\t\t\tstring noExt = dot > 0 ? stripped.Substring(0, dot) : stripped;\n\t\t\t\t\tstring norm2 = PathName(noExt);\n\t\t\t\t\tinfo.paths[norm2] = an;\n\t\t\t\t\t_pathToAssetBundleInfo[norm2] = info;\n\t\t\t\t\tstring fstem = Path.GetFileNameWithoutExtension(an);\n\t\t\t\t\tif (!string.IsNullOrEmpty(fstem))\n\t\t\t\t\t{\n\t\t\t\t\t\tstring flat = PathName(\"bundles/characters/merged/\" + fstem);\n\t\t\t\t\t\tinfo.paths[flat] = an;\n\t\t\t\t\t\t_pathToAssetBundleInfo[flat] = info;\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t_bundles[bid] = info;\n\t\t\t}\n\t\t\tif (!info.paths.Contains(path))\n\t\t\t{\n\t\t\t\tstring reqStem = Path.GetFileNameWithoutExtension(path);\n\t\t\t\tstring fallback = null;\n\t\t\t\tforeach (string an in ab.GetAllAssetNames())\n\t\t\t\t{\n\t\t\t\t\tif (fallback == null && an.EndsWith(\".prefab\", StringComparison.OrdinalIgnoreCase)) fallback = an;\n\t\t\t\t\tif (string.Equals(Path.GetFileNameWithoutExtension(an), reqStem, StringComparison.OrdinalIgnoreCase)) { fallback = an; break; }\n\t\t\t\t}\n\t\t\t\tif (fallback != null) info.paths[path] = fallback;\n\t\t\t}\n\t\t\tif (!_pathToAssetBundleInfo.ContainsKey(path)) _pathToAssetBundleInfo[path] = info;\n\t\t\treturn info;\n\t\t}\n\n\t\tprivate AssetBundleInfo FindBundleInfo(string path)\n\t\t{\n\t\t\tpath = PathName(path);\n\t\t\tAssetBundleInfo value = null;\n\t\t\t_pathToAssetBundleInfo.TryGetValue(path, out value);\n\t\t\tif (value == null && TftfMuseumOverlay.IsActive) value = TryLoadMuseumOverlayInfo(path);\n\t\t\treturn value;\n\t\t}",
+               "P_MUSEUM_ABM AssetBundleManager overlay exclusive bots")
     if os.environ.get("TFTF_VR") == "1":
         vr(fp, main)
     log_driven(assets.parent)

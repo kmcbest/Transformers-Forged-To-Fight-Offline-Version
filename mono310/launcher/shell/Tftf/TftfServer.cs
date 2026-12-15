@@ -12,6 +12,7 @@ using UnityEngine.Networking;
 public static class TftfServer
 {
     public const int Port = 8080;
+    public static string ActiveEdition { get; private set; } = TftfProfileManager.EditionMuseum;
 #if UNITY_ANDROID && !UNITY_EDITOR
     static AndroidJavaObject process;
 #elif UNITY_IOS && !UNITY_EDITOR
@@ -68,11 +69,18 @@ public static class TftfServer
         }
         Directory.CreateDirectory(Path.Combine(root, "odr"));
         TftfStaticServer.Start(Path.Combine(root, "odr"));
+        TftfProfileManager.MigrateLegacySavesIfNeeded(root);
+        var activeProfile = TftfProfileManager.ReadActiveProfile(root);
+        string logDir = TftfProfileManager.ProfileDir(root, activeProfile.profile_id);
+        string edition = string.IsNullOrEmpty(activeProfile.edition) ? TftfProfileManager.EditionMuseum : activeProfile.edition;
+        ActiveEdition = edition;
+        Directory.CreateDirectory(logDir);
+        UnityEngine.Debug.Log("[TFTF] active profile: id=" + activeProfile.profile_id + " edition=" + edition + " logDir=" + logDir);
         string log = Path.Combine(root, "server.log");
 #if UNITY_IOS && !UNITY_EDITOR
         if (process == null)     // the interpreter lives as long as the app (it cannot be stopped from outside)
         {
-            string env = "HTTP_PORT=" + Port + "\nTFTF_NO_SHELL=1\nLEGIBLE_BIND=127.0.0.1\nTFTF_TUTORIAL_BLOCKLIST=\nTFTF_ODR_DIR=" + Path.Combine(root, "odr") + "\n";
+            string env = "HTTP_PORT=" + Port + "\nTFTF_NO_SHELL=1\nLEGIBLE_BIND=127.0.0.1\nTFTF_TUTORIAL_BLOCKLIST=\nTFTF_ODR_DIR=" + Path.Combine(root, "odr") + "\nTFTF_LOG_DIR=" + logDir + "\nTFTF_EDITION=" + edition + "\n";
             process = new System.Threading.Thread(() =>
             {
                 int code = tftf_legible_run(root, "Server/run_local.lbl", log, env);
@@ -89,7 +97,7 @@ public static class TftfServer
         using (var bridge = new AndroidJavaClass("com.explodingbarrel.TftfProcess"))
         {
             process = bridge.CallStatic<AndroidJavaObject>("start", exe, root, log,
-                Path.Combine(root, "odr"), Port.ToString());
+                Path.Combine(root, "odr"), Port.ToString(), logDir, edition);
         }
         UnityEngine.Debug.Log("[TFTF] server process started through Android");
 #elif UNITY_IOS && !UNITY_EDITOR
@@ -106,6 +114,8 @@ public static class TftfServer
         psi.EnvironmentVariables["LEGIBLE_BIND"] = "127.0.0.1";     // only this phone may talk to the game server
         psi.EnvironmentVariables["TFTF_TUTORIAL_BLOCKLIST"] = "";   // every tutorial request succeeds (see README)
         psi.EnvironmentVariables["TFTF_ODR_DIR"] = Path.Combine(root, "odr");
+        psi.EnvironmentVariables["TFTF_LOG_DIR"] = logDir;
+        psi.EnvironmentVariables["TFTF_EDITION"] = edition;
         var sw = new StreamWriter(log, false) { AutoFlush = true };
         process = new Process { StartInfo = psi };
         process.OutputDataReceived += (s, e) => { if (e.Data != null) lock (sw) sw.WriteLine(e.Data); };
