@@ -5734,7 +5734,7 @@
 
         function fmtDossierDesc(text) {
             if (!text) return '暂无描述';
-            return text.replace(/\{\{var[_\s]?\w*\}\}/g, '<span class="dossier-var-pill">$&</span>');
+            return String(text).replace(/\r?\n/g, '<br>').replace(/\{\{var[_\s]?\w*\}\}/g, '<span class="dossier-var-pill">$&</span>');
         }
 
         function renderDossierPartnerChips(bids) {
@@ -5865,7 +5865,7 @@
             // Section 1: Dossier / Lore
             const loreContentHtml = bot.desc_zh ? `
                 <div style="background:rgba(15,23,42,0.4);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:16px;font-size:13px;line-height:1.7;color:#cbd5e1;">
-                    <p style="margin:0;">${bot.desc_zh}</p>
+                    <p style="margin:0;">${String(bot.desc_zh).replace(/\r?\n/g, '<br>')}</p>
                 </div>
             ` : '<div style="font-size:12px;color:#64748b;font-style:italic;">暂无机体专属档案文本</div>';
 
