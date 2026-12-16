@@ -2027,6 +2027,26 @@ def apply(assets: Path):
                "\t\t\t_infoButtonContainer.SafeSetActive(_sizingConfig != null && _sizingConfig.showInfoButton && (onClickCallback != null || onInfoButtonClickCallback != null) && !flag2);",
                "\t\t\t_infoButtonContainer.SafeSetActive(false);",
                "P_HERO_NO_INFO2 hide info icon on hero portrait card refresh")
+    replace_in(main, "SelectQuestTile.cs",
+               "\tprivate void LoadTexture(string texturePath, bool addSuffix)\n\t{\n\t\tReleaseTexture();",
+               "\tprivate void LoadTexture(string texturePath, bool addSuffix)\n\t{\n\t\tif (TftfMuseumOverlay.IsActive && _questSummary != null)\n\t\t{\n\t\t\tstring mIcon = TftfMuseumOverlay.TryGetQuestTileIcon(_questSummary.sid);\n\t\t\tif (!string.IsNullOrEmpty(mIcon)) { texturePath = mIcon; addSuffix = false; }\n\t\t}\n\t\tReleaseTexture();",
+               "P_MUSEUM_QUEST_ICON map Museum quest tile portraits by quest id")
+    replace_in(main, "SelectQuestTile.cs",
+               "\t\t\t_title.text = Localizer.Format(\"ID_UI_ACTS_QUEST_FORMAT\", _questIndex, _questSummary.friendlyName);",
+               "\t\t\t_title.text = Localizer.Format(\"ID_UI_ACTS_QUEST_FORMAT\", _questIndex, TftfMuseumOverlay.LocalizeStoryTitle(_questSummary.friendlyName));",
+               "P_STORY_TITLE_ZH1 localize built-in story quest titles in Chinese")
+    replace_in(main, "ChapterPanel.cs",
+               "\t\t\t\t_name.text = _chapterData.friendlyName;",
+               "\t\t\t\t_name.text = TftfMuseumOverlay.LocalizeStoryTitle(_chapterData.friendlyName);",
+               "P_STORY_TITLE_ZH2 localize built-in chapter titles in Chinese")
+    replace_in(main, "QuestResultsScreenPresentation.cs",
+               "\t\t\t_questNameLabel.text = _config.currentQuest.friendlyName.ToUpper();",
+               "\t\t\t_questNameLabel.text = TftfMuseumOverlay.LocalizeStoryTitle(_config.currentQuest.friendlyName).ToUpper();",
+               "P_STORY_TITLE_ZH3 localize built-in quest results title in Chinese")
+    replace_in(main, "QuestSelectPanelBase.cs",
+               "\tprotected virtual void OnMainTextureLoadComplete()\n\t{\n\t\t_loadingSpinner.SafeSetActive(enabled: false);\n\t\t_texture.FadeIn(_textureFadeDuration);\n\t}",
+               "\tprotected virtual void OnMainTextureLoadComplete()\n\t{\n\t\t_loadingSpinner.SafeSetActive(enabled: false);\n\t\tTftfMuseumOverlay.FitPosterAspect(_texture);\n\t\t_texture.FadeIn(_textureFadeDuration);\n\t}",
+               "P_QUEST_POSTER_FIT center-crop landscape posters in vertical Act cards")
     replace_in(main, "CharacterDetailScreen.cs",
                "\t\t\t\tresult = _normalHeightCameraPosition;\n\t\t\t\tresult.z = _normalHeightCameraPosition.z * actorSize.y / _characterHeightAverage;\n\t\t\t\tresult.y = baseBounds.center.y + actorSize.y / 2f * _characterHeightOffset;",
                "\t\t\t\tresult = _normalHeightCameraPosition;\n\t\t\t\tfloat realH = Mathf.Max(actorSize.y, baseBounds.size.y * 0.82f);\n\t\t\t\tresult.z = _normalHeightCameraPosition.z * (realH / _characterHeightAverage);\n\t\t\t\tresult.y = baseBounds.center.y + realH / 2f * _characterHeightOffset;",

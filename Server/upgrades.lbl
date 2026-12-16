@@ -106,7 +106,7 @@ public function evo_count(id: text): integer
   count
 end
 
-function win_count(): integer
+public function win_count(): integer
   intent: the number of won fights that dropped items
   evo_count("_wins")
 end

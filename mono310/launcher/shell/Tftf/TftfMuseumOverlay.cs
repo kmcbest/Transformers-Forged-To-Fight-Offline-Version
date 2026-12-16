@@ -97,6 +97,55 @@ public static class TftfMuseumOverlay
         return null;
     }
 
+    public static string LocalizeStoryTitle(string title)
+    {
+        if (string.IsNullOrEmpty(title)) return title;
+        string lang = EB.Localizer.Current.ToString();
+        if (lang.IndexOf("Chinese", StringComparison.OrdinalIgnoreCase) < 0) return title;
+        switch (title)
+        {
+            case "Bludgeon's Ambush": return "雷震伏击战";
+            case "Resource Scanners": return "资源扫描仪";
+            case "Bludgeon's Reckoning": return "雷震的清算";
+            case "Starscream's Device": return "红蜘蛛的装置";
+            case "Motormaster's Reckoning": return "汽车大师的清算";
+            default: return title;
+        }
+    }
+
+    public static void FitPosterAspect(UITexture tex)
+    {
+        if (tex == null || tex.mainTexture == null || tex.width <= 0 || tex.height <= 0) return;
+        float texAspect = (float)tex.mainTexture.width / (float)tex.mainTexture.height;
+        float boxAspect = (float)tex.width / (float)tex.height;
+        if (texAspect > boxAspect * 1.15f)
+        {
+            float frac = Mathf.Clamp((boxAspect / texAspect) * 1.45f, 0.42f, 1f);
+            float xOff = Mathf.Clamp(0.04f, 0f, 1f - frac);
+            tex.uvRect = new Rect(xOff, 0f, frac, 1f);
+        }
+        else
+        {
+            tex.uvRect = new Rect(0f, 0f, 1f, 1f);
+        }
+    }
+
+    public static string TryGetQuestTileIcon(string qid)
+    {
+        if (!IsActive || string.IsNullOrEmpty(qid)) return null;
+        switch (qid)
+        {
+            case "1.1.1": return "questboard/portrait_arrival_quest";
+            case "1.1.2": return "questboard/portrait_karmasix_quest";
+            case "1.1.3": return "questboard/portrait_menasor_quest";
+            case "1.1.4": return "questboard/portrait_supreme_optimus_quest";
+            case "1.1.5": return "portraits/portrait_matrix_war_small";
+            case "1.1.6": return "questboard/portrait_fembots_quest";
+            case "1.1.7": return "portraits/portrait_picnic_small";
+            default: return null;
+        }
+    }
+
     public static string TryResolveRawFile(string relativeFilePath)
     {
         if (!IsActive || _rawFiles.Count == 0 || string.IsNullOrEmpty(relativeFilePath)) return null;

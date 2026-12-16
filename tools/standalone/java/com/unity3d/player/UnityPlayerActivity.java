@@ -26,6 +26,8 @@ import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import com.kabam.bigrobot.launcher.CyberLauncherView;
+
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
@@ -47,17 +49,47 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
     private static final String TAG = "TFTF_STANDALONE";
     private static final String PAYLOAD_PREFIX = "assets/tftf_payload/";
     private static final String EXPECTED_READY = "9";
-    private static final String EXPECTED_REV = "920shaders-v21-balance-class-rating";
-    private static final String EXPECTED_SERVER_REV = "v21-balance-class-rating";
+    private static final String EXPECTED_REV = "920shaders-v30-evocosts-stars";
+    private static final String EXPECTED_SERVER_REV = "v30-evocosts-stars";
     private static final String EXPECTED_WAD = "asset_cache/odr/EAC011835656A43F907C26C42789C06A0C8B7EB8.wad";
 
     protected UnityPlayer mUnityPlayer; // don't change the name of this variable; referenced from native code
+    private CyberLauncherView mLauncherView = null;
     private boolean mUnpacking = false;
     private boolean mUnityStarted = false;
     private final Handler mUiHandler = new Handler(Looper.getMainLooper());
     private Runnable mCountdownTask = null;
     private int mCountdownSec = 5;
     private boolean mCountdownActive = true;
+
+    private void applyFullscreenNotchFix()
+    {
+        try
+        {
+            Window w = getWindow();
+            if (w == null) return;
+            w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            if (Build.VERSION.SDK_INT >= 28)
+            {
+                WindowManager.LayoutParams lp = w.getAttributes();
+                lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                w.setAttributes(lp);
+            }
+            View decor = w.getDecorView();
+            if (decor != null)
+            {
+                decor.setBackgroundColor(0xFF050A12);
+                decor.setSystemUiVisibility(
+                        View.SYSTEM_UI_FLAG_FULLSCREEN
+                                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+            }
+        }
+        catch (Throwable ignored) {}
+    }
 
     protected String updateUnityCommandLineArguments(String cmdLine)
     {
@@ -265,6 +297,11 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
 
     private void launchSelected(String profileId, String edition, String displayName, boolean resumeAfterStart)
     {
+        if (mLauncherView != null)
+        {
+            mLauncherView.destroy();
+            mLauncherView = null;
+        }
         saveActiveProfile(profileId, edition, displayName);
         startUnity();
         if (resumeAfterStart && mUnityPlayer != null)
@@ -274,232 +311,139 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
         }
     }
 
+    private File getLauncherSettingsFile()
+    {
+        File base = getExternalFilesDir(null);
+        return base == null ? null : new File(base, "tftf/launcher_settings.json");
+    }
+
     private void showProfileSelectorAndStart(final boolean resumeAfterStart)
     {
         cancelCountdown();
-        final float d = getResources().getDisplayMetrics().density;
+        if (mLauncherView != null)
+        {
+            mLauncherView.destroy();
+            mLauncherView = null;
+        }
         final String[] last = loadActiveProfile();
         final String lastId = last[0];
         final String lastEd = last[1];
-        final String lastName = last[2];
 
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(Color.parseColor("#0B0E14"));
+        final List<File> slots = listProgressionSlots();
+        final File mainSlotDir = slots.isEmpty() ? new File(getProfilesRoot(), "prog_main") : slots.get(0);
+        String initProgId = (!"museum".equals(lastEd) && lastId != null && lastId.startsWith("prog_")) ? lastId : mainSlotDir.getName();
+        File initProgDir = new File(getProfilesRoot(), initProgId);
+        if (!initProgDir.exists()) initProgDir.mkdirs();
+        String savedSlotName = readTextFile(new File(initProgDir, "slot_name.txt"));
+        if (savedSlotName.isEmpty()) savedSlotName = "prog_main".equals(initProgId) ? "主号" : initProgId;
+        final String[] curProgId = new String[] { initProgId };
+        final String[] curProgName = new String[] { savedSlotName };
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER_HORIZONTAL);
-        int pad = (int) (20 * d);
-        root.setPadding(pad, pad, pad, pad);
-        scroll.addView(root);
+        File cfgFile = getLauncherSettingsFile();
+        String savedJson = (cfgFile != null && cfgFile.exists()) ? readTextFile(cfgFile) : null;
 
-        TextView title = new TextView(this);
-        title.setText("TRANSFORMERS: FORGED TO FIGHT");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(20f);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setGravity(Gravity.CENTER);
-        root.addView(title);
-
-        final TextView countdownView = new TextView(this);
-        final String defaultLabel = "museum".equals(lastEd) ? "纪念版 · 赛博博物馆" : ("成长版 · 打怪升级PVP - " + lastName);
-        countdownView.setText("5 秒后自动进入上次选项：【" + defaultLabel + "】");
-        countdownView.setTextColor(Color.parseColor("#5EC8FF"));
-        countdownView.setTextSize(14f);
-        countdownView.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams cdLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        cdLp.topMargin = (int) (8 * d);
-        root.addView(countdownView, cdLp);
-
-        Button pauseBtn = new Button(this);
-        pauseBtn.setText("暂停倒计时");
-        pauseBtn.setTextColor(Color.WHITE);
-        pauseBtn.setBackgroundColor(Color.parseColor("#2A3342"));
-        LinearLayout.LayoutParams pauseLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        pauseLp.topMargin = (int) (6 * d);
-        pauseBtn.setOnClickListener(new View.OnClickListener()
+        mLauncherView = new CyberLauncherView(this, savedJson, new CyberLauncherView.LauncherCallback()
         {
-            @Override public void onClick(View v)
+            @Override
+            public void onLaunchMuseum(String configJson)
             {
-                cancelCountdown();
-                countdownView.setText("倒计时已暂停，请选择版本或小号：");
-            }
-        });
-        root.addView(pauseBtn, pauseLp);
-
-        // Edition A: Museum
-        Button museumBtn = new Button(this);
-        museumBtn.setText("纪念版 · 赛博博物馆\n（全人物满配 · 纯离线 · 实验田）");
-        museumBtn.setTextColor(Color.WHITE);
-        museumBtn.setTextSize(16f);
-        museumBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        museumBtn.setBackgroundColor(Color.parseColor("#2268B5"));
-        LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        mLp.topMargin = (int) (14 * d);
-        museumBtn.setOnClickListener(new View.OnClickListener()
-        {
-            @Override public void onClick(View v)
-            {
+                File f = getLauncherSettingsFile();
+                if (f != null && configJson != null) writeTextFile(f, configJson);
                 launchSelected("museum", "museum", "纪念版 · 赛博博物馆", resumeAfterStart);
             }
-        });
-        root.addView(museumBtn, mLp);
 
-        // Edition B header + New Slot
-        LinearLayout progHeader = new LinearLayout(this);
-        progHeader.setOrientation(LinearLayout.HORIZONTAL);
-        progHeader.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams phLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        phLp.topMargin = (int) (16 * d);
-        root.addView(progHeader, phLp);
-
-        TextView progTitle = new TextView(this);
-        progTitle.setText("成长版 · 打怪升级PVP");
-        progTitle.setTextColor(Color.parseColor("#E8EEF7"));
-        progTitle.setTextSize(16f);
-        progTitle.setTypeface(Typeface.DEFAULT_BOLD);
-        LinearLayout.LayoutParams ptLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        progHeader.addView(progTitle, ptLp);
-
-        Button addBtn = new Button(this);
-        addBtn.setText("+ 新建小号");
-        addBtn.setTextColor(Color.WHITE);
-        addBtn.setBackgroundColor(Color.parseColor("#2E3A4D"));
-        addBtn.setOnClickListener(new View.OnClickListener()
-        {
-            @Override public void onClick(View v)
+            @Override
+            public void onLaunchProgression(String profileId, String profileName, String configJson)
             {
-                cancelCountdown();
+                File f = getLauncherSettingsFile();
+                if (f != null && configJson != null) writeTextFile(f, configJson);
+                String pid = (profileId != null && profileId.startsWith("prog_")) ? profileId : curProgId[0];
+                launchSelected(pid, "progression", curProgName[0], resumeAfterStart);
+            }
+
+            @Override
+            public void onCountdownStateChanged(boolean isPaused, int remainingSeconds)
+            {
+            }
+
+            @Override
+            public void onCreateAltAccount(String newAccountName)
+            {
                 File rootDir = getProfilesRoot();
+                if (rootDir == null) return;
                 for (int i = 1; i <= 99; i++)
                 {
                     String id = String.format("prog_alt_%02d", i);
-                    File dir = new File(rootDir, id);
-                    if (!dir.exists())
+                    File f = new File(rootDir, id);
+                    if (!f.exists())
                     {
-                        dir.mkdirs();
-                        writeTextFile(new File(dir, "slot_name.txt"), "小号 " + i);
+                        f.mkdirs();
+                        String nm = (newAccountName != null && !newAccountName.trim().isEmpty())
+                                ? newAccountName.trim() : ("小号 " + i);
+                        writeTextFile(new File(f, "slot_name.txt"), nm);
+                        curProgId[0] = id;
+                        curProgName[0] = nm;
+                        if (mLauncherView != null)
+                        {
+                            mLauncherView.setAutoLaunchTarget(false, id, "当前: " + nm + " (" + id + ")");
+                        }
                         break;
                     }
                 }
-                showProfileSelectorAndStart(resumeAfterStart);
+            }
+
+            @Override
+            public void onRenameAccount(String profileId, String newAccountName)
+            {
+                if (newAccountName == null || newAccountName.trim().isEmpty()) return;
+                String nm = newAccountName.trim();
+                String pid = curProgId[0];
+                File slotDir = new File(getProfilesRoot(), pid);
+                if (!slotDir.exists()) slotDir.mkdirs();
+                writeTextFile(new File(slotDir, "slot_name.txt"), nm);
+                curProgName[0] = nm;
+                if (mLauncherView != null)
+                {
+                    mLauncherView.setAutoLaunchTarget("museum".equals(lastEd), pid, "当前: " + nm + " (" + pid + ")");
+                }
+            }
+
+            @Override
+            public void onCommanderNameChanged(String newCommanderName)
+            {
+            }
+
+            @Override
+            public String onCleanOldLogs()
+            {
+                File base = getExternalFilesDir(null);
+                if (base == null) return "未找到日志目录";
+                int count = 0;
+                long bytes = 0L;
+                for (String rel : new String[] { "tftf/server.log", "tftf/player.log" })
+                {
+                    File lf = new File(base, rel);
+                    if (lf.exists())
+                    {
+                        bytes += lf.length();
+                        if (lf.delete()) count++;
+                    }
+                }
+                return "已清理 " + count + " 个日志文件 (" + (bytes / 1024L) + " KB)";
+            }
+
+            @Override
+            public void onConfigSaved(String configJson)
+            {
+                File f = getLauncherSettingsFile();
+                if (f != null && configJson != null) writeTextFile(f, configJson);
             }
         });
-        progHeader.addView(addBtn);
 
-        // Progression slot rows
-        for (final File slotDir : listProgressionSlots())
-        {
-            final String slotId = slotDir.getName();
-            String savedName = readTextFile(new File(slotDir, "slot_name.txt"));
-            final String slotName = savedName.isEmpty() ? ("prog_main".equals(slotId) ? "主号" : slotId) : savedName;
-
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            rowLp.topMargin = (int) (8 * d);
-            root.addView(row, rowLp);
-
-            Button enterBtn = new Button(this);
-            String mark = ("progression".equals(lastEd) && slotId.equals(lastId)) ? " [上次]" : "";
-            enterBtn.setText("进入 · " + slotName + " (" + slotId + ")" + mark);
-            enterBtn.setTextColor(Color.WHITE);
-            enterBtn.setBackgroundColor(Color.parseColor("#248554"));
-            enterBtn.setOnClickListener(new View.OnClickListener()
-            {
-                @Override public void onClick(View v)
-                {
-                    launchSelected(slotId, "progression", slotName, resumeAfterStart);
-                }
-            });
-            row.addView(enterBtn, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-
-            Button renameBtn = new Button(this);
-            renameBtn.setText("改名");
-            renameBtn.setTextColor(Color.WHITE);
-            renameBtn.setBackgroundColor(Color.parseColor("#2E3A4D"));
-            renameBtn.setOnClickListener(new View.OnClickListener()
-            {
-                @Override public void onClick(View v)
-                {
-                    cancelCountdown();
-                    final EditText input = new EditText(UnityPlayerActivity.this);
-                    input.setText(slotName);
-                    new AlertDialog.Builder(UnityPlayerActivity.this)
-                            .setTitle("重命名小号")
-                            .setView(input)
-                            .setPositiveButton("确定", new DialogInterface.OnClickListener()
-                            {
-                                @Override public void onClick(DialogInterface dialog, int which)
-                                {
-                                    String nn = input.getText().toString().trim();
-                                    if (!nn.isEmpty()) writeTextFile(new File(slotDir, "slot_name.txt"), nn);
-                                    showProfileSelectorAndStart(resumeAfterStart);
-                                }
-                            })
-                            .setNegativeButton("取消", null)
-                            .show();
-                }
-            });
-            row.addView(renameBtn);
-
-            if (!"prog_main".equals(slotId))
-            {
-                Button delBtn = new Button(this);
-                delBtn.setText("删档");
-                delBtn.setTextColor(Color.WHITE);
-                delBtn.setBackgroundColor(Color.parseColor("#9E2B2B"));
-                delBtn.setOnClickListener(new View.OnClickListener()
-                {
-                    @Override public void onClick(View v)
-                    {
-                        cancelCountdown();
-                        new AlertDialog.Builder(UnityPlayerActivity.this)
-                                .setTitle("确认删除小号？")
-                                .setMessage("将永久删除小号「" + slotName + "」(" + slotId + ") 的全部存档，不可恢复。")
-                                .setPositiveButton("确认删档", new DialogInterface.OnClickListener()
-                                {
-                                    @Override public void onClick(DialogInterface dialog, int which)
-                                    {
-                                        deleteRecursive(slotDir);
-                                        showProfileSelectorAndStart(resumeAfterStart);
-                                    }
-                                })
-                                .setNegativeButton("取消", null)
-                                .show();
-                    }
-                });
-                row.addView(delBtn);
-            }
-        }
-
-        setContentView(scroll);
-
-        mCountdownSec = 5;
-        mCountdownActive = true;
-        mCountdownTask = new Runnable()
-        {
-            @Override public void run()
-            {
-                if (!mCountdownActive || isFinishing() || mUnityStarted) return;
-                mCountdownSec--;
-                if (mCountdownSec <= 0)
-                {
-                    launchSelected(lastId, lastEd, lastName, resumeAfterStart);
-                }
-                else
-                {
-                    countdownView.setText(mCountdownSec + " 秒后自动进入上次选项：【" + defaultLabel + "】");
-                    mUiHandler.postDelayed(this, 1000L);
-                }
-            }
-        };
-        mUiHandler.postDelayed(mCountdownTask, 1000L);
+        String badge = "当前: " + curProgName[0] + " (" + curProgId[0] + ")";
+        mLauncherView.setAutoLaunchTarget("museum".equals(lastEd), curProgId[0], badge);
+        setContentView(mLauncherView);
+        mLauncherView.startAutoCountdown(5);
     }
 
     private void showUnpackUiAndStart()
@@ -729,6 +673,7 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
     {
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         super.onCreate(savedInstanceState);
+        applyFullscreenNotchFix();
         applyPreferredRefreshRate();
 
         if (!isDataReady())
@@ -753,8 +698,15 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
         if (mUnityPlayer != null) mUnityPlayer.newIntent(intent);
     }
 
+    @Override public void onBackPressed()
+    {
+        if (mLauncherView != null && mLauncherView.handleBackPressed()) return;
+        super.onBackPressed();
+    }
+
     @Override protected void onDestroy ()
     {
+        if (mLauncherView != null) { mLauncherView.destroy(); mLauncherView = null; }
         if (mUnityPlayer != null) mUnityPlayer.destroy();
         super.onDestroy();
     }

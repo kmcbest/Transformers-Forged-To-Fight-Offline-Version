@@ -259,6 +259,39 @@ public function xp_async_items(before: integer, after: integer): a list of Json
   items
 end
 
+function gold_file(): text
+  intent: keep player gold balance in the active profile save directory
+  path_join(log_dir(), ".fakeserver-gold")
+end
+
+public function player_gold(): integer
+  intent: read saved gold balance or starter grant (25000 in progression, 9999999 in museum)
+  if gamedata.is_museum_edition() then return 9999999 end
+  let raw: text = if file_exists(gold_file()) then trim(read_file(gold_file())) else "" end
+  if raw == "" then 25000 else max(0, unwrap_or(to_integer(raw), 25000)) end
+end
+
+function add_player_gold(delta: integer): integer
+  intent: add gold delta to saved balance and return new balance
+  let next: integer = max(0, player_gold() + delta)
+  create_dir(log_dir())
+  write_file(gold_file(), to_text(next) ++ "\n")
+  next
+end
+
+function gold_award_for(qid: text, is_final_boss: boolean, won: boolean): integer
+  intent: gold earned for one finished fight scaled by quest xp reward
+  if not won then 0 else max(300, xp_award_for(qid, is_final_boss, true) * 4) end
+end
+
+function award_fight_gold_for(qid: text, is_final_boss: boolean, outcome: text): a list of Json
+  intent: add fight gold reward and return ResourcesManager sc update async
+  if uppercase(outcome) != "WON" then return [] end
+  let after: integer = add_player_gold(gold_award_for(qid, is_final_boss, true))
+  let balance: Json = jsonout.json_obj([pair_text("resource", "sc"), pair_int("balance", after), pair_int("max", 999999999)])
+  [jsonout.json_obj([pair_text("component", "ResourcesManager"), pair_text("channel", ""), pair_text("message", "update"), jsonout.json_pair("payload", jsonout.json_list([balance]))])]
+end
+
 function award_fight_xp_for(qid: text, is_final_boss: boolean, outcome: text): a list of Json
   intent: add quest-scaled experience for a finished fight and return async messages
   let won: boolean = uppercase(outcome) == "WON"
@@ -282,8 +315,17 @@ function account_alliance_result(data: Json, path: text): Json
   chat.add_chat_for(jsonout.obj_set(with_alliance, "inventory", inventory_json()), social.current_aid(state))
 end
 
+function account_resources(res: Json, xp: integer): Json
+  intent: inject saved xp and gold balances into both res root and user_info
+  let xp_obj: Json = jsonout.json_obj([pair_int("v", xp), pair_int("max", 999999999)])
+  let sc_obj: Json = jsonout.json_obj([pair_int("v", player_gold()), pair_int("max", 999999999)])
+  let info: Json = if jsonout.type_name(jsonout.obj_get(res, "user_info")) == "object" then jsonout.obj_get(res, "user_info") else jsonout.json_obj([]) end
+  let info2: Json = jsonout.obj_set(jsonout.obj_set(info, "xp", xp_obj), "sc", sc_obj)
+  jsonout.obj_set(jsonout.obj_set(jsonout.obj_set(res, "user_info", info2), "xp", xp_obj), "sc", sc_obj)
+end
+
 function account_data_response(path: text): text
-  intent: the canned account data with player level and experience filled in
+  intent: the canned account data with player level, experience and gold filled in
   let canned: ResponseChoice = resolve_response("GET", path)
   if not jsonout.is_valid_json(canned.body) then return "" end
   let doc: Json = jsonout.parse_json(canned.body)
@@ -291,9 +333,7 @@ function account_data_response(path: text): text
   if jsonout.type_name(result) != "object" then return "" end
   let xp: integer = player_xp()
   let res: Json = if jsonout.type_name(jsonout.obj_get(result, "res")) == "object" then jsonout.obj_get(result, "res") else jsonout.json_obj([]) end
-  let info: Json = if jsonout.type_name(jsonout.obj_get(res, "user_info")) == "object" then jsonout.obj_get(res, "user_info") else jsonout.json_obj([]) end
-  let info2: Json = jsonout.obj_set(info, "xp", jsonout.json_obj([pair_int("v", xp), pair_int("max", 999999999)]))
-  let result2: Json = jsonout.obj_set(jsonout.obj_set(result, "res", jsonout.obj_set(res, "user_info", info2)), "levelrewards", level_rewards_json(xp))
+  let result2: Json = jsonout.obj_set(jsonout.obj_set(result, "res", account_resources(res, xp)), "levelrewards", level_rewards_json(xp))
   let result3: Json = jsonout.obj_set(result2, "ent", entitlements_json(level_for_xp(xp)))
   compact_envelope(account_alliance_result(result3, path))
 end
@@ -2446,24 +2486,54 @@ end
 -- What the client learns when a quest fight ends. The real server pushed a "match-resolved" async to QuestsManager whose payload
 -- carries { qid, battleId, results: [actions], progression }: the client applies the actions (battlecomplete, fightlost,
 -- questcomplete...) and the progression. Without it a final-boss win never opens the quest results / act-chapter finish screen.
+function drop_redeemer_list(items: a list of text, xp: integer, gold: integer): Json
+  intent: encode dropped evo item ids, xp and gold as RedeemerItem list for quest result UI
+  mutable out: a list of Json = []
+  for item_id in items do
+    set out = append(out, jsonout.json_obj([pair_text("t", "ebp"), pair_text("n", item_id), pair_int("q", 1)]))
+  end
+  if xp > 0 then
+    set out = append(out, jsonout.json_obj([pair_text("t", "res"), pair_text("n", "xp"), pair_int("q", xp)]))
+  end
+  if gold > 0 then
+    set out = append(out, jsonout.json_obj([pair_text("t", "res"), pair_text("n", "sc"), pair_int("q", gold)]))
+  end
+  jsonout.json_list(out)
+end
+
 function result_action(kind: text, position: Position, final_boss: boolean): Json
   intent: build one quest result action (battlecomplete, fightlost, questcomplete) at the player position
   let at: Json = jsonout.json_obj([jsonout.json_pair("x", jsonout.json_int(position.x)), jsonout.json_pair("y", jsonout.json_int(position.y)), jsonout.json_pair("isFinalBoss", jsonout.json_bool(final_boss))])
   jsonout.json_obj([jsonout.json_pair("action", jsonout.json_obj([jsonout.json_pair(kind, at)]))])
 end
 
-function fight_result_actions(position: Position, encounter: QuestEncounter, won: boolean): a list of Json
-  intent: the result actions of a fight: a loss, a win, or a win of the final boss that also completes the quest
-  if not won then [result_action("fightlost", position, encounter.final_boss)]
-  else if encounter.final_boss then [result_action("battlecomplete", position, true), result_action("questcomplete", position, true)]
-  else [result_action("battlecomplete", position, false)] end
+function battle_complete_action(position: Position, final_boss: boolean, redeems: Json): Json
+  intent: build a battlecomplete quest action carrying visible fight drop redeemers
+  let at: Json = jsonout.json_obj([pair_int("x", position.x), pair_int("y", position.y), pair_bool("isFinalBoss", final_boss)])
+  jsonout.json_obj([jsonout.json_pair("action", jsonout.json_obj([jsonout.json_pair("battlecomplete", at)])), jsonout.json_pair("redeems", redeems)])
+end
+
+function quest_complete_action(position: Position, redeems: Json): Json
+  intent: build a questcomplete quest action with exploration percentage and completion rewards
+  let at: Json = jsonout.json_obj([pair_int("x", position.x), pair_int("y", position.y), pair_bool("isFinalBoss", true)])
+  let cleared_cnt: integer = max(1, length(position.cleared) + 1)
+  jsonout.json_obj([jsonout.json_pair("action", jsonout.json_obj([jsonout.json_pair("questcomplete", at)])), pair_int("visibleClearedCount", cleared_cnt), pair_int("walkableCount", cleared_cnt), pair_int("visibleWalkableCount", cleared_cnt), pair_bool("newlyCompleted", true), pair_bool("newlyMastered", true), pair_bool("previouslyMastered", false), jsonout.json_pair("redeems", redeems), jsonout.json_pair("firstResults", redeems), jsonout.json_pair("replayResults", redeems), jsonout.json_pair("masteryResults", redeems)])
+end
+
+function fight_result_actions(qid: text, position: Position, encounter: QuestEncounter, won: boolean): a list of Json
+  intent: the result actions of a fight with visible drops and quest completion rewards
+  if not won then return [result_action("fightlost", position, encounter.final_boss)] end
+  let drops: a list of text = upgrades.win_drop_for(qid, encounter.final_boss, upgrades.win_count())
+  let redeems: Json = drop_redeemer_list(drops, xp_award_for(qid, encounter.final_boss, true), gold_award_for(qid, encounter.final_boss, true))
+  if encounter.final_boss then [battle_complete_action(position, true, redeems), quest_complete_action(position, redeems)]
+  else [battle_complete_action(position, false, redeems)] end
 end
 
 function match_resolved_async(qid: text, wire_qid: text, battle_id: text, won: boolean): a list of Json
   intent: build the match-resolved async message for a won or lost quest fight
   let position: Position = position_for(qid)
   let encounter: QuestEncounter = gamedata.quest_encounter_at(qid, position.x, position.y)
-  let results: a list of Json = fight_result_actions(position, encounter, won)
+  let results: a list of Json = fight_result_actions(qid, position, encounter, won)
   let payload: Json = jsonout.json_obj([jsonout.json_pair("qid", jsonout.json_text(wire_qid)), jsonout.json_pair("battleId", jsonout.json_text(battle_id)), jsonout.json_pair("results", jsonout.json_list(results))])
   [jsonout.json_obj([pair_text("component", "QuestsManager"), pair_text("channel", ""), pair_text("message", "match-resolved"), jsonout.json_pair("payload", payload)])]
 end
@@ -2515,7 +2585,8 @@ function resolve_match_response(path: text, btxt: text): text
   else if gamedata.is_museum_edition() and uppercase(outcome) == "LOST" then
     record_win(req_qid, false)
   end
-  let xp_items: a list of Json = concat(award_fight_xp_for(effective_qid, is_boss_fight, outcome), upgrades.award_fight_drop_for(effective_qid, is_boss_fight, won))
+  let xp_gold_items: a list of Json = concat(award_fight_xp_for(effective_qid, is_boss_fight, outcome), award_fight_gold_for(effective_qid, is_boss_fight, outcome))
+  let xp_items: a list of Json = concat(xp_gold_items, upgrades.award_fight_drop_for(effective_qid, is_boss_fight, won))
   report_pvp_match_outcome(path, outcome)
   resolved_envelope(path, btxt, outcome, if contains_text(path, "/quests_fight") then async_items else [] end, xp_items)
 end
@@ -3266,7 +3337,7 @@ function ave_fight_reply(state: Json, req: Json): text
   let after: Json = ave_fight_state(state, won, encounter.final_boss)
   ave_save(ave_stamp(after))
   let pos: Position = Position { qid: "1.1.1", x: x, y: y, pending: true, completed: false, cleared: [] }
-  let payload: Json = jsonout.json_obj([pair_text("qid", json_text_or(req, "qid", "")), pair_text("battleId", json_text_or(req, "id", "")), jsonout.json_pair("results", jsonout.json_list(fight_result_actions(pos, encounter, won))), jsonout.json_pair("progression", ave_progression(after))])
+  let payload: Json = jsonout.json_obj([pair_text("qid", json_text_or(req, "qid", "")), pair_text("battleId", json_text_or(req, "id", "")), jsonout.json_pair("results", jsonout.json_list(fight_result_actions("1.1.1", pos, encounter, won))), jsonout.json_pair("progression", ave_progression(after))])
   let item: Json = jsonout.json_obj([pair_text("component", "QuestsManager"), pair_text("channel", ""), pair_text("message", "match-resolved"), jsonout.json_pair("payload", payload)])
   spaced_envelope_async(jsonout.json_obj([]), [item])
 end

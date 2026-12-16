@@ -28,7 +28,7 @@ BASE_APK = _first_existing(
     REPO / "build" / "mono310" / "ShellProject" / "tftf-launcher-arm64-unity.apk",
     Path(r"d:\DLS\tftf-revival-launcher-1.0-arm64-release.apk"),
 )
-OUT_APK = Path(os.environ["TFTF_OUT_APK"]) if os.environ.get("TFTF_OUT_APK") else (REPO / "build" / "tftf-revival-1.0-standalone-920shaders-arm64.apk")
+OUT_APK = Path(os.environ["TFTF_OUT_APK"]) if os.environ.get("TFTF_OUT_APK") else (REPO / "build" / "tftf-revival-1.0-standalone-arm64.apk")
 OLD_PKG = "unicronslair.bigrobot"
 NEW_PKG = "com.tftf.revival"
 
@@ -97,7 +97,8 @@ def ensure_keystore():
 
 
 def compile_dex() -> Path:
-    java_src = REPO / "tools" / "standalone" / "java" / "com" / "unity3d" / "player" / "UnityPlayerActivity.java"
+    java_root = REPO / "tools" / "standalone" / "java"
+    java_srcs = sorted(java_root.rglob("*.java"))
     classes_dir = WORK / "java_classes"
     dex_out = WORK / "dex_out"
     shutil.rmtree(classes_dir, ignore_errors=True)
@@ -112,7 +113,7 @@ def compile_dex() -> Path:
         "-encoding", "UTF-8",
         "-cp", cp,
         "-d", classes_dir,
-        java_src,
+        *java_srcs,
     ])
 
     class_files = sorted(classes_dir.rglob("*.class"))

@@ -84,7 +84,21 @@ def export_museum_quest_list() -> None:
     src = json.loads((RESP_DIR / "GET__quests_quest-list.mono310.json").read_text(encoding="utf-8"))
     sets = src.get("result") or []
     # Keep ONLY story_act1 (1.1.1 宿命降临), special_karmasix (1.1.2-1.1.7), and offline raid; drop AvE
-    kept = [s for s in sets if s.get("setId") in ("story_act1", "special_karmasix", "raid")]
+    kept = []
+    for s in sets:
+        sid = s.get("setId")
+        if sid not in ("story_act1", "special_karmasix", "raid"):
+            continue
+        s_copy = json.loads(json.dumps(s))
+        if sid == "story_act1":
+            for act in s_copy.get("acts") or []:
+                act["image"] = "fightlanding/FightStoryImgLrg"
+        elif sid == "special_karmasix":
+            for act in s_copy.get("acts") or []:
+                act["image"] = "questboard/poster_special_act"
+            for ch in s_copy.get("chapters") or []:
+                ch["image"] = "questboard/poster_karmasix"
+        kept.append(s_copy)
     out = {"error": None, "result": kept}
     out_path = RESP_DIR / "GET__quests_quest-list_museum.json"
     out_path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

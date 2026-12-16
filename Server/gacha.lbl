@@ -27,7 +27,7 @@ function boxes(): a list of CrystalBox
   if gamedata.is_museum_edition() then
     base_boxes
   else
-    concat(base_boxes, [CrystalBox { token: "crystal_3star_bot", label: "3-Star Bot Crystal", desc: "Guarantees a random 3-Star Bot.", period: 0, prizes: "bot_3star" }, CrystalBox { token: "crystal_premium_bot", label: "Premium Bot Crystal", desc: "Awards a 2-Star (73%), 3-Star (26%), or 4-Star (1%) Bot.", period: 0, prizes: "bot_premium" }])
+    concat(base_boxes, [CrystalBox { token: "crystal_3star_bot", label: "3星机器人水晶", desc: "必定开出随机 3 星机器人。", period: 0, prizes: "bot_3star" }, CrystalBox { token: "crystal_premium_bot", label: "高等机器人水晶", desc: "可开出 2 星 (73%)、3 星 (26%) 或 4 星 (1%) 机器人。", period: 0, prizes: "bot_premium" }])
   end
 end
 
@@ -117,13 +117,12 @@ end
 
 public function token_count(token: text): integer
   intent: the unopened crystals of a token
-  let fallback: integer = if file_exists(state_file()) then 0 else default_token_count(token) end
-  state_value("T", token, fallback)
+  state_value("T", token, default_token_count(token))
 end
 
 public function free_time(token: text): integer
-  intent: the second the next free crystal of a token can be claimed, zero when one is ready now
-  state_value("F", token, 0)
+  intent: the second the next free crystal of a token can be claimed, -1 when box has no free timer
+  if box_period(token) <= 0 then -1 else state_value("F", token, 0) end
 end
 
 public function set_token_count(token: text, count: integer): nothing
@@ -350,10 +349,19 @@ function spend_info(cost: integer): Json
   jsonout.json_obj([pair_int("cost", cost), pair_int("sale", 0), pair_int("xp", 0)])
 end
 
+function box_token_image(prizes: text): text
+  intent: return ODR crystal texture path for a gacha box prize kind
+  if prizes == "bot_3star" then "gacha/crystals/crystal_reg_bot02"
+  else if prizes == "bot_premium" then "gacha/crystals/crystal_reg_bot01"
+  else if prizes == "bot" then "gacha/crystals/crystal_reg_daily"
+  else if prizes == "spark" then "gacha/crystals/crystal_reg_generic02"
+  else "gacha/crystals/crystal_reg_4hr" end
+end
+
 function box_json(box: CrystalBox, index: integer): Json
   intent: one box in the GachaBox wire shape
   let category: Json = jsonout.json_list([jsonout.json_text("cat_" ++ box.prizes)])
-  jsonout.json_obj([pair_int("sort", index), pair_text("name", box.token), pair_text("group", group_name()), pair_text("set", group_name()), pair_text("version", version()), pair_text("desc", box.desc), pair_text("token", box.token), pair_text("displayname", box.label), pair_text("fragmentname", box.label ++ " Shard"), pair_int("free", free_time(box.token)), pair_int("end", -1), jsonout.json_pair("tokenc", spend_info(1)), jsonout.json_pair("ppl", category), jsonout.json_pair("boxfitems", jsonout.json_list([featured_prize(box.prizes)])), jsonout.json_pair("featured", jsonout.json_list([featured_prize(box.prizes)])), pair_int("criticaltime", 600), pair_int("minitems", 1), pair_int("maxitems", 1)])
+  jsonout.json_obj([pair_int("sort", index), pair_text("name", box.token), pair_text("group", group_name()), pair_text("set", group_name()), pair_text("version", version()), pair_text("desc", box.desc), pair_text("token", box.token), pair_text("displayname", box.label), pair_text("fragmentname", box.label ++ " Shard"), pair_text("tokenimg", box_token_image(box.prizes)), pair_int("free", free_time(box.token)), pair_int("end", -1), jsonout.json_pair("tokenc", spend_info(1)), jsonout.json_pair("ppl", category), jsonout.json_pair("boxfitems", jsonout.json_list([featured_prize(box.prizes)])), jsonout.json_pair("featured", jsonout.json_list([featured_prize(box.prizes)])), pair_int("criticaltime", 600), pair_int("minitems", 1), pair_int("maxitems", 1)])
 end
 
 function categories_json(): Json

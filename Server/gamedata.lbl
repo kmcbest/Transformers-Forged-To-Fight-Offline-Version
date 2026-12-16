@@ -1536,9 +1536,13 @@ public function imported_story_qids(): a list of text
 end
 
 public function story_unlock_all(): boolean
-  intent: check whether custom story index enables unlock-all testing mode
-  let doc: Json = load_custom_stories_index()
-  jsonout.obj_has(doc, "unlockAll") and jsonout.as_bool(jsonout.obj_get(doc, "unlockAll"))
+  intent: check whether debug env var or custom story index enables unlock-all testing mode
+  if unwrap_or(env_get("TFTF_DEBUG_UNLOCK_ALL_STORIES"), "") == "1" then
+    true
+  else
+    let doc: Json = load_custom_stories_index()
+    jsonout.obj_has(doc, "unlockAll") and jsonout.as_bool(jsonout.obj_get(doc, "unlockAll"))
+  end
 end
 
 public function story_progression_order(): a list of text
@@ -2123,13 +2127,35 @@ end
 
 function summary_head_pairs(mission_id: text, set_id: text, hash: text, act: integer, chapter: integer, mission: integer, friendly_name: text, description: text): a list of Pair
   intent: list the id, position and naming pairs of a quest summary
-  [pair_text("id", mission_id), pair_text("setId", set_id), pair_text("hash", hash), pair_int("act", act), pair_int("chapter", chapter), pair_int("mission", mission), pair_int("missionIndex", mission), pair_int("index", mission), pair_int("teamSizeMax", team_size_max()), pair_text("friendlyName", friendly_name), pair_text("description", description), pair_text("category", "story")]
+  let cat: text = if set_id == challenge_set_id() then "Event" else "Story" end
+  [pair_text("id", mission_id), pair_text("setId", set_id), pair_text("hash", hash), pair_int("act", act), pair_int("chapter", chapter), pair_int("mission", mission), pair_int("missionIndex", mission), pair_int("index", mission), pair_int("teamSizeMax", team_size_max()), pair_text("friendlyName", friendly_name), pair_text("description", description), pair_text("category", cat)]
+end
+
+function reward_award_bucket(ore: text, ore_q: integer, spk: text, spk_q: integer): Json
+  intent: wrap one ore and spark RedeemerItem pair into a quest award bucket
+  let r1: Json = jsonout.json_obj([pair_text("t", "ebp"), pair_text("n", ore), pair_int("q", ore_q)])
+  let r2: Json = jsonout.json_obj([pair_text("t", "ebp"), pair_text("n", spk), pair_int("q", spk_q)])
+  jsonout.json_list([jsonout.json_obj([jsonout.json_pair("redeems", jsonout.json_list([r1, r2]))])])
+end
+
+function quest_completion_rewards_obj(qid: text): Json
+  intent: build completionRewards preview object (first, mastery, potential awards) for quest summary
+  let cfg: Json = quest_reward_config(qid)
+  let ore_t: integer = story_int(cfg, "oreTierMax", 2)
+  let ore_c: integer = story_int(cfg, "oreCount", 4)
+  let spk_t: integer = story_int(cfg, "sparkTier", 1)
+  let spk_c: integer = story_int(cfg, "sparkCount", 1)
+  let xp_b: integer = story_int(cfg, "xpBoss", 200)
+  let first_list: Json = reward_award_bucket(ore_id("generic", ore_t), ore_c, spark_id("brawler", spk_t), spk_c)
+  let mast_list: Json = reward_award_bucket(ore_id("brawler", ore_t), ore_c, spark_id("brawler", min(4, spk_t + 1)), spk_c)
+  let pot_list: Json = reward_award_bucket(ore_id("generic", max(1, ore_t - 1)), max(2, ore_c / 2), spark_id("brawler", spk_t), 1)
+  jsonout.json_obj([pair_int("firstXP", xp_b), pair_int("firstGold", 500), pair_int("masteryXP", xp_b), pair_int("masteryGold", 800), jsonout.json_pair("_firstItemAwards", first_list), jsonout.json_pair("_masteryItemAwards", mast_list), jsonout.json_pair("_potentialItemAwards", pot_list)])
 end
 
 function summary_tail_pairs(qid: text, difficulty: text, min_xp: integer, max_xp: integer, image: text, dialogue: Json): a list of Pair
   intent: list the difficulty, reward, art and dialogue pairs of a quest summary
   let terrain: BoardTerrain = quest_board_terrain(qid)
-  [pair_text("difficulty", difficulty), pair_int("energyPerTile", 0), pair_int("minXpPerTile", min_xp), pair_int("maxXpPerTile", max_xp), pair_int("minHealthPerTile", 100), pair_int("maxHealthPerTile", 100), pair_text("image", image), pair_text("theme", terrain.theme), pair_int("todIndex", terrain.tod), jsonout.json_pair("dialogueTable", dialogue)]
+  [pair_text("difficulty", difficulty), pair_int("energyPerTile", 0), pair_int("minXpPerTile", min_xp), pair_int("maxXpPerTile", max_xp), pair_int("minHealthPerTile", 100), pair_int("maxHealthPerTile", 100), pair_text("image", image), pair_text("theme", terrain.theme), pair_int("todIndex", terrain.tod), jsonout.json_pair("completionRewards", quest_completion_rewards_obj(qid)), jsonout.json_pair("dialogueTable", dialogue)]
 end
 
 function custom_story_summary_act_for(mission_id: text): integer
@@ -3233,14 +3259,15 @@ end
 function progression_enemy_star(qid: text, row: integer): integer
   intent: pick enemy star tier for built in story quests in progression mode
   if qid == "1.1.1" then if row <= 6 then 1 else 2 end
-  else if qid == custom_story_qid() or qid == custom_story_act2_qid() then 2
-  else if qid == custom_story_act3_qid() or qid == custom_story_standalone_qid() or qid == custom_story_motormaster_qid() then 3
+  else if qid == custom_story_qid() then if row <= 2 then 1 else 2 end
+  else if qid == custom_story_act2_qid() or qid == custom_story_act3_qid() or qid == custom_story_standalone_qid() then 2
+  else if qid == custom_story_motormaster_qid() then 3
   else 5 end
 end
 
 function progression_enemy_rank(qid: text): integer
   intent: pick enemy rank for built in story quests in progression mode
-  if qid == custom_story_act2_qid() or qid == custom_story_motormaster_qid() then 2 else 1 end
+  if qid == custom_story_act3_qid() or qid == custom_story_standalone_qid() then 2 else 1 end
 end
 
 function progression_enemy_level_111(row: integer, is_final_boss: boolean): integer
@@ -3253,10 +3280,10 @@ end
 function progression_enemy_level_act2(qid: text, row: integer, is_final_boss: boolean): integer
   intent: pick enemy level for built in act two missions in progression mode
   let r: integer = max(1, row)
-  if qid == custom_story_qid() then if is_final_boss then 8 else 3 + r end
-  else if qid == custom_story_act2_qid() then if is_final_boss then 15 else 8 + r * 2 end
-  else if qid == custom_story_motormaster_qid() then if is_final_boss then 18 else 10 + r * 2 end
-  else if is_final_boss then 10 else 4 + r end
+  if qid == custom_story_qid() then if is_final_boss then 3 else r * 2 end
+  else if qid == custom_story_act2_qid() then if is_final_boss then 8 else 1 + r * 2 end
+  else if qid == custom_story_motormaster_qid() then if is_final_boss then 10 else 2 + r * 2 end
+  else if is_final_boss then 10 else 3 + r * 2 end
 end
 
 function progression_enemy_level(qid: text, row: integer, is_final_boss: boolean): integer
@@ -3277,7 +3304,7 @@ public function build_quest_enemy_full(map_override: text, tod_index: integer, k
   intent: build a quest battle enemy with explicit blueprint id, rank, level and AI profile
   let selected_map: text = if map_override == "" then arena_level() else map_override end
   let selected_tod: integer = if tod_index < 0 then arena_tod_index() else tod_index end
-  jsonout.json_obj([pair_text("key", key), pair_text("entityType", "boss"), pair_text("parentEntityType", "boss"), pair_bool("isFinalBoss", is_final_boss), jsonout.json_pair("characters", jsonout.json_list([jsonout.json_text(char_bid)])), pair_int("rank", rk), pair_int("level", lvl), pair_int("sig_lvl", 0), pair_int("flvl", 0), pair_int("aiType", 0), pair_text("aiString", ai), pair_text("aiPer", enemy_ai_personality()), pair_text("mapOverride", selected_map), pair_int("todIndex", selected_tod)])
+  jsonout.json_obj([pair_text("key", char_bid), pair_text("character", char_bid), pair_text("entityType", "boss"), pair_text("parentEntityType", "boss"), pair_bool("isFinalBoss", is_final_boss), jsonout.json_pair("characters", jsonout.json_list([jsonout.json_text(char_bid)])), pair_int("rank", rk), pair_int("level", lvl), pair_int("sig_lvl", 0), pair_int("flvl", 0), pair_int("aiType", 0), pair_text("aiString", ai), pair_text("aiPer", enemy_ai_personality()), pair_text("mapOverride", selected_map), pair_int("todIndex", selected_tod)])
 end
 
 public function build_quest_enemy_custom(map_override: text, tod_index: integer, key: text, is_final_boss: boolean, custom_level: integer, custom_ai: text): Json
@@ -3471,15 +3498,24 @@ record MoveStep
   completed: boolean
 end
 
+function imported_battle_enemy(imp: Json, encounter: QuestEncounter): Json
+  intent: build battleEnemy for an imported story encounter node with star, rank and level overrides
+  let arena_name: text = story_text(imp, "arena", "chicago")
+  let arena_tod: integer = story_int(imp, "arenaTod", 0)
+  let raw_lvl: integer = story_int(imp, "enemyLevel", 0)
+  let lvl: integer = if raw_lvl > 0 then raw_lvl else enemy_level(encounter.final_boss) end
+  let raw_ai: text = story_text(imp, "aiProfile", "")
+  let ai: text = if raw_ai != "" then raw_ai else enemy_ai_profile(encounter.final_boss) end
+  let st: integer = if is_museum_edition() then 5 else story_int(imp, "enemyStar", 5) end
+  let rk: integer = story_int(imp, "enemyRank", 1)
+  build_quest_enemy_full(arena_name, arena_tod, encounter.key, star_bid(base_bid(encounter.key), st), encounter.final_boss, rk, lvl, ai)
+end
+
 function movedir_battle_enemy(step: MoveStep, encounter: QuestEncounter): Json
   intent: build battleEnemy matching imported node overrides when present
   let imp: Json = if is_imported_story(step.qid) then imported_encounter_node(step.qid, step.next_x, step.next_y) else jsonout.json_null() end
   if not jsonout.is_null(imp) then
-    let arena_name: text = story_text(imp, "arena", "chicago")
-    let arena_tod: integer = story_int(imp, "arenaTod", 0)
-    let lvl: integer = story_int(imp, "enemyLevel", 0)
-    let ai: text = story_text(imp, "aiProfile", "")
-    build_quest_enemy_custom(arena_name, arena_tod, encounter.key, encounter.final_boss, lvl, ai)
+    imported_battle_enemy(imp, encounter)
   else
     let battle_arena: BoardTerrain = if is_custom_story_qid(step.qid) then encounter_arena_for(step.qid, step.next_x, "chicago", 0) else encounter_arena_for(step.qid, step.next_x, "", -1) end
     let node_row: integer = if step.qid == custom_story_motormaster_qid() and step.next_x == 2 then step.next_y else step.next_x end
@@ -3999,16 +4035,35 @@ public function rank_up_recipe(bid: text, rank: integer): a list of text
   [id, id]
 end
 
+function evo_cost_entry(bid: text, star: integer, rank: integer): Pair
+  intent: build one evoCosts entry for a bot blueprint and rank
+  mutable recipe: a list of Json = []
+  for id in rank_up_recipe(bid, rank) do
+    set recipe = append(recipe, jsonout.json_text(id))
+  end
+  jsonout.json_pair(bid ++ to_text(rank), jsonout.json_obj([pair_text("id", bid), pair_int("r", rank), pair_int("sc", rankup_gold(star, rank)), jsonout.json_pair("re", jsonout.json_list(recipe))]))
+end
+
+function append_evo_costs_for(pairs: a list of Pair, bid: text, star: integer, max_rank: integer): a list of Pair
+  intent: append evoCosts entries for every rank below max_rank of one bot blueprint
+  mutable out: a list of Pair = pairs
+  for rank in range(1, max_rank) do
+    set out = append(out, evo_cost_entry(bid, star, rank))
+  end
+  out
+end
+
 public function build_evo_costs(): Json
-  intent: the rank up recipes of every roster bot, keyed by bid and rank as the client looks them up
+  intent: the rank up recipes of every roster bot including multi star tiers in progression
+  let museum: boolean = is_museum_edition()
   mutable pairs: a list of Pair = []
   for entry in roster() do
-    for rank in range(1, hero_max_rank()) do
-      mutable recipe: a list of Json = []
-      for id in rank_up_recipe(entry.bid, rank) do
-        set recipe = append(recipe, jsonout.json_text(id))
+    if museum then
+      set pairs = append_evo_costs_for(pairs, entry.bid, entry.star, hero_max_rank())
+    else
+      for star in [1, 2, 3, 4, 5] do
+        set pairs = append_evo_costs_for(pairs, star_bid(entry.bid, star), star, max_rank_for_star(star))
       end
-      set pairs = append(pairs, jsonout.json_pair(entry.bid ++ to_text(rank), jsonout.json_obj([pair_text("id", entry.bid), pair_int("r", rank), pair_int("sc", rankup_gold(entry.star, rank)), jsonout.json_pair("re", jsonout.json_list(recipe))])))
     end
   end
   jsonout.json_obj(pairs)
