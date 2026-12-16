@@ -502,6 +502,7 @@ class AbilityStudioApp(tk.Tk):
         # In-memory SP effects data: {1: [effects], 2: [effects], 3: [effects]}
         self.sp_effects = {1: [], 2: [], 3: []}
         self._is_loading_bot = False
+        self._is_switching_row = False
         self._last_saved_json = None
         self._autosave_job = None
         self._cur_ab_idx = None
@@ -786,31 +787,37 @@ class AbilityStudioApp(tk.Tk):
             return
         idx = int(tree.item(sel[0])["values"][0]) - 1
         prev_idx = self._cur_sp_eff_idx.get(sp_idx)
-        if not self._is_loading_bot and prev_idx is not None and prev_idx != idx:
+        if not self._is_loading_bot and not self._is_switching_row and prev_idx is not None and prev_idx != idx:
             self._apply_sp_effect_edit(sp_idx, silent=True, target_idx=prev_idx, reselect=False)
             self._schedule_autosave()
         self._cur_sp_eff_idx[sp_idx] = idx
         effects = self.sp_effects[sp_idx]
-        if 0 <= idx < len(effects):
-            eff = effects[idx]
-            getattr(self, f"sp{sp_idx}_eff_title_var").set(eff.get("title_zh", ""))
-            getattr(self, f"sp{sp_idx}_eff_title_en_var").set(eff.get("title_en", ""))
-            getattr(self, f"sp{sp_idx}_eff_pua_var").set(eff.get("pua_icon", ""))
-            txt = getattr(self, f"sp{sp_idx}_eff_desc_text")
-            txt.delete("1.0", tk.END)
-            txt.insert("1.0", eff.get("desc_zh", ""))
+        self._is_switching_row = True
+        try:
+            if 0 <= idx < len(effects):
+                eff = effects[idx]
+                getattr(self, f"sp{sp_idx}_eff_title_var").set(eff.get("title_zh", ""))
+                getattr(self, f"sp{sp_idx}_eff_title_en_var").set(eff.get("title_en", ""))
+                getattr(self, f"sp{sp_idx}_eff_pua_var").set(eff.get("pua_icon", ""))
+                txt = getattr(self, f"sp{sp_idx}_eff_desc_text")
+                txt.delete("1.0", tk.END)
+                txt.insert("1.0", eff.get("desc_zh", ""))
+        finally:
+            self._is_switching_row = False
 
     def _apply_sp_effect_edit(self, sp_idx, silent=False, target_idx=None, reselect=True):
         tree = getattr(self, f"sp{sp_idx}_tree")
-        if target_idx is None:
+        if target_idx is not None:
+            idx = target_idx
+        elif self._cur_sp_eff_idx.get(sp_idx) is not None:
+            idx = self._cur_sp_eff_idx[sp_idx]
+        else:
             sel = tree.selection()
             if not sel:
                 if not silent:
                     messagebox.showinfo("提示", "请先在效果列表中选中需要修改的行。")
                 return
             idx = int(tree.item(sel[0])["values"][0]) - 1
-        else:
-            idx = target_idx
         effects = self.sp_effects[sp_idx]
         if 0 <= idx < len(effects):
             eff = effects[idx]
@@ -819,12 +826,16 @@ class AbilityStudioApp(tk.Tk):
             eff["pua_icon"] = getattr(self, f"sp{sp_idx}_eff_pua_var").get().strip()
             eff["desc_zh"] = getattr(self, f"sp{sp_idx}_eff_desc_text").get("1.0", tk.END).strip()
 
-            self._refresh_sp_effects_tree(sp_idx)
-            # Reselect
-            if reselect:
-                children = tree.get_children()
-                if 0 <= idx < len(children):
-                    tree.selection_set(children[idx])
+            children = tree.get_children()
+            if len(children) == len(effects):
+                p_desc = (eff.get("desc_zh", "") or "").replace("\n", " ")[:60]
+                tree.item(children[idx], values=(idx + 1, eff.get("title_zh", ""), eff.get("title_en", ""), eff.get("pua_icon", ""), p_desc))
+            else:
+                self._refresh_sp_effects_tree(sp_idx)
+                if reselect:
+                    children = tree.get_children()
+                    if 0 <= idx < len(children):
+                        tree.selection_set(children[idx])
             if not silent:
                 self.lbl_status.config(text=f"✔ 已更新 SP{sp_idx} 效果: {eff['title_zh']}", foreground="#008800")
                 self._schedule_autosave()
@@ -859,6 +870,10 @@ class AbilityStudioApp(tk.Tk):
                 effects.pop(idx)
                 self._cur_sp_eff_idx[sp_idx] = None
                 self._refresh_sp_effects_tree(sp_idx)
+                getattr(self, f"sp{sp_idx}_eff_title_var").set("")
+                getattr(self, f"sp{sp_idx}_eff_title_en_var").set("")
+                getattr(self, f"sp{sp_idx}_eff_pua_var").set("")
+                getattr(self, f"sp{sp_idx}_eff_desc_text").delete("1.0", tk.END)
                 self._schedule_autosave()
 
     def _move_sp_effect(self, sp_idx, delta):
@@ -1170,6 +1185,11 @@ class AbilityStudioApp(tk.Tk):
             self.is_dual_track = False
 
         self._refresh_abilities_tree()
+        self.cur_ab_title_var.set("")
+        self.cur_ab_tr_var.set("")
+        self.cur_ab_pua_var.set("")
+        self.cur_ab_show_var.set(True)
+        self.cur_ab_desc_text.delete("1.0", tk.END)
 
         # Tab 4: Synergies
         self.syn_tree.delete(*self.syn_tree.get_children())
@@ -1197,34 +1217,40 @@ class AbilityStudioApp(tk.Tk):
             return
         item = self.ab_tree.item(sel[0])
         idx = int(item["values"][0]) - 1
-        if not self._is_loading_bot and self._cur_ab_idx is not None and self._cur_ab_idx != idx:
+        if not self._is_loading_bot and not self._is_switching_row and self._cur_ab_idx is not None and self._cur_ab_idx != idx:
             self._apply_current_ability_edit(silent=True, target_idx=self._cur_ab_idx, reselect=False)
             self._schedule_autosave()
         self._cur_ab_idx = idx
         abilities = self.current_bot_data.get("abilities", [])
-        if 0 <= idx < len(abilities):
-            ab = abilities[idx]
-            self.cur_ab_title_var.set(ab.get("title_zh", ""))
-            tr_code = ab.get("ui_trigger", "none")
-            if tr_code in TRIGGER_LABEL_MAP:
-                self.cur_ab_tr_var.set(TRIGGER_LABEL_MAP[tr_code])
-            else:
-                self.cur_ab_tr_var.set(tr_code)
-            self.cur_ab_pua_var.set(ab.get("pua_icon", ""))
-            self.cur_ab_show_var.set(bool(ab.get("show_on_main_screen", True)))
-            self.cur_ab_desc_text.delete("1.0", tk.END)
-            self.cur_ab_desc_text.insert("1.0", ab.get("desc_zh", ""))
+        self._is_switching_row = True
+        try:
+            if 0 <= idx < len(abilities):
+                ab = abilities[idx]
+                self.cur_ab_title_var.set(ab.get("title_zh", ""))
+                tr_code = ab.get("ui_trigger", "none")
+                if tr_code in TRIGGER_LABEL_MAP:
+                    self.cur_ab_tr_var.set(TRIGGER_LABEL_MAP[tr_code])
+                else:
+                    self.cur_ab_tr_var.set(tr_code)
+                self.cur_ab_pua_var.set(ab.get("pua_icon", ""))
+                self.cur_ab_show_var.set(bool(ab.get("show_on_main_screen", True)))
+                self.cur_ab_desc_text.delete("1.0", tk.END)
+                self.cur_ab_desc_text.insert("1.0", ab.get("desc_zh", ""))
+        finally:
+            self._is_switching_row = False
 
     def _apply_current_ability_edit(self, silent=False, target_idx=None, reselect=True):
-        if target_idx is None:
+        if target_idx is not None:
+            idx = target_idx
+        elif self._cur_ab_idx is not None:
+            idx = self._cur_ab_idx
+        else:
             sel = self.ab_tree.selection()
             if not sel:
                 if not silent:
                     messagebox.showinfo("提示", "请先在上方表格中选中需要修改的能力行。")
                 return
             idx = int(self.ab_tree.item(sel[0])["values"][0]) - 1
-        else:
-            idx = target_idx
         abilities = self.current_bot_data.get("abilities", [])
         if 0 <= idx < len(abilities):
             ab = abilities[idx]
@@ -1243,11 +1269,19 @@ class AbilityStudioApp(tk.Tk):
             ab["category"] = "basic" if show_main else "passive"
             ab["desc_zh"] = self.cur_ab_desc_text.get("1.0", tk.END).strip()
 
-            self._refresh_abilities_tree()
-            if reselect:
-                children = self.ab_tree.get_children()
-                if 0 <= idx < len(children):
-                    self.ab_tree.selection_set(children[idx])
+            children = self.ab_tree.get_children()
+            if len(children) == len(abilities):
+                tr_code = ab.get("ui_trigger", "none")
+                tr_disp = TRIGGER_LABEL_MAP.get(tr_code, tr_code)
+                show_main_str = "✔ 是" if show_main else "✖ 否"
+                preview = (ab.get("desc_zh", "") or "").replace("\n", " ")[:60]
+                self.ab_tree.item(children[idx], values=(idx + 1, ab["title_zh"], tr_disp, ab["pua_icon"], show_main_str, preview))
+            else:
+                self._refresh_abilities_tree()
+                if reselect:
+                    children = self.ab_tree.get_children()
+                    if 0 <= idx < len(children):
+                        self.ab_tree.selection_set(children[idx])
             if not silent:
                 self.lbl_status.config(text=f"✔ 已更新能力: {ab['title_zh']}", foreground="#008800")
                 self._schedule_autosave()
@@ -1286,6 +1320,11 @@ class AbilityStudioApp(tk.Tk):
                 abilities.pop(idx)
                 self._cur_ab_idx = None
                 self._refresh_abilities_tree()
+                self.cur_ab_title_var.set("")
+                self.cur_ab_tr_var.set("")
+                self.cur_ab_pua_var.set("")
+                self.cur_ab_show_var.set(True)
+                self.cur_ab_desc_text.delete("1.0", tk.END)
                 self._schedule_autosave()
 
     def _move_ability(self, delta):
@@ -1313,7 +1352,9 @@ class AbilityStudioApp(tk.Tk):
 
         # 1. Commit active edits in memory first so preview is 100% up to date
         for sp_idx in (1, 2, 3):
-            self._apply_sp_effect_edit(sp_idx, silent=True)
+            cur_eff_idx = self._cur_sp_eff_idx.get(sp_idx)
+            if cur_eff_idx is not None:
+                self._apply_sp_effect_edit(sp_idx, silent=True, target_idx=cur_eff_idx, reselect=False)
             sp = self.current_bot_data.setdefault("special_attacks", {}).setdefault(f"sp{sp_idx}", {})
             sp["name_zh"] = getattr(self, f"sp{sp_idx}_name_var").get().strip()
             sp["name_en"] = getattr(self, f"sp{sp_idx}_name_en_var").get().strip()
@@ -1322,7 +1363,8 @@ class AbilityStudioApp(tk.Tk):
                 sp["desc_zh"] = self.sp_effects[sp_idx][0].get("desc_zh", "")
                 sp["pua_icon"] = self.sp_effects[sp_idx][0].get("pua_icon", "")
 
-        self._apply_current_ability_edit(silent=True)
+        if self._cur_ab_idx is not None:
+            self._apply_current_ability_edit(silent=True, target_idx=self._cur_ab_idx, reselect=False)
 
         basic_list = []
         game_list = []
@@ -1349,20 +1391,25 @@ class AbilityStudioApp(tk.Tk):
     # Auto-Save on FocusOut & Save / Synchronize
     # -------------------------------------------------------------------------
     def _on_ability_field_focus_out(self):
-        if self._is_loading_bot or not self.current_bot_data:
+        if self._is_loading_bot or self._is_switching_row or not self.current_bot_data:
             return
-        self._apply_current_ability_edit(silent=True)
+        if self._cur_ab_idx is None:
+            return
+        self._apply_current_ability_edit(silent=True, target_idx=self._cur_ab_idx, reselect=False)
         self._schedule_autosave()
 
     def _on_sp_field_focus_out(self, sp_idx):
-        if self._is_loading_bot or not self.current_bot_data:
+        if self._is_loading_bot or self._is_switching_row or not self.current_bot_data:
             return
-        self._apply_sp_effect_edit(sp_idx, silent=True)
+        cur_eff_idx = self._cur_sp_eff_idx.get(sp_idx)
+        if cur_eff_idx is None:
+            return
+        self._apply_sp_effect_edit(sp_idx, silent=True, target_idx=cur_eff_idx, reselect=False)
         self._schedule_autosave()
 
     def _on_window_focus_out(self, event):
         # 仅在顶层主窗口失去焦点（切换到其他应用/窗口）时触发防抖自动保存
-        if event.widget is self and not self._is_loading_bot and self.current_bot_data:
+        if event.widget is self and not self._is_loading_bot and not self._is_switching_row and self.current_bot_data:
             self._schedule_autosave(delay_ms=100)
 
     def _schedule_autosave(self, delay_ms=150):
@@ -1397,10 +1444,13 @@ class AbilityStudioApp(tk.Tk):
                 messagebox.showinfo("提示", "未选择任何英雄。")
             return
 
-        # 1. Commit active edits
+        # 1. Commit active edits to the exact tracked row indices (never tree.selection())
         for sp_idx in (1, 2, 3):
-            self._apply_sp_effect_edit(sp_idx, silent=True)
-        self._apply_current_ability_edit(silent=True)
+            cur_eff_idx = self._cur_sp_eff_idx.get(sp_idx)
+            if cur_eff_idx is not None:
+                self._apply_sp_effect_edit(sp_idx, silent=True, target_idx=cur_eff_idx, reselect=False)
+        if self._cur_ab_idx is not None:
+            self._apply_current_ability_edit(silent=True, target_idx=self._cur_ab_idx, reselect=False)
 
         # 2. Collect Specials with Multi-Effects
         if "special_attacks" not in self.current_bot_data:
