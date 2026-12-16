@@ -14,8 +14,9 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
 REPO = Path(__file__).resolve().parent.parent
-REV_SERVER = Path(r"E:\Agent\TFTF\Server")
-REV_XLATE = Path(r"E:\Agent\TFTF\assets\xlate\custom_special_attacks.json")
+REV_ROOT = next((p for p in (Path(r"E:\Agent\TFTF"), Path(r"d:\Agent\tftf")) if p.is_dir()), Path(r"E:\Agent\TFTF"))
+REV_SERVER = REV_ROOT / "Server"
+REV_XLATE = REV_ROOT / "assets" / "xlate" / "custom_special_attacks.json"
 
 sys.path.insert(0, str(REV_SERVER))
 import character_profiles  # type: ignore

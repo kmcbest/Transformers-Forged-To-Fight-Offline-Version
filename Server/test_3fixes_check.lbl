@@ -1,0 +1,91 @@
+use gamedata
+use fakeserver
+use jsonout
+
+function check_int(label: text, got: integer, want: integer): integer
+  intent: check integer equality and print status
+  if got == want then
+    print("[ok] " ++ label ++ " = " ++ to_text(got))
+    0
+  else
+    print("[!] " ++ label ++ ": got " ++ to_text(got) ++ ", want " ++ to_text(want))
+    1
+  end
+end
+
+function check_true(label: text, cond: boolean): integer
+  intent: check boolean condition and print status
+  if cond then
+    print("[ok] " ++ label)
+    0
+  else
+    print("[!] " ++ label ++ " FAILED")
+    1
+  end
+end
+
+function fetch_enemy_at(qid: text, y: integer): Json
+  intent: fetch battleEnemy object for a quest tile via build_quest_movedir
+  let mv: Json = gamedata.build_quest_movedir(qid, 1, 0, y, 1, [])
+  let res: Json = unwrap_or(get(jsonout.list_items(jsonout.obj_get(mv, "results")), 1), jsonout.json_obj([]))
+  let bat: Json = jsonout.obj_get(jsonout.obj_get(res, "action"), "battle")
+  jsonout.obj_get(bat, "battleEnemy")
+end
+
+function fetch_hero_detail(bid: text, rk: integer, lv: integer): Json
+  intent: fetch single base hero detail entry for bid rank and level
+  let q: Json = jsonout.json_obj([
+    jsonout.json_pair("bid", jsonout.json_text(bid)),
+    jsonout.json_pair("rank", jsonout.json_int(rk)),
+    jsonout.json_pair("level", jsonout.json_int(lv))
+  ])
+  let lst: Json = gamedata.build_base_hero_details([q])
+  unwrap_or(get(jsonout.list_items(lst), 0), jsonout.json_obj([]))
+end
+
+function verify_111_node(label: text, y: integer, want_bid: text, min_hp: integer, max_hp: integer): integer
+  intent: verify a single 1.1.1 enemy node bid and hp range
+  let en: Json = fetch_enemy_at("1.1.1", y)
+  let bid: text = jsonout.as_text(unwrap_or(get(jsonout.list_items(jsonout.obj_get(en, "characters")), 0), jsonout.json_text("")))
+  let rk: integer = jsonout.as_int(jsonout.obj_get(en, "rank"))
+  let lv: integer = jsonout.as_int(jsonout.obj_get(en, "level"))
+  let d: Json = fetch_hero_detail(bid, rk, lv)
+  let hp: integer = jsonout.as_int(jsonout.obj_get(d, "max_hp"))
+  let rt: integer = jsonout.as_int(jsonout.obj_get(d, "rating"))
+  print("  " ++ label ++ ": " ++ bid ++ " R" ++ to_text(rk) ++ "L" ++ to_text(lv) ++ " hp=" ++ to_text(hp) ++ " rating=" ++ to_text(rt))
+  check_true(label ++ " bid=" ++ want_bid, bid == want_bid) + check_true(label ++ " hp in range", hp > min_hp and hp < max_hp)
+end
+
+function test_progression_111(): integer
+  intent: verify progression 1.1.1 row1 and boss match starter two star squad
+  verify_111_node("1.1.1 row1", 0, "sharkticon_gs_warrior_1s", 200, 400) + verify_111_node("1.1.1 boss", 9, "nemesisprime_gs_voyager2015_2s", 800, 1300)
+end
+
+function test_museum_detail(): integer
+  intent: verify museum base hero detail uses official rating and class_power=1.0
+  let d: Json = fetch_hero_detail("fte_optimus_gs_t3", 6, 60)
+  let rt: integer = jsonout.as_int(jsonout.obj_get(d, "rating"))
+  let cp: decimal = jsonout.as_dec(jsonout.obj_get(d, "class_power"))
+  print("  museum base detail fte_optimus: rating=" ++ to_text(rt) ++ " class_power=" ++ to_text(cp))
+  check_int("museum fte_optimus detail rating", rt, 7159) + check_true("museum detail class_power=1.0", cp == 1.0)
+end
+
+function test_museum_arena(): integer
+  intent: verify museum arena matchAttributes use official rating and class_power=1.0
+  let act_raw: text = fakeserver.dynamic("/matches/activate-match/pvp_fight", "\{\"heroes\":[\"fte_optimus_gs_t3\"]\}")
+  let ma: Json = jsonout.obj_get(jsonout.obj_get(jsonout.parse_json(act_raw), "result"), "matchAttributes")
+  let uh_rt: integer = jsonout.as_int(jsonout.obj_get(jsonout.obj_get(ma, "userHero"), "rating"))
+  let oh: Json = jsonout.obj_get(ma, "opponentHero")
+  let oh_rt: integer = jsonout.as_int(jsonout.obj_get(oh, "rating"))
+  let oh_cp: decimal = jsonout.as_dec(jsonout.obj_get(oh, "class_power"))
+  print("  museum arena matchAttributes: userRating=" ++ to_text(uh_rt) ++ " oppRating=" ++ to_text(oh_rt) ++ " oppCP=" ++ to_text(oh_cp))
+  check_int("arena userHero rating", uh_rt, 7159) + check_true("arena oppHero rating realistic (<10000)", oh_rt > 5000 and oh_rt < 10000) + check_true("arena oppHero class_power=1.0", oh_cp == 1.0)
+end
+
+let errs: integer = if gamedata.is_museum_edition() then test_museum_detail() + test_museum_arena() else test_progression_111() end
+if errs > 0 then
+  print("FAILED (" ++ to_text(errs) ++ ")")
+  exit_process(1)
+else
+  print("ALL 3-FIX CHECKS PASSED (" ++ gamedata.current_edition() ++ ")")
+end

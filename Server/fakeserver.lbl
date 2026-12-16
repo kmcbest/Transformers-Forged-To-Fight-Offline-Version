@@ -2045,10 +2045,20 @@ function activation_teams(path: text, req: Json): a list of text
   [unwrap_or(get(user_team, index), unwrap_or(get(user_team, 0), fallback)), unwrap_or(get(opponent_team, index), unwrap_or(get(opponent_team, 0), fallback))]
 end
 
+function pvp_hero_detail_query(bid: text): Json
+  intent: build a base hero detail query matching saved or museum rank, level and sig_lvl
+  if gamedata.is_museum_edition() then
+    jsonout.json_obj([pair_text("bid", bid), pair_int("rank", 6), pair_int("level", 60), pair_int("sig_lvl", 100)])
+  else
+    let prog: a list of integer = gamedata.saved_progress(bid)
+    jsonout.json_obj([pair_text("bid", bid), pair_int("rank", unwrap_or(get(prog, 0), 1)), pair_int("level", unwrap_or(get(prog, 1), 1)), pair_int("sig_lvl", 0)])
+  end
+end
+
 function activation_match_attributes(path: text, req: Json): Json
   intent: build the matchAttributes node from both heroes of the next matchup in the series
   let bids: a list of text = activation_teams(path, req)
-  let details: a list of Json = jsonout.list_items(gamedata.build_base_hero_details([jsonout.json_obj([pair_text("bid", unwrap_or(get(bids, 0), ""))]), jsonout.json_obj([pair_text("bid", unwrap_or(get(bids, 1), ""))])]))
+  let details: a list of Json = jsonout.list_items(gamedata.build_base_hero_details([pvp_hero_detail_query(unwrap_or(get(bids, 0), "")), pvp_hero_detail_query(unwrap_or(get(bids, 1), ""))]))
   jsonout.json_obj([jsonout.json_pair("userHero", unwrap_or(get(details, 0), jsonout.json_obj([]))), jsonout.json_pair("opponentHero", unwrap_or(get(details, 1), jsonout.json_obj([])))])
 end
 

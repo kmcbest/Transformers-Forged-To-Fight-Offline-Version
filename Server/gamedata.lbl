@@ -981,8 +981,8 @@ function attack_value(attack_id: text, percent: decimal, mana: decimal, chance: 
 end
 
 public function build_attack_values(): Json
-  intent: build
-  jsonout.json_obj([jsonout.json_pair("Light", attack_value("Light", 0.2, 50.0, 0.5, 1.5, 0.0)), jsonout.json_pair("Medium", attack_value("Medium", 0.4, 75.0, 0.5, 1.5, 0.0)), jsonout.json_pair("Heavy", attack_value("Heavy", 0.8, 120.0, 0.5, 1.5, 0.05)), jsonout.json_pair("Ranged", attack_value("Ranged", 0.2, 55.0, 0.5, 1.5, 0.0))])
+  intent: build standard Kabam attackValues energy gain table (15, 30, 60, 15 per hit out of 300 per bar)
+  jsonout.json_obj([jsonout.json_pair("Light", attack_value("Light", 0.2, 15.0, 0.5, 1.5, 0.0)), jsonout.json_pair("Medium", attack_value("Medium", 0.4, 30.0, 0.5, 1.5, 0.0)), jsonout.json_pair("Heavy", attack_value("Heavy", 0.8, 60.0, 0.5, 1.5, 0.05)), jsonout.json_pair("Ranged", attack_value("Ranged", 0.2, 15.0, 0.5, 1.5, 0.0))])
 end
 
 public function build_missions_config(): Json
@@ -1019,8 +1019,8 @@ function class_names(): a list of TextEntry
 end
 
 function class_ring(): a list of text
-  intent: return
-  ["braw", "tact", "scou", "demo", "warr", "tech"]
+  intent: return official class advantage cycle tact beats braw beats warr beats scou beats tech beats demo
+  ["tact", "braw", "warr", "scou", "tech", "demo"]
 end
 
 function class_name(cid: text): text
@@ -1044,14 +1044,15 @@ end
 end
 
 public function build_hero_classes(): Json
-  intent: build
+  intent: build official heroClasses table with i, ia, b (+50%) and p (-17%)
   let ring: a list of text = class_ring()
   mutable output: a list of Pair = []
   mutable index: integer = 0
   for cid in ring do
     let beats: text = next_class(ring, index)
     let name: text = class_name(cid)
-    let row: Json = jsonout.json_obj([pair_text("id", cid), pair_text("cid", cid), pair_text("class_id", cid), pair_text("n", name), pair_text("name", name), pair_text("class_name", name), pair_dec("ab", 1.1), pair_dec("atkb", 1.1), pair_dec("attack_bonus", 1.1), pair_dec("atkp", 0.9), pair_dec("attack_penalty", 0.9), jsonout.json_pair("ic", jsonout.json_list([jsonout.json_text(beats)])), jsonout.json_pair("ideal_contender", jsonout.json_list([jsonout.json_text(beats)]))])
+    let beats_list: Json = jsonout.json_list([jsonout.json_text(beats)])
+    let row: Json = jsonout.json_obj([pair_text("id", cid), pair_text("cid", cid), pair_text("class_id", cid), pair_text("cn", name), pair_text("n", name), pair_text("name", name), pair_text("class_name", name), pair_text("i", beats), pair_text("ideal_contender", beats), jsonout.json_pair("ia", beats_list), jsonout.json_pair("ic", beats_list), jsonout.json_pair("ideal_contenders", beats_list), pair_dec("b", 0.5), pair_dec("ab", 0.5), pair_dec("atkb", 0.5), pair_dec("attack_bonus", 0.5), pair_dec("p", -0.17), pair_dec("atkp", -0.17), pair_dec("attack_penalty", -0.17)])
     set output = append(output, jsonout.json_pair(cid, row))
     set index = index + 1
   end
@@ -1070,11 +1071,64 @@ public function build_rarity_properties(): Json
   jsonout.json_obj(output)
 end
 
+record RatingParts
+  rating: integer
+  r_hp: integer
+  r_atk: integer
+  base_hp: integer
+  base_atk: integer
+end
+
+function ceil_pos(v: decimal): integer
+  intent: round a non negative decimal upward to the nearest integer
+  let i: integer = to_integer(v)
+  if to_decimal(i) < v then i + 1 else i end
+end
+
+function ln_pos_int(n: integer): decimal
+  intent: approximate natural logarithm of a positive integer for signature rating bonus
+  mutable x: decimal = to_decimal(max(1, n))
+  mutable k: integer = 0
+  while x > 1.5 do
+    set x = x / 2.0
+    set k = k + 1
+  end
+  let t: decimal = (x - 1.0) / (x + 1.0)
+  let t2: decimal = t * t
+  let t3: decimal = t2 * t
+  let t5: decimal = t3 * t2
+  let t7: decimal = t5 * t2
+  let t9: decimal = t7 * t2
+  to_decimal(k) * 0.6931471805599453 + 2.0 * (t + t3 / 3.0 + t5 / 5.0 + t7 / 7.0 + t9 / 9.0)
+end
+
+function round_sig_4(n: integer): integer
+  intent: round a non negative integer to four significant digits matching client ratingPrecision
+  if n <= 9999 then n
+  else if n <= 99999 then ((n + 5) / 10) * 10
+  else if n <= 999999 then ((n + 50) / 100) * 100
+  else ((n + 500) / 1000) * 1000 end
+end
+
+public function calc_rating_parts(hp: integer, atk: integer, sig_lvl: integer): RatingParts
+  intent: compute official Kabam rating components using 0.075 hp weight, sig ln bonus and four digit precision
+  let base_hp: integer = ceil_pos(to_decimal(hp) * 0.075)
+  let base_atk: integer = atk
+  let sig_bonus: decimal = if sig_lvl > 0 then 0.035 * ln_pos_int(sig_lvl) else 0.0 end
+  let r_hp: integer = base_hp + if sig_lvl > 0 then ceil_pos(to_decimal(base_hp) * sig_bonus) else 0 end
+  let r_atk: integer = base_atk + if sig_lvl > 0 then ceil_pos(to_decimal(base_atk) * sig_bonus) else 0 end
+  let total: integer = round_sig_4(r_hp + r_atk)
+  RatingParts { rating: total, r_hp: r_hp, r_atk: r_atk, base_hp: base_hp, base_atk: base_atk }
+end
+
+public function rating_for_sig(hp: integer, atk: integer, sig_lvl: integer): integer
+  intent: return official Kabam PI rating for hp, attack and signature level
+  calc_rating_parts(hp, atk, sig_lvl).rating
+end
+
 function rating_for(hp: integer, atk: integer): integer
-  intent: official Kabam PI formula with 0.075 HP weight and sig_lvl=100 bonus
-  let base_hp: decimal = to_decimal(hp) * 0.075
-  let base_atk: decimal = to_decimal(atk)
-  to_integer((base_hp + base_atk) * 1.16118 + 0.5)
+  intent: official Kabam PI formula at max signature level 100
+  rating_for_sig(hp, atk, 100)
 end
 
 -- ===========================================================================
@@ -1198,7 +1252,9 @@ end
 
 function hero_base_identity_pairs(bid: text, rank: integer, star: integer, stats: Stats): a list of Pair
   intent: list the id, rank, health, attack and rating pairs of a base hero
-  [pair_text("id", bid), pair_int("r", rank), pair_int("m", hero_max_level(rank)), pair_int("max_level", hero_max_level(rank)), pair_int("s", star), pair_int("max_hp", stats.hp), pair_int("mhpb", stats.hp), pair_int("attack", stats.atk), pair_int("attb", stats.atk), pair_int("mana_start", diag_mana_start()), pair_int("stun_time", 0), pair_int("special_attacks", max_special_attacks(bid, star)), pair_int("rating", rating_for(stats.hp, stats.atk)), pair_int("rating_hp", to_integer(to_decimal(stats.hp) * 0.075 * 1.16118 + 0.5)), pair_int("rating_attack", to_integer(to_decimal(stats.atk) * 1.16118 + 0.5)), pair_int("rating_hp_base", to_integer(to_decimal(stats.hp) * 0.075 + 0.5)), pair_int("rating_attack_base", stats.atk), pair_int("ab", 0)]
+  let sig_lvl: integer = if is_museum_edition() then 100 else 0 end
+  let rp: RatingParts = calc_rating_parts(stats.hp, stats.atk, sig_lvl)
+  [pair_text("id", bid), pair_int("r", rank), pair_int("m", hero_max_level(rank)), pair_int("max_level", hero_max_level(rank)), pair_int("s", star), pair_int("max_hp", stats.hp), pair_int("mhpb", stats.hp), pair_int("attack", stats.atk), pair_int("attb", stats.atk), pair_int("mana_start", diag_mana_start()), pair_int("stun_time", 0), pair_int("special_attacks", max_special_attacks(bid, star)), pair_int("rating", rp.rating), pair_int("rating_hp", rp.r_hp), pair_int("rating_attack", rp.r_atk), pair_int("rating_hp_base", rp.base_hp), pair_int("rating_attack_base", rp.base_atk), pair_int("ab", 0)]
 end
 
 function class_crit_chance(klass: text): decimal
@@ -1212,8 +1268,8 @@ function class_crit_damage(klass: text): decimal
 end
 
 function hero_base_combat_pairs(hp: integer, klass: text): a list of Pair
-  intent: list the health and combat chance pairs of a base hero
-  [pair_dec("hp", to_decimal(hp)), pair_dec("armor", 0.0), pair_dec("crit_chance", class_crit_chance(klass)), pair_dec("crit_damage", class_crit_damage(klass)), pair_dec("perfect_block_chance", 0.0), pair_dec("block_proficiency", 0.5), pair_dec("mana_gain", mana_gain_rate()), pair_dec("resist_magic", 0.0), pair_dec("resist_physical", 0.0), pair_dec("stun_chance", 0.05)]
+  intent: list the health and combat chance pairs of a base hero with active class power
+  [pair_dec("hp", to_decimal(hp)), pair_dec("armor", 0.0), pair_dec("crit_chance", class_crit_chance(klass)), pair_dec("crit_damage", class_crit_damage(klass)), pair_dec("perfect_block_chance", 0.0), pair_dec("block_proficiency", 0.5), pair_dec("mana_gain", mana_gain_rate()), pair_dec("cpw", 1.0), pair_dec("class_power", 1.0), pair_dec("resist_magic", 0.0), pair_dec("resist_physical", 0.0), pair_dec("stun_chance", 0.05)]
 end
 
 function zero_pairs(keys: a list of text): a list of Pair
@@ -1227,7 +1283,7 @@ end
 
 function hero_base_zero_pairs(): a list of Pair
   intent: list the zero bonus and resistance pairs of a base hero
-  zero_pairs(["cr", "rcr", "rcd", "spb", "pjb", "cpw", "ap", "bp", "il", "il2", "il3", "is4", "eg", "fg", "ar", "hr", "hm", "am", "hrhp", "hra"])
+  zero_pairs(["cr", "rcr", "rcd", "spb", "pjb", "ap", "bp", "il", "il2", "il3", "is4", "eg", "fg", "ar", "hr", "hm", "am", "hrhp", "hra"])
 end
 
 function hero_base_mod_pairs_with(bid: text, campaign: Json): a list of Pair
@@ -1300,13 +1356,13 @@ end
 
 function hero_entry_stat_pairs_full(bid: text, rank: integer, level: integer, xp: integer, sig_lvl: integer, stats: Stats): a list of Pair
   intent: list the identity, experience and stat pairs of a hero entry with explicit sig level
-  let sig_mult: decimal = if sig_lvl > 0 then 1.16118 else 1.0 end
-  [pair_text("entity_type", "bot"), pair_text("bid", bid), pair_int("rank", rank), pair_int("level", level), pair_int("sig_lvl", sig_lvl), pair_int("required_xp", max(0, hero_xp_to_next(level) - xp)), pair_int("max_xp", hero_xp_to_next(level)), pair_int("stamina", 100), pair_int("stamina_ts", 0), pair_int("stamina_full_ts", 0), pair_text("stt", ""), pair_int("max_hp", stats.hp), pair_int("attack", stats.atk), pair_int("rating", rating_for(stats.hp, stats.atk)), pair_int("rating_attack", to_integer(to_decimal(stats.atk) * sig_mult + 0.5)), pair_int("rating_hp", to_integer(to_decimal(stats.hp) * 0.075 * sig_mult + 0.5)), pair_int("rating_attack_base", stats.atk), pair_int("rating_hp_base", to_integer(to_decimal(stats.hp) * 0.075 + 0.5))]
+  let rp: RatingParts = calc_rating_parts(stats.hp, stats.atk, sig_lvl)
+  [pair_text("entity_type", "bot"), pair_text("bid", bid), pair_int("rank", rank), pair_int("level", level), pair_int("sig_lvl", sig_lvl), pair_int("required_xp", max(0, hero_xp_to_next(level) - xp)), pair_int("max_xp", hero_xp_to_next(level)), pair_int("stamina", 100), pair_int("stamina_ts", 0), pair_int("stamina_full_ts", 0), pair_text("stt", ""), pair_int("max_hp", stats.hp), pair_int("attack", stats.atk), pair_int("rating", rp.rating), pair_int("rating_attack", rp.r_atk), pair_int("rating_hp", rp.r_hp), pair_int("rating_attack_base", rp.base_atk), pair_int("rating_hp_base", rp.base_hp)]
 end
 
 function hero_entry_extra_pairs_full(bid: text, star: integer, flvl: integer, mfl: integer): a list of Pair
-  intent: list the special attack, modifier, mana and forge pairs of a hero entry
-  [pair_int("special_attacks", max_special_attacks(bid, star)), jsonout.json_pair("stat_mods", bot_abilities_json(bid)), jsonout.json_pair("sig_mods", jsonout.json_list([])), jsonout.json_pair("buff_mods", jsonout.json_list([])), jsonout.json_pair("pvpb", jsonout.json_obj([])), jsonout.json_pair("exc", jsonout.json_obj([])), pair_dec("mana_gain", mana_gain_rate()), pair_int("mana_start", diag_mana_start()), pair_int("flvl", flvl), pair_int("req_fxp", 0), pair_int("max_fxp", 100), pair_int("mfl", mfl)]
+  intent: list the special attack, modifier, mana, class power and forge pairs of a hero entry
+  [pair_int("special_attacks", max_special_attacks(bid, star)), jsonout.json_pair("stat_mods", bot_abilities_json(bid)), jsonout.json_pair("sig_mods", jsonout.json_list([])), jsonout.json_pair("buff_mods", jsonout.json_list([])), jsonout.json_pair("pvpb", jsonout.json_obj([])), jsonout.json_pair("exc", jsonout.json_obj([])), pair_dec("mana_gain", mana_gain_rate()), pair_int("mana_start", diag_mana_start()), pair_dec("cpw", 1.0), pair_dec("class_power", 1.0), pair_int("flvl", flvl), pair_int("req_fxp", 0), pair_int("max_fxp", 100), pair_int("mfl", mfl)]
 end
 
 public function build_hero_entry_full(bid: text, star: integer, rank: integer, level: integer, xp: integer, sig_lvl: integer, flvl: integer, mfl: integer): Json
@@ -1974,8 +2030,8 @@ public function build_active_team(activity_id: text, heroes: a list of text): Js
   jsonout.json_obj([pair_text("aid", activity_id), pair_text("type", "PvE"), jsonout.json_pair("modes", jsonout.json_list([jsonout.json_text("PvE")])), jsonout.json_pair("heroes", json_hero_object(bids)), pair_int("expire", 0)])
 end
 
-public function build_user_data_teams(team: a list of text, raid_team: a list of text): Json
-  intent: build user data with separate saved teams for quests and raid
+function build_active_teams_list(team: a list of text): Json
+  intent: collect active PvE teams for built in, imported and museum quests
   mutable team_list: a list of Json = [build_active_team("1.1.1-0", team), build_active_team(custom_story_qid() ++ "-0", team), build_active_team(custom_story_act2_qid() ++ "-0", team), build_active_team(custom_story_act3_qid() ++ "-0", team), build_active_team(custom_story_standalone_qid() ++ "-0", team), build_active_team(custom_story_motormaster_qid() ++ "-0", team), build_active_team(challenge_qid() ++ "-0", team)]
   for iq in imported_story_qids() do
     set team_list = append(team_list, build_active_team(iq ++ "-0", team))
@@ -1986,7 +2042,12 @@ public function build_user_data_teams(team: a list of text, raid_team: a list of
     end
     set team_list = append(team_list, build_active_team("1.1.5-0", ["rodimusprime_gs_mp09"]))
   end
-  let active_teams: Json = jsonout.json_list(team_list)
+  jsonout.json_list(team_list)
+end
+
+public function build_user_data_teams(team: a list of text, raid_team: a list of text): Json
+  intent: build user data with separate saved teams for quests and raid
+  let active_teams: Json = build_active_teams_list(team)
   let saved_teams: Json = jsonout.json_list([build_saved_team("0", team), build_saved_team("ava-attack", raid_team)])
   jsonout.json_obj([jsonout.json_pair("userData", jsonout.json_obj([pair_int("blueprintsMax", 500), pair_int("teamSizeMax", team_size_max()), pair_int("teamCountMax", 5)])), jsonout.json_pair("updates", jsonout.json_obj([jsonout.json_pair("heroes", jsonout.json_list(user_hero_entries(owned()))), jsonout.json_pair("savedTeams", saved_teams), jsonout.json_pair("activeTeams", active_teams)])), jsonout.json_pair("deletes", jsonout.json_obj([]))])
 end
@@ -2198,7 +2259,7 @@ function encounter_tile(qid: text, row: integer, links: Json): Json
   intent: build
   let encounter: QuestEncounter = quest_encounter(row)
   let arena: BoardTerrain = encounter_arena_for(qid, row, "", -1)
-  let enemy: Json = build_quest_enemy_for(arena.theme, arena.tod, encounter.key, encounter.final_boss)
+  let enemy: Json = build_quest_enemy_for_node(qid, row, arena.theme, arena.tod, encounter.key, encounter.final_boss)
   mutable pairs: a list of Pair = [pair_bool("walkable", true), pair_bool("hidden", false), pair_bool("final", encounter.final_boss), pair_text("lab", encounter.label), jsonout.json_pair("links", links), jsonout.json_pair("visibleLinks", links), pair_text("boss", encounter.key), jsonout.json_pair("entities", jsonout.json_obj([jsonout.json_pair(encounter.key, enemy)]))]
   let pre_dialogue: text = tile_dialogue_id(row)
   if pre_dialogue != "" then
@@ -2238,7 +2299,7 @@ end
 function custom_tile_entities(qid: text, row: integer, enemy_key: text, enemy: Json): Json
   intent: build the entity table of a custom story tile
   if qid == custom_story_act2_qid() and row == 1 then
-    jsonout.json_obj([jsonout.json_pair("bumblebee_gs_kabam", build_quest_enemy_for(encounter_arena_for(qid, row, "chicago", 0).theme, encounter_arena_for(qid, row, "chicago", 0).tod, "bumblebee_gs_kabam", false)), jsonout.json_pair(enemy_key, enemy)])
+    jsonout.json_obj([jsonout.json_pair("bumblebee_gs_kabam", build_quest_enemy_for_node(qid, row, encounter_arena_for(qid, row, "chicago", 0).theme, encounter_arena_for(qid, row, "chicago", 0).tod, "bumblebee_gs_kabam", false)), jsonout.json_pair(enemy_key, enemy)])
   else
     jsonout.json_obj([jsonout.json_pair(enemy_key, enemy)])
   end
@@ -2252,7 +2313,7 @@ function custom_story_encounter_tile(qid: text, row: integer): Json
   -- the battle uses Kickback. Later encounters use their own battle identity.
   let boss_image_key: text = if qid == custom_story_act2_qid() and row == 1 then "bumblebee_gs_kabam" else encounter.key end
   let arena: BoardTerrain = encounter_arena_for(qid, row, "chicago", 0)
-  let entities: Json = custom_tile_entities(qid, row, encounter.key, build_quest_enemy_for(arena.theme, arena.tod, encounter.key, encounter.final_boss))
+  let entities: Json = custom_tile_entities(qid, row, encounter.key, build_quest_enemy_for_node(qid, row, arena.theme, arena.tod, encounter.key, encounter.final_boss))
   let pairs: a list of Pair = [pair_bool("walkable", true), pair_bool("hidden", false), pair_bool("final", encounter.final_boss), pair_text("lab", encounter.label), jsonout.json_pair("links", links), jsonout.json_pair("visibleLinks", links), pair_text("boss", boss_image_key), jsonout.json_pair("entities", entities)]
   jsonout.json_obj(concat(pairs, custom_tile_dialogue_pairs(qid, row)))
 end
@@ -2273,7 +2334,7 @@ function motormaster_jetfire_tile(): Json
   let encounter: QuestEncounter = motormaster_encounter_at(2, 3)
   let links: Json = jsonout.json_list([vec2(1, 2), vec2(3, 2), vec2(2, 4)])
   let arena: BoardTerrain = encounter_arena_for(custom_story_motormaster_qid(), 2, "chicago", 0)
-  let enemy: Json = build_quest_enemy_for(arena.theme, arena.tod, encounter.key, encounter.final_boss)
+  let enemy: Json = build_quest_enemy_for_node(custom_story_motormaster_qid(), 3, arena.theme, arena.tod, encounter.key, encounter.final_boss)
   jsonout.json_obj([pair_bool("walkable", true), pair_bool("hidden", false), pair_bool("final", false), pair_text("lab", encounter.label), jsonout.json_pair("links", links), jsonout.json_pair("visibleLinks", links), pair_text("boss", encounter.key), jsonout.json_pair("entities", jsonout.json_obj([jsonout.json_pair(encounter.key, enemy)]))])
 end
 
@@ -2285,7 +2346,7 @@ function custom_motormaster_final_tile(): Json
   -- The final node sits at x=2 (like Jetfire at (2,3)) and the movedir battle seeds its arena from x, so the map
   -- payload must use 2 here or the preview and the fight would show different arenas.
   let arena: BoardTerrain = encounter_arena_for(custom_story_motormaster_qid(), 2, "chicago", 0)
-  let enemy: Json = build_quest_enemy_for(arena.theme, arena.tod, encounter.key, encounter.final_boss)
+  let enemy: Json = build_quest_enemy_for_node(custom_story_motormaster_qid(), row, arena.theme, arena.tod, encounter.key, encounter.final_boss)
   let pairs: a list of Pair = [pair_bool("walkable", true), pair_bool("hidden", false), pair_bool("final", encounter.final_boss), pair_text("lab", encounter.label), jsonout.json_pair("links", links), jsonout.json_pair("visibleLinks", links), pair_text("boss", encounter.key), jsonout.json_pair("entities", jsonout.json_obj([jsonout.json_pair(encounter.key, enemy)]))]
   jsonout.json_obj(pairs)
 end
@@ -2295,7 +2356,7 @@ function custom_story_standalone_tile(row: integer): Json
   let encounter: QuestEncounter = custom_story_standalone_encounter(row)
   let links: Json = if row < 4 then jsonout.json_list([vec2(row - 1, 2), vec2(row + 1, 2)]) else jsonout.json_list([vec2(row - 1, 2)]) end
   let arena: BoardTerrain = encounter_arena_for(custom_story_standalone_qid(), row, "chicago", 0)
-  let enemy: Json = build_quest_enemy_for(arena.theme, arena.tod, encounter.key, encounter.final_boss)
+  let enemy: Json = build_quest_enemy_for_node(custom_story_standalone_qid(), row, arena.theme, arena.tod, encounter.key, encounter.final_boss)
   let pairs: a list of Pair = [pair_bool("walkable", true), pair_bool("hidden", false), pair_bool("final", encounter.final_boss), pair_text("lab", encounter.label), jsonout.json_pair("links", links), jsonout.json_pair("visibleLinks", links), pair_text("boss", encounter.key), jsonout.json_pair("entities", jsonout.json_obj([jsonout.json_pair(encounter.key, enemy)]))]
   jsonout.json_obj(concat(pairs, custom_story_standalone_dialogue_pairs(row)))
 end
@@ -2304,7 +2365,7 @@ function custom_story_act3_encounter_tile(x: integer, y: integer, links: Json): 
   intent: build
   let encounter: QuestEncounter = quest_encounter_at(custom_story_act3_qid(), x, y)
   let arena: BoardTerrain = encounter_arena_for(custom_story_act3_qid(), x, "chicago", 0)
-  let enemy: Json = build_quest_enemy_for(arena.theme, arena.tod, encounter.key, encounter.final_boss)
+  let enemy: Json = build_quest_enemy_for_node(custom_story_act3_qid(), x, arena.theme, arena.tod, encounter.key, encounter.final_boss)
   jsonout.json_obj([pair_bool("walkable", true), pair_bool("hidden", false), pair_bool("final", encounter.final_boss), pair_text("lab", encounter.label), jsonout.json_pair("links", links), jsonout.json_pair("visibleLinks", links), pair_text("boss", encounter.key), jsonout.json_pair("entities", jsonout.json_obj([jsonout.json_pair(encounter.key, enemy)]))])
 end
 
@@ -2861,7 +2922,7 @@ end
 function motormaster_branch_tile(key: text, label: text, row: integer): Json
   intent: build one branch encounter and link it to the final Motormaster node
   let arena: BoardTerrain = encounter_arena_for(custom_story_motormaster_qid(), row, "chicago", 0)
-  let enemy: Json = build_quest_enemy_for(arena.theme, arena.tod, key, false)
+  let enemy: Json = build_quest_enemy_for_node(custom_story_motormaster_qid(), row, arena.theme, arena.tod, key, false)
   jsonout.json_obj([pair_bool("walkable", true), pair_bool("hidden", false), pair_bool("final", false), pair_text("lab", label), pair_text("boss", key), jsonout.json_pair("links", jsonout.json_list([vec2(2, 2), vec2(2, 3)])), jsonout.json_pair("visibleLinks", jsonout.json_list([vec2(2, 2), vec2(2, 3)])), jsonout.json_pair("entities", jsonout.json_obj([jsonout.json_pair(key, enemy)]))])
 end
 
@@ -3169,13 +3230,74 @@ function build_quest_map_base(qid: text): Json
   end
 end
 
-public function build_quest_enemy_custom(map_override: text, tod_index: integer, key: text, is_final_boss: boolean, custom_level: integer, custom_ai: text): Json
-  intent: build a quest battle enemy using optional per-node level and AI overrides
+function progression_enemy_star(qid: text, row: integer): integer
+  intent: pick enemy star tier for built in story quests in progression mode
+  if qid == "1.1.1" then if row <= 6 then 1 else 2 end
+  else if qid == custom_story_qid() or qid == custom_story_act2_qid() then 2
+  else if qid == custom_story_act3_qid() or qid == custom_story_standalone_qid() or qid == custom_story_motormaster_qid() then 3
+  else 5 end
+end
+
+function progression_enemy_rank(qid: text): integer
+  intent: pick enemy rank for built in story quests in progression mode
+  if qid == custom_story_act2_qid() or qid == custom_story_motormaster_qid() then 2 else 1 end
+end
+
+function progression_enemy_level_111(row: integer, is_final_boss: boolean): integer
+  intent: pick enemy level for mission 1.1.1 in progression mode
+  if row <= 6 then max(1, row)
+  else if is_final_boss then 5
+  else max(1, row - 6) end
+end
+
+function progression_enemy_level_act2(qid: text, row: integer, is_final_boss: boolean): integer
+  intent: pick enemy level for built in act two missions in progression mode
+  let r: integer = max(1, row)
+  if qid == custom_story_qid() then if is_final_boss then 8 else 3 + r end
+  else if qid == custom_story_act2_qid() then if is_final_boss then 15 else 8 + r * 2 end
+  else if qid == custom_story_motormaster_qid() then if is_final_boss then 18 else 10 + r * 2 end
+  else if is_final_boss then 10 else 4 + r end
+end
+
+function progression_enemy_level(qid: text, row: integer, is_final_boss: boolean): integer
+  intent: pick enemy level for built in story quests in progression mode
+  if qid == "1.1.1" then progression_enemy_level_111(row, is_final_boss)
+  else if is_custom_story_qid(qid) then progression_enemy_level_act2(qid, row, is_final_boss)
+  else enemy_level(is_final_boss) end
+end
+
+function progression_enemy_ai(qid: text, row: integer, is_final_boss: boolean): text
+  intent: pick enemy AI profile for built in story quests in progression mode
+  if qid == "1.1.1" then if row <= 6 then "Default" else "Hardish" end
+  else if qid == custom_story_qid() or qid == custom_story_act2_qid() then if is_final_boss then "Hardish" else "Default" end
+  else enemy_ai_profile(is_final_boss) end
+end
+
+public function build_quest_enemy_full(map_override: text, tod_index: integer, key: text, char_bid: text, is_final_boss: boolean, rk: integer, lvl: integer, ai: text): Json
+  intent: build a quest battle enemy with explicit blueprint id, rank, level and AI profile
   let selected_map: text = if map_override == "" then arena_level() else map_override end
   let selected_tod: integer = if tod_index < 0 then arena_tod_index() else tod_index end
+  jsonout.json_obj([pair_text("key", key), pair_text("entityType", "boss"), pair_text("parentEntityType", "boss"), pair_bool("isFinalBoss", is_final_boss), jsonout.json_pair("characters", jsonout.json_list([jsonout.json_text(char_bid)])), pair_int("rank", rk), pair_int("level", lvl), pair_int("sig_lvl", 0), pair_int("flvl", 0), pair_int("aiType", 0), pair_text("aiString", ai), pair_text("aiPer", enemy_ai_personality()), pair_text("mapOverride", selected_map), pair_int("todIndex", selected_tod)])
+end
+
+public function build_quest_enemy_custom(map_override: text, tod_index: integer, key: text, is_final_boss: boolean, custom_level: integer, custom_ai: text): Json
+  intent: build a quest battle enemy using optional per-node level and AI overrides
   let lvl: integer = if custom_level > 0 then custom_level else enemy_level(is_final_boss) end
   let ai: text = if custom_ai != "" then custom_ai else enemy_ai_profile(is_final_boss) end
-  jsonout.json_obj([pair_text("key", key), pair_text("entityType", "boss"), pair_text("parentEntityType", "boss"), pair_bool("isFinalBoss", is_final_boss), jsonout.json_pair("characters", jsonout.json_list([jsonout.json_text(key)])), pair_int("rank", 1), pair_int("level", lvl), pair_int("sig_lvl", 0), pair_int("flvl", 0), pair_int("aiType", 0), pair_text("aiString", ai), pair_text("aiPer", enemy_ai_personality()), pair_text("mapOverride", selected_map), pair_int("todIndex", selected_tod)])
+  build_quest_enemy_full(map_override, tod_index, key, key, is_final_boss, 1, lvl, ai)
+end
+
+public function build_quest_enemy_for_node(qid: text, row: integer, map_override: text, tod_index: integer, key: text, is_final_boss: boolean): Json
+  intent: build a quest battle enemy scaled for progression Act 1 and Act 2 or maxed for museum
+  if is_museum_edition() or qid == challenge_qid() then
+    build_quest_enemy_for(map_override, tod_index, key, is_final_boss)
+  else
+    let st: integer = progression_enemy_star(qid, row)
+    let rk: integer = progression_enemy_rank(qid)
+    let lvl: integer = progression_enemy_level(qid, row, is_final_boss)
+    let ai: text = progression_enemy_ai(qid, row, is_final_boss)
+    build_quest_enemy_full(map_override, tod_index, key, star_bid(base_bid(key), st), is_final_boss, rk, lvl, ai)
+  end
 end
 
 public function build_quest_enemy_for(map_override: text, tod_index: integer, key: text, is_final_boss: boolean): Json
@@ -3196,11 +3318,12 @@ end
 function quest_team(bids: a list of text): Json
   intent: build
   mutable entries: a list of Pair = []
+  let sig_lvl: integer = if is_museum_edition() then 100 else 0 end
   for bid in bids do
     let stats: Stats = base_stats(bid, 1, 1)
-    let pi: integer = to_integer(to_decimal(stats.hp + stats.atk) / 20)
+    let pi: integer = rating_for_sig(stats.hp, stats.atk, sig_lvl)
     let qsm: Json = bot_abilities_json(bid)
-    let hero: Json = jsonout.json_obj([pair_dec("hp", 1.0), pair_int("pi", pi), pair_int("sig_lvl", 0), jsonout.json_pair("stat_mods", qsm), jsonout.json_pair("sig_mods", jsonout.json_list([]))])
+    let hero: Json = jsonout.json_obj([pair_dec("hp", 1.0), pair_int("pi", pi), pair_int("sig_lvl", sig_lvl), jsonout.json_pair("stat_mods", qsm), jsonout.json_pair("sig_mods", jsonout.json_list([]))])
     set entries = append(entries, jsonout.json_pair(bid, hero))
   end
   jsonout.json_obj(entries)
@@ -3359,7 +3482,8 @@ function movedir_battle_enemy(step: MoveStep, encounter: QuestEncounter): Json
     build_quest_enemy_custom(arena_name, arena_tod, encounter.key, encounter.final_boss, lvl, ai)
   else
     let battle_arena: BoardTerrain = if is_custom_story_qid(step.qid) then encounter_arena_for(step.qid, step.next_x, "chicago", 0) else encounter_arena_for(step.qid, step.next_x, "", -1) end
-    build_quest_enemy_for(battle_arena.theme, battle_arena.tod, encounter.key, encounter.final_boss)
+    let node_row: integer = if step.qid == custom_story_motormaster_qid() and step.next_x == 2 then step.next_y else step.next_x end
+    build_quest_enemy_for_node(step.qid, node_row, battle_arena.theme, battle_arena.tod, encounter.key, encounter.final_boss)
   end
 end
 
@@ -3562,14 +3686,21 @@ function sig_ability_json(bid: text): Json
 end
 
 -- "rating" is what quest boss cards show; the pre-fight screen shows rating_hp + rating_attack, so the two must agree.
+function base_detail_head_pairs_sig(bid: text, rank: integer, level: integer, sig_lvl: integer, stats: Stats): a list of Pair
+  intent: list the identity, art and official rating stat pairs of a base hero detail
+  let rp: RatingParts = calc_rating_parts(stats.hp, stats.atk, sig_lvl)
+  [pair_text("bid", bid), pair_int("rank", rank), pair_int("level", level), pair_int("sig_lvl", sig_lvl), pair_text("i", art_base(bid)), pair_text("img", art_base(bid)), pair_text("m", model_id(bid)), pair_text("mdl", model_id(bid)), pair_int("rating", rp.rating), pair_int("rating_hp", rp.r_hp), pair_int("max_hp", stats.hp), pair_int("rating_attack", rp.r_atk), pair_int("attack", stats.atk), pair_int("rating_hp_base", rp.base_hp), pair_int("rating_attack_base", rp.base_atk), pair_int("health", stats.hp), pair_int("armor", 0), pair_int("crit_rate", 0), pair_int("crit_dmg", 0), pair_int("block_prof", 0), pair_int("perfect_block", 0), pair_int("sig_ability", sig_lvl), pair_int("max_sig", 99)]
+end
+
 function base_detail_head_pairs(bid: text, rank: integer, level: integer, stats: Stats): a list of Pair
-  intent: list the identity, art and stat pairs of a base hero detail
-  [pair_text("bid", bid), pair_int("rank", rank), pair_int("level", level), jsonout.json_pair("sig_lvl", sig_ability_json(bid)), pair_text("i", art_base(bid)), pair_text("img", art_base(bid)), pair_text("m", model_id(bid)), pair_text("mdl", model_id(bid)), pair_int("rating", stats.hp + stats.atk), pair_int("rating_hp", stats.hp), pair_int("max_hp", stats.hp), pair_int("rating_attack", stats.atk), pair_int("attack", stats.atk), pair_int("health", stats.hp), pair_int("armor", 0), pair_int("crit_rate", 0), pair_int("crit_dmg", 0), pair_int("block_prof", 0), pair_int("perfect_block", 0), jsonout.json_pair("sig_ability", sig_ability_json(bid)), pair_int("max_sig", 99)]
+  intent: list the identity, art and stat pairs of a base hero detail using default signature level
+  let sig_lvl: integer = if bid == "SIG_TEST_DISABLED" then 1 else if is_museum_edition() then 100 else 0 end
+  base_detail_head_pairs_sig(bid, rank, level, sig_lvl, stats)
 end
 
 function base_detail_tail_pairs(bid: text, star: integer): a list of Pair
-  intent: list the bonus, modifier and mana pairs of a base hero detail
-  [pair_dec("res_crit_rate", 0.0), pair_dec("res_crit_dmg", 0.0), pair_dec("special_bonus", 0.0), pair_dec("proj_bonus", 0.0), pair_dec("class_power", 0.0), pair_dec("armor_pen", 0.0), pair_dec("block_pen", 0.0), pair_text("buff_type", "none"), pair_text("sbuff_type", "none"), jsonout.json_pair("sig_mods", jsonout.json_list(if bid == "SIG_TEST_DISABLED" then [jsonout.json_text("my_test_mod")] else [] end)), jsonout.json_pair("stat_mods", bot_abilities_json(bid)), jsonout.json_pair("buff_mods", jsonout.json_list([])), pair_int("special_attacks", max_special_attacks(bid, star)), pair_bool("user_owned", true), pair_dec("mana_gain", mana_gain_rate()), pair_int("mana_start", diag_mana_start()), jsonout.json_pair("synergyBonuses", jsonout.json_list([])), jsonout.json_pair("pvpb", jsonout.json_obj([]))]
+  intent: list the bonus, modifier, active class power and mana pairs of a base hero detail
+  [pair_dec("res_crit_rate", 0.0), pair_dec("res_crit_dmg", 0.0), pair_dec("special_bonus", 0.0), pair_dec("proj_bonus", 0.0), pair_dec("cpw", 1.0), pair_dec("class_power", 1.0), pair_dec("armor_pen", 0.0), pair_dec("block_pen", 0.0), pair_text("buff_type", "none"), pair_text("sbuff_type", "none"), jsonout.json_pair("sig_mods", jsonout.json_list(if bid == "SIG_TEST_DISABLED" then [jsonout.json_text("my_test_mod")] else [] end)), jsonout.json_pair("stat_mods", bot_abilities_json(bid)), jsonout.json_pair("buff_mods", jsonout.json_list([])), pair_int("special_attacks", max_special_attacks(bid, star)), pair_bool("user_owned", true), pair_dec("mana_gain", mana_gain_rate()), pair_int("mana_start", diag_mana_start()), jsonout.json_pair("synergyBonuses", jsonout.json_list([])), jsonout.json_pair("pvpb", jsonout.json_obj([]))]
 end
 
 function base_hero_detail(hero: Json): Json
@@ -3577,7 +3708,9 @@ function base_hero_detail(hero: Json): Json
   let bid: text = hero_bid(hero)
   let rank: integer = hero_int(hero, "rank", 1)
   let level: integer = hero_int(hero, "level", 1)
-  jsonout.json_obj(concat(base_detail_head_pairs(bid, rank, level, base_stats(bid, rank, level)), base_detail_tail_pairs(bid, roster_entry(bid).star)))
+  let default_sig: integer = if bid == "SIG_TEST_DISABLED" then 1 else if is_museum_edition() then 100 else 0 end
+  let sig_lvl: integer = if jsonout.obj_has(hero, "sig_lvl") and not jsonout.is_null(jsonout.obj_get(hero, "sig_lvl")) then jsonout.as_int(jsonout.obj_get(hero, "sig_lvl")) else default_sig end
+  jsonout.json_obj(concat(base_detail_head_pairs_sig(bid, rank, level, sig_lvl, base_stats(bid, rank, level)), base_detail_tail_pairs(bid, roster_entry(bid).star)))
 end
 
 public function build_base_hero_details(req_heroes: a list of Json): Json
