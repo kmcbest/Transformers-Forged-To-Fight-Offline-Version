@@ -259,24 +259,14 @@ public function xp_async_items(before: integer, after: integer): a list of Json
   items
 end
 
-function gold_file(): text
-  intent: keep player gold balance in the active profile save directory
-  path_join(log_dir(), ".fakeserver-gold")
-end
-
 public function player_gold(): integer
-  intent: read saved gold balance or starter grant (25000 in progression, 9999999 in museum)
-  if gamedata.is_museum_edition() then return 9999999 end
-  let raw: text = if file_exists(gold_file()) then trim(read_file(gold_file())) else "" end
-  if raw == "" then 25000 else max(0, unwrap_or(to_integer(raw), 25000)) end
+  intent: delegate saved gold balance lookup to gamedata
+  gamedata.player_gold()
 end
 
 function add_player_gold(delta: integer): integer
-  intent: add gold delta to saved balance and return new balance
-  let next: integer = max(0, player_gold() + delta)
-  create_dir(log_dir())
-  write_file(gold_file(), to_text(next) ++ "\n")
-  next
+  intent: delegate gold balance update to gamedata
+  gamedata.add_player_gold(delta)
 end
 
 function gold_award_for(qid: text, is_final_boss: boolean, won: boolean): integer
@@ -316,12 +306,13 @@ function account_alliance_result(data: Json, path: text): Json
 end
 
 function account_resources(res: Json, xp: integer): Json
-  intent: inject saved xp and gold balances into both res root and user_info
+  intent: inject saved xp, gold and Bot Chips balances into both res root and user_info
   let xp_obj: Json = jsonout.json_obj([pair_int("v", xp), pair_int("max", 999999999)])
   let sc_obj: Json = jsonout.json_obj([pair_int("v", player_gold()), pair_int("max", 999999999)])
+  let pvp_obj: Json = jsonout.json_obj([pair_int("v", gamedata.pvp_cur()), pair_int("max", 999999999)])
   let info: Json = if jsonout.type_name(jsonout.obj_get(res, "user_info")) == "object" then jsonout.obj_get(res, "user_info") else jsonout.json_obj([]) end
-  let info2: Json = jsonout.obj_set(jsonout.obj_set(info, "xp", xp_obj), "sc", sc_obj)
-  jsonout.obj_set(jsonout.obj_set(jsonout.obj_set(res, "user_info", info2), "xp", xp_obj), "sc", sc_obj)
+  let info2: Json = jsonout.obj_set(jsonout.obj_set(jsonout.obj_set(info, "xp", xp_obj), "sc", sc_obj), "pvp-cur", pvp_obj)
+  jsonout.obj_set(jsonout.obj_set(jsonout.obj_set(jsonout.obj_set(res, "user_info", info2), "xp", xp_obj), "sc", sc_obj), "pvp-cur", pvp_obj)
 end
 
 function account_data_response(path: text): text
@@ -1447,9 +1438,58 @@ function query_has_gamestore(path: text): boolean
   found
 end
 
+function gacha_shard_store_item(tok: text, label: text): text
+  intent: encode one gamestore gacha item converting 2000 fragments to 1 crystal token
+  "\{\"n\":\"" ++ tok ++ "\",\"t\":\"" ++ label ++ "\",\"d\":\"集齐 2000 碎片兑换 1 颗水晶。\",\"r\":[\{\"t\":\"gs\",\"n\":\"" ++ tok ++ "\",\"q\":1\}],\"p\":[\{\"version_id\":\"offline-1\",\"si\":\"gacha\",\"pi\":\"shard_" ++ tok ++ "\",\"b\":[\{\"t\":\"gf\",\"n\":\"" ++ tok ++ "\",\"q\":2000\}]\}]\}"
+end
+
 function gamestore_data(): Json
-  intent: create the locally owned heal/revive consumable catalog
-  jsonout.parse_json("\{\"version_id\":\"offline-1\",\"cdn\":\"\",\"tags\":[],\"curves\":[],\"items\":\{\"consumable\":[\{\"n\":\"repair_kit\",\"t\":\"Repair Kit\",\"d\":\"Restores 30% health to one bot. Free and replenished after use.\",\"r\":[\{\"t\":\"hth\",\"q\":30\}],\"use_pve\":true\},\{\"n\":\"team_repair_kit\",\"t\":\"Team Repair Kit\",\"d\":\"Restores 20% health to your team.\",\"r\":[\{\"t\":\"hth\",\"q\":20\}],\"use_pve\":true\},\{\"n\":\"revive_kit\",\"t\":\"Revive\",\"d\":\"Revives a bot at 50% health.\",\"r\":[\{\"t\":\"rvv\",\"q\":50\}],\"use_pve\":true\}]\},\"setIdMap\":\{\}}")
+  intent: create the locally owned heal/revive consumable and shard exchange catalog
+  let cons: text = "\{\"n\":\"repair_kit\",\"t\":\"Repair Kit\",\"d\":\"Restores 30% health to one bot. Free and replenished after use.\",\"r\":[\{\"t\":\"hth\",\"q\":30\}],\"use_pve\":true\},\{\"n\":\"team_repair_kit\",\"t\":\"Team Repair Kit\",\"d\":\"Restores 20% health to your team.\",\"r\":[\{\"t\":\"hth\",\"q\":20\}],\"use_pve\":true\},\{\"n\":\"revive_kit\",\"t\":\"Revive\",\"d\":\"Revives a bot at 50% health.\",\"r\":[\{\"t\":\"rvv\",\"q\":50\}],\"use_pve\":true\}"
+  let gacha_items: text = if gamedata.is_museum_edition() then "" else ",\"gacha\":[" ++ gacha_shard_store_item("crystal_3star_bot", "3星机器人水晶") ++ "," ++ gacha_shard_store_item("crystal_4star_bot", "4星机器人水晶") ++ "," ++ gacha_shard_store_item("crystal_5star_bot", "5星机器人水晶") ++ "]" end
+  jsonout.parse_json("\{\"version_id\":\"offline-1\",\"cdn\":\"\",\"tags\":[],\"curves\":[],\"items\":\{\"consumable\":[" ++ cons ++ "]" ++ gacha_items ++ "\},\"setIdMap\":\{\}\}")
+end
+
+function shard_token_for_pricing(pid: text): text
+  intent: map gamestore shard pricing id to target crystal token
+  if pid == "shard_crystal_3star_bot" then "crystal_3star_bot"
+  else if pid == "shard_crystal_4star_bot" then "crystal_4star_bot"
+  else if pid == "shard_crystal_5star_bot" then "crystal_5star_bot"
+  else "" end
+end
+
+function gacha_change_async(msg: text, tok: text, count: integer): Json
+  intent: build one GachaManager token or fragment async change object
+  let change: Json = jsonout.json_obj([pair_text("token", tok), pair_int("count", count)])
+  jsonout.json_obj([pair_text("component", "GachaManager"), pair_text("channel", ""), pair_text("message", msg), jsonout.json_pair("payload", jsonout.json_obj([jsonout.json_pair("changes", jsonout.json_list([change]))]))])
+end
+
+function buy_shard_crystal_result(tok: text, qty: integer): text
+  intent: spend 2000 shards per crystal and grant crystal tokens with GachaManager async updates
+  let cost: integer = 2000 * qty
+  if gacha.fragment_count(tok) < cost then return "\{\"error\":\"nsf\",\"result\":null\}" end
+  let next_frag: integer = gacha.add_fragment_count(tok, -cost)
+  let next_tok: integer = gacha.token_count(tok) + qty
+  gacha.set_token_count(tok, next_tok)
+  let red: Json = jsonout.json_obj([pair_text("t", "gs"), pair_text("n", tok), pair_int("q", qty)])
+  let msgs: Json = jsonout.json_list([gacha_change_async("token", tok, next_tok), gacha_change_async("fragment", tok, next_frag)])
+  jsonout.encode_compact(jsonout.json_obj([jsonout.json_pair("error", jsonout.json_null()), jsonout.json_pair("result", jsonout.json_obj([jsonout.json_pair("redeemers", jsonout.json_list([red]))])), jsonout.json_pair("async", msgs)]))
+end
+
+function buy_game_store_response(btxt: text): text
+  intent: handle /gamestore/buy shard crystal conversions
+  let req: Json = request_object(btxt)
+  let entry: Json = unwrap_or(get(json_list_or_empty(req, "items"), 0), jsonout.json_obj([]))
+  let tok: text = shard_token_for_pricing(json_text_or(entry, "pricing_id", ""))
+  let qty: integer = max(1, json_int_or(entry, "quantity", 1))
+  if tok == "" then "\{\"error\":\"invalid\",\"result\":null\}" else buy_shard_crystal_result(tok, qty) end
+end
+
+function gamestore_route(p: text, btxt: text): text
+  intent: dispatch gamestore buy and use endpoints
+  if ends_with(p, "/gamestore/buy") then buy_game_store_response(btxt)
+  else if ends_with(p, "/gamestore/use") then use_game_store_response(btxt, false)
+  else "" end
 end
 
 function game_store_item(item_name: text): text
@@ -2091,7 +2131,7 @@ function pvp_hero_detail_query(bid: text): Json
     jsonout.json_obj([pair_text("bid", bid), pair_int("rank", 6), pair_int("level", 60), pair_int("sig_lvl", 100)])
   else
     let prog: a list of integer = gamedata.saved_progress(bid)
-    jsonout.json_obj([pair_text("bid", bid), pair_int("rank", unwrap_or(get(prog, 0), 1)), pair_int("level", unwrap_or(get(prog, 1), 1)), pair_int("sig_lvl", 0)])
+    jsonout.json_obj([pair_text("bid", bid), pair_int("rank", unwrap_or(get(prog, 0), 1)), pair_int("level", unwrap_or(get(prog, 1), 1)), pair_int("sig_lvl", unwrap_or(get(prog, 3), 0))])
   end
 end
 
@@ -2330,8 +2370,8 @@ function static_dynamic(path: text, p: text, btxt: text): text
     grouprefresh_response(path)
   else if ends_with(p, "/inventory") then
     inventory_response()
-  else if ends_with(p, "/gamestore/use") then
-    use_game_store_response(btxt, false)
+  else if ends_with(p, "/gamestore/buy") or ends_with(p, "/gamestore/use") then
+    gamestore_route(p, btxt)
   else if ends_with(p, "/base/active") then
     raid_base_response()
   else

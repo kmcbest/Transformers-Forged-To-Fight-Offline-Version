@@ -22,12 +22,12 @@ record CrystalBox
 end
 
 function boxes(): a list of CrystalBox
-  intent: the three base crystals plus progression starter crystals
-  let base_boxes: a list of CrystalBox = [CrystalBox { token: "free_4hour", label: "Ore-13 Crystal", desc: "Holds Ore-13 to level up your bots. A free one forms every 4 hours.", period: 14400, prizes: "ore" }, CrystalBox { token: "free_24hour", label: "Bot Crystal", desc: "Holds a random bot. Duplicates give a Spark of their class. A free one forms every day.", period: 86400, prizes: "bot" }, CrystalBox { token: "free_holiday_crystal", label: "Spark Crystal", desc: "Holds class Sparks to rank up your bots. A free one forms every 12 hours.", period: 43200, prizes: "spark" }]
+  intent: the three base crystals plus progression bot and shard crystals
+  let base_boxes: a list of CrystalBox = [CrystalBox { token: "free_4hour", label: "Ore-13 Crystal", desc: "Holds Ore-13 to level up your bots. A free one forms every 4 hours.", period: 14400, prizes: "ore" }, CrystalBox { token: "free_24hour", label: "Bot Crystal", desc: "Holds a random bot. Duplicates awaken bots and drop Ore-13, Gold, Bot Chips and Shards.", period: 86400, prizes: "bot" }, CrystalBox { token: "free_holiday_crystal", label: "Spark Crystal", desc: "Holds class Sparks to rank up your bots. A free one forms every 12 hours.", period: 43200, prizes: "spark" }]
   if gamedata.is_museum_edition() then
     base_boxes
   else
-    concat(base_boxes, [CrystalBox { token: "crystal_3star_bot", label: "3星机器人水晶", desc: "必定开出随机 3 星机器人。", period: 0, prizes: "bot_3star" }, CrystalBox { token: "crystal_premium_bot", label: "高等机器人水晶", desc: "可开出 2 星 (73%)、3 星 (26%) 或 4 星 (1%) 机器人。", period: 0, prizes: "bot_premium" }])
+    concat(base_boxes, [CrystalBox { token: "crystal_3star_bot", label: "3星机器人水晶", desc: "必定开出随机 3 星机器人。", period: 0, prizes: "bot_3star" }, CrystalBox { token: "crystal_4star_bot", label: "4星机器人水晶", desc: "必定开出随机 4 星机器人。", period: 0, prizes: "bot_4star" }, CrystalBox { token: "crystal_5star_bot", label: "5星机器人水晶", desc: "必定开出随机 5 星机器人。", period: 0, prizes: "bot_5star" }, CrystalBox { token: "crystal_premium_bot", label: "高等机器人水晶", desc: "可开出 2 星 (73%)、3 星 (26%) 或 4 星 (1%) 机器人。", period: 0, prizes: "bot_premium" }])
   end
 end
 
@@ -130,6 +130,23 @@ public function set_token_count(token: text, count: integer): nothing
   save_value("T", token, max(0, count))
 end
 
+public function fragment_count(token: text): integer
+  intent: read saved crystal shard balance of a box token
+  state_value("S", token, 0)
+end
+
+public function set_fragment_count(token: text, count: integer): nothing
+  intent: save crystal shard balance of a box token
+  save_value("S", token, max(0, count))
+end
+
+public function add_fragment_count(token: text, delta: integer): integer
+  intent: add crystal shards to a box token and return updated balance
+  let next: integer = max(0, fragment_count(token) + delta)
+  set_fragment_count(token, next)
+  next
+end
+
 public function reset_gacha(): nothing
   intent: forget every crystal and restore progression starter crystals when applicable
   create_dir(state_dir())
@@ -228,8 +245,13 @@ public function ore_prize(roll: integer): Json
 end
 
 public function spark_prize(roll: integer): Json
-  intent: the Spark prize for a roll from 0 to 99
-  prize("hevl", gamedata.spark_id(class_word(roll), if roll < 75 then 1 else 2 end), 1)
+  intent: the Spark prize for a roll from 0 to 99 across Basic, Class and Alpha Sparks
+  let item: text = if roll < 35 then gamedata.spark_id("generic", 1)
+    else if roll < 75 then gamedata.spark_id(class_word(roll), 1)
+    else if roll < 88 then gamedata.spark_id("generic", 2)
+    else if roll < 96 then gamedata.spark_id(class_word(roll), 2)
+    else gamedata.spark_id("alpha", 1) end
+  prize("hevl", item, 1)
 end
 
 public function bot_prize(roll: integer): Json
@@ -258,12 +280,17 @@ public function premium_star_for_roll(roll: integer): integer
 end
 
 public function tiered_bot_pick(kind: text, roll: integer): text
-  intent: pick a star suffixed bot blueprint id for 3star or premium bot crystal rolls
+  intent: pick a star suffixed bot blueprint id for tiered or premium bot crystal rolls
   let pool: a list of text = gacha_bot_pool()
   let idx: integer = ((roll * 7 + 13) % max(1, length(pool)))
   let base: text = unwrap_or(get(pool, idx), "optimusprime_cin_tf")
-  let star: integer = if kind == "bot_3star" then 3 else premium_star_for_roll(roll) end
+  let star: integer = if kind == "bot_3star" then 3 else if kind == "bot_4star" then 4 else if kind == "bot_5star" then 5 else premium_star_for_roll(roll) end
   gamedata.star_bid(base, star)
+end
+
+function is_tiered_bot_kind(kind: text): boolean
+  intent: check whether prize kind draws from tiered or premium bot pools
+  kind == "bot_3star" or kind == "bot_4star" or kind == "bot_5star" or kind == "bot_premium"
 end
 
 public function tiered_bot_prize(kind: text, roll: integer): Json
@@ -273,18 +300,73 @@ public function tiered_bot_prize(kind: text, roll: integer): Json
   prize(if owned_now then "skl" else "hero" end, bid, 1)
 end
 
+function append_repeat(out: a list of text, item: text, count: integer): a list of text
+  intent: append an item id count times to an item list
+  mutable res: a list of text = out
+  for _i in range(0, count) do
+    set res = append(res, item)
+  end
+  res
+end
+
+public function dupe_ore_items(bid: text): a list of text
+  intent: return Class Ore-13 items dropped when pulling a duplicate of bid
+  let cls: text = gamedata.evo_class_name(gamedata.bot_klass(bid))
+  let star: integer = gamedata.bot_star(bid)
+  if star == 2 then
+    append_repeat(append_repeat([], gamedata.ore_id(cls, 2), 3), gamedata.ore_id(cls, 1), 3)
+  else if star == 3 then
+    append_repeat(append_repeat([gamedata.ore_id(cls, 4)], gamedata.ore_id(cls, 3), 2), gamedata.ore_id(cls, 2), 1)
+  else if star == 4 then
+    append_repeat([gamedata.ore_id(cls, 5)], gamedata.ore_id(cls, 4), 4)
+  else if star >= 5 then
+    append_repeat(append_repeat(append_repeat([], gamedata.ore_id(cls, 5), 2), gamedata.ore_id(cls, 4), 3), gamedata.ore_id(cls, 3), 3)
+  else
+    [gamedata.ore_id(cls, 1)]
+  end
+end
+
+public function dupe_gold(star: integer): integer
+  intent: return gold rewarded when pulling a duplicate bot of a star tier
+  if star == 2 then 1057 else if star == 3 then 1510 else if star == 4 then 6764 else if star >= 5 then 13528 else 0 end
+end
+
+public function dupe_chips(star: integer): integer
+  intent: return Bot Chips rewarded when pulling a duplicate bot of a star tier
+  if star == 2 then 100 else if star == 3 then 1000 else if star == 4 then 10000 else if star >= 5 then 50000 else 0 end
+end
+
+public function dupe_shard_token(star: integer): text
+  intent: return crystal shard token rewarded when pulling a duplicate bot of a star tier
+  if star == 2 then "crystal_3star_bot" else if star == 3 then "crystal_4star_bot" else if star >= 4 then "crystal_5star_bot" else "" end
+end
+
+public function dupe_shard_count(star: integer): integer
+  intent: return crystal shard count rewarded when pulling a duplicate bot of a star tier
+  if star == 2 then 100 else if star == 3 then 100 else if star >= 4 then 500 else 0 end
+end
+
+function bot_dupe_items(bid: text): a list of text
+  intent: return upgrade items awarded for a duplicate bot in the active edition
+  if gamedata.is_museum_edition() then
+    [gamedata.spark_id(gamedata.evo_class_name(gamedata.bot_klass(bid)), 1)]
+  else
+    dupe_ore_items(bid)
+  end
+end
+
 public function prize_items(kind: text, roll: integer): a list of text
-  intent: the upgrade items a prize puts in the inventory, a duplicate bot pays one tier one Spark of its class
-  if kind == "bot_3star" or kind == "bot_premium" then
+  intent: the upgrade items a prize puts in the inventory
+  if is_tiered_bot_kind(kind) then
     let bid: text = tiered_bot_pick(kind, roll)
-    if not contains(gamedata.owned(), bid) then return [] end
-    return [gamedata.spark_id(gamedata.evo_class_name(gamedata.bot_klass(bid)), 1)]
+    return if contains(gamedata.owned(), bid) then bot_dupe_items(bid) else [] end
   end
   let item: Json = if kind == "bot" then bot_prize(roll) else if kind == "spark" then spark_prize(roll) else ore_prize(roll) end
   let data: text = jsonout.as_text(jsonout.obj_get(item, "n"))
   let quantity: integer = jsonout.as_int(jsonout.obj_get(item, "q"))
-  if kind == "bot" and contains(gamedata.locked_bots(), data) then return [] end
-  if kind == "bot" then return [gamedata.spark_id(gamedata.evo_class_name(gamedata.bot_klass(data)), 1)] end
+  if kind == "bot" then
+    return if contains(gamedata.locked_bots(), data) then [] else bot_dupe_items(data) end
+  end
   mutable items: a list of text = []
   for each in range(0, quantity) do
     set items = append(items, data)
@@ -294,7 +376,7 @@ end
 
 function prize_for(kind: text, roll: integer): Json
   intent: the redeemer item shown for one opened crystal
-  if kind == "bot_3star" or kind == "bot_premium" then tiered_bot_prize(kind, roll)
+  if is_tiered_bot_kind(kind) then tiered_bot_prize(kind, roll)
   else if kind == "bot" then bot_prize(roll)
   else if kind == "spark" then spark_prize(roll)
   else ore_prize(roll) end
@@ -314,6 +396,10 @@ function category_items(kind: text): a list of Json
   mutable items: a list of Json = []
   if kind == "bot_3star" then
     return tiered_category_items(3)
+  else if kind == "bot_4star" then
+    return tiered_category_items(4)
+  else if kind == "bot_5star" then
+    return tiered_category_items(5)
   else if kind == "bot_premium" then
     return concat(tiered_category_items(4), concat(tiered_category_items(3), tiered_category_items(2)))
   else if kind == "bot" then
@@ -321,9 +407,12 @@ function category_items(kind: text): a list of Json
       set items = append(items, prize("hero", bid, 1))
     end
   else if kind == "spark" then
+    set items = append(items, spark_prize(0))
+    set items = append(items, spark_prize(78))
+    set items = append(items, spark_prize(96))
     for index in range(0, 6) do
-      set items = append(items, spark_prize(index))
-      set items = append(items, spark_prize(index + 78))
+      set items = append(items, spark_prize(index + 36))
+      set items = append(items, spark_prize(index + 90))
     end
   else
     for roll in [0, 40, 70, 71, 72, 73, 74, 75, 90] do
@@ -338,6 +427,8 @@ end
 function featured_prize(kind: text): Json
   intent: the one featured prize of a crystal, the card waits for every featured prize to load and the reveal spinner needs the featured list
   if kind == "bot_3star" then prize("hero", gamedata.star_bid("optimusprime_cin_tf", 3), 1)
+  else if kind == "bot_4star" then prize("hero", gamedata.star_bid("optimusprime_cin_tf", 4), 1)
+  else if kind == "bot_5star" then prize("hero", gamedata.star_bid("optimusprime_cin_tf", 5), 1)
   else if kind == "bot_premium" then prize("hero", gamedata.star_bid("optimusprime_cin_tf", 4), 1)
   else if kind == "bot" then prize("hero", unwrap_or(get(gamedata.locked_bots(), 0), "optimusprime_cin_tf"), 1)
   else if kind == "spark" then spark_prize(0)
@@ -352,21 +443,33 @@ end
 function box_token_image(prizes: text): text
   intent: return ODR crystal texture path for a gacha box prize kind
   if prizes == "bot_3star" then "gacha/crystals/crystal_reg_bot02"
+  else if prizes == "bot_4star" then "gacha/crystals/crystal_reg_generic03"
+  else if prizes == "bot_5star" then "gacha/crystals/crystal_reg_generic04"
   else if prizes == "bot_premium" then "gacha/crystals/crystal_reg_bot01"
   else if prizes == "bot" then "gacha/crystals/crystal_reg_daily"
   else if prizes == "spark" then "gacha/crystals/crystal_reg_generic02"
   else "gacha/crystals/crystal_reg_4hr" end
 end
 
+function box_gamespecific(token: text): Json
+  intent: return TFormGachaBoxData gamespecific tab metadata placing shard crystals under Shards
+  if token == "crystal_3star_bot" or token == "crystal_4star_bot" or token == "crystal_5star_bot" then
+    jsonout.json_obj([pair_text("tab", "Shards")])
+  else
+    jsonout.json_obj([])
+  end
+end
+
 function box_json(box: CrystalBox, index: integer): Json
   intent: one box in the GachaBox wire shape
   let category: Json = jsonout.json_list([jsonout.json_text("cat_" ++ box.prizes)])
-  jsonout.json_obj([pair_int("sort", index), pair_text("name", box.token), pair_text("group", group_name()), pair_text("set", group_name()), pair_text("version", version()), pair_text("desc", box.desc), pair_text("token", box.token), pair_text("displayname", box.label), pair_text("fragmentname", box.label ++ " Shard"), pair_text("tokenimg", box_token_image(box.prizes)), pair_int("free", free_time(box.token)), pair_int("end", -1), jsonout.json_pair("tokenc", spend_info(1)), jsonout.json_pair("ppl", category), jsonout.json_pair("boxfitems", jsonout.json_list([featured_prize(box.prizes)])), jsonout.json_pair("featured", jsonout.json_list([featured_prize(box.prizes)])), pair_int("criticaltime", 600), pair_int("minitems", 1), pair_int("maxitems", 1)])
+  let img: text = box_token_image(box.prizes)
+  jsonout.json_obj([pair_int("sort", index), pair_text("name", box.token), pair_text("group", group_name()), pair_text("set", group_name()), pair_text("version", version()), pair_text("desc", box.desc), pair_text("token", box.token), pair_text("displayname", box.label), pair_text("fragmentname", box.label ++ " Shard"), pair_text("fragmentimg", img), pair_text("tokenimg", img), pair_int("free", free_time(box.token)), pair_int("end", -1), jsonout.json_pair("tokenc", spend_info(1)), jsonout.json_pair("ppl", category), jsonout.json_pair("boxfitems", jsonout.json_list([featured_prize(box.prizes)])), jsonout.json_pair("featured", jsonout.json_list([featured_prize(box.prizes)])), jsonout.json_pair("gamespecific", box_gamespecific(box.token)), pair_int("criticaltime", 600), pair_int("minitems", 1), pair_int("maxitems", 1)])
 end
 
 function categories_json(): Json
   intent: the possible prize categories keyed by name
-  let kinds: a list of text = if gamedata.is_museum_edition() then ["ore", "bot", "spark"] else ["ore", "bot", "spark", "bot_3star", "bot_premium"] end
+  let kinds: a list of text = if gamedata.is_museum_edition() then ["ore", "bot", "spark"] else ["ore", "bot", "spark", "bot_3star", "bot_4star", "bot_5star", "bot_premium"] end
   mutable pairs: a list of Pair = []
   for kind in kinds do
     set pairs = append(pairs, jsonout.json_pair("cat_" ++ kind, jsonout.json_obj([pair_text("name", "cat_" ++ kind), jsonout.json_pair("items", jsonout.json_list(category_items(kind)))])))
@@ -383,8 +486,18 @@ public function token_list(): Json
   jsonout.json_list(items)
 end
 
+public function fragment_list(): Json
+  intent: list crystal shard balances for 3star through 5star shard boxes
+  if gamedata.is_museum_edition() then return jsonout.json_list([]) end
+  mutable items: a list of Json = []
+  for tok in ["crystal_3star_bot", "crystal_4star_bot", "crystal_5star_bot"] do
+    set items = append(items, jsonout.json_obj([pair_text("token", tok), pair_int("count", fragment_count(tok))]))
+  end
+  jsonout.json_list(items)
+end
+
 public function gacha_data(): Json
-  intent: the gacha refresh data, one base group with the three crystal boxes and the token counts
+  intent: the gacha refresh data, one base group with crystal boxes, token counts and fragment balances
   mutable list: a list of Json = []
   mutable index: integer = 0
   for box in boxes() do
@@ -393,7 +506,7 @@ public function gacha_data(): Json
   end
   let set_node: Json = jsonout.json_obj([pair_text("name", group_name()), pair_text("version", version()), jsonout.json_pair("boxes", jsonout.json_list(list))])
   let group: Json = jsonout.json_obj([pair_text("group", group_name()), jsonout.json_pair("set", set_node)])
-  jsonout.json_obj([jsonout.json_pair("groups", jsonout.json_list([group])), jsonout.json_pair("categories", categories_json()), jsonout.json_pair("tokens", token_list()), jsonout.json_pair("fragments", jsonout.json_list([])), pair_int("maxspins", max_spins())])
+  jsonout.json_obj([jsonout.json_pair("groups", jsonout.json_list([group])), jsonout.json_pair("categories", categories_json()), jsonout.json_pair("tokens", token_list()), jsonout.json_pair("fragments", fragment_list()), pair_int("maxspins", max_spins())])
 end
 
 function check_hash(): text
@@ -465,25 +578,165 @@ public function claim_free(req: Json): text
   claim_free_at(req, now_s())
 end
 
-function unlock_for_roll(kind: text, roll: integer): text
-  intent: persist newly unlocked bot for one crystal roll and return its bid or empty text
-  if kind == "bot_3star" or kind == "bot_premium" then
-    let bid: text = tiered_bot_pick(kind, roll)
-    if gamedata.grant_owned_bot(bid) then bid else "" end
-  else if kind == "bot" and contains(gamedata.locked_bots(), bot_pick(roll)) then
-    let bid: text = bot_pick(roll)
+function unlock_or_check_new_bot(kind: text, bid: text): boolean
+  intent: unlock or grant a bot card when newly pulled and return true if newly acquired
+  if is_tiered_bot_kind(kind) then
+    gamedata.grant_owned_bot(bid)
+  else if kind == "bot" and contains(gamedata.locked_bots(), bid) then
     gamedata.unlock_bot(bid)
-    bid
+    if not gamedata.is_museum_edition() then
+      let _g: boolean = gamedata.grant_owned_bot(bid)
+    end
+    true
   else
-    ""
+    false
   end
 end
 
-function pick_result_reply(token: text, spins: integer, shown: a list of Json, unlocked: a list of text, gained: a list of text): text
-  intent: deduct crystal tokens and encode the pick response with async updates
+record PickAcc
+  shown: a list of Json
+  gained: a list of text
+  unlocked: a list of text
+  duped: a list of text
+  gold: integer
+  chips: integer
+  s3: integer
+  s4: integer
+  s5: integer
+end
+
+function empty_pick_acc(): PickAcc
+  intent: create initial accumulator for sequential multi spin crystal rolls
+  PickAcc { shown: [], gained: [], unlocked: [], duped: [], gold: 0, chips: 0, s3: 0, s4: 0, s5: 0 }
+end
+
+function skl_prize(bid: text, prev_sig: integer, curr_sig: integer): Json
+  intent: encode duplicate hero redeemer with awakening extraData prev and curr signature levels
+  if curr_sig > 0 then
+    let extra: Json = jsonout.json_obj([pair_int("prev", prev_sig), pair_int("curr", curr_sig)])
+    jsonout.json_obj([pair_text("t", "skl"), pair_text("n", bid), pair_int("q", 1), jsonout.json_pair("extraData", extra)])
+  else
+    prize("skl", bid, 1)
+  end
+end
+
+function dupe_ore_shown(bid: text): a list of Json
+  intent: group duplicate Class Ore-13 rewards by item id for display
+  let cls: text = gamedata.evo_class_name(gamedata.bot_klass(bid))
+  let star: integer = gamedata.bot_star(bid)
+  if star == 2 then
+    [prize("ebp", gamedata.ore_id(cls, 2), 3), prize("ebp", gamedata.ore_id(cls, 1), 3)]
+  else if star == 3 then
+    [prize("ebp", gamedata.ore_id(cls, 4), 1), prize("ebp", gamedata.ore_id(cls, 3), 2), prize("ebp", gamedata.ore_id(cls, 2), 1)]
+  else if star == 4 then
+    [prize("ebp", gamedata.ore_id(cls, 5), 1), prize("ebp", gamedata.ore_id(cls, 4), 4)]
+  else if star >= 5 then
+    [prize("ebp", gamedata.ore_id(cls, 5), 2), prize("ebp", gamedata.ore_id(cls, 4), 3), prize("ebp", gamedata.ore_id(cls, 3), 3)]
+  else
+    [prize("ebp", gamedata.ore_id(cls, 1), 1)]
+  end
+end
+
+function dupe_shown_items(bid: text, prev_sig: integer, curr_sig: integer): a list of Json
+  intent: build all redeemer display items for one duplicate bot roll
+  let star: integer = gamedata.bot_star(bid)
+  mutable out: a list of Json = concat([skl_prize(bid, prev_sig, curr_sig)], dupe_ore_shown(bid))
+  if dupe_gold(star) > 0 then set out = append(out, prize("res", "sc", dupe_gold(star))) end
+  if dupe_chips(star) > 0 then set out = append(out, prize("res", "pvp-cur", dupe_chips(star))) end
+  if dupe_shard_count(star) > 0 then set out = append(out, prize("gf", dupe_shard_token(star), dupe_shard_count(star))) end
+  out
+end
+
+function append_unique(items: a list of text, val: text): a list of text
+  intent: append text value to list only if not already present
+  if contains(items, val) then items else append(items, val) end
+end
+
+function pick_museum_dupe(acc: PickAcc, bid: text): PickAcc
+  intent: handle museum duplicate bot roll returning skl and one class Spark
+  let spk: text = gamedata.spark_id(gamedata.evo_class_name(gamedata.bot_klass(bid)), 1)
+  PickAcc { shown: append(acc.shown, prize("skl", bid, 1)), gained: append(acc.gained, spk), unlocked: acc.unlocked, duped: acc.duped, gold: acc.gold, chips: acc.chips, s3: acc.s3, s4: acc.s4, s5: acc.s5 }
+end
+
+function pick_prog_dupe(acc: PickAcc, bid: text, sigs: a list of integer, star: integer): PickAcc
+  intent: accumulate progression duplicate bot shown items, ores, gold, chips and shards
+  let extra_shown: a list of Json = dupe_shown_items(bid, unwrap_or(get(sigs, 0), 0), unwrap_or(get(sigs, 1), 0))
+  let sq: integer = dupe_shard_count(star)
+  let next_duped: a list of text = if unwrap_or(get(sigs, 1), 0) > 0 then append_unique(acc.duped, bid) else acc.duped end
+  PickAcc { shown: concat(acc.shown, extra_shown), gained: concat(acc.gained, dupe_ore_items(bid)), unlocked: acc.unlocked, duped: next_duped, gold: acc.gold + dupe_gold(star), chips: acc.chips + dupe_chips(star), s3: acc.s3 + if star == 2 then sq else 0 end, s4: acc.s4 + if star == 3 then sq else 0 end, s5: acc.s5 + if star >= 4 then sq else 0 end }
+end
+
+function pick_dupe_step(acc: PickAcc, bid: text): PickAcc
+  intent: awaken duplicate bot and accumulate Class Ore-13, Gold, Bot Chips and Crystal Shards
+  if gamedata.is_museum_edition() then
+    pick_museum_dupe(acc, bid)
+  else
+    pick_prog_dupe(acc, bid, upgrades.awaken_or_level_sig(bid), gamedata.bot_star(bid))
+  end
+end
+
+function pick_bot_step(acc: PickAcc, kind: text, roll: integer): PickAcc
+  intent: resolve one bot crystal roll into either new bot unlock or duplicate rewards
+  let bid: text = if kind == "bot" then bot_pick(roll) else tiered_bot_pick(kind, roll) end
+  if unlock_or_check_new_bot(kind, bid) then
+    PickAcc { shown: append(acc.shown, prize("hero", bid, 1)), gained: acc.gained, unlocked: append(acc.unlocked, bid), duped: acc.duped, gold: acc.gold, chips: acc.chips, s3: acc.s3, s4: acc.s4, s5: acc.s5 }
+  else
+    pick_dupe_step(acc, bid)
+  end
+end
+
+function pick_step(acc: PickAcc, kind: text, roll: integer): PickAcc
+  intent: resolve one crystal spin roll into updated pick accumulator
+  if kind == "bot" or is_tiered_bot_kind(kind) then
+    pick_bot_step(acc, kind, roll)
+  else
+    PickAcc { shown: append(acc.shown, prize_for(kind, roll)), gained: concat(acc.gained, prize_items(kind, roll)), unlocked: acc.unlocked, duped: acc.duped, gold: acc.gold, chips: acc.chips, s3: acc.s3, s4: acc.s4, s5: acc.s5 }
+  end
+end
+
+function duped_heroes_async(bids: a list of text): a list of Json
+  intent: emit BCGManager redeem-skl async carrying updated awakened sig_lvl hero records
+  if length(bids) == 0 then return [] end
+  mutable heroes: a list of Json = []
+  for bid in bids do
+    set heroes = append(heroes, upgrades.hero_entry(bid))
+  end
+  let result: Json = jsonout.json_obj([jsonout.json_pair("updates", jsonout.json_obj([jsonout.json_pair("heroes", jsonout.json_list(heroes))])), jsonout.json_pair("deletes", jsonout.json_obj([]))])
+  [jsonout.json_obj([pair_text("component", "BCGManager"), pair_text("channel", ""), pair_text("message", "redeem-skl"), jsonout.json_pair("payload", jsonout.json_obj([jsonout.json_pair("result", result)]))])]
+end
+
+function dupe_resources_async(gold_gain: integer, chips_gain: integer): a list of Json
+  intent: persist gold and Bot Chips dupe rewards and emit ResourcesManager async updates
+  mutable payload: a list of Json = []
+  if gold_gain > 0 then
+    let after_g: integer = gamedata.add_player_gold(gold_gain)
+    set payload = append(payload, jsonout.json_obj([pair_text("resource", "sc"), pair_int("balance", after_g), pair_int("max", 999999999)]))
+  end
+  if chips_gain > 0 then
+    let after_c: integer = gamedata.add_pvp_cur(chips_gain)
+    set payload = append(payload, jsonout.json_obj([pair_text("resource", "pvp-cur"), pair_int("balance", after_c), pair_int("max", 999999999)]))
+  end
+  if length(payload) == 0 then return [] end
+  [jsonout.json_obj([pair_text("component", "ResourcesManager"), pair_text("channel", ""), pair_text("message", "update"), jsonout.json_pair("payload", jsonout.json_list(payload))])]
+end
+
+function dupe_fragments_async(s3: integer, s4: integer, s5: integer): a list of Json
+  intent: persist gained crystal shards and emit GachaManager fragment async changes
+  mutable changes: a list of Json = []
+  if s3 > 0 then set changes = append(changes, jsonout.json_obj([pair_text("token", "crystal_3star_bot"), pair_int("count", add_fragment_count("crystal_3star_bot", s3))])) end
+  if s4 > 0 then set changes = append(changes, jsonout.json_obj([pair_text("token", "crystal_4star_bot"), pair_int("count", add_fragment_count("crystal_4star_bot", s4))])) end
+  if s5 > 0 then set changes = append(changes, jsonout.json_obj([pair_text("token", "crystal_5star_bot"), pair_int("count", add_fragment_count("crystal_5star_bot", s5))])) end
+  if length(changes) == 0 then return [] end
+  [gacha_async("fragment", changes)]
+end
+
+function pick_result_reply(token: text, spins: integer, acc: PickAcc): text
+  intent: deduct crystal tokens, persist rewards and encode pick response with async updates
   set_token_count(token, token_count(token) - spins)
-  let result: Json = jsonout.json_obj([jsonout.json_pair("items", jsonout.json_list(shown)), pair_int("spins", spins), pair_int("softToPay", 0), pair_int("xpToGive", 0)])
-  reply(result, concat(concat([token_async(token)], new_heroes_async(unlocked)), upgrades.grant_items(gained)))
+  let result: Json = jsonout.json_obj([jsonout.json_pair("items", jsonout.json_list(acc.shown)), pair_int("spins", spins), pair_int("softToPay", 0), pair_int("xpToGive", 0)])
+  let head: a list of Json = concat(concat([token_async(token)], new_heroes_async(acc.unlocked)), duped_heroes_async(acc.duped))
+  let tail: a list of Json = concat(upgrades.grant_items(acc.gained), concat(dupe_resources_async(acc.gold, acc.chips), dupe_fragments_async(acc.s3, acc.s4, acc.s5)))
+  reply(result, concat(head, tail))
 end
 
 public function pick_with(req: Json, rolls: a list of integer): text
@@ -493,17 +746,11 @@ public function pick_with(req: Json, rolls: a list of integer): text
   if not known_box(token) or request_text(req, "payment") != "token" then return refusal("ID_ERROR_GACHA_UNKNOWN_BOX") end
   if spins < 1 or spins > max_spins() or spins > length(rolls) or token_count(token) < spins then return refusal("ID_ERROR_GACHA_CANT_AFFORD") end
   let kind: text = box_prizes(token)
-  mutable shown: a list of Json = []
-  mutable gained: a list of text = []
-  mutable unlocked: a list of text = []
+  mutable acc: PickAcc = empty_pick_acc()
   for index in range(0, spins) do
-    let roll: integer = unwrap_or(get(rolls, index), 0)
-    set shown = append(shown, prize_for(kind, roll))
-    set gained = concat(gained, prize_items(kind, roll))
-    let got_bid: text = unlock_for_roll(kind, roll)
-    if got_bid != "" then set unlocked = append(unlocked, got_bid) end
+    set acc = pick_step(acc, kind, unwrap_or(get(rolls, index), 0))
   end
-  pick_result_reply(token, spins, shown, unlocked, gained)
+  pick_result_reply(token, spins, acc)
 end
 
 function new_heroes_async(bids: a list of text): a list of Json

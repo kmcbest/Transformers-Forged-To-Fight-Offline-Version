@@ -1,0 +1,106 @@
+use gacha
+use upgrades
+use fakeserver
+use gamedata
+use jsonout
+
+function check(name: text, ok: boolean): integer
+  intent: print one test result and return 0 on pass or 1 on failure
+  print(if ok then "[ok] " ++ name else "[!] " ++ name end)
+  if ok then 0 else 1 end
+end
+
+function reset_all(): nothing
+  intent: reset progression owned bots, upgrades, gold, Bot Chips and gacha state
+  gamedata.reset_owned_bots()
+  gamedata.reset_unlocks()
+  upgrades.reset_upgrades()
+  gacha.reset_gacha()
+end
+
+function pick_req(box: text, spins: integer): Json
+  intent: build a gacha pick request json body
+  jsonout.parse_json("\{\"group\":\"base\",\"api\":8,\"version\":\"1\",\"set\":\"base\",\"box\":\"" ++ box ++ "\",\"payment\":\"token\",\"spins\":" ++ to_text(spins) ++ "\}")
+end
+
+function hero_sig(bid: text): integer
+  intent: read saved sig_lvl from user hero entry
+  jsonout.as_int(jsonout.obj_get(upgrades.hero_entry(bid), "sig_lvl"))
+end
+
+function test_awaken_progression(): integer
+  intent: verify 1star does not awaken and 2star awakens to 5, increments by 5 and caps at 100
+  reset_all()
+  let s1: a list of integer = upgrades.awaken_or_level_sig("fte_optimus_gs_t3_1s")
+  let op2: text = "fte_optimus_gs_t3_2s"
+  let first: a list of integer = upgrades.awaken_or_level_sig(op2)
+  let second: a list of integer = upgrades.awaken_or_level_sig(op2)
+  mutable last: a list of integer = second
+  for _i in range(0, 22) do
+    set last = upgrades.awaken_or_level_sig(op2)
+  end
+  check("1star never awakens", s1 == [0, 0] and hero_sig("fte_optimus_gs_t3_1s") == 0) + check("2star awakens to sig 5 then 10 and caps at 100", first == [0, 5] and second == [5, 10] and last == [100, 100] and hero_sig(op2) == 100)
+end
+
+function test_cross_star_isolation(): integer
+  intent: verify owning 3star Cheetor and pulling 2star Cheetor unlocks 2star cleanly without awakening 3star or 2star
+  reset_all()
+  let c3: text = gamedata.star_bid("cheetor_bw_transmetal", 3)
+  let c2: text = gamedata.star_bid("cheetor_bw_transmetal", 2)
+  let g3: boolean = gamedata.grant_owned_bot(c3)
+  let _s3: a list of integer = upgrades.awaken_or_level_sig(c3)
+  let g2: boolean = gamedata.grant_owned_bot(c2)
+  check("3star Cheetor plus 2star Cheetor kept independent", g3 and g2 and hero_sig(c3) == 5 and hero_sig(c2) == 0)
+end
+
+function check_tier_rewards(bid: text, star: integer, ore_cnt: integer, gold: integer, chips: integer, stoken: text, sqty: integer): integer
+  intent: verify dupe rewards for one star tier match official table
+  let ores_ok: boolean = length(gacha.dupe_ore_items(bid)) == ore_cnt
+  let cur_ok: boolean = gacha.dupe_gold(star) == gold and gacha.dupe_chips(star) == chips
+  let shd_ok: boolean = gacha.dupe_shard_token(star) == stoken and gacha.dupe_shard_count(star) == sqty
+  check(to_text(star) ++ "star dupe exact rewards", ores_ok and cur_ok and shd_ok)
+end
+
+function test_tier_dupe_rewards_exact(): integer
+  intent: verify exact Class Ore-13, Gold, Bot Chips and Shard rewards for 2star through 5star dupes
+  let r2: integer = check_tier_rewards("cheetor_bw_transmetal_2s", 2, 6, 1057, 100, "crystal_3star_bot", 100)
+  let r3: integer = check_tier_rewards("cheetor_bw_transmetal_3s", 3, 4, 1510, 1000, "crystal_4star_bot", 100)
+  let r4: integer = check_tier_rewards("cheetor_bw_transmetal_4s", 4, 5, 6764, 10000, "crystal_5star_bot", 500)
+  let r5: integer = check_tier_rewards("cheetor_bw_transmetal", 5, 8, 13528, 50000, "crystal_5star_bot", 500)
+  r2 + r3 + r4 + r5
+end
+
+function test_pick_dupe_state(): integer
+  intent: verify pulling same 5star bot twice awakens sig_lvl and persists ore, gold, Bot Chips and 5star shards
+  reset_all()
+  gacha.set_token_count("crystal_5star_bot", 2)
+  let bid5: text = gacha.tiered_bot_pick("bot_5star", 10)
+  let ore5: text = gamedata.ore_id(gamedata.evo_class_name(gamedata.bot_klass(bid5)), 5)
+  let reply_raw: text = gacha.pick_with(pick_req("crystal_5star_bot", 2), [10, 10])
+  let ok_sig: boolean = contains(gamedata.owned(), bid5) and hero_sig(bid5) == 5
+  let ok_bal: boolean = upgrades.evo_count(ore5) == 2 and gamedata.player_gold() == 25000 + 13528 and gamedata.pvp_cur() == 50000 and gacha.fragment_count("crystal_5star_bot") == 500
+  let ok_wire: boolean = contains_text(reply_raw, "redeem-skl") and contains_text(reply_raw, "pvp-cur") and contains_text(reply_raw, "\"prev\":0") and contains_text(reply_raw, "\"curr\":5")
+  check("5star double pull awakens to sig 5", ok_sig) + check("5star dupe persists ore, gold, chips and 500 shards", ok_bal) + check("5star dupe wire emits redeem-skl and async balances", ok_wire)
+end
+
+function test_shard_exchange_and_base_hero(): integer
+  intent: verify 2000 shards convert to 1 crystal and getUserData reflects awakened sig_lvl
+  reset_all()
+  gacha.set_fragment_count("crystal_5star_bot", 2500)
+  let buy_raw: text = fakeserver.dynamic("/gamestore/buy", "\{\"items\":[\{\"pricing_id\":\"shard_crystal_5star_bot\",\"quantity\":1\}]\}")
+  let nsf_raw: text = fakeserver.dynamic("/gamestore/buy", "\{\"items\":[\{\"pricing_id\":\"shard_crystal_5star_bot\",\"quantity\":1\}]\}")
+  let _aw: a list of integer = upgrades.awaken_or_level_sig("ratchet_gs_kabam_2s")
+  let ud_raw: text = fakeserver.dynamic("/bcg/getUserData", "")
+  let r_buy: integer = check("2000 5star shards redeem 1 crystal and second short buy refuses", contains_text(buy_raw, "crystal_5star_bot") and gacha.fragment_count("crystal_5star_bot") == 500 and gacha.token_count("crystal_5star_bot") == 1 and contains_text(nsf_raw, "nsf"))
+  let r_ud: integer = check("getUserData reflects sig_lvl 5 and pvp-cur account_data", contains_text(ud_raw, "\"sig_lvl\":5") and contains_text(fakeserver.dynamic("/account/data", ""), "pvp-cur"))
+  r_buy + r_ud
+end
+
+function main(): nothing
+  intent: run progression gacha dupe, awakening and shard conversion tests
+  let failures: integer = test_awaken_progression() + test_cross_star_isolation() + test_tier_dupe_rewards_exact() + test_pick_dupe_state() + test_shard_exchange_and_base_hero()
+  reset_all()
+  print(to_text(12 - failures) ++ " passed, " ++ to_text(failures) ++ " failed")
+  if failures > 0 then exit_process(1) end
+end
+main()

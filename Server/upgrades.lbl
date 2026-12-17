@@ -61,15 +61,33 @@ public function hero_progress(bid: text): a list of integer
   gamedata.saved_progress(bid)
 end
 
-function save_hero_progress(bid: text, rank: integer, level: integer, xp: integer): nothing
-  intent: replace the saved progress of one bot
+function save_hero_progress_full(bid: text, rank: integer, level: integer, xp: integer, sig_lvl: integer): nothing
+  intent: replace the saved rank, level, xp and signature level of one bot
   mutable lines: a list of text = []
   for line in state_lines(heroes_file()) do
     if field(line, 0) != bid then set lines = append(lines, line) end
   end
-  set lines = append(lines, bid ++ "|" ++ to_text(rank) ++ "|" ++ to_text(level) ++ "|" ++ to_text(xp))
+  set lines = append(lines, bid ++ "|" ++ to_text(rank) ++ "|" ++ to_text(level) ++ "|" ++ to_text(xp) ++ "|" ++ to_text(max(0, min(100, sig_lvl))))
   create_dir(state_dir())
   write_file(heroes_file(), join(lines, "\n") ++ "\n")
+end
+
+function save_hero_progress(bid: text, rank: integer, level: integer, xp: integer): nothing
+  intent: replace saved rank, level and xp while preserving existing signature level
+  let prev_sig: integer = unwrap_or(get(hero_progress(bid), 3), 0)
+  save_hero_progress_full(bid, rank, level, xp, prev_sig)
+end
+
+public function awaken_or_level_sig(bid: text): a list of integer
+  intent: awaken or add 5 signature levels up to 100 for 2star through 5star duplicate bots
+  if gamedata.bot_star(bid) <= 1 then return [0, 0] end
+  let prog: a list of integer = hero_progress(bid)
+  let prev: integer = unwrap_or(get(prog, 3), 0)
+  let next: integer = min(100, prev + 5)
+  if next != prev then
+    save_hero_progress_full(bid, unwrap_or(get(prog, 0), 1), unwrap_or(get(prog, 1), 1), unwrap_or(get(prog, 2), 0), next)
+  end
+  [prev, next]
 end
 
 public function hero_entry(bid: text): Json
@@ -79,19 +97,30 @@ end
 
 -- inventory
 
-public function starting_count(id: text): integer
-  intent: the stash a new profile starts with, enough Ore-13 for the first levels and Sparks for the first rank ups
-  let generic: a list of integer = [30, 15, 8, 3, 1]
+function starting_class_count(id: text, tier: integer): integer
+  intent: return starting class Ore-13 or class Spark count for one tier
   let class_ore: a list of integer = [10, 5, 0, 0, 0]
   let sparks: a list of integer = [6, 4, 2, 2, 0]
   mutable count: integer = 0
+  for klass in gamedata.classes() do
+    let name: text = gamedata.evo_class_name(klass)
+    if id == gamedata.ore_id(name, tier) then set count = unwrap_or(get(class_ore, tier - 1), 0) end
+    if id == gamedata.spark_id(name, tier) then set count = unwrap_or(get(sparks, tier - 1), 0) end
+  end
+  count
+end
+
+public function starting_count(id: text): integer
+  intent: the stash a new profile starts with, enough Ore-13 for the first levels and Basic, Class and Alpha Sparks
+  let generic: a list of integer = [30, 15, 8, 3, 1]
+  let basic_sparks: a list of integer = [6, 4, 2, 1, 0]
+  let alpha_sparks: a list of integer = [2, 0, 0, 0, 0]
+  mutable count: integer = 0
   for tier in range(1, 6) do
     if id == gamedata.ore_id("generic", tier) then set count = unwrap_or(get(generic, tier - 1), 0) end
-    for klass in gamedata.classes() do
-      let name: text = gamedata.evo_class_name(klass)
-      if id == gamedata.ore_id(name, tier) then set count = unwrap_or(get(class_ore, tier - 1), 0) end
-      if id == gamedata.spark_id(name, tier) then set count = unwrap_or(get(sparks, tier - 1), 0) end
-    end
+    if id == gamedata.spark_id("generic", tier) then set count = unwrap_or(get(basic_sparks, tier - 1), 0) end
+    if id == gamedata.spark_id("alpha", tier) then set count = unwrap_or(get(alpha_sparks, tier - 1), 0) end
+    if count == 0 then set count = starting_class_count(id, tier) end
   end
   count
 end
@@ -167,10 +196,11 @@ end
 function with_progress(entries: a list of Json): a list of Json
   intent: replace every bot record with its saved progress and ui ability profiles, leaving modules alone
   let profiles: Json = gamedata.load_ui_profiles()
+  let curves: Json = if gamedata.is_museum_edition() then jsonout.json_obj([]) else gamedata.load_upgrade_curves() end
   mutable out: a list of Json = []
   for entry in entries do
     let bot: boolean = jsonout.as_text(jsonout.obj_get(entry, "entity_type")) == "bot"
-    set out = append(out, if bot then gamedata.attach_ui_profile(hero_entry(jsonout.as_text(jsonout.obj_get(entry, "bid"))), profiles) else entry end)
+    set out = append(out, if bot then gamedata.attach_ui_profile(gamedata.build_saved_hero_entry_with(jsonout.as_text(jsonout.obj_get(entry, "bid")), curves), profiles) else entry end)
   end
   out
 end
@@ -194,9 +224,16 @@ function hero_update(bid: text): Json
   jsonout.json_obj([jsonout.json_pair("updates", jsonout.json_obj([jsonout.json_pair("heroes", jsonout.json_list([hero_entry(bid)])), jsonout.json_pair("inventory", inventory_json())])), jsonout.json_pair("deletes", jsonout.json_obj([]))])
 end
 
-function envelope(result: Json): text
-  intent: a successful reply
-  jsonout.encode_compact(jsonout.json_obj([jsonout.json_pair("error", jsonout.json_null()), jsonout.json_pair("result", result)]))
+function gold_async_list(balance: integer): Json
+  intent: build ResourcesManager sc update payload list after spending gold
+  let item: Json = jsonout.json_obj([pair_text("resource", "sc"), jsonout.json_pair("balance", jsonout.json_int(balance)), jsonout.json_pair("max", jsonout.json_int(999999999))])
+  let msg: Json = jsonout.json_obj([pair_text("component", "ResourcesManager"), pair_text("channel", ""), pair_text("message", "update"), jsonout.json_pair("payload", jsonout.json_list([item]))])
+  jsonout.json_list([msg])
+end
+
+function envelope_with_gold(result: Json, balance: integer): text
+  intent: a successful reply carrying updated ResourcesManager gold balance in async
+  jsonout.encode_compact(jsonout.json_obj([jsonout.json_pair("error", jsonout.json_null()), jsonout.json_pair("result", result), jsonout.json_pair("async", gold_async_list(balance))]))
 end
 
 function refusal(): text
@@ -225,23 +262,37 @@ end
 
 public function xp_curve(bid: text, rank: integer): Json
   intent: the getHeroXPCurve list, entry L is the experience from level L to the next, one entry per level below the cap
+  let cap: integer = gamedata.hero_max_level(rank)
+  let xp_list: a list of Json = gamedata.xp_list_for(gamedata.load_upgrade_curves(), gamedata.bot_star(bid), rank)
   mutable levels: a list of Json = []
-  for level in range(0, gamedata.hero_max_level(rank)) do
-    set levels = append(levels, jsonout.json_int(if level == 0 then 0 else gamedata.hero_xp_to_next(level) end))
+  for level in range(0, cap) do
+    set levels = append(levels, if level == 0 then jsonout.json_int(0) else unwrap_or(get(xp_list, level), jsonout.json_int(0)) end)
   end
   jsonout.json_list(levels)
 end
 
-public function levelled(rank: integer, level: integer, xp: integer): a list of integer
-  intent: the level and experience after adding experience, stopping at the cap of the rank
+function xp_need_at(xp_list: a list of Json, level: integer): integer
+  intent: read positive experience threshold to advance from one level
+  let need: integer = jsonout.as_int(unwrap_or(get(xp_list, level), jsonout.json_int(0)))
+  if need > 0 then need else 999999999 end
+end
+
+public function levelled_for(star: integer, rank: integer, level: integer, xp: integer): a list of integer
+  intent: the level and experience for a star tier after adding experience, stopping at the cap of the rank
+  let xp_list: a list of Json = gamedata.xp_list_for(gamedata.load_upgrade_curves(), star, rank)
   let cap: integer = gamedata.hero_max_level(rank)
   mutable new_level: integer = level
   mutable new_xp: integer = xp
-  while new_level < cap and new_xp >= gamedata.hero_xp_to_next(new_level) do
-    set new_xp = new_xp - gamedata.hero_xp_to_next(new_level)
+  while new_level < cap and new_xp >= xp_need_at(xp_list, new_level) do
+    set new_xp = new_xp - xp_need_at(xp_list, new_level)
     set new_level = new_level + 1
   end
   [new_level, if new_level >= cap then 0 else new_xp end]
+end
+
+public function levelled(rank: integer, level: integer, xp: integer): a list of integer
+  intent: the level and experience after adding experience, stopping at the cap of the rank
+  levelled_for(5, rank, level, xp)
 end
 
 function ore_only(ids: a list of text): boolean
@@ -253,48 +304,75 @@ function ore_only(ids: a list of text): boolean
   ok
 end
 
+function ore_gain_and_gold(evos: a list of text, bid: text): a list of integer
+  intent: sum Ore-13 experience gain and feeding gold cost for one bot
+  mutable gain: integer = 0
+  mutable gold: integer = 0
+  for id in evos do
+    set gain = gain + gamedata.evo_iso_for_bot(id, bid)
+    set gold = gold + gamedata.ore_feed_gold_by_id(id)
+  end
+  [gain, gold]
+end
+
+function apply_upgrade_hero(bid: text, evos: a list of text, progress: a list of integer, rank: integer, level: integer): text
+  intent: deduct Ore-13 and gold, advance bot level and return updated hero with sc balance
+  let totals: a list of integer = ore_gain_and_gold(evos, bid)
+  let gold_cost: integer = unwrap_or(get(totals, 1), 0)
+  if gamedata.player_gold() < gold_cost then return refusal() end
+  let gain: integer = unwrap_or(get(totals, 0), 0)
+  let after_gold: integer = gamedata.add_player_gold(-gold_cost)
+  let after: a list of integer = levelled_for(gamedata.bot_star(bid), rank, level, unwrap_or(get(progress, 2), 0) + gain)
+  change_counts(evos, [], win_count())
+  save_hero_progress(bid, rank, unwrap_or(get(after, 0), level), unwrap_or(get(after, 1), 0))
+  envelope_with_gold(hero_update(bid), after_gold)
+end
+
 public function upgrade_hero(req: Json): text
-  intent: spend Ore-13 on a bot and level it up
+  intent: spend Ore-13 and gold on a bot and level it up
   let bid: text = request_hero(req)
   let evos: a list of text = text_items(req, "evos")
   let progress: a list of integer = hero_progress(bid)
   let rank: integer = unwrap_or(get(progress, 0), 1)
   let level: integer = unwrap_or(get(progress, 1), 1)
   if bid == "" or not ore_only(evos) or not owns_all(evos) or level >= gamedata.hero_max_level(rank) then return refusal() end
-  mutable gain: integer = 0
-  for id in evos do
-    set gain = gain + gamedata.evo_iso_for_bot(id, bid)
-  end
-  let after: a list of integer = levelled(rank, level, unwrap_or(get(progress, 2), 0) + gain)
-  change_counts(evos, [], win_count())
-  save_hero_progress(bid, rank, unwrap_or(get(after, 0), level), unwrap_or(get(after, 1), 0))
-  envelope(hero_update(bid))
+  apply_upgrade_hero(bid, evos, progress, rank, level)
 end
 
 -- rank up
 
-public function evolve_hero(req: Json): text
-  intent: spend the rank up Sparks of a bot at its level cap and raise its rank
-  let bid: text = request_hero(req)
-  let progress: a list of integer = hero_progress(bid)
-  let rank: integer = unwrap_or(get(progress, 0), 1)
+function apply_evolve_hero(bid: text, star: integer, rank: integer): text
+  intent: spend rank up Sparks and gold, promote bot rank and return updated hero with sc balance
   let recipe: a list of text = gamedata.rank_up_recipe(bid, rank)
-  let at_cap: boolean = unwrap_or(get(progress, 1), 1) >= gamedata.hero_max_level(rank)
-  if bid == "" or not at_cap or rank >= gamedata.hero_max_rank() or not owns_all(recipe) then return refusal() end
+  let gold_cost: integer = gamedata.rankup_gold(star, rank)
+  if length(recipe) == 0 or not owns_all(recipe) or gamedata.player_gold() < gold_cost then return refusal() end
   change_counts(recipe, [], win_count())
+  let after_gold: integer = gamedata.add_player_gold(-gold_cost)
   forging.mark_rankup_discount(bid)
   save_hero_progress(bid, rank + 1, 1, 0)
-  envelope(hero_update(bid))
+  envelope_with_gold(hero_update(bid), after_gold)
+end
+
+public function evolve_hero(req: Json): text
+  intent: spend the rank up Sparks and gold of a bot at its level cap and raise its rank
+  let bid: text = request_hero(req)
+  if bid == "" then return refusal() end
+  let progress: a list of integer = hero_progress(bid)
+  let rank: integer = unwrap_or(get(progress, 0), 1)
+  let star: integer = gamedata.bot_star(bid)
+  let at_cap: boolean = unwrap_or(get(progress, 1), 1) >= gamedata.hero_max_level(rank)
+  if not at_cap or rank >= gamedata.max_rank_for_star(star) then return refusal() end
+  apply_evolve_hero(bid, star, rank)
 end
 
 -- fight drops
 
 public function win_drop(wins: integer): a list of text
-  intent: the items one won fight drops, ores every time and a Spark of a rotating class
+  intent: the items one won fight drops, ores plus Basic and Class Sparks of a rotating class
   let classes: a list of text = gamedata.classes()
   let name: text = gamedata.evo_class_name(unwrap_or(get(classes, wins % length(classes)), "braw"))
   let spark_tier: integer = if wins % 4 == 3 then 2 else 1 end
-  [gamedata.ore_id("generic", 1), gamedata.ore_id("generic", 1), gamedata.ore_id("generic", 2), gamedata.ore_id(name, 1), gamedata.spark_id(name, spark_tier)]
+  [gamedata.ore_id("generic", 1), gamedata.ore_id("generic", 1), gamedata.ore_id("generic", 2), gamedata.ore_id(name, 1), gamedata.spark_id("generic", spark_tier), gamedata.spark_id(name, spark_tier)]
 end
 
 function cfg_int(cfg: Json, key: text, fallback: integer): integer
@@ -323,19 +401,22 @@ function ore_drops_for(name: text, cfg: Json): a list of text
 end
 
 function spark_drops_for(name: text, cfg: Json, is_final_boss: boolean): a list of text
-  intent: build Spark and optional boss bonus drops from a quest reward config
+  intent: build Basic, Class and Alpha Spark drops from a quest reward config
   let max_ore_tier: integer = max(1, min(5, cfg_int(cfg, "oreTierMax", 2)))
   let spark_tier: integer = max(1, min(4, cfg_int(cfg, "sparkTier", 1)))
   let spark_count: integer = max(1, min(4, cfg_int(cfg, "sparkCount", 1)))
   mutable items: a list of text = []
   mutable s: integer = 0
   while s < spark_count do
+    set items = append(items, gamedata.spark_id("generic", spark_tier))
     set items = append(items, gamedata.spark_id(name, spark_tier))
     set s = s + 1
   end
   if is_final_boss and cfg_bool(cfg, "bossBonusSpark", true) then
     set items = append(items, gamedata.ore_id("generic", max_ore_tier))
+    set items = append(items, gamedata.spark_id("generic", min(4, spark_tier + 1)))
     set items = append(items, gamedata.spark_id(name, min(4, spark_tier + 1)))
+    set items = append(items, gamedata.spark_id("alpha", min(3, max(1, spark_tier - 1))))
   end
   items
 end
@@ -371,7 +452,7 @@ public function grant_items(gained: a list of text): a list of Json
 end
 
 public function reset_upgrades(): nothing
-  intent: forget every bot improvement and give back the starting stash
+  intent: forget every bot improvement and give back the starting stash and gold
   create_dir(state_dir())
   write_file(heroes_file(), "")
   mutable counts: a list of integer = []
@@ -379,4 +460,8 @@ public function reset_upgrades(): nothing
     set counts = append(counts, starting_count(jsonout.as_text(jsonout.obj_get(item, "id"))))
   end
   save_counts(counts, 0)
+  if not gamedata.is_museum_edition() then
+    let _g: integer = gamedata.add_player_gold(25000 - gamedata.player_gold())
+    let _p: integer = gamedata.add_pvp_cur(0 - gamedata.pvp_cur())
+  end
 end
