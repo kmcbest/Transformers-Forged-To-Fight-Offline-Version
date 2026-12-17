@@ -123,7 +123,8 @@ namespace Tftf.Skills.Bots
                 }
 
                 // 2. 格挡前冲 / 格挡近战判定
-                bool isDash = (ctx.SpecialIndex == 0 && env.IsDashAttacking(ap));
+                long dashMs = env.GetLastDashMs(ap);
+                bool isDash = (ctx.SpecialIndex == 0 && (env.IsDashAttacking(ap) || (dashMs > 0 && nowMs >= dashMs && nowMs - dashMs <= 750)));
                 if (isDash)
                 {
                     // 格挡前冲攻击：100% 施加 1 层 40% 破甲 9 秒

@@ -300,7 +300,24 @@ public class TftfAutotest : MonoBehaviour
             else if (actUp == "APPLY_BUFF")
             {
                 if (!string.IsNullOrEmpty(argStr))
-                    UnitySkillBridge.Instance.ApplyBuff(idx, argStr, 0f);
+                {
+                    string[] parts = argStr.Split('|');
+                    string modId = parts[0].Trim();
+                    int targetIdx = idx;
+                    if (parts.Length > 1)
+                    {
+                        string t = parts[1].Trim().ToUpperInvariant();
+                        if (t == "P0") targetIdx = 0;
+                        else if (t == "P1") targetIdx = 1;
+                    }
+                    float dur = 0f;
+                    if (parts.Length > 2) float.TryParse(parts[2].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out dur);
+                    int stacks = 1;
+                    if (parts.Length > 3) int.TryParse(parts[3].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out stacks);
+                    if (stacks < 1) stacks = 1;
+                    for (int s = 0; s < stacks; s++)
+                        UnitySkillBridge.Instance.ApplyBuff(targetIdx, modId, dur);
+                }
             }
             else
             {
@@ -338,7 +355,7 @@ public class TftfAutotest : MonoBehaviour
                         inp.OnReceiveAttackInput();
                         yield return new WaitForSeconds(0.05f);
                         inp.OnReleaseAttackInput();
-                        yield return new WaitForSeconds(actUp == "RANGED" ? 0.45f : 0.28f);
+                        yield return new WaitForSeconds(actUp == "RANGED" ? 0.45f : 0.16f);
                     }
                     else if (actUp == "HEAVY")
                     {
@@ -351,6 +368,8 @@ public class TftfAutotest : MonoBehaviour
                     }
                     else if (actUp == "SP1" || actUp == "SP2" || actUp == "SP3" || actUp == "SPECIAL")
                     {
+                        float waitCap = 0f;
+                        while (!pc.CanAttack && waitCap < 1.2f) { yield return new WaitForSeconds(0.05f); waitCap += 0.05f; }
                         if (pc.Attributes != null)
                         {
                             if (actUp == "SP1") pc.Attributes.Mana = pc.Attributes.MaxMana * (1f / 3f) + 10f;
@@ -359,6 +378,15 @@ public class TftfAutotest : MonoBehaviour
                         }
                         inp.OnReceiveSpecialInput();
                         yield return new WaitForSeconds(0.25f);
+                        if (actUp == "SP3")
+                        {
+                            float sp3Wait = 0f;
+                            while (sp3Wait < 10.0f && (pc.IsSpecialAttacking || pc.IsInCinematic))
+                            {
+                                yield return new WaitForSeconds(0.1f);
+                                sp3Wait += 0.1f;
+                            }
+                        }
                     }
                 }
             }

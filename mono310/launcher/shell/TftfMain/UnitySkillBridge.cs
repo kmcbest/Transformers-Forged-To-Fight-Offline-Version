@@ -34,6 +34,10 @@ public sealed class UnitySkillBridge : ISkillBridge
     private readonly bool[] _lastHitBlocked = new bool[2];
     private bool _currentHitIsLast;
     private long _lastTickMs;
+    private readonly int[] _comboLightIdx = new int[2];
+    private readonly int[] _comboMediumIdx = new int[2];
+    private readonly bool[] _sp3HadLastHit = new bool[2];
+    private readonly SkillHitContext[] _sp3LastCtx = new SkillHitContext[2];
 
     private static void EnsureRegistered()
     {
@@ -159,7 +163,11 @@ public sealed class UnitySkillBridge : ISkillBridge
         };
         bool handled = TftfSkillDispatcher.Shared.CheckEvade(ctx, out shouldEvade);
         if (handled && shouldEvade)
+        {
+            if (TftfAutotest.IsActive)
+                Debug.Log("[AUTOTEST_EVADE] target=P" + tp + " ranged=" + (isRanged ? 1 : 0));
             TftfSkillDispatcher.Shared.NotifyEvadeTriggered(tp, isRanged);
+        }
         return handled;
     }
 
@@ -221,7 +229,23 @@ public sealed class UnitySkillBridge : ISkillBridge
         if (atkLevel >= 16 && hitIdx < Instance._spHitCount[ap]) hitIdx = Instance._spHitCount[ap];
         bool isLastHit = hitData.DeathBlow || hitData.AttackLevel == AttackLevel.Heavy;
         Instance._currentHitIsLast = isLastHit;
-        return TftfSkillDispatcher.Shared.GetCritChanceBonus(ap, atkLevel, hitIdx, isLastHit);
+        float bonus = TftfSkillDispatcher.Shared.GetCritChanceBonus(ap, atkLevel, hitIdx, isLastHit);
+        if (attacker != null && attacker.Attributes != null &&
+            attacker.Attributes.CritRating <= 0.01f && attacker.Attributes.CritChanceModifier <= 0.01f)
+        {
+            bonus += 0.20f;
+        }
+        if (attacker != null && attacker.BuffsController != null && attacker.BuffsController.Buffs != null)
+        {
+            var buffs = attacker.BuffsController.Buffs;
+            for (int i = 0; i < buffs.Count; i++)
+            {
+                var b = buffs[i];
+                if (b != null && b.BuffType == "crit_rate")
+                    bonus += b.Amount;
+            }
+        }
+        return bonus;
     }
 
     public static float GetCritDamageBonus(PlayerController attacker, HitData hitData)
@@ -327,6 +351,11 @@ public sealed class UnitySkillBridge : ISkillBridge
             IsBlocked = isBlocked
         };
         TftfSkillDispatcher.Shared.NotifyHitConnected(ctx);
+        if (spIdx == 3)
+        {
+            if (isLastHit) Instance._sp3HadLastHit[ap] = true;
+            Instance._sp3LastCtx[ap] = ctx;
+        }
         if (ctx.ArmorPenetration > 0f && target.Attributes != null && target.Attributes.ArmorRating > 0f)
         {
             float penBonus = Mathf.Clamp(ctx.ArmorPenetration, 0f, 1.0f) * 0.25f;
@@ -350,10 +379,26 @@ public sealed class UnitySkillBridge : ISkillBridge
         int idx = GetFighterIndex(pc);
         if (idx >= 0)
         {
+            int spAct = spLevel == 1 ? 16 : (spLevel == 2 ? 32 : 64);
             if (entered)
             {
                 Instance._spHitCount[idx] = 0;
-                Instance._currentAction[idx] = spLevel == 1 ? 16 : (spLevel == 2 ? 32 : 64);
+                Instance._currentAction[idx] = spAct;
+                if (spLevel == 3)
+                {
+                    Instance._sp3HadLastHit[idx] = false;
+                    Instance._sp3LastCtx[idx] = null;
+                }
+                TftfSkillDispatcher.Shared.NotifyAttackStart(idx, spAct);
+            }
+            else if (spLevel == 3 && Instance._spHitCount[idx] > 0 && !Instance._sp3HadLastHit[idx] && Instance._sp3LastCtx[idx] != null)
+            {
+                var lastCtx = Instance._sp3LastCtx[idx];
+                lastCtx.IsLastHit = true;
+                lastCtx.BaseDamage = 0f;
+                lastCtx.ModifiedDamage = 0f;
+                Instance._sp3HadLastHit[idx] = true;
+                TftfSkillDispatcher.Shared.NotifyHitConnected(lastCtx);
             }
             TftfSkillDispatcher.Shared.NotifySpecialState(idx, spLevel, entered);
         }
@@ -367,6 +412,10 @@ public sealed class UnitySkillBridge : ISkillBridge
         {
             long now = Instance.NowMs();
             Instance._currentAction[idx] = actionType;
+            if (actionType == 1)
+                Instance._comboLightIdx[idx] = (pc.LightAttackIndex == 0) ? 4 : pc.LightAttackIndex;
+            else if (actionType == 2)
+                Instance._comboMediumIdx[idx] = (pc.MediumAttackIndex == 0) ? 2 : pc.MediumAttackIndex;
             if (actionType == 2) Instance._lastDashMs[idx] = now;
             if (actionType == 1 || actionType == 2 || actionType == 4) Instance._lastMeleeMs[idx] = now;
             TftfSkillDispatcher.Shared.NotifyAttackStart(idx, actionType);
@@ -601,8 +650,8 @@ public sealed class UnitySkillBridge : ISkillBridge
     public bool IsHitReacting(int p) { var f = GetFighter(p); return f != null && f.IsCurrentState("HitReact"); }
     public bool IsCurrentHitLast() { return _currentHitIsLast; }
     public int GetCurrentAction(int p) { return (p >= 0 && p < 2) ? _currentAction[p] : 0; }
-    public int GetComboLightIndex(int p) { var f = GetFighter(p); return f != null ? f.LightAttackIndex : 0; }
-    public int GetComboMediumIndex(int p) { var f = GetFighter(p); return f != null ? f.MediumAttackIndex : 0; }
+    public int GetComboLightIndex(int p) { return (p >= 0 && p < 2) ? _comboLightIdx[p] : 0; }
+    public int GetComboMediumIndex(int p) { return (p >= 0 && p < 2) ? _comboMediumIdx[p] : 0; }
 
     public void AddMana(int p, float delta)
     {

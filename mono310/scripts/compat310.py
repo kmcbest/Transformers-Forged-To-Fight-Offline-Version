@@ -1828,7 +1828,7 @@ def apply(assets: Path):
                "P_SKILL5b PlayerDashState OnExit hook")
     replace_in(main, "PlayerController.cs",
                "\t\tflag2 = !flag && attributes.RollForCriticalHit(hitData.AttackLevel, Attributes.CritRateResist);",
-               "\t\tfloat critBonus = UnitySkillBridge.GetCritChanceBonus(instigator, hitData);\n\t\tflag2 = !flag && (critBonus >= 1.0f || attributes.RollForCriticalHit(hitData.AttackLevel, Attributes.CritRateResist - critBonus));",
+               "\t\tfloat critBonus = UnitySkillBridge.GetCritChanceBonus(instigator, hitData);\n\t\tfloat critScale = (float)TuningGameplay.Instance.CritRatingConstant_A;\n\t\tflag2 = !flag && (critBonus >= 1.0f || attributes.RollForCriticalHit(hitData.AttackLevel, Attributes.CritRateResist - critBonus * critScale));",
                "P_SKILL1d PlayerController GetCritChanceBonus hook")
     replace_in(main, "PlayerController.cs",
                "\t\t\tAttributes.ApplyDamage(amount);\n\t\t\tif (Attributes.NormalizedHealth <= 0f && knockoutIfDead && !TftfNetGlue.HoldKnockout(this))",

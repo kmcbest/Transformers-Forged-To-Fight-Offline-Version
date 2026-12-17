@@ -115,7 +115,7 @@ namespace Tftf.Skills.Bots
             }
 
             // 3. SP2 first hit -> 10s power lock; SP3 last hit -> 20 crit stacks
-            if (ctx.SpecialIndex == 2 && ctx.HitIndex == 0)
+            if (ctx.SpecialIndex == 2 && (ctx.HitIndex == 0 || ctx.HitIndex == 100))
             {
                 env.ApplyBuff(tp, "bumblebee_sp2_power_lock", 10.0f);
                 env.SetPowerLock(tp, 10000);
