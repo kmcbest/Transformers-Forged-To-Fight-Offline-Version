@@ -138,7 +138,6 @@ namespace Tftf.Skills.Bots
                         if (env.RandomFloat() < 0.50f)
                         {
                             env.ApplyBuff(tp, "grindor_sp2_disable_sp3", 6.0f);
-                            env.ApplyBuff(tp, "gp_disable_sp3_silent", 6.0f);
                             env.Overlay(string.Format("[{0}] 战术封锁！对手 SP3 锁定6秒！",
                                 ap == 0 ? "碾碎器" : "敌方碾碎器"));
                             env.Log("GRINDOR_SP2: P" + ap + " locked P" + tp + " SP3 for 6.0s");
@@ -148,7 +147,6 @@ namespace Tftf.Skills.Bots
                     {
                         env.ApplyBuff(tp, "grindor_sp3_disable_sp2", 10.0f);
                         env.ApplyBuff(tp, "grindor_sp2_disable_sp3", 10.0f);
-                        env.ApplyBuff(tp, "gp_disable_sp3_silent", 10.0f);
                         env.ApplyBuff(tp, "grindor_sp3_crit_debuff", -1.0f);
                         if (ctx.IsCrit)
                         {

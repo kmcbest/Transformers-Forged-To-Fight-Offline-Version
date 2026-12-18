@@ -49,8 +49,8 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
     private static final String TAG = "TFTF_STANDALONE";
     private static final String PAYLOAD_PREFIX = "assets/tftf_payload/";
     private static final String EXPECTED_READY = "9";
-    private static final String EXPECTED_REV = "920shaders-v33-gacha-dupe-awakening";
-    private static final String EXPECTED_SERVER_REV = "v33-gacha-dupe-awakening";
+    private static final String EXPECTED_REV = "920shaders-v34-skill-bridge-and-p0-fixes";
+    private static final String EXPECTED_SERVER_REV = "v34-skill-bridge-and-p0-fixes";
     private static final String EXPECTED_WAD = "asset_cache/odr/EAC011835656A43F907C26C42789C06A0C8B7EB8.wad";
 
     protected UnityPlayer mUnityPlayer; // don't change the name of this variable; referenced from native code

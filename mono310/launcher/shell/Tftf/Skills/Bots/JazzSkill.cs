@@ -140,7 +140,7 @@ namespace Tftf.Skills.Bots
                 int tp = ctx.TargetIndex;
 
                 _comboHits[ap]++;
-                if ((_comboHits[ap] % 5) == 0)
+                if ((_comboHits[ap] % 5) == 0 && env.CountBuffs(ap, "jazz_combo_crit_rate") < 10)
                     env.ApplyBuff(ap, "jazz_combo_crit_rate", -1.0f);
 
                 if (ctx.SpecialIndex == 0 && ctx.IsHeavy)

@@ -195,6 +195,43 @@ public sealed class UnitySkillBridge : ISkillBridge
         TftfSkillDispatcher.Shared.NotifyHitBegin();
     }
 
+    public static void OnHitBegin(PlayerController attacker, PlayerController target, HitData hitData, bool isBlocked)
+    {
+        EnsureRegistered();
+        Instance._currentHitIsLast = false;
+        int ap = GetFighterIndex(attacker);
+        if (ap >= 0 && hitData != null)
+        {
+            int spIdx = 0;
+            if (hitData.AttackLevel == AttackLevel.Special1) spIdx = 1;
+            else if (hitData.AttackLevel == AttackLevel.Special2) spIdx = 2;
+            else if (hitData.AttackLevel == AttackLevel.Special3) spIdx = 3;
+
+            int hitIdx = hitData.HitIndex;
+            if (spIdx > 0 && hitIdx < Instance._spHitCount[ap])
+                hitIdx = Instance._spHitCount[ap];
+
+            bool isHeavy = hitData.AttackLevel == AttackLevel.Heavy;
+            bool isRanged = (hitData.AttackType & AttackType.Ranged) != 0;
+            bool isLastHit = hitData.DeathBlow || isHeavy;
+
+            Instance._currentHitIsLast = isLastHit;
+            Instance._lastSpecialIdx[ap] = spIdx;
+            Instance._lastHitIdx[ap] = hitIdx;
+            Instance._lastHitIsLast[ap] = isLastHit;
+            Instance._lastHitIsRanged[ap] = isRanged;
+            Instance._lastHitIsHeavy[ap] = isHeavy;
+            Instance._lastHitBlocked[ap] = isBlocked;
+        }
+        TftfSkillDispatcher.Shared.NotifyHitBegin();
+    }
+
+    public static void SetLastHitBlocked(PlayerController attacker, bool isBlocked)
+    {
+        int ap = GetFighterIndex(attacker);
+        if (ap >= 0) Instance._lastHitBlocked[ap] = isBlocked;
+    }
+
     public static bool CheckAiSpecialBait(PlayerController pc)
     {
         EnsureRegistered();
@@ -241,7 +278,7 @@ public sealed class UnitySkillBridge : ISkillBridge
             for (int i = 0; i < buffs.Count; i++)
             {
                 var b = buffs[i];
-                if (b != null && b.BuffType == "crit_rate")
+                if (b != null && !b.IsStopped && b.BuffType == "crit_rate")
                     bonus += b.Amount;
             }
         }
@@ -253,7 +290,18 @@ public sealed class UnitySkillBridge : ISkillBridge
         EnsureRegistered();
         int ap = GetFighterIndex(attacker);
         if (ap < 0 || hitData == null) return 0f;
-        return TftfSkillDispatcher.Shared.GetCritDamageBonus(ap, MapAttackLevel(hitData.AttackLevel));
+        float bonus = TftfSkillDispatcher.Shared.GetCritDamageBonus(ap, MapAttackLevel(hitData.AttackLevel));
+        if (attacker != null && attacker.BuffsController != null && attacker.BuffsController.Buffs != null)
+        {
+            var buffs = attacker.BuffsController.Buffs;
+            for (int i = 0; i < buffs.Count; i++)
+            {
+                var b = buffs[i];
+                if (b != null && !b.IsStopped && (b.BuffType == "crit_damage" || b.BuffType == "crit_dmg"))
+                    bonus += b.Amount;
+            }
+        }
+        return bonus;
     }
 
     public static float GetPowerGainRateMult(PlayerController pc)
@@ -291,7 +339,7 @@ public sealed class UnitySkillBridge : ISkillBridge
         EnsureRegistered();
         int ap = GetFighterIndex(attacker);
         int tp = GetFighterIndex(target);
-        if (ap < 0 || tp < 0 || hitData == null || result == null) return;
+        if (ap < 0 || tp < 0 || ap == tp || hitData == null || result == null) return;
 
         int spIdx = 0;
         if (hitData.AttackLevel == AttackLevel.Special1) spIdx = 1;
@@ -311,7 +359,7 @@ public sealed class UnitySkillBridge : ISkillBridge
         // Apply dynamic crit damage bonus if crit
         if (isCrit)
         {
-            float critDmgBonus = TftfSkillDispatcher.Shared.GetCritDamageBonus(ap, actionType);
+            float critDmgBonus = GetCritDamageBonus(attacker, hitData);
             if (critDmgBonus > 0f) dmg *= (1.0f + critDmgBonus);
         }
 
@@ -351,6 +399,16 @@ public sealed class UnitySkillBridge : ISkillBridge
             IsBlocked = isBlocked
         };
         TftfSkillDispatcher.Shared.NotifyHitConnected(ctx);
+        if (attacker != null && attacker.BuffsController != null && attacker.BuffsController.Buffs != null)
+        {
+            var abuffs = attacker.BuffsController.Buffs;
+            for (int i = 0; i < abuffs.Count; i++)
+            {
+                var b = abuffs[i];
+                if (b != null && !b.IsStopped && (b.BuffType == "armor_pierce" || b.BuffType == "armor_pen"))
+                    ctx.ArmorPenetration += b.Amount;
+            }
+        }
         if (spIdx == 3)
         {
             if (isLastHit) Instance._sp3HadLastHit[ap] = true;
@@ -785,15 +843,15 @@ public sealed class UnitySkillBridge : ISkillBridge
     {
         var f = GetFighter(p);
         if (f == null || f.BuffsController == null || string.IsNullOrEmpty(modId)) return false;
-        if (f.BuffsController.HasBuffWithId(modId) || f.BuffsController.HasBuff(modId)) return true;
         var list = f.BuffsController.Buffs;
         if (list != null)
         {
             for (int i = 0; i < list.Count; i++)
             {
                 var b = list[i];
-                if (b != null && ((b.ID != null && b.ID.IndexOf(modId, StringComparison.OrdinalIgnoreCase) >= 0) ||
-                                  (b.BuffType != null && b.BuffType.IndexOf(modId, StringComparison.OrdinalIgnoreCase) >= 0)))
+                if (b != null && !b.IsStopped &&
+                    ((b.ID != null && (b.ID == modId || b.ID.IndexOf(modId, StringComparison.OrdinalIgnoreCase) >= 0)) ||
+                     (b.BuffType != null && (b.BuffType == modId || b.BuffType.IndexOf(modId, StringComparison.OrdinalIgnoreCase) >= 0))))
                     return true;
             }
         }
@@ -809,8 +867,9 @@ public sealed class UnitySkillBridge : ISkillBridge
         for (int i = 0; i < list.Count; i++)
         {
             var b = list[i];
-            if (b != null && ((b.ID != null && (b.ID == modId || b.ID.IndexOf(modId, StringComparison.OrdinalIgnoreCase) >= 0)) ||
-                              (b.BuffType != null && b.BuffType == modId)))
+            if (b != null && !b.IsStopped &&
+                ((b.ID != null && (b.ID == modId || b.ID.IndexOf(modId, StringComparison.OrdinalIgnoreCase) >= 0)) ||
+                 (b.BuffType != null && b.BuffType == modId)))
                 count++;
         }
         return count;
@@ -825,8 +884,9 @@ public sealed class UnitySkillBridge : ISkillBridge
         for (int i = 0; i < list.Count; i++)
         {
             var b = list[i];
-            if (b != null && ((b.ID != null && b.ID.IndexOf(buffIdSubstr, StringComparison.OrdinalIgnoreCase) >= 0) ||
-                              (b.BuffType != null && b.BuffType.IndexOf(buffIdSubstr, StringComparison.OrdinalIgnoreCase) >= 0)))
+            if (b != null && !b.IsStopped &&
+                ((b.ID != null && b.ID.IndexOf(buffIdSubstr, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                 (b.BuffType != null && b.BuffType.IndexOf(buffIdSubstr, StringComparison.OrdinalIgnoreCase) >= 0)))
             {
                 if (b.TimeRemaining > maxRem) maxRem = b.TimeRemaining;
             }
@@ -837,8 +897,36 @@ public sealed class UnitySkillBridge : ISkillBridge
     public void ConsumeBuff(int p, string modId, int count)
     {
         var f = GetFighter(p);
-        if (f != null && f.BuffsController != null && count > 0)
+        if (f == null || f.BuffsController == null || count <= 0 || string.IsNullOrEmpty(modId)) return;
+        var list = f.BuffsController.Buffs;
+        bool hasExact = false;
+        if (list != null)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                var b = list[i];
+                if (b != null && !b.IsStopped && b.ID == modId) { hasExact = true; break; }
+            }
+        }
+        if (hasExact)
+        {
             f.BuffsController.RemoveBuffsByID(modId, count);
+            return;
+        }
+        if (list == null) return;
+        var matchedIds = new List<string>();
+        for (int i = 0; i < list.Count && matchedIds.Count < count; i++)
+        {
+            var b = list[i];
+            if (b != null && !b.IsStopped && !string.IsNullOrEmpty(b.ID) &&
+                (b.ID.IndexOf(modId, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 (b.BuffType != null && (b.BuffType == modId || b.BuffType.IndexOf(modId, StringComparison.OrdinalIgnoreCase) >= 0))))
+            {
+                matchedIds.Add(b.ID);
+            }
+        }
+        for (int i = 0; i < matchedIds.Count; i++)
+            f.BuffsController.RemoveBuffsByID(matchedIds[i], 1);
     }
 
     public bool IsBurning(int p)
@@ -848,12 +936,18 @@ public sealed class UnitySkillBridge : ISkillBridge
 
     private static bool MatchesDispelMask(Buff b, int mask)
     {
-        if (b == null || b.ModType != BuffModTypes.buff) return false;
+        if (b == null || b.IsStopped || b.ModType != BuffModTypes.buff) return false;
         if (mask == DispelMask.All) return true;
         string id = (b.ID ?? "").ToLowerInvariant();
         string tp = (b.BuffType ?? "").ToLowerInvariant();
         if ((mask & DispelMask.Melee) != 0 && (tp.IndexOf("attack") >= 0 || tp.IndexOf("melee") >= 0 || id.IndexOf("melee") >= 0 || id.IndexOf("atk") >= 0)) return true;
-        if ((mask & DispelMask.Armor) != 0 && (tp.IndexOf("armor") >= 0 || id.IndexOf("armor") >= 0)) return true;
+        if ((mask & DispelMask.Armor) != 0)
+        {
+            bool isArmorType = tp == "armor_up" || (tp.IndexOf("armor") >= 0 && tp.IndexOf("break") < 0 && tp.IndexOf("pen") < 0 && tp.IndexOf("pierce") < 0);
+            bool isGenericType = string.IsNullOrEmpty(tp) || tp == "passive" || tp == "buff";
+            if (isArmorType || (isGenericType && id.IndexOf("armor") >= 0 && id.IndexOf("melee") < 0 && id.IndexOf("atk") < 0 && id.IndexOf("break") < 0))
+                return true;
+        }
         if ((mask & DispelMask.Crit) != 0 && (tp.IndexOf("crit") >= 0 || id.IndexOf("crit") >= 0)) return true;
         if ((mask & DispelMask.Power) != 0 && (tp.IndexOf("power") >= 0 || id.IndexOf("power") >= 0)) return true;
         if ((mask & DispelMask.Unstoppable) != 0 && (tp.IndexOf("unstop") >= 0 || id.IndexOf("unstop") >= 0)) return true;

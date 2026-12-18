@@ -135,11 +135,6 @@ namespace Tftf.Skills.Bots
                 int ap = ctx.AttackerIndex;
                 int tp = ctx.TargetIndex;
 
-                if (tp >= 0 && tp < 2 && TargetHasAnyDebuff(tp, env) && !env.HasBuff(ap, "mixmaster_debuff_crit_rate"))
-                {
-                    env.ApplyBuff(ap, "mixmaster_debuff_crit_rate", 4.0f);
-                }
-
                 // 暴击伤害增益: +18.9% / 层
                 if (ctx.IsCrit && _critDmgStacks[ap] > 0)
                 {

@@ -35,7 +35,7 @@ namespace Tftf.Skills.Bots
         private static void AddImpairCharges(int tp, int count, ISkillBridge env)
         {
             int cur = CountImpairCharges(tp, env);
-            int room = 30 - cur;
+            int room = 99 - cur;
             if (room <= 0) return;
             int toAdd = (count < room) ? count : room;
             for (int i = 0; i < toAdd; i++)

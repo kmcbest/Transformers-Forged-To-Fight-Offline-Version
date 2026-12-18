@@ -56,7 +56,7 @@ namespace Tftf.Skills.Bots
         private void StartSp3Storm(int p, long nowMs, ISkillBridge env)
         {
             GrantDarkEnergy(p, 12.0f, "SP3", env);
-            _sp3PulsesLeft[p] = 10;
+            _sp3PulsesLeft[p] = 9;
             _sp3NextPulseMs[p] = nowMs + 1000;
         }
 
@@ -146,7 +146,7 @@ namespace Tftf.Skills.Bots
         {
             unblockable = false;
             if (attackerIndex < 0 || attackerIndex >= 2 || !Matches(env.GetBotId(attackerIndex))) return false;
-            if (_sp2Active[attackerIndex])
+            if (_sp2Active[attackerIndex] && env.IsCurrentHitLast())
             {
                 unblockable = true;
                 return true;
@@ -188,6 +188,9 @@ namespace Tftf.Skills.Bots
             if (!Matches(ctx.AttackerBotId) || ctx.IsBlocked) return;
             int ap = ctx.AttackerIndex;
             int opp = ctx.TargetIndex;
+
+            if (env.HasBuff(ap, "cyclonus_dark_energy_power_fill"))
+                ctx.ModifiedDamage *= 1.30f;
 
             if (ctx.SpecialIndex == 1)
                 ctx.ArmorPenetration = 1.0f;

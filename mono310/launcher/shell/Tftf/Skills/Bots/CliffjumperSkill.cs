@@ -29,7 +29,7 @@ namespace Tftf.Skills.Bots
         private static void AddPermGas(int tp, int count, ISkillBridge env)
         {
             int perm = env.CountBuffs(tp, "cliffjumper_sp1_perm_glass_gas");
-            int room = 20 - perm;
+            int room = 99 - perm;
             if (room <= 0 || count <= 0) return;
             int toAdd = Math.Min(count, room);
             for (int i = 0; i < toAdd; i++)
@@ -98,7 +98,11 @@ namespace Tftf.Skills.Bots
         public override void OnSpecialState(int playerIndex, int spLevel, bool entered, ISkillBridge env)
         {
             if (playerIndex < 0 || playerIndex >= 2 || !Matches(env.GetBotId(playerIndex))) return;
-            if (!entered && spLevel == 2)
+            if (entered && spLevel == 3)
+            {
+                RefreshTimedGas(1 - playerIndex, env);
+            }
+            else if (!entered && spLevel == 2)
             {
                 env.ConsumeBuff(playerIndex, "cliffjumper_sp2_gas_special_dmg", 99);
                 env.ConsumeBuff(playerIndex, "cliffjumper_sp2_unblockable", 99);
@@ -110,7 +114,7 @@ namespace Tftf.Skills.Bots
             unblockable = false;
             if (attackerIndex < 0 || attackerIndex >= 2 || !Matches(env.GetBotId(attackerIndex))) return false;
             int opp = 1 - attackerIndex;
-            if (env.IsSpecialAttacking(attackerIndex) && env.IsCurrentHitLast() && CountTotalGas(opp, env) >= 10)
+            if (env.IsSpecialAttacking(attackerIndex) && env.GetCurrentAction(attackerIndex) != 16 && env.IsCurrentHitLast() && CountTotalGas(opp, env) >= 10)
             {
                 unblockable = true;
                 return true;
@@ -188,17 +192,18 @@ namespace Tftf.Skills.Bots
 
             if (ctx.IsRanged && ctx.SpecialIndex == 0)
             {
-                if (env.CountBuffs(tp, "cliffjumper_ranged_glass_gas") < 20)
+                if (env.CountBuffs(tp, "cliffjumper_ranged_glass_gas") < 99)
                     env.ApplyBuff(tp, "cliffjumper_ranged_glass_gas", 8.0f);
             }
 
             if (ctx.IsHeavy && !ctx.IsBlocked)
                 RefreshTimedGas(tp, env);
 
-            if (ctx.SpecialIndex == 1 && ctx.IsLastHit && !ctx.IsBlocked)
+            if (ctx.SpecialIndex == 1 && !ctx.IsBlocked)
             {
-                AddPermGas(tp, 1, env);
                 RefreshTimedGas(tp, env);
+                if (ctx.IsLastHit)
+                    AddPermGas(tp, 1, env);
             }
 
             if (ctx.SpecialIndex == 2)

@@ -1845,8 +1845,12 @@ def apply(assets: Path):
                "P_SKILL1g PlayerController CheckUnblockable hook")
     replace_in(main, "PlayerController.cs",
                "\t\tBuffTriggerParams triggerParams = new BuffTriggerParams(result);",
-               "\t\tUnitySkillBridge.OnHitBegin();\n\t\tBuffTriggerParams triggerParams = new BuffTriggerParams(result);",
+               "\t\tUnitySkillBridge.OnHitBegin(instigator, this, hitData, flag);\n\t\tBuffTriggerParams triggerParams = new BuffTriggerParams(result);",
                "P_SKILL1j PlayerController ReceiveHit OnHitBegin hook")
+    replace_in(main, "PlayerController.cs",
+               "\t\tif (!flag4)\n\t\t{\n\t\t\tif (flag)\n\t\t\t{\n\t\t\t\tinstigator.StatModifierController.ApplyStatModifiers(\"onBlocked\", triggerParams);",
+               "\t\tUnitySkillBridge.SetLastHitBlocked(instigator, flag);\n\t\tif (!flag4)\n\t\t{\n\t\t\tif (flag)\n\t\t\t{\n\t\t\t\tinstigator.StatModifierController.ApplyStatModifiers(\"onBlocked\", triggerParams);",
+               "P_SKILL1j2 PlayerController ReceiveHit SetLastHitBlocked hook")
     replace_in(main, "PlayerController.cs",
                "\t\t\tfloat attackerManaGain = attributes.GetAttackerManaGain(hitData.AttackLevel, hitData.Mana, flag);\n\t\t\tif (attackerManaGain > 0f)\n\t\t\t{\n\t\t\t\tinstigator.ApplyManaGain(attackerManaGain);\n\t\t\t}\n\t\t}\n\t\tfloat defenderManaGain = Attributes.GetDefenderManaGain(hitData.AttackLevel, hitData.Mana, flag);\n\t\tif (defenderManaGain > 0f)\n\t\t{\n\t\t\tApplyManaGain(defenderManaGain);\n\t\t}",
                "\t\t\tfloat attackerManaGain = attributes.GetAttackerManaGain(hitData.AttackLevel, hitData.Mana, flag) * UnitySkillBridge.GetPowerGainRateMult(instigator);\n\t\t\tif (attackerManaGain > 0f)\n\t\t\t{\n\t\t\t\tinstigator.ApplyManaGain(attackerManaGain);\n\t\t\t}\n\t\t}\n\t\tfloat defenderManaGain = Attributes.GetDefenderManaGain(hitData.AttackLevel, hitData.Mana, flag) * UnitySkillBridge.GetPowerGainRateMult(this);\n\t\tif (defenderManaGain > 0f)\n\t\t{\n\t\t\tApplyManaGain(defenderManaGain);\n\t\t}",
@@ -1864,14 +1868,14 @@ def apply(assets: Path):
                "\t\t\t\tif (statModifier.Modifier == null || UnitySkillBridge.CheckBuffGate(target.GetComponent<PlayerController>(), statModifier.Modifier.ID))\n\t\t\t\t{\n\t\t\t\t\tbuffResult = target.ApplyBuff(_buffsController, statModifier, updateAttributes, useOverrideDuration, overrideDuration);\n\t\t\t\t\tif (buffResult == BuffResult.Success && statModifier.Modifier != null)\n\t\t\t\t\t{\n\t\t\t\t\t\tUnitySkillBridge.OnBuffApplied(target.GetComponent<PlayerController>(), statModifier.Modifier.ID);\n\t\t\t\t\t}\n\t\t\t\t}",
                "P_SKILL6 StatModifierController CheckBuffGate + OnBuffApplied hook")
     for _rng_expr in ("Random.value", "TftfNet.RandomValue(-1)"):
-        replace_in(main, "PlayerController.cs",
-               "\t\t\tfor (int l = 0; l < TuningGameplay.Instance.GlobalStatMods.Length; l++)\n\t\t\t{\n\t\t\t\tstring key4 = TuningGameplay.Instance.GlobalStatMods[l];\n\t\t\t\tTFormStatModsUtil.RegisterStatModifier(StatModifierController, key4);\n\t\t\t}",
-               "\t\t\tfor (int l = 0; l < TuningGameplay.Instance.GlobalStatMods.Length; l++)\n\t\t\t{\n\t\t\t\tstring key4 = TuningGameplay.Instance.GlobalStatMods[l];\n\t\t\t\tTFormStatModsUtil.RegisterStatModifier(StatModifierController, key4);\n\t\t\t}\n\t\t\tUnitySkillBridge.RegisterBotNativeStatMods(this);",
-               "P_SKILL1k PlayerController RegisterBotNativeStatMods hook")
-    replace_in(main, "StatModifierController.cs",
+        replace_in(main, "StatModifierController.cs",
                    f"\t\troll = {_rng_expr};\n\t\treturn roll < chance;",
                    f"\t\troll = {_rng_expr};\n\t\tbool skillRollRes;\n\t\tbool res = UnitySkillBridge.CheckTestRoll(statModifier, roll, chance, out skillRollRes) ? skillRollRes : (roll < chance);\n\t\tUnitySkillBridge.NotifyTestRollPost(statModifier, roll, chance, res);\n\t\treturn res;",
                    "P_SKILL6b StatModifierController CheckTestRoll + NotifyTestRollPost hook")
+    replace_in(main, "HudUtil.cs",
+               "\tpublic static int GetBuffId(Buff buff)\n\t{\n\t\treturn (buff == null) ? (-1) : GetBuffId(buff.BuffType, buff.ModType, IsTowerBuff(buff));\n\t}",
+               "\tpublic static int GetBuffId(Buff buff)\n\t{\n\t\tif (buff == null) return -1;\n\t\tstring k = ((buff.BuffType == \"passive\" || buff.BuffType == \"buff\" || buff.BuffType == \"debuff\") && !string.IsNullOrEmpty(buff.AppearanceID)) ? buff.AppearanceID : buff.BuffType;\n\t\treturn GetBuffId(k, buff.ModType, IsTowerBuff(buff));\n\t}",
+               "P_SKILL6c HudUtil separate passive/buff/debuff icons by AppearanceID")
     replace_in(main, "PlayerBlockState.cs",
                "\tpublic override void OnEnter(object initArgs)\n\t{\n\t\tbase.OnEnter(initArgs);",
                "\tpublic override void OnEnter(object initArgs)\n\t{\n\t\tbase.OnEnter(initArgs);\n\t\tUnitySkillBridge.OnBlockState(base.StateMachine, true);",

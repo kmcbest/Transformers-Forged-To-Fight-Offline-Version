@@ -91,7 +91,7 @@ namespace Tftf.Skills.Bots
                 if (ap < 0 || ap >= 2 || tp < 0 || tp >= 2) return;
 
                 // 暴击获得 1 层永久 3.8% 暴击率增益
-                if (ctx.IsCrit)
+                if (ctx.IsCrit && env.CountBuffs(ap, "sideswipe_crit_rate_stack") < 10)
                 {
                     env.ApplyBuff(ap, "sideswipe_crit_rate_stack", -1.0f);
                     env.Log("SIDESWIPE_CRIT_STACK: P" + ap + " gained 1 stack of crit rate (+3.8%)");
