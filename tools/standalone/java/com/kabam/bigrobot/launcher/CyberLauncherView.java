@@ -1159,14 +1159,6 @@ public class CyberLauncherView extends FrameLayout {
                     }
                 }));
         rightSwitches.addView(makeHudSwitchRow(ctx,
-                isZh ? "[特权] 战斗判定悬浮战报" : "[Debug] Combat Debug Overlay",
-                config.enableCombatDebugOverlay, COL_AMBER, new OnToggleListener() {
-                    @Override
-                    public void onToggle(boolean checked) {
-                        config.enableCombatDebugOverlay = checked;
-                    }
-                }));
-        rightSwitches.addView(makeHudSwitchRow(ctx,
                 isZh ? "记住选择，下次冷启动跳过此菜单" : "Skip Launcher Next Time",
                 config.skipLauncherNextTime, COL_PURPLE, new OnToggleListener() {
                     @Override

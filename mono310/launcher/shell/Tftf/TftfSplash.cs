@@ -15,15 +15,8 @@ public sealed class TftfSplash : MonoBehaviour
 
     public static IEnumerator Show()
     {
-        var go = new GameObject("TftfSplash");
-        DontDestroyOnLoad(go);
-        var splash = go.AddComponent<TftfSplash>();
-        yield return splash.Run();
-        if (splash._logo != null) Destroy(splash._logo);
-#if TFTF_VR
-        if (splash._panel != null) Destroy(splash._panel.gameObject);
-#endif
-        Destroy(go);
+        // Fast boot: skip the 3.4s blocking splash screen
+        yield break;
     }
 
     IEnumerator Run()

@@ -82,10 +82,13 @@ namespace Tftf.Skills.Bots
             if (actionType == 16 || actionType == 32 || actionType == 64 ||
                 actionType == 0x201 || actionType == 0x202 || actionType == 0x203)
             {
-                if (!env.HasBuff(playerIndex, "dmg_bleed") &&
-                    !env.HasBuff(playerIndex, "dmg_burn") &&
-                    !env.HasBuff(playerIndex, "dmg_shock") &&
-                    !env.HasBuff(playerIndex, "armor_break"))
+                bool hasDamageDebuff =
+                    env.HasBuff(playerIndex, "dmg_bleed") || env.HasBuff(playerIndex, "bleed") ||
+                    env.HasBuff(playerIndex, "dmg_burn") || env.HasBuff(playerIndex, "burn") ||
+                    env.HasBuff(playerIndex, "dmg_shock") || env.HasBuff(playerIndex, "shock") ||
+                    env.HasBuff(playerIndex, "dmg_acid") || env.HasBuff(playerIndex, "acid") ||
+                    env.HasBuff(playerIndex, "dmg_poison") || env.HasBuff(playerIndex, "poison");
+                if (!hasDamageDebuff)
                 {
                     env.ApplyBuff(playerIndex, "cliffjumper_clean_special_boost", 6.0f);
                 }
@@ -122,29 +125,27 @@ namespace Tftf.Skills.Bots
             return false;
         }
 
+        // 招牌身先士卒：开局被先击中获 15% 远程射速增益
+        public override bool OnProjectileSpeed(int playerIndex, bool isHeavy, ref float speedMult, ISkillBridge env)
+        {
+            if (playerIndex < 0 || playerIndex >= 2 || !Matches(env.GetBotId(playerIndex))) return false;
+            if (env.HasBuff(playerIndex, "cliffjumper_sig_ranged_speed"))
+            {
+                speedMult *= 1.15f;
+                return true;
+            }
+            return false;
+        }
+
         public override bool OnCritChanceMod(int attackerIndex, int atkLevel, int hitIndex, bool isLastHit, ref float bonus, ISkillBridge env)
         {
             if (attackerIndex < 0 || attackerIndex >= 2 || !Matches(env.GetBotId(attackerIndex))) return false;
-            bool mod = false;
-            if (_sigMode[attackerIndex] == 1 && !_sigWaitingCd[attackerIndex])
-            {
-                bonus += 0.30f;
-                mod = true;
-            }
+            // cliffjumper_sig_first_crit (m=0.30) is already summed natively via crit_rate buff in UnitySkillBridge
             if (atkLevel == 64 && env.IsCurrentHitLast())
             {
                 bonus += 0.60f;
-                mod = true;
+                return true;
             }
-            return mod;
-        }
-
-        public override bool OnTestRoll(SkillTestRollContext ctx, out bool result, ISkillBridge env)
-        {
-            result = false;
-            if (ctx == null || !Matches(ctx.OwnerBotId)) return false;
-            if (ctx.CurrentSpecialIndex == 3 && ctx.CurrentHitIsLast)
-                ctx.Chance += 0.60f;
             return false;
         }
 

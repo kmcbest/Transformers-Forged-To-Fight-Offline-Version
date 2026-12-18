@@ -103,10 +103,11 @@ public sealed class UnitySkillBridge : ISkillBridge
         Instance._lastTickMs = 0;
         _registeredFighters.Clear();
         TftfSkillDispatcher.Shared.ResetFight();
-        // Start with 3 full power bars for Player 0 during autotest/testing convenience
+        TftfMuseumHacks.ResetFightState();
         var p0 = GetFighter(0);
-        if (p0 != null && p0.Attributes != null)
+        if (p0 != null && p0.Attributes != null && TftfMuseumHacks.ShouldStartFullPower())
             p0.ApplyManaGain(p0.Attributes.MaxMana);
+        TftfMuseumHacks.ApplyEnemyAiFreeze(GetFighter(1));
     }
 
     public static void OnTick(PlayerController pc)
@@ -116,6 +117,7 @@ public sealed class UnitySkillBridge : ISkillBridge
         long now = Instance.NowMs();
         if (now - Instance._lastTickMs < 33) return;
         Instance._lastTickMs = now;
+        TftfMuseumHacks.ApplyEnemyAiFreeze(GetFighter(1));
 
         // Drive active power leaks (drain mana per 0.5s tick)
         for (int i = 0; i < 2; i++)
@@ -330,6 +332,7 @@ public sealed class UnitySkillBridge : ISkillBridge
         EnsureRegistered();
         int tp = GetFighterIndex(target);
         if (tp < 0 || amount <= 0f) return amount;
+        if (tp == 0 && TftfMuseumHacks.IsPlayerInvincible()) return 0f;
         float filtered = TftfSkillDispatcher.Shared.FilterDamage(tp, amount);
         return filtered < 0f ? 0f : filtered;
     }
@@ -440,6 +443,7 @@ public sealed class UnitySkillBridge : ISkillBridge
             int spAct = spLevel == 1 ? 16 : (spLevel == 2 ? 32 : 64);
             if (entered)
             {
+                TftfMuseumHacks.ConsumeForcedSpecialLevel(idx);
                 Instance._spHitCount[idx] = 0;
                 Instance._currentAction[idx] = spAct;
                 if (spLevel == 3)
@@ -474,7 +478,7 @@ public sealed class UnitySkillBridge : ISkillBridge
                 Instance._comboLightIdx[idx] = (pc.LightAttackIndex == 0) ? 4 : pc.LightAttackIndex;
             else if (actionType == 2)
                 Instance._comboMediumIdx[idx] = (pc.MediumAttackIndex == 0) ? 2 : pc.MediumAttackIndex;
-            if (actionType == 2) Instance._lastDashMs[idx] = now;
+            if (actionType == 2 && pc != null && pc.IsDashing) Instance._lastDashMs[idx] = now;
             if (actionType == 1 || actionType == 2 || actionType == 4) Instance._lastMeleeMs[idx] = now;
             TftfSkillDispatcher.Shared.NotifyAttackStart(idx, actionType);
         }

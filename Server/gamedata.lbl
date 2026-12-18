@@ -981,8 +981,8 @@ function attack_value(attack_id: text, percent: decimal, mana: decimal, chance: 
 end
 
 public function build_attack_values(): Json
-  intent: build standard Kabam attackValues energy gain table (15, 30, 60, 15 per hit out of 300 per bar)
-  jsonout.json_obj([jsonout.json_pair("Light", attack_value("Light", 0.2, 15.0, 0.5, 1.5, 0.0)), jsonout.json_pair("Medium", attack_value("Medium", 0.4, 30.0, 0.5, 1.5, 0.0)), jsonout.json_pair("Heavy", attack_value("Heavy", 0.8, 60.0, 0.5, 1.5, 0.05)), jsonout.json_pair("Ranged", attack_value("Ranged", 0.2, 15.0, 0.5, 1.5, 0.0))])
+  intent: build standard Kabam attackValues energy gain table for normal and special attacks
+  jsonout.json_obj([jsonout.json_pair("Light", attack_value("Light", 0.2, 15.0, 0.5, 1.5, 0.0)), jsonout.json_pair("Medium", attack_value("Medium", 0.4, 30.0, 0.5, 1.5, 0.0)), jsonout.json_pair("Heavy", attack_value("Heavy", 0.8, 60.0, 0.5, 1.5, 0.05)), jsonout.json_pair("Ranged", attack_value("Ranged", 0.2, 15.0, 0.5, 1.5, 0.0)), jsonout.json_pair("Special1", attack_value("Special1", 1.0, 48.0, 0.5, 1.5, 0.0)), jsonout.json_pair("Special2", attack_value("Special2", 1.0, 96.0, 0.5, 1.5, 0.0)), jsonout.json_pair("Special3", attack_value("Special3", 1.0, 120.0, 0.5, 1.5, 0.0))])
 end
 
 public function build_missions_config(): Json
@@ -3769,23 +3769,50 @@ function base_detail_tail_pairs(bid: text, star: integer): a list of Pair
   [pair_dec("res_crit_rate", 0.0), pair_dec("res_crit_dmg", 0.0), pair_dec("special_bonus", 0.0), pair_dec("proj_bonus", 0.0), pair_dec("cpw", 1.0), pair_dec("class_power", 1.0), pair_dec("armor_pen", 0.0), pair_dec("block_pen", 0.0), pair_text("buff_type", "none"), pair_text("sbuff_type", "none"), jsonout.json_pair("sig_mods", jsonout.json_list(if bid == "SIG_TEST_DISABLED" then [jsonout.json_text("my_test_mod")] else [] end)), jsonout.json_pair("stat_mods", bot_abilities_json(bid)), jsonout.json_pair("buff_mods", jsonout.json_list([])), pair_int("special_attacks", max_special_attacks(bid, star)), pair_bool("user_owned", true), pair_dec("mana_gain", mana_gain_rate()), pair_int("mana_start", diag_mana_start()), jsonout.json_pair("synergyBonuses", jsonout.json_list([])), jsonout.json_pair("pvpb", jsonout.json_obj([]))]
 end
 
-function base_hero_detail(hero: Json): Json
-  intent: build the detail of one requested hero
+public function challenge_hp_multiplier(): decimal
+  intent: read the museum challenge enemy HP multiplier from launcher_settings.json
+  if not is_museum_edition() then return 1.0 end
+  if not file_exists("launcher_settings.json") then return 10.0 end
+  let raw: text = read_file("launcher_settings.json")
+  if not jsonout.is_valid_json(raw) then return 10.0 end
+  let doc: Json = jsonout.parse_json(raw)
+  if not jsonout.obj_has(doc, "challenge_hp_multiplier") then return 10.0 end
+  let v: Json = jsonout.obj_get(doc, "challenge_hp_multiplier")
+  let kind: text = jsonout.type_name(v)
+  let mult: decimal = if kind == "decimal" then jsonout.as_dec(v) else if kind == "int" then to_decimal(jsonout.as_int(v)) else 10.0 end
+  if mult < 1.0 then 1.0 else mult end
+end
+
+function base_hero_detail_scaled(hero: Json, is_challenge: boolean): Json
+  intent: build the detail of one requested hero with optional Karma Six challenge scaling
   let bid: text = hero_bid(hero)
   let rank: integer = hero_int(hero, "rank", 1)
   let level: integer = hero_int(hero, "level", 1)
   let default_sig: integer = if bid == "SIG_TEST_DISABLED" then 1 else if is_museum_edition() then 100 else 0 end
   let sig_lvl: integer = if jsonout.obj_has(hero, "sig_lvl") and not jsonout.is_null(jsonout.obj_get(hero, "sig_lvl")) then jsonout.as_int(jsonout.obj_get(hero, "sig_lvl")) else default_sig end
-  jsonout.json_obj(concat(base_detail_head_pairs_sig(bid, rank, level, sig_lvl, base_stats(bid, rank, level)), base_detail_tail_pairs(bid, roster_entry(bid).star)))
+  let raw_stats: Stats = base_stats(bid, rank, level)
+  let stats: Stats = if is_challenge and is_museum_edition() and rank == 1 then
+    let mult: decimal = challenge_hp_multiplier()
+    let atk_mult: decimal = if mult <= 1.5 then 0.8 else if mult >= 9.0 then 1.25 else 1.0 end
+    Stats { hp: ceil_pos(to_decimal(raw_stats.hp) * mult), atk: ceil_pos(to_decimal(raw_stats.atk) * atk_mult) }
+  else
+    raw_stats
+  end
+  jsonout.json_obj(concat(base_detail_head_pairs_sig(bid, rank, level, sig_lvl, stats), base_detail_tail_pairs(bid, roster_entry(bid).star)))
+end
+
+public function build_base_hero_details_scaled(req_heroes: a list of Json, is_challenge: boolean): Json
+  intent: build the details of every requested hero with optional Karma Six challenge scaling
+  mutable details: a list of Json = []
+  for hero in req_heroes do
+    set details = append(details, base_hero_detail_scaled(hero, is_challenge))
+  end
+  jsonout.json_list(details)
 end
 
 public function build_base_hero_details(req_heroes: a list of Json): Json
   intent: build the details of every requested hero
-  mutable details: a list of Json = []
-  for hero in req_heroes do
-    set details = append(details, base_hero_detail(hero))
-  end
-  jsonout.json_list(details)
+  build_base_hero_details_scaled(req_heroes, false)
 end
 
 public function build_payload_base_hero_detail(bid: text, rank: integer, level: integer): Json

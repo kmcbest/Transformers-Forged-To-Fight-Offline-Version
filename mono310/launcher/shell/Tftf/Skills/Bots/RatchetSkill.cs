@@ -8,6 +8,33 @@ namespace Tftf.Skills.Bots
         public override string BotPrefix { get { return "ratchet_gs_kabam"; } }
         public override string DisplayNameZh { get { return "救护车"; } }
 
+        private readonly long[] _lastDiagMs = new long[2];
+
+        public override void OnFightReset(int playerIndex, ISkillBridge env)
+        {
+            if (playerIndex >= 0 && playerIndex < 2)
+                _lastDiagMs[playerIndex] = 0;
+        }
+
+        private void TryTriggerSelfDiagnosis(int p, ISkillBridge env)
+        {
+            if (p < 0 || p > 1 || !Matches(env.GetBotId(p))) return;
+            long nowMs = env.NowMs();
+            if (_lastDiagMs[p] > 0 && nowMs >= _lastDiagMs[p] && (nowMs - _lastDiagMs[p] < 1000)) return;
+            if (env.GetHpRatio(p) >= 0.50f) return;
+            _lastDiagMs[p] = nowMs;
+            env.ApplyBuff(p, "ratchet_self_diagnosis", 10.0f);
+            env.ApplyBuff(p, "ratchet_self_diag_pwr", 10.0f);
+            env.Log("RATCHET_DIAG: P" + p + " Self Diagnosis (10s HoT + power)");
+        }
+
+        // 完成重击动作（含挥空/被格挡）时若血量 < 50% 触发自我诊断
+        public override void OnAttackEnded(int playerIndex, int attackLevel, ISkillBridge env)
+        {
+            if (attackLevel == 4)
+                TryTriggerSelfDiagnosis(playerIndex, env);
+        }
+
         // Ranged attacks +20% crit chance
         public override bool OnCritChanceMod(int attackerIndex, int atkLevel, int hitIndex, bool isLastHit, ref float bonus, ISkillBridge env)
         {
@@ -68,15 +95,9 @@ namespace Tftf.Skills.Bots
 
             if (!Matches(ctx.AttackerBotId) || ctx.IsBlocked) return;
 
-            // 2. Heavy last hit below 50% HP -> Self Diagnosis
-            if (ctx.IsHeavy && ctx.IsLastHit && env.GetHpRatio(ap) < 0.50f)
-            {
-                env.ApplyBuff(ap, "ratchet_self_diagnosis", 10.0f);
-                env.ApplyBuff(ap, "ratchet_self_diag_pwr", 10.0f);
-                env.Heal(ap, env.GetMaxHp(ap) * 0.10f);
-                env.AddMana(ap, 0.60f);
-                env.Log("RATCHET_DIAG: P" + ap + " Self Diagnosis");
-            }
+            // 2. Heavy last hit below 50% HP -> Self Diagnosis (fallback if OnAttackEnded didn't fire)
+            if (ctx.IsHeavy && ctx.IsLastHit)
+                TryTriggerSelfDiagnosis(ap, env);
 
             // 3. Ranged crit -> 6.5s shock
             if (ctx.IsRanged && ctx.IsCrit)

@@ -1876,6 +1876,26 @@ def apply(assets: Path):
                "\tpublic static int GetBuffId(Buff buff)\n\t{\n\t\treturn (buff == null) ? (-1) : GetBuffId(buff.BuffType, buff.ModType, IsTowerBuff(buff));\n\t}",
                "\tpublic static int GetBuffId(Buff buff)\n\t{\n\t\tif (buff == null) return -1;\n\t\tstring k = ((buff.BuffType == \"passive\" || buff.BuffType == \"buff\" || buff.BuffType == \"debuff\") && !string.IsNullOrEmpty(buff.AppearanceID)) ? buff.AppearanceID : buff.BuffType;\n\t\treturn GetBuffId(k, buff.ModType, IsTowerBuff(buff));\n\t}",
                "P_SKILL6c HudUtil separate passive/buff/debuff icons by AppearanceID")
+    replace_in(firstpass, "EB/Sparx/Hub.cs",
+               "\t\t\t\t\tDebug.Log(\"[SparxHub] System {0} is not connected\", subsystem.Name);",
+               "\t\t\t\t\t// Silenced per-frame boot logcat spam",
+               "P_BOOT1 Hub.cs silence SubSystemConnecting log spam")
+    replace_in(main, "PlayerAttributes.cs",
+               "\t\t\t\tfloat num5 = _attributes.HPMax;",
+               "\t\t\t\tfloat num5 = _attributes.HPMax * TftfMuseumHacks.GetKarmaSixEnemyHpMultiplier(owner);",
+               "P_HACK1 PlayerAttributes Karma Six enemy HP multiplier")
+    replace_in(main, "PlayerAttributes.cs",
+               "\t\tfloat num = Mathf.Clamp01((float)level / (float)NumSpecials);\n\t\treturn _mana != null && level >= 1 && level <= NumSpecials && NormalizedMana >= num;\n\t}\n\n\tpublic bool UseSpecial(int level)\n\t{\n\t\tif (CanUseSpecial(level))\n\t\t{\n\t\t\t_mana.NormalizedAmount -= (float)level / (float)NumSpecials;\n\t\t\treturn true;\n\t\t}\n\t\treturn false;\n\t}",
+               "\t\tfloat num = Mathf.Clamp01((float)level / (float)NumSpecials);\n\t\treturn _mana != null && level >= 1 && level <= NumSpecials && NormalizedMana + 0.0005f >= num;\n\t}\n\n\tpublic bool UseSpecial(int level)\n\t{\n\t\tif (CanUseSpecial(level))\n\t\t{\n\t\t\tfloat nextNorm = Mathf.Max(0f, _mana.NormalizedAmount - (float)level / (float)NumSpecials);\n\t\t\tfloat bars = nextNorm * (float)NumSpecials;\n\t\t\tfloat nearest = Mathf.Round(bars);\n\t\t\tif (Mathf.Abs(bars - nearest) < 0.002f) nextNorm = nearest / (float)NumSpecials;\n\t\t\t_mana.NormalizedAmount = nextNorm;\n\t\t\treturn true;\n\t\t}\n\t\treturn false;\n\t}",
+               "P_HACK4 PlayerAttributes float precision snap for selective SP1/SP2 mana deduction")
+    replace_in(main, "HudSpecialMeter.cs",
+               "\tprivate void OnSpecialButtonPressed(GameObject sender, bool pressed)\n\t{\n\t\tif (pressed)\n\t\t{\n\t\t\tif (OnSpecialButtonClicked != null)\n\t\t\t{\n\t\t\t\tOnSpecialButtonClicked();\n\t\t\t}\n\t\t\treturn;",
+               "\tprivate void OnSpecialButtonPressed(GameObject sender, bool pressed)\n\t{\n\t\tif (TftfMuseumHacks.HandleSpecialButtonPress(pressed, () => { if (OnSpecialButtonClicked != null) OnSpecialButtonClicked(); })) return;\n\t\tif (pressed)\n\t\t{\n\t\t\tif (OnSpecialButtonClicked != null)\n\t\t\t{\n\t\t\t\tOnSpecialButtonClicked();\n\t\t\t}\n\t\t\treturn;",
+               "P_HACK2 HudSpecialMeter selective special swipe gesture")
+    replace_in(main, "PlayerController.cs",
+               "\tpublic int GetHighestAvailableSpecialAttack()\n\t{\n\t\treturn (Attributes != null) ? Attributes.HighestAvailableSpecial() : 0;\n\t}",
+               "\tpublic int GetHighestAvailableSpecialAttack()\n\t{\n\t\tint h = (Attributes != null) ? Attributes.HighestAvailableSpecial() : 0;\n\t\treturn TftfMuseumHacks.ResolveSpecialLevel(this, h);\n\t}",
+               "P_HACK3 PlayerController selective special level override")
     replace_in(main, "PlayerBlockState.cs",
                "\tpublic override void OnEnter(object initArgs)\n\t{\n\t\tbase.OnEnter(initArgs);",
                "\tpublic override void OnEnter(object initArgs)\n\t{\n\t\tbase.OnEnter(initArgs);\n\t\tUnitySkillBridge.OnBlockState(base.StateMachine, true);",

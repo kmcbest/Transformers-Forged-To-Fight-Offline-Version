@@ -125,8 +125,8 @@ namespace Tftf.Skills.Bots
 
             CancelBlockCharge(playerIndex, "attack start", env);
 
-            // 前冲时 100% 获得 1 层 +24% 近战增益 (max 10 层)
-            if (actionType == 2 || (actionType == 32 && (!env.IsInMeleeRange(playerIndex) || !env.IsInCombo(playerIndex))))
+            // 仅真正远距前冲起手 (IsDashing == true) 100% 获得 1 层 +24% 近战增益，排除近距离 M1 与连击 M2
+            if (actionType == 2 && env.IsDashing(playerIndex) && !env.IsInCombo(playerIndex))
             {
                 long nowMs = env.NowMs();
                 if (nowMs >= _lastDashMs[playerIndex] &&

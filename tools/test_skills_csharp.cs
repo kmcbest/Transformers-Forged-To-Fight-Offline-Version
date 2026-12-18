@@ -262,12 +262,12 @@ static class Program
             "Blaster: defending Interference -20% ranged, Shield grants Unstoppable & 17% basic repair");
 
         env.UnstopMs[0] = 0;
-        env.Rng.Enqueue(0.10f); // <0.40 repair on special
-        var inSp = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 1 };
+        env.Rng.Enqueue(0.10f); // <0.40 repair on ranged special
+        var inSp = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 1, IsRanged = true };
         disp.NotifyHitConnected(inSp);
-        Assert(Math.Abs(inSp.ModifiedDamage - 100f) < 0.01f && env.UnstopMs[0] == 600 &&
+        Assert(Math.Abs(inSp.ModifiedDamage - 80f) < 0.01f && env.UnstopMs[0] == 600 &&
                env.HasBuff(0, "blaster_sig_repair_special") && Math.Abs(env.Hp[0] - 602f) < 0.01f,
-            "Blaster: defending Shield on incoming SP grants Unstoppable & 34% special repair");
+            "Blaster: defending Shield on incoming ranged SP grants Unstoppable & 34% special repair");
     }
 
     static void TestChromiaSkill()
@@ -436,13 +436,12 @@ static class Program
         disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], ModifiedDamage = 70f });
         Assert(Math.Abs(env.Hp[0] - 580f) < 0.01f, "Ratchet: damage <= 8% max HP does not trigger Emergency Repair");
 
-        // 4. Heavy last hit below 50% HP -> Self Diagnosis (+10% HP, +0.60 mana, buffs)
+        // 4. Heavy action ended below 50% HP -> Self Diagnosis (10s HoT + power buffs only, no instant double heal)
         env.Hp[0] = 400f;
         env.Mana[0] = 0f;
-        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsHeavy = true, IsLastHit = true });
-        Assert(env.HasBuff(0, "ratchet_self_diagnosis") && env.HasBuff(0, "ratchet_self_diag_pwr") &&
-               Math.Abs(env.Hp[0] - 500f) < 0.01f && Math.Abs(env.Mana[0] - 0.60f) < 0.001f,
-            "Ratchet: Heavy last hit <50% HP triggers Self Diagnosis (+10% HP, +0.60 mana)");
+        disp.NotifyAttackEnded(0, 4);
+        Assert(env.HasBuff(0, "ratchet_self_diagnosis") && env.HasBuff(0, "ratchet_self_diag_pwr"),
+            "Ratchet: Heavy completion <50% HP triggers Self Diagnosis buffs");
 
         // 5. Ranged crit -> 6.5s shock; SP3 last hit -> 4.0s shock
         disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true, IsCrit = true });
@@ -900,14 +899,14 @@ static class Program
                    Math.Abs(env.Mana[1] - 1.41f) < 0.001f && env.HasBuff(1, "cheetor_sp3_power_burn"),
                 "Cheetor: SP3 scales by opponent missing mana, applies power lock, and burns 3% mana");
 
-            // 8. Signature Feral Strike: filling mana bar activates buff; +40% crit, 100% armor pen, anti-evade, 25% melee evade, ability lock, evade callout
+            // 8. Signature Feral Strike: filling mana bar activates buff + opponent red E92A anti-evade icon
             env.Mana[0] = 1.0f;
             disp.Tick(3200);
-            Assert(env.HasBuff(0, "cheetor_signature_feral_strike"),
-                "Cheetor: Filling 1 mana bar activates Feral Strike");
+            Assert(env.HasBuff(0, "cheetor_signature_feral_strike") && env.HasBuff(1, "cheetor_feral_anti_evade"),
+                "Cheetor: Filling 1 mana bar activates Feral Strike & opponent anti-evade icon");
 
             float critBonus = disp.GetCritChanceBonus(0, 1, 0, false);
-            Assert(Math.Abs(critBonus - 0.40f) < 0.001f, "Cheetor: Feral Strike adds +40% crit chance");
+            Assert(Math.Abs(critBonus - 0.00f) < 0.001f, "Cheetor: Feral Strike crit comes natively from crit_rate buff (no double add)");
 
             var feralHit = new SkillHitContext
             {
@@ -1703,10 +1702,16 @@ static class Program
             disp.Bridge = env;
             disp.ResetFight();
 
-            // 1. Dash purify: 70% purifies 1 debuff on actionType 2/32
+            // 1. Dash purify: only true ranged Dash (Dashing=true), close M1 / M2 (Dashing=false) must NOT trigger
             env.ApplyBuff(0, "dmg_bleed", 5.0f);
+            env.Dashing[0] = false;
+            disp.NotifyAttackStart(0, 2);
+            Assert(env.HasBuff(0, "dmg_bleed") && !env.HasBuff(0, "rodimus_dash_purify"),
+                "Rodimus: close M1/M2 (Dashing=false) does NOT trigger dash purify");
+            env.Dashing[0] = true;
             env.Rng.Enqueue(0.50f);
             disp.NotifyAttackStart(0, 2);
+            env.Dashing[0] = false;
             Assert(!env.HasBuff(0, "dmg_bleed") && env.HasBuff(0, "rodimus_dash_purify"),
                 "Rodimus: dash purify cleanses 1 debuff at 70% roll");
 
@@ -1917,37 +1922,31 @@ static class Program
             disp.Bridge = env;
             disp.ResetFight();
 
-            // 1. 觉醒技“我真酷！”：主动闪避叠加，M1/M2 必暴击 + 不可规避，命中后消耗
+            // 1. 觉醒技“我真酷！”：主动避开对手特殊技获 140% 暴伤与对手侧 100% 规避克制(8s)，SP 期间暂停并在结束后消耗
             env.TimeMs = 2000;
-            env.LastSidestepMs[0] = 1850;
-            disp.NotifyAttackEnded(new SkillAttackEndContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], EventId = 101, AttackLevel = 1, IsMissed = true });
-            Assert(env.CountBuffs(0, "sideswipe_cin_sig_cool") == 1, "MovieSideswipe: active dodge grants 1 stack of sideswipe_cin_sig_cool");
+            disp.NotifySpecialState(1, 1, true);
+            disp.NotifyDodgeEnter(0, true);
+            Assert(env.CountBuffs(0, "sideswipe_cin_sig_cool") == 1 && env.HasBuff(1, "sideswipe_cin_sig_anti_evade"),
+                "MovieSideswipe: active dodge vs opponent SP grants sideswipe_cin_sig_cool & opponent anti-evade");
 
-            env.CurrentAction[0] = 2;
-            env.ComboMediumIdx[0] = 1;
             bool evade;
             bool antiCool = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 1, BotId = env.BotIds[1], IsRanged = false }, out evade);
-            float coolCritBonus = disp.GetCritChanceBonus(0, 2, 0, false);
-            Assert(antiCool && !evade && Math.Abs(coolCritBonus - 1.00f) < 0.01f,
-                "MovieSideswipe: I'm So Cool makes Medium un-evadable and +100% crit");
+            Assert(antiCool && !evade,
+                "MovieSideswipe: I'm So Cool grants 100% anti-evade");
 
-            var m1Hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], ActionType = 2, IsCrit = true };
-            disp.NotifyHitConnected(m1Hit);
-            Assert(!env.HasBuff(0, "sideswipe_cin_sig_cool"), "MovieSideswipe: unblocked Medium hit consumes sideswipe_cin_sig_cool");
+            disp.NotifySpecialState(0, 1, true);
+            Assert(env.HasBuff(0, "sideswipe_cin_sig_cool"), "MovieSideswipe: SP pauses I'm So Cool during SP");
+            disp.NotifySpecialState(0, 1, false);
+            Assert(!env.HasBuff(0, "sideswipe_cin_sig_cool") && !env.HasBuff(1, "sideswipe_cin_sig_anti_evade"),
+                "MovieSideswipe: exiting SP consumes held I'm So Cool");
 
-            // 2. 被动 L4 / M2 终结爆发：不可规避、+100% 暴击率、+180% 暴击伤害直接结算
+            // 2. 被动 L4 / M2 必定暴击
             env.CurrentAction[0] = 1;
             env.ComboMediumIdx[0] = 0;
             env.ComboLightIdx[0] = 4;
-            bool antiL4 = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 1, BotId = env.BotIds[1], IsRanged = false }, out evade);
             float l4CritBonus = disp.GetCritChanceBonus(0, 1, 3, true);
-            Assert(antiL4 && !evade && Math.Abs(l4CritBonus - 1.00f) < 0.01f,
-                "MovieSideswipe: L4 finisher is un-evadable and +100% crit");
-
-            var l4Hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], ActionType = 1, HitIndex = 3, BaseDamage = 150f, ModifiedDamage = 150f, IsCrit = true };
-            env.Rng.Enqueue(0.90f); // skip passive bleed roll
-            disp.NotifyHitConnected(l4Hit);
-            Assert(Math.Abs(l4Hit.ModifiedDamage - 330f) < 0.1f, "MovieSideswipe: L4 crit scales 150 (1.5x) -> 330 (3.3x)");
+            Assert(Math.Abs(l4CritBonus - 1.00f) < 0.01f,
+                "MovieSideswipe: L4 finisher is +100% crit");
 
             // 3. 前冲/重击 35% 穿透远程，未穿透则 100% 规避并挂载 Callout
             env.ComboLightIdx[0] = 0;
@@ -1967,40 +1966,37 @@ static class Program
             Assert(notPierced && evadedRanged && evade && env.HasBuff(0, "sideswipe_cin_ranged_evade_callout") && env.HasBuff(0, "gp_evade_callout"),
                 "MovieSideswipe: roll 0.80 >= 0.35 triggers 100% ranged evade + callout");
 
-            // 4. 近战暴击 45% 流血 + 对流血目标 +24% 暴击几率同步
+            // 4. 近战暴击 45% 流血 + 对流血目标 +75% 暴伤黄图标 & -75% 规避红图标
             env.HeavyAttacking[0] = false;
             env.Buffs[0].Clear();
             env.Rng.Enqueue(0.20f);
             disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], ActionType = 1, HitIndex = 0, IsMelee = true, IsCrit = true });
-            Assert(env.HasBuff(1, "sideswipe_cin_crit_bleed") && env.HasBuff(0, "sideswipe_cin_bleed_crit_rate"),
-                "MovieSideswipe: melee crit inflicts bleed and syncs +24% crit rate buff");
+            Assert(env.HasBuff(1, "sideswipe_cin_crit_bleed") && env.HasBuff(0, "sideswipe_cin_bleed_crit_dmg") && env.HasBuff(1, "sideswipe_cin_anti_evade_passive"),
+                "MovieSideswipe: melee crit inflicts bleed and syncs +75% crit dmg & -75% evade debuff");
 
             env.ConsumeBuff(1, "sideswipe_cin_crit_bleed", 99);
             disp.Tick(3600);
-            Assert(!env.HasBuff(0, "sideswipe_cin_bleed_crit_rate"),
-                "MovieSideswipe: bleed ending removes +24% crit rate buff on tick");
+            Assert(!env.HasBuff(0, "sideswipe_cin_bleed_crit_dmg") && !env.HasBuff(1, "sideswipe_cin_anti_evade_passive"),
+                "MovieSideswipe: bleed ending removes bleed crit dmg & anti-evade debuff on tick");
 
-            // 5. SP1 / SP2 / SP3：SP暴伤与反规避进出、SP1驱散护甲+暴击流血、SP2暴击流血、SP3史诗流血
-            disp.NotifySpecialState(0, 1, true);
-            bool spAntiEvade = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 1, BotId = env.BotIds[1], IsRanged = false }, out evade);
-            Assert(env.HasBuff(0, "sideswipe_cin_sp_crit_dmg") && env.HasBuff(0, "sideswipe_cin_sp_anti_evade") && spAntiEvade && !evade,
-                "MovieSideswipe: SP1 grants +75% crit dmg & anti-evade");
+            // 5. SP1 / SP2 / SP3：SP1末击必暴+流血、SP2暴击流血、SP3前段60%流血+末击必暴史诗流血
+            float sp1Crit = disp.GetCritChanceBonus(0, 16, 1, true);
+            float sp3Crit = disp.GetCritChanceBonus(0, 64, 5, true);
+            Assert(Math.Abs(sp1Crit - 1.00f) < 0.01f && Math.Abs(sp3Crit - 1.00f) < 0.01f,
+                "MovieSideswipe: SP1 and SP3 last hit grant +100% crit");
 
-            env.ApplyBuff(1, "armor_up", 5.0f);
-            env.Rng.Enqueue(0.50f); // < 0.85 nullify
             disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, IsLastHit = true, IsCrit = true });
-            Assert(!env.HasBuff(1, "armor_up") && env.HasBuff(1, "sideswipe_cin_sp1_bleed"),
-                "MovieSideswipe: SP1 last hit dispels armor and crit inflicts SP1 bleed");
-
-            disp.NotifySpecialState(0, 1, false);
-            Assert(!env.HasBuff(0, "sideswipe_cin_sp_crit_dmg") && !env.HasBuff(0, "sideswipe_cin_sp_anti_evade"),
-                "MovieSideswipe: exiting SP1 clears SP crit dmg and anti-evade");
+            Assert(env.HasBuff(1, "sideswipe_cin_sp1_bleed"),
+                "MovieSideswipe: SP1 last hit inflicts SP1 bleed");
 
             disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, IsCrit = true });
             Assert(env.HasBuff(1, "sideswipe_cin_sp2_bleed"), "MovieSideswipe: SP2 crit inflicts SP2 bleed");
 
+            env.Rng.Enqueue(0.30f); // < 0.60 SP3 non-last bleed
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3, IsLastHit = false });
             disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3, IsLastHit = true });
-            Assert(env.HasBuff(1, "sideswipe_cin_sp3_bleed"), "MovieSideswipe: SP3 last hit inflicts epic bleed");
+            Assert(env.HasBuff(1, "sideswipe_cin_sp3_hit_bleed") && env.HasBuff(1, "sideswipe_cin_sp3_bleed"),
+                "MovieSideswipe: SP3 non-last inflicts 60% bleed and last hit inflicts epic bleed");
         }
 
         static void TestUltraMagnusSkill()
@@ -3119,8 +3115,13 @@ static class Program
             disp.NotifyHitConnected(incoming);
             Assert(Math.Abs(incoming.ModifiedDamage - 90f) < 0.01f, "Tantrum: innate armor reduces incoming damage by 10%");
 
-            // 2. Dash grants melee buff (+24% non-ranged damage, ranged unaffected)
+            // 2. Dash grants melee buff (+24% non-ranged damage, ranged unaffected); close M1/M2 must NOT trigger
+            env.Dashing[0] = false;
             disp.NotifyAttackStart(0, 2);
+            Assert(env.CountBuffs(0, "tantrum_dash_melee_buff") == 0, "Tantrum: close M1/M2 (Dashing=false) does NOT grant dash melee buff");
+            env.Dashing[0] = true;
+            disp.NotifyAttackStart(0, 2);
+            env.Dashing[0] = false;
             Assert(env.CountBuffs(0, "tantrum_dash_melee_buff") == 1, "Tantrum: dash grants 1 melee buff");
             var meleeHit = new SkillHitContext
             {
@@ -3159,10 +3160,12 @@ static class Program
 
             // 5. Signature Frenzy on every 3rd melee gain: purifies DOTs, +70% crit, blocks new damaging debuffs
             env.ApplyBuff(0, "dmg_bleed", 5.0f);
+            env.Dashing[0] = true;
             env.TimeMs += 600; disp.NotifyAttackStart(0, 2);
             env.TimeMs += 600; disp.NotifyAttackStart(0, 2);
             env.Rng.Enqueue(0.90f); // skip 20% unstop for determinism
             env.TimeMs += 600; disp.NotifyAttackStart(0, 2);
+            env.Dashing[0] = false;
             Assert(env.HasBuff(0, "tantrum_sig_frenzy") && !env.HasBuff(0, "dmg_bleed"),
                 "Tantrum: 3rd melee stack triggers Frenzy and purifies damaging debuffs");
             Assert(Math.Abs(disp.GetCritChanceBonus(0, 1, 0, false) - 0.70f) < 0.01f,
@@ -3376,6 +3379,15 @@ static class Program
         env.BotIds[1] = "optimusprime_cin_tf";
         disp.Bridge = env;
         disp.ResetFight();
+
+        // 5b. Dash Unstoppable negative/positive gate: close M1 & combo M2 (Dashing=false) must NOT trigger; ranged Dash (Dashing=true) MUST trigger
+        env.Dashing[0] = false;
+        disp.NotifyAttackStart(0, 2);
+        Assert(!env.HasBuff(0, "motormaster_dash_unstoppable"), "Motormaster: close M1/M2 (Dashing=false) does NOT grant dash unstoppable");
+        env.Dashing[0] = true;
+        disp.NotifyAttackStart(0, 2);
+        env.Dashing[0] = false;
+        Assert(env.HasBuff(0, "motormaster_dash_unstoppable"), "Motormaster: ranged Dash (Dashing=true) grants dash unstoppable");
 
         // 6. King of the Road: missing 60% HP -> 3 stacks -> +180% melee dmg
         env.Hp[0] = 400f; // 40% HP -> 60% missing -> 3 stacks

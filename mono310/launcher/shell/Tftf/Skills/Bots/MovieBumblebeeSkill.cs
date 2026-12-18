@@ -113,7 +113,7 @@ namespace Tftf.Skills.Bots
                 long lastBack = env.GetLastBackdashMs(beeIdx);
                 long lastSide = env.GetLastSidestepMs(beeIdx);
 
-                if (actionType == 2 && lastSide > 0 && nowMs >= lastSide && (nowMs - lastSide <= 650))
+                if (actionType == 2 && env.IsDashing(attackerIndex) && lastSide > 0 && nowMs >= lastSide && (nowMs - lastSide <= 650))
                 {
                     GrantAlacrityAtk(beeIdx, env);
                     return;

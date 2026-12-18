@@ -9,6 +9,45 @@ namespace Tftf.Skills.Bots
         public override string DisplayNameZh { get { return "录音机"; } }
 
         private const int AmpMax = 10;
+        private readonly int[] _bonusShockTicks = new int[2];
+        private readonly float[] _bonusShockTickDmg = new float[2];
+        private readonly long[] _nextBonusShockMs = new long[2];
+
+        public override void OnFightReset(int playerIndex, ISkillBridge env)
+        {
+            if (playerIndex >= 0 && playerIndex < 2)
+            {
+                _bonusShockTicks[playerIndex] = 0;
+                _bonusShockTickDmg[playerIndex] = 0f;
+                _nextBonusShockMs[playerIndex] = 0;
+            }
+        }
+
+        public override void OnSimulationTick(long nowMs, ISkillBridge env)
+        {
+            for (int tp = 0; tp < 2; tp++)
+            {
+                if (_bonusShockTicks[tp] > 0 && nowMs >= _nextBonusShockMs[tp])
+                {
+                    _bonusShockTicks[tp]--;
+                    _nextBonusShockMs[tp] = nowMs + 1000;
+                    if (_bonusShockTickDmg[tp] > 0.1f)
+                        env.DealDamage(tp, _bonusShockTickDmg[tp]);
+                }
+            }
+        }
+
+        // 干扰: 降低对手 50% 射速
+        public override bool OnProjectileSpeed(int playerIndex, bool isHeavy, ref float speedMult, ISkillBridge env)
+        {
+            if (playerIndex < 0 || playerIndex > 1) return false;
+            if (env.HasBuff(playerIndex, "blaster_interference"))
+            {
+                speedMult *= 0.50f;
+                return true;
+            }
+            return false;
+        }
 
         private static int AmpStacks(int p, ISkillBridge env)
         {
@@ -41,12 +80,14 @@ namespace Tftf.Skills.Bots
             if (entered)
             {
                 env.ApplyBuff(playerIndex, "blaster_block_shield", 30.0f);
+                env.ApplyBuff(playerIndex, "blaster_sig_absorb_dr", 30.0f);
             }
             else
             {
                 int amp = AmpStacks(playerIndex, env);
                 float dur = 0.5f + 0.25f * (float)amp;
                 env.ApplyBuff(playerIndex, "blaster_block_shield", dur);
+                env.ApplyBuff(playerIndex, "blaster_sig_absorb_dr", dur);
                 env.Log("BLASTER_SHIELD: P" + playerIndex + " released block -> shield " + dur + "s (amp=" + amp + ")");
             }
         }
@@ -74,10 +115,19 @@ namespace Tftf.Skills.Bots
                     env.Log("BLASTER_INTERFERENCE: P" + ap + " -> P" + tp);
                 }
 
-                // 震击: heavy hit 100% 5s
+                // 震击: heavy hit 100% 5s (30% ATK) + 每层放大充能 +20% 震击伤害
                 if (!ctx.IsBlocked && ctx.IsHeavy)
                 {
                     env.ApplyBuff(tp, "blaster_heavy_shock", 5.0f);
+                    if (amp > 0)
+                    {
+                        float atk = env.GetAttack(ap);
+                        if (atk <= 0f) atk = 3000f;
+                        float extraTotal = atk * 0.30f * (0.20f * (float)amp);
+                        _bonusShockTicks[tp] = 5;
+                        _bonusShockTickDmg[tp] = extraTotal / 5.0f;
+                        _nextBonusShockMs[tp] = env.NowMs() + 1000;
+                    }
                     env.Log("BLASTER_HEAVY: P" + ap + " shocked P" + tp + " (amp=" + amp + ")");
                 }
                 return;
@@ -94,7 +144,7 @@ namespace Tftf.Skills.Bots
                 bool hasShield = env.HasBuff(tp, "blaster_block_shield") ||
                                  env.HasBuff(tp, "blaster_sig_absorb_dr") ||
                                  env.HasBuff(tp, "armor_up");
-                if (hasShield && (ctx.IsRanged || ctx.SpecialIndex > 0))
+                if (hasShield && ctx.IsRanged)
                 {
                     env.SetUnstoppable(tp, 600);
                     env.ApplyBuff(tp, "blaster_sig_absorb_unstoppable", 0.6f);
@@ -111,7 +161,7 @@ namespace Tftf.Skills.Bots
                             env.Heal(tp, atk * 0.17f);
                             env.ApplyBuff(tp, "blaster_sig_repair_basic", 0.5f);
                         }
-                        env.Log("BLASTER_SIG: P" + tp + " Absorption Shield repaired on incoming hit");
+                        env.Log("BLASTER_SIG: P" + tp + " Absorption Shield repaired on incoming ranged hit");
                     }
                 }
             }

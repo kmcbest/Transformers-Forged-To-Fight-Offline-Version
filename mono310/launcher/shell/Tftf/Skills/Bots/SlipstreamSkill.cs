@@ -46,10 +46,39 @@ namespace Tftf.Skills.Bots
         {
             if (playerIndex >= 0 && playerIndex < 2 && env.HasBuff(playerIndex, "slipstream_power_drain"))
             {
-                mult = 0.70f;
+                mult *= 0.70f;
                 return true;
             }
             return false;
+        }
+
+        // 背刺暴击抗性减益: 相当于滑流暴击率提升 20%
+        public override bool OnCritChanceMod(int attackerIndex, int atkLevel, int hitIndex, bool isLastHit, ref float bonus, ISkillBridge env)
+        {
+            if (attackerIndex < 0 || attackerIndex >= 2 || !Matches(env.GetBotId(attackerIndex))) return false;
+            int opp = 1 - attackerIndex;
+            if (env.HasBuff(opp, "slipstream_crit_resist_down"))
+            {
+                bonus += 0.20f;
+                return true;
+            }
+            return false;
+        }
+
+        // 背刺逆火: 对手释放特殊技时受到滑流 100% ATK 即时伤害并移除逆火
+        public override void OnOpponentSpecialState(int oppIndex, int spLevel, bool entered, ISkillBridge env)
+        {
+            if (!entered || spLevel < 1 || spLevel > 3 || oppIndex < 0 || oppIndex > 1) return;
+            int self = 1 - oppIndex;
+            if (!Matches(env.GetBotId(self))) return;
+            if (env.HasBuff(oppIndex, "slipstream_backfire"))
+            {
+                float atk = env.GetAttack(self);
+                if (atk <= 0f) atk = 3000f;
+                env.ConsumeBuff(oppIndex, "slipstream_backfire", 99);
+                env.DealDamage(oppIndex, atk);
+                env.Log(string.Format("SLIPSTREAM_BACKFIRE: P{0} cast SP{1} -> took {2:F0} dmg", oppIndex, spLevel, atk));
+            }
         }
 
         public override void OnSimulationTick(long nowMs, ISkillBridge env)
@@ -100,8 +129,10 @@ namespace Tftf.Skills.Bots
             int ap = ctx.AttackerIndex;
             int tp = ctx.TargetIndex;
 
-            if (env.HasBuff(ap, "slipstream_ranged_atk_buff") && ctx.IsRanged)
+            if (env.HasBuff(ap, "slipstream_ranged_atk_buff"))
                 ctx.ModifiedDamage *= 1.20f;
+
+            if (ctx.IsBlocked) return;
 
             if (ctx.IsHeavy)
             {
@@ -121,20 +152,14 @@ namespace Tftf.Skills.Bots
 
             if (ctx.IsCrit)
             {
-                bool selfDot = env.HasBuff(ap, "dmg_bleed") || env.HasBuff(ap, "bleed") ||
-                               env.HasBuff(ap, "dmg_shock") || env.HasBuff(ap, "shock") ||
-                               env.HasBuff(ap, "dmg_burn") || env.HasBuff(ap, "burn");
-                if (!selfDot)
+                float oppMana = env.GetMana(tp);
+                float bsChance = Math.Min(0.96f, 0.60f + 0.12f * oppMana);
+                if (env.RandomFloat() < bsChance)
                 {
-                    float oppMana = env.GetMana(tp);
-                    float bsChance = Math.Min(0.96f, 0.60f + 0.12f * oppMana);
-                    if (env.RandomFloat() < bsChance)
-                    {
-                        env.ApplyBuff(tp, "slipstream_backstab", 0.5f);
-                        _backstabPending[tp] = true;
-                        _backstabResolveMs[tp] = nowMs + 500;
-                        _backstabSourceP[tp] = ap;
-                    }
+                    env.ApplyBuff(tp, "slipstream_backstab", 0.5f);
+                    _backstabPending[tp] = true;
+                    _backstabResolveMs[tp] = nowMs + 500;
+                    _backstabSourceP[tp] = ap;
                 }
             }
 

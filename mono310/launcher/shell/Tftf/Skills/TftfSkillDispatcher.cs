@@ -360,8 +360,9 @@ namespace Tftf.Skills
             float mult = 1.0f;
             if (Bridge == null) return mult;
             string bid = Bridge.GetBotId(playerIndex);
+            string oppBid = Bridge.GetBotId(1 - playerIndex);
             for (int i = 0; i < _handlers.Count; i++)
-                if (_handlers[i].Matches(bid))
+                if (_handlers[i].Matches(bid) || _handlers[i].Matches(oppBid))
                     _handlers[i].OnProjectileSpeed(playerIndex, isHeavy, ref mult, Bridge);
             return mult;
         }

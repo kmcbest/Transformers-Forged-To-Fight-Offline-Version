@@ -42,14 +42,7 @@ namespace Tftf.Skills.Bots
 
         public override bool OnCritChanceMod(int attackerIndex, int atkLevel, int hitIndex, bool isLastHit, ref float bonus, ISkillBridge env)
         {
-            if (attackerIndex < 0 || attackerIndex >= 2) return false;
-            if (!Matches(env.GetBotId(attackerIndex))) return false;
-
-            if (env.HasBuff(attackerIndex, "cheetor_signature_feral_strike"))
-            {
-                bonus += 0.40f;
-                return true;
-            }
+            // cheetor_signature_feral_strike is a native crit_rate (m=0.4) buff already summed by UnitySkillBridge.GetCritChanceBonus
             return false;
         }
 
@@ -121,12 +114,12 @@ namespace Tftf.Skills.Bots
                 ctx.ArmorPenetration = 1.0f;
             }
 
-            // 4. SP1：阻止修复与收招 100% 流血 8 秒 (100% ATK)
+            // 4. SP1：阻止修复随流血存在 + 收招 100% 流血 8 秒 (100% ATK)
             if (ctx.SpecialIndex == 1 && ctx.IsLastHit)
             {
                 env.ApplyBuff(tp, "cheetor_sp1_bleed", 8.0f);
-                env.ApplyBuff(tp, "cheetor_sp1_heal_block", 8.0f);
-                env.Log("CHEETOR_SP1: P" + ap + " applied heal block and 8s bleed on P" + tp);
+                env.ApplyBuff(tp, "cheetor_sp1_heal_block", -1.0f);
+                env.Log("CHEETOR_SP1: P" + ap + " applied bleed-bound heal block and 8s bleed on P" + tp);
             }
 
             // 5. SP2：对手能量越少伤害越高 (最高 +50%)，获得 12 秒 +50% 能量功率
@@ -228,7 +221,7 @@ namespace Tftf.Skills.Bots
                 }
             }
 
-            // 2. 野生突击期间：对手无法触发任何技能（豁免引擎底层 gp_*/gb_*/sp_callout_*/sp_ui_*）
+            // 2. 野生突击期间：对手无法触发任何技能（无法给自己得增益，也无法给黄豹施加减益）
             if (ctx.ModifierId.StartsWith("gp_", StringComparison.Ordinal) ||
                 ctx.ModifierId.StartsWith("gb_", StringComparison.Ordinal) ||
                 ctx.ModifierId.StartsWith("sp_callout_", StringComparison.Ordinal) ||
@@ -244,6 +237,16 @@ namespace Tftf.Skills.Bots
             {
                 ctx.AllowApplication = false;
                 env.Log(string.Format("CHEETOR_FERAL: Suppressed opponent buff '{0}'", ctx.ModifierId));
+                return true;
+            }
+
+            if (Matches(targetBotId) &&
+                env.HasBuff(ctx.TargetPlayerIndex, "cheetor_signature_feral_strike") &&
+                ctx.ModifierId.IndexOf("cheetor_", StringComparison.Ordinal) < 0)
+            {
+                ctx.AllowApplication = false;
+                env.Log(string.Format("CHEETOR_FERAL: Blocked opponent debuff '{0}' on Cheetor P{1}",
+                    ctx.ModifierId, ctx.TargetPlayerIndex));
                 return true;
             }
 
@@ -282,10 +285,15 @@ namespace Tftf.Skills.Bots
                     if (curBars > lastBars && curBars >= 1)
                     {
                         env.ApplyBuff(p, "cheetor_signature_feral_strike", 4.0f);
+                        env.ApplyBuff(opp, "cheetor_feral_anti_evade", 4.0f);
                         env.Overlay(string.Format("[{0}] 觉醒技！野生突击激活4秒！",
                             p == 0 ? "黄豹" : "敌方黄豹"));
                         env.Log(string.Format("CHEETOR_FERAL_STRIKE: P{0} filled bar ({1} -> {2}) -> Feral Strike 4.0s",
                             p, lastBars, curBars));
+                    }
+                    else if (!env.HasBuff(p, "cheetor_signature_feral_strike") && env.HasBuff(opp, "cheetor_feral_anti_evade"))
+                    {
+                        env.ConsumeBuff(opp, "cheetor_feral_anti_evade", 99);
                     }
                     _lastRecordedMana[p] = curMana;
                 }

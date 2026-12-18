@@ -160,7 +160,7 @@ namespace Tftf.Skills.Bots
 
         public override void OnAttackStart(int playerIndex, int actionType, ISkillBridge env)
         {
-            if (actionType == 2 || actionType == 32)
+            if (actionType == 2 && env.IsDashing(playerIndex) && !env.IsInCombo(playerIndex))
                 TryDashPurify(playerIndex, env);
         }
 

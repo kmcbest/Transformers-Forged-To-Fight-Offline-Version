@@ -15,7 +15,13 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
 REPO = Path(__file__).resolve().parent.parent
-WORK = REPO / "build" / "standalone_work"
+PAYLOAD_DIR = REPO / "build" / "standalone_work" / "output"
+_NVME_CACHE = Path(r"C:\tftf_nvme_cache")
+WORK = (
+    Path(os.environ["TFTF_STANDALONE_WORK"])
+    if os.environ.get("TFTF_STANDALONE_WORK")
+    else (_NVME_CACHE / "standalone_work" if _NVME_CACHE.exists() else (REPO / "build" / "standalone_work"))
+)
 def _first_existing(*candidates) -> Path:
     for p in candidates:
         if p is not None and p.exists():
@@ -269,16 +275,19 @@ def patch_il2cpp_120fps(data: bytes) -> bytes:
 
 def build_apk(new_dex: Path):
     t0 = time.time()
+    WORK.mkdir(parents=True, exist_ok=True)
+    OUT_APK.parent.mkdir(parents=True, exist_ok=True)
     unsigned_apk = WORK / "unsigned.apk"
     aligned_apk = WORK / "aligned.apk"
-    for p in (unsigned_apk, aligned_apk, OUT_APK):
+    signed_apk = WORK / "signed.apk"
+    for p in (unsigned_apk, aligned_apk, signed_apk, OUT_APK):
         if p.exists():
             p.unlink()
 
-    payload_tftf = WORK / "output" / "tftf"
-    payload_odr = WORK / "output" / "odr_cache"
+    payload_tftf = PAYLOAD_DIR / "tftf"
+    payload_odr = PAYLOAD_DIR / "odr_cache"
 
-    print("Packing base 1.0 APK + embedded 679 MB payload...")
+    print(f"Packing base 1.0 APK + embedded payload (scratch={WORK})...")
     with zipfile.ZipFile(BASE_APK, "r") as zin, zipfile.ZipFile(unsigned_apk, "w", allowZip64=True) as zout:
         # 1. Write new classes.dex first (overrides com.unity3d.player.UnityPlayerActivity)
         zi = zipfile.ZipInfo("classes.dex", (2026, 1, 1, 0, 0, 0))
@@ -354,7 +363,7 @@ def build_apk(new_dex: Path):
     # 5. zipalign (-p aligns .so to 4096-byte page boundary for Android 11+)
     run([BUILD_TOOLS / "zipalign.exe", "-p", "-f", "4", unsigned_apk, aligned_apk])
 
-    # 6. apksigner sign (v1+v2+v3)
+    # 6. apksigner sign (v1+v2+v3) on fast scratch disk
     ensure_keystore()
     run([
         BUILD_TOOLS / "apksigner.bat", "sign",
@@ -362,16 +371,18 @@ def build_apk(new_dex: Path):
         "--ks-pass", "pass:android",
         "--key-pass", "pass:android",
         "--ks-key-alias", "androiddebugkey",
-        "--out", OUT_APK,
+        "--out", signed_apk,
         aligned_apk,
     ])
 
-    # 7. apksigner verify
-    run([BUILD_TOOLS / "apksigner.bat", "verify", "--verbose", OUT_APK])
+    # 7. apksigner verify on fast scratch disk, then single sequential copy to OUT_APK
+    run([BUILD_TOOLS / "apksigner.bat", "verify", "--verbose", signed_apk])
+    shutil.copy2(signed_apk, OUT_APK)
 
     # Cleanup intermediates
     unsigned_apk.unlink(missing_ok=True)
     aligned_apk.unlink(missing_ok=True)
+    signed_apk.unlink(missing_ok=True)
     print(f"SUCCESS: {OUT_APK} ({OUT_APK.stat().st_size / 1048576:.2f} MB) total={time.time() - t0:.1f}s")
 
 

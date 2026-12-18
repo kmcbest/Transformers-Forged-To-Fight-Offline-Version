@@ -553,6 +553,19 @@ function set_position(position: Position): nothing
   save_state(ServerState { team: state.team, positions: positions, active_qid: state.active_qid, completed_quests: state.completed_quests })
 end
 
+function clear_position(qid: text): nothing
+  intent: remove a single quest position on quit and clear active_qid if it matches
+  let state: ServerState = load_state()
+  mutable positions: a list of Position = []
+  for existing in state.positions do
+    if existing.qid != qid then
+      set positions = append(positions, existing)
+    end
+  end
+  let next_active: text = if state.active_qid == qid then "" else state.active_qid end
+  save_state(ServerState { team: state.team, positions: positions, active_qid: next_active, completed_quests: state.completed_quests })
+end
+
 function activate_quest(qid: text): nothing
   intent: persist the quest selected by the most recent supported begin or move
   if not supported_quest_qid(qid) then return end
@@ -2268,7 +2281,8 @@ end
 
 function base_hero_response(btxt: text): text
   intent: encode the base hero details for the heroes in the request
-  spaced_envelope(gamedata.build_base_hero_details(json_list_or_empty(request_object(btxt), "heroes")))
+  let is_challenge: boolean = load_state().active_qid == gamedata.challenge_qid()
+  spaced_envelope(gamedata.build_base_hero_details_scaled(json_list_or_empty(request_object(btxt), "heroes"), is_challenge))
 end
 
 function hero_xp_curve_response(path: text, btxt: text): text
@@ -2289,6 +2303,7 @@ end
 function quest_map_preview_response(p: text): text
   intent: return the authored quest map without beginning or changing a saved quest
   let qid: text = last_segment(p)
+  if supported_quest_qid(qid) then activate_quest(qid) end
   compact_envelope(jsonout.json_obj([jsonout.json_pair(qid, jsonout.json_obj([jsonout.json_pair("map", gamedata.build_quest_map(if ave.is_qid(qid) then "1.1.1" else qid end))]))]))
 end
 
@@ -3481,6 +3496,14 @@ function quest_list_or_progression(p: text): text
   end
 end
 
+function pve_quit_response(p: text): text
+  intent: quit an active PvE quest and reset its saved board position
+  let qid: text = normalize_qid(last_segment(p))
+  if not supported_quest_qid(qid) then return "" end
+  clear_position(qid)
+  spaced_envelope(jsonout.json_obj([]))
+end
+
 function quest_dynamic(path: text, p: text, btxt: text): text
   intent: encode
   let raid_reply: text = raid_dynamic(path, p, btxt)
@@ -3491,6 +3514,7 @@ function quest_dynamic(path: text, p: text, btxt: text): text
   if meta_reply != "" then meta_reply
   else if contains_text(p, "/quests/quest-begin/") then quest_begin_response(p, btxt)
   else if contains_text(p, "/quests/quest-movedir/") then movedir_response(p)
+  else if contains_text(p, "/quests/quest-quit/") then pve_quit_response(p)
   else if contains_text(p, "/matches/resolve-match/") then resolve_match_response(path, btxt)
   else if contains_text(p, "/quests/use/") then use_game_store_response(btxt, true)
   else if ends_with(p, "/bcg/setSavedTeam") then saved_team_response(path, btxt)

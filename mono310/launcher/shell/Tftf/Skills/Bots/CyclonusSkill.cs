@@ -108,7 +108,7 @@ namespace Tftf.Skills.Bots
             int opp = 1 - attackerIndex;
             if (!Matches(env.GetBotId(opp))) return;
 
-            if ((actionType == 32 || actionType == 2) &&
+            if (actionType == 2 && env.IsDashing(attackerIndex) &&
                 (env.IsUnstoppable(attackerIndex) || env.HasBuff(attackerIndex, "unstoppable")))
             {
                 long nowMs = env.NowMs();

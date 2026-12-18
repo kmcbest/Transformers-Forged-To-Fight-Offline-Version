@@ -62,20 +62,17 @@ namespace Tftf.Skills.Bots
         {
             if (playerIndex < 0 || playerIndex >= 2) return;
 
-            if (actionType == 2 || (actionType == 32 && !env.IsInMeleeRange(playerIndex) && !env.IsInCombo(playerIndex)))
+            // Only true ranged Dash startup (PlayerDashState -> IsDashing == true, not close M1 or combo M2)
+            if (actionType == 2 && env.IsDashing(playerIndex) && !env.IsInCombo(playerIndex))
             {
-                float dist = env.GetOpponentDistance(playerIndex);
-                if (dist >= 4.5f)
+                long nowMs = env.NowMs();
+                if (_lastDashMs[playerIndex] == 0 || (nowMs >= _lastDashMs[playerIndex] && nowMs - _lastDashMs[playerIndex] >= 350))
                 {
-                    long nowMs = env.NowMs();
-                    if (_lastDashMs[playerIndex] == 0 || (nowMs >= _lastDashMs[playerIndex] && nowMs - _lastDashMs[playerIndex] >= 350))
-                    {
-                        _lastDashMs[playerIndex] = nowMs;
-                        env.SetDashUnstoppable(playerIndex, 850);
-                        env.ApplyBuff(playerIndex, "motormaster_dash_unstoppable", 0.85f);
-                        env.ApplyBuff(playerIndex, "motormaster_dash_unstoppable_vfx", 0.85f);
-                        env.Log("MOTORMASTER_DASH: P" + playerIndex + " dist=" + dist.ToString("0.0"));
-                    }
+                    _lastDashMs[playerIndex] = nowMs;
+                    env.SetDashUnstoppable(playerIndex, 850);
+                    env.ApplyBuff(playerIndex, "motormaster_dash_unstoppable", 0.85f);
+                    env.ApplyBuff(playerIndex, "motormaster_dash_unstoppable_vfx", 0.85f);
+                    env.Log("MOTORMASTER_DASH: P" + playerIndex + " dist=" + env.GetOpponentDistance(playerIndex).ToString("0.0"));
                 }
             }
             else if (actionType == 1 || actionType == 8 || actionType == 64 || actionType == 128 || actionType == 0x100)
