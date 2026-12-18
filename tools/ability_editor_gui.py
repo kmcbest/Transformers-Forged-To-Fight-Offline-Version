@@ -503,6 +503,7 @@ class AbilityStudioApp(tk.Tk):
         self.sp_effects = {1: [], 2: [], 3: []}
         self._is_loading_bot = False
         self._is_switching_row = False
+        self._dirty = False
         self._last_saved_json = None
         self._autosave_job = None
         self._cur_ab_idx = None
@@ -510,6 +511,7 @@ class AbilityStudioApp(tk.Tk):
 
         self._load_all_bots_metadata()
         self._build_ui()
+        self._bind_dirty_trackers()
         self._populate_bot_list()
 
         # Keyboard shortcuts & focus-out / close autosave
@@ -802,6 +804,7 @@ class AbilityStudioApp(tk.Tk):
                 txt = getattr(self, f"sp{sp_idx}_eff_desc_text")
                 txt.delete("1.0", tk.END)
                 txt.insert("1.0", eff.get("desc_zh", ""))
+                txt.edit_modified(False)
         finally:
             self._is_switching_row = False
 
@@ -838,6 +841,7 @@ class AbilityStudioApp(tk.Tk):
                         tree.selection_set(children[idx])
             if not silent:
                 self.lbl_status.config(text=f"✔ 已更新 SP{sp_idx} 效果: {eff['title_zh']}", foreground="#008800")
+                self._mark_dirty()
                 self._schedule_autosave()
 
     def _add_sp_effect(self, sp_idx):
@@ -855,6 +859,7 @@ class AbilityStudioApp(tk.Tk):
         if children:
             tree.selection_set(children[-1])
             self._on_sp_effect_selected(sp_idx, None)
+        self._mark_dirty()
         self._schedule_autosave()
 
     def _delete_sp_effect(self, sp_idx):
@@ -873,7 +878,10 @@ class AbilityStudioApp(tk.Tk):
                 getattr(self, f"sp{sp_idx}_eff_title_var").set("")
                 getattr(self, f"sp{sp_idx}_eff_title_en_var").set("")
                 getattr(self, f"sp{sp_idx}_eff_pua_var").set("")
-                getattr(self, f"sp{sp_idx}_eff_desc_text").delete("1.0", tk.END)
+                txt = getattr(self, f"sp{sp_idx}_eff_desc_text")
+                txt.delete("1.0", tk.END)
+                txt.edit_modified(False)
+                self._mark_dirty()
                 self._schedule_autosave()
 
     def _move_sp_effect(self, sp_idx, delta):
@@ -890,6 +898,7 @@ class AbilityStudioApp(tk.Tk):
             self._refresh_sp_effects_tree(sp_idx)
             children = tree.get_children()
             tree.selection_set(children[new_idx])
+            self._mark_dirty()
             self._schedule_autosave()
 
     # -------------------------------------------------------------------------
@@ -1080,11 +1089,19 @@ class AbilityStudioApp(tk.Tk):
     def _load_bot_by_index(self, idx):
         if idx < 0 or idx >= len(self.filtered_bots):
             return
-        # 切换英雄前先自动保存上一个英雄的修改
-        if self.current_bot_data and self.current_bot_id:
+        # 切换英雄前，仅当当前英雄确有编辑修改时才自动保存
+        if self._dirty and self.current_bot_data and self.current_bot_id:
             self._save_current_bot(silent=True)
 
+        if self._autosave_job is not None:
+            try:
+                self.after_cancel(self._autosave_job)
+            except Exception:
+                pass
+            self._autosave_job = None
+
         self._is_loading_bot = True
+        self._dirty = False
         self._cur_ab_idx = None
         self._cur_sp_eff_idx = {1: None, 2: None, 3: None}
 
@@ -1144,7 +1161,9 @@ class AbilityStudioApp(tk.Tk):
                 getattr(self, f"sp{sp_idx}_eff_title_var").set("")
                 getattr(self, f"sp{sp_idx}_eff_title_en_var").set("")
                 getattr(self, f"sp{sp_idx}_eff_pua_var").set("")
-                getattr(self, f"sp{sp_idx}_eff_desc_text").delete("1.0", tk.END)
+                txt = getattr(self, f"sp{sp_idx}_eff_desc_text")
+                txt.delete("1.0", tk.END)
+                txt.edit_modified(False)
 
         # Tab 2: Signature
         sig = self.current_bot_data.get("signature", {})
@@ -1155,6 +1174,7 @@ class AbilityStudioApp(tk.Tk):
         self.sig_trigger_var.set(TRIGGER_LABEL_MAP.get(tr_code, "被动 (Passive)"))
         self.sig_desc_text.delete("1.0", tk.END)
         self.sig_desc_text.insert("1.0", sig.get("desc_zh", ""))
+        self.sig_desc_text.edit_modified(False)
 
         # Tab 3: Abilities Treeview
         if "basic_abilities" in self.current_bot_data or "game_abilities" in self.current_bot_data:
@@ -1190,6 +1210,7 @@ class AbilityStudioApp(tk.Tk):
         self.cur_ab_pua_var.set("")
         self.cur_ab_show_var.set(True)
         self.cur_ab_desc_text.delete("1.0", tk.END)
+        self.cur_ab_desc_text.edit_modified(False)
 
         # Tab 4: Synergies
         self.syn_tree.delete(*self.syn_tree.get_children())
@@ -1198,7 +1219,8 @@ class AbilityStudioApp(tk.Tk):
             self.syn_tree.insert("", tk.END, values=(syn_i, syn.get("title_zh", ""), h_str, syn.get("desc_zh", "")))
 
         self.lbl_status.config(text=f"已加载: {name_zh} ({self.current_bot_id})", foreground="#0066cc")
-        self._last_saved_json = json.dumps(self.current_bot_data, ensure_ascii=False, indent=2)
+        self._last_saved_json = raw_text
+        self._dirty = False
         self._is_loading_bot = False
 
     def _refresh_abilities_tree(self):
@@ -1236,6 +1258,7 @@ class AbilityStudioApp(tk.Tk):
                 self.cur_ab_show_var.set(bool(ab.get("show_on_main_screen", True)))
                 self.cur_ab_desc_text.delete("1.0", tk.END)
                 self.cur_ab_desc_text.insert("1.0", ab.get("desc_zh", ""))
+                self.cur_ab_desc_text.edit_modified(False)
         finally:
             self._is_switching_row = False
 
@@ -1284,6 +1307,7 @@ class AbilityStudioApp(tk.Tk):
                         self.ab_tree.selection_set(children[idx])
             if not silent:
                 self.lbl_status.config(text=f"✔ 已更新能力: {ab['title_zh']}", foreground="#008800")
+                self._mark_dirty()
                 self._schedule_autosave()
 
     def _add_ability_row(self):
@@ -1306,6 +1330,7 @@ class AbilityStudioApp(tk.Tk):
         if children:
             self.ab_tree.selection_set(children[-1])
             self._on_ability_row_selected(None)
+        self._mark_dirty()
         self._schedule_autosave()
 
     def _delete_ability_row(self):
@@ -1325,6 +1350,8 @@ class AbilityStudioApp(tk.Tk):
                 self.cur_ab_pua_var.set("")
                 self.cur_ab_show_var.set(True)
                 self.cur_ab_desc_text.delete("1.0", tk.END)
+                self.cur_ab_desc_text.edit_modified(False)
+                self._mark_dirty()
                 self._schedule_autosave()
 
     def _move_ability(self, delta):
@@ -1340,6 +1367,7 @@ class AbilityStudioApp(tk.Tk):
             self._refresh_abilities_tree()
             children = self.ab_tree.get_children()
             self.ab_tree.selection_set(children[new_idx])
+            self._mark_dirty()
             self._schedule_autosave()
 
     # -------------------------------------------------------------------------
@@ -1388,10 +1416,54 @@ class AbilityStudioApp(tk.Tk):
         InGamePreviewWindow(self, self.current_bot_data)
 
     # -------------------------------------------------------------------------
-    # Auto-Save on FocusOut & Save / Synchronize
+    # Dirty Tracking & Auto-Save on FocusOut / Save / Synchronize
     # -------------------------------------------------------------------------
-    def _on_ability_field_focus_out(self):
+    def _bind_dirty_trackers(self):
+        """仅当用户真实编辑控件内容时标记 _dirty，避免浏览/搜索/失焦误保存未改动角色。"""
+        vars_to_track = [
+            self.sig_title_var,
+            self.sig_title_en_var,
+            self.sig_pua_var,
+            self.sig_trigger_var,
+            self.cur_ab_title_var,
+            self.cur_ab_tr_var,
+            self.cur_ab_pua_var,
+            self.cur_ab_show_var,
+        ]
+        for sp_idx in (1, 2, 3):
+            vars_to_track.extend([
+                getattr(self, f"sp{sp_idx}_name_var"),
+                getattr(self, f"sp{sp_idx}_name_en_var"),
+                getattr(self, f"sp{sp_idx}_eff_title_var"),
+                getattr(self, f"sp{sp_idx}_eff_title_en_var"),
+                getattr(self, f"sp{sp_idx}_eff_pua_var"),
+            ])
+        for v in vars_to_track:
+            v.trace_add("write", self._on_var_written)
+
+        text_widgets = [self.sig_desc_text, self.cur_ab_desc_text] + [
+            getattr(self, f"sp{sp_idx}_eff_desc_text") for sp_idx in (1, 2, 3)
+        ]
+        for tw in text_widgets:
+            tw.edit_modified(False)
+            tw.bind("<<Modified>>", lambda e, w=tw: self._on_text_modified(w))
+
+    def _on_var_written(self, *args):
+        self._mark_dirty()
+
+    def _on_text_modified(self, widget):
+        if not widget.edit_modified():
+            return
+        widget.edit_modified(False)
+        self._mark_dirty()
+
+    def _mark_dirty(self):
         if self._is_loading_bot or self._is_switching_row or not self.current_bot_data:
+            return
+        self._dirty = True
+
+    def _on_ability_field_focus_out(self):
+        if self._is_loading_bot or self._is_switching_row or not self.current_bot_data or not self._dirty:
             return
         if self._cur_ab_idx is None:
             return
@@ -1399,7 +1471,7 @@ class AbilityStudioApp(tk.Tk):
         self._schedule_autosave()
 
     def _on_sp_field_focus_out(self, sp_idx):
-        if self._is_loading_bot or self._is_switching_row or not self.current_bot_data:
+        if self._is_loading_bot or self._is_switching_row or not self.current_bot_data or not self._dirty:
             return
         cur_eff_idx = self._cur_sp_eff_idx.get(sp_idx)
         if cur_eff_idx is None:
@@ -1408,12 +1480,12 @@ class AbilityStudioApp(tk.Tk):
         self._schedule_autosave()
 
     def _on_window_focus_out(self, event):
-        # 仅在顶层主窗口失去焦点（切换到其他应用/窗口）时触发防抖自动保存
-        if event.widget is self and not self._is_loading_bot and not self._is_switching_row and self.current_bot_data:
+        # 仅在顶层主窗口失去焦点且当前角色确有未保存修改时触发防抖自动保存
+        if event.widget is self and self._dirty and not self._is_loading_bot and not self._is_switching_row and self.current_bot_data:
             self._schedule_autosave(delay_ms=100)
 
     def _schedule_autosave(self, delay_ms=150):
-        if self._is_loading_bot or not self.current_bot_data or not self.current_bot_id:
+        if self._is_loading_bot or not self._dirty or not self.current_bot_data or not self.current_bot_id:
             return
         if self._autosave_job is not None:
             try:
@@ -1424,7 +1496,7 @@ class AbilityStudioApp(tk.Tk):
 
     def _run_autosave(self):
         self._autosave_job = None
-        if not self._is_loading_bot and self.current_bot_data and self.current_bot_id:
+        if not self._is_loading_bot and self._dirty and self.current_bot_data and self.current_bot_id:
             self._save_current_bot(silent=True)
 
     def _on_close_window(self):
@@ -1434,7 +1506,7 @@ class AbilityStudioApp(tk.Tk):
             except Exception:
                 pass
             self._autosave_job = None
-        if self.current_bot_data and self.current_bot_id:
+        if self._dirty and self.current_bot_data and self.current_bot_id:
             self._save_current_bot(silent=True)
         self.destroy()
 
@@ -1442,6 +1514,8 @@ class AbilityStudioApp(tk.Tk):
         if not self.current_bot_data or not self.current_bot_id:
             if not silent:
                 messagebox.showinfo("提示", "未选择任何英雄。")
+            return
+        if silent and not self._dirty:
             return
 
         # 1. Commit active edits to the exact tracked row indices (never tree.selection())
@@ -1532,6 +1606,7 @@ class AbilityStudioApp(tk.Tk):
         # 6. Sync to SQLite DB
         self._sync_to_sqlite(self.current_bot_data)
         self._last_saved_json = serialized
+        self._dirty = False
 
         now_str = datetime.datetime.now().strftime("%H:%M:%S")
         if silent:
@@ -1563,15 +1638,32 @@ class AbilityStudioApp(tk.Tk):
                 (sp1_z, sp1_e, sp2_z, sp2_e, sp3_z, sp3_e, bid)
             )
 
+            # Preserve existing desc_en / status / raw_data_json per (category, title_zh)
+            prev_meta = {}
+            for old_cat, old_title, old_desc_en, old_status, old_raw in cur.execute(
+                "SELECT category, title_zh, desc_en, status, raw_data_json FROM character_abilities WHERE bot_id=? ORDER BY sort_order, id",
+                (bid,)
+            ).fetchall():
+                prev_meta.setdefault((old_cat or "", old_title or ""), []).append(
+                    (old_desc_en or "", old_status or "unimplemented", old_raw or "")
+                )
+
+            def pop_meta(cat, title):
+                q = prev_meta.get((cat or "", title or ""))
+                if q:
+                    return q.pop(0)
+                return ("", "unimplemented", "")
+
             # Rebuild character_abilities for this bot
             cur.execute("DELETE FROM character_abilities WHERE bot_id=?", (bid,))
 
             # Signature
             sig = data.get("signature", {})
             if sig.get("title_zh") or sig.get("desc_zh"):
+                m_en, m_st, m_raw = pop_meta("signature", sig.get("title_zh", ""))
                 cur.execute(
-                    "INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, pua_icon, sort_order) VALUES (?, 'signature', ?, ?, ?, ?, 1)",
-                    (bid, sig.get("title_zh", ""), sig.get("title_en", ""), sig.get("desc_zh", ""), sig.get("pua_icon", ""))
+                    "INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, desc_en, pua_icon, status, raw_data_json, sort_order) VALUES (?, 'signature', ?, ?, ?, ?, ?, ?, ?, 1)",
+                    (bid, sig.get("title_zh", ""), sig.get("title_en", ""), sig.get("desc_zh", ""), m_en, sig.get("pua_icon", ""), m_st, m_raw)
                 )
 
             # Specials (supports multiple effects!)
@@ -1581,14 +1673,19 @@ class AbilityStudioApp(tk.Tk):
                 effects = sp_item.get("effects", [])
                 if effects:
                     for eff_i, eff in enumerate(effects):
+                        tz = eff.get("title_zh") or sp_item.get("name_zh", "")
+                        te = eff.get("title_en") or sp_item.get("name_en", "")
+                        m_en, m_st, m_raw = pop_meta(cat, tz)
                         cur.execute(
-                            f"INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, pua_icon, sort_order) VALUES (?, '{cat}', ?, ?, ?, ?, ?)",
-                            (bid, eff.get("title_zh") or sp_item.get("name_zh", ""), eff.get("title_en") or sp_item.get("name_en", ""), eff.get("desc_zh", ""), eff.get("pua_icon", ""), i * 10 + eff_i)
+                            f"INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, desc_en, pua_icon, status, raw_data_json, sort_order) VALUES (?, '{cat}', ?, ?, ?, ?, ?, ?, ?, ?)",
+                            (bid, tz, te, eff.get("desc_zh", ""), m_en, eff.get("pua_icon", ""), m_st, m_raw, i * 10 + eff_i)
                         )
                 else:
+                    tz = sp_item.get("name_zh", "")
+                    m_en, m_st, m_raw = pop_meta(cat, tz)
                     cur.execute(
-                        f"INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, pua_icon, sort_order) VALUES (?, '{cat}', ?, ?, ?, ?, ?)",
-                        (bid, sp_item.get("name_zh", ""), sp_item.get("name_en", ""), sp_item.get("desc_zh", ""), sp_item.get("pua_icon", ""), i + 1)
+                        f"INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, desc_en, pua_icon, status, raw_data_json, sort_order) VALUES (?, '{cat}', ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (bid, tz, sp_item.get("name_en", ""), sp_item.get("desc_zh", ""), m_en, sp_item.get("pua_icon", ""), m_st, m_raw, i + 1)
                     )
 
             # Abilities (both basic and game)
@@ -1601,17 +1698,22 @@ class AbilityStudioApp(tk.Tk):
                 abs_list = data.get("abilities", [])
 
             for idx, ab in enumerate(abs_list, start=100):
+                cat = ab.get("category", "passive")
+                tz = ab.get("title_zh", "")
+                m_en, m_st, m_raw = pop_meta(cat, tz)
                 cur.execute(
-                    "INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, pua_icon, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                    (bid, ab.get("category", "passive"), ab.get("title_zh", ""), ab.get("title_en", ""), ab.get("desc_zh", ""), ab.get("pua_icon", ""), idx)
+                    "INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, desc_en, pua_icon, status, raw_data_json, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (bid, cat, tz, ab.get("title_en", ""), ab.get("desc_zh", ""), m_en, ab.get("pua_icon", ""), m_st, m_raw, idx)
                 )
 
             # Synergies
             for idx, syn in enumerate(data.get("synergies", []), start=200):
                 b_json = json.dumps(syn.get("bonus_heroes", []))
+                tz = syn.get("title_zh", "")
+                m_en, m_st, m_raw = pop_meta("synergy", tz)
                 cur.execute(
-                    "INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, pua_icon, synergy_bots, sort_order) VALUES (?, 'synergy', ?, ?, ?, ?, ?, ?)",
-                    (bid, syn.get("title_zh", ""), syn.get("title_en", ""), syn.get("desc_zh", ""), syn.get("pua_icon", ""), b_json, idx)
+                    "INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, desc_en, pua_icon, synergy_bots, status, raw_data_json, sort_order) VALUES (?, 'synergy', ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (bid, tz, syn.get("title_en", ""), syn.get("desc_zh", ""), m_en, syn.get("pua_icon", ""), b_json, m_st, m_raw, idx)
                 )
 
             conn.commit()
