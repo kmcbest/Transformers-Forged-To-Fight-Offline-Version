@@ -72,7 +72,9 @@ sealed class MockSkillBridge : ISkillBridge
     public bool IsMeleeAttacking(int p) { return MeleeAttacking[p]; }
     public bool IsHeavyAttacking(int p) { return HeavyAttacking[p]; }
     public bool IsSpecialAttacking(int p) { return SpecialAttacking[p]; }
+    public bool[] Blocking = new bool[2];
     public bool IsDashing(int p) { return Dashing[p]; }
+    public bool IsBlocking(int p) { return Blocking[p]; }
     public bool IsHitReacting(int p) { return HitReacting[p]; }
     public bool IsCurrentHitLast() { return CurrentHitIsLast; }
     public int GetCurrentAction(int p) { return CurrentAction[p]; }
@@ -104,6 +106,20 @@ sealed class MockSkillBridge : ISkillBridge
         {
             if (Buffs[p][i] == modId) { Buffs[p].RemoveAt(i); removed++; }
         }
+    }
+    public int FreezeBuff(int p, string modIdSubstr)
+    {
+        int frozen = 0;
+        for (int i = 0; i < Buffs[p].Count; i++)
+        {
+            string id = Buffs[p][i];
+            if (id.IndexOf(modIdSubstr, StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                BuffDurations[p][id] = -1.0f;
+                frozen++;
+            }
+        }
+        return frozen;
     }
     public bool IsBurning(int p) { return HasBuff(p, "dmg_burn") || HasBuff(p, "burn"); }
     public bool DispelRandomBuffByCategory(int targetIndex, bool dispelMelee, bool dispelArmor, out string removedId)
@@ -1922,10 +1938,29 @@ static class Program
             disp.Bridge = env;
             disp.ResetFight();
 
-            // 1. 觉醒技“我真酷！”：主动避开对手特殊技获 140% 暴伤与对手侧 100% 规避克制(8s)，SP 期间暂停并在结束后消耗
+            // 1. 觉醒技“我真酷！”：站桩空大 & 格挡/先闪后防绝不触发；主动避开对手 SP 获 +140% 暴伤与对手红 E92A (8s)，SP 期间原位冻结为无倒计时 (-1) 并在结束后消耗
             env.TimeMs = 2000;
+            disp.NotifyAttackEnded(new SkillAttackEndContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], AttackLevel = 16, Flags = HitResultFlagBits.Missed, IsMissed = true });
+            Assert(env.CountBuffs(0, "sideswipe_cin_sig_cool") == 0,
+                "MovieSideswipe: standing still vs missed SP1 must NOT trigger I'm So Cool");
+
+            // 先闪后防（第1击格挡、第2击落空）绝不触发
+            env.LastBackdashMs[0] = 2050;
+            env.TimeMs = 2100;
+            env.Blocking[0] = true;
+            disp.NotifyBlockState(0, true);
+            disp.NotifyAttackEnded(new SkillAttackEndContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], AttackLevel = 16, HitIndex = 0, Flags = HitResultFlagBits.Blocked, IsMissed = false });
+            disp.NotifyAttackEnded(new SkillAttackEndContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], AttackLevel = 16, HitIndex = 1, Flags = HitResultFlagBits.Missed, IsMissed = true });
+            env.Blocking[0] = false;
+            disp.NotifyBlockState(0, false);
+            Assert(env.CountBuffs(0, "sideswipe_cin_sig_cool") == 0,
+                "MovieSideswipe: blocking SP1 (even after dodge) must NOT trigger I'm So Cool");
+
+            // 主动闪避对手 SP1 第一击 (Avoided 0x0200 | Missed)
+            env.TimeMs = 2500;
+            env.LastBackdashMs[0] = 2400;
             disp.NotifySpecialState(1, 1, true);
-            disp.NotifyDodgeEnter(0, true);
+            disp.NotifyAttackEnded(new SkillAttackEndContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], EventId = 42, AttackLevel = 16, HitIndex = 0, Flags = HitResultFlagBits.Avoided | HitResultFlagBits.Missed, IsMissed = true });
             Assert(env.CountBuffs(0, "sideswipe_cin_sig_cool") == 1 && env.HasBuff(1, "sideswipe_cin_sig_anti_evade"),
                 "MovieSideswipe: active dodge vs opponent SP grants sideswipe_cin_sig_cool & opponent anti-evade");
 
@@ -1935,7 +1970,9 @@ static class Program
                 "MovieSideswipe: I'm So Cool grants 100% anti-evade");
 
             disp.NotifySpecialState(0, 1, true);
-            Assert(env.HasBuff(0, "sideswipe_cin_sig_cool"), "MovieSideswipe: SP pauses I'm So Cool during SP");
+            Assert(env.CountBuffs(0, "sideswipe_cin_sig_cool") == 1 && env.GetBuffDuration(0, "sideswipe_cin_sig_cool") == -1.0f &&
+                   env.GetBuffDuration(1, "sideswipe_cin_sig_anti_evade") == -1.0f,
+                "MovieSideswipe: SP freezes I'm So Cool and opponent anti-evade in place to indefinite (-1)");
             disp.NotifySpecialState(0, 1, false);
             Assert(!env.HasBuff(0, "sideswipe_cin_sig_cool") && !env.HasBuff(1, "sideswipe_cin_sig_anti_evade"),
                 "MovieSideswipe: exiting SP consumes held I'm So Cool");
@@ -1973,6 +2010,17 @@ static class Program
             disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], ActionType = 1, HitIndex = 0, IsMelee = true, IsCrit = true });
             Assert(env.HasBuff(1, "sideswipe_cin_crit_bleed") && env.HasBuff(0, "sideswipe_cin_bleed_crit_dmg") && env.HasBuff(1, "sideswipe_cin_anti_evade_passive"),
                 "MovieSideswipe: melee crit inflicts bleed and syncs +75% crit dmg & -75% evade debuff");
+
+            // 80ms 去重窗口：首次掷骰 < 0.75 拦截规避，80ms 内二次查询复用缓存结果不重掷
+            env.TimeMs = 3520;
+            env.Rng.Enqueue(0.10f);
+            env.Rng.Enqueue(0.95f); // 若未去重则会读到 0.95 导致返回 false
+            bool bleedAnti1 = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 1, BotId = env.BotIds[1], IsRanged = false }, out evade);
+            env.TimeMs = 3550;
+            bool bleedAnti2 = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 1, BotId = env.BotIds[1], IsRanged = false }, out evade);
+            Assert(bleedAnti1 && bleedAnti2 && env.Rng.Count == 1,
+                "MovieSideswipe: bleed -75% anti-evade deduplicates within 80ms window without consuming queued roll");
+            env.Rng.Clear();
 
             env.ConsumeBuff(1, "sideswipe_cin_crit_bleed", 99);
             disp.Tick(3600);

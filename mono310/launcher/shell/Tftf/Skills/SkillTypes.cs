@@ -140,6 +140,7 @@ namespace Tftf.Skills
         bool IsHeavyAttacking(int playerIndex);
         bool IsSpecialAttacking(int playerIndex);
         bool IsDashing(int playerIndex);
+        bool IsBlocking(int playerIndex);
         bool IsHitReacting(int playerIndex);
         bool IsCurrentHitLast();
         int GetCurrentAction(int playerIndex);
@@ -155,6 +156,7 @@ namespace Tftf.Skills
         int CountBuffs(int playerIndex, string modId);
         float GetBuffDuration(int playerIndex, string buffIdSubstr);
         void ConsumeBuff(int playerIndex, string modId, int count);
+        int FreezeBuff(int playerIndex, string modIdSubstr);
         bool IsBurning(int playerIndex);
         bool DispelRandomBuffByCategory(int targetIndex, bool dispelMelee, bool dispelArmor, out string removedId);
         bool DispelRandomBuffByMask(int targetIndex, int mask, out string removedId);

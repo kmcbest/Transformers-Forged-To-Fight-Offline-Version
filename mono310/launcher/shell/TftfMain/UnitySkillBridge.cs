@@ -709,6 +709,7 @@ public sealed class UnitySkillBridge : ISkillBridge
     public bool IsHeavyAttacking(int p) { var f = GetFighter(p); return f != null && f.IsHeavyAttacking; }
     public bool IsSpecialAttacking(int p) { var f = GetFighter(p); return f != null && f.IsSpecialAttacking; }
     public bool IsDashing(int p) { var f = GetFighter(p); return f != null && f.IsDashing; }
+    public bool IsBlocking(int p) { if (p < 0 || p > 1) return false; if (_blockEnterMs[p] > 0) return true; var f = GetFighter(p); return f != null && f.IsBlocking; }
     public bool IsHitReacting(int p) { var f = GetFighter(p); return f != null && f.IsCurrentState("HitReact"); }
     public bool IsCurrentHitLast() { return _currentHitIsLast; }
     public int GetCurrentAction(int p) { return (p >= 0 && p < 2) ? _currentAction[p] : 0; }
@@ -931,6 +932,40 @@ public sealed class UnitySkillBridge : ISkillBridge
         }
         for (int i = 0; i < matchedIds.Count; i++)
             f.BuffsController.RemoveBuffsByID(matchedIds[i], 1);
+    }
+
+    private static System.Reflection.FieldInfo _fiBuffDuration;
+    private static System.Reflection.FieldInfo _fiBuffOrigDuration;
+    private static System.Reflection.FieldInfo _fiBuffTime;
+
+    public int FreezeBuff(int p, string modIdSubstr)
+    {
+        var f = GetFighter(p);
+        if (f == null || f.BuffsController == null || string.IsNullOrEmpty(modIdSubstr)) return 0;
+        var list = f.BuffsController.Buffs;
+        if (list == null) return 0;
+        if (_fiBuffDuration == null)
+        {
+            const System.Reflection.BindingFlags bf = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            _fiBuffDuration = typeof(Buff).GetField("_duration", bf);
+            _fiBuffOrigDuration = typeof(Buff).GetField("_originalDuration", bf);
+            _fiBuffTime = typeof(Buff).GetField("_time", bf);
+        }
+        int frozen = 0;
+        for (int i = 0; i < list.Count; i++)
+        {
+            var b = list[i];
+            if (b == null || b.IsStopped || string.IsNullOrEmpty(b.ID)) continue;
+            if (b.ID.IndexOf(modIdSubstr, StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                if (_fiBuffDuration != null) _fiBuffDuration.SetValue(b, -1f);
+                if (_fiBuffOrigDuration != null) _fiBuffOrigDuration.SetValue(b, -1f);
+                if (_fiBuffTime != null) _fiBuffTime.SetValue(b, 0f);
+                if (BattleArbiter.IsInitialized) BattleArbiter.Instance.NotifyBuffRefreshed(p, b);
+                frozen++;
+            }
+        }
+        return frozen;
     }
 
     public bool IsBurning(int p)

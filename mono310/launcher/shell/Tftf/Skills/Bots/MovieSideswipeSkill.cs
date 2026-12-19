@@ -9,11 +9,15 @@ namespace Tftf.Skills.Bots
         public override string DisplayNameZh { get { return "电影横炮"; } }
 
         private readonly bool[] _oppSpActive = new bool[2];
-        private readonly bool[] _coolHeldForSp = new bool[2];
+        private readonly int[] _sigCoolSpLocked = new int[2];
+        private readonly long[] _lastBlockMs = new long[2];
+        private readonly int[] _lastDodgeEvId = { -1, -1 };
         private readonly long[] _lastCoolMs = new long[2];
         private readonly long[] _pierceRollMs = new long[2];
         private readonly bool[] _pierceRollRes = new bool[2];
         private readonly long[] _lastPassiveRangedEvadeMs = new long[2];
+        private readonly long[,] _bleedAntiMs = new long[2, 2];
+        private readonly bool[,] _bleedAntiRes = new bool[2, 2];
 
         private static bool IsDashOrHeavyActive(int playerIndex, ISkillBridge env)
         {
@@ -92,17 +96,31 @@ namespace Tftf.Skills.Bots
         {
             if (playerIndex < 0 || playerIndex >= 2) return;
             _oppSpActive[playerIndex] = false;
-            _coolHeldForSp[playerIndex] = false;
+            _sigCoolSpLocked[playerIndex] = 0;
+            _lastBlockMs[playerIndex] = 0;
+            _lastDodgeEvId[playerIndex] = -1;
             _lastCoolMs[playerIndex] = 0;
             _pierceRollMs[playerIndex] = 0;
             _pierceRollRes[playerIndex] = false;
             _lastPassiveRangedEvadeMs[playerIndex] = 0;
+            _bleedAntiMs[playerIndex, 0] = 0;
+            _bleedAntiMs[playerIndex, 1] = 0;
+            _bleedAntiRes[playerIndex, 0] = false;
+            _bleedAntiRes[playerIndex, 1] = false;
         }
 
         public override void OnSimulationTick(long nowMs, ISkillBridge env)
         {
             SyncBleedPassiveBuffs(0, env);
             SyncBleedPassiveBuffs(1, env);
+        }
+
+        // 格挡进入/退出记录时间戳，确保防特技或先闪后防不触发主动闪避招牌
+        public override void OnBlockState(int playerIndex, bool entered, ISkillBridge env)
+        {
+            if (playerIndex < 0 || playerIndex >= 2) return;
+            if (!Matches(env.GetBotId(playerIndex))) return;
+            _lastBlockMs[playerIndex] = env.NowMs();
         }
 
         // 追踪对手释放特殊技，供“我真酷”闪避特殊技判定
@@ -112,7 +130,7 @@ namespace Tftf.Skills.Bots
                 _oppSpActive[oppIndex] = entered;
         }
 
-        // 若在“我真酷”8 秒内横炮发动特殊攻击，停止倒计时并延续到本次特殊攻击结束后消耗
+        // 若在“我真酷”8 秒内横炮发动特殊攻击，原位冻结现有图标为无倒计时并延续到本次特殊攻击结束后消耗
         public override void OnSpecialState(int playerIndex, int spLevel, bool entered, ISkillBridge env)
         {
             if (playerIndex < 0 || playerIndex >= 2) return;
@@ -121,50 +139,52 @@ namespace Tftf.Skills.Bots
             int opp = 1 - playerIndex;
             if (entered)
             {
-                if (env.HasBuff(playerIndex, "sideswipe_cin_sig_cool"))
+                int frozeCool = env.FreezeBuff(playerIndex, "sideswipe_cin_sig_cool");
+                int frozeAnti = env.FreezeBuff(opp, "sideswipe_cin_sig_anti_evade");
+                if (frozeCool > 0 || frozeAnti > 0)
                 {
-                    _coolHeldForSp[playerIndex] = true;
-                    env.ConsumeBuff(playerIndex, "sideswipe_cin_sig_cool", 99);
-                    env.ApplyBuff(playerIndex, "sideswipe_cin_sig_cool", -1.0f);
-                    env.ConsumeBuff(opp, "sideswipe_cin_sig_anti_evade", 99);
-                    env.ApplyBuff(opp, "sideswipe_cin_sig_anti_evade", -1.0f);
+                    _sigCoolSpLocked[playerIndex] = spLevel;
+                    env.Log(string.Format("SIDESWIPE_CIN_SIG_COOL_SP_HOLD: P{0} entered SP{1} -> froze icon ({2} self, {3} opp)",
+                        playerIndex, spLevel, frozeCool, frozeAnti));
                 }
             }
             else
             {
-                if (_coolHeldForSp[playerIndex])
+                if (_sigCoolSpLocked[playerIndex] != 0)
                 {
-                    _coolHeldForSp[playerIndex] = false;
+                    _sigCoolSpLocked[playerIndex] = 0;
                     env.ConsumeBuff(playerIndex, "sideswipe_cin_sig_cool", 99);
                     env.ConsumeBuff(opp, "sideswipe_cin_sig_anti_evade", 99);
+                    env.Log(string.Format("SIDESWIPE_CIN_SIG_COOL_SP_SPENT: P{0} exited SP{1} -> consumed I'm So Cool",
+                        playerIndex, spLevel));
                 }
             }
         }
 
-        // 主动后撤/侧闪躲避对手特殊技（闪避特殊技第一次攻击就算）
-        public override void OnDodgeEnter(int playerIndex, bool isSidestep, ISkillBridge env)
-        {
-            if (playerIndex < 0 || playerIndex >= 2 || !Matches(env.GetBotId(playerIndex))) return;
-            int opp = 1 - playerIndex;
-            if (_oppSpActive[opp] || env.IsSpecialAttacking(opp))
-                TriggerImSoCool(playerIndex, env);
-        }
-
-        // 兜底：对手特殊技攻击落空且横炮处于主动闪避窗口内
+        // 觉醒技“我真酷”：仅在主动避开对手特殊技（闪避第一击就算）时触发；
+        // 格挡敌方特技、先闪后防、站桩空大均绝不触发。
         public override void OnAttackEnded(SkillAttackEndContext ctx, ISkillBridge env)
         {
-            if (ctx == null || !ctx.IsMissed) return;
+            if (ctx == null) return;
             if (!Matches(ctx.TargetBotId)) return;
 
             int tp = ctx.TargetIndex;
             int ap = ctx.AttackerIndex;
             if (tp < 0 || tp >= 2 || ap < 0 || ap >= 2) return;
 
-            bool oppUsingSp = _oppSpActive[ap] || env.IsSpecialAttacking(ap) ||
-                              (ctx.AttackLevel == 16 || ctx.AttackLevel == 32 || ctx.AttackLevel == 64);
+            bool oppUsingSp = ((ctx.AttackLevel & (16 | 32 | 64)) != 0) ||
+                              _oppSpActive[ap] || env.IsSpecialAttacking(ap);
             if (!oppUsingSp) return;
 
             long nowMs = env.NowMs();
+            if ((ctx.Flags & HitResultFlagBits.Blocked) != 0 || env.IsBlocking(tp))
+            {
+                _lastBlockMs[tp] = nowMs;
+                return;
+            }
+
+            if (!ctx.IsMissed) return;
+            if (env.IsSpecialAttacking(tp)) return;
             if (env.IsDashAttacking(tp) || env.IsHeavyAttacking(tp)) return;
             if (_lastPassiveRangedEvadeMs[tp] > 0 && nowMs >= _lastPassiveRangedEvadeMs[tp] &&
                 (nowMs - _lastPassiveRangedEvadeMs[tp] <= 800)) return;
@@ -172,24 +192,49 @@ namespace Tftf.Skills.Bots
             long backMs = env.GetLastBackdashMs(tp);
             long sideMs = env.GetLastSidestepMs(tp);
             long lastDodgeMs = (backMs > sideMs) ? backMs : sideMs;
-            if (lastDodgeMs > 0 && nowMs >= lastDodgeMs && (nowMs - lastDodgeMs <= 850))
-                TriggerImSoCool(tp, env);
+            bool explicitAvoidFlag = (ctx.Flags & HitResultFlagBits.Avoided) != 0;
+            bool activeDodgeWindow = (lastDodgeMs > 0 && nowMs >= lastDodgeMs &&
+                                      (nowMs - lastDodgeMs <= 850) &&
+                                      lastDodgeMs > _lastBlockMs[tp]);
+            if (!explicitAvoidFlag && !activeDodgeWindow) return;
+
+            if (ctx.EventId > 1 && ctx.EventId == _lastDodgeEvId[tp]) return;
+            if (_lastCoolMs[tp] > 0 && nowMs >= _lastCoolMs[tp] && (nowMs - _lastCoolMs[tp] < 150)) return;
+
+            _lastDodgeEvId[tp] = ctx.EventId;
+            TriggerImSoCool(tp, env);
         }
 
         // 规避克制：
-        // - “我真酷”激活期间：100% 规避克制
-        // - 对手正在流血时：降低 75% 规避概率（乘法，等价于 75% 概率拦截规避）
+        // - “我真酷”激活期间（含 SP 冻结期）：100% 规避克制
+        // - 对手正在流血时：降低 75% 规避概率（乘法，对齐漂移 80ms 去重缓存）
         public override bool OnAntiEvadeCheck(int attackerIndex, SkillEvadeContext ctx, ISkillBridge env)
         {
             if (attackerIndex < 0 || attackerIndex >= 2) return false;
             if (!Matches(env.GetBotId(attackerIndex))) return false;
 
             int opp = 1 - attackerIndex;
-            if (env.HasBuff(attackerIndex, "sideswipe_cin_sig_cool") || env.HasBuff(opp, "sideswipe_cin_sig_anti_evade"))
+            if (_sigCoolSpLocked[attackerIndex] > 0 ||
+                env.HasBuff(attackerIndex, "sideswipe_cin_sig_cool") ||
+                env.HasBuff(opp, "sideswipe_cin_sig_anti_evade"))
                 return true;
 
             if (HasAnyBleed(opp, env) || env.HasBuff(opp, "sideswipe_cin_anti_evade_passive"))
-                return env.RandomFloat() < 0.75f;
+            {
+                int r = (ctx != null && ctx.IsRanged) ? 1 : 0;
+                long nowMs = env.NowMs();
+                if (_bleedAntiMs[attackerIndex, r] > 0 &&
+                    nowMs >= _bleedAntiMs[attackerIndex, r] &&
+                    (nowMs - _bleedAntiMs[attackerIndex, r]) < 80)
+                {
+                    return _bleedAntiRes[attackerIndex, r];
+                }
+
+                bool suppress = env.RandomFloat() < 0.75f;
+                _bleedAntiMs[attackerIndex, r] = nowMs;
+                _bleedAntiRes[attackerIndex, r] = suppress;
+                return suppress;
+            }
 
             return false;
         }
