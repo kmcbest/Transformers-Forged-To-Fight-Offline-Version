@@ -18,7 +18,8 @@ if hasattr(sys.stderr, "reconfigure"):
 REPO = Path(__file__).resolve().parent.parent
 LEGIBLE_BIN = REPO / "build" / "mono310" / "ShellProject" / "win" / "legible.exe"
 OUT_DIR = REPO / "Server" / "data" / "stories_compiled"
-LEGACY_QIDS = ["1.1.1", "2.1.1", "2.2.1", "2.3.1", "2.3.2", "2.4.1", "9.1.1"]
+LEGACY_QIDS = ["1.1.1", "1.1.2", "2.1.1", "2.2.1", "2.3.1", "2.3.2", "2.4.1", "9.1.1"]
+MUSEUM_QIDS = ["1.1.3", "1.1.4", "1.1.5", "1.1.6", "1.1.7"]
 
 
 def wait_port(port: int, timeout: float = 15.0) -> None:
@@ -40,16 +41,14 @@ def call(port: int, method: str, path: str, body=None) -> dict:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def main() -> int:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="tftf_bake_") as tmp:
-        port = 18581
+def bake_batch(qids: list[str], edition: str, port: int) -> None:
+    with tempfile.TemporaryDirectory(prefix=f"tftf_bake_{edition}_") as tmp:
         env = os.environ.copy()
         env.update({
             "HTTP_PORT": str(port),
             "LEGIBLE_BIND": "127.0.0.1",
             "TFTF_LOG_DIR": tmp,
-            "TFTF_EDITION": "progression",
+            "TFTF_EDITION": edition,
         })
         proc = subprocess.Popen(
             [str(LEGIBLE_BIN), "run", "Server/run_local.lbl"],
@@ -58,7 +57,7 @@ def main() -> int:
         )
         try:
             wait_port(port)
-            for qid in LEGACY_QIDS:
+            for qid in qids:
                 det = call(port, "POST", f"/quests/quest-detail/{qid}", {})["result"]["data"]
                 mp = call(port, "GET", f"/quests/quest-map/{qid}")["result"][qid]["map"]
                 grid = mp["grid"]
@@ -107,11 +106,17 @@ def main() -> int:
                 (OUT_DIR / f"{qid}.meta.json").write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
                 (OUT_DIR / f"{qid}.board.json").write_text(json.dumps(board, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
                 (OUT_DIR / f"{qid}.dialogue.json").write_text(json.dumps(dialogue, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-                print(f"[BAKED] {qid}: dim={dim} walkable={meta['walkableCount']} encounters={len(encounters)} name={meta['friendlyName']}")
-            return 0
+                print(f"[BAKED:{edition}] {qid}: dim={dim} walkable={meta['walkableCount']} encounters={len(encounters)} name={meta['friendlyName']}")
         finally:
             proc.terminate()
             proc.wait(timeout=5)
+
+
+def main() -> int:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    bake_batch(LEGACY_QIDS, "progression", 18581)
+    bake_batch(MUSEUM_QIDS, "museum", 18582)
+    return 0
 
 
 if __name__ == "__main__":

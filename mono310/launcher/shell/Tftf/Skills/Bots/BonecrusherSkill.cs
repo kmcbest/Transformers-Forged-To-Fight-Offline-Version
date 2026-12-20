@@ -143,7 +143,7 @@ namespace Tftf.Skills.Bots
             // 1. 碎骨魔作为受击方：受到近战暴击时 90% 概率反噬对手 7s 89.6% ATK 流血
             if (tp >= 0 && tp < 2 && ap >= 0 && ap < 2 && Matches(ctx.TargetBotId))
             {
-                if (!ctx.IsBlocked && ctx.IsCrit && ctx.IsMelee)
+                if (!ctx.IsBlocked && ctx.IsCrit && !ctx.IsRanged)
                 {
                     float roll = env.RandomFloat();
                     if (roll < 0.90f)

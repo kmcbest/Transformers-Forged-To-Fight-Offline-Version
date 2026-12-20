@@ -147,11 +147,11 @@ namespace Tftf.Skills.Bots
                 }
             }
 
-            // 2b. L4 物理抗性 / M2 能量抗性切换
+            // 2b. L4 物理抗性 / M2 能量抗性切换 (移除 IsLastHit 误判)
             if (!ctx.IsRanged && ctx.SpecialIndex == 0 && !ctx.IsHeavy)
             {
-                bool isL4 = (ctx.ActionType == 1 && (env.GetComboLightIndex(ap) >= 4 || ctx.HitIndex >= 3 || ctx.IsLastHit));
-                bool isM2 = (ctx.ActionType == 2 && (env.GetComboMediumIndex(ap) >= 2 || ctx.HitIndex >= 1 || ctx.IsLastHit));
+                bool isL4 = (ctx.ActionType == 1 && (env.GetComboLightIndex(ap) >= 4 || ctx.HitIndex >= 3));
+                bool isM2 = (ctx.ActionType == 2 && (env.GetComboMediumIndex(ap) >= 2 || ctx.HitIndex >= 1));
                 if (isL4)
                     ShiftResist(ap, false, "L4命中", env);
                 else if (isM2)
@@ -188,7 +188,7 @@ namespace Tftf.Skills.Bots
                     _spBreakDone[ap, 2] = true;
                     ApplyShatterBreak(ap, tp, "ultramagnus_sp2_armor_break", "SP2", env);
                 }
-                if (!_spBurnDone[ap, 2] && (ctx.IsLastHit || ctx.IsRanged || ctx.HitIndex >= 1))
+                if (!_spBurnDone[ap, 2] && ctx.IsLastHit)
                 {
                     _spBurnDone[ap, 2] = true;
                     if (env.RandomFloat() < 0.65f)

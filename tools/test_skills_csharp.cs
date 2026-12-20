@@ -3021,12 +3021,15 @@ static class Program
                 AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
                 SpecialIndex = 3, ActionType = 64, IsLastHit = true, BaseDamage = 100f, ModifiedDamage = 100f
             });
-            Assert(Math.Abs(env.Mana[0] - 1.20f) < 0.001f && env.Mana[1] <= 0.001f && env.CountBuffs(0, "skywarp_sp3_power_flow") == 1,
-                "Skywarp: SP3 steals up to 1.50 mana and grants permanent Power Flow at 0 enemy mana");
+            Assert(Math.Abs(env.Mana[0] - 1.20f) < 0.001f && env.Mana[1] <= 0.001f && env.CountBuffs(0, "skywarp_sp3_power_flow") == 1 &&
+                   Math.Abs(disp.GetPowerGainRateMult(0) - 1.15f) < 0.001f,
+                "Skywarp: SP3 steals up to 1.50 mana and grants permanent Power Flow (+15% rate) at 0 enemy mana");
 
-            // 7. Awakened Cut & Run Evade (dual-branch) + Evade Special grants charge (once per 1500ms)
+            // 7. Awakened Cut & Run Evade (SP1/SP2 last hit, dual-branch) + Evade Special grants charge (non-Cut&Run, once per 1500ms)
             env.TimeMs = 40000;
             env.SpecialAttacking[1] = true;
+            env.CurrentAction[1] = 16;
+            env.CurrentHitIsLast = true;
             bool evaded;
             env.Rng.Enqueue(0.85f); // >= 0.70f miss branch still handled
             bool handledMiss = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = false }, out evaded);
@@ -3038,9 +3041,14 @@ static class Program
             Assert(handledHit && evaded && env.CountBuffs(0, "skywarp_teleport_charge_start") == 1,
                 "Skywarp: Cut & Run evades SP and consumes 1 charge");
 
+            disp.NotifyEvadeTriggered(0, false); // immediate callback from Cut & Run must NOT refund the consumed charge
+            Assert(env.HasBuff(0, "gp_evade_callout") && env.CountBuffs(0, "skywarp_teleport_charge_start") == 1,
+                "Skywarp: Cut & Run evade triggers green callout without refunding charge");
+
+            env.TimeMs = 42000; // separate manual SP evade
             disp.NotifyEvadeTriggered(0, false);
             disp.NotifyEvadeTriggered(0, false); // within 1500ms deduplicated
-            Assert(env.HasBuff(0, "gp_evade_callout") && env.CountBuffs(0, "skywarp_teleport_charge_start") == 2,
+            Assert(env.CountBuffs(0, "skywarp_teleport_charge_start") == 2,
                 "Skywarp: Evade Special triggers green callout and grants 1 charge per special");
         }
 

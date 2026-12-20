@@ -140,7 +140,7 @@ namespace Tftf.Skills.Bots
                 if (arm < 10 && env.RandomFloat() < 0.20f)
                     env.ApplyBuff(tp, "optimusprimal_passive_armor_up", -1.0f);
 
-                if (ctx.IsBlocked && ctx.IsMelee && env.RandomFloat() < 0.30f)
+                if (ctx.IsBlocked && !ctx.IsRanged && env.RandomFloat() < 0.30f)
                     env.ApplyBuff(tp, "optimusprimal_block_melee_buff", 6.0f);
             }
 
@@ -163,9 +163,8 @@ namespace Tftf.Skills.Bots
                     if (bt > 0)
                     {
                         float mult = 1.0f + 0.20f * (bt - 1);
-                        int priorDots = env.CountBuffs(tp, "bleed") + env.CountBuffs(tp, "burn") + env.CountBuffs(tp, "shock");
                         env.ApplyBuff(tp, "optimusprimal_sp1_bleed", 4.0f);
-                        if (bt > 1 && priorDots == 0)
+                        if (bt > 1)
                             env.ModifyActiveDots(tp, mult, 1.0f);
                     }
                 }

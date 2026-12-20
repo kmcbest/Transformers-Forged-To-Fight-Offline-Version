@@ -109,10 +109,27 @@ func DisplayName(bid string) string {
 	return strings.ToUpper(token[:1]) + token[1:]
 }
 
+var allowedArenaLevels = []string{"chicago", "hongkong", "rust"}
+
+// SanitizeArenaMap remaps temporarily blocked arenas (karnak, mine) whose
+// shaders are not yet tuned onto the verified-good arena pool deterministically.
+func SanitizeArenaMap(name string, seed int) string {
+	n := strings.ToLower(strings.TrimSpace(name))
+	switch n {
+	case "chicago", "hongkong", "rust":
+		return n
+	default:
+		if seed < 0 {
+			seed = -seed
+		}
+		return allowedArenaLevels[seed%len(allowedArenaLevels)]
+	}
+}
+
 func arenaLevel() string {
-	lvl := os.Getenv("TFTF_ARENA_LEVEL")
+	lvl := strings.ToLower(strings.TrimSpace(os.Getenv("TFTF_ARENA_LEVEL")))
 	switch lvl {
-	case "chicago", "hongkong", "karnak", "mine", "rust":
+	case "chicago", "hongkong", "rust":
 		return lvl
 	default:
 		return "chicago"
@@ -132,6 +149,7 @@ func (e *Engine) BuildQuestEnemyFor(mapOverride string, todIndex int, key string
 	if selectedMap == "" {
 		selectedMap = arenaLevel()
 	}
+	selectedMap = SanitizeArenaMap(selectedMap, len(key))
 	selectedTod := todIndex
 	if selectedTod < 0 {
 		selectedTod = arenaTodIndex()

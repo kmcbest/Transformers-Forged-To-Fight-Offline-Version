@@ -210,6 +210,11 @@ namespace Tftf.Skills.Bots
                     env.Log("SIDESWIPE_SP1: P" + playerIndex + " exited SP1 -> cleared sideswipe_s1_crit_rate");
                 }
             }
+            else if (spLevel == 2 && entered)
+            {
+                env.ApplyBuff(playerIndex, "sideswipe_s2_melee_evade", 8.0f);
+                env.Log("SIDESWIPE_SP2_EVADE: P" + playerIndex + " entered SP2 -> gained 8s melee evade (35%)");
+            }
         }
 
         public override void OnAttackEnded(SkillAttackEndContext ctx, ISkillBridge env)

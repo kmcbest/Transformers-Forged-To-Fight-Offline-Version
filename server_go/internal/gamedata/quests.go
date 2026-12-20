@@ -104,6 +104,10 @@ func (e *Engine) loadQuestData(serverDir, dataDir string) {
 			if cs.Dialogue == nil {
 				cs.Dialogue = map[string]any{}
 			}
+			if e.IsMuseum {
+				normalizeMuseumBoard(&cs.Board)
+			}
+			sanitizeBoardArenas(&cs.Board, qid)
 			e.CompiledStories[qid] = cs
 		}
 	}
@@ -126,6 +130,89 @@ func (e *Engine) loadQuestData(serverDir, dataDir string) {
 	}
 	if raw, err := os.ReadFile(filepath.Join(serverDir, "responses", listFile)); err == nil && len(raw) > 0 {
 		e.QuestListBytes = raw
+	}
+}
+
+func stripStarSuffix(bid string) string {
+	for _, suf := range []string{"_1s", "_2s", "_3s", "_4s", "_5s"} {
+		if strings.HasSuffix(bid, suf) {
+			return strings.TrimSuffix(bid, suf)
+		}
+	}
+	return bid
+}
+
+// normalizeMuseumBoard strips progression star suffixes (_1s.._5s) from baked board entities
+// so every enemy hero ID matches GET__bcg_getLoginData_museum.json (which only defines bare IDs).
+func normalizeMuseumBoard(board *StoryBoard) {
+	if board == nil {
+		return
+	}
+	for _, col := range board.Grid {
+		for _, tile := range col {
+			if tile == nil {
+				continue
+			}
+			ents, ok := tile["entities"].(map[string]any)
+			if !ok {
+				continue
+			}
+			for _, rawEnt := range ents {
+				ent, ok := rawEnt.(map[string]any)
+				if !ok {
+					continue
+				}
+				if k, ok := ent["key"].(string); ok && k != "" {
+					ent["key"] = stripStarSuffix(k)
+				}
+				if ch, ok := ent["character"].(string); ok && ch != "" {
+					ent["character"] = stripStarSuffix(ch)
+				}
+				if chs, ok := ent["characters"].([]any); ok {
+					for i, rawC := range chs {
+						if s, ok := rawC.(string); ok && s != "" {
+							chs[i] = stripStarSuffix(s)
+						}
+					}
+				}
+				ent["rank"] = 1
+				ent["sig_lvl"] = 100
+			}
+		}
+	}
+}
+
+// sanitizeBoardArenas remaps temporarily blocked arena mapOverrides (karnak, mine)
+// to the verified-good arena pool (chicago, hongkong, rust) deterministically.
+func sanitizeBoardArenas(board *StoryBoard, qid string) {
+	if board == nil {
+		return
+	}
+	baseSeed := 0
+	for i := 0; i < len(qid); i++ {
+		baseSeed = baseSeed*31 + int(qid[i])
+	}
+	for x, col := range board.Grid {
+		for y, tile := range col {
+			if tile == nil {
+				continue
+			}
+			ents, ok := tile["entities"].(map[string]any)
+			if !ok {
+				continue
+			}
+			for _, rawEnt := range ents {
+				ent, ok := rawEnt.(map[string]any)
+				if !ok {
+					continue
+				}
+				if m, ok := ent["mapOverride"].(string); ok {
+					ent["mapOverride"] = SanitizeArenaMap(m, baseSeed+x*13+y*7)
+				} else if _, hasChar := ent["character"]; hasChar {
+					ent["mapOverride"] = SanitizeArenaMap("", baseSeed+x*13+y*7)
+				}
+			}
+		}
 	}
 }
 

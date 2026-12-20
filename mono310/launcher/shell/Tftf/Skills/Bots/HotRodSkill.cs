@@ -82,7 +82,7 @@ namespace Tftf.Skills.Bots
             if (playerIndex < 0 || playerIndex >= 2) return false;
             if (Matches(env.GetBotId(playerIndex)) && env.HasBuff(playerIndex, "hotrod_sig_accel_power"))
             {
-                mult = 2.20f;
+                mult *= 2.20f;
                 return true;
             }
             int decelCnt = env.CountBuffs(playerIndex, "hotrod_deceleration");

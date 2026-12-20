@@ -266,14 +266,21 @@ namespace Tftf.Skills.Bots
                 }
             }
 
-            // 1. 幻影作为防守方：特殊护盾降低 90% 远程伤害；被对手击中退出战术模式并回到能量模式
+            // 1. 幻影作为防守方：特殊护盾降低 90% 远程伤害与 90% 暴击伤害；被对手击中退出战术模式并回到能量模式
             if (tp >= 0 && tp < 2 && Matches(ctx.TargetBotId))
             {
-                if (ctx.IsRanged && env.HasBuff(tp, "mirage_special_shield"))
-                    ctx.ModifiedDamage *= 0.10f;
+                if (env.HasBuff(tp, "mirage_special_shield"))
+                {
+                    if (ctx.IsRanged)
+                        ctx.ModifiedDamage *= 0.10f;
+                    else if (ctx.IsCrit)
+                        ctx.ModifiedDamage *= 0.70f;
+                }
 
                 if (!ctx.IsBlocked)
                 {
+                    if (ctx.IsHeavy || (ctx.SpecialIndex > 0 && ctx.IsLastHit))
+                        env.ConsumeBuff(tp, "mirage_special_shield", 99);
                     bool inSpMode = env.HasBuff(tp, "mirage_mode_disruption") ||
                                     env.HasBuff(tp, "mirage_mode_incapacitation") ||
                                     env.HasBuff(tp, "mirage_mode_agility");
@@ -350,8 +357,8 @@ namespace Tftf.Skills.Bots
                 }
             }
 
-            // 3. 失能模式 (Incapacitation): 近战非格挡每击 -4.75% 攻击力(20s, 上限15层)，每满 7 层眩晕 1.5s
-            if (!ctx.IsBlocked && !ctx.IsRanged && ctx.SpecialIndex == 0 &&
+            // 3. 失能模式 (Incapacitation): 近战(含SP近战)非格挡每击 -4.75% 攻击力(20s, 上限15层)，每满 7 层眩晕 1.5s
+            if (!ctx.IsBlocked && !ctx.IsRanged &&
                 env.HasBuff(ap, "mirage_mode_incapacitation"))
             {
                 env.ApplyBuff(tp, "mirage_incap_atk_debuff", 20.0f);

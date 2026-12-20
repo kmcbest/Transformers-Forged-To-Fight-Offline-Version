@@ -67,6 +67,7 @@ namespace Tftf.Skills.Bots
         public override void OnHitConnected(SkillHitContext ctx, ISkillBridge env)
         {
             if (ctx == null || !Matches(ctx.AttackerBotId)) return;
+            if (ctx.IsBlocked) return;
             long nowMs = env.NowMs();
             int ap = ctx.AttackerIndex;
             int tp = ctx.TargetIndex;
@@ -145,7 +146,7 @@ namespace Tftf.Skills.Bots
         {
             if (ctx == null || ctx.AttackerIndex < 0 || ctx.AttackerIndex >= 2) return;
             if (!Matches(ctx.AttackerBotId)) return;
-            if (ctx.IsMissed && (ctx.Flags & HitResultFlagBits.Evaded) != 0)
+            if (ctx.IsMissed && (ctx.Flags & (HitResultFlagBits.Evaded | HitResultFlagBits.Avoided)) != 0u)
             {
                 _dashEvadeEndMs[ctx.AttackerIndex] = env.NowMs() + 2000;
                 env.ApplyBuff(ctx.AttackerIndex, "kickback_dash_evade", 2.0f);

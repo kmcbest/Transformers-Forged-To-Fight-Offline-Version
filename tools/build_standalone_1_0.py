@@ -387,6 +387,7 @@ def build_apk(new_dex: Path):
 
         # 5. Read-only embed Museum Edition overlay bundles (never copied into git repo)
         overlay_src = Path(os.environ.get("TFTF_MUSEUM_OVERLAY_SRC", r"E:\Agent\TFTF\assets_redeco"))
+        embedded_overlay_names = set()
         if overlay_src.is_dir():
             overlay_count = 0
             for p in sorted(overlay_src.glob("*.assetbundle")):
@@ -394,6 +395,7 @@ def build_apk(new_dex: Path):
                     continue
                 arcname = f"assets/tftf_payload/tftf/museum_overlay/{p.name}"
                 zout.write(p, arcname, compress_type=zipfile.ZIP_STORED)
+                embedded_overlay_names.add(p.name.lower())
                 overlay_count += 1
                 count += 1
             print(f"Embedded {overlay_count} Museum overlay bundles (read-only from {overlay_src})")
@@ -409,6 +411,25 @@ def build_apk(new_dex: Path):
             print(f"Embedded {portrait_count} Museum overlay portraits & posters (read-only from {overlay_src})")
         else:
             print(f"WARN: Museum overlay source not found at {overlay_src}; skipping museum_overlay/")
+
+        # 5b. Read-only embed missing 9.2.0 arena bundles (chicago & hongkong) into museum_overlay
+        arena_pack_root = Path(os.environ.get("TFTF_ARENA_PACK_SRC", r"E:\Agent\TFTF\extracted_apk\assets\assetpack"))
+        extra_arenas = 0
+        for arena_name in ("chicago", "hongkong"):
+            ab_name = f"{arena_name}_merged.assetbundle"
+            if ab_name.lower() in embedded_overlay_names:
+                continue
+            ab_path = arena_pack_root / arena_name / ab_name
+            if ab_path.is_file():
+                arcname = f"assets/tftf_payload/tftf/museum_overlay/{ab_name}"
+                zout.write(ab_path, arcname, compress_type=zipfile.ZIP_STORED)
+                embedded_overlay_names.add(ab_name.lower())
+                extra_arenas += 1
+                count += 1
+            else:
+                print(f"WARN: Arena bundle not found at {ab_path}")
+        if extra_arenas:
+            print(f"Embedded {extra_arenas} extra 9.2.0 arena bundles (chicago/hongkong) into museum_overlay/")
 
     print(f"Packed {count} payload files into unsigned.apk ({unsigned_apk.stat().st_size / 1048576:.2f} MB) in {time.time() - t0:.1f}s")
 

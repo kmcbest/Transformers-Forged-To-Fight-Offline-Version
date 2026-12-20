@@ -13,6 +13,7 @@ namespace Tftf.Skills.Bots
         private readonly long[,] _chargeExp = new long[2, MaxEnergyCharges];
         private readonly int[] _chargeCnt = new int[2];
         private readonly int[] _lastManaBars = new int[2];
+        private readonly bool[] _barsInited = new bool[2];
         private readonly bool[] _undoActive = new bool[2];
         private readonly long[] _undoEndMs = new long[2];
         private readonly float[] _undoPrevHp = new float[2];
@@ -92,6 +93,7 @@ namespace Tftf.Skills.Bots
             }
             _chargeCnt[playerIndex] = 0;
             _lastManaBars[playerIndex] = 0;
+            _barsInited[playerIndex] = false;
             _undoActive[playerIndex] = false;
             _undoEndMs[playerIndex] = 0;
             _undoPrevHp[playerIndex] = 0.0f;
@@ -142,8 +144,16 @@ namespace Tftf.Skills.Bots
                     }
                 }
 
-                // 2. 检测跨越整格能量触发回溯 (35%概率)
+                // 2. 检测跨越整格能量触发回溯 (35%概率，首帧非0起手时对齐初始能量格避免误触)
                 int curBars = (int)(env.GetMana(p) + 0.001f);
+                if (!_barsInited[p])
+                {
+                    _barsInited[p] = true;
+                    if (nowMs <= 200)
+                    {
+                        _lastManaBars[p] = curBars;
+                    }
+                }
                 if (curBars > _lastManaBars[p] && curBars >= 1 && !_undoActive[p])
                 {
                     if (env.RandomFloat() < 0.35f)

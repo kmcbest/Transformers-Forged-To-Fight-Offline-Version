@@ -222,8 +222,13 @@ namespace Tftf.Skills.Bots
                     }
                 }
 
-                // 4. 格挡 1.5s 净化循环
-                if (_blockPurifyNextMs[p] > 0 && nowMs >= _blockPurifyNextMs[p])
+                // 4. 格挡 1.5s 净化循环 (含格挡中途吃到减益自动启动倒计时)
+                if (_blockPurifyNextMs[p] == 0 && env.IsBlocking(p) && HasAnyDebuff(p, env) && CountArmor(p, env) > 0)
+                {
+                    _blockPurifyNextMs[p] = nowMs + 1500;
+                    env.ApplyBuff(p, "ironhide_gs_block_purify", 1.5f);
+                }
+                else if (_blockPurifyNextMs[p] > 0 && nowMs >= _blockPurifyNextMs[p])
                 {
                     if (env.GetBlockEnterMs(p) > 0 && HasAnyDebuff(p, env) && CountArmor(p, env) > 0)
                     {

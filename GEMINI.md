@@ -27,9 +27,10 @@
 | :--- | :--- |
 | `mono310/launcher/shell/Tftf/` | **自研 C# 核心模块**。按 Unity 编译顺序分两层：<br>• 进 `Assets/Plugins/Assembly-CSharp-firstpass/Tftf/`：服务端启动（`TftfServer.cs`）、静态服（`TftfStaticServer.cs`）、覆盖层（`TftfMuseumOverlay.cs`）、技能底座（`Skills/`）。**不可引用 `Assembly-CSharp` 中的类**。<br>• 进 `Assets/Scripts/Assembly-CSharp/`：依赖 `HeroData`/`HeroPortrait`/`BCGManager` 等游戏类的辅助模块（如 `TftfRosterHelper.cs`）。 |
 | `mono310/scripts/compat310.py` | **3.1.0 反编译源码补丁真理源**。凡修改反编译出的 C# 文件（`HeroesScreen.cs`、`HeroPortrait.cs`、`EB/Version.cs` 等），必须同时写入 `ShellProject` 和 `compat310.py`，保证重建工程可 100% 复现。 |
-| `Server/` | **离线游戏服务端（当前为 Legible，正迁移至 Go）**。数据文件在 `Server/data/` 与 `Server/responses/`；存档落在设备 `tftf/profiles/<profile_id>/` 下的 `.fakeserver-*` 文件。 |
-| `tools/standalone/java/` | **Android 原生双模式启动器**（`CyberLauncherView.java` + `UnityPlayerActivity.java`）。改动服务端脚本/数据时必须递增 `EXPECTED_SERVER_REV`，触发设备覆盖安装时自动刷新 `Server/` 且保留存档。 |
-| `tools/build_standalone_1_0.py` | **最终 APK 打包签名脚本**。已集成 `build_fresh_server_zip()`，每次运行自动从最新 `Server/`（含根目录 `.lbl`/`.json`、`data/`、`responses/`、`fixtures/`，排除 `test_*` 与 `logs/`）生成 `assets/tftf_server.zip`，**纯改服务端或 Java 启动器无需重编 Unity（~20 秒出包）**。 |
+| `server_go/` | **离线游戏服务端（纯 Go 独立二进制，已完全替代 Legible）**。监听 `18080`，启动时自动从 `Server/data/` 与 `Server/responses/` 加载数据，并实时将 `stat_modifiers.json` / `stat_mod_appears.json` 覆盖进 `getLoginData`；存档落在设备 `tftf/profiles/<profile_id>/` 下的 `.fakeserver-*` 文件。 |
+| `Server/` | **服务端静态数据与预烘焙剧情**（`Server/data/`、`Server/responses/`、`Server/data/stories_compiled/`）。Legible 已退出运行时，仅保留作离线参考或 `bake_legacy_stories.py` 烘焙数据源。 |
+| `tools/standalone/java/` | **Android 原生双模式启动器**（`CyberLauncherView.java` + `UnityPlayerActivity.java` + `TftfProcess.java`）。<br>• `TftfProcess.java` 自动识别宿主架构：MuMu 等 x86_64 模拟器拉起原生 `libtftf_server_x64.so`，ARM64 真机拉起 `libtftf_server.so`，均带 `GODEBUG=asyncpreemptoff=1`。<br>• `syncServerRev()` 已改为按 APK `lastUpdateTime + versionCode` 自动刷新 `Server/`（不再需要手动递增 `EXPECTED_SERVER_REV`）；仅当改动 `tftf_payload/` 内嵌大资源（如 `resources.bundle`、`museum_overlay/`）时需递增 `EXPECTED_REV`。 |
+| `tools/build_standalone_1_0.py` | **最终 APK 打包签名脚本**。自动嵌入 `build/go_server/` 下的 Go 双架构二进制、从最新 `Server/` 生成 `assets/tftf_server.zip`、只读嵌入 `museum_overlay/`（含 `chicago_merged` 与 `hongkong_merged`）。**纯改 Go 服务端、静态数据或 Java 启动器无需重编 Unity（~25 秒出包）**。 |
 
 ---
 
@@ -59,23 +60,32 @@ $env:PYTHONIOENCODING = "utf-8"
 python tools/build_standalone_1_0.py
 ```
 
-### 3.3 服务端语法检查（Legible 彻底退役前必跑）
+### 3.3 Go 服务端三端交叉编译与独立验收（纯改服务端必跑）
 ```powershell
-& "E:\Agent\TFTF-upstream\build\mono310\ShellProject\win\legible.exe" check Server/run_local.lbl
+$env:PYTHONIOENCODING = "utf-8"
+python tools/build_go_server.py --test
+python tools/test_stage4_standalone.py
 ```
+产出：`build/go_server/win-amd64/tftf_server.exe`、`android-arm64/libtftf_server.so`、`android-x64/libtftf_server_x64.so`（均 `CGO_ENABLED=0` 静态二进制）。
 
 ---
 
 ## 4. 关键架构踩坑速查
 
-1. **客户端蓝图 `EntityType` 为 `"bot"` 而非 `"hero"`**：判断角色蓝图一律调用 `bp.IsHero()`，不要硬编码 `"hero"`。
-2. **`UITextureRef` 走 `TexturePoolManager` 而非 `Resources.Load`**：新增内嵌 UI 图标放到 `ShellProject/Assets/Resources/redeemers/` 后，由 `TexturePoolManager.ProcessNextTexture` 里的内置 `Resources.Load<Texture2D>` 优先分支加载（自动归一化 `_HD`/`_SD`/`_LRG`/`_SML` 和双 `redeemers/`）。
-3. **道具栏与货币显示**：
+1. **`ShellProject` 双向同步铁律**：`C:\tftf_nvme_cache\ShellProject\Assets\...` 是独立拷贝（非符号链接）。修改 `mono310/launcher/shell/` 或 `mono310/unity/shaders/` 后，**必须同步拷贝到 `ShellProject` 对应目录**再编 Unity；`Hidden/EB/Blur` 等内置着色器在 `ShellProject` 中的资源路径遵循 `Assets/Resources/Shader310/<非字母数字转下划线>.shader`（如 `Hidden_EB_Blur.shader`）。
+2. **客户端蓝图 `EntityType` 为 `"bot"` 而非 `"hero"`**：判断角色蓝图一律调用 `bp.IsHero()`，不要硬编码 `"hero"`。
+3. **纪念版 vs 成长版英雄 ID 边界**：纪念版 `GET__bcg_getLoginData_museum.json` 仅定义无星级后缀的裸英雄 ID（如 `sharkticon_gs_warrior`），而烘焙棋盘带 `_1s`~`_5s` 后缀。Go 服务端在 `quests.go` 启动时通过 `normalizeMuseumBoard` 统一剥离后缀，避免纪念版棋盘敌人变 `?`（8888 占位）或战前对手空白。
+4. **战斗场景资产与临时屏蔽机制**：原 `OdrWadBuilder.cs` 漏打了 `chicago` / `hongkong` / `rust`，导致客户端找不到 `*_merged` 时自动回退默认图 `karnak`。现已将 `chicago_merged` 与 `hongkong_merged` 纳入 `museum_overlay/`，并在 `server_go/internal/gamedata/raid.go` 通过 `SanitizeArenaMap` 统一把尚未调好 Shader 的 `karnak` / `mine` 重映射到 `chicago` / `hongkong` / `rust`。
+5. **UI 背景磨砂模糊与下雪特效**：
+   - `Hidden/EB/Blur` 不可被 `gen_shaders.py` 占位成透传，且 `EBUIScreenCapture.cs` 需无条件执行 4-pass `GaussianTap9`（不可因 `VerticalPixels <= 0f` 跳过，否则库存等页面背景无模糊）。
+   - `TftfBaseSnowFx.cs` 位于 `TftfMain`，通过 `GameboardManager.Instance.IsActiveBoardEnabled()` 与 `GetActiveBoardCamera()` 同时覆盖基地与任务地图，进战斗自动关闭。
+6. **`UITextureRef` 走 `TexturePoolManager` 而非 `Resources.Load`**：新增内嵌 UI 图标放到 `ShellProject/Assets/Resources/redeemers/` 后，由 `TexturePoolManager.ProcessNextTexture` 里的内置 `Resources.Load<Texture2D>` 优先分支加载（自动归一化 `_HD`/`_SD`/`_LRG`/`_SML` 和双 `redeemers/`）。
+7. **道具栏与货币显示**：
    - `ResourceRedeemerMapping._resourceDisplayWhitelist` 控制奖励弹窗白名单（已加入 `"generic_bot_chip"`）。
    - `InventoryDataProviderDefault` 仅展示 `GameStoreManager` 的 `consumable` 分类且 `InventoryManager.GetCount(name) > 0` 的条目，图标键为 `"i"`。
-4. **双版本模式隔离**：
+8. **双版本模式隔离**：
    - 纪念版（`museum`）与成长版（`progression`）通过环境变量 `TFTF_EDITION` 与独立存档目录 `tftf/profiles/<id>/` 隔离；所有测试外挂/Hack 仅限纪念版，严禁污染成长版。
-5. **跨仓库与交付纪律**：
+9. **跨仓库与交付纪律**：
    - 严禁跨目录修改 `E:\Agent\TFTF` 或 `E:\Agent\TFTF-blender`（仅允许只读读取已约定素材）。
    - 严禁未经用户指令擅自 ADB 安装到手机，严禁未经用户验收擅自 `git commit` / `git push`。
    - 后台编译长任务严禁频繁定时轮询，静默等待任务结束通知即可。

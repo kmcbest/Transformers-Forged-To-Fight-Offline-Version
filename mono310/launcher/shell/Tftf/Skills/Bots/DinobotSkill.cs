@@ -137,9 +137,9 @@ namespace Tftf.Skills.Bots
                     env.Overlay("[" + (tp == 0 ? "恐龙勇士" : "敌方恐龙勇士") + "] 格挡前冲！反弹20%伤害并施加破甲！");
                     env.Log("DINOBOT_DASH_BLOCK: P" + tp + " blocked Dash attack from P" + ap + " -> 40% Armor Break (9s) + reflect " + reflectDmg.ToString("F1"));
                 }
-                else if (ctx.IsMelee)
+                else if (!ctx.IsRanged)
                 {
-                    // 格挡常规近战攻击 (L/M/H, 排除 SP 与远程)：60% 概率反向造成对手 10% 攻击力伤害
+                    // 格挡近战攻击 (含SP近战)：60% 概率反向造成对手 10% 攻击力伤害
                     float roll = env.RandomFloat();
                     if (roll < 0.60f)
                     {
@@ -160,8 +160,8 @@ namespace Tftf.Skills.Bots
             // B) 恐龙勇士作为进攻方 (Attacker): 护甲穿透、SP3 中段修复、适者生存
             if (Matches(ctx.AttackerBotId))
             {
-                // 1. [被动 - 护甲穿透]: 仅近战攻击 (65%), 近战暴击 (100%)
-                if (ctx.IsMelee)
+                // 1. [被动 - 护甲穿透]: 近战攻击 (含SP近战 65%), 近战暴击 (100%)
+                if (!ctx.IsRanged)
                 {
                     float pierce = ctx.IsCrit ? 1.00f : 0.65f;
                     if (ctx.ArmorPenetration < pierce)

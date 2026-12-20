@@ -173,7 +173,7 @@ namespace Tftf.Skills.Bots
                 int tp = ctx.TargetIndex;
 
                 // 重击命中：启动能量涌动 (5.7%/s 至 2 格)
-                if (ctx.IsHeavy)
+                if (ctx.IsHeavy && !ctx.IsBlocked)
                 {
                     if (env.GetMana(ap) < 2.0f)
                     {
@@ -186,7 +186,7 @@ namespace Tftf.Skills.Bots
                     }
                 }
 
-                if (ctx.SpecialIndex == 1 && ctx.IsLastHit)
+                if (ctx.SpecialIndex == 1 && ctx.IsLastHit && !ctx.IsBlocked)
                 {
                     if (env.RandomFloat() < 0.60f)
                     {
@@ -199,7 +199,7 @@ namespace Tftf.Skills.Bots
                         env.SetPowerLeak(tp, 4000, 0.00225f);
                     }
                 }
-                else if (ctx.SpecialIndex == 2 && ctx.IsLastHit)
+                else if (ctx.SpecialIndex == 2 && ctx.IsLastHit && !ctx.IsBlocked)
                 {
                     env.ApplyBuff(tp, "soundwave_sp2_shock", 6.0f);
                     if (env.GetMana(ap) < 3.0f)

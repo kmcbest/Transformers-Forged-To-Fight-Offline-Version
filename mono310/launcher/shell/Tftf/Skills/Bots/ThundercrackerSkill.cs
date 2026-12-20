@@ -462,14 +462,8 @@ namespace Tftf.Skills.Bots
                     int m = TotalMeleeStacks(ap, env);
                     int oppB = CountOpponentBuffs(tp, env);
                     float shockMult = 1.0f + 0.02f * (float)m + 0.05f * (float)oppB;
-                    int sCnt = CountPair(tp, "shock", "dmg_shock", env);
-                    if (sCnt == 0) sCnt = env.CountBuffs(tp, "thundercracker_sp3_shock");
-                    int bCnt = CountPair(tp, "burn", "dmg_burn", env);
-                    if (bCnt == 0) bCnt = env.CountBuffs(tp, "thundercracker_purify_burn");
-                    int blCnt = CountPair(tp, "bleed", "dmg_bleed", env);
-                    int priorDots = sCnt + bCnt + blCnt;
                     env.ApplyBuff(tp, "thundercracker_sp3_shock", 6.0f);
-                    if ((m > 0 || oppB > 0) && priorDots == 0)
+                    if (m > 0 || oppB > 0)
                     {
                         env.ModifyActiveDots(tp, shockMult, 1.0f);
                     }

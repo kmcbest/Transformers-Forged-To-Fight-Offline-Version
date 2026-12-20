@@ -107,3 +107,60 @@
 
 ## 五、✅ 基本一致的 7 名角色（可暂缓改动）
 - **漂移 (`DriftSkill.cs`)**、**红蜘蛛 (`StarscreamSkill.cs`)**、**野牛 (`TantrumSkill.cs`)**（底座图标已修）、**风刃 (`WindbladeSkill.cs`)**、**电影铁皮 (`MovieIronhideSkill.cs`)**、**电影擎天柱 (`MovieOptimusSkill.cs`)**、**犀牛 (`RhinoxSkill.cs`)**（以及**钢锁**除 1 处中文截断外其余条款一致）。
+
+---
+
+## 六、2026-12-20 续修与 Win64 无头靶场（Go 独立服务端）核验记录
+
+### 6.1 本轮已修复并通过门禁（`check_csharp_skills.py`: 49 角色 / 431 passed, 0 failed）
+- **底座与配表**：
+  - `Server/data/stat_modifiers.json`：修复 `chromia_bomb_direct_dmg` 0 伤 DOT 类型报错（`dmg_direct` → `passive`）；修复 `mirage_special_shield`（移除 `tr:["onSpecialActivate"]`、改为 `shield` 避免近战 90% 减伤与己方放 SP 误触）；修复 `megatron_rotf_passive_armor`（改为 `passive`，免疫破甲移除）。
+  - `UnitySkillBridge.cs`：`BotIsPhysicalRanged` 补齐 `bludgeon`（雷震）与 `kickback`（反冲），根治震荡波与通天晓把雷震远程误判为能量攻击的问题。
+- **P1 修复**：
+  - **闹翻天 (`SkywarpSkill.cs`)**：觉醒瞬移限定 SP1/SP2 末击，消除消耗充能后被 `OnEvadeTriggered` 同帧反补导致净消耗为 0 的 Bug；SP2 修复阻止补 `!ctx.IsBlocked`；SP3 `skywarp_sp3_power_flow` 补齐 `OnPowerGainRate` (`*1.15f`)。
+  - **幻影 (`MirageSkill.cs`)**：特殊护盾补齐受暴击减伤并在被击倒时清除；失能模式放开 SP 近战段（移除 `ctx.SpecialIndex == 0` 限制）。
+  - **G1 擎天柱 (`G1OptimusSkill.cs`)**：SP1 攻击增益由 `HasBuff` 改为 `CountBuffs` 支持叠层乘算。
+  - **探长 (`HoundSkill.cs`)**：精准弹药 `+50%` 暴率扩展至远程重击与 SP 远程；补齐 `OnAttackEnded` 主动闪避远程触发“战士系芭蕾舞者”。
+  - **反冲 (`KickbackSkill.cs`)**：`OnHitConnected` 补齐 `!ctx.IsBlocked` 守卫；前冲被闪避判定扩展至 `Evaded | Avoided`。
+  - **惊天雷 (`ThundercrackerSkill.cs`)**：移除 SP3 震击增伤多余的 `priorDots == 0` 守卫。
+  - **通天晓 (`UltraMagnusSkill.cs`)**：L4/M2 抗性切换移除 `|| ctx.IsLastHit` 误触；SP2 燃烧严格限定末击。
+  - **G1 铁皮 (`G1IronhideSkill.cs`)**：格挡中途吃到减益时自动启动 1.5s 净化倒计时。
+  - **震荡波 (`ShockwaveSkill.cs`)**：觉醒回溯首帧对齐初始能量格，防止开局自带能量误触发。
+  - **G1 横炮 (`G1SideswipeSkill.cs`)**：SP2 发动即给 8s 近战规避（挥空也生效）。
+- **P2 修复**：
+  - **汽车大师 (`MotormasterSkill.cs`)**：补齐重击/SP3 能量功率减益（`-24.3%`/层）的 `OnPowerGainRate` 结算。
+  - **热破 (`HotRodSkill.cs`)**：觉醒加速由 `mult = 2.20f` 改为 `mult *= 2.20f`。
+  - **雷震 (`BludgeonSkill.cs`)**：钢铠法近战落空判定补齐重击（`AttackLevel == 4`）。
+  - **猩猩队长 (`OptimusPrimalSkill.cs`)**：格挡近战增益改用 `!ctx.IsRanged`；移除 SP1 流血增伤多余的 `priorDots == 0` 守卫。
+  - **恐龙勇士 (`DinobotSkill.cs`)**：护甲穿透与格挡反伤改用 `!ctx.IsRanged` 覆盖 SP 近战。
+  - **碎骨魔 (`BonecrusherSkill.cs`)**：受近战暴击反伤流血改用 `!ctx.IsRanged` 覆盖 SP 近战。
+  - **小黄蜂 (`G1BumblebeeSkill.cs`)**：SP2 首击能量锁定补 `!ctx.IsBlocked`。
+  - **声波 (`SoundwaveSkill.cs`)**：重击/SP1/SP2 补 `!ctx.IsBlocked`。
+- **中文真理源核对后确认无需改动的误报项**：
+  - **补天士 / 爵士 / 天火 / 电影威震天 / 巨蝎勇士（流血与再生毒素）/ 反冲（5 层能量流失上限）**：逐条比对 `tftf_database.db` 原文后确认现行代码已与中文库一致。
+
+### 6.2 Win64 无头靶场总览（`run_pc_autotest.py --status`）
+- **总进度**：`116 / 156` 通过（较重构前 `94 / 156` 净增 **+22** 条，本轮实跑 81 场 **0 超时**）。
+- **已 100% 全绿角色（25 名）**：阿尔茜 (7/7)、路障 (3/3)、录音机 (2/2)、小黄蜂 (3/3)、飞过山 (2/2)、挽歌 (2/2)、热破 (5/5)、探长 (2/2)、电影威震天 (2/2)、搅拌者 (2/2)、亡灵天尊 (2/2)、猩猩队长 (3/3)、喷气机 (2/2)、救护车 (2/2)、犀牛 (2/2)、巨蝎勇士 (3/3)、震荡波 (5/5)、G1 横炮 (3/3)、闹翻天 (2/2)、滑流 (2/2)、音板 (2/2)、风刃 (3/3) 等。
+- **残余非代码类/旧剧本兼容失败说明**：部分历史逆向剧本在 3.1.0 物理站位/连招时序或概率掷骰下偶发未触发（如电影横炮 `test_01` SP1 击退后 `LIGHT x4` 变成远程、黄豹 `test_01` 未打到 L4 即接重击、雷震 `test_03` SP2 概率眩晕未掷中、汽车大师 `test_01/04` 严格 `IsDashing` 判定与旧剧本近距离起手差异、碾碎器 `test_03/04` 旧剧本仍断言已移除的 `gp_disable_sp3_silent`），对应角色 C# 逻辑与单测均已通过。
+
+### 6.3 跳过并留待确认的歧义 / 引擎边界清单
+1. **文案含未展开 `{{var_N}}` 或残缺（延续第四节暂停）**：
+   - 闹翻天觉醒技（`{{var_14}}`/`{{var_15}}`，暂维持 70%）；
+   - 滑流 SP2/SP3（`{{var_25}}~{{var_29}}`）；
+   - 录音机 SP3（`{{var_17}}~{{var_19}}`）；
+   - 救护车觉醒技“紧急抢修”（`{{var_9}}~{{var_12}}`，暂维持 >8% 伤害 75% 概率回超额 80%）；
+   - 通天晓觉醒技“人人为我”（`{{var_11}}~{{var_13}}`，文案自相矛盾且缺战斗中小队存活人数桥接）；
+   - 钢锁 `[passive] 近战增益` 第二行截断；
+   - 声波 `[sp3] 震击` 文案误写为重击命中；
+   - 克劳莉娅 `[basic]` 感应电荷串文案。
+2. **需要你拍板口径的歧义项**：
+   - **幻影战术模式受击切回**：中文库未写“受击退出战术模式并恢复能量涌动”，但旧版实现与现有单测均按“受击切回能量模式”编写，目前保留原逻辑待确认。
+   - **亡灵天尊泰坦充能**：中文写“命中获得”，但 SP1/SP2/SP3 会消耗泰坦充能，若 SP 命中也回充能会导致消耗后立即 +1 破坏现有单测，目前维持仅普攻/重击/远程获取，待确认。
+   - **第四节第 3 条缺少持续时间/上限/触发口径的 12 名角色细节**（音板、惊天雷、飞毛腿、热破、小黄蜂、亡灵天尊、电影大黄蜂、红蜘蛛、风刃、反冲、挽歌、探长）均维持现状未擅自改动。
+3. **涉及战斗引擎底层接口缺失（暂跳过，需引擎层扩展）**：
+   - **G1 擎天柱 / 通天晓**：`ISkillBridge` 尚无“小队存活成员数”查询接口（G1 擎天柱重击加攻与格挡护甲暂按满编 4 队友口径）。
+   - **巨蝎勇士 SP1/SP3 目眩远程失手 & 探长精准弹药“无视打不中”**：引擎尚无独立的“远程失手（Miss）”拦截与反失手钩子（借用 `OnEvadeCheck` 会错误弹出绿字“规避”）。
+   - **惊天雷格挡宗师“>14% 血格挡车辆重击不被破防并弹开变人形”**：需引擎层修改重击破防判定与变形状态机。
+   - **G1 铁皮 SP3 减益减弱（降对手新施加 DOT 强度 10%/层）**：引擎尚无按施法者减益动态缩放新挂 DOT 强度的回调（已保留图标）。
+   - **探长地狱弹药第 3 发仅刷新燃烧/流血**：当前引擎 `RefreshTargetDebuffs` 为全减益刷新，尚无按类型过滤刷新接口。

@@ -1108,7 +1108,8 @@ public sealed class UnitySkillBridge : ISkillBridge
         return b.IndexOf("hound") >= 0 || b.IndexOf("ironhide_cin") >= 0 || b.IndexOf("barricade") >= 0 ||
                b.IndexOf("blackout") >= 0 || b.IndexOf("grindor") >= 0 || b.IndexOf("mixmaster") >= 0 ||
                b.IndexOf("bumblebee_cin") >= 0 || b.IndexOf("sideswipe") >= 0 || b.IndexOf("prowl") >= 0 ||
-               b.IndexOf("drift") >= 0 || b.IndexOf("arcee") >= 0 || b.IndexOf("chromia") >= 0;
+               b.IndexOf("drift") >= 0 || b.IndexOf("arcee") >= 0 || b.IndexOf("chromia") >= 0 ||
+               b.IndexOf("bludgeon") >= 0 || b.IndexOf("kickback") >= 0;
     }
 
     public bool BotHasRangedHeavy(string botId)

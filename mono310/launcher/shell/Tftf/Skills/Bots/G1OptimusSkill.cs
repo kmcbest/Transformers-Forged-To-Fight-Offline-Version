@@ -37,7 +37,8 @@ namespace Tftf.Skills.Bots
             // Explicit C# scaling for attack_buff modifiers (AttributeDefs renders icon only)
             float atkBonus = 0f;
             if (env.HasBuff(ap, "optimus_heavy_atk_buff")) atkBonus += 1.152f;
-            if (env.HasBuff(ap, "optimus_sp1_atk_buff")) atkBonus += 0.20f;
+            int sp1AtkCnt = env.CountBuffs(ap, "optimus_sp1_atk_buff");
+            if (sp1AtkCnt > 0) atkBonus += 0.20f * (float)sp1AtkCnt;
             if (atkBonus > 0f)
                 ctx.ModifiedDamage *= (1.0f + atkBonus);
 

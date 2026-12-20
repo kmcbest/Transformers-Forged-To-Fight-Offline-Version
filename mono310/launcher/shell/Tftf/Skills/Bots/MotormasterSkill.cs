@@ -182,6 +182,20 @@ namespace Tftf.Skills.Bots
             }
         }
 
+        public override bool OnPowerGainRate(int playerIndex, ref float mult, ISkillBridge env)
+        {
+            if (playerIndex < 0 || playerIndex >= 2) return false;
+            int pwrDebuffs = env.CountBuffs(playerIndex, "motormaster_heavy_power_debuff") +
+                             env.CountBuffs(playerIndex, "motormaster_sp3_power_debuff");
+            if (pwrDebuffs > 0)
+            {
+                float scale = Math.Max(0.10f, 1.0f - 0.243f * pwrDebuffs);
+                mult *= scale;
+                return true;
+            }
+            return false;
+        }
+
         public override void OnAttackEnded(int playerIndex, int attackLevel, ISkillBridge env)
         {
             // Keep Dash Unstoppable active through the transition from PlayerDashState into the dash-medium strike;

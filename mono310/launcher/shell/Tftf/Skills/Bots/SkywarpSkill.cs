@@ -12,6 +12,7 @@ namespace Tftf.Skills.Bots
         private readonly long[] _lastChargeMs = new long[2];
         private readonly bool[] _teleportActive = new bool[2];
         private readonly long[] _lastEvadeSpMs = new long[2];
+        private readonly long[] _lastCutAndRunMs = new long[2];
         private readonly bool[] _powerFlowDone = new bool[2];
 
         private void AddCharge(int p, string reason, ISkillBridge env)
@@ -45,6 +46,7 @@ namespace Tftf.Skills.Bots
             _lastChargeMs[playerIndex] = env != null ? env.NowMs() : 0;
             _teleportActive[playerIndex] = false;
             _lastEvadeSpMs[playerIndex] = 0;
+            _lastCutAndRunMs[playerIndex] = 0;
             _powerFlowDone[playerIndex] = false;
             if (env != null)
             {
@@ -123,6 +125,18 @@ namespace Tftf.Skills.Bots
             return false;
         }
 
+        public override bool OnPowerGainRate(int playerIndex, ref float mult, ISkillBridge env)
+        {
+            if (env == null || playerIndex < 0 || playerIndex >= 2) return false;
+            if (!Matches(env.GetBotId(playerIndex))) return false;
+            if (env.HasBuff(playerIndex, "skywarp_sp3_power_flow"))
+            {
+                mult *= 1.15f;
+                return true;
+            }
+            return false;
+        }
+
         public override bool OnCritChanceMod(int attackerIndex, int atkLevel, int hitIndex, bool isLastHit, ref float bonus, ISkillBridge env)
         {
             if (env == null || attackerIndex < 0 || attackerIndex >= 2) return false;
@@ -168,7 +182,7 @@ namespace Tftf.Skills.Bots
                 }
 
                 // c) SP2 最后一击命中：100% 修复阻止 12 秒
-                if (ctx.SpecialIndex == 2 && ctx.IsLastHit)
+                if (ctx.SpecialIndex == 2 && ctx.IsLastHit && !ctx.IsBlocked)
                 {
                     env.ApplyBuff(tp, "skywarp_sp2_repair_block", 12.0f);
                     env.Log("SKYWARP_SP2_REPAIR_BLOCK: P" + ap + " applied 12s repair block on P" + tp);
@@ -223,12 +237,15 @@ namespace Tftf.Skills.Bots
             if (p < 0 || p >= 2) return false;
             int opp = 1 - p;
 
-            // 觉醒技：拥有传送充能时，70% 几率闪避对手 SP1 或 SP2 攻击并消耗 1 层充能
-            if (_charges[p] > 0 && env.IsSpecialAttacking(opp))
+            // 觉醒技：拥有传送充能时，70% 几率闪避对手 SP1 或 SP2 的最后一击并消耗 1 层充能
+            int oppAct = env.GetCurrentAction(opp);
+            bool oppSp1Or2 = env.IsSpecialAttacking(opp) && (oppAct == 0 || oppAct == 16 || oppAct == 32);
+            if (_charges[p] > 0 && oppSp1Or2 && env.IsCurrentHitLast())
             {
                 if (env.RandomFloat() < 0.70f)
                 {
                     evade = true;
+                    _lastCutAndRunMs[p] = env.NowMs();
                     LoseCharge(p, "sig_cut_and_run", env);
                     env.Overlay("[" + (p == 0 ? "闹翻天" : "敌方闹翻天") + "] 瞬移闪避特攻！");
                     return true;
@@ -251,6 +268,9 @@ namespace Tftf.Skills.Bots
             if (env.IsSpecialAttacking(opp))
             {
                 long nowMs = env.NowMs();
+                // 觉醒瞬移闪避消耗的充能不可同帧反补
+                if (_lastCutAndRunMs[evaderIndex] > 0 && nowMs >= _lastCutAndRunMs[evaderIndex] && (nowMs - _lastCutAndRunMs[evaderIndex] < 400))
+                    return;
                 // 多段连击特殊技只算一次
                 if (_lastEvadeSpMs[evaderIndex] == 0 || nowMs >= _lastEvadeSpMs[evaderIndex] + 1500)
                 {

@@ -342,6 +342,15 @@ func (h *Stage1) HandleQuestBegin(w http.ResponseWriter, r *http.Request) {
 		"revealed":          prog["revealed"],
 		"users":             prog["users"],
 	}
+	setHash := "h1"
+	cat := "story"
+	if qid == "1.1.2" || qid == "1.1.3" || qid == "1.1.4" || qid == "1.1.5" || qid == "1.1.6" || qid == "1.1.7" {
+		setID = "special_karmasix"
+		setHash = "h_special_karmasix"
+		cat = "Event"
+	} else if qid != "1.1.1" && qid != "9.1.1" {
+		setHash = "custom-story-h1"
+	}
 	activeQuest := map[string]any{
 		"_id":               qid,
 		"t":                 now,
@@ -350,9 +359,9 @@ func (h *Stage1) HandleQuestBegin(w http.ResponseWriter, r *http.Request) {
 		"id":                qid,
 		"qid":               qid,
 		"setId":             setID,
-		"hash":              "",
+		"hash":              setHash,
 		"phase":             0,
-		"category":          "story",
+		"category":          cat,
 		"data":              summary,
 		"map":               qmap,
 		"progression":       prog,

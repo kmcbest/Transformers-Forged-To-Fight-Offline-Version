@@ -110,16 +110,39 @@ namespace Tftf.Skills.Bots
             }
         }
 
+        private void TriggerWarriorBallerina(int evaderIndex, string reason, ISkillBridge env)
+        {
+            env.SetRangedBoost(evaderIndex, 5000, 2.0f, 0.40f);
+            env.ApplyBuff(evaderIndex, "hound_sig_ranged_boost", 5.0f);
+            env.Log("HOUND_SIG: P" + evaderIndex + " " + reason + " -> Warrior Ballerina (+200% ranged dmg, +40% spd, 5.0s)");
+        }
+
         public override void OnEvadeTriggered(int evaderIndex, bool isRanged, ISkillBridge env)
         {
             if (evaderIndex < 0 || evaderIndex > 1) return;
             if (!isRanged) return;
             if (!Matches(env.GetBotId(evaderIndex))) return;
 
-            // 觉醒技：战士系芭蕾舞者 (+200% 远程伤害, +40% 射速, 5.0s)
-            env.SetRangedBoost(evaderIndex, 5000, 2.0f, 0.40f);
-            env.ApplyBuff(evaderIndex, "hound_sig_ranged_boost", 5.0f);
-            env.Log("HOUND_SIG: P" + evaderIndex + " evaded ranged -> Warrior Ballerina (+200% ranged dmg, +40% spd, 5.0s)");
+            TriggerWarriorBallerina(evaderIndex, "evaded ranged", env);
+        }
+
+        public override void OnAttackEnded(SkillAttackEndContext ctx, ISkillBridge env)
+        {
+            if (ctx == null || !ctx.IsMissed) return;
+            int tp = ctx.TargetIndex;
+            if (tp < 0 || tp > 1 || !Matches(ctx.TargetBotId)) return;
+            bool isRangedAtk = (ctx.AttackLevel == 8) || ((ctx.Flags & HitResultFlagBits.Projectile) != 0u);
+            if (!isRangedAtk) return;
+            if (env.IsBlocking(tp) || (ctx.Flags & HitResultFlagBits.Blocked) != 0u) return;
+
+            long nowMs = env.NowMs();
+            long backMs = env.GetLastBackdashMs(tp);
+            long sideMs = env.GetLastSidestepMs(tp);
+            long lastDodgeMs = (backMs > sideMs) ? backMs : sideMs;
+            bool explicitDodge = (ctx.Flags & (HitResultFlagBits.Avoided | HitResultFlagBits.Evaded)) != 0u;
+            bool activeDodge = lastDodgeMs > 0 && nowMs >= lastDodgeMs && (nowMs - lastDodgeMs <= 850L);
+            if (explicitDodge || activeDodge)
+                TriggerWarriorBallerina(tp, "dodged ranged", env);
         }
 
         public override bool OnAntiEvadeCheck(int attackerIndex, SkillEvadeContext ctx, ISkillBridge env)
@@ -135,8 +158,8 @@ namespace Tftf.Skills.Bots
             if (attackerIndex < 0 || attackerIndex > 1) return false;
             if (!Matches(env.GetBotId(attackerIndex))) return false;
 
-            // 精准弹药状态下远程攻击暴击几率 +50%
-            if (_ammoMode[attackerIndex] == 1 && atkLevel == 8)
+            // 精准弹药状态下远程攻击(含重击与SP远程)暴击几率 +50%
+            if (_ammoMode[attackerIndex] == 1 && (atkLevel == 8 || atkLevel == 4 || atkLevel == 16 || atkLevel == 32))
             {
                 bonus += 0.50f;
                 return true;
