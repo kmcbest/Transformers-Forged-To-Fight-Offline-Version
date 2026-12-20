@@ -398,9 +398,10 @@ function account_resources(res: Json, xp: integer): Json
   let xp_obj: Json = jsonout.json_obj([pair_int("v", xp), pair_int("max", 999999999)])
   let sc_obj: Json = jsonout.json_obj([pair_int("v", player_gold()), pair_int("max", 999999999)])
   let pvp_obj: Json = jsonout.json_obj([pair_int("v", gamedata.pvp_cur()), pair_int("max", 999999999)])
+  let base_gold_obj: Json = jsonout.json_obj([pair_int("v", 0), pair_int("max", 1000), pair_int("growthInterval", 10)])
   let info: Json = if jsonout.type_name(jsonout.obj_get(res, "user_info")) == "object" then jsonout.obj_get(res, "user_info") else jsonout.json_obj([]) end
-  let info2: Json = jsonout.obj_set(jsonout.obj_set(jsonout.obj_set(info, "xp", xp_obj), "sc", sc_obj), "pvp-cur", pvp_obj)
-  jsonout.obj_set(jsonout.obj_set(jsonout.obj_set(jsonout.obj_set(res, "user_info", info2), "xp", xp_obj), "sc", sc_obj), "pvp-cur", pvp_obj)
+  let info2: Json = jsonout.obj_set(jsonout.obj_set(jsonout.obj_set(jsonout.obj_set(info, "xp", xp_obj), "sc", sc_obj), "pvp-cur", pvp_obj), "gold", base_gold_obj)
+  jsonout.obj_set(jsonout.obj_set(jsonout.obj_set(jsonout.obj_set(jsonout.obj_set(res, "user_info", info2), "xp", xp_obj), "sc", sc_obj), "pvp-cur", pvp_obj), "gold", base_gold_obj)
 end
 
 function account_data_response(path: text): text

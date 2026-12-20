@@ -50,7 +50,6 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
     private static final String PAYLOAD_PREFIX = "assets/tftf_payload/";
     private static final String EXPECTED_READY = "9";
     private static final String EXPECTED_REV = "920shaders-v34-skill-bridge-and-p0-fixes";
-    private static final String EXPECTED_SERVER_REV = "v46-include-server-json";
     private static final String EXPECTED_WAD = "asset_cache/odr/EAC011835656A43F907C26C42789C06A0C8B7EB8.wad";
 
     protected UnityPlayer mUnityPlayer; // don't change the name of this variable; referenced from native code
@@ -125,6 +124,13 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
     {
         File base = getExternalFilesDir(null);
         if (base == null) return;
+        String apkStamp = "unknown";
+        try
+        {
+            android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            apkStamp = pi.versionCode + "_" + pi.lastUpdateTime;
+        }
+        catch (Exception ignored) {}
         File revFile = new File(base, "tftf/server_rev.txt");
         String current = "";
         if (revFile.exists())
@@ -136,19 +142,19 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
             }
             catch (Exception ignored) {}
         }
-        if (!EXPECTED_SERVER_REV.equals(current))
+        if (!apkStamp.equals(current))
         {
             File extracted = new File(base, "tftf/Server/.extracted");
             if (extracted.exists())
             {
                 boolean deleted = extracted.delete();
-                Log.i(TAG, "Server rev changed (" + current + " -> " + EXPECTED_SERVER_REV + "), deleted .extracted=" + deleted);
+                Log.i(TAG, "APK updated (" + current + " -> " + apkStamp + "), deleted .extracted=" + deleted);
             }
             File parent = revFile.getParentFile();
             if (parent != null && !parent.exists()) parent.mkdirs();
             try (FileOutputStream out = new FileOutputStream(revFile))
             {
-                out.write(EXPECTED_SERVER_REV.getBytes(StandardCharsets.UTF_8));
+                out.write(apkStamp.getBytes(StandardCharsets.UTF_8));
             }
             catch (Exception ignored) {}
         }

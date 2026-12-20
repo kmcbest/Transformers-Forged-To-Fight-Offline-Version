@@ -1,0 +1,766 @@
+package handlers
+
+import (
+	"fmt"
+	"math"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+
+	"tftf-server/internal/gamedata"
+	"tftf-server/internal/store"
+)
+
+func (h *Stage1) postedTeamFromReq(req map[string]any) []string {
+	var out []string
+	for i := 0; i <= 5; i++ {
+		if m, ok := req["tm"+strconv.Itoa(i)].(string); ok && m != "" {
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
+func (h *Stage1) storyTileAt(qid string, x, y int) map[string]any {
+	cs, ok := h.GD.CompiledStories[qid]
+	if !ok || cs == nil || cs.Board.Grid == nil {
+		return nil
+	}
+	if x < 0 || x >= len(cs.Board.Grid) {
+		return nil
+	}
+	row := cs.Board.Grid[x]
+	if y < 0 || y >= len(row) {
+		return nil
+	}
+	return row[y]
+}
+
+func tileHasEncounter(tile map[string]any) bool {
+	if tile == nil {
+		return false
+	}
+	if b, ok := tile["boss"].(string); ok && b != "" {
+		return true
+	}
+	return false
+}
+
+func tileIsFinalBoss(tile map[string]any) bool {
+	if tile == nil {
+		return false
+	}
+	b, _ := tile["final"].(bool)
+	return b
+}
+
+func tileHasLink(tile map[string]any, tx, ty int) bool {
+	if tile == nil {
+		return false
+	}
+	links, ok := tile["links"].([]any)
+	if !ok {
+		return false
+	}
+	for _, raw := range links {
+		if m, ok := raw.(map[string]any); ok {
+			lx, _ := m["x"].(float64)
+			ly, _ := m["y"].(float64)
+			if int(lx) == tx && int(ly) == ty {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (h *Stage1) storyStartCoords(qid string) (int, int) {
+	cs, ok := h.GD.CompiledStories[qid]
+	if ok && cs != nil {
+		for x, row := range cs.Board.Grid {
+			for y, tile := range row {
+				if st, _ := tile["start"].(bool); st {
+					return x, y
+				}
+			}
+		}
+	}
+	return 0, 1
+}
+
+func (h *Stage1) storyEncounterTarget(qid string) int {
+	cs, ok := h.GD.CompiledStories[qid]
+	if !ok || cs == nil {
+		return 1
+	}
+	cnt := 0
+	for _, row := range cs.Board.Grid {
+		for _, tile := range row {
+			if tileHasEncounter(tile) {
+				cnt++
+			}
+		}
+	}
+	if cnt <= 0 {
+		return 1
+	}
+	return cnt
+}
+
+func (h *Stage1) storyRevealedTiles(qid string) []any {
+	cs, ok := h.GD.CompiledStories[qid]
+	if !ok || cs == nil {
+		return []any{}
+	}
+	out := []any{}
+	for x, row := range cs.Board.Grid {
+		for y, tile := range row {
+			if w, _ := tile["walkable"].(bool); w {
+				out = append(out, map[string]any{"x": x, "y": y})
+			}
+		}
+	}
+	return out
+}
+
+func containsPoint(list []string, pt string) bool {
+	for _, s := range list {
+		if s == pt {
+			return true
+		}
+	}
+	return false
+}
+
+func clearedListToJSON(pts []string) []any {
+	out := make([]any, 0, len(pts))
+	for _, p := range pts {
+		parts := strings.Split(p, ",")
+		x, y := 0, 1
+		if len(parts) >= 2 {
+			x, _ = strconv.Atoi(parts[0])
+			y, _ = strconv.Atoi(parts[1])
+		}
+		out = append(out, map[string]any{"x": x, "y": y})
+	}
+	return out
+}
+
+func findPosition(st store.ServerState, qid string) (store.Position, bool) {
+	for _, p := range st.Positions {
+		if p.QID == qid {
+			return p, true
+		}
+	}
+	return store.Position{QID: qid, X: 0, Y: 1}, false
+}
+
+func upsertPosition(st *store.ServerState, pos store.Position) {
+	for i := range st.Positions {
+		if st.Positions[i].QID == pos.QID {
+			st.Positions[i] = pos
+			return
+		}
+	}
+	st.Positions = append(st.Positions, pos)
+}
+
+func (h *Stage1) buildStoryProgression(qid string, pos store.Position, team []string) map[string]any {
+	lead := ""
+	if len(team) > 0 {
+		lead = team[0]
+	}
+	heroHPs := h.Store.LoadQuestHeroHPs()
+	teamMap := map[string]any{}
+	sigLvl := 0
+	if h.GD.IsMuseum {
+		sigLvl = 100
+	}
+	for _, bid := range team {
+		stats := h.GD.BaseStats(bid, 1, 1)
+		pi := gamedata.CalcRatingParts(stats.HP, stats.Atk, sigLvl).Rating
+		hpVal := 1.0
+		if !h.GD.IsMuseum {
+			if v, ok := heroHPs[bid]; ok {
+				hpVal = v
+			}
+		}
+		teamMap[bid] = map[string]any{
+			"hp":        hpVal,
+			"pi":        pi,
+			"sig_lvl":   sigLvl,
+			"stat_mods": h.GD.BotAbilities(bid),
+			"sig_mods":  []any{},
+		}
+	}
+	user := map[string]any{
+		"name":          "Commander",
+		"tag":           "",
+		"strongestHero": lead,
+		"currentPos":    map[string]any{"x": pos.X, "y": pos.Y},
+		"team":          teamMap,
+		"points":        0,
+	}
+	prog := map[string]any{
+		"version":           1,
+		"currentPos":        map[string]any{"x": pos.X, "y": pos.Y},
+		"cleared":           clearedListToJSON(pos.Cleared),
+		"previouslyCleared": []any{},
+		"revealed":          h.storyRevealedTiles(qid),
+		"users": map[string]any{
+			gamedata.LocalUID: user,
+		},
+	}
+
+	tile := h.storyTileAt(qid, pos.X, pos.Y)
+	if pos.Pending && tileHasEncounter(tile) {
+		bossKey, _ := tile["boss"].(string)
+		enemyHPs := h.Store.LoadQuestEnemyHPs()
+		ehp := 1.0
+		if !h.GD.IsMuseum {
+			if v, ok := enemyHPs[fmt.Sprintf("%s|%d,%d", qid, pos.X, pos.Y)]; ok {
+				ehp = v
+			}
+		}
+		user["currentBattleId"] = bossKey
+		user["currentBattlePos"] = map[string]any{"x": pos.X, "y": pos.Y}
+		user["currentBattleState"] = "activated"
+		prog["currentBattleId"] = bossKey
+		prog["currentBattlePos"] = map[string]any{"x": pos.X, "y": pos.Y}
+		prog["currentBattleEnemy"] = map[string]any{"id": bossKey}
+		prog["currentBattleEnemyHealth"] = ehp
+	}
+	return prog
+}
+
+func (h *Stage1) buildStoryTeamData(qid string, team []string) map[string]any {
+	resolved := h.GD.ResolveTeam(team)
+	progress := h.Store.LoadAllHeroProgress()
+	hps := h.Store.LoadQuestHeroHPs()
+	heroes := map[string]any{}
+	for _, bid := range resolved {
+		ent := h.GD.BuildSavedHeroEntry(bid, progress)
+		if !h.GD.IsMuseum {
+			if hp, ok := hps[bid]; ok {
+				ent["hp"] = hp
+			} else {
+				ent["hp"] = 1.0
+			}
+		}
+		heroes[bid] = ent
+	}
+	base := map[string]any{
+		"aid":    qid + "-0",
+		"type":   "PvE",
+		"modes":  []any{"PvE"},
+		"heroes": heroes,
+		"expire": 0,
+	}
+	cp := map[string]any{
+		"aid":    base["aid"],
+		"type":   base["type"],
+		"modes":  base["modes"],
+		"heroes": heroes,
+		"expire": 0,
+	}
+	base["updates"] = map[string]any{"activeTeams": []any{cp}}
+	return base
+}
+
+// HandleQuestBegin serves POST /quests/quest-begin/<qid>.
+func (h *Stage1) HandleQuestBegin(w http.ResponseWriter, r *http.Request) {
+	qid := lastPathSegment(r.URL.Path)
+	if !h.GD.IsImportedStory(qid) {
+		h.HandleCannedFallback(w, r)
+		return
+	}
+	start := time.Now()
+	req := readJSONBody(r)
+	posted := h.postedTeamFromReq(req)
+	if len(posted) > 0 {
+		h.Store.SetSavedQuestTeam(h.GD.ResolveTeam(posted))
+	}
+	team := h.Store.GetSavedQuestTeam()
+	if len(team) == 0 {
+		team = h.GD.DefaultTeam()
+	}
+	team = h.GD.ResolveTeam(team)
+
+	st := h.Store.LoadState()
+	prev, exists := findPosition(st, qid)
+	prevTile := h.storyTileAt(qid, prev.X, prev.Y)
+	finishedBoss := prev.Completed && tileIsFinalBoss(prevTile)
+	walkablePrev := false
+	if prevTile != nil {
+		walkablePrev, _ = prevTile["walkable"].(bool)
+	}
+	preserve := exists && walkablePrev && !finishedBoss
+
+	sx, sy := h.storyStartCoords(qid)
+	var begun store.Position
+	if preserve {
+		begun = store.Position{
+			QID:       qid,
+			X:         prev.X,
+			Y:         prev.Y,
+			Pending:   prev.Pending,
+			Completed: prev.Completed,
+			Cleared:   prev.Cleared,
+		}
+	} else {
+		h.Store.ResetQuestHP()
+		begun = store.Position{QID: qid, X: sx, Y: sy, Pending: false, Completed: false, Cleared: []string{}}
+	}
+	upsertPosition(&st, begun)
+	st.ActiveQID = qid
+	_ = h.Store.SaveState(st)
+
+	setID, _ := req["setId"].(string)
+	if setID == "" {
+		setID = "custom_story_act1"
+	}
+	qmap := h.GD.BuildImportedStoryMap(qid, h.Store.LoadQuestEnemyHPs())
+	prog := h.buildStoryProgression(qid, begun, team)
+	summary := h.GD.BuildImportedStorySummary(qid, setID)
+	now := time.Now().Unix()
+	inst := map[string]any{
+		"id":                qid,
+		"qid":               qid,
+		"index":             0,
+		"instanceIndex":     0,
+		"phase":             0,
+		"startTime":         now,
+		"expiryTime":        0,
+		"data":              summary,
+		"map":               qmap,
+		"progression":       prog,
+		"version":           prog["version"],
+		"currentPos":        prog["currentPos"],
+		"cleared":           prog["cleared"],
+		"previouslyCleared": prog["previouslyCleared"],
+		"revealed":          prog["revealed"],
+		"users":             prog["users"],
+	}
+	activeQuest := map[string]any{
+		"_id":               qid,
+		"t":                 now,
+		"expiry":            0,
+		"uniqueId":          qid,
+		"id":                qid,
+		"qid":               qid,
+		"setId":             setID,
+		"hash":              "",
+		"phase":             0,
+		"category":          "story",
+		"data":              summary,
+		"map":               qmap,
+		"progression":       prog,
+		"instances":         []any{inst},
+		"teamData":          h.buildStoryTeamData(qid, team),
+		"version":           prog["version"],
+		"currentPos":        prog["currentPos"],
+		"cleared":           prog["cleared"],
+		"previouslyCleared": prog["previouslyCleared"],
+		"revealed":          prog["revealed"],
+		"users":             prog["users"],
+	}
+	h.writeEnvelope(w, r, start, map[string]any{
+		"activeQuests": map[string]any{
+			qid: activeQuest,
+		},
+	})
+}
+
+// handleStoryMoveDir handles POST /quests/quest-movedir/<qid>/<dx>/<dy> for compiled PvE stories.
+func (h *Stage1) handleStoryMoveDir(w http.ResponseWriter, r *http.Request, qid string, dx, dy int) {
+	if !h.GD.IsImportedStory(qid) {
+		h.HandleCannedFallback(w, r)
+		return
+	}
+	start := time.Now()
+	st := h.Store.LoadState()
+	st.ActiveQID = qid
+	pos, exists := findPosition(st, qid)
+	if !exists {
+		pos.X, pos.Y = h.storyStartCoords(qid)
+	}
+
+	curTile := h.storyTileAt(qid, pos.X, pos.Y)
+	startPt := fmt.Sprintf("%d,%d", pos.X, pos.Y)
+	if !tileHasEncounter(curTile) && !containsPoint(pos.Cleared, startPt) {
+		pos.Cleared = append(pos.Cleared, startPt)
+	}
+
+	offX, offY := 0, 0
+	candX, candY := pos.X+dx, pos.Y+dy
+	if !pos.Pending && tileHasLink(curTile, candX, candY) {
+		candTile := h.storyTileAt(qid, candX, candY)
+		candPt := fmt.Sprintf("%d,%d", candX, candY)
+		revisiting := containsPoint(pos.Cleared, candPt)
+		pos.X = candX
+		pos.Y = candY
+		pos.Pending = tileHasEncounter(candTile) && !revisiting
+		pos.Completed = revisiting
+		offX, offY = dx, dy
+	}
+	upsertPosition(&st, pos)
+	_ = h.Store.SaveState(st)
+
+	team := h.Store.GetSavedQuestTeam()
+	if len(team) == 0 {
+		team = h.GD.DefaultTeam()
+	}
+	team = h.GD.ResolveTeam(team)
+
+	actions := []any{}
+	if offX != 0 || offY != 0 {
+		actions = append(actions, map[string]any{
+			"action": map[string]any{
+				"moveto": map[string]any{"x": pos.X, "y": pos.Y},
+			},
+		})
+	}
+	destTile := h.storyTileAt(qid, pos.X, pos.Y)
+	if pos.Pending && tileHasEncounter(destTile) {
+		bossKey, _ := destTile["boss"].(string)
+		var battleEnemy any
+		if ents, ok := destTile["entities"].(map[string]any); ok {
+			battleEnemy = ents[bossKey]
+		}
+		if battleEnemy == nil {
+			battleEnemy = h.GD.BuildQuestEnemyFor("", -1, bossKey, tileIsFinalBoss(destTile))
+		}
+		actions = append(actions, map[string]any{
+			"action": map[string]any{
+				"battle": map[string]any{
+					"x":           pos.X,
+					"y":           pos.Y,
+					"isFinalBoss": tileIsFinalBoss(destTile),
+					"battleEnemy": battleEnemy,
+				},
+			},
+		})
+	}
+
+	h.writeEnvelope(w, r, start, map[string]any{
+		"results":     actions,
+		"progression": h.buildStoryProgression(qid, pos, team),
+	})
+}
+
+func storyOreFeedGold(itemID string) int {
+	switch {
+	case strings.Contains(itemID, "_t5"):
+		return 15000
+	case strings.Contains(itemID, "_t4"):
+		return 5000
+	case strings.Contains(itemID, "_t3"):
+		return 1600
+	case strings.Contains(itemID, "_t2"):
+		return 525
+	default:
+		return 150
+	}
+}
+
+func (h *Stage1) storyWinDrops(qid string, isBoss bool, winCount int, wasMastered bool) []string {
+	cfg, ok := h.GD.StoryIndex.QuestRewards[qid]
+	tier := 2
+	count := 3
+	if ok {
+		if cfg.OreTierMax > 0 {
+			tier = cfg.OreTierMax
+		}
+		if cfg.OreCount > 0 {
+			count = cfg.OreCount
+		}
+	}
+	if !isBoss && count > 2 {
+		count = count - 1
+	}
+	if wasMastered {
+		count = maxInt(1, (count*2)/5)
+	}
+	lowTier := maxInt(1, tier-1)
+	drops := make([]string, 0, count+1)
+	for i := 0; i < count; i++ {
+		t := lowTier
+		if i == 0 && isBoss {
+			t = tier
+		}
+		drops = append(drops, fmt.Sprintf("ore_generic_t%d", t))
+	}
+	if isBoss && winCount%2 == 0 {
+		spTier := maxInt(1, minInt(3, tier-1))
+		drops = append(drops, fmt.Sprintf("spark_basic_t%d", spTier))
+	}
+	return drops
+}
+
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
+}
+
+func minInt(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
+
+// handleStoryResolveFight handles POST /matches/resolve-match/quests_fight for PvE story quests.
+func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request, req map[string]any) {
+	start := time.Now()
+	outcome := strings.ToUpper(resolvedOutcome(req))
+	won := outcome == "WON"
+	reqQID, _ := req["qid"].(string)
+	st := h.Store.LoadState()
+	qid := normalizeQID(reqQID)
+	if qid == "" {
+		qid = st.ActiveQID
+	}
+	wireQID := reqQID
+	if wireQID == "" {
+		wireQID = qid + "-0"
+	}
+
+	pos, _ := findPosition(st, qid)
+	tile := h.storyTileAt(qid, pos.X, pos.Y)
+	isBoss := tileIsFinalBoss(tile)
+	wasCompleted := containsPoint(st.CompletedQuests, qid)
+	wasMastered := containsPoint(st.MasteredQuests, qid)
+
+	// Persist player & enemy remaining HP fractions (progression mode).
+	if !h.GD.IsMuseum && qid != "" && (outcome == "WON" || outcome == "LOST") {
+		var mine, theirs map[string]any
+		if gs, ok := req["game_stats"].(map[string]any); ok {
+			mine, _ = gs["player_0_stats"].(map[string]any)
+			theirs, _ = gs["player_1_stats"].(map[string]any)
+		}
+		myBID, _ := mine["char"].(string)
+		myHP := 0.0
+		if won {
+			myHP = statHealth(mine, 1.0)
+		}
+		if myBID != "" {
+			h.Store.SetQuestHeroHP(myBID, myHP)
+		}
+		enemyHP := 1.0
+		if !won {
+			enemyHP = math.Max(0.01, statHealth(theirs, 1.0))
+		}
+		h.Store.SetQuestEnemyHP(qid, pos.X, pos.Y, enemyHP)
+	}
+
+	winCount := h.Store.WinCount()
+	drops := []string{}
+	xpAward := 40
+	totalGold := 0
+	if won {
+		winCount = h.Store.IncWinCount()
+		drops = h.storyWinDrops(qid, isBoss, winCount, wasMastered)
+		if cfg, ok := h.GD.StoryIndex.QuestRewards[qid]; ok {
+			if isBoss && cfg.XPBoss > 0 {
+				xpAward = cfg.XPBoss
+			} else if cfg.XPWin > 0 {
+				xpAward = cfg.XPWin
+			} else {
+				xpAward = 120
+			}
+		} else {
+			xpAward = 120
+		}
+		feedGold := 0
+		for _, d := range drops {
+			feedGold += storyOreFeedGold(d)
+		}
+		legacyGold := maxInt(300, xpAward*4)
+		alignedGold := maxInt(legacyGold, (feedGold*5)/4)
+		if wasMastered {
+			alignedGold = maxInt(120, (alignedGold*2)/5)
+		}
+		bonus := 0
+		if isBoss && !wasCompleted {
+			bonus = maxInt(1000, (feedGold*3)/5)
+		}
+		totalGold = alignedGold + bonus
+	}
+
+	// Update state on win (or museum loss).
+	nowMastered := wasMastered
+	if won || (h.GD.IsMuseum && outcome == "LOST") {
+		pt := fmt.Sprintf("%d,%d", pos.X, pos.Y)
+		if pos.Pending {
+			pos.Pending = false
+			pos.Completed = true
+			if !containsPoint(pos.Cleared, pt) {
+				pos.Cleared = append(pos.Cleared, pt)
+			}
+			upsertPosition(&st, pos)
+			if st.Explored == nil {
+				st.Explored = map[string][]string{}
+			}
+			if !containsPoint(st.Explored[qid], pt) {
+				st.Explored[qid] = append(st.Explored[qid], pt)
+			}
+		}
+		if won && isBoss {
+			if !containsPoint(st.CompletedQuests, qid) {
+				st.CompletedQuests = append(st.CompletedQuests, qid)
+			}
+			if len(st.Explored[qid]) >= h.storyEncounterTarget(qid) {
+				nowMastered = true
+				if !containsPoint(st.MasteredQuests, qid) {
+					st.MasteredQuests = append(st.MasteredQuests, qid)
+				}
+			}
+		}
+		_ = h.Store.SaveState(st)
+	}
+
+	// Build redeemer list & actions.
+	redeems := []any{}
+	for _, d := range drops {
+		redeems = append(redeems, map[string]any{"t": "ebp", "n": d, "q": 1})
+	}
+	if xpAward > 0 {
+		redeems = append(redeems, map[string]any{"t": "res", "n": "xp", "q": xpAward})
+	}
+	if totalGold > 0 {
+		redeems = append(redeems, map[string]any{"t": "res", "n": "sc", "q": totalGold})
+	}
+
+	actions := []any{}
+	if !won {
+		actions = append(actions, map[string]any{
+			"action": map[string]any{
+				"fightlost": map[string]any{"x": pos.X, "y": pos.Y, "isFinalBoss": isBoss},
+			},
+		})
+	} else {
+		actions = append(actions, map[string]any{
+			"action":  map[string]any{"battlecomplete": map[string]any{"x": pos.X, "y": pos.Y, "isFinalBoss": isBoss}},
+			"redeems": redeems,
+		})
+		if isBoss {
+			walkCnt := h.GD.WalkableCount(qid)
+			visCleared := minInt(walkCnt, maxInt(1, len(st.Explored[qid])+1))
+			if nowMastered {
+				visCleared = walkCnt
+			}
+			actions = append(actions, map[string]any{
+				"action":               map[string]any{"questcomplete": map[string]any{"x": pos.X, "y": pos.Y, "isFinalBoss": true}},
+				"visibleClearedCount":  visCleared,
+				"walkableCount":        walkCnt,
+				"visibleWalkableCount": walkCnt,
+				"newlyCompleted":       !wasCompleted,
+				"newlyMastered":        nowMastered && !wasMastered,
+				"previouslyMastered":   wasMastered,
+				"redeems":              redeems,
+				"firstResults":         redeems,
+				"replayResults":        redeems,
+				"masteryResults":       redeems,
+			})
+		}
+	}
+
+	team := h.Store.GetSavedQuestTeam()
+	if len(team) == 0 {
+		team = h.GD.DefaultTeam()
+	}
+	battleID, _ := req["id"].(string)
+	asyncItems := []any{
+		map[string]any{
+			"component": "QuestsManager",
+			"channel":   "",
+			"message":   "match-resolved",
+			"payload": map[string]any{
+				"qid":      wireQID,
+				"battleId": battleID,
+				"results":  actions,
+				"teamData": h.buildStoryTeamData(qid, team),
+			},
+		},
+	}
+
+	// Credit XP, Gold, Evo drops, consumables, and milestone crystals.
+	beforeXP, afterXP := h.Store.AddPlayerXP(h.GD.IsMuseum, xpAward)
+	asyncItems = append(asyncItems, map[string]any{
+		"component": "ResourcesManager",
+		"channel":   "",
+		"message":   "update",
+		"payload":   []any{map[string]any{"resource": "xp", "balance": afterXP, "max": 999999999}},
+	})
+	if levelForXP(afterXP) > levelForXP(beforeXP) {
+		asyncItems = append(asyncItems, map[string]any{
+			"component": "LevelRewardsManager",
+			"channel":   "",
+			"message":   "level-up",
+			"payload":   map[string]any{"levelrewards": levelRewardsJSON(afterXP)},
+		})
+	}
+	if totalGold > 0 {
+		newSC := h.Store.AddPlayerGold(h.GD.IsMuseum, totalGold)
+		asyncItems = append(asyncItems, map[string]any{
+			"component": "ResourcesManager",
+			"channel":   "",
+			"message":   "update",
+			"payload":   []any{map[string]any{"resource": "sc", "balance": newSC, "max": 999999999}},
+		})
+	}
+	if len(drops) > 0 && !h.GD.IsMuseum {
+		evos, _ := h.Store.LoadEvoCounts()
+		if evos == nil {
+			evos = map[string]int{}
+		}
+		evoUpdates := map[string]any{}
+		for _, d := range drops {
+			evos[d] = evos[d] + 1
+			evoUpdates[d] = evos[d]
+		}
+		_ = h.Store.SaveEvoCounts(h.GD.EvoItemIDs, evos, winCount)
+		asyncItems = append(asyncItems, map[string]any{
+			"component": "BCGManager",
+			"channel":   "",
+			"message":   "update",
+			"payload":   map[string]any{"updates": map[string]any{"evos": evoUpdates}},
+		})
+	}
+	if won && !h.GD.IsMuseum {
+		if (isBoss && winCount%3 == 0) || (!isBoss && winCount%7 == 0) {
+			h.Store.UpdateInventoryCount("repair_kit", 1)
+			asyncItems = append(asyncItems, map[string]any{
+				"component": "InventoryManager",
+				"channel":   "",
+				"message":   "update",
+				"payload":   []any{map[string]any{"item": "repair_kit", "quantity": h.Store.InventoryCount("repair_kit")}},
+			})
+		}
+		if isBoss && winCount%5 == 0 {
+			h.Store.UpdateInventoryCount("revive_kit", 1)
+			asyncItems = append(asyncItems, map[string]any{
+				"component": "InventoryManager",
+				"channel":   "",
+				"message":   "update",
+				"payload":   []any{map[string]any{"item": "revive_kit", "quantity": h.Store.InventoryCount("revive_kit")}},
+			})
+		}
+		// Milestone crystal: +1 premium crystal on first clear of any mission.
+		if isBoss && !wasCompleted {
+			cur := h.Store.GachaStateValue("T", "crystal_premium_bot", 0)
+			_ = h.Store.SaveGachaValue("T", "crystal_premium_bot", cur+1)
+			asyncItems = append(asyncItems, map[string]any{
+				"component": "GachaManager",
+				"channel":   "",
+				"message":   "update",
+				"payload":   map[string]any{"tokens": map[string]any{"crystal_premium_bot": cur + 1}},
+			})
+		}
+	}
+
+	h.writeEnvelopeAsync(w, r, start, map[string]any{}, asyncItems)
+}

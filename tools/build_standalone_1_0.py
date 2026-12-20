@@ -288,7 +288,7 @@ def build_fresh_server_zip() -> bytes:
             if top in ("logs", "__pycache__", ".pytest_cache"):
                 continue
             if "/" not in rel:
-                if p.name.startswith("test_") or p.suffix not in (".lbl", ".json"):
+                if p.name.startswith("test_") or p.suffix != ".json":
                     continue
             elif top not in ("data", "responses", "fixtures"):
                 continue
@@ -320,14 +320,23 @@ def build_apk(new_dex: Path):
         zi.compress_type = zipfile.ZIP_DEFLATED
         zout.writestr(zi, new_dex.read_bytes())
 
+        go_server_so = REPO / "build" / "go_server" / "android-arm64" / "libtftf_server.so"
+        go_server_x64_so = REPO / "build" / "go_server" / "android-x64" / "libtftf_server_x64.so"
+
         # 2. Copy all entries from base 1.0 APK (rename original classes.dex -> classes2.dex, patch AndroidManifest.xml, strip META-INF/)
         for item in zin.infolist():
             name = item.filename
             if name.startswith("META-INF/"):
                 continue
+            if name == "lib/arm64-v8a/libtftf_server.so" and go_server_so.is_file():
+                continue
+            if name == "lib/arm64-v8a/libtftf_server_x64.so" and go_server_x64_so.is_file():
+                continue
             target_name = "classes2.dex" if name == "classes.dex" else name
             data = zin.read(name)
-            if name == "AndroidManifest.xml":
+            if name == "lib/arm64-v8a/liblegible.so":
+                continue
+            elif name == "AndroidManifest.xml":
                 data = patch_axml_package(data, OLD_PKG, NEW_PKG)
             elif name == "resources.arsc":
                 data = patch_arsc_package(data, OLD_PKG, NEW_PKG)
@@ -339,6 +348,21 @@ def build_apk(new_dex: Path):
             out_info.compress_type = item.compress_type
             out_info.external_attr = item.external_attr
             zout.writestr(out_info, data)
+
+        # 2b. Embed Go server binaries (STORED under lib/arm64-v8a/ for Android 11+ page alignment; no lib/x86_64/ dir).
+        # Stage 4: Go ARM64 binary replaces liblegible.so in-place (zero Legible shipped, zero Unity rebuild needed).
+        for src_so, arc_name in (
+            (go_server_so, "lib/arm64-v8a/liblegible.so"),
+            (go_server_x64_so, "lib/arm64-v8a/libtftf_server_x64.so"),
+        ):
+            if src_so.is_file():
+                so_info = zipfile.ZipInfo(arc_name, (2026, 1, 1, 0, 0, 0))
+                so_info.compress_type = zipfile.ZIP_STORED
+                so_info.external_attr = 0o100755 << 16
+                zout.writestr(so_info, src_so.read_bytes())
+                print(f"Embedded Go server binary: {arc_name} ({src_so.stat().st_size / 1048576:.2f} MB)")
+            else:
+                print(f"INFO: Go server binary not found at {src_so}")
 
         # 3. Embed pre-converted tftf/ payload
         count = 0

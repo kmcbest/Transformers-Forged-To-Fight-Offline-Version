@@ -1,0 +1,1015 @@
+package gamedata
+
+import (
+	"math/rand"
+	"strconv"
+	"strings"
+	"time"
+
+	"tftf-server/internal/store"
+)
+
+type CrystalBox struct {
+	Token  string
+	Label  string
+	Desc   string
+	Period int
+	Prizes string
+}
+
+func (e *Engine) CrystalBoxes() []CrystalBox {
+	base := []CrystalBox{
+		{Token: "free_4hour", Label: "Ore-13 Crystal", Desc: "Holds Ore-13 to level up your bots. A free one forms every 4 hours.", Period: 14400, Prizes: "ore"},
+		{Token: "free_24hour", Label: "Bot Crystal", Desc: "Holds a random bot. Duplicates awaken bots and drop Ore-13, Gold, Bot Chips and Shards.", Period: 86400, Prizes: "bot"},
+		{Token: "free_holiday_crystal", Label: "Spark Crystal", Desc: "Holds class Sparks to rank up your bots. A free one forms every 12 hours.", Period: 43200, Prizes: "spark"},
+	}
+	if e.IsMuseum {
+		return base
+	}
+	return append(base,
+		CrystalBox{Token: "crystal_3star_bot", Label: "3星机器人水晶", Desc: "必定开出随机 3 星机器人。", Period: 0, Prizes: "bot_3star"},
+		CrystalBox{Token: "crystal_4star_bot", Label: "4星机器人水晶", Desc: "必定开出随机 4 星机器人。", Period: 0, Prizes: "bot_4star"},
+		CrystalBox{Token: "crystal_5star_bot", Label: "5星机器人水晶", Desc: "必定开出随机 5 星机器人。", Period: 0, Prizes: "bot_5star"},
+		CrystalBox{Token: "crystal_premium_bot", Label: "高等机器人水晶", Desc: "可开出 2 星 (73%)、3 星 (26%) 或 4 星 (1%) 机器人。", Period: 0, Prizes: "bot_premium"},
+	)
+}
+
+func (e *Engine) findBox(token string) (CrystalBox, bool) {
+	for _, b := range e.CrystalBoxes() {
+		if b.Token == token {
+			return b, true
+		}
+	}
+	return CrystalBox{}, false
+}
+
+func (e *Engine) defaultTokenCount(token string) int {
+	if e.IsMuseum {
+		return 0
+	}
+	switch token {
+	case "crystal_3star_bot":
+		return 1
+	case "crystal_premium_bot":
+		return 10
+	default:
+		return 0
+	}
+}
+
+func (e *Engine) TokenCount(st *store.Store, token string) int {
+	return st.GachaStateValue("T", token, e.defaultTokenCount(token))
+}
+
+func (e *Engine) SetTokenCount(st *store.Store, token string, count int) {
+	if count < 0 {
+		count = 0
+	}
+	_ = st.SaveGachaValue("T", token, count)
+}
+
+func (e *Engine) FragmentCount(st *store.Store, token string) int {
+	return st.GachaStateValue("S", token, 0)
+}
+
+func (e *Engine) AddFragmentCount(st *store.Store, token string, delta int) int {
+	next := e.FragmentCount(st, token) + delta
+	if next < 0 {
+		next = 0
+	}
+	_ = st.SaveGachaValue("S", token, next)
+	return next
+}
+
+func (e *Engine) FreeTime(st *store.Store, token string) int {
+	b, ok := e.findBox(token)
+	period := 86400
+	if ok {
+		period = b.Period
+	}
+	if period <= 0 {
+		return -1
+	}
+	return st.GachaStateValue("F", token, 0)
+}
+
+func StarBID(base string, star int) string {
+	if star >= 1 && star <= 4 {
+		return base + "_" + strconv.Itoa(star) + "s"
+	}
+	return base
+}
+
+func (e *Engine) CrystalBots() []string {
+	if e.IsMuseum {
+		return nil
+	}
+	starters := []string{"optimusprime_cin_tf", "bumblebee_cin_dotm", "ironhide_cin_rotf", "ratchet_gs_kabam", "megatron_gs_leader2015"}
+	out := make([]string, 0, len(e.RosterList))
+	for _, r := range e.RosterList {
+		if r.BID != "fte_marissa_t1" && !containsStr(starters, r.BID) {
+			out = append(out, r.BID)
+		}
+	}
+	return out
+}
+
+func (e *Engine) LockedBots(st *store.Store) []string {
+	unlocked := st.UnlockedBots()
+	out := make([]string, 0)
+	for _, bid := range e.CrystalBots() {
+		if !containsStr(unlocked, bid) {
+			out = append(out, bid)
+		}
+	}
+	return out
+}
+
+func (e *Engine) gachaBotPool() []string {
+	out := make([]string, 0, len(e.RosterList))
+	for _, r := range e.RosterList {
+		if r.BID != "fte_marissa_t1" && !strings.HasPrefix(r.BID, "sharkticon_") {
+			out = append(out, r.BID)
+		}
+	}
+	return out
+}
+
+func (e *Engine) duplicateBots(st *store.Store) []string {
+	out := make([]string, 0)
+	for _, bid := range e.OwnedBots(st) {
+		if !strings.HasPrefix(bid, "fte_") && !strings.HasPrefix(bid, "sharkticon_") {
+			out = append(out, bid)
+		}
+	}
+	return out
+}
+
+func prizeObj(kind, data string, qty int) map[string]any {
+	return map[string]any{"t": kind, "n": data, "q": qty}
+}
+
+func classWord(idx int) string {
+	words := []string{"brawler", "tactician", "scout", "demolitions", "warrior", "tech"}
+	return words[((idx%6)+6)%6]
+}
+
+func orePrize(roll int) map[string]any {
+	switch {
+	case roll < 40:
+		return prizeObj("ebp", "ore_generic_t1", 5)
+	case roll < 70:
+		return prizeObj("ebp", "ore_generic_t2", 3)
+	case roll < 90:
+		return prizeObj("ebp", "ore_"+classWord(roll)+"_t2", 2)
+	default:
+		return prizeObj("ebp", "ore_generic_t3", 1)
+	}
+}
+
+func sparkPrize(roll int) map[string]any {
+	var item string
+	switch {
+	case roll < 35:
+		item = "spark_generic_t1"
+	case roll < 75:
+		item = "spark_" + classWord(roll) + "_t1"
+	case roll < 88:
+		item = "spark_generic_t2"
+	case roll < 96:
+		item = "spark_" + classWord(roll) + "_t2"
+	default:
+		item = "spark_alpha_t1"
+	}
+	return prizeObj("hevl", item, 1)
+}
+
+func isTieredBotKind(kind string) bool {
+	return kind == "bot_3star" || kind == "bot_4star" || kind == "bot_5star" || kind == "bot_premium"
+}
+
+func premiumStarForRoll(roll int) int {
+	r := ((roll % 100) + 100) % 100
+	if r == 0 {
+		return 4
+	}
+	if r <= 26 {
+		return 3
+	}
+	return 2
+}
+
+func (e *Engine) tieredBotPick(kind string, roll int) string {
+	pool := e.gachaBotPool()
+	base := "optimusprime_cin_tf"
+	if len(pool) > 0 {
+		idx := ((roll*7+13)%len(pool) + len(pool)) % len(pool)
+		base = pool[idx]
+	}
+	star := 2
+	switch kind {
+	case "bot_3star":
+		star = 3
+	case "bot_4star":
+		star = 4
+	case "bot_5star":
+		star = 5
+	default:
+		star = premiumStarForRoll(roll)
+	}
+	return StarBID(base, star)
+}
+
+func (e *Engine) botPick(st *store.Store, roll int) string {
+	locked := e.LockedBots(st)
+	bots := e.duplicateBots(st)
+	bid := "optimusprime_cin_tf"
+	if len(bots) > 0 {
+		bid = bots[roll%len(bots)]
+	}
+	if roll < 20 && len(locked) > 0 {
+		bid = locked[roll%len(locked)]
+	}
+	return bid
+}
+
+func (e *Engine) boxTokenImage(prizes string) string {
+	switch prizes {
+	case "bot_3star":
+		return "gacha/crystals/crystal_reg_bot02"
+	case "bot_4star":
+		return "gacha/crystals/crystal_reg_generic03"
+	case "bot_5star":
+		return "gacha/crystals/crystal_reg_generic04"
+	case "bot_premium":
+		return "gacha/crystals/crystal_reg_bot01"
+	case "bot":
+		return "gacha/crystals/crystal_reg_daily"
+	case "spark":
+		return "gacha/crystals/crystal_reg_generic02"
+	default:
+		return "gacha/crystals/crystal_reg_4hr"
+	}
+}
+
+func (e *Engine) featuredPrize(st *store.Store, kind string) map[string]any {
+	switch kind {
+	case "bot_3star":
+		return prizeObj("hero", StarBID("optimusprime_cin_tf", 3), 1)
+	case "bot_4star":
+		return prizeObj("hero", StarBID("optimusprime_cin_tf", 4), 1)
+	case "bot_5star":
+		return prizeObj("hero", StarBID("optimusprime_cin_tf", 5), 1)
+	case "bot_premium":
+		return prizeObj("hero", StarBID("optimusprime_cin_tf", 4), 1)
+	case "bot":
+		locked := e.LockedBots(st)
+		bid := "optimusprime_cin_tf"
+		if len(locked) > 0 {
+			bid = locked[0]
+		}
+		return prizeObj("hero", bid, 1)
+	case "spark":
+		return sparkPrize(0)
+	default:
+		return orePrize(0)
+	}
+}
+
+func (e *Engine) categoryItems(st *store.Store, kind string) []map[string]any {
+	tiered := func(star int) []map[string]any {
+		pool := e.gachaBotPool()
+		out := make([]map[string]any, 0, len(pool))
+		for _, base := range pool {
+			out = append(out, prizeObj("hero", StarBID(base, star), 1))
+		}
+		return out
+	}
+	switch kind {
+	case "bot_3star":
+		return tiered(3)
+	case "bot_4star":
+		return tiered(4)
+	case "bot_5star":
+		return tiered(5)
+	case "bot_premium":
+		out := tiered(4)
+		out = append(out, tiered(3)...)
+		out = append(out, tiered(2)...)
+		return out
+	case "bot":
+		locked := e.LockedBots(st)
+		dupes := e.duplicateBots(st)
+		out := make([]map[string]any, 0, len(locked)+len(dupes))
+		for _, b := range locked {
+			out = append(out, prizeObj("hero", b, 1))
+		}
+		for _, b := range dupes {
+			out = append(out, prizeObj("hero", b, 1))
+		}
+		return out
+	case "spark":
+		out := []map[string]any{sparkPrize(0), sparkPrize(78), sparkPrize(96)}
+		for i := 0; i < 6; i++ {
+			out = append(out, sparkPrize(i+36), sparkPrize(i+90))
+		}
+		return out
+	default:
+		rolls := []int{0, 40, 70, 71, 72, 73, 74, 75, 90}
+		out := make([]map[string]any, 0, len(rolls))
+		for _, r := range rolls {
+			out = append(out, orePrize(r))
+		}
+		return out
+	}
+}
+
+func (e *Engine) GachaRefreshResult(st *store.Store, nowS int64) map[string]any {
+	boxes := e.CrystalBoxes()
+	boxList := make([]map[string]any, 0, len(boxes))
+	tokens := make([]map[string]any, 0, len(boxes))
+	for i, box := range boxes {
+		img := e.boxTokenImage(box.Prizes)
+		gs := map[string]any{}
+		if box.Token == "crystal_3star_bot" || box.Token == "crystal_4star_bot" || box.Token == "crystal_5star_bot" {
+			gs["tab"] = "Shards"
+		}
+		feat := e.featuredPrize(st, box.Prizes)
+		boxList = append(boxList, map[string]any{
+			"sort":         i,
+			"name":         box.Token,
+			"group":        "base",
+			"set":          "base",
+			"version":      "1",
+			"desc":         box.Desc,
+			"token":        box.Token,
+			"displayname":  box.Label,
+			"fragmentname": box.Label + " Shard",
+			"fragmentimg":  img,
+			"tokenimg":     img,
+			"free":         e.FreeTime(st, box.Token),
+			"end":          -1,
+			"tokenc":       map[string]any{"cost": 1, "sale": 0, "xp": 0},
+			"ppl":          []string{"cat_" + box.Prizes},
+			"boxfitems":    []map[string]any{feat},
+			"featured":     []map[string]any{feat},
+			"gamespecific": gs,
+			"criticaltime": 600,
+			"minitems":     1,
+			"maxitems":     1,
+		})
+		tokens = append(tokens, map[string]any{
+			"token": box.Token,
+			"count": e.TokenCount(st, box.Token),
+		})
+	}
+
+	kinds := []string{"ore", "bot", "spark"}
+	if !e.IsMuseum {
+		kinds = append(kinds, "bot_3star", "bot_4star", "bot_5star", "bot_premium")
+	}
+	cats := make(map[string]any, len(kinds))
+	for _, k := range kinds {
+		cats["cat_"+k] = map[string]any{
+			"name":  "cat_" + k,
+			"items": e.categoryItems(st, k),
+		}
+	}
+
+	frags := []map[string]any{}
+	if !e.IsMuseum {
+		for _, tok := range []string{"crystal_3star_bot", "crystal_4star_bot", "crystal_5star_bot"} {
+			frags = append(frags, map[string]any{
+				"token": tok,
+				"count": e.FragmentCount(st, tok),
+			})
+		}
+	}
+
+	gachaData := map[string]any{
+		"groups": []map[string]any{
+			{
+				"group": "base",
+				"set": map[string]any{
+					"name":    "base",
+					"version": "1",
+					"boxes":   boxList,
+				},
+			},
+		},
+		"categories": cats,
+		"tokens":     tokens,
+		"fragments":  frags,
+		"maxspins":   10,
+	}
+	return map[string]any{
+		"check":   "gacha-" + strings.Join(st.GachaStateLines(), ","),
+		"refresh": int(nowS) + 60,
+		"cache":   false,
+		"gacha":   gachaData,
+	}
+}
+
+func gachaAsync(msg string, changes []map[string]any) map[string]any {
+	return map[string]any{
+		"component": "GachaManager",
+		"channel":   "",
+		"message":   msg,
+		"payload":   map[string]any{"changes": changes},
+	}
+}
+
+func (e *Engine) GachaClaimFree(st *store.Store, token string, nowS int64) map[string]any {
+	box, ok := e.findBox(token)
+	if !ok {
+		return map[string]any{"error": "ID_ERROR_GACHA_UNKNOWN_BOX", "result": nil}
+	}
+	ft := e.FreeTime(st, token)
+	if box.Period <= 0 || !(ft == 0 || int(nowS) > ft) {
+		return map[string]any{"error": "ID_ERROR_GACHA_NOT_FREE", "result": nil}
+	}
+	nextCount := e.TokenCount(st, token) + 1
+	e.SetTokenCount(st, token, nextCount)
+	nextFree := int(nowS) + box.Period
+	_ = st.SaveGachaValue("F", token, nextFree)
+
+	return map[string]any{
+		"error": nil,
+		"result": map[string]any{
+			"token": token,
+			"count": nextCount,
+			"free":  nextFree,
+		},
+		"async": []map[string]any{
+			gachaAsync("token", []map[string]any{{"token": token, "count": nextCount}}),
+			gachaAsync("free", []map[string]any{{"group": "base", "box": token, "free": nextFree}}),
+		},
+	}
+}
+
+func (e *Engine) awakenOrLevelSig(st *store.Store, bid string) (int, int) {
+	if e.LookupRoster(bid).Star <= 1 {
+		return 0, 0
+	}
+	allProg := st.LoadAllHeroProgress()
+	prog, ok := allProg[bid]
+	if !ok {
+		prog = store.HeroProgress{Rank: 1, Level: 1, XP: 0, SigLvl: 0}
+	}
+	prev := prog.SigLvl
+	next := prev + 5
+	if next > 100 {
+		next = 100
+	}
+	if next != prev {
+		_ = st.SaveHeroProgress(bid, prog.Rank, prog.Level, prog.XP, next)
+	}
+	return prev, next
+}
+
+func dupeGold(star int) int {
+	switch {
+	case star == 2:
+		return 1057
+	case star == 3:
+		return 1510
+	case star == 4:
+		return 6764
+	case star >= 5:
+		return 13528
+	default:
+		return 0
+	}
+}
+
+func dupeChips(star int) int {
+	switch {
+	case star == 2:
+		return 100
+	case star == 3:
+		return 1000
+	case star == 4:
+		return 10000
+	case star >= 5:
+		return 50000
+	default:
+		return 0
+	}
+}
+
+func dupeShardToken(star int) string {
+	switch {
+	case star == 2:
+		return "crystal_3star_bot"
+	case star == 3:
+		return "crystal_4star_bot"
+	case star >= 4:
+		return "crystal_5star_bot"
+	default:
+		return ""
+	}
+}
+
+func dupeShardCount(star int) int {
+	switch {
+	case star == 2:
+		return 100
+	case star == 3:
+		return 100
+	case star >= 4:
+		return 500
+	default:
+		return 0
+	}
+}
+
+func (e *Engine) dupeOreItemsAndShown(bid string) ([]string, []map[string]any) {
+	cls := e.EvoClassName(e.LookupRoster(bid).Klass)
+	star := e.LookupRoster(bid).Star
+	var items []string
+	var shown []map[string]any
+	add := func(tier, count int) {
+		id := "ore_" + cls + "_t" + strconv.Itoa(tier)
+		shown = append(shown, prizeObj("ebp", id, count))
+		for i := 0; i < count; i++ {
+			items = append(items, id)
+		}
+	}
+	switch {
+	case star == 2:
+		add(2, 3)
+		add(1, 3)
+	case star == 3:
+		add(4, 1)
+		add(3, 2)
+		add(2, 1)
+	case star == 4:
+		add(5, 1)
+		add(4, 4)
+	case star >= 5:
+		add(5, 2)
+		add(4, 3)
+		add(3, 3)
+	default:
+		add(1, 1)
+	}
+	return items, shown
+}
+
+func (e *Engine) GachaPick(st *store.Store, token, payment string, spins int, rolls []int) map[string]any {
+	box, ok := e.findBox(token)
+	if !ok || payment != "token" {
+		return map[string]any{"error": "ID_ERROR_GACHA_UNKNOWN_BOX", "result": nil}
+	}
+	if spins < 1 || spins > 10 || e.TokenCount(st, token) < spins {
+		return map[string]any{"error": "ID_ERROR_GACHA_CANT_AFFORD", "result": nil}
+	}
+	if len(rolls) < spins {
+		rng := rand.New(rand.NewSource(time.Now().UnixNano()))
+		rolls = make([]int, spins)
+		for i := range rolls {
+			rolls[i] = rng.Intn(100)
+		}
+	}
+
+	shown := make([]map[string]any, 0, spins*4)
+	gained := make([]string, 0, spins*4)
+	unlocked := make([]string, 0)
+	duped := make([]string, 0)
+	goldGain, chipsGain, s3, s4, s5 := 0, 0, 0, 0, 0
+
+	for i := 0; i < spins; i++ {
+		roll := rolls[i]
+		kind := box.Prizes
+		if kind == "bot" || isTieredBotKind(kind) {
+			effKind := kind
+			if kind == "bot" && !e.IsMuseum {
+				effKind = "bot_premium"
+			}
+			var bid string
+			if effKind == "bot" {
+				bid = e.botPick(st, roll)
+			} else {
+				bid = e.tieredBotPick(effKind, roll)
+			}
+
+			isNew := false
+			if isTieredBotKind(effKind) {
+				isNew = st.GrantOwnedBot(ProgressionStarterBots(), bid)
+			} else if effKind == "bot" && containsStr(e.LockedBots(st), bid) {
+				_ = st.UnlockBot(bid)
+				if !e.IsMuseum {
+					st.GrantOwnedBot(ProgressionStarterBots(), bid)
+				}
+				isNew = true
+			}
+
+			if isNew {
+				shown = append(shown, prizeObj("hero", bid, 1))
+				unlocked = append(unlocked, bid)
+			} else if e.IsMuseum {
+				spk := "spark_" + e.EvoClassName(e.LookupRoster(bid).Klass) + "_t1"
+				shown = append(shown, prizeObj("skl", bid, 1))
+				gained = append(gained, spk)
+			} else {
+				prevSig, currSig := e.awakenOrLevelSig(st, bid)
+				star := e.LookupRoster(bid).Star
+				skl := prizeObj("skl", bid, 1)
+				if currSig > 0 {
+					skl["extraData"] = map[string]any{"prev": prevSig, "curr": currSig}
+					if !containsStr(duped, bid) {
+						duped = append(duped, bid)
+					}
+				}
+				shown = append(shown, skl)
+				ores, oreShown := e.dupeOreItemsAndShown(bid)
+				gained = append(gained, ores...)
+				shown = append(shown, oreShown...)
+				if dg := dupeGold(star); dg > 0 {
+					goldGain += dg
+					shown = append(shown, prizeObj("res", "sc", dg))
+				}
+				if dc := dupeChips(star); dc > 0 {
+					chipsGain += dc
+					shown = append(shown, prizeObj("res", "generic_bot_chip", dc))
+				}
+				if sq := dupeShardCount(star); sq > 0 {
+					shown = append(shown, prizeObj("gf", dupeShardToken(star), sq))
+					switch {
+					case star == 2:
+						s3 += sq
+					case star == 3:
+						s4 += sq
+					default:
+						s5 += sq
+					}
+				}
+			}
+		} else {
+			var p map[string]any
+			if kind == "spark" {
+				p = sparkPrize(roll)
+			} else {
+				p = orePrize(roll)
+			}
+			shown = append(shown, p)
+			id, _ := p["n"].(string)
+			q, _ := p["q"].(int)
+			for k := 0; k < q; k++ {
+				gained = append(gained, id)
+			}
+		}
+	}
+
+	nextTok := e.TokenCount(st, token) - spins
+	e.SetTokenCount(st, token, nextTok)
+
+	// Persist gained evo items
+	counts, wins := e.CurrentEvoCounts(st)
+	for _, id := range gained {
+		counts[id]++
+	}
+	_ = st.SaveEvoCounts(e.EvoItemIDs, counts, wins)
+
+	async := make([]map[string]any, 0, 8)
+	async = append(async, gachaAsync("token", []map[string]any{{"token": token, "count": nextTok}}))
+
+	allProg := st.LoadAllHeroProgress()
+	if len(unlocked) > 0 {
+		hs := make([]map[string]any, 0, len(unlocked))
+		for _, bid := range unlocked {
+			hs = append(hs, e.BuildSavedHeroEntry(bid, allProg))
+		}
+		async = append(async, map[string]any{
+			"component": "BCGManager",
+			"channel":   "",
+			"message":   "heroes-updated",
+			"payload": map[string]any{
+				"result": map[string]any{
+					"updates": map[string]any{"heroes": hs},
+					"deletes": map[string]any{},
+				},
+			},
+		})
+	}
+	if len(duped) > 0 {
+		hs := make([]map[string]any, 0, len(duped))
+		for _, bid := range duped {
+			hs = append(hs, e.BuildSavedHeroEntry(bid, allProg))
+		}
+		async = append(async, map[string]any{
+			"component": "BCGManager",
+			"channel":   "",
+			"message":   "redeem-skl",
+			"payload": map[string]any{
+				"result": map[string]any{
+					"updates": map[string]any{"heroes": hs},
+					"deletes": map[string]any{},
+				},
+			},
+		})
+	}
+	async = append(async, map[string]any{
+		"component": "BCGManager",
+		"channel":   "",
+		"message":   "redeem-ebp",
+		"payload": map[string]any{
+			"result": map[string]any{
+				"updates": map[string]any{"inventory": e.EvoInventoryJSON(st)},
+				"deletes": map[string]any{},
+			},
+		},
+	})
+
+	resPayload := make([]map[string]any, 0, 2)
+	if goldGain > 0 {
+		afterG := st.AddPlayerGold(e.IsMuseum, goldGain)
+		resPayload = append(resPayload, map[string]any{"resource": "sc", "balance": afterG, "max": 999999999})
+	}
+	if chipsGain > 0 {
+		afterC := st.AddPvPCur(e.IsMuseum, chipsGain)
+		resPayload = append(resPayload, map[string]any{"resource": "generic_bot_chip", "balance": afterC, "max": 999999999})
+		async = append(async, map[string]any{
+			"component": "InventoryManager",
+			"channel":   "",
+			"message":   "update",
+			"payload":   []map[string]any{{"item": "generic_bot_chip", "quantity": afterC}},
+		})
+	}
+	if len(resPayload) > 0 {
+		async = append(async, map[string]any{
+			"component": "ResourcesManager",
+			"channel":   "",
+			"message":   "update",
+			"payload":   resPayload,
+		})
+	}
+
+	fragChanges := make([]map[string]any, 0, 3)
+	if s3 > 0 {
+		fragChanges = append(fragChanges, map[string]any{"token": "crystal_3star_bot", "count": e.AddFragmentCount(st, "crystal_3star_bot", s3)})
+	}
+	if s4 > 0 {
+		fragChanges = append(fragChanges, map[string]any{"token": "crystal_4star_bot", "count": e.AddFragmentCount(st, "crystal_4star_bot", s4)})
+	}
+	if s5 > 0 {
+		fragChanges = append(fragChanges, map[string]any{"token": "crystal_5star_bot", "count": e.AddFragmentCount(st, "crystal_5star_bot", s5)})
+	}
+	if len(fragChanges) > 0 {
+		async = append(async, gachaAsync("fragment", fragChanges))
+	}
+
+	return map[string]any{
+		"error": nil,
+		"result": map[string]any{
+			"items":     shown,
+			"spins":     spins,
+			"softToPay": 0,
+			"xpToGive":  0,
+		},
+		"async": async,
+	}
+}
+
+// --- GameStore & Inventory ---
+
+func shardCostForToken(tok string) int {
+	if tok == "crystal_5star_bot" {
+		return 10000
+	}
+	return 2000
+}
+
+func gachaShardStoreItem(tok, label string) map[string]any {
+	cost := shardCostForToken(tok)
+	return map[string]any{
+		"n": tok,
+		"t": label,
+		"d": "集齐 " + strconv.Itoa(cost) + " 碎片兑换 1 颗水晶。",
+		"r": []map[string]any{{"t": "gs", "n": tok, "q": 1}},
+		"p": []map[string]any{
+			{
+				"version_id": "offline-1",
+				"si":         "gacha",
+				"pi":         "shard_" + tok,
+				"b":          []map[string]any{{"t": "gf", "n": tok, "q": cost}},
+			},
+		},
+	}
+}
+
+func (e *Engine) GameStoreData() map[string]any {
+	cons := []map[string]any{
+		{"n": "repair_kit", "t": "修复套件", "d": "为一名机器人恢复 30% 生命值。", "i": "redeemers/icon_Repair_T2", "r": []map[string]any{{"t": "hth", "q": 30}}, "use_pve": true},
+		{"n": "team_repair_kit", "t": "小队修复套件", "d": "为全队机器人恢复 20% 生命值。", "i": "redeemers/icon_RepairGroup_T2", "r": []map[string]any{{"t": "hth", "q": 20}}, "use_pve": true},
+		{"n": "revive_kit", "t": "复活套件", "d": "以 50% 生命值复活一名被击倒的机器人。", "i": "redeemers/icon_Revive_T2", "r": []map[string]any{{"t": "rvv", "q": 50}}, "use_pve": true},
+		{"n": "generic_bot_chip", "t": "机器人货币", "d": "开启重复机器人水晶获得，可用于兑换精选机器人。", "i": "redeemers/generic_bot_chip", "r": []map[string]any{{"t": "res", "n": "generic_bot_chip", "q": 1}}},
+	}
+	items := map[string]any{"consumable": cons}
+	if !e.IsMuseum {
+		items["gacha"] = []map[string]any{
+			gachaShardStoreItem("crystal_3star_bot", "3星机器人水晶"),
+			gachaShardStoreItem("crystal_4star_bot", "4星机器人水晶"),
+			gachaShardStoreItem("crystal_5star_bot", "5星机器人水晶"),
+		}
+	}
+	return map[string]any{
+		"version_id": "offline-1",
+		"cdn":        "",
+		"tags":       []any{},
+		"curves":     []any{},
+		"items":      items,
+		"setIdMap":   map[string]any{},
+	}
+}
+
+func levelForXP(xp int) int {
+	lvl := 1
+	for lvl < 60 && xp >= 50*(lvl+1)*lvl {
+		lvl++
+	}
+	return lvl
+}
+
+func (e *Engine) InventoryJSON(st *store.Store) map[string]any {
+	unlocked := 0
+	if !e.IsMuseum && levelForXP(st.PlayerXP(false)) >= 2 {
+		unlocked = 1
+	}
+	return map[string]any{
+		"repair_kit":                    st.InventoryCount("repair_kit"),
+		"team_repair_kit":               st.InventoryCount("team_repair_kit"),
+		"revive_kit":                    st.InventoryCount("revive_kit"),
+		"generic_bot_chip":              st.PvPCur(e.IsMuseum),
+		"alliance_join_entitlement":     unlocked,
+		"alliance_creation_entitlement": unlocked,
+	}
+}
+
+func (e *Engine) BuyGameStore(st *store.Store, pricingID string, qty int) map[string]any {
+	var tok string
+	switch pricingID {
+	case "shard_crystal_3star_bot":
+		tok = "crystal_3star_bot"
+	case "shard_crystal_4star_bot":
+		tok = "crystal_4star_bot"
+	case "shard_crystal_5star_bot":
+		tok = "crystal_5star_bot"
+	default:
+		return map[string]any{"error": "invalid", "result": nil}
+	}
+	if qty < 1 {
+		qty = 1
+	}
+	cost := shardCostForToken(tok) * qty
+	if e.FragmentCount(st, tok) < cost {
+		return map[string]any{"error": "nsf", "result": nil}
+	}
+	nextFrag := e.AddFragmentCount(st, tok, -cost)
+	nextTok := e.TokenCount(st, tok) + qty
+	e.SetTokenCount(st, tok, nextTok)
+	return map[string]any{
+		"error": nil,
+		"result": map[string]any{
+			"redeemers": []map[string]any{{"t": "gs", "n": tok, "q": qty}},
+		},
+		"async": []map[string]any{
+			gachaAsync("token", []map[string]any{{"token": tok, "count": nextTok}}),
+			gachaAsync("fragment", []map[string]any{{"token": tok, "count": nextFrag}}),
+		},
+	}
+}
+
+func normalizeConsumableName(name string) string {
+	switch name {
+	case "Repair Kit", "repair_kit":
+		return "repair_kit"
+	case "Team Repair Kit", "team_repair_kit":
+		return "team_repair_kit"
+	case "Revive", "revive_kit":
+		return "revive_kit"
+	default:
+		return ""
+	}
+}
+
+func (e *Engine) QuestTeamDataEnvelope(st *store.Store, qid string) map[string]any {
+	allProg := st.LoadAllHeroProgress()
+	heroHPs := st.LoadQuestHeroHPs()
+	bids := e.ResolveTeam(st.GetSavedQuestTeam())
+	hMap := make(map[string]any, len(bids))
+	for _, bid := range bids {
+		h := e.BuildSavedHeroEntry(bid, allProg)
+		hp := 1.0
+		if !e.IsMuseum {
+			if saved, ok := heroHPs[bid]; ok {
+				hp = saved
+			}
+		}
+		h["hp"] = hp
+		hMap[bid] = h
+	}
+	healed := map[string]any{
+		"aid":    qid + "-0",
+		"type":   "PvE",
+		"modes":  []string{"PvE"},
+		"heroes": hMap,
+		"expire": 0,
+	}
+	out := make(map[string]any, len(healed)+1)
+	for k, v := range healed {
+		out[k] = v
+	}
+	out["updates"] = map[string]any{"activeTeams": []map[string]any{healed}}
+	return out
+}
+
+func (e *Engine) UseGameStore(st *store.Store, itemNames []string, bid string, questUse bool) map[string]any {
+	qty := len(itemNames)
+	if qty <= 0 || qty > 999 {
+		return map[string]any{"error": "invalid", "result": nil}
+	}
+	item := normalizeConsumableName(itemNames[0])
+	if item == "" {
+		return map[string]any{"error": "invalid", "result": nil}
+	}
+	for _, n := range itemNames {
+		if normalizeConsumableName(n) != item {
+			return map[string]any{"error": "invalid", "result": nil}
+		}
+	}
+	if (bid == "" && item != "team_repair_kit") || (item == "revive_kit" && qty != 1) {
+		return map[string]any{"error": "invalid", "result": nil}
+	}
+	if st.InventoryCount(item) < qty {
+		return map[string]any{"error": "nsf", "result": nil}
+	}
+
+	_ = st.UpdateInventoryCount(item, -qty)
+	if !e.IsMuseum {
+		heroHPs := st.LoadQuestHeroHPs()
+		getHP := func(b string) float64 {
+			if v, ok := heroHPs[b]; ok {
+				return v
+			}
+			return 1.0
+		}
+		switch item {
+		case "revive_kit":
+			_ = st.SetQuestHeroHP(bid, 0.50)
+		case "repair_kit":
+			if cur := getHP(bid); cur > 0.0 {
+				next := cur + 0.30*float64(qty)
+				if next > 1.0 {
+					next = 1.0
+				}
+				_ = st.SetQuestHeroHP(bid, next)
+			}
+		case "team_repair_kit":
+			for _, m := range e.ResolveTeam(st.GetSavedQuestTeam()) {
+				if cur := getHP(m); cur > 0.0 {
+					next := cur + 0.20*float64(qty)
+					if next > 1.0 {
+						next = 1.0
+					}
+					_ = st.SetQuestHeroHP(m, next)
+				}
+			}
+		}
+	}
+
+	eff, amt := "hth", 30
+	if item == "team_repair_kit" {
+		amt = 20
+	} else if item == "revive_kit" {
+		eff, amt = "rvv", 50
+	}
+	res := map[string]any{
+		"redeemers": []map[string]any{{"t": eff, "q": amt * qty}},
+	}
+	if questUse {
+		res["success"] = true
+		res["usedConsumableCount"] = qty
+	}
+
+	invUpdate := map[string]any{
+		"component": "InventoryManager",
+		"channel":   "",
+		"message":   "update",
+		"payload":   []map[string]any{{"item": item, "quantity": st.InventoryCount(item)}},
+	}
+	async := []map[string]any{invUpdate}
+	if activeQID := st.LoadState().ActiveQID; activeQID != "" {
+		async = append(async, map[string]any{
+			"component": "BCGManager",
+			"channel":   "",
+			"message":   "update",
+			"payload":   e.QuestTeamDataEnvelope(st, activeQID),
+		})
+	}
+	return map[string]any{
+		"error":  nil,
+		"result": res,
+		"async":  async,
+	}
+}

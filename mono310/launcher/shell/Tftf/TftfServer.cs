@@ -94,6 +94,7 @@ public static class TftfServer
         if (!File.Exists(exe)) { UnityEngine.Debug.LogError("[TFTF] interpreter missing: " + exe); yield break; }
 #endif
 #if UNITY_ANDROID && !UNITY_EDITOR
+        // TftfProcess automatically prefers sibling libtftf_server.so (supervising liblegible.so on 18081).
         using (var bridge = new AndroidJavaClass("com.explodingbarrel.TftfProcess"))
         {
             process = bridge.CallStatic<AndroidJavaObject>("start", exe, root, log,
@@ -102,20 +103,27 @@ public static class TftfServer
         UnityEngine.Debug.Log("[TFTF] server process started through Android");
 #elif UNITY_IOS && !UNITY_EDITOR
 #else
-        var psi = new ProcessStartInfo(exe, "run Server/run_local.lbl")
-        {
-            WorkingDirectory = root,
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            CreateNoWindow = true,
-        };
+        string goExe = Path.Combine(Path.GetDirectoryName(exe) ?? ".", "tftf_server.exe");
+        bool useGo = File.Exists(goExe);
+        var psi = useGo
+            ? new ProcessStartInfo(goExe)
+            : new ProcessStartInfo(exe, "run Server/run_local.lbl");
+        psi.WorkingDirectory = root;
+        psi.UseShellExecute = false;
+        psi.RedirectStandardOutput = true;
+        psi.RedirectStandardError = true;
+        psi.CreateNoWindow = true;
         psi.EnvironmentVariables["HTTP_PORT"] = Port.ToString();
         psi.EnvironmentVariables["LEGIBLE_BIND"] = "127.0.0.1";     // only this phone may talk to the game server
         psi.EnvironmentVariables["TFTF_TUTORIAL_BLOCKLIST"] = "";   // every tutorial request succeeds (see README)
         psi.EnvironmentVariables["TFTF_ODR_DIR"] = Path.Combine(root, "odr");
         psi.EnvironmentVariables["TFTF_LOG_DIR"] = logDir;
         psi.EnvironmentVariables["TFTF_EDITION"] = edition;
+        if (useGo)
+        {
+            psi.EnvironmentVariables["TFTF_LEGIBLE_BIN"] = exe;
+            psi.EnvironmentVariables["TFTF_LEGIBLE_PORT"] = "18081";
+        }
         var sw = new StreamWriter(log, false) { AutoFlush = true };
         process = new Process { StartInfo = psi };
         process.OutputDataReceived += (s, e) => { if (e.Data != null) lock (sw) sw.WriteLine(e.Data); };
@@ -123,7 +131,7 @@ public static class TftfServer
         process.Start();
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
-        UnityEngine.Debug.Log("[TFTF] server started pid=" + process.Id);
+        UnityEngine.Debug.Log("[TFTF] server started (" + (useGo ? "go" : "legible") + ") pid=" + process.Id);
 #endif
         Application.quitting += Stop;
         // The game fetches its manifest right away; hold the boot until the listener accepts connections.

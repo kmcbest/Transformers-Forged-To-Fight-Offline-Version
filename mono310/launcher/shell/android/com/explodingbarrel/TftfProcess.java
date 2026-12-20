@@ -8,7 +8,7 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 
-/** Starts the bundled Legible interpreter through Android's supported process API. */
+/** Starts the standalone Go server binary (Stage 4: Legible completely removed). */
 public final class TftfProcess {
     private TftfProcess() {}
 
@@ -17,9 +17,27 @@ public final class TftfProcess {
         return start(executable, workingDirectory, logPath, odrPath, port, null, null);
     }
 
+    private static boolean isHostX86_64() {
+        String[] abis = android.os.Build.SUPPORTED_ABIS;
+        return abis != null && abis.length > 0 && "x86_64".equals(abis[0]);
+    }
+
     public static Process start(String executable, String workingDirectory, String logPath,
                                 String odrPath, String port, String logDir, String edition) throws Exception {
-        ProcessBuilder builder = new ProcessBuilder(executable, "run", "Server/run_local.lbl");
+        File defaultBin = new File(executable);
+        File nativeDir = defaultBin.getParentFile();
+        File goBin = defaultBin;
+        if (nativeDir != null) {
+            if (isHostX86_64()) {
+                File x64Bin = new File(nativeDir, "libtftf_server_x64.so");
+                if (x64Bin.isFile()) goBin = x64Bin;
+            } else {
+                File armBin = new File(nativeDir, "libtftf_server.so");
+                if (armBin.isFile()) goBin = armBin;
+            }
+        }
+        ProcessBuilder builder = new ProcessBuilder(goBin.getAbsolutePath());
+        builder.environment().put("GODEBUG", "asyncpreemptoff=1");
         builder.directory(new File(workingDirectory));
         builder.redirectErrorStream(true);
         builder.environment().put("HTTP_PORT", port);

@@ -1,0 +1,669 @@
+package handlers
+
+import (
+	"encoding/json"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"time"
+
+	"tftf-server/internal/store"
+)
+
+const offlineAllianceID = "2000000000001"
+
+func levelXPThreshold(level int) int {
+	return 50 * level * (level - 1)
+}
+
+func levelForXP(xp int) int {
+	level := 1
+	for level < 60 && levelXPThreshold(level+1) <= xp {
+		level++
+	}
+	return level
+}
+
+func (h *Stage1) accountLevel() int {
+	return levelForXP(h.Store.PlayerXP(h.GD.IsMuseum))
+}
+
+func (h *Stage1) entitlementsJSON(level int) map[string]any {
+	act := map[string]any{}
+	if !h.GD.IsMuseum && level >= 2 {
+		act["ave_join"] = map[string]any{"a": true, "e": -1, "s": "level"}
+	}
+	return map[string]any{
+		"act":  act,
+		"desc": map[string]any{},
+	}
+}
+
+func (h *Stage1) levelMilestonesJSON() []any {
+	if h.GD.IsMuseum {
+		return []any{}
+	}
+	return []any{
+		map[string]any{
+			"tag":       "ave_join",
+			"category":  "xp",
+			"level_num": 2,
+			"redeemer":  map[string]any{"t": "gent", "n": "ave_join", "q": 1},
+		},
+		map[string]any{
+			"tag":       "alliance_join",
+			"category":  "xp",
+			"level_num": 2,
+			"redeemer":  map[string]any{"t": "inv", "n": "alliance_join_entitlement", "q": 1},
+		},
+	}
+}
+
+func levelRewardsJSON(xp int) map[string]any {
+	lvl := levelForXP(xp)
+	nextXP := levelXPThreshold(60)
+	if lvl < 60 {
+		nextXP = levelXPThreshold(lvl + 1)
+	}
+	return map[string]any{
+		"xp": map[string]any{
+			"last_awarded_level": lvl,
+			"prevLevelXp":        levelXPThreshold(lvl),
+			"nextLevelXp":        nextXP,
+		},
+	}
+}
+
+func chatConfig(allianceID string) map[string]any {
+	room := func(name, kind string) map[string]any {
+		return map[string]any{"name": name, "type": kind, "attr": map[string]any{}}
+	}
+	rooms := []any{room("global", "global")}
+	if allianceID != "" {
+		rooms = append(rooms,
+			room(allianceID, "alliance"),
+			room(allianceID+"a", "alliance_activity"),
+			room(allianceID+"o", "alliance_leadership"),
+			room(allianceID+"_bg0", "ave"),
+			room(allianceID+"_bg1", "ave"),
+			room(allianceID+"_bg2", "ave"),
+		)
+	}
+	return map[string]any{
+		"url":             "ws://127.0.0.1:8091/chat",
+		"rooms":           rooms,
+		"client_ctr_attr": map[string]any{},
+		"splitToken":      "--",
+		"roomPostfix":     "",
+	}
+}
+
+func addChatFor(data map[string]any, allianceID string) map[string]any {
+	data["chatEnabled"] = true
+	data["chat"] = chatConfig(allianceID)
+	if _, ok := data["friends"]; !ok {
+		data["friends"] = []any{}
+	}
+	data["chat_ban"] = map[string]any{}
+	if _, ok := data["max_friends"]; !ok {
+		data["max_friends"] = 0
+	}
+	return data
+}
+
+func (h *Stage1) currentAllianceID() string {
+	state := h.Store.LoadAlliance()
+	if aid, ok := state["selected_aid"].(string); ok {
+		return aid
+	}
+	if h.GD.IsMuseum {
+		return ""
+	}
+	return offlineAllianceID
+}
+
+func (h *Stage1) loginUser(sess store.Session) map[string]any {
+	uidInt, err := strconv.ParseInt(sess.UID, 10, 64)
+	if err != nil {
+		uidInt = 1000000000001
+	}
+	return map[string]any{
+		"uid":     uidInt,
+		"name":    sess.Name,
+		"level":   h.accountLevel(),
+		"email":   "",
+		"fbid":    "",
+		"geo":     "US",
+		"naid":    "",
+		"cohort":  0,
+		"revenue": 0,
+	}
+}
+
+// HandleAuthLogin serves POST/GET /auth/login.
+func (h *Stage1) HandleAuthLogin(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	req := readJSONBody(r)
+	creds, _ := req["credentials"].(map[string]any)
+	if creds == nil {
+		creds = map[string]any{}
+	}
+	udid, _ := creds["udid"].(string)
+	bid, _ := req["bid"].(string)
+	devName, _ := creds["deviceName"].(string)
+	devModel, _ := creds["deviceModel"].(string)
+
+	fp := "local"
+	switch {
+	case udid != "":
+		fp = udid
+	case bid != "":
+		fp = bid
+	case devName != "":
+		fp = devName
+	case devModel != "":
+		fp = devModel
+	}
+
+	found := h.Store.EnsureSession(fp, store.RandomNickname())
+	sess := found
+	if found.Name == "" || found.Name == "Commander" ||
+		found.Name == store.RosterSafe(devName) || found.Name == store.RosterSafe(devModel) {
+		sess = h.Store.SetSessionName(found.Stoken, store.RandomNickname())
+	}
+
+	h.writeEnvelope(w, r, start, map[string]any{
+		"stoken":     sess.Stoken,
+		"server_tag": "",
+		"userToken":  "",
+		"auth_data":  map[string]any{},
+		"user":       h.loginUser(sess),
+	})
+}
+
+// HandleAccountData serves GET/POST /account/data.
+func (h *Stage1) HandleAccountData(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	raw, _ := h.resolveCannedBytes(r)
+	var doc map[string]any
+	if json.Unmarshal(raw, &doc) != nil {
+		h.HandleCannedFallback(w, r)
+		return
+	}
+	result, ok := doc["result"].(map[string]any)
+	if !ok {
+		h.HandleCannedFallback(w, r)
+		return
+	}
+
+	xp := h.Store.PlayerXP(h.GD.IsMuseum)
+	lvl := levelForXP(xp)
+	res, _ := result["res"].(map[string]any)
+	if res == nil {
+		res = map[string]any{}
+	}
+	xpObj := map[string]any{"v": xp, "max": 999999999}
+	scObj := map[string]any{"v": h.Store.PlayerGold(h.GD.IsMuseum), "max": 999999999}
+	pvpObj := map[string]any{"v": h.Store.PvPCur(h.GD.IsMuseum), "max": 999999999}
+
+	// Register live 10x base gold generator resource on login so ResourcesManager immediately recognizes "gold".
+	placements, _ := h.GD.BasePlacements(h.Store)
+	gs := h.GD.ComputeBaseGold(h.Store, placements, time.Now().Unix())
+	goldMax := gs.Max
+	if goldMax <= 0 {
+		goldMax = 1000
+	}
+	baseGoldObj := map[string]any{
+		"v":                  gs.Balance,
+		"max":                goldMax,
+		"growthInterval":     10,
+		"nextGrowthAmount":   gs.NextGrowthAmount,
+		"nextGrowthTime":     gs.NextGrowthTime,
+		"nextFullGrowthTime": gs.NextFullGrowthTime,
+	}
+
+	info, _ := res["user_info"].(map[string]any)
+	if info == nil {
+		info = map[string]any{}
+	}
+	info["xp"] = xpObj
+	info["sc"] = scObj
+	info["pvp-cur"] = pvpObj
+	info["gold"] = baseGoldObj
+	res["user_info"] = info
+	res["xp"] = xpObj
+	res["sc"] = scObj
+	res["pvp-cur"] = pvpObj
+	res["gold"] = baseGoldObj
+
+	result["res"] = res
+	result["levelrewards"] = levelRewardsJSON(xp)
+	result["ent"] = h.entitlementsJSON(lvl)
+	result["levelrewards_milestones"] = h.levelMilestonesJSON()
+	result["inventory"] = h.buildInventoryPayload()
+
+	aid := h.currentAllianceID()
+	if aid == "" || h.GD.IsMuseum {
+		delete(result, "alliance")
+	} else {
+		sess := h.Store.SessionForToken(r.URL.Query().Get("stoken"))
+		result["alliance"] = h.buildOfflineAlliance(sess.UID, sess.Name)
+	}
+	addChatFor(result, aid)
+	h.writeEnvelope(w, r, start, result)
+}
+
+func (h *Stage1) buildInventoryPayload() map[string]any {
+	unlocked := 0
+	if !h.GD.IsMuseum && h.accountLevel() >= 2 {
+		unlocked = 1
+	}
+	return map[string]any{
+		"repair_kit":                   h.Store.InventoryCount("repair_kit"),
+		"team_repair_kit":              h.Store.InventoryCount("team_repair_kit"),
+		"revive_kit":                   h.Store.InventoryCount("revive_kit"),
+		"generic_bot_chip":             h.Store.PvPCur(h.GD.IsMuseum),
+		"alliance_join_entitlement":    unlocked,
+		"alliance_creation_entitlement": unlocked,
+	}
+}
+
+// HandleAccountName serves /account/check-name and /account/name.
+func (h *Stage1) HandleAccountName(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	save := strings.HasSuffix(r.URL.Path, "/account/name")
+	req := readJSONBody(r)
+	rawName, _ := req["name"].(string)
+	name := store.CleanNickname(rawName)
+	if name == "" {
+		raw, _ := json.Marshal(map[string]any{
+			"err":    "Use 3 to 16 letters, digits, - or _.",
+			"error":  "Use 3 to 16 letters, digits, - or _.",
+			"retry":  false,
+			"fatal":  false,
+			"result": map[string]any{},
+		})
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Content-Length", strconv.Itoa(len(raw)))
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(raw)
+		return
+	}
+	if !save {
+		h.writeEnvelope(w, r, start, map[string]any{})
+		return
+	}
+	stoken := r.URL.Query().Get("stoken")
+	sess := h.Store.SessionForToken(stoken)
+	updated := h.Store.SetSessionName(sess.Stoken, name)
+	h.writeEnvelope(w, r, start, map[string]any{
+		"user": h.loginUser(updated),
+	})
+}
+
+// HandleEntitlementsRefresh serves /gameentitlements/refresh.
+func (h *Stage1) HandleEntitlementsRefresh(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	h.writeEnvelope(w, r, start, h.entitlementsJSON(h.accountLevel()))
+}
+
+// HandleUserProfile serves /userprofile and /userprofile/bulk.
+func (h *Stage1) HandleUserProfile(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	req := readJSONBody(r)
+	sess := h.Store.SessionForToken(r.URL.Query().Get("stoken"))
+	now := time.Now().Unix()
+
+	buildOne := func(uid, name string, lvl int) map[string]any {
+		uidInt, err := strconv.ParseInt(uid, 10, 64)
+		if err != nil {
+			uidInt = 1000000000001
+		}
+		team := h.GD.ResolveTeam(h.Store.GetSavedQuestTeam())
+		if len(team) == 0 {
+			team = h.GD.DefaultTeam()
+		}
+		lead := ""
+		if len(team) > 0 {
+			lead = team[0]
+		}
+		return map[string]any{
+			"uid":           uidInt,
+			"name":          name,
+			"level":         lvl,
+			"aid":           h.currentAllianceID(),
+			"tag":           "OFF",
+			"strongestHero": lead,
+			"lastLogin":     now,
+			"stats":         map[string]any{},
+		}
+	}
+
+	trimmed := strings.TrimRight(r.URL.Path, "/")
+	if strings.HasSuffix(trimmed, "/userprofile/bulk") {
+		users := []any{}
+		if uids, ok := req["uids"].([]any); ok {
+			for _, u := range uids {
+				uidStr := ""
+				switch v := u.(type) {
+				case string:
+					uidStr = v
+				case float64:
+					uidStr = strconv.FormatInt(int64(v), 10)
+				}
+				if uidStr != "" {
+					users = append(users, buildOne(uidStr, sess.Name, h.accountLevel()))
+				}
+			}
+		}
+		h.writeEnvelope(w, r, start, map[string]any{"users": users})
+		return
+	}
+
+	uid, _ := req["uid"].(string)
+	if uid == "" {
+		uid = sess.UID
+	}
+	h.writeEnvelope(w, r, start, buildOne(uid, sess.Name, h.accountLevel()))
+}
+
+// HandleTutorialLogin serves /tutorial/get-login-data.
+func (h *Stage1) HandleTutorialLogin(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	done := func() map[string]any {
+		return map[string]any{"s": "completed", "current_bid": "", "branches": map[string]any{}}
+	}
+	res := map[string]any{
+		"FTE":                  map[string]any{"s": 2, "current_bid": "FTEComplete", "branches": map[string]any{}},
+		"ShieldTutorial":       done(),
+		"RaidsTutorial":        done(),
+		"BotPlacementTutorial": done(),
+		"NavToQuestTutorial":   done(),
+		"FightResultsTutorial": done(),
+		"ModTutorial":          done(),
+		"RelicsTutorial":       done(),
+		"SparksTutorial":       done(),
+		"ForgeBotTutorial":     done(),
+		"RankUpTutorial":       done(),
+		"UpgradeBotsScreen":    done(),
+		"BotDupedTutorial":     done(),
+		"ForgeModTutorial":     done(),
+	}
+	h.writeEnvelope(w, r, start, res)
+}
+
+// HandleTutorialAction serves /tutorial/start-tutorial, /tutorial/start-branch, /tutorial/complete-tutorial, etc.
+func (h *Stage1) HandleTutorialAction(w http.ResponseWriter, r *http.Request) {
+	if strings.HasSuffix(r.URL.Path, "/tutorial/get-login-data") {
+		h.HandleTutorialLogin(w, r)
+		return
+	}
+	start := time.Now()
+	req := readJSONBody(r)
+	tid := firstNonEmptyStr(req, "tid", "tutorialId", "id")
+	if tid == "" {
+		h.HandleCannedFallback(w, r)
+		return
+	}
+	bid := firstNonEmptyStr(req, "bid", "branchId")
+	state := "completed"
+	if tid == "FTE" && !strings.HasSuffix(r.URL.Path, "/tutorial/complete-tutorial") {
+		state = "started"
+	}
+	branches := map[string]any{}
+	if bid != "" {
+		branches[bid] = map[string]any{"s": state}
+	}
+	h.writeEnvelope(w, r, start, map[string]any{
+		tid: map[string]any{
+			"current_bid": bid,
+			"s":           state,
+			"branches":    branches,
+		},
+	})
+}
+
+func firstNonEmptyStr(m map[string]any, keys ...string) string {
+	for _, k := range keys {
+		if s, ok := m[k].(string); ok && s != "" {
+			return s
+		}
+	}
+	return ""
+}
+
+// HandleGetBaseHeroData serves POST /bcg/getBaseHeroData.
+func (h *Stage1) HandleGetBaseHeroData(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	req := readJSONBody(r)
+	heroes, _ := req["heroes"].([]any)
+	st := h.Store.LoadState()
+	isChallenge := st.ActiveQID == "9.1.1"
+	h.writeEnvelope(w, r, start, h.GD.BuildBaseHeroDetailsScaled(heroes, isChallenge))
+}
+
+// HandleSetSavedTeam serves POST /bcg/setSavedTeam.
+func (h *Stage1) HandleSetSavedTeam(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	req := readJSONBody(r)
+	teamID := "0"
+	switch v := req["teamID"].(type) {
+	case string:
+		if v != "" {
+			teamID = v
+		}
+	case float64:
+		teamID = strconv.Itoa(int(v))
+	}
+
+	var heroes []string
+	if arr, ok := req["heroes"].([]any); ok {
+		for _, it := range arr {
+			if s, ok := it.(string); ok && s != "" {
+				heroes = append(heroes, s)
+			}
+		}
+	}
+	resolved := h.GD.ResolveTeam(heroes)
+	if strings.HasPrefix(teamID, "PVP") || teamID == "raid" {
+		h.Store.SetSavedRaidTeam(resolved)
+	} else {
+		h.Store.SetSavedQuestTeam(resolved)
+	}
+
+	progress := h.Store.LoadAllHeroProgress()
+	heroEntries := make([]any, 0, len(resolved))
+	for _, bid := range resolved {
+		heroEntries = append(heroEntries, h.GD.BuildSavedHeroEntry(bid, progress))
+	}
+	savedTeam := map[string]any{"sid": teamID, "heroes": heroEntries}
+
+	buildActive := func(aid string) map[string]any {
+		heroMap := map[string]any{}
+		hps := h.Store.LoadQuestHeroHPs()
+		for _, bid := range resolved {
+			ent := h.GD.BuildSavedHeroEntry(bid, progress)
+			if !h.GD.IsMuseum {
+				if hp, ok := hps[bid]; ok {
+					ent["hp"] = hp
+				} else {
+					ent["hp"] = 1.0
+				}
+			}
+			heroMap[bid] = ent
+		}
+		return map[string]any{
+			"aid":    aid,
+			"type":   "PvE",
+			"modes":  []any{"PvE"},
+			"heroes": heroMap,
+			"expire": 0,
+		}
+	}
+
+	var activeTeams []any
+	if strings.HasPrefix(teamID, "PVP") {
+		activeTeams = []any{buildActive("arena_versus")}
+	} else {
+		aids := []string{"1.1.1-" + teamID, "2.1.1-0", "2.2.1-0", "2.3.1-0", "2.4.1-0", "2.5.1-0", "9.1.1-0"}
+		for _, qid := range h.GD.StoryProgressionOrder() {
+			aids = append(aids, qid+"-0")
+		}
+		activeTeams = make([]any, 0, len(aids))
+		for _, aid := range aids {
+			activeTeams = append(activeTeams, buildActive(aid))
+		}
+	}
+
+	h.writeEnvelope(w, r, start, map[string]any{
+		"updates": map[string]any{
+			"savedTeams":  []any{savedTeam},
+			"activeTeams": activeTeams,
+		},
+		"deletes": map[string]any{},
+	})
+}
+
+// HandleEventsRefresh serves GET /autorefresh/events/refresh.
+func (h *Stage1) HandleEventsRefresh(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	fname := "GET__events_refresh.json"
+	if h.GD.IsMuseum {
+		fname = "GET__events_refresh_museum.json"
+	}
+	if raw, err := os.ReadFile(filepath.Join(h.respDir(), fname)); err == nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Content-Length", strconv.Itoa(len(raw)))
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(raw)
+		return
+	}
+	h.writeEnvelope(w, r, start, map[string]any{
+		"check":   "museum-offline",
+		"refresh": 0,
+		"cache":   false,
+		"events":  []any{},
+	})
+}
+
+// HandleGroupRefresh serves GET /autorefresh/grouprefresh.
+func (h *Stage1) HandleGroupRefresh(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	q := r.URL.Query()
+	now := time.Now().Unix()
+
+	var groupNames []string
+	hasMissions := false
+	hasGamestore := false
+	for k, vals := range q {
+		if strings.HasPrefix(k, "groups.") && strings.HasSuffix(k, ".name") {
+			for _, v := range vals {
+				if v == "" {
+					continue
+				}
+				if v == "missionsconfig" {
+					hasMissions = true
+				} else if v == "gamestore" {
+					hasGamestore = true
+				}
+				groupNames = append(groupNames, v)
+			}
+		}
+	}
+
+	updates := []any{}
+	if hasMissions {
+		updates = append(updates, map[string]any{
+			"name":           "missionsconfig",
+			"err":            "",
+			"check":          "offline-1",
+			"refresh":        now + 3600,
+			"cache":          false,
+			"missionsconfig": map[string]any{},
+		})
+	}
+	if hasGamestore {
+		updates = append(updates, map[string]any{
+			"name":      "gamestore",
+			"err":       "",
+			"check":     "offline-1",
+			"locCheck":  "",
+			"refresh":   0,
+			"gamestore": h.GD.GameStoreData(),
+			"cache":     false,
+		})
+	}
+	for _, group := range groupNames {
+		if group == "missionsconfig" || group == "gamestore" || group == "tuning" {
+			continue
+		}
+		switch group {
+		case "raid":
+			state := h.loadRaidNow()
+			ref := h.GD.RaidRefreshResult(h.Store, state, now)
+			raidData := map[string]any{}
+			if rd, ok := ref["raid"].(map[string]any); ok {
+				for k, v := range rd {
+					if k != "activeQuests" {
+						raidData[k] = v
+					}
+				}
+			}
+			updates = append(updates, map[string]any{
+				"name":    "raid",
+				"err":     "",
+				"check":   "raid-live-" + strconv.FormatInt(now, 10),
+				"refresh": now + 30,
+				"cache":   false,
+				"raid":    raidData,
+			})
+		case "gacha":
+			updates = append(updates, map[string]any{
+				"name":    "gacha",
+				"err":     "",
+				"check":   "offline-gacha-1",
+				"refresh": now + 3600,
+				"cache":   false,
+				"gacha":   h.GD.GachaRefreshResult(h.Store, now)["gacha"],
+			})
+		case "ave":
+			updates = append(updates, map[string]any{
+				"name":    "ave",
+				"err":     "",
+				"check":   "offline-ave-1",
+				"refresh": now + 3600,
+				"cache":   false,
+				"ave":     map[string]any{"activeQuests": map[string]any{}},
+			})
+		default:
+			check := "offline-1"
+			if group == "events" {
+				check = "offline-ave-v999"
+			}
+			updates = append(updates, map[string]any{
+				"name":    group,
+				"err":     "",
+				"check":   check,
+				"refresh": now + 3600,
+				"cache":   false,
+				group:     map[string]any{},
+			})
+		}
+	}
+
+	h.writeEnvelope(w, r, start, map[string]any{"updates": updates})
+}
+
+// HandleChatData serves /chat/data.
+func (h *Stage1) HandleChatData(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	h.writeEnvelope(w, r, start, addChatFor(map[string]any{}, h.currentAllianceID()))
+}
+
+// HandleChatToken serves /chat/token.
+func (h *Stage1) HandleChatToken(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	h.writeEnvelope(w, r, start, map[string]any{})
+}
