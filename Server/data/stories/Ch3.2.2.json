@@ -9,12 +9,18 @@
   "description": "救出被困的巨无霸先遣队后，擎天柱带队深入原始林地。黄蜂勇士与巨蝎勇士早已把这里改造成毒液猎场，中伏的恐龙勇士连自己的逻辑回路都被嘶鸣淹没。",
   "portraitImage": "scorponok_bw_kabam",
   "board": {
-    "dim": 6,
+    "dim": 7,
     "theme": "primordial",
     "todIndex": 1,
-    "arenaPool": ["karnak", "rust"],
+    "arenaPool": [
+      "karnak",
+      "rust"
+    ],
     "sceneryStyle": "auto",
-    "start": {"x": 0, "y": 2}
+    "start": {
+      "x": 0,
+      "y": 2
+    }
   },
   "tiles": [
     {
@@ -23,26 +29,38 @@
       "type": "start",
       "lab": "起点：密林边缘",
       "links": [
-        {"x": 1, "y": 2}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 4
+        }
       ]
     },
     {
       "x": 1,
-      "y": 2,
+      "y": 1,
       "type": "encounter",
       "lab": "林缘：黄蜂勇士的毒刺伏击",
       "boss": "waspinator_gs_deluxe",
       "isFinalBoss": false,
-      "enemyLevel": 48,
+      "enemyLevel": 54,
       "aiProfile": "Hardish",
       "arena": "karnak",
       "arenaTod": 0,
       "dialogue": "dlg_3_2_2_intro",
       "dialoguePE": "",
       "links": [
-        {"x": 0, "y": 2},
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3}
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
       ]
     },
     {
@@ -52,73 +70,217 @@
       "lab": "左路：反冲的虫群陷阱",
       "boss": "kickback_gs_kabam",
       "isFinalBoss": false,
-      "enemyLevel": 52,
+      "enemyLevel": 57,
       "aiProfile": "Hardish",
       "arena": "karnak",
       "arenaTod": 1,
       "dialogue": "dlg_3_2_2_left",
       "dialoguePE": "",
       "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 1}
-      ]
-    },
-    {
-      "x": 2,
-      "y": 3,
-      "type": "encounter",
-      "lab": "右路：铁头的碾压式拦截",
-      "boss": "tantrum_gs_kabam",
-      "isFinalBoss": false,
-      "enemyLevel": 51,
-      "aiProfile": "Hardish",
-      "arena": "rust",
-      "arenaTod": 1,
-      "dialogue": "",
-      "dialoguePE": "",
-      "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 3}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
       ]
     },
     {
       "x": 3,
       "y": 1,
       "type": "encounter",
+      "lab": "右路：铁头的碾压式拦截",
+      "boss": "tantrum_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 60,
+      "aiProfile": "Hardish",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "type": "encounter",
       "lab": "林中空地：中毒的恐龙勇士",
       "boss": "dinobot_bw_kabam",
       "isFinalBoss": false,
-      "enemyLevel": 56,
+      "enemyLevel": 62,
       "aiProfile": "Hard",
       "arena": "karnak",
       "arenaTod": 2,
       "dialogue": "dlg_3_2_2_dinobot",
       "dialoguePE": "",
       "links": [
-        {"x": 2, "y": 1},
-        {"x": 4, "y": 2}
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "中路突破·守卫1",
+      "boss": "tantrum_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 65,
+      "aiProfile": "Normal",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫4",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 54,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫5",
+      "boss": "dinobot_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 57,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
       ]
     },
     {
       "x": 3,
-      "y": 3,
+      "y": 4,
       "type": "encounter",
-      "lab": "矿渣沼地：鲨鱼精重装队",
-      "boss": "sharkticon_gs_kabam",
+      "lab": "中路突破·守卫3",
+      "boss": "sharkticon_gs_warrior",
       "isFinalBoss": false,
-      "enemyLevel": 55,
+      "enemyLevel": 60,
       "aiProfile": "Hard",
       "arena": "rust",
-      "arenaTod": 2,
+      "arenaTod": 3,
       "dialogue": "",
       "dialoguePE": "",
       "links": [
-        {"x": 2, "y": 3},
-        {"x": 4, "y": 2}
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
       ]
     },
     {
       "x": 4,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫4",
+      "boss": "kickback_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 62,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫5",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 65,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 6,
       "y": 2,
       "type": "encounter",
       "lab": "最终对决：巨蝎勇士的毒液王座",
@@ -131,8 +293,14 @@
       "dialogue": "dlg_3_2_2_boss_pre",
       "dialoguePE": "dlg_3_2_2_boss_post",
       "links": [
-        {"x": 3, "y": 1},
-        {"x": 3, "y": 3}
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 4
+        }
       ]
     }
   ],

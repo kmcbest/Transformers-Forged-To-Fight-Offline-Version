@@ -3,7 +3,7 @@ use gamedata
 
 function port_from_env(): integer
   intent: get
-  unwrap_or(to_integer(unwrap_or(env_get("HTTP_PORT"), "8080")), 8080)
+  unwrap_or(to_integer(unwrap_or(env_get("HTTP_PORT"), "18080")), 18080)
 end
 
 function https_port_from_env(): integer

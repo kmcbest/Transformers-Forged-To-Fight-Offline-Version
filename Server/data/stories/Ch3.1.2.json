@@ -9,12 +9,18 @@
   "description": "震荡波撤退前激活了矿坑外围的中继塔，浓雾与假指令一起笼罩了整片采矿区。大黄蜂与爵士循着杂音摸向塔底，发现塔顶播放假命令的正是声波的克隆体音板。",
   "portraitImage": "soundblaster_gs_mp13b",
   "board": {
-    "dim": 5,
+    "dim": 6,
     "theme": "primordial",
     "todIndex": 4,
-    "arenaPool": ["mine", "rust"],
+    "arenaPool": [
+      "mine",
+      "rust"
+    ],
     "sceneryStyle": "auto",
-    "start": {"x": 0, "y": 2}
+    "start": {
+      "x": 0,
+      "y": 2
+    }
   },
   "tiles": [
     {
@@ -23,26 +29,38 @@
       "type": "start",
       "lab": "起点：浓雾矿区入口",
       "links": [
-        {"x": 1, "y": 2}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 4
+        }
       ]
     },
     {
       "x": 1,
-      "y": 2,
+      "y": 1,
       "type": "encounter",
       "lab": "塔下哨卡：雾中的鲨鱼精斥候",
       "boss": "sharkticon_gs_scout",
       "isFinalBoss": false,
-      "enemyLevel": 42,
+      "enemyLevel": 48,
       "aiProfile": "Hardish",
       "arena": "mine",
       "arenaTod": 0,
       "dialogue": "dlg_3_1_2_intro",
       "dialoguePE": "",
       "links": [
-        {"x": 0, "y": 2},
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3}
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
       ]
     },
     {
@@ -52,56 +70,169 @@
       "lab": "左路：锈蚀猎场上的路障",
       "boss": "barricade_cin_dotm",
       "isFinalBoss": false,
-      "enemyLevel": 46,
+      "enemyLevel": 50,
       "aiProfile": "Hardish",
       "arena": "rust",
       "arenaTod": 1,
       "dialogue": "dlg_3_1_2_left",
       "dialoguePE": "",
       "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 2}
-      ]
-    },
-    {
-      "x": 2,
-      "y": 3,
-      "type": "encounter",
-      "lab": "右路：重装鲨鱼精巡逻队",
-      "boss": "sharkticon_gs_warrior",
-      "isFinalBoss": false,
-      "enemyLevel": 45,
-      "aiProfile": "Hardish",
-      "arena": "mine",
-      "arenaTod": 2,
-      "dialogue": "",
-      "dialoguePE": "",
-      "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 2}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
       ]
     },
     {
       "x": 3,
-      "y": 2,
+      "y": 1,
       "type": "encounter",
       "lab": "中继塔底座：战术官的干扰阵列",
       "boss": "sharkticon_gs_tactician",
       "isFinalBoss": false,
-      "enemyLevel": 50,
+      "enemyLevel": 53,
       "aiProfile": "Hard",
       "arena": "rust",
       "arenaTod": 0,
       "dialogue": "dlg_3_1_2_jammer",
       "dialoguePE": "",
       "links": [
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3},
-        {"x": 4, "y": 2}
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
       ]
     },
     {
       "x": 4,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左翼防线·守卫4",
+      "boss": "barricade_cin_dotm",
+      "isFinalBoss": false,
+      "enemyLevel": 55,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫1",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 48,
+      "aiProfile": "Normal",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫2",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 50,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫3",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 53,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫4",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 55,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 5,
       "y": 2,
       "type": "encounter",
       "lab": "最终对决：音板的干扰矩阵",
@@ -114,7 +245,14 @@
       "dialogue": "dlg_3_1_2_boss_pre",
       "dialoguePE": "dlg_3_1_2_boss_post",
       "links": [
-        {"x": 3, "y": 2}
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
       ]
     }
   ],

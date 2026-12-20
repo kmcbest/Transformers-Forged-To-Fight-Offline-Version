@@ -73,6 +73,9 @@ public class CyberLauncherView extends FrameLayout {
         /** 修改成长版角色名 */
         void onRenameAccount(String profileId, String newAccountName);
 
+        /** 切换成长版存档槽位 */
+        void onSwitchAccount(String profileId);
+
         /** 修改指挥官代号 */
         void onCommanderNameChanged(String newCommanderName);
 
@@ -188,6 +191,9 @@ public class CyberLauncherView extends FrameLayout {
 
     // ==================== 对外控制 API ====================
 
+    private String[] availableProfileIds = new String[0];
+    private String[] availableProfileLabels = new String[0];
+
     /** 设置倒计时归零时的默认启动目标与当前成长版档案 */
     public void setAutoLaunchTarget(boolean museum, String profileId, String profileLabel) {
         this.defaultLaunchMuseum = museum;
@@ -201,6 +207,12 @@ public class CyberLauncherView extends FrameLayout {
             }
         }
         updateCountdownText();
+    }
+
+    /** 设置可切换的成长版存档列表 */
+    public void setAvailableProfiles(String[] ids, String[] labels) {
+        this.availableProfileIds = ids != null ? ids : new String[0];
+        this.availableProfileLabels = labels != null ? labels : new String[0];
     }
 
     /** 启动自动倒计时（例如传入 5 秒） */
@@ -655,6 +667,14 @@ public class CyberLauncherView extends FrameLayout {
         tvProgressionProfileBadge = makeBadgePill(ctx,
                 activeProfileLabel,
                 COL_GREEN_BRIGHT, 0xCC0A1C19, 0x6634D399);
+        tvProgressionProfileBadge.setClickable(true);
+        tvProgressionProfileBadge.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pauseIfRunning();
+                showSwitchAccountDialog();
+            }
+        });
         LinearLayout.LayoutParams pBadgeLp = new LinearLayout.LayoutParams(
                 LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
         pBadgeLp.leftMargin = dp(6);
@@ -729,6 +749,22 @@ public class CyberLauncherView extends FrameLayout {
                 });
         bottomAccountRow.addView(btnNewAlt, new LinearLayout.LayoutParams(
                 0, LayoutParams.MATCH_PARENT, 1.0f));
+
+        View btnSwitchAcc = makeSmallAccountButton(ctx,
+                CyberIconDrawable.ICON_SWORDS,
+                isZh ? "切换小号" : "Switch Slot",
+                isZh ? "选择已有存档" : "Pick save slot",
+                new OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        pauseIfRunning();
+                        showSwitchAccountDialog();
+                    }
+                });
+        LinearLayout.LayoutParams switchLp = new LinearLayout.LayoutParams(
+                0, LayoutParams.MATCH_PARENT, 1.0f);
+        switchLp.leftMargin = dp(8);
+        bottomAccountRow.addView(btnSwitchAcc, switchLp);
 
         View btnRenameChar = makeSmallAccountButton(ctx,
                 CyberIconDrawable.ICON_EDIT,
@@ -1356,6 +1392,112 @@ public class CyberLauncherView extends FrameLayout {
                 }
             }
         });
+    }
+
+    /** 3.5. 切换成长版小号 / 存档槽位弹窗 */
+    private void showSwitchAccountDialog() {
+        final Context ctx = getContext();
+        modalLayer.removeAllViews();
+
+        LinearLayout box = new LinearLayout(ctx);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(16), dp(14), dp(16), dp(14));
+        box.setBackground(new CyberHudFrameDrawable(
+                0xF709181A, 0xF70D2426, COL_GREEN_BRIGHT, dp(10), dp(10), dp(10), dp(10), true, true));
+        box.setClickable(true);
+
+        box.addView(makeText(ctx,
+                isZh ? "切换成长版存档 (SWITCH SAVE SLOT)" : "SWITCH PROGRESSION PROFILE",
+                13, COL_GREEN_BRIGHT, true));
+        TextView tvSub = makeText(ctx,
+                isZh ? "点击任意角色槽位立即切换（不同槽位数据完全独立）" : "Tap any slot to switch (saves are completely isolated)",
+                10, COL_TEXT_SUB, false);
+        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        subLp.topMargin = dp(4);
+        subLp.bottomMargin = dp(10);
+        box.addView(tvSub, subLp);
+
+        ScrollView sv = new ScrollView(ctx);
+        LinearLayout list = new LinearLayout(ctx);
+        list.setOrientation(LinearLayout.VERTICAL);
+
+        if (availableProfileIds == null || availableProfileIds.length == 0) {
+            list.addView(makeText(ctx, isZh ? "当前仅有一个主号存档" : "Only main profile available", 11, COL_TEXT_SUB, false));
+        } else {
+            for (int i = 0; i < availableProfileIds.length; i++) {
+                final String pid = availableProfileIds[i];
+                final String plabel = (availableProfileLabels != null && i < availableProfileLabels.length)
+                        ? availableProfileLabels[i] : pid;
+                final boolean isCurrent = pid != null && pid.equals(activeProfileId);
+
+                LinearLayout row = new LinearLayout(ctx);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setPadding(dp(12), dp(10), dp(12), dp(10));
+                row.setBackground(new CyberHudFrameDrawable(
+                        isCurrent ? 0xE60F3830 : 0xCC0A1820,
+                        isCurrent ? 0xE6144A3F : 0xCC0E222A,
+                        isCurrent ? COL_GREEN_BRIGHT : 0x6634D399,
+                        dp(6), dp(6), dp(6), dp(6), false, isCurrent));
+                row.setClickable(true);
+                row.setOnClickListener(new OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        modalLayer.setVisibility(GONE);
+                        if (callback != null) {
+                            callback.onSwitchAccount(pid);
+                        }
+                    }
+                });
+
+                LinearLayout txtCol = new LinearLayout(ctx);
+                txtCol.setOrientation(LinearLayout.VERTICAL);
+                txtCol.addView(makeText(ctx, plabel, 12.5f, isCurrent ? COL_GREEN_BRIGHT : COL_TEXT_MAIN, true));
+                txtCol.addView(makeText(ctx, pid, 9.5f, COL_TEXT_SUB, false));
+                row.addView(txtCol, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.0f));
+
+                if (isCurrent) {
+                    row.addView(makeBadgePill(ctx, isZh ? "当前使用" : "ACTIVE",
+                            COL_GREEN_BRIGHT, 0xCC0A1C19, COL_GREEN_BRIGHT));
+                }
+
+                LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(
+                        LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+                rLp.bottomMargin = dp(7);
+                list.addView(row, rLp);
+            }
+        }
+        sv.addView(list);
+        LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, dp(190));
+        box.addView(sv, svLp);
+
+        LinearLayout btnRow = new LinearLayout(ctx);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        btnRow.setGravity(Gravity.END);
+        LinearLayout.LayoutParams brLp = new LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        brLp.topMargin = dp(10);
+
+        TextView btnClose = makeText(ctx, isZh ? "关闭" : "CLOSE", 11.5f, COL_TEXT_MAIN, true);
+        btnClose.setGravity(Gravity.CENTER);
+        btnClose.setPadding(dp(18), dp(7), dp(18), dp(7));
+        btnClose.setBackground(new CyberHudFrameDrawable(
+                0xE6142530, 0xE61B3140, 0x8838BDF8, dp(6), dp(6), dp(6), dp(6), false, false));
+        btnClose.setClickable(true);
+        btnClose.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                modalLayer.setVisibility(GONE);
+            }
+        });
+        btnRow.addView(btnClose);
+        box.addView(btnRow, brLp);
+
+        FrameLayout.LayoutParams boxLp = new FrameLayout.LayoutParams(dp(420), LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        modalLayer.addView(box, boxLp);
+        modalLayer.setVisibility(VISIBLE);
     }
 
     /** 4. JSON 配置预览弹窗 */

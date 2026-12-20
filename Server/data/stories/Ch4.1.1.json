@@ -9,12 +9,18 @@
   "description": "穿过暗紫空间门，眼前是裂隙撕碎的赛博坦城区残骸。狂暴的碎骨魔与路障先锋群盘踞裂隙边缘，联军的先头部队刚一落地就被推土机铲刀与狂怒的咆哮包围。",
   "portraitImage": "bonecrusher_cin_rotf",
   "board": {
-    "dim": 5,
+    "dim": 8,
     "theme": "ruinedcity",
     "todIndex": 1,
-    "arenaPool": ["chicago", "rust"],
+    "arenaPool": [
+      "chicago",
+      "rust"
+    ],
     "sceneryStyle": "auto",
-    "start": {"x": 0, "y": 2}
+    "start": {
+      "x": 0,
+      "y": 2
+    }
   },
   "tiles": [
     {
@@ -23,26 +29,38 @@
       "type": "start",
       "lab": "起点：空间门落点",
       "links": [
-        {"x": 1, "y": 2}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 4
+        }
       ]
     },
     {
       "x": 1,
-      "y": 2,
+      "y": 1,
       "type": "encounter",
       "lab": "落点警戒：鲨鱼精斥候",
       "boss": "sharkticon_gs_scout",
       "isFinalBoss": false,
-      "enemyLevel": 66,
+      "enemyLevel": 71,
       "aiProfile": "Hard",
       "arena": "chicago",
       "arenaTod": 0,
       "dialogue": "dlg_4_1_1_intro",
       "dialoguePE": "",
       "links": [
-        {"x": 0, "y": 2},
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3}
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
       ]
     },
     {
@@ -52,73 +70,265 @@
       "lab": "左路：路障的先遣哨",
       "boss": "barricade_cin_dotm",
       "isFinalBoss": false,
-      "enemyLevel": 70,
+      "enemyLevel": 73,
       "aiProfile": "Hard",
       "arena": "rust",
       "arenaTod": 1,
       "dialogue": "dlg_4_1_1_left",
       "dialoguePE": "",
       "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 1}
-      ]
-    },
-    {
-      "x": 2,
-      "y": 3,
-      "type": "encounter",
-      "lab": "右路：重装鲨鱼精斗士",
-      "boss": "sharkticon_gs_brawler",
-      "isFinalBoss": false,
-      "enemyLevel": 72,
-      "aiProfile": "Hard",
-      "arena": "chicago",
-      "arenaTod": 2,
-      "dialogue": "",
-      "dialoguePE": "",
-      "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 3}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
       ]
     },
     {
       "x": 3,
       "y": 1,
       "type": "encounter",
-      "lab": "废墟大道：爆破清道夫",
-      "boss": "sharkticon_gs_demolition",
-      "isFinalBoss": false,
-      "enemyLevel": 74,
-      "aiProfile": "Harder",
-      "arena": "chicago",
-      "arenaTod": 1,
-      "dialogue": "",
-      "dialoguePE": "",
-      "links": [
-        {"x": 2, "y": 1},
-        {"x": 4, "y": 2}
-      ]
-    },
-    {
-      "x": 3,
-      "y": 3,
-      "type": "encounter",
       "lab": "断塔平台：眩晕的旋翼阵地",
       "boss": "grindor_cin_rotf",
       "isFinalBoss": false,
-      "enemyLevel": 78,
+      "enemyLevel": 75,
       "aiProfile": "Harder",
       "arena": "rust",
       "arenaTod": 2,
       "dialogue": "dlg_4_1_1_grindor",
       "dialoguePE": "",
       "links": [
-        {"x": 2, "y": 3},
-        {"x": 4, "y": 2}
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
       ]
     },
     {
       "x": 4,
+      "y": 1,
+      "type": "encounter",
+      "lab": "中路突破·守卫4",
+      "boss": "barricade_cin_dotm",
+      "isFinalBoss": false,
+      "enemyLevel": 78,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "中路突破·守卫5",
+      "boss": "grindor_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 80,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左翼防线·守卫6",
+      "boss": "barricade_cin_dotm",
+      "isFinalBoss": false,
+      "enemyLevel": 82,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫1",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 71,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫2",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 73,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫3",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 75,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫4",
+      "boss": "grindor_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 78,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫5",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 80,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫6",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 82,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 7,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 7,
       "y": 2,
       "type": "encounter",
       "lab": "最终对决：碎骨魔的狂怒",
@@ -131,8 +341,14 @@
       "dialogue": "dlg_4_1_1_boss_pre",
       "dialoguePE": "dlg_4_1_1_boss_post",
       "links": [
-        {"x": 3, "y": 1},
-        {"x": 3, "y": 3}
+        {
+          "x": 6,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 4
+        }
       ]
     }
   ],

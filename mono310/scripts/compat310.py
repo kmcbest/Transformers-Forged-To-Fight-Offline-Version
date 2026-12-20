@@ -2041,8 +2041,60 @@ def apply(assets: Path):
                "P_MUSEUM_NOTUT skip all tutorials and unlock popups in Museum Edition")
     replace_in(main, "HeroesScreen.cs",
                "\t\t\theroPortrait.isGlowing = heroData != null && heroData.isValid && !HasSeenHero(heroData.blueprintId);",
-               "\t\t\theroPortrait.isGlowing = !TftfMuseumOverlay.IsActive && heroData != null && heroData.isValid && !HasSeenHero(heroData.blueprintId);",
-               "P_MUSEUM_NOGLOW suppress green unseen card glow in Museum Edition")
+               "\t\t\tbool isUnowned = TftfRosterHelper.IsUnowned(heroData);\n\t\t\theroPortrait.isGlowing = !isUnowned && !TftfMuseumOverlay.IsActive && heroData != null && heroData.isValid && !HasSeenHero(heroData.blueprintId);",
+               "P_MUSEUM_NOGLOW suppress green unseen card glow in Museum Edition and unowned bots")
+    replace_in(main, "HeroesScreen.cs",
+               "\t\t\t_entities = BCGHelper.GetHeroes();",
+               "\t\t\t_entities = TftfRosterHelper.AppendUnownedBots(BCGHelper.GetHeroes());",
+               "P_UNOWNED_BOTS1 append unowned bots as grayscale silhouettes")
+    replace_in(main, "HeroesScreen.cs",
+               "\tprivate List<HeroData> GetSortedHeroes(BCGHelper.SortFilterParams sortFilterParams)\n\t{\n\t\tList<HeroData> list = BCGFilterAndSort.SortAndFilterHeroes(_entities, new BCGFilterAndSort.Config(sortFilterParams));",
+               "\tprivate List<HeroData> GetSortedHeroes(BCGHelper.SortFilterParams sortFilterParams)\n\t{\n\t\treturn TftfRosterHelper.SortAndFilterWithUnowned(_entities, sortFilterParams, Tuning.Instance.PushEvolveReadyBotsUp && (_filterOptionsPanel == null || _filterOptionsPanel.isDefaultSortState));\n\t}\n\tprivate List<HeroData> _UnusedGetSortedHeroes(BCGHelper.SortFilterParams sortFilterParams)\n\t{\n\t\tList<HeroData> list = BCGFilterAndSort.SortAndFilterHeroes(_entities, new BCGFilterAndSort.Config(sortFilterParams));",
+               "P_UNOWNED_BOTS1b sort owned above unowned silhouettes")
+    replace_in(main, "HeroesScreen.cs",
+               "\t\t\t\tif (heroPortrait != null && heroPortrait.isRendering && heroPortrait.data != null && heroPortrait.data is HeroData heroData && !HasSeenHero(heroData.blueprintId) && heroData != _featuredHeroStub && heroData != _getMoreHeroesStub && CreateTextAnim(_newHeroTextAnimPrefab, heroPortrait, \"ID_UI_COMMON_NEW\", onComplete))",
+               "\t\t\t\tif (heroPortrait != null && heroPortrait.isRendering && heroPortrait.data != null && heroPortrait.data is HeroData heroData && !TftfRosterHelper.IsUnowned(heroData) && !HasSeenHero(heroData.blueprintId) && heroData != _featuredHeroStub && heroData != _getMoreHeroesStub && CreateTextAnim(_newHeroTextAnimPrefab, heroPortrait, \"ID_UI_COMMON_NEW\", onComplete))",
+               "P_UNOWNED_BOTS2 skip NEW anim for unowned bots")
+    replace_in(main, "HeroesScreen.cs",
+               "\t\t\theroPortrait.SetEnabledItems(27);",
+               "\t\t\theroPortrait.SetEnabledItems(27);\n\t\t\theroPortrait.SetUnownedGrayscale(TftfRosterHelper.IsUnowned(heroData));",
+               "P_UNOWNED_BOTS3 apply grayscale on portrait init")
+    replace_in(main, "HeroesScreen.cs",
+               "\t\t\theroPortrait.isRendering = false;",
+               "\t\t\theroPortrait.isRendering = false;\n\t\t\theroPortrait.SetUnownedGrayscale(false);",
+               "P_UNOWNED_BOTS4 clear grayscale on portrait release")
+    replace_in(main, "HeroesScreen.cs",
+               "\t\t\tList<HeroData> sortedHeroes = GetSortedHeroes(_grid.GetSortFilterParams());\n\t\t\tbool flag = !BCGHelper.GetActiveTeamsForHero(heroData.blueprintId).IsNullOrEmpty();",
+               "\t\t\tif (TftfRosterHelper.IsUnowned(heroData)) { CharacterDetailScreen.Show(Id.Null, heroData, null, null, null); return; }\n\t\t\tList<HeroData> sortedHeroes = GetSortedHeroes(_grid.GetSortFilterParams());\n\t\t\tbool flag = !BCGHelper.GetActiveTeamsForHero(heroData.blueprintId).IsNullOrEmpty();",
+               "P_UNOWNED_BOTS5 open CharacterDetailScreen on unowned bot click")
+    replace_in(main, "HeroPortrait.cs",
+               "\tprivate void ToggleBlueprintMode(bool enable)",
+               "\tpublic void SetUnownedGrayscale(bool enable)\n\t{\n\t\tif (_portraitTexture != null)\n\t\t{\n\t\t\tif (enable)\n\t\t\t{\n\t\t\t\tMaterial mat = TftfRosterHelper.GetGrayscaleMaterial();\n\t\t\t\tif (mat != null) _portraitTexture.material = mat;\n\t\t\t\t_portraitTexture.color = new Color(0.72f, 0.72f, 0.72f, 1f);\n\t\t\t}\n\t\t\telse\n\t\t\t{\n\t\t\t\t_portraitTexture.material = null;\n\t\t\t\t_portraitTexture.color = Color.white;\n\t\t\t}\n\t\t}\n\t\tif (_existingOverlays != null)\n\t\t{\n\t\t\tfor (int i = 0; i < _existingOverlays.Count; i++)\n\t\t\t{\n\t\t\t\tHeroPortraitOverlay ov = _existingOverlays[i];\n\t\t\t\tif (ov != null && !ov.name.StartsWith(\"BotName\", StringComparison.OrdinalIgnoreCase)) ov.gameObject.SetActive(!enable);\n\t\t\t}\n\t\t}\n\t}\n\n\tprivate void ToggleBlueprintMode(bool enable)",
+               "P_UNOWNED_BOTS6 HeroPortrait SetUnownedGrayscale")
+    replace_in(main, "CustomRedeemerMappings/ResourceRedeemerMapping.cs",
+               'private static HashSet<string> _resourceDisplayWhitelist = new HashSet<string> { "xp", "sc", "hc", "pve-energy", "pvp-cur", "ap", "rt", "mdl", "rc", "sp" };',
+               'private static HashSet<string> _resourceDisplayWhitelist = new HashSet<string> { "xp", "sc", "hc", "pve-energy", "pvp-cur", "ap", "rt", "mdl", "rc", "sp", "generic_bot_chip" };',
+               "P_BOT_CHIP1 whitelist generic_bot_chip resource display")
+    replace_in(main, "GameResourceUtils.cs",
+               '\t\tcase "sp":\n\t\t\treturn "\\ue982";\n\t\tdefault:',
+               '\t\tcase "sp":\n\t\t\treturn "\\ue982";\n\t\tcase "generic_bot_chip":\n\t\t\treturn "redeemers/generic_bot_chip";\n\t\tdefault:',
+               "P_BOT_CHIP2 map generic_bot_chip sprite path")
+    replace_in(main, "GameResourceUtils.cs",
+               '\t\tcase "sp":\n\t\t\treturn "ID_UI_MASTERIES_PT";\n\t\tdefault:',
+               '\t\tcase "sp":\n\t\t\treturn "ID_UI_MASTERIES_PT";\n\t\tcase "generic_bot_chip":\n\t\t\treturn "机器人货币";\n\t\tdefault:',
+               "P_BOT_CHIP3 generic_bot_chip localized name")
+    replace_in(main, "GameResourceUtils.cs",
+               '\t\tcase "sp":\n\t\t\treturn "ID_UI_INFOTIP_MASTERIES";\n\t\tdefault:',
+               '\t\tcase "sp":\n\t\t\treturn "ID_UI_INFOTIP_MASTERIES";\n\t\tcase "generic_bot_chip":\n\t\t\treturn "开启重复机器人水晶获得，可用于兑换精选机器人。";\n\t\tdefault:',
+               "P_BOT_CHIP4 generic_bot_chip localized description")
+    replace_in(fp, "TexturePoolManager.cs",
+               "\tprivate IEnumerator ProcessNextTexture(TextureInfo info)\n\t{\n\t\tstring url = GetUrl(info.textureName);",
+               "\tprivate IEnumerator ProcessNextTexture(TextureInfo info)\n\t{\n\t\tif (!string.IsNullOrEmpty(info.textureName))\n\t\t{\n\t\t\tstring resPath = info.textureName.Replace(\"redeemers/redeemers/\", \"redeemers/\");\n\t\t\tif (resPath.EndsWith(\".png\", StringComparison.OrdinalIgnoreCase) || resPath.EndsWith(\".jpg\", StringComparison.OrdinalIgnoreCase)) resPath = resPath.Substring(0, resPath.Length - 4);\n\t\t\tif (resPath.EndsWith(\"_HD\", StringComparison.OrdinalIgnoreCase) || resPath.EndsWith(\"_SD\", StringComparison.OrdinalIgnoreCase)) resPath = resPath.Substring(0, resPath.Length - 3);\n\t\t\tTexture2D bundledTex = Resources.Load<Texture2D>(resPath);\n\t\t\tif (bundledTex == null && (resPath.EndsWith(\"_LRG\", StringComparison.OrdinalIgnoreCase) || resPath.EndsWith(\"_SML\", StringComparison.OrdinalIgnoreCase))) bundledTex = Resources.Load<Texture2D>(resPath.Substring(0, resPath.Length - 4));\n\t\t\tif (bundledTex != null) { info.SetTexture(bundledTex, bundledTex.width * bundledTex.height * 4); info.DoCallbacks(); _concurrentRequests--; yield break; }\n\t\t}\n\t\tstring url = GetUrl(info.textureName);",
+               "P_BOT_CHIP5 TexturePoolManager load bundled Resources textures")
+    replace_in(fp, "EB/Version.cs",
+               "\t\t\t\ttext = Dot.String(server, _apiEndPoints, string.Empty);",
+               "\t\t\t\ttext = Dot.String(server, _apiEndPoints, string.Empty);\n\t\t\t\tif (!string.IsNullOrEmpty(text)) text = text.Replace(\":8080\", \":\" + TftfServer.Port);",
+               "P_PORT_ISO rewrite baked :8080 endpoint to TftfServer.Port")
     replace_in(main, "HeroPortrait.cs",
                "\t\t\t_infoButtonContainer.SafeSetActive(_sizingConfig != null && _sizingConfig.showInfoButton && (onClickCallback != null || onInfoButtonClickCallback != null));",
                "\t\t\t_infoButtonContainer.SafeSetActive(false);",

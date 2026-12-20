@@ -9,117 +9,623 @@
   "description": "王座上的身影站起，元祖震天尊终于降临。狂飙最后一次出剑，雷震甘当铁砧，倒戈的声波献出最终协议的情报。两代领袖与全部联军一起，直面这位自宇宙诞生之初燃烧至今的堕落元祖。",
   "portraitImage": "megatronus_gs_kabam",
   "board": {
-    "dim": 6,
+    "dim": 8,
     "theme": "primordial",
     "todIndex": 3,
-    "arenaPool": ["karnak", "hongkong"],
+    "arenaPool": [
+      "karnak",
+      "hongkong"
+    ],
     "sceneryStyle": "auto",
-    "start": {"x": 0, "y": 2}
+    "start": {
+      "x": 0,
+      "y": 3
+    }
   },
   "tiles": [
     {
       "x": 0,
-      "y": 2,
+      "y": 3,
       "type": "start",
       "lab": "起点：王座阶梯之下",
       "links": [
-        {"x": 1, "y": 2}
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 1,
+          "y": 6
+        }
       ]
     },
     {
       "x": 1,
-      "y": 2,
+      "y": 0,
       "type": "encounter",
       "lab": "阶梯哨位：狂飙的最后一剑",
       "boss": "cyclonus_gs_uw06",
       "isFinalBoss": false,
-      "enemyLevel": 110,
+      "enemyLevel": 114,
       "aiProfile": "Hard",
       "arena": "karnak",
       "arenaTod": 0,
       "dialogue": "dlg_4_2_6_intro",
       "dialoguePE": "",
       "links": [
-        {"x": 0, "y": 2},
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3}
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 0
+        }
       ]
     },
     {
       "x": 2,
-      "y": 1,
+      "y": 0,
       "type": "encounter",
       "lab": "左阶：雷震的铁砧阵",
       "boss": "bludgeon_gs_rd20",
       "isFinalBoss": false,
-      "enemyLevel": 112,
+      "enemyLevel": 116,
       "aiProfile": "Hard",
       "arena": "hongkong",
       "arenaTod": 1,
       "dialogue": "dlg_4_2_6_bludgeon",
       "dialoguePE": "",
       "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 1}
-      ]
-    },
-    {
-      "x": 2,
-      "y": 3,
-      "type": "encounter",
-      "lab": "右阶：战术军士的献祭阵",
-      "boss": "sharkticon_gs_tactician",
-      "isFinalBoss": false,
-      "enemyLevel": 114,
-      "aiProfile": "Harder",
-      "arena": "karnak",
-      "arenaTod": 2,
-      "dialogue": "",
-      "dialoguePE": "",
-      "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 3}
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        }
       ]
     },
     {
       "x": 3,
-      "y": 1,
+      "y": 0,
       "type": "encounter",
-      "lab": "王座西翼：斗士的近卫",
-      "boss": "sharkticon_gs_brawler",
-      "isFinalBoss": false,
-      "enemyLevel": 116,
-      "aiProfile": "Harder",
-      "arena": "hongkong",
-      "arenaTod": 2,
-      "dialogue": "",
-      "dialoguePE": "",
-      "links": [
-        {"x": 2, "y": 1},
-        {"x": 4, "y": 2}
-      ]
-    },
-    {
-      "x": 3,
-      "y": 3,
-      "type": "encounter",
-      "lab": "王座东翼：精英卫队终阵",
-      "boss": "sharkticon_gs_kabam",
+      "lab": "中路突破·守卫2",
+      "boss": "cyclonus_gs_uw06",
       "isFinalBoss": false,
       "enemyLevel": 118,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 4,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "type": "encounter",
+      "lab": "中路突破·守卫6",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": false,
+      "enemyLevel": 119,
       "aiProfile": "Harder",
       "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "type": "encounter",
+      "lab": "奇袭暗道·守卫1",
+      "boss": "cyclonus_gs_uw06",
+      "isFinalBoss": false,
+      "enemyLevel": 121,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "type": "encounter",
+      "lab": "奇袭暗道·守卫5",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": false,
+      "enemyLevel": 123,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 0
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "中路突破·守卫1",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 114,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
       "arenaTod": 1,
       "dialogue": "",
       "dialoguePE": "",
       "links": [
-        {"x": 2, "y": 3},
-        {"x": 4, "y": 2}
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "type": "encounter",
+      "lab": "中路突破·守卫2",
+      "boss": "cyclonus_gs_uw06",
+      "isFinalBoss": false,
+      "enemyLevel": 116,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "type": "encounter",
+      "lab": "中路突破·守卫3",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 118,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 2
+        },
+        {
+          "x": 4,
+          "y": 2
+        }
       ]
     },
     {
       "x": 4,
       "y": 2,
+      "type": "encounter",
+      "lab": "中路突破·守卫4",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 119,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 5,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "type": "encounter",
+      "lab": "中路突破·守卫5",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 121,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "type": "encounter",
+      "lab": "中路突破·守卫6",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 123,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫1",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 114,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫2",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 116,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫3",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 118,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫4",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 119,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫5",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": false,
+      "enemyLevel": 121,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫6",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 123,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "type": "encounter",
+      "lab": "奇袭暗道·守卫1",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 114,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "type": "encounter",
+      "lab": "奇袭暗道·守卫2",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 116,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 3,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "type": "encounter",
+      "lab": "奇袭暗道·守卫3",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 118,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 6
+        },
+        {
+          "x": 4,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "type": "encounter",
+      "lab": "奇袭暗道·守卫4",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 119,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 6
+        },
+        {
+          "x": 5,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "type": "encounter",
+      "lab": "奇袭暗道·守卫5",
+      "boss": "sharkticon_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 121,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 6
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "type": "encounter",
+      "lab": "奇袭暗道·守卫6",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 123,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 6
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
       "type": "encounter",
       "lab": "最终对决：元祖震天尊降临",
       "boss": "megatronus_gs_kabam",
@@ -131,8 +637,22 @@
       "dialogue": "dlg_4_2_6_boss_pre",
       "dialoguePE": "dlg_4_2_6_boss_post",
       "links": [
-        {"x": 3, "y": 1},
-        {"x": 3, "y": 3}
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
       ]
     }
   ],

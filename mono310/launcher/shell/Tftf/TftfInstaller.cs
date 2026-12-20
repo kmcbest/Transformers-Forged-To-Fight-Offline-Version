@@ -161,7 +161,7 @@ public static class TftfInstaller
             string odr = Path.Combine(root, "odr");
             int packs = 0;
             if (Directory.Exists(odr)) Directory.Delete(odr, true);
-            OdrWadBuilder.Build(apk92, odr, "http://127.0.0.1:8090", "822754", s =>
+            OdrWadBuilder.Build(apk92, odr, "http://127.0.0.1:18090", "822754", s =>
             {
                 Status = "Building the content package";
                 if (s.StartsWith("wad ", StringComparison.Ordinal) && ++packs <= 80) Progress = 0.45f + 0.5f * packs / 80f;

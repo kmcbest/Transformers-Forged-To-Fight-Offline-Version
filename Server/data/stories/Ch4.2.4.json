@@ -9,40 +9,62 @@
   "description": "内殿的墙壁里封存着无数还在低语的火种，被空间门拖走的战俘都成了墙的一部分。雷震与音板把守刀冢，被夺舍的威震天傀儡挡在深炉之前，五面怪的终极造物亡灵尊正在苏醒。",
   "portraitImage": "necrotronus_gs_kabam",
   "board": {
-    "dim": 6,
+    "dim": 8,
     "theme": "primordial",
     "todIndex": 5,
-    "arenaPool": ["mine", "karnak"],
+    "arenaPool": [
+      "mine",
+      "karnak"
+    ],
     "sceneryStyle": "auto",
-    "start": {"x": 0, "y": 2}
+    "start": {
+      "x": 0,
+      "y": 3
+    }
   },
   "tiles": [
     {
       "x": 0,
-      "y": 2,
+      "y": 3,
       "type": "start",
       "lab": "起点：低语回廊",
       "links": [
-        {"x": 1, "y": 2}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 5
+        }
       ]
     },
     {
       "x": 1,
-      "y": 2,
+      "y": 1,
       "type": "encounter",
       "lab": "回廊哨位：鲨鱼精亡灵卫",
       "boss": "sharkticon_gs_warrior",
       "isFinalBoss": false,
-      "enemyLevel": 102,
+      "enemyLevel": 107,
       "aiProfile": "Hard",
       "arena": "mine",
       "arenaTod": 0,
       "dialogue": "dlg_4_2_4_intro",
       "dialoguePE": "",
       "links": [
-        {"x": 0, "y": 2},
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3}
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
       ]
     },
     {
@@ -52,33 +74,21 @@
       "lab": "左墓道：雷震的刀冢",
       "boss": "bludgeon_gs_rd20",
       "isFinalBoss": false,
-      "enemyLevel": 110,
+      "enemyLevel": 109,
       "aiProfile": "Harder",
       "arena": "karnak",
       "arenaTod": 1,
       "dialogue": "dlg_4_2_4_bludgeon",
       "dialoguePE": "",
       "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 1}
-      ]
-    },
-    {
-      "x": 2,
-      "y": 3,
-      "type": "encounter",
-      "lab": "右墓道：鲨鱼精爆破掘进",
-      "boss": "sharkticon_gs_demolition",
-      "isFinalBoss": false,
-      "enemyLevel": 105,
-      "aiProfile": "Hard",
-      "arena": "mine",
-      "arenaTod": 2,
-      "dialogue": "",
-      "dialoguePE": "",
-      "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 3}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
       ]
     },
     {
@@ -88,20 +98,26 @@
       "lab": "深炉西口：音板的墙龛",
       "boss": "soundblaster_gs_mp13b",
       "isFinalBoss": false,
-      "enemyLevel": 108,
+      "enemyLevel": 111,
       "aiProfile": "Harder",
       "arena": "karnak",
       "arenaTod": 2,
       "dialogue": "dlg_4_2_4_soundblaster",
       "dialoguePE": "",
       "links": [
-        {"x": 2, "y": 1},
-        {"x": 4, "y": 2}
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
       ]
     },
     {
-      "x": 3,
-      "y": 3,
+      "x": 4,
+      "y": 1,
       "type": "encounter",
       "lab": "深炉东口：威震天的傀儡",
       "boss": "megatron_cin_rotf",
@@ -113,13 +129,355 @@
       "dialogue": "",
       "dialoguePE": "",
       "links": [
-        {"x": 2, "y": 3},
-        {"x": 4, "y": 2}
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左翼防线·守卫6",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": false,
+      "enemyLevel": 116,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "type": "encounter",
+      "lab": "中路突破·守卫1",
+      "boss": "megatron_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 118,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫2",
+      "boss": "soundblaster_gs_mp13b",
+      "isFinalBoss": false,
+      "enemyLevel": 107,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫5",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": false,
+      "enemyLevel": 109,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫6",
+      "boss": "megatron_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 111,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 3
+        }
       ]
     },
     {
       "x": 4,
-      "y": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫4",
+      "boss": "soundblaster_gs_mp13b",
+      "isFinalBoss": false,
+      "enemyLevel": 114,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫5",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 116,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫6",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 118,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫1",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 107,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫2",
+      "boss": "megatron_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 109,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫3",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 111,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫4",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 114,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫5",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 116,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫6",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 118,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
       "type": "encounter",
       "lab": "最终对决：亡灵尊的收割深炉",
       "boss": "necrotronus_gs_kabam",
@@ -131,8 +489,18 @@
       "dialogue": "dlg_4_2_4_boss_pre",
       "dialoguePE": "dlg_4_2_4_boss_post",
       "links": [
-        {"x": 3, "y": 1},
-        {"x": 3, "y": 3}
+        {
+          "x": 6,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
       ]
     }
   ],

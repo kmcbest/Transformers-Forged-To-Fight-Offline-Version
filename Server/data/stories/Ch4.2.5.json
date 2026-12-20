@@ -9,117 +9,623 @@
   "description": "王座前只剩最后一道屏障，元祖苏醒的倒计时在墙上跳动。震荡波的能量桥与惊破天的紫火雷先后压阵，眩晕以混沌双翼收尾，死死拖住联军的脚步，直到倒计时归零。",
   "portraitImage": "grindor_cin_rotf",
   "board": {
-    "dim": 6,
+    "dim": 8,
     "theme": "unicron",
     "todIndex": 1,
-    "arenaPool": ["karnak", "rust"],
+    "arenaPool": [
+      "karnak",
+      "rust"
+    ],
     "sceneryStyle": "auto",
-    "start": {"x": 0, "y": 2}
+    "start": {
+      "x": 0,
+      "y": 3
+    }
   },
   "tiles": [
     {
       "x": 0,
-      "y": 2,
+      "y": 3,
       "type": "start",
       "lab": "起点：王座前庭",
       "links": [
-        {"x": 1, "y": 2}
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 1,
+          "y": 6
+        }
       ]
     },
     {
       "x": 1,
-      "y": 2,
+      "y": 0,
       "type": "encounter",
       "lab": "前庭哨位：鲨鱼精重装卫",
       "boss": "sharkticon_gs_brawler",
       "isFinalBoss": false,
-      "enemyLevel": 106,
+      "enemyLevel": 110,
       "aiProfile": "Hard",
       "arena": "karnak",
       "arenaTod": 0,
       "dialogue": "dlg_4_2_5_intro",
       "dialoguePE": "",
       "links": [
-        {"x": 0, "y": 2},
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3}
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 0
+        }
       ]
     },
     {
       "x": 2,
-      "y": 1,
-      "type": "encounter",
-      "lab": "左阶：技术军士的能量桥",
-      "boss": "sharkticon_gs_tech",
-      "isFinalBoss": false,
-      "enemyLevel": 109,
-      "aiProfile": "Hard",
-      "arena": "rust",
-      "arenaTod": 1,
-      "dialogue": "",
-      "dialoguePE": "",
-      "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 1}
-      ]
-    },
-    {
-      "x": 2,
-      "y": 3,
-      "type": "encounter",
-      "lab": "右阶：精英卫队长",
-      "boss": "sharkticon_gs_kabam",
-      "isFinalBoss": false,
-      "enemyLevel": 111,
-      "aiProfile": "Harder",
-      "arena": "karnak",
-      "arenaTod": 2,
-      "dialogue": "",
-      "dialoguePE": "",
-      "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 3}
-      ]
-    },
-    {
-      "x": 3,
-      "y": 1,
+      "y": 0,
       "type": "encounter",
       "lab": "王阶西柱：震荡波的逻辑防线",
       "boss": "shockwave_gs",
       "isFinalBoss": false,
-      "enemyLevel": 113,
+      "enemyLevel": 112,
       "aiProfile": "Harder",
       "arena": "rust",
       "arenaTod": 2,
       "dialogue": "dlg_4_2_5_shockwave",
       "dialoguePE": "",
       "links": [
-        {"x": 2, "y": 1},
-        {"x": 4, "y": 2}
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        }
       ]
     },
     {
       "x": 3,
-      "y": 3,
+      "y": 0,
       "type": "encounter",
       "lab": "王阶东柱：惊破天的紫火雷",
       "boss": "galvatron_gs_voyager2016",
       "isFinalBoss": false,
-      "enemyLevel": 118,
+      "enemyLevel": 114,
       "aiProfile": "Harder",
       "arena": "karnak",
       "arenaTod": 1,
       "dialogue": "dlg_4_2_5_galvatron",
       "dialoguePE": "",
       "links": [
-        {"x": 2, "y": 3},
-        {"x": 4, "y": 2}
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 4,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "type": "encounter",
+      "lab": "中路突破·守卫4",
+      "boss": "shockwave_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 116,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫2",
+      "boss": "galvatron_gs_voyager2016",
+      "isFinalBoss": false,
+      "enemyLevel": 118,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "type": "encounter",
+      "lab": "奇袭暗道·守卫3",
+      "boss": "shockwave_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 120,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 0
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "中路突破·守卫1",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 110,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "type": "encounter",
+      "lab": "中路突破·守卫2",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 112,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "type": "encounter",
+      "lab": "中路突破·守卫3",
+      "boss": "galvatron_gs_voyager2016",
+      "isFinalBoss": false,
+      "enemyLevel": 114,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 2
+        },
+        {
+          "x": 4,
+          "y": 2
+        }
       ]
     },
     {
       "x": 4,
       "y": 2,
+      "type": "encounter",
+      "lab": "中路突破·守卫4",
+      "boss": "sharkticon_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 116,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 5,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "type": "encounter",
+      "lab": "中路突破·守卫5",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 118,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "type": "encounter",
+      "lab": "中路突破·守卫6",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 120,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫1",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 110,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫2",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 112,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫3",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 114,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫4",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 116,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫5",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 118,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫6",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 120,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "type": "encounter",
+      "lab": "奇袭暗道·守卫1",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 110,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "type": "encounter",
+      "lab": "奇袭暗道·守卫2",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 112,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 3,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "type": "encounter",
+      "lab": "奇袭暗道·守卫3",
+      "boss": "shockwave_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 114,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 6
+        },
+        {
+          "x": 4,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "type": "encounter",
+      "lab": "奇袭暗道·守卫4",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 116,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 6
+        },
+        {
+          "x": 5,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "type": "encounter",
+      "lab": "奇袭暗道·守卫5",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 118,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 6
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "type": "encounter",
+      "lab": "奇袭暗道·守卫6",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 120,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 6
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
       "type": "encounter",
       "lab": "最终对决：眩晕的混沌双翼",
       "boss": "grindor_cin_rotf",
@@ -131,8 +637,22 @@
       "dialogue": "dlg_4_2_5_boss_pre",
       "dialoguePE": "dlg_4_2_5_boss_post",
       "links": [
-        {"x": 3, "y": 1},
-        {"x": 3, "y": 3}
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
       ]
     }
   ],

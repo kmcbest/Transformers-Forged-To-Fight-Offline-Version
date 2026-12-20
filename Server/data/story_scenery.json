@@ -686,21 +686,29 @@
   "3.1.1": [
    {
     "id": "qb_landmark_6x6_01",
-    "x": 10,
-    "y": 1,
+    "x": 11,
+    "y": 0,
     "rot": 180,
     "w": 6,
     "l": 6
    },
    {
     "id": "qb_landmark_3x3_01",
-    "x": 3,
+    "x": 4,
     "y": 0,
     "rot": 180,
     "w": 3,
     "l": 3
    },
    {
+    "id": "qb_energonharvester_1x1_02",
+    "x": 3,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
     "id": "qb_energonharvester_1x1_01",
     "x": 0,
     "y": 0,
@@ -709,16 +717,16 @@
     "l": 1
    },
    {
-    "id": "qb_energonharvester_1x1_02",
-    "x": 0,
-    "y": 1,
+    "id": "qb_energonharvester_1x1_01",
+    "x": 5,
+    "y": 0,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_01",
-    "x": 4,
+    "x": 6,
     "y": 1,
     "rot": 0,
     "w": 1,
@@ -726,16 +734,16 @@
    },
    {
     "id": "qb_energonharvester_1x1_02",
-    "x": 4,
-    "y": 0,
+    "x": 2,
+    "y": 3,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_Boss",
-    "x": 6,
-    "y": 2,
+    "x": 7,
+    "y": 1,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -743,46 +751,78 @@
    {
     "id": "qb_landmass_6x6_01",
     "x": 1,
-    "y": 10,
-    "rot": 180,
+    "y": 6,
+    "rot": 0,
     "w": 6,
     "l": 6
    },
    {
     "id": "qb_landmass_4x8_01",
-    "x": 7,
-    "y": 3,
+    "x": 8,
+    "y": 2,
     "rot": 0,
     "w": 4,
     "l": 8
    },
    {
-    "id": "qb_landmass_5x5_02",
-    "x": 2,
-    "y": 5,
+    "id": "qb_landmass_3x9_01",
+    "x": 0,
+    "y": 11,
+    "rot": 180,
+    "w": 3,
+    "l": 9
+   },
+   {
+    "id": "qb_landmass_3x3_01",
+    "x": 5,
+    "y": 3,
     "rot": 0,
-    "w": 5,
-    "l": 5
+    "w": 3,
+    "l": 3
    },
    {
     "id": "qb_landmass_2x2_01",
-    "x": 5,
-    "y": 3,
+    "x": 8,
+    "y": 10,
     "rot": 0,
     "w": 2,
     "l": 2
    },
    {
     "id": "qb_landmass_2x2_diag_01",
-    "x": 3,
-    "y": 3,
+    "x": 10,
+    "y": 10,
     "rot": 0,
     "w": 2,
     "l": 2
    },
    {
     "id": "qb_landmass_1x1_01",
-    "x": 9,
+    "x": 7,
+    "y": 9,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_02",
+    "x": 7,
+    "y": 7,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_03",
+    "x": 7,
+    "y": 2,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_01",
+    "x": 4,
     "y": 2,
     "rot": 0,
     "w": 1,
@@ -790,72 +830,40 @@
    },
    {
     "id": "qb_landmass_1x1_02",
-    "x": 8,
-    "y": 2,
+    "x": 7,
+    "y": 8,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_1x1_03",
-    "x": 2,
-    "y": 10,
+    "x": 1,
+    "y": 0,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
-    "id": "qb_landmass_2x2_01",
-    "x": 0,
-    "y": 4,
-    "rot": 180,
-    "w": 2,
-    "l": 2
+    "id": "qb_landmass_1x1_01",
+    "x": 4,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
    },
    {
-    "id": "qb_landmass_1x1_01",
-    "x": 1,
+    "id": "qb_landmass_1x1_02",
+    "x": 11,
     "y": 1,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
-    "id": "qb_landmass_1x1_02",
-    "x": 3,
-    "y": 10,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
     "id": "qb_landmass_1x1_03",
-    "x": 10,
-    "y": 2,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_01",
-    "x": 2,
-    "y": 2,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_02",
-    "x": 6,
-    "y": 10,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_03",
-    "x": 1,
-    "y": 4,
+    "x": 9,
+    "y": 1,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -864,15 +872,15 @@
   "3.1.2": [
    {
     "id": "qb_landmark_5x4_01",
-    "x": 6,
+    "x": 11,
     "y": 0,
-    "rot": 0,
+    "rot": 180,
     "w": 5,
     "l": 4
    },
    {
     "id": "qb_landmark_4x3_01",
-    "x": 3,
+    "x": 4,
     "y": 0,
     "rot": 180,
     "w": 4,
@@ -880,63 +888,87 @@
    },
    {
     "id": "qb_energonharvester_1x1_02",
-    "x": 0,
-    "y": 1,
+    "x": 3,
+    "y": 3,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_01",
-    "x": 4,
-    "y": 1,
+    "x": 0,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 5,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 6,
+    "y": 0,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_02",
-    "x": 4,
-    "y": 0,
+    "x": 2,
+    "y": 3,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_Boss",
-    "x": 5,
-    "y": 0,
+    "x": 7,
+    "y": 2,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_6x6_01",
-    "x": 2,
-    "y": 10,
-    "rot": 180,
+    "x": 6,
+    "y": 5,
+    "rot": 0,
     "w": 6,
     "l": 6
    },
    {
+    "id": "qb_landmass_3x9_01",
+    "x": 0,
+    "y": 11,
+    "rot": 180,
+    "w": 3,
+    "l": 9
+   },
+   {
     "id": "qb_landmass_5x5_02",
-    "x": 4,
-    "y": 5,
+    "x": 1,
+    "y": 6,
     "rot": 0,
     "w": 5,
     "l": 5
    },
    {
-    "id": "qb_landmass_2x2_01",
-    "x": 0,
-    "y": 3,
+    "id": "qb_landmass_4x4_01",
+    "x": 8,
+    "y": 1,
     "rot": 0,
-    "w": 2,
-    "l": 2
+    "w": 4,
+    "l": 4
    },
    {
-    "id": "qb_landmass_2x2_diag_01",
-    "x": 3,
+    "id": "qb_landmass_2x2_01",
+    "x": 5,
     "y": 3,
     "rot": 0,
     "w": 2,
@@ -944,88 +976,72 @@
    },
    {
     "id": "qb_landmass_1x1_01",
-    "x": 8,
-    "y": 4,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_02",
-    "x": 5,
-    "y": 3,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_03",
-    "x": 1,
+    "x": 7,
     "y": 1,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
-    "id": "qb_landmass_2x2_01",
-    "x": 9,
-    "y": 8,
+    "id": "qb_landmass_1x1_02",
+    "x": 6,
+    "y": 2,
     "rot": 0,
-    "w": 2,
-    "l": 2
+    "w": 1,
+    "l": 1
    },
    {
-    "id": "qb_landmass_2x2_diag_01",
-    "x": 9,
+    "id": "qb_landmass_1x1_03",
+    "x": 5,
     "y": 5,
     "rot": 0,
-    "w": 2,
-    "l": 2
+    "w": 1,
+    "l": 1
    },
    {
     "id": "qb_landmass_1x1_01",
-    "x": 6,
-    "y": 10,
+    "x": 3,
+    "y": 2,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_1x1_02",
-    "x": 5,
-    "y": 2,
+    "x": 3,
+    "y": 11,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_1x1_03",
-    "x": 2,
-    "y": 2,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_01",
-    "x": 5,
-    "y": 4,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_02",
     "x": 10,
-    "y": 4,
+    "y": 11,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_01",
+    "x": 4,
+    "y": 5,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_02",
+    "x": 7,
+    "y": 3,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_1x1_03",
-    "x": 6,
-    "y": 4,
+    "x": 9,
+    "y": 11,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -1034,9 +1050,9 @@
   "3.1.3": [
    {
     "id": "qb_landmark_5x4_01",
-    "x": 7,
+    "x": 12,
     "y": 0,
-    "rot": 0,
+    "rot": 180,
     "w": 5,
     "l": 4
    },
@@ -1050,24 +1066,16 @@
    },
    {
     "id": "qb_energonharvester_1x1_02",
-    "x": 0,
-    "y": 1,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_energonharvester_1x1_01",
-    "x": 4,
-    "y": 1,
+    "x": 3,
+    "y": 3,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_02",
-    "x": 5,
-    "y": 1,
+    "x": 4,
+    "y": 3,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -1081,33 +1089,73 @@
     "l": 1
    },
    {
-    "id": "qb_landmass_6x6_01",
-    "x": 6,
+    "id": "qb_energonharvester_1x1_02",
+    "x": 2,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 7,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_02",
+    "x": 7,
     "y": 4,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_Boss",
+    "x": 8,
+    "y": 2,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_6x6_01",
+    "x": 3,
+    "y": 6,
     "rot": 0,
     "w": 6,
     "l": 6
    },
    {
     "id": "qb_landmass_4x8_01",
-    "x": 0,
-    "y": 11,
-    "rot": 180,
+    "x": 9,
+    "y": 1,
+    "rot": 0,
     "w": 4,
     "l": 8
    },
    {
     "id": "qb_landmass_3x9_01",
-    "x": 3,
-    "y": 3,
-    "rot": 0,
+    "x": 0,
+    "y": 11,
+    "rot": 180,
     "w": 3,
     "l": 9
    },
    {
+    "id": "qb_landmass_4x4_01",
+    "x": 9,
+    "y": 9,
+    "rot": 0,
+    "w": 4,
+    "l": 4
+   },
+   {
     "id": "qb_landmass_2x2_01",
     "x": 1,
-    "y": 6,
+    "y": 11,
     "rot": 0,
     "w": 2,
     "l": 2
@@ -1115,22 +1163,54 @@
    {
     "id": "qb_landmass_2x2_diag_01",
     "x": 1,
-    "y": 9,
+    "y": 8,
     "rot": 0,
     "w": 2,
     "l": 2
    },
    {
     "id": "qb_landmass_1x1_01",
-    "x": 1,
-    "y": 3,
+    "x": 4,
+    "y": 5,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_1x1_02",
-    "x": 2,
+    "x": 5,
+    "y": 12,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_03",
+    "x": 3,
+    "y": 5,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_2x2_01",
+    "x": 1,
+    "y": 5,
+    "rot": 0,
+    "w": 2,
+    "l": 2
+   },
+   {
+    "id": "qb_landmass_1x1_01",
+    "x": 6,
+    "y": 5,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_02",
+    "x": 6,
     "y": 4,
     "rot": 0,
     "w": 1,
@@ -1138,38 +1218,6 @@
    },
    {
     "id": "qb_landmass_1x1_03",
-    "x": 1,
-    "y": 1,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_2x2_01",
-    "x": 8,
-    "y": 10,
-    "rot": 0,
-    "w": 2,
-    "l": 2
-   },
-   {
-    "id": "qb_landmass_2x2_diag_01",
-    "x": 10,
-    "y": 10,
-    "rot": 0,
-    "w": 2,
-    "l": 2
-   },
-   {
-    "id": "qb_landmass_1x1_01",
-    "x": 2,
-    "y": 11,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_02",
     "x": 2,
     "y": 2,
     "rot": 0,
@@ -1177,24 +1225,8 @@
     "l": 1
    },
    {
-    "id": "qb_landmass_1x1_03",
-    "x": 0,
-    "y": 3,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_2x2_01",
-    "x": 6,
-    "y": 10,
-    "rot": 0,
-    "w": 2,
-    "l": 2
-   },
-   {
     "id": "qb_landmass_1x1_01",
-    "x": 3,
+    "x": 6,
     "y": 1,
     "rot": 0,
     "w": 1,
@@ -1202,16 +1234,16 @@
    },
    {
     "id": "qb_landmass_1x1_02",
-    "x": 6,
-    "y": 1,
+    "x": 1,
+    "y": 7,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_1x1_03",
-    "x": 6,
-    "y": 3,
+    "x": 5,
+    "y": 5,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -1220,19 +1252,27 @@
   "3.2.1": [
    {
     "id": "qb_landmass_3x9_01",
-    "x": 10,
-    "y": 6,
+    "x": 11,
+    "y": 0,
     "rot": 180,
     "w": 3,
     "l": 9
    },
    {
     "id": "qb_landmass_3x9_02",
-    "x": 3,
+    "x": 4,
     "y": 0,
     "rot": 180,
     "w": 3,
     "l": 9
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 3,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_01",
@@ -1245,15 +1285,7 @@
    {
     "id": "qb_energonharvester_1x1_01",
     "x": 4,
-    "y": 0,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_energonharvester_1x1_01",
-    "x": 0,
-    "y": 1,
+    "y": 3,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -1276,6 +1308,14 @@
    },
    {
     "id": "qb_energonharvester_1x1_01",
+    "x": 2,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
     "x": 7,
     "y": 1,
     "rot": 0,
@@ -1283,161 +1323,89 @@
     "l": 1
    },
    {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 7,
+    "y": 4,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 8,
+    "y": 1,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_4x10_01",
+    "x": 9,
+    "y": 3,
+    "rot": 0,
+    "w": 4,
+    "l": 10
+   },
+   {
     "id": "qb_landmass_6x6_01",
-    "x": 2,
-    "y": 10,
-    "rot": 180,
+    "x": 1,
+    "y": 7,
+    "rot": 0,
     "w": 6,
     "l": 6
    },
    {
-    "id": "qb_landmass_4x8_01",
-    "x": 4,
-    "y": 4,
-    "rot": 0,
-    "w": 4,
-    "l": 8
+    "id": "qb_landmass_5x5_01",
+    "x": 0,
+    "y": 10,
+    "rot": 180,
+    "w": 5,
+    "l": 5
    },
    {
-    "id": "qb_landmass_3x5_01",
-    "x": 9,
-    "y": 7,
-    "rot": 0,
+    "id": "qb_landmass_3x3_01",
+    "x": 0,
+    "y": 5,
+    "rot": 180,
     "w": 3,
-    "l": 5
+    "l": 3
    }
   ],
   "3.2.2": [
    {
     "id": "qb_landmark_6x6_01",
-    "x": 11,
+    "x": 12,
     "y": 0,
     "rot": 180,
     "w": 6,
     "l": 6
    },
    {
-    "id": "qb_landmark_5x4_01",
-    "x": 4,
+    "id": "qb_landmark_4x4_01",
+    "x": 5,
     "y": 0,
     "rot": 180,
-    "w": 5,
+    "w": 4,
     "l": 4
    },
    {
     "id": "qb_energonharvester_1x1_02",
+    "x": 3,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
     "x": 0,
-    "y": 1,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_energonharvester_1x1_02",
-    "x": 5,
-    "y": 1,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_energonharvester_1x1_Boss",
-    "x": 5,
     "y": 0,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
-    "id": "qb_landmass_6x6_01",
-    "x": 0,
-    "y": 9,
-    "rot": 180,
-    "w": 6,
-    "l": 6
-   },
-   {
-    "id": "qb_landmass_4x8_01",
-    "x": 8,
-    "y": 2,
-    "rot": 0,
-    "w": 4,
-    "l": 8
-   },
-   {
-    "id": "qb_landmass_3x9_01",
-    "x": 5,
-    "y": 2,
-    "rot": 0,
-    "w": 3,
-    "l": 9
-   },
-   {
-    "id": "qb_landmass_3x7_01",
-    "x": 2,
-    "y": 5,
-    "rot": 0,
-    "w": 3,
-    "l": 7
-   },
-   {
-    "id": "qb_landmass_2x2_01",
-    "x": 8,
-    "y": 10,
-    "rot": 0,
-    "w": 2,
-    "l": 2
-   },
-   {
-    "id": "qb_landmass_2x2_diag_01",
-    "x": 0,
-    "y": 10,
-    "rot": 0,
-    "w": 2,
-    "l": 2
-   },
-   {
-    "id": "qb_landmass_1x1_01",
-    "x": 1,
-    "y": 9,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_02",
-    "x": 11,
-    "y": 10,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_03",
-    "x": 10,
-    "y": 1,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_01",
-    "x": 3,
-    "y": 2,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_02",
-    "x": 4,
-    "y": 1,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_03",
+    "id": "qb_energonharvester_1x1_02",
     "x": 4,
     "y": 3,
     "rot": 0,
@@ -1445,7 +1413,31 @@
     "l": 1
    },
    {
-    "id": "qb_landmass_1x1_01",
+    "id": "qb_energonharvester_1x1_01",
+    "x": 1,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 6,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_02",
+    "x": 2,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
     "x": 7,
     "y": 1,
     "rot": 0,
@@ -1453,9 +1445,137 @@
     "l": 1
    },
    {
-    "id": "qb_landmass_1x1_02",
-    "x": 2,
+    "id": "qb_energonharvester_1x1_02",
+    "x": 7,
     "y": 4,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_Boss",
+    "x": 8,
+    "y": 2,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_6x6_01",
+    "x": 0,
+    "y": 6,
+    "rot": 0,
+    "w": 6,
+    "l": 6
+   },
+   {
+    "id": "qb_landmass_4x8_01",
+    "x": 7,
+    "y": 5,
+    "rot": 0,
+    "w": 4,
+    "l": 8
+   },
+   {
+    "id": "qb_landmass_4x4_01",
+    "x": 9,
+    "y": 1,
+    "rot": 0,
+    "w": 4,
+    "l": 4
+   },
+   {
+    "id": "qb_landmass_3x3_01",
+    "x": 0,
+    "y": 5,
+    "rot": 180,
+    "w": 3,
+    "l": 3
+   },
+   {
+    "id": "qb_landmass_2x2_01",
+    "x": 11,
+    "y": 9,
+    "rot": 0,
+    "w": 2,
+    "l": 2
+   },
+   {
+    "id": "qb_landmass_2x2_diag_01",
+    "x": 11,
+    "y": 6,
+    "rot": 0,
+    "w": 2,
+    "l": 2
+   },
+   {
+    "id": "qb_landmass_1x1_01",
+    "x": 5,
+    "y": 2,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_02",
+    "x": 12,
+    "y": 5,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_03",
+    "x": 5,
+    "y": 12,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_2x2_01",
+    "x": 11,
+    "y": 11,
+    "rot": 0,
+    "w": 2,
+    "l": 2
+   },
+   {
+    "id": "qb_landmass_1x1_01",
+    "x": 2,
+    "y": 12,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_02",
+    "x": 8,
+    "y": 4,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_03",
+    "x": 5,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_01",
+    "x": 4,
+    "y": 5,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_02",
+    "x": 3,
+    "y": 12,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -1472,31 +1592,47 @@
   "3.2.3": [
    {
     "id": "qb_landmark_6x6_01",
-    "x": 11,
-    "y": 1,
+    "x": 12,
+    "y": 0,
     "rot": 180,
     "w": 6,
     "l": 6
    },
    {
-    "id": "qb_landmark_5x4_01",
-    "x": 4,
+    "id": "qb_landmark_4x3_01",
+    "x": 5,
     "y": 0,
     "rot": 180,
-    "w": 5,
-    "l": 4
+    "w": 4,
+    "l": 3
    },
    {
     "id": "qb_energonharvester_1x1_02",
-    "x": 4,
-    "y": 1,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_energonharvester_1x1_01",
     "x": 0,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 1,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_02",
+    "x": 6,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 7,
     "y": 1,
     "rot": 0,
     "w": 1,
@@ -1504,23 +1640,23 @@
    },
    {
     "id": "qb_energonharvester_1x1_02",
-    "x": 5,
-    "y": 1,
+    "x": 7,
+    "y": 2,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_01",
-    "x": 5,
-    "y": 0,
+    "x": 7,
+    "y": 5,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_Boss",
-    "x": 7,
+    "x": 8,
     "y": 2,
     "rot": 0,
     "w": 1,
@@ -1528,71 +1664,47 @@
    },
    {
     "id": "qb_landmass_6x6_01",
-    "x": 1,
-    "y": 5,
+    "x": 4,
+    "y": 7,
     "rot": 0,
     "w": 6,
     "l": 6
    },
    {
-    "id": "qb_landmass_4x8_01",
-    "x": 8,
-    "y": 4,
-    "rot": 0,
-    "w": 4,
-    "l": 8
-   },
-   {
     "id": "qb_landmass_3x9_01",
     "x": 0,
-    "y": 11,
+    "y": 12,
     "rot": 180,
     "w": 3,
     "l": 9
    },
    {
-    "id": "qb_landmass_2x2_01",
-    "x": 8,
-    "y": 2,
-    "rot": 0,
-    "w": 2,
-    "l": 2
-   },
-   {
-    "id": "qb_landmass_2x2_diag_01",
+    "id": "qb_landmass_3x7_01",
     "x": 10,
     "y": 2,
     "rot": 0,
-    "w": 2,
-    "l": 2
+    "w": 3,
+    "l": 7
    },
    {
-    "id": "qb_landmass_1x1_01",
-    "x": 2,
-    "y": 4,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_02",
+    "id": "qb_landmass_3x5_01",
     "x": 1,
-    "y": 4,
+    "y": 7,
     "rot": 0,
-    "w": 1,
-    "l": 1
+    "w": 3,
+    "l": 5
    },
    {
-    "id": "qb_landmass_1x1_03",
-    "x": 5,
-    "y": 11,
+    "id": "qb_landmass_3x4_01",
+    "x": 10,
+    "y": 9,
     "rot": 0,
-    "w": 1,
-    "l": 1
+    "w": 3,
+    "l": 4
    },
    {
     "id": "qb_landmass_2x2_01",
-    "x": 6,
+    "x": 8,
     "y": 3,
     "rot": 0,
     "w": 2,
@@ -1600,39 +1712,47 @@
    },
    {
     "id": "qb_landmass_2x2_diag_01",
-    "x": 3,
-    "y": 3,
+    "x": 8,
+    "y": 5,
     "rot": 0,
     "w": 2,
     "l": 2
    },
    {
     "id": "qb_landmass_1x1_01",
-    "x": 2,
-    "y": 2,
+    "x": 7,
+    "y": 6,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_1x1_02",
-    "x": 7,
-    "y": 10,
+    "x": 1,
+    "y": 12,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_1x1_03",
-    "x": 3,
-    "y": 1,
+    "x": 9,
+    "y": 2,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
+    "id": "qb_landmass_2x2_01",
+    "x": 0,
+    "y": 2,
+    "rot": 180,
+    "w": 2,
+    "l": 2
+   },
+   {
     "id": "qb_landmass_1x1_01",
-    "x": 5,
+    "x": 7,
     "y": 3,
     "rot": 0,
     "w": 1,
@@ -1640,7 +1760,7 @@
    },
    {
     "id": "qb_landmass_1x1_02",
-    "x": 1,
+    "x": 8,
     "y": 1,
     "rot": 0,
     "w": 1,
@@ -1648,8 +1768,32 @@
    },
    {
     "id": "qb_landmass_1x1_03",
-    "x": 1,
-    "y": 11,
+    "x": 5,
+    "y": 2,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_01",
+    "x": 9,
+    "y": 1,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_02",
+    "x": 5,
+    "y": 4,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_03",
+    "x": 2,
+    "y": 12,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -1658,15 +1802,15 @@
   "3.3.2": [
    {
     "id": "qb_landmass_3x9_01",
-    "x": 9,
-    "y": 6,
+    "x": 12,
+    "y": 0,
     "rot": 180,
     "w": 3,
     "l": 9
    },
    {
     "id": "qb_landmass_3x9_02",
-    "x": 3,
+    "x": 4,
     "y": 0,
     "rot": 180,
     "w": 3,
@@ -1676,22 +1820,6 @@
     "id": "qb_energonharvester_1x1_01",
     "x": 0,
     "y": 0,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_energonharvester_1x1_01",
-    "x": 0,
-    "y": 1,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_energonharvester_1x1_01",
-    "x": 4,
-    "y": 1,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -1699,7 +1827,7 @@
    {
     "id": "qb_energonharvester_1x1_01",
     "x": 5,
-    "y": 1,
+    "y": 0,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -1707,48 +1835,96 @@
    {
     "id": "qb_energonharvester_1x1_01",
     "x": 6,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 7,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 8,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 8,
     "y": 2,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 8,
+    "y": 5,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 9,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_4x10_01",
+    "x": 10,
+    "y": 1,
+    "rot": 0,
+    "w": 4,
+    "l": 10
+   },
+   {
     "id": "qb_landmass_6x6_01",
-    "x": 0,
-    "y": 9,
+    "x": 4,
+    "y": 12,
     "rot": 180,
     "w": 6,
     "l": 6
    },
    {
     "id": "qb_landmass_5x5_01",
-    "x": 6,
-    "y": 7,
+    "x": 5,
+    "y": 9,
     "rot": 0,
     "w": 5,
     "l": 5
    },
    {
-    "id": "qb_landmass_3x7_01",
-    "x": 1,
-    "y": 5,
-    "rot": 0,
-    "w": 3,
-    "l": 7
-   },
-   {
-    "id": "qb_landmass_3x7_02",
-    "x": 6,
-    "y": 0,
-    "rot": 180,
-    "w": 3,
-    "l": 7
-   },
-   {
     "id": "qb_landmass_3x3_02",
-    "x": 4,
-    "y": 4,
+    "x": 10,
+    "y": 11,
     "rot": 0,
+    "w": 3,
+    "l": 3
+   },
+   {
+    "id": "qb_landmass_3x3_01",
+    "x": 5,
+    "y": 6,
+    "rot": 0,
+    "w": 3,
+    "l": 3
+   },
+   {
+    "id": "qb_landmass_3x3_01",
+    "x": 0,
+    "y": 6,
+    "rot": 180,
     "w": 3,
     "l": 3
    }
@@ -1756,15 +1932,15 @@
   "3.3.3": [
    {
     "id": "qb_landmass_3x9_01",
-    "x": 9,
-    "y": 2,
+    "x": 12,
+    "y": 0,
     "rot": 180,
     "w": 3,
     "l": 9
    },
    {
     "id": "qb_landmass_3x9_02",
-    "x": 3,
+    "x": 5,
     "y": 0,
     "rot": 180,
     "w": 3,
@@ -1780,24 +1956,8 @@
    },
    {
     "id": "qb_energonharvester_1x1_01",
-    "x": 0,
-    "y": 1,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_energonharvester_1x1_01",
-    "x": 5,
+    "x": 1,
     "y": 0,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_energonharvester_1x1_01",
-    "x": 5,
-    "y": 1,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -1805,47 +1965,87 @@
    {
     "id": "qb_energonharvester_1x1_01",
     "x": 6,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 7,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 8,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 8,
     "y": 1,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 8,
+    "y": 5,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 9,
+    "y": 2,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_4x10_01",
+    "x": 10,
+    "y": 2,
+    "rot": 0,
+    "w": 4,
+    "l": 10
+   },
+   {
     "id": "qb_landmass_6x6_01",
-    "x": 2,
-    "y": 11,
+    "x": 0,
+    "y": 13,
     "rot": 180,
     "w": 6,
     "l": 6
    },
    {
-    "id": "qb_landmass_4x8_01",
-    "x": 8,
-    "y": 3,
-    "rot": 0,
-    "w": 4,
-    "l": 8
-   },
-   {
     "id": "qb_landmass_5x5_01",
-    "x": 3,
-    "y": 6,
+    "x": 5,
+    "y": 7,
     "rot": 0,
     "w": 5,
     "l": 5
    },
    {
-    "id": "qb_landmass_3x3_01",
-    "x": 4,
-    "y": 3,
+    "id": "qb_landmass_3x7_01",
+    "x": 2,
+    "y": 7,
     "rot": 0,
     "w": 3,
-    "l": 3
+    "l": 7
    },
    {
     "id": "qb_landmass_3x3_01",
     "x": 0,
-    "y": 5,
+    "y": 7,
     "rot": 180,
     "w": 3,
     "l": 3
@@ -1854,15 +2054,15 @@
   "4.1.1": [
    {
     "id": "qb_landmass_3x9_01",
-    "x": 9,
-    "y": 2,
+    "x": 12,
+    "y": 0,
     "rot": 180,
     "w": 3,
     "l": 9
    },
    {
     "id": "qb_landmass_3x9_02",
-    "x": 3,
+    "x": 5,
     "y": 0,
     "rot": 180,
     "w": 3,
@@ -1870,24 +2070,16 @@
    },
    {
     "id": "qb_energonharvester_1x1_01",
+    "x": 3,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
     "x": 0,
     "y": 0,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_energonharvester_1x1_01",
-    "x": 0,
-    "y": 1,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_energonharvester_1x1_01",
-    "x": 5,
-    "y": 1,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -1895,30 +2087,110 @@
    {
     "id": "qb_energonharvester_1x1_01",
     "x": 4,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 1,
     "y": 0,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
-    "id": "qb_landmass_6x6_01",
+    "id": "qb_energonharvester_1x1_01",
     "x": 5,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 2,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 2,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 7,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 8,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 8,
     "y": 4,
     "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 9,
+    "y": 1,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_4x10_01",
+    "x": 9,
+    "y": 2,
+    "rot": 0,
+    "w": 4,
+    "l": 10
+   },
+   {
+    "id": "qb_landmass_6x6_01",
+    "x": 0,
+    "y": 11,
+    "rot": 180,
     "w": 6,
     "l": 6
    },
    {
-    "id": "qb_landmass_5x5_01",
-    "x": 0,
+    "id": "qb_landmass_4x8_01",
+    "x": 2,
     "y": 6,
     "rot": 0,
-    "w": 5,
-    "l": 5
+    "w": 4,
+    "l": 8
+   },
+   {
+    "id": "qb_landmass_3x7_01",
+    "x": 6,
+    "y": 7,
+    "rot": 0,
+    "w": 3,
+    "l": 7
    },
    {
     "id": "qb_landmass_3x3_01",
-    "x": 1,
+    "x": 0,
     "y": 5,
     "rot": 180,
     "w": 3,
@@ -1928,19 +2200,27 @@
   "4.1.2": [
    {
     "id": "qb_landmass_3x9_02",
-    "x": 9,
-    "y": 2,
+    "x": 12,
+    "y": 0,
     "rot": 180,
     "w": 3,
     "l": 9
    },
    {
-    "id": "qb_landmass_3x9_01",
-    "x": 3,
+    "id": "qb_landmass_4x4_01",
+    "x": 5,
     "y": 0,
     "rot": 180,
-    "w": 3,
-    "l": 9
+    "w": 4,
+    "l": 4
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 3,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_01",
@@ -1953,15 +2233,15 @@
    {
     "id": "qb_energonharvester_1x1_01",
     "x": 4,
-    "y": 0,
+    "y": 3,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_01",
-    "x": 0,
-    "y": 1,
+    "x": 1,
+    "y": 0,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -1969,7 +2249,7 @@
    {
     "id": "qb_energonharvester_1x1_01",
     "x": 5,
-    "y": 1,
+    "y": 3,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -1977,48 +2257,96 @@
    {
     "id": "qb_energonharvester_1x1_01",
     "x": 6,
-    "y": 2,
+    "y": 0,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 2,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 7,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 8,
+    "y": 1,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 8,
+    "y": 4,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 9,
+    "y": 1,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_4x10_01",
+    "x": 10,
+    "y": 4,
+    "rot": 0,
+    "w": 4,
+    "l": 10
+   },
+   {
     "id": "qb_landmass_6x6_01",
-    "x": 0,
-    "y": 9,
+    "x": 1,
+    "y": 13,
     "rot": 180,
     "w": 6,
     "l": 6
    },
    {
     "id": "qb_landmass_4x8_01",
-    "x": 7,
-    "y": 3,
+    "x": 2,
+    "y": 6,
     "rot": 0,
     "w": 4,
     "l": 8
    },
    {
-    "id": "qb_landmass_5x5_01",
-    "x": 2,
-    "y": 7,
+    "id": "qb_landmass_3x7_01",
+    "x": 7,
+    "y": 6,
     "rot": 0,
-    "w": 5,
-    "l": 5
+    "w": 3,
+    "l": 7
    },
    {
-    "id": "qb_landmass_3x3_01",
-    "x": 1,
-    "y": 4,
+    "id": "qb_landmass_3x3_02",
+    "x": 11,
+    "y": 1,
     "rot": 0,
     "w": 3,
     "l": 3
    },
    {
     "id": "qb_landmass_3x3_01",
-    "x": 4,
-    "y": 3,
-    "rot": 0,
+    "x": 1,
+    "y": 7,
+    "rot": 180,
     "w": 3,
     "l": 3
    }
@@ -2026,22 +2354,22 @@
   "4.1.3": [
    {
     "id": "qb_landmark_5x4_01",
-    "x": 10,
+    "x": 13,
     "y": 0,
     "rot": 180,
     "w": 5,
     "l": 4
    },
    {
-    "id": "qb_landmark_4x4_01",
+    "id": "qb_landmark_3x3_01",
     "x": 4,
     "y": 0,
     "rot": 180,
-    "w": 4,
-    "l": 4
+    "w": 3,
+    "l": 3
    },
    {
-    "id": "qb_energonharvester_1x1_01",
+    "id": "qb_energonharvester_1x1_02",
     "x": 0,
     "y": 0,
     "rot": 0,
@@ -2049,24 +2377,56 @@
     "l": 1
    },
    {
-    "id": "qb_energonharvester_1x1_02",
-    "x": 0,
-    "y": 1,
+    "id": "qb_energonharvester_1x1_01",
+    "x": 1,
+    "y": 0,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_02",
-    "x": 5,
-    "y": 1,
+    "x": 6,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 7,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_02",
+    "x": 8,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 8,
+    "y": 2,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_02",
+    "x": 8,
+    "y": 5,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_Boss",
-    "x": 6,
+    "x": 9,
     "y": 2,
     "rot": 0,
     "w": 1,
@@ -2074,31 +2434,47 @@
    },
    {
     "id": "qb_landmass_6x6_01",
-    "x": 3,
-    "y": 5,
+    "x": 5,
+    "y": 7,
     "rot": 0,
     "w": 6,
     "l": 6
    },
    {
-    "id": "qb_landmass_4x8_01",
-    "x": 0,
-    "y": 11,
-    "rot": 180,
-    "w": 4,
-    "l": 8
-   },
-   {
     "id": "qb_landmass_3x9_01",
-    "x": 9,
-    "y": 3,
-    "rot": 0,
+    "x": 0,
+    "y": 12,
+    "rot": 180,
     "w": 3,
     "l": 9
    },
    {
+    "id": "qb_landmass_3x7_01",
+    "x": 11,
+    "y": 1,
+    "rot": 0,
+    "w": 3,
+    "l": 7
+   },
+   {
+    "id": "qb_landmass_3x7_02",
+    "x": 2,
+    "y": 7,
+    "rot": 0,
+    "w": 3,
+    "l": 7
+   },
+   {
+    "id": "qb_landmass_3x5_01",
+    "x": 11,
+    "y": 9,
+    "rot": 0,
+    "w": 3,
+    "l": 5
+   },
+   {
     "id": "qb_landmass_2x2_01",
-    "x": 7,
+    "x": 9,
     "y": 3,
     "rot": 0,
     "w": 2,
@@ -2106,63 +2482,23 @@
    },
    {
     "id": "qb_landmass_2x2_diag_01",
-    "x": 1,
-    "y": 4,
-    "rot": 0,
+    "x": 0,
+    "y": 2,
+    "rot": 180,
     "w": 2,
     "l": 2
    },
    {
     "id": "qb_landmass_1x1_01",
-    "x": 8,
-    "y": 11,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_02",
-    "x": 4,
-    "y": 1,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_03",
-    "x": 5,
-    "y": 11,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_2x2_01",
     "x": 1,
     "y": 6,
     "rot": 0,
-    "w": 2,
-    "l": 2
-   },
-   {
-    "id": "qb_landmass_2x2_diag_01",
-    "x": 1,
-    "y": 9,
-    "rot": 0,
-    "w": 2,
-    "l": 2
-   },
-   {
-    "id": "qb_landmass_1x1_01",
-    "x": 7,
-    "y": 11,
-    "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_1x1_02",
-    "x": 11,
+    "x": 1,
     "y": 2,
     "rot": 0,
     "w": 1,
@@ -2170,32 +2506,24 @@
    },
    {
     "id": "qb_landmass_1x1_03",
-    "x": 1,
-    "y": 3,
+    "x": 5,
+    "y": 4,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_2x2_01",
-    "x": 7,
-    "y": 1,
-    "rot": 0,
-    "w": 2,
-    "l": 2
-   },
-   {
-    "id": "qb_landmass_2x2_diag_01",
-    "x": 5,
-    "y": 3,
+    "x": 9,
+    "y": 5,
     "rot": 0,
     "w": 2,
     "l": 2
    },
    {
     "id": "qb_landmass_1x1_01",
-    "x": 11,
-    "y": 0,
+    "x": 1,
+    "y": 10,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -2203,15 +2531,39 @@
    {
     "id": "qb_landmass_1x1_02",
     "x": 4,
-    "y": 3,
+    "y": 6,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_1x1_03",
-    "x": 11,
-    "y": 1,
+    "x": 6,
+    "y": 6,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_01",
+    "x": 6,
+    "y": 13,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_02",
+    "x": 2,
+    "y": 4,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_03",
+    "x": 10,
+    "y": 2,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -2220,15 +2572,15 @@
   "4.1.4": [
    {
     "id": "qb_landmass_3x9_01",
-    "x": 9,
-    "y": 2,
+    "x": 12,
+    "y": 0,
     "rot": 180,
     "w": 3,
     "l": 9
    },
    {
     "id": "qb_landmass_4x4_01",
-    "x": 4,
+    "x": 5,
     "y": 0,
     "rot": 180,
     "w": 4,
@@ -2244,16 +2596,8 @@
    },
    {
     "id": "qb_energonharvester_1x1_01",
-    "x": 0,
-    "y": 1,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_energonharvester_1x1_01",
-    "x": 5,
-    "y": 1,
+    "x": 1,
+    "y": 0,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -2267,25 +2611,81 @@
     "l": 1
    },
    {
-    "id": "qb_landmass_6x6_01",
-    "x": 0,
-    "y": 6,
+    "id": "qb_energonharvester_1x1_01",
+    "x": 7,
+    "y": 0,
     "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 8,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 8,
+    "y": 1,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 8,
+    "y": 5,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 9,
+    "y": 2,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_4x10_01",
+    "x": 9,
+    "y": 4,
+    "rot": 0,
+    "w": 4,
+    "l": 10
+   },
+   {
+    "id": "qb_landmass_6x6_01",
+    "x": 4,
+    "y": 13,
+    "rot": 180,
     "w": 6,
     "l": 6
    },
    {
-    "id": "qb_landmass_4x8_01",
-    "x": 6,
-    "y": 3,
+    "id": "qb_landmass_3x7_01",
+    "x": 5,
+    "y": 7,
     "rot": 0,
-    "w": 4,
-    "l": 8
+    "w": 3,
+    "l": 7
+   },
+   {
+    "id": "qb_landmass_3x3_02",
+    "x": 10,
+    "y": 1,
+    "rot": 0,
+    "w": 3,
+    "l": 3
    },
    {
     "id": "qb_landmass_3x3_01",
     "x": 0,
-    "y": 5,
+    "y": 6,
     "rot": 180,
     "w": 3,
     "l": 3
@@ -2293,88 +2693,96 @@
   ],
   "4.1.5": [
    {
-    "id": "qb_una_her_7x7_03",
-    "x": 11,
-    "y": 1,
-    "rot": 180,
-    "w": 7,
-    "l": 7
-   },
-   {
-    "id": "qb_una_arc_3x7_01",
-    "x": 3,
+    "id": "qb_una_gen_3x3_02",
+    "x": 10,
     "y": 0,
     "rot": 180,
     "w": 3,
-    "l": 7
+    "l": 3
    },
    {
     "id": "qb_un_gen_1x1_02",
-    "x": 0,
-    "y": 0,
+    "x": 8,
+    "y": 2,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_un_gen_1x1_02",
-    "x": 0,
-    "y": 1,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_un_gen_1x1_02",
-    "x": 4,
-    "y": 0,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_una_her_7x7_04",
-    "x": 0,
+    "x": 8,
     "y": 5,
     "rot": 0,
-    "w": 7,
-    "l": 7
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_un_gen_1x1_02",
+    "x": 9,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
    },
    {
     "id": "qb_una_gen_5x5_02",
-    "x": 7,
-    "y": 7,
+    "x": 9,
+    "y": 5,
     "rot": 0,
     "w": 5,
     "l": 5
    },
    {
     "id": "qb_unm_gen_3x5_01",
-    "x": 9,
-    "y": 2,
+    "x": 5,
+    "y": 9,
     "rot": 0,
     "w": 3,
     "l": 5
    },
    {
     "id": "qb_unm_gen_3x3_02",
-    "x": 6,
-    "y": 2,
+    "x": 11,
+    "y": 0,
     "rot": 0,
     "w": 3,
     "l": 3
    },
    {
+    "id": "qb_unm_gen_3x3_01",
+    "x": 0,
+    "y": 9,
+    "rot": 0,
+    "w": 3,
+    "l": 3
+   },
+   {
+    "id": "qb_una_gen_3x3_01",
+    "x": 9,
+    "y": 10,
+    "rot": 0,
+    "w": 3,
+    "l": 3
+   },
+   {
+    "id": "qb_una_gen_3x3_04",
+    "x": 0,
+    "y": 8,
+    "rot": 180,
+    "w": 3,
+    "l": 3
+   },
+   {
     "id": "qb_un_gen_2x2_01",
-    "x": 7,
-    "y": 5,
+    "x": 12,
+    "y": 3,
     "rot": 0,
     "w": 2,
     "l": 2
    },
    {
     "id": "qb_un_gen_1x1_01",
-    "x": 0,
+    "x": 6,
     "y": 3,
     "rot": 0,
     "w": 1,
@@ -2382,32 +2790,64 @@
    },
    {
     "id": "qb_un_gen_1x1_02",
-    "x": 5,
-    "y": 4,
+    "x": 3,
+    "y": 9,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
-    "id": "qb_un_gen_1x1_01",
+    "id": "qb_una_gen_3x3_04",
+    "x": 0,
+    "y": 0,
+    "rot": 180,
+    "w": 3,
+    "l": 3
+   },
+   {
+    "id": "qb_un_gen_2x2_01",
     "x": 3,
-    "y": 2,
+    "y": 12,
+    "rot": 0,
+    "w": 2,
+    "l": 2
+   },
+   {
+    "id": "qb_un_gen_1x1_01",
+    "x": 1,
+    "y": 1,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_un_gen_1x1_02",
-    "x": 0,
-    "y": 4,
+    "x": 10,
+    "y": 1,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
+    "id": "qb_un_gen_2x2_01",
+    "x": 0,
+    "y": 12,
+    "rot": 0,
+    "w": 2,
+    "l": 2
+   },
+   {
     "id": "qb_un_gen_1x1_01",
-    "x": 5,
-    "y": 2,
+    "x": 11,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_un_gen_1x1_02",
+    "x": 8,
+    "y": 7,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -2416,7 +2856,7 @@
   "4.1.6": [
    {
     "id": "qb_landmark_6x6_01",
-    "x": 10,
+    "x": 13,
     "y": 0,
     "rot": 180,
     "w": 6,
@@ -2424,56 +2864,48 @@
    },
    {
     "id": "qb_landmark_4x4_01",
-    "x": 4,
-    "y": 0,
-    "rot": 180,
+    "x": 9,
+    "y": 1,
+    "rot": 0,
     "w": 4,
     "l": 4
    },
    {
-    "id": "qb_energonharvester_1x1_01",
-    "x": 0,
-    "y": 0,
+    "id": "qb_energonharvester_1x1_02",
+    "x": 8,
+    "y": 2,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_02",
-    "x": 0,
-    "y": 1,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_energonharvester_1x1_02",
-    "x": 5,
-    "y": 1,
+    "x": 8,
+    "y": 6,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_Boss",
-    "x": 6,
-    "y": 2,
+    "x": 8,
+    "y": 1,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_6x6_01",
-    "x": 1,
-    "y": 5,
-    "rot": 0,
+    "x": 3,
+    "y": 13,
+    "rot": 180,
     "w": 6,
     "l": 6
    },
    {
     "id": "qb_landmass_4x8_01",
-    "x": 7,
-    "y": 2,
+    "x": 9,
+    "y": 5,
     "rot": 0,
     "w": 4,
     "l": 8
@@ -2481,31 +2913,39 @@
    {
     "id": "qb_landmass_3x9_01",
     "x": 0,
-    "y": 11,
+    "y": 2,
     "rot": 180,
     "w": 3,
     "l": 9
    },
    {
-    "id": "qb_landmass_2x2_01",
-    "x": 9,
-    "y": 10,
+    "id": "qb_landmass_5x5_02",
+    "x": 4,
+    "y": 8,
     "rot": 0,
-    "w": 2,
-    "l": 2
+    "w": 5,
+    "l": 5
    },
    {
-    "id": "qb_landmass_2x2_diag_01",
-    "x": 5,
-    "y": 3,
+    "id": "qb_landmass_3x3_01",
+    "x": 0,
+    "y": 6,
+    "rot": 180,
+    "w": 3,
+    "l": 3
+   },
+   {
+    "id": "qb_landmass_2x2_01",
+    "x": 7,
+    "y": 4,
     "rot": 0,
     "w": 2,
     "l": 2
    },
    {
     "id": "qb_landmass_1x1_01",
-    "x": 11,
-    "y": 10,
+    "x": 13,
+    "y": 2,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -2513,15 +2953,39 @@
    {
     "id": "qb_landmass_1x1_02",
     "x": 8,
-    "y": 11,
+    "y": 7,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_1x1_03",
-    "x": 8,
-    "y": 10,
+    "x": 13,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_01",
+    "x": 5,
+    "y": 1,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_02",
+    "x": 3,
+    "y": 1,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_03",
+    "x": 4,
+    "y": 5,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -2529,31 +2993,7 @@
    {
     "id": "qb_landmass_1x1_01",
     "x": 4,
-    "y": 4,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_02",
-    "x": 11,
-    "y": 0,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_03",
-    "x": 2,
-    "y": 2,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_01",
-    "x": 5,
-    "y": 11,
+    "y": 3,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -2561,15 +3001,15 @@
    {
     "id": "qb_landmass_1x1_02",
     "x": 6,
-    "y": 11,
+    "y": 7,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_1x1_03",
-    "x": 2,
-    "y": 11,
+    "x": 8,
+    "y": 3,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -2578,19 +3018,27 @@
   "4.2.1": [
    {
     "id": "qb_una_her_7x7_03",
-    "x": 11,
-    "y": 1,
+    "x": 13,
+    "y": 0,
     "rot": 180,
     "w": 7,
     "l": 7
    },
    {
-    "id": "qb_una_gen_3x3_02",
-    "x": 3,
+    "id": "qb_unm_her_5x5_01",
+    "x": 6,
     "y": 0,
     "rot": 180,
-    "w": 3,
-    "l": 3
+    "w": 5,
+    "l": 5
+   },
+   {
+    "id": "qb_un_gen_1x1_02",
+    "x": 3,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
    },
    {
     "id": "qb_un_gen_1x1_02",
@@ -2602,7 +3050,39 @@
    },
    {
     "id": "qb_un_gen_1x1_02",
-    "x": 0,
+    "x": 4,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_un_gen_1x1_02",
+    "x": 1,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_un_gen_1x1_02",
+    "x": 5,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_un_gen_1x1_02",
+    "x": 2,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_un_gen_1x1_02",
+    "x": 8,
     "y": 1,
     "rot": 0,
     "w": 1,
@@ -2610,43 +3090,99 @@
    },
    {
     "id": "qb_un_gen_1x1_02",
-    "x": 6,
-    "y": 2,
+    "x": 8,
+    "y": 4,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_un_gen_1x1_02",
+    "x": 9,
+    "y": 1,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_una_her_7x7_04",
-    "x": 4,
-    "y": 5,
-    "rot": 0,
-    "w": 7,
-    "l": 7
-   },
-   {
-    "id": "qb_unm_her_7x7_01",
-    "x": 3,
-    "y": 11,
+    "x": 2,
+    "y": 12,
     "rot": 180,
     "w": 7,
     "l": 7
    },
    {
-    "id": "qb_unm_gen_3x3_02",
+    "id": "qb_unm_her_7x7_01",
+    "x": 4,
+    "y": 7,
+    "rot": 0,
+    "w": 7,
+    "l": 7
+   },
+   {
+    "id": "qb_una_gen_5x5_02",
     "x": 9,
     "y": 2,
     "rot": 0,
+    "w": 5,
+    "l": 5
+   },
+   {
+    "id": "qb_unm_gen_3x5_01",
+    "x": 11,
+    "y": 7,
+    "rot": 0,
+    "w": 3,
+    "l": 5
+   },
+   {
+    "id": "qb_una_gen_3x3_04",
+    "x": 0,
+    "y": 5,
+    "rot": 180,
     "w": 3,
     "l": 3
    },
    {
     "id": "qb_un_gen_2x2_01",
-    "x": 7,
-    "y": 2,
+    "x": 11,
+    "y": 12,
     "rot": 0,
     "w": 2,
     "l": 2
+   },
+   {
+    "id": "qb_un_gen_1x1_01",
+    "x": 0,
+    "y": 1,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_un_gen_1x1_02",
+    "x": 11,
+    "y": 1,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_un_gen_1x1_01",
+    "x": 8,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_un_gen_1x1_02",
+    "x": 3,
+    "y": 10,
+    "rot": 0,
+    "w": 1,
+    "l": 1
    },
    {
     "id": "qb_un_gen_1x1_01",
@@ -2658,40 +3194,8 @@
    },
    {
     "id": "qb_un_gen_1x1_02",
-    "x": 11,
-    "y": 10,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_un_gen_1x1_01",
     "x": 5,
-    "y": 4,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_un_gen_1x1_02",
-    "x": 11,
-    "y": 11,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_un_gen_1x1_01",
-    "x": 11,
-    "y": 9,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_un_gen_1x1_02",
-    "x": 6,
-    "y": 4,
+    "y": 6,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -2700,19 +3204,27 @@
   "4.2.2": [
    {
     "id": "qb_landmass_3x9_01",
-    "x": 9,
-    "y": 2,
+    "x": 12,
+    "y": 0,
     "rot": 180,
     "w": 3,
     "l": 9
    },
    {
-    "id": "qb_landmass_4x4_01",
-    "x": 4,
+    "id": "qb_landmass_3x9_02",
+    "x": 5,
     "y": 0,
     "rot": 180,
-    "w": 4,
-    "l": 4
+    "w": 3,
+    "l": 9
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 3,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_01",
@@ -2724,8 +3236,16 @@
    },
    {
     "id": "qb_energonharvester_1x1_01",
-    "x": 0,
-    "y": 1,
+    "x": 4,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 1,
+    "y": 0,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -2733,6 +3253,38 @@
    {
     "id": "qb_energonharvester_1x1_01",
     "x": 5,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 2,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 2,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 7,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 8,
     "y": 1,
     "rot": 0,
     "w": 1,
@@ -2740,35 +3292,67 @@
    },
    {
     "id": "qb_energonharvester_1x1_01",
-    "x": 6,
-    "y": 0,
+    "x": 8,
+    "y": 4,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 9,
+    "y": 2,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_4x10_01",
+    "x": 9,
+    "y": 4,
+    "rot": 0,
+    "w": 4,
+    "l": 10
+   },
+   {
     "id": "qb_landmass_6x6_01",
-    "x": 2,
-    "y": 11,
-    "rot": 180,
+    "x": 1,
+    "y": 8,
+    "rot": 0,
     "w": 6,
     "l": 6
    },
    {
     "id": "qb_landmass_4x8_01",
-    "x": 5,
-    "y": 4,
-    "rot": 0,
+    "x": 0,
+    "y": 13,
+    "rot": 180,
     "w": 4,
     "l": 8
    },
    {
-    "id": "qb_landmass_3x7_01",
-    "x": 9,
+    "id": "qb_landmass_3x3_02",
+    "x": 10,
+    "y": 1,
+    "rot": 0,
+    "w": 3,
+    "l": 3
+   },
+   {
+    "id": "qb_landmass_3x3_01",
+    "x": 5,
     "y": 5,
     "rot": 0,
     "w": 3,
-    "l": 7
+    "l": 3
+   },
+   {
+    "id": "qb_landmass_3x3_01",
+    "x": 1,
+    "y": 5,
+    "rot": 0,
+    "w": 3,
+    "l": 3
    },
    {
     "id": "qb_landmass_3x3_01",
@@ -2782,7 +3366,7 @@
   "4.2.3": [
    {
     "id": "qb_landmark_5x4_01",
-    "x": 10,
+    "x": 13,
     "y": 0,
     "rot": 180,
     "w": 5,
@@ -2790,14 +3374,14 @@
    },
    {
     "id": "qb_landmark_4x4_01",
-    "x": 4,
+    "x": 5,
     "y": 0,
     "rot": 180,
     "w": 4,
     "l": 4
    },
    {
-    "id": "qb_energonharvester_1x1_01",
+    "id": "qb_energonharvester_1x1_02",
     "x": 0,
     "y": 0,
     "rot": 0,
@@ -2805,16 +3389,16 @@
     "l": 1
    },
    {
-    "id": "qb_energonharvester_1x1_02",
-    "x": 0,
-    "y": 1,
+    "id": "qb_energonharvester_1x1_01",
+    "x": 1,
+    "y": 0,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_02",
-    "x": 5,
+    "x": 6,
     "y": 0,
     "rot": 0,
     "w": 1,
@@ -2822,55 +3406,167 @@
    },
    {
     "id": "qb_energonharvester_1x1_01",
-    "x": 5,
+    "x": 7,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_02",
+    "x": 8,
     "y": 1,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 8,
+    "y": 2,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_02",
+    "x": 8,
+    "y": 5,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_Boss",
-    "x": 6,
-    "y": 1,
+    "x": 9,
+    "y": 2,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_6x6_01",
-    "x": 1,
-    "y": 10,
+    "x": 3,
+    "y": 13,
     "rot": 180,
     "w": 6,
     "l": 6
    },
    {
     "id": "qb_landmass_4x8_01",
-    "x": 8,
-    "y": 3,
+    "x": 10,
+    "y": 5,
     "rot": 0,
     "w": 4,
     "l": 8
    },
    {
-    "id": "qb_landmass_3x9_01",
-    "x": 5,
-    "y": 3,
+    "id": "qb_landmass_5x5_02",
+    "x": 4,
+    "y": 8,
     "rot": 0,
-    "w": 3,
-    "l": 9
+    "w": 5,
+    "l": 5
    },
    {
-    "id": "qb_landmass_3x7_01",
-    "x": 2,
-    "y": 5,
+    "id": "qb_landmass_4x4_01",
+    "x": 10,
+    "y": 1,
     "rot": 0,
+    "w": 4,
+    "l": 4
+   },
+   {
+    "id": "qb_landmass_3x3_01",
+    "x": 0,
+    "y": 7,
+    "rot": 180,
     "w": 3,
-    "l": 7
+    "l": 3
    },
    {
     "id": "qb_landmass_2x2_01",
+    "x": 4,
+    "y": 6,
+    "rot": 0,
+    "w": 2,
+    "l": 2
+   },
+   {
+    "id": "qb_landmass_2x2_diag_01",
+    "x": 1,
+    "y": 6,
+    "rot": 0,
+    "w": 2,
+    "l": 2
+   },
+   {
+    "id": "qb_landmass_1x1_01",
+    "x": 4,
+    "y": 4,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_02",
+    "x": 9,
+    "y": 8,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_03",
+    "x": 1,
+    "y": 4,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_2x2_01",
+    "x": 6,
+    "y": 6,
+    "rot": 0,
+    "w": 2,
+    "l": 2
+   },
+   {
+    "id": "qb_landmass_2x2_diag_01",
     "x": 0,
+    "y": 2,
+    "rot": 180,
+    "w": 2,
+    "l": 2
+   },
+   {
+    "id": "qb_landmass_1x1_01",
+    "x": 6,
+    "y": 13,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_02",
+    "x": 7,
+    "y": 4,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_03",
+    "x": 7,
+    "y": 1,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_2x2_01",
+    "x": 8,
     "y": 3,
     "rot": 0,
     "w": 2,
@@ -2878,88 +3574,32 @@
    },
    {
     "id": "qb_landmass_2x2_diag_01",
-    "x": 7,
-    "y": 1,
+    "x": 8,
+    "y": 6,
     "rot": 0,
     "w": 2,
     "l": 2
    },
    {
     "id": "qb_landmass_1x1_01",
+    "x": 2,
+    "y": 4,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_02",
     "x": 3,
-    "y": 4,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_02",
-    "x": 4,
-    "y": 1,
+    "y": 7,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_1x1_03",
-    "x": 11,
-    "y": 0,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_2x2_01",
-    "x": 10,
-    "y": 1,
-    "rot": 0,
-    "w": 2,
-    "l": 2
-   },
-   {
-    "id": "qb_landmass_1x1_01",
-    "x": 9,
+    "x": 3,
     "y": 2,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_02",
-    "x": 2,
-    "y": 2,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_03",
-    "x": 2,
-    "y": 4,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_01",
-    "x": 9,
-    "y": 11,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_02",
-    "x": 5,
-    "y": 2,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_03",
-    "x": 9,
-    "y": 1,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -2968,160 +3608,216 @@
   "4.2.4": [
    {
     "id": "qb_landmark_6x6_01",
-    "x": 10,
-    "y": 1,
+    "x": 13,
+    "y": 0,
     "rot": 180,
     "w": 6,
     "l": 6
    },
    {
-    "id": "qb_landmark_5x4_01",
-    "x": 4,
+    "id": "qb_landmark_4x4_01",
+    "x": 5,
     "y": 0,
     "rot": 180,
-    "w": 5,
+    "w": 4,
     "l": 4
    },
    {
     "id": "qb_energonharvester_1x1_02",
     "x": 0,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 1,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_02",
+    "x": 6,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 7,
+    "y": 0,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_02",
+    "x": 8,
     "y": 1,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_01",
+    "x": 8,
+    "y": 2,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_energonharvester_1x1_02",
+    "x": 8,
+    "y": 5,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_Boss",
-    "x": 6,
-    "y": 2,
+    "x": 9,
+    "y": 3,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_6x6_01",
-    "x": 4,
-    "y": 11,
-    "rot": 180,
+    "x": 3,
+    "y": 7,
+    "rot": 0,
     "w": 6,
     "l": 6
    },
    {
     "id": "qb_landmass_4x8_01",
-    "x": 7,
+    "x": 10,
     "y": 2,
     "rot": 0,
     "w": 4,
     "l": 8
    },
    {
-    "id": "qb_landmass_3x3_01",
-    "x": 1,
-    "y": 5,
+    "id": "qb_landmass_3x9_01",
+    "x": 0,
+    "y": 13,
     "rot": 180,
     "w": 3,
-    "l": 3
+    "l": 9
    },
    {
-    "id": "qb_landmass_2x2_01",
-    "x": 3,
-    "y": 4,
-    "rot": 0,
-    "w": 2,
-    "l": 2
-   },
-   {
-    "id": "qb_landmass_2x2_diag_01",
-    "x": 5,
-    "y": 3,
-    "rot": 0,
-    "w": 2,
-    "l": 2
-   },
-   {
-    "id": "qb_landmass_1x1_01",
-    "x": 11,
-    "y": 8,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_02",
-    "x": 8,
+    "id": "qb_landmass_4x4_01",
+    "x": 9,
     "y": 10,
     "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_03",
-    "x": 2,
-    "y": 4,
-    "rot": 0,
-    "w": 1,
-    "l": 1
+    "w": 4,
+    "l": 4
    },
    {
     "id": "qb_landmass_2x2_01",
-    "x": 5,
-    "y": 6,
-    "rot": 0,
-    "w": 2,
-    "l": 2
-   },
-   {
-    "id": "qb_landmass_2x2_diag_01",
-    "x": 5,
+    "x": 1,
     "y": 9,
     "rot": 0,
     "w": 2,
     "l": 2
    },
    {
+    "id": "qb_landmass_2x2_diag_01",
+    "x": 1,
+    "y": 7,
+    "rot": 0,
+    "w": 2,
+    "l": 2
+   },
+   {
     "id": "qb_landmass_1x1_01",
-    "x": 10,
-    "y": 11,
+    "x": 7,
+    "y": 6,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_1x1_02",
-    "x": 11,
+    "x": 2,
+    "y": 6,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_03",
+    "x": 8,
+    "y": 6,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_2x2_01",
+    "x": 1,
+    "y": 11,
+    "rot": 0,
+    "w": 2,
+    "l": 2
+   },
+   {
+    "id": "qb_landmass_2x2_diag_01",
+    "x": 0,
+    "y": 2,
+    "rot": 180,
+    "w": 2,
+    "l": 2
+   },
+   {
+    "id": "qb_landmass_1x1_01",
+    "x": 3,
+    "y": 6,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_02",
+    "x": 5,
+    "y": 4,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_03",
+    "x": 1,
     "y": 2,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
-    "id": "qb_landmass_1x1_03",
-    "x": 7,
-    "y": 11,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
     "id": "qb_landmass_1x1_01",
-    "x": 11,
-    "y": 10,
+    "x": 2,
+    "y": 13,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_1x1_02",
-    "x": 6,
-    "y": 8,
+    "x": 0,
+    "y": 4,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_1x1_03",
-    "x": 11,
-    "y": 0,
+    "x": 8,
+    "y": 3,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -3129,40 +3825,16 @@
   ],
   "4.2.5": [
    {
-    "id": "qb_una_her_7x7_03",
-    "x": 11,
-    "y": 1,
-    "rot": 180,
-    "w": 7,
-    "l": 7
-   },
-   {
-    "id": "qb_una_gen_3x5_01",
-    "x": 3,
+    "id": "qb_unm_her_5x5_01",
+    "x": 12,
     "y": 0,
     "rot": 180,
-    "w": 3,
+    "w": 5,
     "l": 5
    },
    {
     "id": "qb_un_gen_1x1_02",
-    "x": 0,
-    "y": 0,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_un_gen_1x1_02",
-    "x": 4,
-    "y": 0,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_un_gen_1x1_02",
-    "x": 0,
+    "x": 8,
     "y": 1,
     "rot": 0,
     "w": 1,
@@ -3170,55 +3842,7 @@
    },
    {
     "id": "qb_un_gen_1x1_02",
-    "x": 6,
-    "y": 2,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_una_her_7x7_04",
-    "x": 2,
-    "y": 5,
-    "rot": 0,
-    "w": 7,
-    "l": 7
-   },
-   {
-    "id": "qb_unm_her_7x7_01",
-    "x": 0,
-    "y": 10,
-    "rot": 180,
-    "w": 7,
-    "l": 7
-   },
-   {
-    "id": "qb_unm_gen_3x5_01",
-    "x": 9,
-    "y": 2,
-    "rot": 0,
-    "w": 3,
-    "l": 5
-   },
-   {
-    "id": "qb_unm_gen_3x3_02",
-    "x": 9,
-    "y": 8,
-    "rot": 0,
-    "w": 3,
-    "l": 3
-   },
-   {
-    "id": "qb_un_gen_2x2_01",
-    "x": 7,
-    "y": 2,
-    "rot": 0,
-    "w": 2,
-    "l": 2
-   },
-   {
-    "id": "qb_un_gen_1x1_01",
-    "x": 5,
+    "x": 8,
     "y": 2,
     "rot": 0,
     "w": 1,
@@ -3227,39 +3851,143 @@
    {
     "id": "qb_un_gen_1x1_02",
     "x": 8,
-    "y": 4,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_un_gen_1x1_01",
-    "x": 6,
-    "y": 4,
+    "y": 6,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_un_gen_1x1_02",
+    "x": 9,
+    "y": 3,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_una_gen_5x5_02",
     "x": 0,
+    "y": 8,
+    "rot": 0,
+    "w": 5,
+    "l": 5
+   },
+   {
+    "id": "qb_unm_gen_3x5_01",
+    "x": 9,
+    "y": 7,
+    "rot": 0,
+    "w": 3,
+    "l": 5
+   },
+   {
+    "id": "qb_unm_gen_3x3_02",
+    "x": 6,
+    "y": 10,
+    "rot": 0,
+    "w": 3,
+    "l": 3
+   },
+   {
+    "id": "qb_unm_gen_3x3_01",
+    "x": 11,
+    "y": 3,
+    "rot": 0,
+    "w": 3,
+    "l": 3
+   },
+   {
+    "id": "qb_una_gen_3x3_04",
+    "x": 0,
+    "y": 6,
+    "rot": 180,
+    "w": 3,
+    "l": 3
+   },
+   {
+    "id": "qb_un_gen_2x2_01",
+    "x": 10,
+    "y": 1,
+    "rot": 0,
+    "w": 2,
+    "l": 2
+   },
+   {
+    "id": "qb_un_gen_1x1_01",
+    "x": 13,
     "y": 11,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
+    "id": "qb_un_gen_1x1_02",
+    "x": 12,
+    "y": 11,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_una_gen_3x3_04",
+    "x": 0,
+    "y": 0,
+    "rot": 180,
+    "w": 3,
+    "l": 3
+   },
+   {
+    "id": "qb_un_gen_2x2_01",
+    "x": 12,
+    "y": 12,
+    "rot": 0,
+    "w": 2,
+    "l": 2
+   },
+   {
     "id": "qb_un_gen_1x1_01",
-    "x": 3,
-    "y": 4,
+    "x": 7,
+    "y": 0,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_un_gen_1x1_02",
-    "x": 10,
+    "x": 6,
+    "y": 13,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_una_gen_3x3_04",
+    "x": 5,
     "y": 7,
+    "rot": 0,
+    "w": 3,
+    "l": 3
+   },
+   {
+    "id": "qb_un_gen_2x2_01",
+    "x": 9,
+    "y": 4,
+    "rot": 0,
+    "w": 2,
+    "l": 2
+   },
+   {
+    "id": "qb_un_gen_1x1_01",
+    "x": 13,
+    "y": 2,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_un_gen_1x1_02",
+    "x": 8,
+    "y": 8,
     "rot": 0,
     "w": 1,
     "l": 1
@@ -3268,7 +3996,7 @@
   "4.2.6": [
    {
     "id": "qb_landmark_5x4_01",
-    "x": 10,
+    "x": 13,
     "y": 0,
     "rot": 180,
     "w": 5,
@@ -3276,15 +4004,15 @@
    },
    {
     "id": "qb_landmark_4x4_01",
-    "x": 4,
-    "y": 0,
-    "rot": 180,
+    "x": 9,
+    "y": 1,
+    "rot": 0,
     "w": 4,
     "l": 4
    },
    {
     "id": "qb_energonharvester_1x1_01",
-    "x": 0,
+    "x": 8,
     "y": 0,
     "rot": 0,
     "w": 1,
@@ -3292,159 +4020,95 @@
    },
    {
     "id": "qb_energonharvester_1x1_02",
-    "x": 0,
-    "y": 1,
+    "x": 8,
+    "y": 2,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_02",
-    "x": 5,
-    "y": 1,
+    "x": 8,
+    "y": 6,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_energonharvester_1x1_Boss",
-    "x": 6,
-    "y": 2,
+    "x": 8,
+    "y": 1,
     "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_6x6_01",
-    "x": 3,
-    "y": 5,
-    "rot": 0,
+    "x": 4,
+    "y": 13,
+    "rot": 180,
     "w": 6,
     "l": 6
    },
    {
     "id": "qb_landmass_4x8_01",
-    "x": 0,
-    "y": 11,
-    "rot": 180,
+    "x": 10,
+    "y": 5,
+    "rot": 0,
     "w": 4,
     "l": 8
    },
    {
     "id": "qb_landmass_3x9_01",
-    "x": 9,
-    "y": 3,
-    "rot": 0,
+    "x": 0,
+    "y": 1,
+    "rot": 180,
     "w": 3,
     "l": 9
    },
    {
+    "id": "qb_landmass_5x5_02",
+    "x": 5,
+    "y": 9,
+    "rot": 0,
+    "w": 5,
+    "l": 5
+   },
+   {
+    "id": "qb_landmass_3x3_01",
+    "x": 0,
+    "y": 6,
+    "rot": 180,
+    "w": 3,
+    "l": 3
+   },
+   {
     "id": "qb_landmass_2x2_01",
-    "x": 8,
-    "y": 1,
+    "x": 7,
+    "y": 7,
     "rot": 0,
     "w": 2,
     "l": 2
    },
    {
     "id": "qb_landmass_2x2_diag_01",
-    "x": 1,
-    "y": 10,
+    "x": 7,
+    "y": 4,
     "rot": 0,
     "w": 2,
     "l": 2
    },
    {
     "id": "qb_landmass_1x1_01",
-    "x": 10,
-    "y": 2,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_02",
-    "x": 7,
-    "y": 1,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_03",
     "x": 6,
-    "y": 3,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_2x2_01",
-    "x": 1,
-    "y": 5,
-    "rot": 0,
-    "w": 2,
-    "l": 2
-   },
-   {
-    "id": "qb_landmass_2x2_diag_01",
-    "x": 1,
     "y": 8,
     "rot": 0,
-    "w": 2,
-    "l": 2
-   },
-   {
-    "id": "qb_landmass_1x1_01",
-    "x": 5,
-    "y": 11,
-    "rot": 0,
     "w": 1,
     "l": 1
    },
    {
     "id": "qb_landmass_1x1_02",
     "x": 4,
-    "y": 11,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_03",
-    "x": 11,
-    "y": 0,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_2x2_01",
-    "x": 4,
-    "y": 3,
-    "rot": 0,
-    "w": 2,
-    "l": 2
-   },
-   {
-    "id": "qb_landmass_2x2_diag_01",
-    "x": 7,
-    "y": 3,
-    "rot": 0,
-    "w": 2,
-    "l": 2
-   },
-   {
-    "id": "qb_landmass_1x1_01",
-    "x": 11,
-    "y": 1,
-    "rot": 0,
-    "w": 1,
-    "l": 1
-   },
-   {
-    "id": "qb_landmass_1x1_02",
-    "x": 2,
     "y": 7,
     "rot": 0,
     "w": 1,
@@ -3452,8 +4116,56 @@
    },
    {
     "id": "qb_landmass_1x1_03",
-    "x": 3,
+    "x": 0,
     "y": 2,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_01",
+    "x": 2,
+    "y": 7,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_02",
+    "x": 9,
+    "y": 5,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_03",
+    "x": 1,
+    "y": 1,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_01",
+    "x": 10,
+    "y": 13,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_02",
+    "x": 6,
+    "y": 1,
+    "rot": 0,
+    "w": 1,
+    "l": 1
+   },
+   {
+    "id": "qb_landmass_1x1_03",
+    "x": 2,
+    "y": 1,
     "rot": 0,
     "w": 1,
     "l": 1

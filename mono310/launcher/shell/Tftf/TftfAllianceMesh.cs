@@ -73,7 +73,7 @@ public static class TftfAllianceMesh
         return true;
     }
     static void Save() { var a=new List<string>(); foreach (Record r in Store.Values) a.Add(r.Wire); TftfRaidNet.Atomic(path,string.Join("\n",a.ToArray())); }
-    public static void Start(string root,string serverUrl="http://127.0.0.1:8080") { lock(Gate) {
+    public static void Start(string root,string serverUrl="http://127.0.0.1:18080") { lock(Gate) {
         if (running) return;
         try { Directory.CreateDirectory(root); path=Path.Combine(root,"tftf_alliance_mesh.txt"); url=serverUrl.TrimEnd('/'); key=new TftfRaidNet.Identity(Path.Combine(root,"tftf_raid_key.txt"));
             Store.Clear(); Nodes.Clear(); Rates.Clear(); Seen.Clear(); Records.Clear(); Joins.Clear(); Leaves.Clear(); Pending.Clear(); links.Clear(); members.Clear(); current="offline"; digestAt=0; serverChanged=-1;

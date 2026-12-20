@@ -9,12 +9,18 @@
   "description": "顺着音板残响里的坐标，警车与千斤顶攻入矿坑主熔炉。被紫光强化到癫狂的搅拌大师率鲨鱼精重装卫队死守炉心，只要拔掉共振杆，整条矿脉的心智畸变增幅就会失效。",
   "portraitImage": "mixmaster_cin_rotf",
   "board": {
-    "dim": 6,
+    "dim": 7,
     "theme": "primordial",
     "todIndex": 5,
-    "arenaPool": ["karnak", "mine"],
+    "arenaPool": [
+      "karnak",
+      "mine"
+    ],
     "sceneryStyle": "auto",
-    "start": {"x": 0, "y": 2}
+    "start": {
+      "x": 0,
+      "y": 2
+    }
   },
   "tiles": [
     {
@@ -23,26 +29,38 @@
       "type": "start",
       "lab": "起点：主熔炉坑道口",
       "links": [
-        {"x": 1, "y": 2}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 4
+        }
       ]
     },
     {
       "x": 1,
-      "y": 2,
+      "y": 1,
       "type": "encounter",
       "lab": "炉口哨卡：重装鲨鱼精",
       "boss": "sharkticon_gs_brawler",
       "isFinalBoss": false,
-      "enemyLevel": 46,
+      "enemyLevel": 52,
       "aiProfile": "Hardish",
       "arena": "mine",
       "arenaTod": 0,
       "dialogue": "dlg_3_1_3_intro",
       "dialoguePE": "",
       "links": [
-        {"x": 0, "y": 2},
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3}
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
       ]
     },
     {
@@ -52,74 +70,217 @@
       "lab": "左路：爆破班的定向炸药",
       "boss": "sharkticon_gs_demolition",
       "isFinalBoss": false,
-      "enemyLevel": 50,
+      "enemyLevel": 55,
       "aiProfile": "Hardish",
       "arena": "mine",
       "arenaTod": 1,
       "dialogue": "dlg_3_1_3_left",
       "dialoguePE": "",
       "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 2}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
       ]
     },
     {
-      "x": 2,
-      "y": 3,
+      "x": 3,
+      "y": 1,
       "type": "encounter",
       "lab": "右路：被紫光点燃的铁头",
       "boss": "tantrum_gs_kabam",
       "isFinalBoss": false,
-      "enemyLevel": 49,
+      "enemyLevel": 58,
       "aiProfile": "Hardish",
       "arena": "karnak",
       "arenaTod": 2,
       "dialogue": "",
       "dialoguePE": "",
       "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 2}
-      ]
-    },
-    {
-      "x": 3,
-      "y": 2,
-      "type": "encounter",
-      "lab": "熔炉外廊：重装卫队",
-      "boss": "sharkticon_gs_warrior",
-      "isFinalBoss": false,
-      "enemyLevel": 54,
-      "aiProfile": "Hard",
-      "arena": "karnak",
-      "arenaTod": 0,
-      "dialogue": "",
-      "dialoguePE": "",
-      "links": [
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3},
-        {"x": 4, "y": 2}
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
       ]
     },
     {
       "x": 4,
-      "y": 2,
+      "y": 1,
       "type": "encounter",
       "lab": "炉心平台：增幅炉守卫长",
       "boss": "sharkticon_gs_kabam",
       "isFinalBoss": false,
-      "enemyLevel": 58,
+      "enemyLevel": 60,
       "aiProfile": "Hard",
       "arena": "karnak",
       "arenaTod": 1,
       "dialogue": "dlg_3_1_3_core",
       "dialoguePE": "",
       "links": [
-        {"x": 3, "y": 2},
-        {"x": 5, "y": 2}
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
       ]
     },
     {
       "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左翼防线·守卫5",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 63,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫1",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 52,
+      "aiProfile": "Normal",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫2",
+      "boss": "tantrum_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 55,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫3",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 58,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫4",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 60,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫5",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 63,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 6,
       "y": 2,
       "type": "encounter",
       "lab": "最终对决：搅拌大师的紫光熔炉",
@@ -132,7 +293,14 @@
       "dialogue": "dlg_3_1_3_boss_pre",
       "dialoguePE": "dlg_3_1_3_boss_post",
       "links": [
-        {"x": 4, "y": 2}
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 4
+        }
       ]
     }
   ],

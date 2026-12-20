@@ -9,76 +9,86 @@
   "description": "猎场地底升起一座由高频声波编织的迷宫，声波与音板联手坐镇中枢。录音机与幻影搭档潜入，用反相声波一道道拆解陷阱，迷宫最深处的主控台上，情报官冷静地等待来客。",
   "portraitImage": "soundwave_gs",
   "board": {
-    "dim": 6,
+    "dim": 8,
     "theme": "ruinedcity",
     "todIndex": 0,
-    "arenaPool": ["hongkong", "mine"],
+    "arenaPool": [
+      "hongkong",
+      "mine"
+    ],
     "sceneryStyle": "auto",
-    "start": {"x": 0, "y": 2}
+    "start": {
+      "x": 0,
+      "y": 3
+    }
   },
   "tiles": [
     {
       "x": 0,
-      "y": 2,
+      "y": 3,
       "type": "start",
       "lab": "起点：迷宫入口声闸",
       "links": [
-        {"x": 1, "y": 2}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 5
+        }
       ]
     },
     {
       "x": 1,
-      "y": 2,
+      "y": 1,
       "type": "encounter",
       "lab": "声闸哨点：鲨鱼精斥候",
       "boss": "sharkticon_gs_scout",
       "isFinalBoss": false,
-      "enemyLevel": 78,
+      "enemyLevel": 83,
       "aiProfile": "Hard",
       "arena": "mine",
       "arenaTod": 0,
       "dialogue": "dlg_4_1_4_intro",
       "dialoguePE": "",
       "links": [
-        {"x": 0, "y": 2},
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3}
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
       ]
     },
     {
       "x": 2,
       "y": 1,
       "type": "encounter",
-      "lab": "左廊：技术军士的脉冲墙",
-      "boss": "sharkticon_gs_tech",
-      "isFinalBoss": false,
-      "enemyLevel": 82,
-      "aiProfile": "Hard",
-      "arena": "mine",
-      "arenaTod": 1,
-      "dialogue": "",
-      "dialoguePE": "",
-      "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 1}
-      ]
-    },
-    {
-      "x": 2,
-      "y": 3,
-      "type": "encounter",
       "lab": "右廊：战术军士的回音阵",
       "boss": "sharkticon_gs_tactician",
       "isFinalBoss": false,
-      "enemyLevel": 84,
+      "enemyLevel": 85,
       "aiProfile": "Hard",
       "arena": "hongkong",
       "arenaTod": 1,
       "dialogue": "dlg_4_1_4_right",
       "dialoguePE": "",
       "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 3}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
       ]
     },
     {
@@ -88,38 +98,386 @@
       "lab": "中枢外环：音板的干扰矩阵",
       "boss": "soundblaster_gs_mp13b",
       "isFinalBoss": false,
-      "enemyLevel": 88,
+      "enemyLevel": 87,
       "aiProfile": "Harder",
       "arena": "mine",
       "arenaTod": 2,
       "dialogue": "dlg_4_1_4_soundblaster",
       "dialoguePE": "",
       "links": [
-        {"x": 2, "y": 1},
-        {"x": 4, "y": 2}
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
       ]
     },
     {
-      "x": 3,
-      "y": 3,
+      "x": 4,
+      "y": 1,
       "type": "encounter",
-      "lab": "换能器库：斗士的堵截",
-      "boss": "sharkticon_gs_warrior",
+      "lab": "中路突破·守卫6",
+      "boss": "soundblaster_gs_mp13b",
       "isFinalBoss": false,
-      "enemyLevel": 86,
+      "enemyLevel": 90,
       "aiProfile": "Harder",
       "arena": "hongkong",
       "arenaTod": 2,
       "dialogue": "",
       "dialoguePE": "",
       "links": [
-        {"x": 2, "y": 3},
-        {"x": 4, "y": 2}
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左翼防线·守卫5",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 92,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左翼防线·守卫6",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 94,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫1",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 83,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫2",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 85,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫3",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 87,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 3
+        }
       ]
     },
     {
       "x": 4,
-      "y": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫4",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 90,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫5",
+      "boss": "soundblaster_gs_mp13b",
+      "isFinalBoss": false,
+      "enemyLevel": 92,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫6",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 94,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫1",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 83,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫2",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 85,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫3",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 87,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫4",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 90,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫5",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 92,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫6",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 94,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
       "type": "encounter",
       "lab": "最终对决：声波的主控音障",
       "boss": "soundwave_gs",
@@ -131,8 +489,18 @@
       "dialogue": "dlg_4_1_4_boss_pre",
       "dialoguePE": "dlg_4_1_4_boss_post",
       "links": [
-        {"x": 3, "y": 1},
-        {"x": 3, "y": 3}
+        {
+          "x": 6,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
       ]
     }
   ],

@@ -11,7 +11,7 @@ using System.Threading;
 
 public static class TftfStaticServer
 {
-    public const int Port = 8090;
+    public const int Port = 18090;
     static TcpListener listener;
 
     public static void Start(string root)

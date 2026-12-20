@@ -9,40 +9,62 @@
   "description": "裂隙深处藏着一座原始竞技场，巨狰狞与失控的机器恐龙在其中混战取乐。联军闯入猎场抢夺导航信标，却在祭坛前撞上被狂性彻底点燃的猛虎狰狞。",
   "portraitImage": "tantrum_gs_kabam",
   "board": {
-    "dim": 6,
+    "dim": 8,
     "theme": "primordial",
     "todIndex": 4,
-    "arenaPool": ["karnak", "mine"],
+    "arenaPool": [
+      "karnak",
+      "mine"
+    ],
     "sceneryStyle": "auto",
-    "start": {"x": 0, "y": 2}
+    "start": {
+      "x": 0,
+      "y": 3
+    }
   },
   "tiles": [
     {
       "x": 0,
-      "y": 2,
+      "y": 3,
       "type": "start",
       "lab": "起点：猎场围栏缺口",
       "links": [
-        {"x": 1, "y": 2}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 5
+        }
       ]
     },
     {
       "x": 1,
-      "y": 2,
+      "y": 1,
       "type": "encounter",
       "lab": "围栏哨卡：黄蜂勇士的猎哨",
       "boss": "waspinator_gs_deluxe",
       "isFinalBoss": false,
-      "enemyLevel": 74,
+      "enemyLevel": 79,
       "aiProfile": "Hard",
       "arena": "karnak",
       "arenaTod": 0,
       "dialogue": "dlg_4_1_3_intro",
       "dialoguePE": "",
       "links": [
-        {"x": 0, "y": 2},
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3}
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
       ]
     },
     {
@@ -52,33 +74,21 @@
       "lab": "左路：反冲的幼虫看台",
       "boss": "kickback_gs_kabam",
       "isFinalBoss": false,
-      "enemyLevel": 76,
+      "enemyLevel": 81,
       "aiProfile": "Hard",
       "arena": "mine",
       "arenaTod": 1,
       "dialogue": "dlg_4_1_3_left",
       "dialoguePE": "",
       "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 1}
-      ]
-    },
-    {
-      "x": 2,
-      "y": 3,
-      "type": "encounter",
-      "lab": "右路：重装鲨鱼精斗兽",
-      "boss": "sharkticon_gs_brawler",
-      "isFinalBoss": false,
-      "enemyLevel": 78,
-      "aiProfile": "Hard",
-      "arena": "karnak",
-      "arenaTod": 2,
-      "dialogue": "",
-      "dialoguePE": "",
-      "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 3}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
       ]
     },
     {
@@ -88,38 +98,386 @@
       "lab": "西看台：失控的钢锁",
       "boss": "grimlock_gs_mp08",
       "isFinalBoss": false,
-      "enemyLevel": 82,
+      "enemyLevel": 83,
       "aiProfile": "Harder",
       "arena": "mine",
       "arenaTod": 0,
       "dialogue": "dlg_4_1_3_grimlock",
       "dialoguePE": "",
       "links": [
-        {"x": 2, "y": 1},
-        {"x": 4, "y": 2}
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左翼防线·守卫4",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 86,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左翼防线·守卫5",
+      "boss": "grimlock_gs_mp08",
+      "isFinalBoss": false,
+      "enemyLevel": 88,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "type": "encounter",
+      "lab": "中路突破·守卫2",
+      "boss": "kickback_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 90,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫3",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 79,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫4",
+      "boss": "grimlock_gs_mp08",
+      "isFinalBoss": false,
+      "enemyLevel": 81,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
+        }
       ]
     },
     {
       "x": 3,
       "y": 3,
       "type": "encounter",
-      "lab": "东兽栏：爆破驱兽队",
-      "boss": "sharkticon_gs_demolition",
+      "lab": "中路突破·守卫3",
+      "boss": "sharkticon_gs_warrior",
       "isFinalBoss": false,
-      "enemyLevel": 80,
+      "enemyLevel": 83,
       "aiProfile": "Harder",
-      "arena": "karnak",
-      "arenaTod": 1,
+      "arena": "mine",
+      "arenaTod": 3,
       "dialogue": "",
       "dialoguePE": "",
       "links": [
-        {"x": 2, "y": 3},
-        {"x": 4, "y": 2}
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 3
+        }
       ]
     },
     {
       "x": 4,
-      "y": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫4",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 86,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫5",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 88,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫6",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 90,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫1",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 79,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫2",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 81,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫3",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 83,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫4",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 86,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫5",
+      "boss": "grimlock_gs_mp08",
+      "isFinalBoss": false,
+      "enemyLevel": 88,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫6",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 90,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
       "type": "encounter",
       "lab": "最终对决：巨狰狞的猎场祭坛",
       "boss": "tantrum_gs_kabam",
@@ -131,8 +489,18 @@
       "dialogue": "dlg_4_1_3_boss_pre",
       "dialoguePE": "dlg_4_1_3_boss_post",
       "links": [
-        {"x": 3, "y": 1},
-        {"x": 3, "y": 3}
+        {
+          "x": 6,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
       ]
     }
   ],

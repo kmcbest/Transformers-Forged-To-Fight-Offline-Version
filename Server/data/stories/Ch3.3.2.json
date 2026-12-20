@@ -9,40 +9,62 @@
   "description": "补给线断裂后，威震天的指挥中枢升空而去。寻觅者中队在都市高空布下封锁网，冲锋、闹翻天与挽歌层层设卡，天火与风刃带队穿楼越隙，直取中队长惊天雷的旗舰航路。",
   "portraitImage": "thundercracker_gs_leader2015",
   "board": {
-    "dim": 6,
+    "dim": 8,
     "theme": "ruinedcity",
     "todIndex": 1,
-    "arenaPool": ["hongkong", "chicago"],
+    "arenaPool": [
+      "hongkong",
+      "chicago"
+    ],
     "sceneryStyle": "auto",
-    "start": {"x": 0, "y": 2}
+    "start": {
+      "x": 0,
+      "y": 3
+    }
   },
   "tiles": [
     {
       "x": 0,
-      "y": 2,
+      "y": 3,
       "type": "start",
       "lab": "起点：都市低空航道",
       "links": [
-        {"x": 1, "y": 2}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 5
+        }
       ]
     },
     {
       "x": 1,
-      "y": 2,
+      "y": 1,
       "type": "encounter",
       "lab": "入口航路：冲锋的突击编队",
       "boss": "ramjet_gs_deluxe2008",
       "isFinalBoss": false,
-      "enemyLevel": 58,
+      "enemyLevel": 63,
       "aiProfile": "Hardish",
       "arena": "hongkong",
       "arenaTod": 0,
       "dialogue": "dlg_3_3_2_intro",
       "dialoguePE": "",
       "links": [
-        {"x": 0, "y": 2},
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3}
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
       ]
     },
     {
@@ -52,57 +74,410 @@
       "lab": "左路：闹翻天的传送骚扰",
       "boss": "skywarp_gs_leader2015",
       "isFinalBoss": false,
-      "enemyLevel": 62,
+      "enemyLevel": 66,
       "aiProfile": "Hardish",
       "arena": "hongkong",
       "arenaTod": 1,
       "dialogue": "dlg_3_3_2_left",
       "dialoguePE": "",
       "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 2}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
       ]
     },
     {
-      "x": 2,
-      "y": 3,
+      "x": 3,
+      "y": 1,
       "type": "encounter",
       "lab": "右路：挽歌的恐惧引擎",
       "boss": "dirge_gs_deluxe2008",
       "isFinalBoss": false,
-      "enemyLevel": 61,
+      "enemyLevel": 68,
       "aiProfile": "Hardish",
       "arena": "chicago",
       "arenaTod": 1,
       "dialogue": "dlg_3_3_2_right",
       "dialoguePE": "",
       "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 2}
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
       ]
     },
     {
-      "x": 3,
-      "y": 2,
+      "x": 4,
+      "y": 1,
       "type": "encounter",
       "lab": "中层空域：滑流的精锐拦截",
       "boss": "slipstream_gs",
       "isFinalBoss": false,
-      "enemyLevel": 70,
+      "enemyLevel": 71,
       "aiProfile": "Hard",
       "arena": "hongkong",
       "arenaTod": 2,
       "dialogue": "",
       "dialoguePE": "",
       "links": [
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3},
-        {"x": 4, "y": 2}
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "中路突破·守卫1",
+      "boss": "ramjet_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 73,
+      "aiProfile": "Normal",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "type": "encounter",
+      "lab": "中路突破·守卫2",
+      "boss": "slipstream_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 76,
+      "aiProfile": "Normal",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫5",
+      "boss": "dirge_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 63,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫2",
+      "boss": "ramjet_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 66,
+      "aiProfile": "Normal",
+      "arena": "chicago",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫3",
+      "boss": "slipstream_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 68,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 3
+        }
       ]
     },
     {
       "x": 4,
-      "y": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫6",
+      "boss": "dirge_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 71,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫5",
+      "boss": "slipstream_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 73,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫6",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 76,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫1",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 63,
+      "aiProfile": "Normal",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫2",
+      "boss": "skywarp_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 66,
+      "aiProfile": "Normal",
+      "arena": "chicago",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫3",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 68,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫4",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 71,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫5",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 73,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫6",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 76,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
       "type": "encounter",
       "lab": "最终对决：惊天雷的旗舰航路",
       "boss": "thundercracker_gs_leader2015",
@@ -114,7 +489,18 @@
       "dialogue": "dlg_3_3_2_boss_pre",
       "dialoguePE": "dlg_3_3_2_boss_post",
       "links": [
-        {"x": 3, "y": 2}
+        {
+          "x": 6,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
       ]
     }
   ],

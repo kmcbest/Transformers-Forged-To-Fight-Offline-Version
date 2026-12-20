@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Package Darabat Launcher 1.0 ARM64 APK + pre-converted offline assets into a standalone all-in-one APK."""
+import io
 import os
 import shutil
 import struct
@@ -273,6 +274,31 @@ def patch_il2cpp_120fps(data: bytes) -> bytes:
     return bytes(buf)
 
 
+def build_fresh_server_zip() -> bytes:
+    """Build a fresh tftf_server.zip from REPO/Server so server edits never go stale."""
+    server_dir = REPO / "Server"
+    buf = io.BytesIO()
+    n = 0
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for p in sorted(server_dir.rglob("*")):
+            if not p.is_file():
+                continue
+            rel = p.relative_to(server_dir).as_posix()
+            top = rel.split("/", 1)[0]
+            if top in ("logs", "__pycache__", ".pytest_cache"):
+                continue
+            if "/" not in rel:
+                if p.name.startswith("test_") or p.suffix not in (".lbl", ".json"):
+                    continue
+            elif top not in ("data", "responses", "fixtures"):
+                continue
+            zf.write(p, f"Server/{rel}", compress_type=zipfile.ZIP_DEFLATED)
+            n += 1
+    data = buf.getvalue()
+    print(f"Built fresh assets/tftf_server.zip from REPO/Server ({n} files, {len(data) / 1024:.1f} KB)")
+    return data
+
+
 def build_apk(new_dex: Path):
     t0 = time.time()
     WORK.mkdir(parents=True, exist_ok=True)
@@ -307,6 +333,8 @@ def build_apk(new_dex: Path):
                 data = patch_arsc_package(data, OLD_PKG, NEW_PKG)
             elif name == "lib/arm64-v8a/libil2cpp.so":
                 data = patch_il2cpp_120fps(data)
+            elif name == "assets/tftf_server.zip":
+                data = build_fresh_server_zip()
             out_info = zipfile.ZipInfo(target_name, item.date_time)
             out_info.compress_type = item.compress_type
             out_info.external_attr = item.external_attr

@@ -642,7 +642,7 @@ function dupe_shown_items(bid: text, prev_sig: integer, curr_sig: integer): a li
   let star: integer = gamedata.bot_star(bid)
   mutable out: a list of Json = concat([skl_prize(bid, prev_sig, curr_sig)], dupe_ore_shown(bid))
   if dupe_gold(star) > 0 then set out = append(out, prize("res", "sc", dupe_gold(star))) end
-  if dupe_chips(star) > 0 then set out = append(out, prize("res", "pvp-cur", dupe_chips(star))) end
+  if dupe_chips(star) > 0 then set out = append(out, prize("res", "generic_bot_chip", dupe_chips(star))) end
   if dupe_shard_count(star) > 0 then set out = append(out, prize("gf", dupe_shard_token(star), dupe_shard_count(star))) end
   out
 end
@@ -677,8 +677,9 @@ end
 
 function pick_bot_step(acc: PickAcc, kind: text, roll: integer): PickAcc
   intent: resolve one bot crystal roll into either new bot unlock or duplicate rewards
-  let bid: text = if kind == "bot" then bot_pick(roll) else tiered_bot_pick(kind, roll) end
-  if unlock_or_check_new_bot(kind, bid) then
+  let eff_kind: text = if kind == "bot" and not gamedata.is_museum_edition() then "bot_premium" else kind end
+  let bid: text = if eff_kind == "bot" then bot_pick(roll) else tiered_bot_pick(eff_kind, roll) end
+  if unlock_or_check_new_bot(eff_kind, bid) then
     PickAcc { shown: append(acc.shown, prize("hero", bid, 1)), gained: acc.gained, unlocked: append(acc.unlocked, bid), duped: acc.duped, gold: acc.gold, chips: acc.chips, s3: acc.s3, s4: acc.s4, s5: acc.s5 }
   else
     pick_dupe_step(acc, bid)
@@ -706,18 +707,22 @@ function duped_heroes_async(bids: a list of text): a list of Json
 end
 
 function dupe_resources_async(gold_gain: integer, chips_gain: integer): a list of Json
-  intent: persist gold and Bot Chips dupe rewards and emit ResourcesManager async updates
+  intent: persist gold and Bot Chips dupe rewards and emit ResourcesManager and InventoryManager async updates
   mutable payload: a list of Json = []
+  mutable msgs: a list of Json = []
   if gold_gain > 0 then
     let after_g: integer = gamedata.add_player_gold(gold_gain)
     set payload = append(payload, jsonout.json_obj([pair_text("resource", "sc"), pair_int("balance", after_g), pair_int("max", 999999999)]))
   end
   if chips_gain > 0 then
     let after_c: integer = gamedata.add_pvp_cur(chips_gain)
-    set payload = append(payload, jsonout.json_obj([pair_text("resource", "pvp-cur"), pair_int("balance", after_c), pair_int("max", 999999999)]))
+    set payload = append(payload, jsonout.json_obj([pair_text("resource", "generic_bot_chip"), pair_int("balance", after_c), pair_int("max", 999999999)]))
+    set msgs = append(msgs, jsonout.json_obj([pair_text("component", "InventoryManager"), pair_text("channel", ""), pair_text("message", "update"), jsonout.json_pair("payload", jsonout.json_list([jsonout.json_obj([pair_text("item", "generic_bot_chip"), pair_int("quantity", after_c)])]))]))
   end
-  if length(payload) == 0 then return [] end
-  [jsonout.json_obj([pair_text("component", "ResourcesManager"), pair_text("channel", ""), pair_text("message", "update"), jsonout.json_pair("payload", jsonout.json_list(payload))])]
+  if length(payload) > 0 then
+    set msgs = append(msgs, jsonout.json_obj([pair_text("component", "ResourcesManager"), pair_text("channel", ""), pair_text("message", "update"), jsonout.json_pair("payload", jsonout.json_list(payload))]))
+  end
+  msgs
 end
 
 function dupe_fragments_async(s3: integer, s4: integer, s5: integer): a list of Json

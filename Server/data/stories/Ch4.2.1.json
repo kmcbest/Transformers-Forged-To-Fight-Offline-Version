@@ -9,12 +9,18 @@
   "description": "跨入元祖圣殿的外殿，被收割文明的残骸在两侧陈列成廊。圣物能量将守卫的火种重新点燃，封锁、反冲与汽车大师残部死守祭坛，绝不让联军再向王座推进一步。",
   "portraitImage": "deadend_gs_deluxe2015",
   "board": {
-    "dim": 6,
+    "dim": 8,
     "theme": "unicron",
     "todIndex": 3,
-    "arenaPool": ["rust", "mine"],
+    "arenaPool": [
+      "rust",
+      "mine"
+    ],
     "sceneryStyle": "auto",
-    "start": {"x": 0, "y": 2}
+    "start": {
+      "x": 0,
+      "y": 2
+    }
   },
   "tiles": [
     {
@@ -23,26 +29,38 @@
       "type": "start",
       "lab": "起点：元祖外殿长廊",
       "links": [
-        {"x": 1, "y": 2}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 4
+        }
       ]
     },
     {
       "x": 1,
-      "y": 2,
+      "y": 1,
       "type": "encounter",
       "lab": "长廊哨位：鲨鱼精斥候",
       "boss": "sharkticon_gs_scout",
       "isFinalBoss": false,
-      "enemyLevel": 90,
+      "enemyLevel": 95,
       "aiProfile": "Hardish",
       "arena": "rust",
       "arenaTod": 0,
       "dialogue": "dlg_4_2_1_intro",
       "dialoguePE": "",
       "links": [
-        {"x": 0, "y": 2},
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3}
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
       ]
     },
     {
@@ -52,33 +70,21 @@
       "lab": "左厅：汽车大师的残部",
       "boss": "motormaster_gs_voyager2015",
       "isFinalBoss": false,
-      "enemyLevel": 95,
+      "enemyLevel": 97,
       "aiProfile": "Hard",
       "arena": "mine",
       "arenaTod": 1,
       "dialogue": "dlg_4_2_1_left",
       "dialoguePE": "",
       "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 1}
-      ]
-    },
-    {
-      "x": 2,
-      "y": 3,
-      "type": "encounter",
-      "lab": "右厅：鲨鱼精爆破卫",
-      "boss": "sharkticon_gs_demolition",
-      "isFinalBoss": false,
-      "enemyLevel": 93,
-      "aiProfile": "Hardish",
-      "arena": "rust",
-      "arenaTod": 2,
-      "dialogue": "",
-      "dialoguePE": "",
-      "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 3}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
       ]
     },
     {
@@ -88,37 +94,241 @@
       "lab": "祭坛外环：反冲的虫群巢",
       "boss": "kickback_gs_kabam",
       "isFinalBoss": false,
-      "enemyLevel": 101,
+      "enemyLevel": 99,
       "aiProfile": "Hard",
       "arena": "mine",
       "arenaTod": 2,
       "dialogue": "dlg_4_2_1_kickback",
       "dialoguePE": "",
       "links": [
-        {"x": 2, "y": 1},
-        {"x": 4, "y": 2}
-      ]
-    },
-    {
-      "x": 3,
-      "y": 3,
-      "type": "encounter",
-      "lab": "祭坛侧殿：技术军士的圣物电网",
-      "boss": "sharkticon_gs_tech",
-      "isFinalBoss": false,
-      "enemyLevel": 104,
-      "aiProfile": "Hard",
-      "arena": "rust",
-      "arenaTod": 1,
-      "dialogue": "",
-      "dialoguePE": "",
-      "links": [
-        {"x": 2, "y": 3},
-        {"x": 4, "y": 2}
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
       ]
     },
     {
       "x": 4,
+      "y": 1,
+      "type": "encounter",
+      "lab": "中路突破·守卫1",
+      "boss": "kickback_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 102,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "中路突破·守卫4",
+      "boss": "motormaster_gs_voyager2015",
+      "isFinalBoss": false,
+      "enemyLevel": 104,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "type": "encounter",
+      "lab": "左翼防线·守卫6",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 106,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫1",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 95,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫2",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 97,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫3",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 99,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫4",
+      "boss": "motormaster_gs_voyager2015",
+      "isFinalBoss": false,
+      "enemyLevel": 102,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫5",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 104,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫6",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 106,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 7,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 7,
       "y": 2,
       "type": "encounter",
       "lab": "最终对决：封锁的圣物祭坛",
@@ -131,8 +341,14 @@
       "dialogue": "dlg_4_2_1_boss_pre",
       "dialoguePE": "dlg_4_2_1_boss_post",
       "links": [
-        {"x": 3, "y": 1},
-        {"x": 3, "y": 3}
+        {
+          "x": 6,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 4
+        }
       ]
     }
   ],

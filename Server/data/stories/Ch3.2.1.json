@@ -9,12 +9,18 @@
   "description": "追踪震荡波逃离后的加密信号，擎天柱带队闯入废墟都市并截获了巨无霸的求救波。面对野兽战争阵营的试炼与声波的监听封锁，企图夺取金盘的霸天虎之王终于现身。",
   "portraitImage": "megatron_gs_leader2015",
   "board": {
-    "dim": 6,
+    "dim": 7,
     "theme": "ruinedcity",
     "todIndex": 2,
-    "arenaPool": ["rust", "chicago"],
+    "arenaPool": [
+      "rust",
+      "chicago"
+    ],
     "sceneryStyle": "auto",
-    "start": {"x": 0, "y": 2}
+    "start": {
+      "x": 0,
+      "y": 2
+    }
   },
   "tiles": [
     {
@@ -23,26 +29,38 @@
       "type": "start",
       "lab": "起点：废墟裂隙边缘",
       "links": [
-        {"x": 1, "y": 2}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 4
+        }
       ]
     },
     {
       "x": 1,
-      "y": 2,
+      "y": 1,
       "type": "encounter",
       "lab": "裂隙前哨：原始兽伏击",
       "boss": "scorponok_bw_kabam",
       "isFinalBoss": false,
-      "enemyLevel": 40,
+      "enemyLevel": 48,
       "aiProfile": "Hardish",
       "arena": "rust",
       "arenaTod": 0,
       "dialogue": "dlg_3_2_1_intro",
       "dialoguePE": "",
       "links": [
-        {"x": 0, "y": 2},
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3}
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
       ]
     },
     {
@@ -52,74 +70,217 @@
       "lab": "左路：恐龙勇士的试炼",
       "boss": "dinobot_bw_kabam",
       "isFinalBoss": false,
-      "enemyLevel": 44,
+      "enemyLevel": 51,
       "aiProfile": "Hardish",
       "arena": "rust",
       "arenaTod": 1,
       "dialogue": "dlg_3_2_1_dinobot",
       "dialoguePE": "",
       "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 2}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
       ]
     },
     {
-      "x": 2,
-      "y": 3,
+      "x": 3,
+      "y": 1,
       "type": "encounter",
       "lab": "右路：路障的警戒线",
       "boss": "barricade_cin_dotm",
       "isFinalBoss": false,
-      "enemyLevel": 43,
+      "enemyLevel": 55,
       "aiProfile": "Hardish",
       "arena": "chicago",
       "arenaTod": 1,
       "dialogue": "",
       "dialoguePE": "",
       "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 2}
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
       ]
     },
     {
-      "x": 3,
-      "y": 2,
+      "x": 4,
+      "y": 1,
       "type": "encounter",
       "lab": "中枢外廊：闹翻天的空袭",
       "boss": "skywarp_gs_leader2015",
       "isFinalBoss": false,
-      "enemyLevel": 46,
+      "enemyLevel": 59,
       "aiProfile": "Hard",
       "arena": "chicago",
       "arenaTod": 2,
       "dialogue": "",
       "dialoguePE": "",
       "links": [
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3},
-        {"x": 4, "y": 2}
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
       ]
     },
     {
-      "x": 4,
-      "y": 2,
+      "x": 5,
+      "y": 1,
       "type": "encounter",
       "lab": "信号高塔：声波的监听阵",
       "boss": "soundwave_gs",
       "isFinalBoss": false,
-      "enemyLevel": 48,
+      "enemyLevel": 62,
       "aiProfile": "Hard",
       "arena": "chicago",
       "arenaTod": 2,
       "dialogue": "dlg_3_2_1_soundwave",
       "dialoguePE": "",
       "links": [
-        {"x": 3, "y": 2},
-        {"x": 5, "y": 2}
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫3",
+      "boss": "dinobot_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 48,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫4",
+      "boss": "soundwave_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 51,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫3",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 55,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫4",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 59,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 4
+        }
       ]
     },
     {
       "x": 5,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫5",
+      "boss": "barricade_cin_dotm",
+      "isFinalBoss": false,
+      "enemyLevel": 62,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 6,
       "y": 2,
       "type": "encounter",
       "lab": "最终对决：霸天虎之王降临",
@@ -132,7 +293,14 @@
       "dialogue": "dlg_3_2_1_boss_pre",
       "dialoguePE": "dlg_3_2_1_boss_post",
       "links": [
-        {"x": 4, "y": 2}
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 4
+        }
       ]
     }
   ],

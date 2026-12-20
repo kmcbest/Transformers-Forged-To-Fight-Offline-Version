@@ -9,118 +9,403 @@
   "description": "金盘碎片注入林脉后，猩猩队长擎天圣的火种被辐射彻底点燃。黄豹与原始兽残部在林间发狂，汽车人与犀牛勇士一路突进圣坛，只为把这位跨时空的盟友从金盘的谎言里唤醒。",
   "portraitImage": "optimusprimal_bw_mp32",
   "board": {
-    "dim": 6,
+    "dim": 7,
     "theme": "primordial",
     "todIndex": 2,
-    "arenaPool": ["karnak", "mine"],
+    "arenaPool": [
+      "karnak",
+      "mine"
+    ],
     "sceneryStyle": "auto",
-    "start": {"x": 0, "y": 2}
+    "start": {
+      "x": 0,
+      "y": 3
+    }
   },
   "tiles": [
     {
       "x": 0,
-      "y": 2,
+      "y": 3,
       "type": "start",
       "lab": "起点：圣坛林道",
       "links": [
-        {"x": 1, "y": 2}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 5
+        }
       ]
     },
     {
       "x": 1,
-      "y": 2,
+      "y": 1,
       "type": "encounter",
       "lab": "林间空地：失控的黄豹",
       "boss": "cheetor_bw_transmetal",
       "isFinalBoss": false,
-      "enemyLevel": 52,
+      "enemyLevel": 58,
       "aiProfile": "Hardish",
       "arena": "karnak",
       "arenaTod": 0,
       "dialogue": "dlg_3_2_3_intro",
       "dialoguePE": "",
       "links": [
-        {"x": 0, "y": 2},
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3}
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
       ]
     },
     {
       "x": 2,
       "y": 1,
       "type": "encounter",
-      "lab": "左路：矿道重装拦截",
-      "boss": "sharkticon_gs_brawler",
-      "isFinalBoss": false,
-      "enemyLevel": 56,
-      "aiProfile": "Hardish",
-      "arena": "mine",
-      "arenaTod": 1,
-      "dialogue": "",
-      "dialoguePE": "",
-      "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 2}
-      ]
-    },
-    {
-      "x": 2,
-      "y": 3,
-      "type": "encounter",
       "lab": "右路：铁头的狂怒冲锋",
       "boss": "tantrum_gs_kabam",
       "isFinalBoss": false,
-      "enemyLevel": 55,
+      "enemyLevel": 61,
       "aiProfile": "Hardish",
       "arena": "karnak",
       "arenaTod": 2,
       "dialogue": "dlg_3_2_3_right",
       "dialoguePE": "",
       "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 2}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
       ]
     },
     {
       "x": 3,
-      "y": 2,
+      "y": 1,
       "type": "encounter",
       "lab": "圣坛外林：打不死的黄蜂勇士",
       "boss": "waspinator_gs_deluxe",
       "isFinalBoss": false,
-      "enemyLevel": 60,
+      "enemyLevel": 64,
       "aiProfile": "Hard",
       "arena": "karnak",
       "arenaTod": 1,
       "dialogue": "dlg_3_2_3_waspinator",
       "dialoguePE": "",
       "links": [
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3},
-        {"x": 4, "y": 2}
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
       ]
     },
     {
       "x": 4,
-      "y": 2,
+      "y": 1,
       "type": "encounter",
-      "lab": "圣坛阶梯：五面怪的战术官",
-      "boss": "sharkticon_gs_tactician",
+      "lab": "中路突破·守卫3",
+      "boss": "tantrum_gs_kabam",
       "isFinalBoss": false,
-      "enemyLevel": 65,
+      "enemyLevel": 66,
       "aiProfile": "Hard",
       "arena": "mine",
-      "arenaTod": 2,
+      "arenaTod": 3,
       "dialogue": "",
       "dialoguePE": "",
       "links": [
-        {"x": 3, "y": 2},
-        {"x": 5, "y": 2}
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
       ]
     },
     {
       "x": 5,
-      "y": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫1",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 69,
+      "aiProfile": "Normal",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫1",
+      "boss": "tantrum_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 58,
+      "aiProfile": "Normal",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫2",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 61,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫3",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 64,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫4",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 66,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "type": "encounter",
+      "lab": "中路突破·守卫5",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 69,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫1",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 58,
+      "aiProfile": "Normal",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫2",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 61,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫3",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 64,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫4",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 66,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "type": "encounter",
+      "lab": "右翼侧击·守卫5",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 69,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 3,
       "type": "encounter",
       "lab": "最终对决：被金盘点燃的猩猩队长",
       "boss": "optimusprimal_bw_mp32",
@@ -132,7 +417,18 @@
       "dialogue": "dlg_3_2_3_boss_pre",
       "dialoguePE": "dlg_3_2_3_boss_post",
       "links": [
-        {"x": 4, "y": 2}
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
       ]
     }
   ],

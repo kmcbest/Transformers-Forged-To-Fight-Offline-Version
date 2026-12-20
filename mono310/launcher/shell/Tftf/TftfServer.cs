@@ -11,7 +11,7 @@ using UnityEngine.Networking;
 
 public static class TftfServer
 {
-    public const int Port = 8080;
+    public const int Port = 18080;
     public static string ActiveEdition { get; private set; } = TftfProfileManager.EditionMuseum;
 #if UNITY_ANDROID && !UNITY_EDITOR
     static AndroidJavaObject process;

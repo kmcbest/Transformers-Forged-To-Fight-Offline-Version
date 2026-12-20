@@ -421,6 +421,34 @@ function spark_drops_for(name: text, cfg: Json, is_final_boss: boolean): a list 
   items
 end
 
+public function ore_feed_gold_total(ids: a list of text): integer
+  intent: sum Ore-13 feeding gold costs across a drop list
+  mutable total: integer = 0
+  for id in ids do
+    if starts_with(id, "ore_") then set total = total + gamedata.ore_feed_gold_by_id(id) end
+  end
+  total
+end
+
+function scale_drop_list_40(items: a list of text): a list of text
+  intent: scale a drop list to 40 percent baseline for repeated cleared quests while keeping at least 1 item
+  if length(items) <= 1 then return items end
+  let keep: integer = max(1, (length(items) * 2) / 5)
+  mutable out: a list of text = []
+  mutable i: integer = 0
+  while i < keep do
+    set out = append(out, unwrap_or(get(items, i), ""))
+    set i = i + 1
+  end
+  out
+end
+
+public function win_drop_for_ex(qid: text, is_final_boss: boolean, wins: integer, is_repeat: boolean): a list of text
+  intent: build quest-scaled Ore-13 and Spark drops with 40 percent repeat baseline
+  let full: a list of text = win_drop_for(qid, is_final_boss, wins)
+  if is_repeat then scale_drop_list_40(full) else full end
+end
+
 public function win_drop_for(qid: text, is_final_boss: boolean, wins: integer): a list of text
   intent: build quest-scaled Ore-13 and Spark drops for a won fight
   let cfg: Json = if qid != "" then gamedata.quest_reward_config(qid) else jsonout.json_obj([]) end
@@ -430,13 +458,18 @@ public function win_drop_for(qid: text, is_final_boss: boolean, wins: integer): 
   concat(ore_drops_for(name, cfg), spark_drops_for(name, cfg, is_final_boss))
 end
 
-public function award_fight_drop_for(qid: text, is_final_boss: boolean, won: boolean): a list of Json
-  intent: add the quest-scaled items a won fight drops and return the client refresh message
+public function award_fight_drop_for_ex(qid: text, is_final_boss: boolean, won: boolean, is_repeat: boolean): a list of Json
+  intent: add the quest-scaled items a won fight drops with 40 percent repeat baseline and return refresh message
   if not won then return [] end
   let wins: integer = win_count()
-  change_counts([], win_drop_for(qid, is_final_boss, wins), wins + 1)
+  change_counts([], win_drop_for_ex(qid, is_final_boss, wins, is_repeat), wins + 1)
   let result: Json = jsonout.json_obj([jsonout.json_pair("updates", jsonout.json_obj([jsonout.json_pair("inventory", inventory_json())])), jsonout.json_pair("deletes", jsonout.json_obj([]))])
   [jsonout.json_obj([pair_text("component", "BCGManager"), pair_text("channel", ""), pair_text("message", "redeem-ebp"), jsonout.json_pair("payload", jsonout.json_obj([jsonout.json_pair("result", result)]))])]
+end
+
+public function award_fight_drop_for(qid: text, is_final_boss: boolean, won: boolean): a list of Json
+  intent: add the quest-scaled items a won fight drops and return the client refresh message
+  award_fight_drop_for_ex(qid, is_final_boss, won, false)
 end
 
 public function award_fight_drop(won: boolean): a list of Json

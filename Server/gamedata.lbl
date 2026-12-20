@@ -2052,9 +2052,11 @@ public function build_saved_team(team_id: text, heroes: a list of text): Json
 end
 
 public function build_active_team_with(activity_id: text, heroes: a list of text, curves: Json): Json
-  intent: build active team object using preloaded upgrade curves
+  intent: build active team object using preloaded upgrade curves and persisted quest hp
   let bids: a list of text = resolve_team(heroes)
-  jsonout.json_obj([pair_text("aid", activity_id), pair_text("type", "PvE"), jsonout.json_pair("modes", jsonout.json_list([jsonout.json_text("PvE")])), jsonout.json_pair("heroes", json_hero_object_with(bids, curves)), pair_int("expire", 0)])
+  let raw_heroes: Json = json_hero_object_with(bids, curves)
+  let hp_heroes: Json = if is_museum_edition() then raw_heroes else team_heroes_with_hp(raw_heroes, bids) end
+  jsonout.json_obj([pair_text("aid", activity_id), pair_text("type", "PvE"), jsonout.json_pair("modes", jsonout.json_list([jsonout.json_text("PvE")])), jsonout.json_pair("heroes", hp_heroes), pair_int("expire", 0)])
 end
 
 public function build_active_team(activity_id: text, heroes: a list of text): Json
@@ -2169,17 +2171,20 @@ function reward_award_bucket(ore: text, ore_q: integer, spk: text, spk_q: intege
 end
 
 function quest_completion_rewards_obj(qid: text): Json
-  intent: build completionRewards preview object (first, mastery, potential awards) for quest summary
+  intent: build completionRewards preview object (first, mastery, potential awards) aligned with real server grants
   let cfg: Json = quest_reward_config(qid)
   let ore_t: integer = story_int(cfg, "oreTierMax", 2)
   let ore_c: integer = story_int(cfg, "oreCount", 4)
   let spk_t: integer = story_int(cfg, "sparkTier", 1)
   let spk_c: integer = story_int(cfg, "sparkCount", 1)
   let xp_b: integer = story_int(cfg, "xpBoss", 200)
+  let low_t: integer = max(1, ore_t - 1)
+  let est_feed: integer = (ore_c * ore_feed_gold("generic", low_t) + ore_feed_gold("generic", ore_t)) * 3
+  let first_g: integer = max(1000, est_feed / 5)
   let first_list: Json = reward_award_bucket(ore_id("generic", ore_t), ore_c, spark_id("brawler", spk_t), spk_c)
   let mast_list: Json = reward_award_bucket(ore_id("brawler", ore_t), ore_c, spark_id("brawler", min(4, spk_t + 1)), spk_c)
-  let pot_list: Json = reward_award_bucket(ore_id("generic", max(1, ore_t - 1)), max(2, ore_c / 2), spark_id("brawler", spk_t), 1)
-  jsonout.json_obj([pair_int("firstXP", xp_b), pair_int("firstGold", 500), pair_int("masteryXP", xp_b), pair_int("masteryGold", 800), jsonout.json_pair("_firstItemAwards", first_list), jsonout.json_pair("_masteryItemAwards", mast_list), jsonout.json_pair("_potentialItemAwards", pot_list)])
+  let pot_list: Json = reward_award_bucket(ore_id("generic", low_t), max(2, ore_c / 2), spark_id("brawler", spk_t), 1)
+  jsonout.json_obj([pair_int("firstXP", xp_b), pair_int("firstGold", first_g), pair_int("masteryXP", xp_b), pair_int("masteryGold", first_g), jsonout.json_pair("_firstItemAwards", first_list), jsonout.json_pair("_masteryItemAwards", mast_list), jsonout.json_pair("_potentialItemAwards", pot_list)])
 end
 
 function summary_tail_pairs(qid: text, difficulty: text, min_xp: integer, max_xp: integer, image: text, dialogue: Json): a list of Pair
@@ -3245,19 +3250,73 @@ end
 function map_with_scenery(map: Json, qid: text): Json
   intent: pad a story board and place its authored scenery pieces on the padded tiles
   let dim: integer = quest_dim_for(qid)
-  if not is_custom_story_qid(qid) or dim > 8 then
+  if not is_custom_story_qid(qid) or dim >= 8 then
     map
   else
     jsonout.obj_set(jsonout.obj_set(map, "grid", padded_grid(map, dim, qid)), "gridDimension", jsonout.json_int(dim + scenery_pad()))
   end
 end
 
+public function quest_walkable_count(qid: text): integer
+  intent: return the real walkable tile count using tiny meta.json instead of full board.json
+  if is_imported_story(qid) then
+    story_int(load_compiled_story_part(qid, "meta"), "walkableCount", 1)
+  else if qid == custom_story_act2_qid() or qid == custom_story_act3_qid() or qid == custom_story_standalone_qid() or qid == custom_story_motormaster_qid() then 6
+  else if qid == custom_story_qid() then 5
+  else 5 end
+end
+
+function apply_tile_enemy_hp(qid: text, x: integer, y: integer, tile: Json): Json
+  intent: inject persisted damaged enemy hp into one quest map tile entity
+  if is_museum_edition() or not jsonout.obj_has(tile, "entities") then return tile end
+  let e_hp: decimal = quest_enemy_hp(qid, x, y)
+  if e_hp >= 0.999 then return tile end
+  let ents: Json = jsonout.obj_get(tile, "entities")
+  mutable new_ents: Json = ents
+  for k in jsonout.obj_keys(ents) do
+    let e: Json = jsonout.obj_get(ents, k)
+    set new_ents = jsonout.obj_set(new_ents, k, jsonout.obj_set(jsonout.obj_set(e, "hp", jsonout.json_dec(e_hp)), "health", jsonout.json_dec(e_hp)))
+  end
+  jsonout.obj_set(tile, "entities", new_ents)
+end
+
+function has_enemy_hp_for(qid: text): boolean
+  intent: fast single-pass check whether any damaged enemy hp exists for qid
+  let prefix: text = "E|" ++ qid ++ "|"
+  mutable found: boolean = false
+  for line in hp_lines() do
+    if starts_with(line, prefix) then set found = true end
+  end
+  found
+end
+
+function apply_grid_enemy_hp(qid: text, grid: Json): Json
+  intent: walk imported story map grid only when damaged enemy hp exists for qid
+  if is_museum_edition() or not has_enemy_hp_for(qid) then return grid end
+  let cols: a list of Json = jsonout.list_items(grid)
+  mutable out_cols: a list of Json = []
+  mutable x: integer = 0
+  for col in cols do
+    let rows: a list of Json = jsonout.list_items(col)
+    mutable out_rows: a list of Json = []
+    mutable y: integer = 0
+    for tile in rows do
+      set out_rows = append(out_rows, apply_tile_enemy_hp(qid, x, y, tile))
+      set y = y + 1
+    end
+    set out_cols = append(out_cols, jsonout.json_list(out_rows))
+    set x = x + 1
+  end
+  jsonout.json_list(out_cols)
+end
+
 function build_imported_story_map(qid: text): Json
-  intent: build the base map object for an imported story JSON mission
+  intent: build the base map object for an imported story JSON mission with persisted enemy hp
   let st: Json = load_compiled_story_part(qid, "board")
   let dim: integer = story_int(st, "dim", 5)
   let wcount: integer = story_int(st, "walkableCount", 1)
-  let grid: Json = if jsonout.obj_has(st, "grid") then jsonout.obj_get(st, "grid") else jsonout.json_list([]) end
+  let raw_grid: Json = if jsonout.obj_has(st, "grid") then jsonout.obj_get(st, "grid") else jsonout.json_list([]) end
+  let grid: Json = apply_grid_enemy_hp(qid, raw_grid)
   let path: Json = if jsonout.obj_has(st, "path") then jsonout.obj_get(st, "path") else jsonout.json_list([]) end
   jsonout.json_obj([pair_text("hash", "qm_" ++ qid), pair_int("v", 1), pair_text("mapHash", "qm_" ++ qid), pair_int("gridDimension", dim), jsonout.json_pair("grid", grid), pair_int("walkableCount", wcount), pair_int("visibleWalkableCount", wcount), jsonout.json_pair("pathData", jsonout.json_list([jsonout.json_obj([jsonout.json_pair("path", path)])])), pair_int("overrideZoom", 0)])
 end
@@ -3287,17 +3346,80 @@ function build_quest_map_base(qid: text): Json
 end
 
 function progression_enemy_star(qid: text, row: integer): integer
-  intent: pick enemy star tier for built in story quests in progression mode
+  intent: pick enemy star tier for built in and story quests in progression mode
   if qid == "1.1.1" then if row <= 6 then 1 else 2 end
   else if qid == custom_story_qid() then if row <= 2 then 1 else 2 end
   else if qid == custom_story_act2_qid() or qid == custom_story_act3_qid() or qid == custom_story_standalone_qid() then 2
   else if qid == custom_story_motormaster_qid() then 3
+  else if starts_with(qid, "3.") then 3
+  else if starts_with(qid, "4.") then 4
+  else 5 end
+end
+
+function progression_enemy_rank_story(qid: text): integer
+  intent: pick enemy rank for act 3 and act 4 story missions in progression mode
+  if qid == "3.1.1" or qid == "3.1.2" or qid == "3.1.3" then 2
+  else if qid == "3.2.1" or qid == "3.2.2" or qid == "3.2.3" then 3
+  else if qid == "3.3.1" or qid == "3.3.2" or qid == "3.3.3" then 4
+  else if qid == "4.1.1" or qid == "4.1.2" then 2
+  else if qid == "4.1.3" or qid == "4.1.4" then 3
+  else if qid == "4.1.5" or qid == "4.1.6" or qid == "4.2.1" or qid == "4.2.2" then 4
   else 5 end
 end
 
 function progression_enemy_rank(qid: text): integer
-  intent: pick enemy rank for built in story quests in progression mode
-  if qid == custom_story_act3_qid() or qid == custom_story_standalone_qid() then 2 else 1 end
+  intent: pick enemy rank for built in and story quests in progression mode
+  if starts_with(qid, "3.") or starts_with(qid, "4.") then progression_enemy_rank_story(qid)
+  else if qid == custom_story_act3_qid() or qid == custom_story_standalone_qid() then 2
+  else 1 end
+end
+
+function story_act3_level(qid: text, r: integer, boss: boolean): integer
+  intent: pick enemy level for act 3 missions aligned with progression gold economy
+  if qid == "3.1.1" or qid == "3.1.2" then if boss then 15 else min(15, 9 + r) end
+  else if qid == "3.1.3" then if boss then 20 else min(20, 12 + r) end
+  else if qid == "3.2.1" or qid == "3.2.2" then if boss then 20 else min(20, 9 + r * 2) end
+  else if qid == "3.2.3" then if boss then 25 else min(25, 14 + r * 2) end
+  else if qid == "3.3.1" then if boss then 25 else min(25, 9 + r * 2) end
+  else if qid == "3.3.2" then if boss then 32 else min(32, 16 + r * 2) end
+  else if boss then 40 else min(40, 22 + r * 2) end
+end
+
+function story_act4_level(qid: text, r: integer, boss: boolean): integer
+  intent: pick enemy level for act 4 missions aligned with progression gold economy
+  if qid == "4.1.1" or qid == "4.1.2" then if boss then 20 else min(20, 14 + r) end
+  else if qid == "4.1.3" or qid == "4.1.4" then if boss then 30 else min(30, 14 + r * 2) end
+  else if qid == "4.1.5" or qid == "4.1.6" then if boss then 30 else min(30, 9 + r * 3) end
+  else if qid == "4.2.1" or qid == "4.2.2" then if boss then 40 else min(40, 24 + r * 2) end
+  else if qid == "4.2.3" or qid == "4.2.4" then if boss then 30 else min(30, 9 + r * 3) end
+  else if qid == "4.2.5" then if boss then 45 else min(45, 34 + r) end
+  else if boss then 50 else min(50, 39 + r) end
+end
+
+function progression_enemy_level_story(qid: text, row: integer, is_final_boss: boolean): integer
+  intent: dispatch act 3 or act 4 story enemy level lookup
+  if starts_with(qid, "3.") then story_act3_level(qid, max(1, row), is_final_boss)
+  else story_act4_level(qid, max(1, row), is_final_boss) end
+end
+
+function story_base_sig(qid: text): integer
+  intent: base signature awakening level for progression story non-boss enemies
+  if starts_with(qid, "3.1.") then 5
+  else if starts_with(qid, "3.2.") or starts_with(qid, "4.1.1") or starts_with(qid, "4.1.2") then 15
+  else if starts_with(qid, "3.3.") or starts_with(qid, "4.1.3") or starts_with(qid, "4.1.4") then 25
+  else if starts_with(qid, "4.1.") then 30
+  else if qid == "4.2.1" or qid == "4.2.2" then 35
+  else if qid == "4.2.3" or qid == "4.2.4" then 40
+  else if qid == "4.2.5" or qid == "4.2.6" then 50
+  else 0 end
+end
+
+function progression_enemy_sig(qid: text, is_final_boss: boolean): integer
+  intent: pick enemy signature awakening level (0 forged) with boss bump
+  if qid == "4.2.6" and is_final_boss then 80
+  else if qid == "2.4.1" and is_final_boss then 10
+  else if is_final_boss and (starts_with(qid, "3.") or starts_with(qid, "4.")) then story_base_sig(qid) + 10
+  else story_base_sig(qid) end
 end
 
 function progression_enemy_level_111(row: integer, is_final_boss: boolean): integer
@@ -3317,24 +3439,32 @@ function progression_enemy_level_act2(qid: text, row: integer, is_final_boss: bo
 end
 
 function progression_enemy_level(qid: text, row: integer, is_final_boss: boolean): integer
-  intent: pick enemy level for built in story quests in progression mode
+  intent: pick enemy level for built in and story quests in progression mode
   if qid == "1.1.1" then progression_enemy_level_111(row, is_final_boss)
+  else if starts_with(qid, "3.") or starts_with(qid, "4.") then progression_enemy_level_story(qid, row, is_final_boss)
   else if is_custom_story_qid(qid) then progression_enemy_level_act2(qid, row, is_final_boss)
   else enemy_level(is_final_boss) end
 end
 
 function progression_enemy_ai(qid: text, row: integer, is_final_boss: boolean): text
-  intent: pick enemy AI profile for built in story quests in progression mode
+  intent: pick enemy AI profile for built in and story quests in progression mode
   if qid == "1.1.1" then if row <= 6 then "Default" else "Hardish" end
   else if qid == custom_story_qid() or qid == custom_story_act2_qid() then if is_final_boss then "Hardish" else "Default" end
+  else if starts_with(qid, "3.") then if is_final_boss then "Harder" else "Hard" end
+  else if starts_with(qid, "4.") then "Harder"
   else enemy_ai_profile(is_final_boss) end
+end
+
+public function build_quest_enemy_full_sig(map_override: text, tod_index: integer, key: text, char_bid: text, is_final_boss: boolean, rk: integer, lvl: integer, sig: integer, ai: text): Json
+  intent: build a quest battle enemy with explicit blueprint id, rank, level, sig_lvl and AI profile
+  let selected_map: text = if map_override == "" then arena_level() else map_override end
+  let selected_tod: integer = if tod_index < 0 then arena_tod_index() else tod_index end
+  jsonout.json_obj([pair_text("key", char_bid), pair_text("character", char_bid), pair_text("entityType", "boss"), pair_text("parentEntityType", "boss"), pair_bool("isFinalBoss", is_final_boss), jsonout.json_pair("characters", jsonout.json_list([jsonout.json_text(char_bid)])), pair_int("rank", rk), pair_int("level", lvl), pair_int("sig_lvl", sig), pair_int("flvl", 0), pair_int("aiType", 0), pair_text("aiString", ai), pair_text("aiPer", enemy_ai_personality()), pair_text("mapOverride", selected_map), pair_int("todIndex", selected_tod)])
 end
 
 public function build_quest_enemy_full(map_override: text, tod_index: integer, key: text, char_bid: text, is_final_boss: boolean, rk: integer, lvl: integer, ai: text): Json
   intent: build a quest battle enemy with explicit blueprint id, rank, level and AI profile
-  let selected_map: text = if map_override == "" then arena_level() else map_override end
-  let selected_tod: integer = if tod_index < 0 then arena_tod_index() else tod_index end
-  jsonout.json_obj([pair_text("key", char_bid), pair_text("character", char_bid), pair_text("entityType", "boss"), pair_text("parentEntityType", "boss"), pair_bool("isFinalBoss", is_final_boss), jsonout.json_pair("characters", jsonout.json_list([jsonout.json_text(char_bid)])), pair_int("rank", rk), pair_int("level", lvl), pair_int("sig_lvl", 0), pair_int("flvl", 0), pair_int("aiType", 0), pair_text("aiString", ai), pair_text("aiPer", enemy_ai_personality()), pair_text("mapOverride", selected_map), pair_int("todIndex", selected_tod)])
+  build_quest_enemy_full_sig(map_override, tod_index, key, char_bid, is_final_boss, rk, lvl, 0, ai)
 end
 
 public function build_quest_enemy_custom(map_override: text, tod_index: integer, key: text, is_final_boss: boolean, custom_level: integer, custom_ai: text): Json
@@ -3349,11 +3479,7 @@ public function build_quest_enemy_for_node(qid: text, row: integer, map_override
   if is_museum_edition() or qid == challenge_qid() then
     build_quest_enemy_for(map_override, tod_index, key, is_final_boss)
   else
-    let st: integer = progression_enemy_star(qid, row)
-    let rk: integer = progression_enemy_rank(qid)
-    let lvl: integer = progression_enemy_level(qid, row, is_final_boss)
-    let ai: text = progression_enemy_ai(qid, row, is_final_boss)
-    build_quest_enemy_full(map_override, tod_index, key, star_bid(base_bid(key), st), is_final_boss, rk, lvl, ai)
+    build_quest_enemy_full_sig(map_override, tod_index, key, star_bid(base_bid(key), progression_enemy_star(qid, row)), is_final_boss, progression_enemy_rank(qid), progression_enemy_level(qid, row, is_final_boss), progression_enemy_sig(qid, is_final_boss), progression_enemy_ai(qid, row, is_final_boss))
   end
 end
 
@@ -3372,18 +3498,124 @@ public function local_uid(): text
   "1000000000001"
 end
 
+function hp_file(): text
+  intent: return path to persisted per-run quest hero and enemy hp file
+  path_join(state_folder(), ".fakeserver-hp")
+end
+
+public function reset_quest_hp(): nothing
+  intent: clear all saved per-run hero and enemy hp values for a fresh quest run
+  create_dir(state_folder())
+  write_file(hp_file(), "")
+end
+
+function hp_lines(): a list of text
+  intent: read non empty lines from the quest hp state file
+  mutable out: a list of text = []
+  if file_exists(hp_file()) then
+    for line in split(read_file(hp_file()), "\n") do
+      if trim(line) != "" then set out = append(out, trim(line)) end
+    end
+  end
+  out
+end
+
+function clamp_hp(v: decimal): decimal
+  intent: clamp a health fraction between 0.0 and 1.0
+  if v < 0.0 then 0.0 else if v > 1.0 then 1.0 else v end
+end
+
+public function quest_hero_hp(bid: text): decimal
+  intent: return saved hp fraction (0.0 to 1.0) for one player bot in the active quest run
+  mutable val: decimal = 1.0
+  for line in hp_lines() do
+    let f: a list of text = split(line, "|")
+    if unwrap_or(get(f, 0), "") == "T" and unwrap_or(get(f, 1), "") == bid then
+      set val = clamp_hp(unwrap_or(to_decimal(unwrap_or(get(f, 2), "1.0")), 1.0))
+    end
+  end
+  val
+end
+
+public function set_quest_hero_hp(bid: text, hp: decimal): nothing
+  intent: persist remaining hp fraction for one player bot in the active quest run
+  if bid != "" then
+    mutable out: a list of text = []
+    for line in hp_lines() do
+      let f: a list of text = split(line, "|")
+      if not (unwrap_or(get(f, 0), "") == "T" and unwrap_or(get(f, 1), "") == bid) then
+        set out = append(out, line)
+      end
+    end
+    set out = append(out, "T|" ++ bid ++ "|" ++ to_text(clamp_hp(hp)))
+    create_dir(state_folder())
+    write_file(hp_file(), join(out, "\n") ++ "\n")
+  end
+end
+
+public function quest_enemy_hp(qid: text, x: integer, y: integer): decimal
+  intent: return saved remaining hp fraction for a damaged enemy node in the active quest run
+  let pos_key: text = to_text(x) ++ "," ++ to_text(y)
+  mutable val: decimal = 1.0
+  for line in hp_lines() do
+    let f: a list of text = split(line, "|")
+    if unwrap_or(get(f, 0), "") == "E" and unwrap_or(get(f, 1), "") == qid and unwrap_or(get(f, 2), "") == pos_key then
+      set val = clamp_hp(unwrap_or(to_decimal(unwrap_or(get(f, 3), "1.0")), 1.0))
+    end
+  end
+  val
+end
+
+public function set_quest_enemy_hp(qid: text, x: integer, y: integer, hp: decimal): nothing
+  intent: persist or clear remaining hp fraction for one enemy node in the active quest run
+  let pos_key: text = to_text(x) ++ "," ++ to_text(y)
+  mutable out: a list of text = []
+  for line in hp_lines() do
+    let f: a list of text = split(line, "|")
+    if not (unwrap_or(get(f, 0), "") == "E" and unwrap_or(get(f, 1), "") == qid and unwrap_or(get(f, 2), "") == pos_key) then
+      set out = append(out, line)
+    end
+  end
+  if hp < 0.999 and hp > 0.0 then
+    set out = append(out, "E|" ++ qid ++ "|" ++ pos_key ++ "|" ++ to_text(clamp_hp(hp)))
+  end
+  create_dir(state_folder())
+  write_file(hp_file(), join(out, "\n") ++ "\n")
+end
+
 function quest_team(bids: a list of text): Json
-  intent: build
+  intent: build quest team entries with persisted per-run hp fractions
   mutable entries: a list of Pair = []
   let sig_lvl: integer = if is_museum_edition() then 100 else 0 end
   for bid in bids do
     let stats: Stats = base_stats(bid, 1, 1)
     let pi: integer = rating_for_sig(stats.hp, stats.atk, sig_lvl)
     let qsm: Json = bot_abilities_json(bid)
-    let hero: Json = jsonout.json_obj([pair_dec("hp", 1.0), pair_int("pi", pi), pair_int("sig_lvl", sig_lvl), jsonout.json_pair("stat_mods", qsm), jsonout.json_pair("sig_mods", jsonout.json_list([]))])
+    let hp_val: decimal = if is_museum_edition() then 1.0 else quest_hero_hp(bid) end
+    let hero: Json = jsonout.json_obj([pair_dec("hp", hp_val), pair_int("pi", pi), pair_int("sig_lvl", sig_lvl), jsonout.json_pair("stat_mods", qsm), jsonout.json_pair("sig_mods", jsonout.json_list([]))])
     set entries = append(entries, jsonout.json_pair(bid, hero))
   end
   jsonout.json_obj(entries)
+end
+
+function team_heroes_with_hp(heroes: Json, bids: a list of text): Json
+  intent: inject persisted quest hp fractions into each hero entry of an active team
+  mutable out: Json = heroes
+  for bid in bids do
+    if jsonout.obj_has(out, bid) then
+      let hp_val: decimal = if is_museum_edition() then 1.0 else quest_hero_hp(bid) end
+      set out = jsonout.obj_set(out, bid, jsonout.obj_set(jsonout.obj_get(out, bid), "hp", jsonout.json_dec(hp_val)))
+    end
+  end
+  out
+end
+
+public function quest_team_data_envelope(qid: text, bids: a list of text): Json
+  intent: build teamData in exact BCGManager.UpdateUserData shape matching raid.lbl
+  let base: Json = build_active_team(qid ++ "-0", bids)
+  let resolved: a list of text = resolve_team(bids)
+  let healed: Json = jsonout.obj_set(base, "heroes", team_heroes_with_hp(jsonout.obj_get(base, "heroes"), resolved))
+  jsonout.obj_set(healed, "updates", jsonout.json_obj([jsonout.json_pair("activeTeams", jsonout.json_list([healed]))]))
 end
 
 public function quest_team_json(bids: a list of text): Json
@@ -3528,29 +3760,33 @@ record MoveStep
   completed: boolean
 end
 
-function imported_battle_enemy(imp: Json, encounter: QuestEncounter): Json
-  intent: build battleEnemy for an imported story encounter node with star, rank and level overrides
+function imported_battle_enemy(qid: text, row: integer, imp: Json, encounter: QuestEncounter): Json
+  intent: build battleEnemy for an imported story encounter node aligned with progression difficulty curve
   let arena_name: text = story_text(imp, "arena", "chicago")
   let arena_tod: integer = story_int(imp, "arenaTod", 0)
-  let raw_lvl: integer = story_int(imp, "enemyLevel", 0)
-  let lvl: integer = if raw_lvl > 0 then raw_lvl else enemy_level(encounter.final_boss) end
   let raw_ai: text = story_text(imp, "aiProfile", "")
-  let ai: text = if raw_ai != "" then raw_ai else enemy_ai_profile(encounter.final_boss) end
-  let st: integer = if is_museum_edition() then 5 else story_int(imp, "enemyStar", 5) end
-  let rk: integer = story_int(imp, "enemyRank", 1)
-  build_quest_enemy_full(arena_name, arena_tod, encounter.key, star_bid(base_bid(encounter.key), st), encounter.final_boss, rk, lvl, ai)
+  let ai: text = if raw_ai != "" then raw_ai else progression_enemy_ai(qid, row, encounter.final_boss) end
+  if is_museum_edition() then
+    let raw_lvl: integer = story_int(imp, "enemyLevel", 0)
+    let lvl: integer = if raw_lvl > 0 then raw_lvl else enemy_level(encounter.final_boss) end
+    build_quest_enemy_full(arena_name, arena_tod, encounter.key, star_bid(base_bid(encounter.key), 5), encounter.final_boss, 1, lvl, ai)
+  else
+    build_quest_enemy_full_sig(arena_name, arena_tod, encounter.key, star_bid(base_bid(encounter.key), progression_enemy_star(qid, row)), encounter.final_boss, progression_enemy_rank(qid), progression_enemy_level(qid, row, encounter.final_boss), progression_enemy_sig(qid, encounter.final_boss), ai)
+  end
 end
 
 function movedir_battle_enemy(step: MoveStep, encounter: QuestEncounter): Json
-  intent: build battleEnemy matching imported node overrides when present
+  intent: build battleEnemy matching imported node overrides and persisted enemy hp
   let imp: Json = if is_imported_story(step.qid) then imported_encounter_node(step.qid, step.next_x, step.next_y) else jsonout.json_null() end
-  if not jsonout.is_null(imp) then
-    imported_battle_enemy(imp, encounter)
+  let raw_enemy: Json = if not jsonout.is_null(imp) then
+    imported_battle_enemy(step.qid, step.next_x, imp, encounter)
   else
     let battle_arena: BoardTerrain = if is_custom_story_qid(step.qid) then encounter_arena_for(step.qid, step.next_x, "chicago", 0) else encounter_arena_for(step.qid, step.next_x, "", -1) end
     let node_row: integer = if step.qid == custom_story_motormaster_qid() and step.next_x == 2 then step.next_y else step.next_x end
     build_quest_enemy_for_node(step.qid, node_row, battle_arena.theme, battle_arena.tod, encounter.key, encounter.final_boss)
   end
+  let e_hp: decimal = if is_museum_edition() then 1.0 else quest_enemy_hp(step.qid, step.next_x, step.next_y) end
+  if e_hp < 0.999 then jsonout.obj_set(jsonout.obj_set(raw_enemy, "hp", jsonout.json_dec(e_hp)), "health", jsonout.json_dec(e_hp)) else raw_enemy end
 end
 
 function movedir_results(step: MoveStep): a list of Json

@@ -50,7 +50,7 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
     private static final String PAYLOAD_PREFIX = "assets/tftf_payload/";
     private static final String EXPECTED_READY = "9";
     private static final String EXPECTED_REV = "920shaders-v34-skill-bridge-and-p0-fixes";
-    private static final String EXPECTED_SERVER_REV = "v34-skill-bridge-and-p0-fixes";
+    private static final String EXPECTED_SERVER_REV = "v46-include-server-json";
     private static final String EXPECTED_WAD = "asset_cache/odr/EAC011835656A43F907C26C42789C06A0C8B7EB8.wad";
 
     protected UnityPlayer mUnityPlayer; // don't change the name of this variable; referenced from native code
@@ -383,9 +383,22 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
                         writeTextFile(new File(f, "slot_name.txt"), nm);
                         curProgId[0] = id;
                         curProgName[0] = nm;
+                        saveActiveProfile(id, "progression", nm);
                         if (mLauncherView != null)
                         {
                             mLauncherView.setAutoLaunchTarget(false, id, "当前: " + nm + " (" + id + ")");
+                            List<File> curSlots = listProgressionSlots();
+                            String[] ids = new String[curSlots.size()];
+                            String[] labels = new String[curSlots.size()];
+                            for (int s = 0; s < curSlots.size(); s++)
+                            {
+                                File sd = curSlots.get(s);
+                                String sid = sd.getName();
+                                String sn = readTextFile(new File(sd, "slot_name.txt"));
+                                ids[s] = sid;
+                                labels[s] = sn.isEmpty() ? ("prog_main".equals(sid) ? "主号" : sid) : sn;
+                            }
+                            mLauncherView.setAvailableProfiles(ids, labels);
                         }
                         break;
                     }
@@ -405,6 +418,35 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
                 if (mLauncherView != null)
                 {
                     mLauncherView.setAutoLaunchTarget("museum".equals(lastEd), pid, "当前: " + nm + " (" + pid + ")");
+                    List<File> curSlots = listProgressionSlots();
+                    String[] ids = new String[curSlots.size()];
+                    String[] labels = new String[curSlots.size()];
+                    for (int s = 0; s < curSlots.size(); s++)
+                    {
+                        File sd = curSlots.get(s);
+                        String sid = sd.getName();
+                        String sn = readTextFile(new File(sd, "slot_name.txt"));
+                        ids[s] = sid;
+                        labels[s] = sn.isEmpty() ? ("prog_main".equals(sid) ? "主号" : sid) : sn;
+                    }
+                    mLauncherView.setAvailableProfiles(ids, labels);
+                }
+            }
+
+            @Override
+            public void onSwitchAccount(String profileId)
+            {
+                if (profileId == null || !profileId.startsWith("prog_")) return;
+                File slotDir = new File(getProfilesRoot(), profileId);
+                if (!slotDir.exists()) return;
+                String sn = readTextFile(new File(slotDir, "slot_name.txt"));
+                if (sn.isEmpty()) sn = "prog_main".equals(profileId) ? "主号" : profileId;
+                curProgId[0] = profileId;
+                curProgName[0] = sn;
+                saveActiveProfile(profileId, "progression", sn);
+                if (mLauncherView != null)
+                {
+                    mLauncherView.setAutoLaunchTarget(false, profileId, "当前: " + sn + " (" + profileId + ")");
                 }
             }
 
@@ -442,6 +484,18 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
 
         String badge = "当前: " + curProgName[0] + " (" + curProgId[0] + ")";
         mLauncherView.setAutoLaunchTarget("museum".equals(lastEd), curProgId[0], badge);
+        List<File> initSlots = listProgressionSlots();
+        String[] initIds = new String[initSlots.size()];
+        String[] initLabels = new String[initSlots.size()];
+        for (int s = 0; s < initSlots.size(); s++)
+        {
+            File sd = initSlots.get(s);
+            String sid = sd.getName();
+            String sn = readTextFile(new File(sd, "slot_name.txt"));
+            initIds[s] = sid;
+            initLabels[s] = sn.isEmpty() ? ("prog_main".equals(sid) ? "主号" : sid) : sn;
+        }
+        mLauncherView.setAvailableProfiles(initIds, initLabels);
         setContentView(mLauncherView);
         mLauncherView.startAutoCountdown(5);
     }

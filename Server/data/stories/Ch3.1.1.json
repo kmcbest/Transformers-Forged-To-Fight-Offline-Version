@@ -9,12 +9,18 @@
   "description": "警车与千斤顶破解了红蜘蛛装置的信号来源，带队深入五面怪与震荡波掌控的古老矿坑。突破狂暴的霸天虎与机器恐龙防线，新昆特莎扭曲跨宇宙战士心智的真相即将揭晓。",
   "portraitImage": "shockwave_gs",
   "board": {
-    "dim": 5,
+    "dim": 6,
     "theme": "primordial",
     "todIndex": 3,
-    "arenaPool": ["mine", "karnak"],
+    "arenaPool": [
+      "mine",
+      "karnak"
+    ],
     "sceneryStyle": "auto",
-    "start": {"x": 0, "y": 2}
+    "start": {
+      "x": 0,
+      "y": 2
+    }
   },
   "tiles": [
     {
@@ -23,26 +29,38 @@
       "type": "start",
       "lab": "起点：矿脉入口",
       "links": [
-        {"x": 1, "y": 2}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 4
+        }
       ]
     },
     {
       "x": 1,
-      "y": 2,
+      "y": 1,
       "type": "encounter",
       "lab": "外围哨卡：鲨鱼精巡逻队",
       "boss": "sharkticon_gs_tech",
       "isFinalBoss": false,
-      "enemyLevel": 38,
+      "enemyLevel": 47,
       "aiProfile": "Hardish",
       "arena": "mine",
       "arenaTod": 0,
       "dialogue": "dlg_3_1_1_intro",
       "dialoguePE": "",
       "links": [
-        {"x": 0, "y": 2},
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3}
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
       ]
     },
     {
@@ -52,56 +70,169 @@
       "lab": "左路：失控的叛变者",
       "boss": "tantrum_gs_kabam",
       "isFinalBoss": false,
-      "enemyLevel": 42,
+      "enemyLevel": 51,
       "aiProfile": "Hardish",
       "arena": "mine",
       "arenaTod": 1,
       "dialogue": "dlg_3_1_1_left",
       "dialoguePE": "",
       "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 2}
-      ]
-    },
-    {
-      "x": 2,
-      "y": 3,
-      "type": "encounter",
-      "lab": "右路：鲨鱼精爆破卫队",
-      "boss": "sharkticon_gs_demolition",
-      "isFinalBoss": false,
-      "enemyLevel": 41,
-      "aiProfile": "Hardish",
-      "arena": "mine",
-      "arenaTod": 2,
-      "dialogue": "",
-      "dialoguePE": "",
-      "links": [
-        {"x": 1, "y": 2},
-        {"x": 3, "y": 2}
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
       ]
     },
     {
       "x": 3,
-      "y": 2,
+      "y": 1,
       "type": "encounter",
       "lab": "矿坑深处：暴走的机器恐龙",
       "boss": "grimlock_gs_mp08",
       "isFinalBoss": false,
-      "enemyLevel": 45,
+      "enemyLevel": 56,
       "aiProfile": "Hard",
       "arena": "karnak",
       "arenaTod": 1,
       "dialogue": "dlg_3_1_1_grimlock",
       "dialoguePE": "",
       "links": [
-        {"x": 2, "y": 1},
-        {"x": 2, "y": 3},
-        {"x": 4, "y": 2}
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
       ]
     },
     {
       "x": 4,
+      "y": 1,
+      "type": "encounter",
+      "lab": "中路突破·守卫3",
+      "boss": "tantrum_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 60,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫1",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 47,
+      "aiProfile": "Normal",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫2",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 51,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫3",
+      "boss": "grimlock_gs_mp08",
+      "isFinalBoss": false,
+      "enemyLevel": 56,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 3,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "type": "encounter",
+      "lab": "中路突破·守卫4",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 60,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 5,
       "y": 2,
       "type": "encounter",
       "lab": "最终对决：震荡波的共振核心",
@@ -114,7 +245,14 @@
       "dialogue": "dlg_3_1_1_boss_pre",
       "dialoguePE": "dlg_3_1_1_boss_post",
       "links": [
-        {"x": 3, "y": 2}
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
       ]
     }
   ],

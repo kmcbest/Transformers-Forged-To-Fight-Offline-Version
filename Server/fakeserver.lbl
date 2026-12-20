@@ -29,6 +29,8 @@ record ServerState
   positions: a list of Position
   active_qid: text
   completed_quests: a list of text
+  mastered_quests: a list of text
+  explored: a list of text
 end
 
 record Roster
@@ -147,15 +149,14 @@ end
 
 function initial_inventory_count(name: text): integer
   intent: return the initial offline grant for a consumable
-  if name == "repair_kit" then return 999 end
-  if name == "team_repair_kit" then return 1 end
-  if name == "revive_kit" then return 1 end
+  if name == "repair_kit" then return 5 end
+  if name == "team_repair_kit" then return 2 end
+  if name == "revive_kit" then return 2 end
   0
 end
 
 function inventory_count(name: text): integer
   intent: read a saved consumable count or its initial grant
-  if name == "repair_kit" then return 999 end
   if not file_exists(inventory_file()) then
     initial_inventory_count(name)
   else
@@ -269,15 +270,102 @@ function add_player_gold(delta: integer): integer
   gamedata.add_player_gold(delta)
 end
 
-function gold_award_for(qid: text, is_final_boss: boolean, won: boolean): integer
-  intent: gold earned for one finished fight scaled by quest xp reward
-  if not won then 0 else max(300, xp_award_for(qid, is_final_boss, true) * 4) end
+function gold_award_for_drops(qid: text, is_final_boss: boolean, won: boolean, drops: a list of text, is_repeat: boolean): integer
+  intent: gold earned for one finished fight aligned to 1.25x dropped ore feed gold (40 pct on repeat)
+  if not won then return 0 end
+  let legacy: integer = max(300, xp_award_for(qid, is_final_boss, true) * 4)
+  let feed_g: integer = upgrades.ore_feed_gold_total(drops)
+  let aligned: integer = max(legacy, (feed_g * 5) / 4)
+  if is_repeat then max(120, (aligned * 2) / 5) else aligned end
 end
 
-function award_fight_gold_for(qid: text, is_final_boss: boolean, outcome: text): a list of Json
-  intent: add fight gold reward and return ResourcesManager sc update async
-  if uppercase(outcome) != "WON" then return [] end
-  let after: integer = add_player_gold(gold_award_for(qid, is_final_boss, true))
+function first_clear_bonus_gold(qid: text): integer
+  intent: compute one-time first clear and exploration completion bonus gold for a quest
+  let cfg: Json = if qid != "" then gamedata.quest_reward_config(qid) else jsonout.json_obj([]) end
+  let ore_t: integer = if jsonout.obj_has(cfg, "oreTierMax") then jsonout.as_int(jsonout.obj_get(cfg, "oreTierMax")) else 2 end
+  let ore_c: integer = if jsonout.obj_has(cfg, "oreCount") then jsonout.as_int(jsonout.obj_get(cfg, "oreCount")) else 4 end
+  let low_t: integer = max(1, ore_t - 1)
+  let est_feed: integer = (ore_c * gamedata.ore_feed_gold("generic", low_t) + gamedata.ore_feed_gold("generic", ore_t)) * 3
+  max(1000, est_feed / 5)
+end
+
+function milestone_crystal_token(code: text): text
+  intent: map custom_stories_index milestoneCrystal code to gacha box token
+  if starts_with(code, "premium_") then "crystal_premium_bot"
+  else if starts_with(code, "3star_") then "crystal_3star_bot"
+  else if starts_with(code, "4star_") then "crystal_4star_bot"
+  else if starts_with(code, "5star_") then "crystal_5star_bot"
+  else "" end
+end
+
+function milestone_crystal_qty(code: text): integer
+  intent: parse quantity suffix from milestoneCrystal code like premium_3 or 5star_1
+  let parts: a list of text = split(code, "_")
+  max(1, unwrap_or(to_integer(unwrap_or(get(parts, 1), "1")), 1))
+end
+
+function grant_token_msg(tok: text, qty: integer): Json
+  intent: add qty crystal tokens and return one GachaManager token async message
+  let next_tok: integer = gacha.token_count(tok) + qty
+  gacha.set_token_count(tok, next_tok)
+  gacha_change_async("token", tok, next_tok)
+end
+
+function act_qids_for_prefix(prefix: text): a list of text
+  intent: list all progression story quest ids sharing one act prefix like 2. 3. or 4.
+  mutable out: a list of text = []
+  for qid in gamedata.story_progression_order() do
+    if starts_with(qid, prefix) then set out = append(out, qid) end
+  end
+  out
+end
+
+function all_in_list(targets: a list of text, done: a list of text): boolean
+  intent: check whether every target quest id appears in done
+  if length(targets) == 0 then return false end
+  mutable ok: boolean = true
+  for t in targets do
+    if not contains(done, t) then set ok = false end
+  end
+  ok
+end
+
+function act_prefix_of(qid: text): text
+  intent: return act prefix (2., 3. or 4.) for a story quest id
+  if starts_with(qid, "2.") then "2." else if starts_with(qid, "3.") then "3." else if starts_with(qid, "4.") then "4." else "" end
+end
+
+function award_story_crystals(qid: text, was_completed: boolean, was_mastered: boolean, now_mastered: boolean): a list of Json
+  intent: grant 2-4star per mission clear, 3star per act clear, 4star on Act4 clear, 5star on Act4 full exploration
+  let state: ServerState = load_state()
+  mutable msgs: a list of Json = []
+  if not was_completed then
+    set msgs = append(msgs, grant_token_msg("crystal_premium_bot", 1))
+  end
+  let prefix: text = act_prefix_of(qid)
+  let act_qids: a list of text = if prefix != "" then act_qids_for_prefix(prefix) else [] end
+  let next_comp: a list of text = if contains(state.completed_quests, qid) then state.completed_quests else append(state.completed_quests, qid) end
+  let act_just_cleared: boolean = not was_completed and length(act_qids) > 0 and all_in_list(act_qids, next_comp)
+  if act_just_cleared then
+    let tok: text = if prefix == "4." then "crystal_4star_bot" else "crystal_3star_bot" end
+    set msgs = append(msgs, grant_token_msg(tok, 1))
+  end
+  let next_mast: a list of text = if now_mastered and not contains(state.mastered_quests, qid) then append(state.mastered_quests, qid) else state.mastered_quests end
+  if prefix == "4." and now_mastered and not was_mastered and all_in_list(act_qids, next_mast) then
+    set msgs = append(msgs, grant_token_msg("crystal_5star_bot", 1))
+  end
+  msgs
+end
+
+function gold_award_for(qid: text, is_final_boss: boolean, won: boolean): integer
+  intent: gold earned for one finished fight scaled by quest xp reward
+  gold_award_for_drops(qid, is_final_boss, won, [], false)
+end
+
+function award_fight_gold_amount(amount: integer): a list of Json
+  intent: add fight or bonus gold reward and return ResourcesManager sc update async
+  if amount <= 0 then return [] end
+  let after: integer = add_player_gold(amount)
   let balance: Json = jsonout.json_obj([pair_text("resource", "sc"), pair_int("balance", after), pair_int("max", 999999999)])
   [jsonout.json_obj([pair_text("component", "ResourcesManager"), pair_text("channel", ""), pair_text("message", "update"), jsonout.json_pair("payload", jsonout.json_list([balance]))])]
 end
@@ -330,18 +418,18 @@ function account_data_response(path: text): text
 end
 
 function update_inventory_count(name: text, delta: integer): nothing
-  intent: persist consumable use while keeping repair kits renewable
+  intent: persist consumable count changes without going below zero
   create_dir(log_dir())
-  let repair: integer = 999
-  let team: integer = inventory_count("team_repair_kit") + if name == "team_repair_kit" then delta else 0 end
-  let revive: integer = inventory_count("revive_kit") + if name == "revive_kit" then delta else 0 end
+  let repair: integer = max(0, inventory_count("repair_kit") + if name == "repair_kit" then delta else 0 end)
+  let team: integer = max(0, inventory_count("team_repair_kit") + if name == "team_repair_kit" then delta else 0 end)
+  let revive: integer = max(0, inventory_count("revive_kit") + if name == "revive_kit" then delta else 0 end)
   write_file(inventory_file(), "repair_kit|" ++ to_text(repair) ++ "\nteam_repair_kit|" ++ to_text(team) ++ "\nrevive_kit|" ++ to_text(revive) ++ "\n")
 end
 
 function inventory_json(): Json
   intent: return persisted item counts and level gated alliance entitlements
   let unlocked: integer = if not gamedata.is_museum_edition() and level_for_xp(player_xp()) >= ave_join_level() then 1 else 0 end
-  jsonout.json_obj([pair_int("repair_kit", inventory_count("repair_kit")), pair_int("team_repair_kit", inventory_count("team_repair_kit")), pair_int("revive_kit", inventory_count("revive_kit")), pair_int("alliance_join_entitlement", unlocked), pair_int("alliance_creation_entitlement", unlocked)])
+  jsonout.json_obj([pair_int("repair_kit", inventory_count("repair_kit")), pair_int("team_repair_kit", inventory_count("team_repair_kit")), pair_int("revive_kit", inventory_count("revive_kit")), pair_int("generic_bot_chip", gamedata.pvp_cur()), pair_int("alliance_join_entitlement", unlocked), pair_int("alliance_creation_entitlement", unlocked)])
 end
 
 function inventory_response(): text
@@ -393,12 +481,56 @@ function merge_completed_quests(raw: text, existing: a list of text): a list of 
   out
 end
 
+function merge_explored_entry(existing: a list of text, qid: text, raw_pts: text): a list of text
+  intent: merge semicolon-separated explored coordinates for one quest id without duplicates
+  mutable pts: a list of text = []
+  mutable others: a list of text = []
+  for entry in existing do
+    let parts: a list of text = split(entry, "|")
+    if unwrap_or(get(parts, 0), "") == qid then
+      let old_raw: text = unwrap_or(get(parts, 1), "")
+      if old_raw != "" then set pts = split(old_raw, ";") end
+    else
+      set others = append(others, entry)
+    end
+  end
+  for p in split(raw_pts, ";") do
+    if p != "" and not contains(pts, p) then set pts = append(pts, p) end
+  end
+  if length(pts) > 0 then append(others, qid ++ "|" ++ join(pts, ";")) else others end
+end
+
+function explored_pts_for(explored: a list of text, qid: text): a list of text
+  intent: return persistent explored coordinate keys for one quest id
+  mutable out: a list of text = []
+  for entry in explored do
+    let parts: a list of text = split(entry, "|")
+    if unwrap_or(get(parts, 0), "") == qid then
+      let raw: text = unwrap_or(get(parts, 1), "")
+      if raw != "" then set out = split(raw, ";") end
+    end
+  end
+  out
+end
+
+function quest_encounter_target(qid: text): integer
+  intent: return total distinct encounter tiles required for 100 percent quest exploration
+  max(1, gamedata.quest_walkable_count(qid) - 1)
+end
+
+function state_with_quests(state: ServerState, team: a list of text, positions: a list of Position, active_qid: text, completed: a list of text): ServerState
+  intent: construct ServerState preserving mastered_quests and explored progress
+  ServerState { team: team, positions: positions, active_qid: active_qid, completed_quests: completed, mastered_quests: state.mastered_quests, explored: state.explored }
+end
+
 function state_from_lines(lines: a list of text): ServerState
-  intent: rebuild the saved squad, quest positions and completed quests from the state file lines
+  intent: rebuild the saved squad, quest positions, completed, mastered and explored state from lines
   mutable team: a list of text = []
   mutable positions: a list of Position = []
   mutable active_qid: text = ""
   mutable completed_quests: a list of text = []
+  mutable mastered_quests: a list of text = []
+  mutable explored: a list of text = []
   for line in lines do
     let fields: a list of text = split(line, "|")
     let kind: text = unwrap_or(get(fields, 0), "")
@@ -406,15 +538,17 @@ function state_from_lines(lines: a list of text): ServerState
     if kind == "S" and val != "" then set team = split(val, ",")
     else if kind == "A" then set active_qid = val
     else if kind == "C" and val != "" then set completed_quests = merge_completed_quests(val, completed_quests)
+    else if kind == "M" and val != "" then set mastered_quests = merge_completed_quests(val, mastered_quests)
+    else if kind == "E" and val != "" then set explored = merge_explored_entry(explored, val, unwrap_or(get(fields, 2), ""))
     else if kind == "Q" and parse_position(fields).qid != "" then set positions = append(positions, parse_position(fields)) end
   end
-  ServerState { team: team, positions: positions, active_qid: active_qid, completed_quests: completed_quests }
+  ServerState { team: team, positions: positions, active_qid: active_qid, completed_quests: completed_quests, mastered_quests: mastered_quests, explored: explored }
 end
 
 function load_state(): ServerState
-  intent: get the saved squad, quest positions and completed quests or an empty state
+  intent: get the saved squad, quest positions and exploration state or an empty state
   if not file_exists(state_file()) then
-    ServerState { team: [], positions: [], active_qid: "", completed_quests: [] }
+    ServerState { team: [], positions: [], active_qid: "", completed_quests: [], mastered_quests: [], explored: [] }
   else
     state_from_lines(split(read_file(state_file()), "\n"))
   end
@@ -426,6 +560,10 @@ function save_state(state: ServerState): nothing
   mutable lines: a list of text = ["S|" ++ join(state.team, ",")]
   if state.active_qid != "" then set lines = append(lines, "A|" ++ state.active_qid) end
   if length(state.completed_quests) > 0 then set lines = append(lines, "C|" ++ join(state.completed_quests, ",")) end
+  if length(state.mastered_quests) > 0 then set lines = append(lines, "M|" ++ join(state.mastered_quests, ",")) end
+  for ex in state.explored do
+    set lines = append(lines, "E|" ++ ex)
+  end
   for position in state.positions do
     set lines = append(lines, "Q|" ++ position.qid ++ "|" ++ to_text(position.x) ++ "|" ++ to_text(position.y) ++ "|1|" ++ if position.pending then "1" else "0" end ++ "|" ++ if position.completed then "1" else "0" end ++ "|" ++ join(position.cleared, ";"))
   end
@@ -471,7 +609,7 @@ end
 public function reset_saved_team(): nothing
   intent: reset saved quest and raid squads
   let state: ServerState = load_state()
-  save_state(ServerState { team: [], positions: state.positions, active_qid: state.active_qid, completed_quests: state.completed_quests })
+  save_state(state_with_quests(state, [], state.positions, state.active_qid, state.completed_quests))
   if file_exists(quest_team_file()) then write_file(quest_team_file(), "") end
   if file_exists(raid_team_file()) then write_file(raid_team_file(), "") end
 end
@@ -494,7 +632,7 @@ end
 public function reset_quest_positions(): nothing
   intent: reset
   let state: ServerState = load_state()
-  save_state(ServerState { team: state.team, positions: [], active_qid: "", completed_quests: [] })
+  save_state(ServerState { team: state.team, positions: [], active_qid: "", completed_quests: [], mastered_quests: [], explored: [] })
 end
 
 function set_saved_team(team: a list of text): nothing
@@ -504,7 +642,7 @@ function set_saved_team(team: a list of text): nothing
   let resolved: a list of text = gamedata.resolve_team(team)
   if length(team) > 0 and resolved == team then
   let state: ServerState = load_state()
-  save_state(ServerState { team: resolved, positions: state.positions, active_qid: state.active_qid, completed_quests: state.completed_quests })
+  save_state(state_with_quests(state, resolved, state.positions, state.active_qid, state.completed_quests))
 end
 end
 
@@ -550,7 +688,7 @@ function set_position(position: Position): nothing
     end
   end
   if not replaced then set positions = append(positions, position) end
-  save_state(ServerState { team: state.team, positions: positions, active_qid: state.active_qid, completed_quests: state.completed_quests })
+  save_state(state_with_quests(state, state.team, positions, state.active_qid, state.completed_quests))
 end
 
 function clear_position(qid: text): nothing
@@ -563,14 +701,14 @@ function clear_position(qid: text): nothing
     end
   end
   let next_active: text = if state.active_qid == qid then "" else state.active_qid end
-  save_state(ServerState { team: state.team, positions: positions, active_qid: next_active, completed_quests: state.completed_quests })
+  save_state(state_with_quests(state, state.team, positions, next_active, state.completed_quests))
 end
 
 function activate_quest(qid: text): nothing
   intent: persist the quest selected by the most recent supported begin or move
   if not supported_quest_qid(qid) then return end
   let state: ServerState = load_state()
-  save_state(ServerState { team: state.team, positions: state.positions, active_qid: qid, completed_quests: state.completed_quests })
+  save_state(state_with_quests(state, state.team, state.positions, qid, state.completed_quests))
 end
 
 function supported_quest_qid(qid: text): boolean
@@ -1451,14 +1589,20 @@ function query_has_gamestore(path: text): boolean
   found
 end
 
+function shard_cost_for_token(tok: text): integer
+  intent: return crystal shard exchange cost per token (2000 for 3/4star, 10000 for 5star -> 20 awakenings each)
+  if tok == "crystal_5star_bot" then 10000 else 2000 end
+end
+
 function gacha_shard_store_item(tok: text, label: text): text
-  intent: encode one gamestore gacha item converting 2000 fragments to 1 crystal token
-  "\{\"n\":\"" ++ tok ++ "\",\"t\":\"" ++ label ++ "\",\"d\":\"集齐 2000 碎片兑换 1 颗水晶。\",\"r\":[\{\"t\":\"gs\",\"n\":\"" ++ tok ++ "\",\"q\":1\}],\"p\":[\{\"version_id\":\"offline-1\",\"si\":\"gacha\",\"pi\":\"shard_" ++ tok ++ "\",\"b\":[\{\"t\":\"gf\",\"n\":\"" ++ tok ++ "\",\"q\":2000\}]\}]\}"
+  intent: encode one gamestore gacha item converting 20 awakenings worth of fragments to 1 crystal token
+  let unit_cost: integer = shard_cost_for_token(tok)
+  "\{\"n\":\"" ++ tok ++ "\",\"t\":\"" ++ label ++ "\",\"d\":\"集齐 " ++ to_text(unit_cost) ++ " 碎片兑换 1 颗水晶。\",\"r\":[\{\"t\":\"gs\",\"n\":\"" ++ tok ++ "\",\"q\":1\}],\"p\":[\{\"version_id\":\"offline-1\",\"si\":\"gacha\",\"pi\":\"shard_" ++ tok ++ "\",\"b\":[\{\"t\":\"gf\",\"n\":\"" ++ tok ++ "\",\"q\":" ++ to_text(unit_cost) ++ "\}]\}]\}"
 end
 
 function gamestore_data(): Json
   intent: create the locally owned heal/revive consumable and shard exchange catalog
-  let cons: text = "\{\"n\":\"repair_kit\",\"t\":\"Repair Kit\",\"d\":\"Restores 30% health to one bot. Free and replenished after use.\",\"r\":[\{\"t\":\"hth\",\"q\":30\}],\"use_pve\":true\},\{\"n\":\"team_repair_kit\",\"t\":\"Team Repair Kit\",\"d\":\"Restores 20% health to your team.\",\"r\":[\{\"t\":\"hth\",\"q\":20\}],\"use_pve\":true\},\{\"n\":\"revive_kit\",\"t\":\"Revive\",\"d\":\"Revives a bot at 50% health.\",\"r\":[\{\"t\":\"rvv\",\"q\":50\}],\"use_pve\":true\}"
+  let cons: text = "\{\"n\":\"repair_kit\",\"t\":\"修复套件\",\"d\":\"为一名机器人恢复 30% 生命值。\",\"i\":\"redeemers/icon_Repair_T2\",\"r\":[\{\"t\":\"hth\",\"q\":30\}],\"use_pve\":true\},\{\"n\":\"team_repair_kit\",\"t\":\"小队修复套件\",\"d\":\"为全队机器人恢复 20% 生命值。\",\"i\":\"redeemers/icon_RepairGroup_T2\",\"r\":[\{\"t\":\"hth\",\"q\":20\}],\"use_pve\":true\},\{\"n\":\"revive_kit\",\"t\":\"复活套件\",\"d\":\"以 50% 生命值复活一名被击倒的机器人。\",\"i\":\"redeemers/icon_Revive_T2\",\"r\":[\{\"t\":\"rvv\",\"q\":50\}],\"use_pve\":true\},\{\"n\":\"generic_bot_chip\",\"t\":\"机器人货币\",\"d\":\"开启重复机器人水晶获得，可用于兑换精选机器人。\",\"i\":\"redeemers/generic_bot_chip\",\"r\":[\{\"t\":\"res\",\"n\":\"generic_bot_chip\",\"q\":1\}]\}"
   let gacha_items: text = if gamedata.is_museum_edition() then "" else ",\"gacha\":[" ++ gacha_shard_store_item("crystal_3star_bot", "3星机器人水晶") ++ "," ++ gacha_shard_store_item("crystal_4star_bot", "4星机器人水晶") ++ "," ++ gacha_shard_store_item("crystal_5star_bot", "5星机器人水晶") ++ "]" end
   jsonout.parse_json("\{\"version_id\":\"offline-1\",\"cdn\":\"\",\"tags\":[],\"curves\":[],\"items\":\{\"consumable\":[" ++ cons ++ "]" ++ gacha_items ++ "\},\"setIdMap\":\{\}\}")
 end
@@ -1478,8 +1622,8 @@ function gacha_change_async(msg: text, tok: text, count: integer): Json
 end
 
 function buy_shard_crystal_result(tok: text, qty: integer): text
-  intent: spend 2000 shards per crystal and grant crystal tokens with GachaManager async updates
-  let cost: integer = 2000 * qty
+  intent: spend 2000 (3/4star) or 10000 (5star) shards per crystal and grant crystal tokens with GachaManager async updates
+  let cost: integer = shard_cost_for_token(tok) * qty
   if gacha.fragment_count(tok) < cost then return "\{\"error\":\"nsf\",\"result\":null\}" end
   let next_frag: integer = gacha.add_fragment_count(tok, -cost)
   let next_tok: integer = gacha.token_count(tok) + qty
@@ -1530,14 +1674,34 @@ function game_store_use_valid(entries: a list of Json, item: text, bid: text): b
   not (item == "" or quantity <= 0 or quantity > 999 or not consistent or (bid == "" and item != "team_repair_kit") or (item == "revive_kit" and quantity != 1))
 end
 
-function game_store_use_result(item: text, quantity: integer, quest_use: boolean): text
-  intent: spend the consumables and encode the redeemer plus the inventory update
+function apply_consumable_heal(item: text, bid: text, quantity: integer): nothing
+  intent: apply repair, team repair or revive healing directly to persisted quest hero hp
+  if not gamedata.is_museum_edition() then
+    if item == "revive_kit" then
+      gamedata.set_quest_hero_hp(bid, 0.50)
+    else if item == "repair_kit" then
+      let cur: decimal = gamedata.quest_hero_hp(bid)
+      if cur > 0.0 then gamedata.set_quest_hero_hp(bid, min(1.0, cur + 0.30 * to_decimal(quantity))) end
+    else if item == "team_repair_kit" then
+      for member in get_saved_team() do
+        let cur: decimal = gamedata.quest_hero_hp(member)
+        if cur > 0.0 then gamedata.set_quest_hero_hp(member, min(1.0, cur + 0.20 * to_decimal(quantity))) end
+      end
+    end
+  end
+end
+
+function game_store_use_result(item: text, bid: text, quantity: integer, quest_use: boolean): text
+  intent: spend the consumables, heal persisted quest hp and push both inventory and activeTeam hp updates
   update_inventory_count(item, -quantity)
+  apply_consumable_heal(item, bid, quantity)
   let redeemer: Json = game_store_redeemer(item)
   let total: Json = jsonout.obj_set(redeemer, "q", jsonout.json_int(json_int_or(redeemer, "q", 0) * quantity))
   let result: Json = jsonout.json_obj(concat(if quest_use then [pair_bool("success", true), pair_int("usedConsumableCount", quantity)] else [] end, [jsonout.json_pair("redeemers", jsonout.json_list([total]))]))
   let inventory_update: Json = jsonout.json_obj([pair_text("component", "InventoryManager"), pair_text("channel", ""), pair_text("message", "update"), jsonout.json_pair("payload", jsonout.json_list([jsonout.json_obj([pair_text("item", item), pair_int("quantity", inventory_count(item))])]))])
-  jsonout.encode_compact(jsonout.json_obj([jsonout.json_pair("error", jsonout.json_null()), jsonout.json_pair("result", result), jsonout.json_pair("async", jsonout.json_list([inventory_update]))]))
+  let active_qid: text = load_state().active_qid
+  let async_list: a list of Json = if active_qid != "" then [inventory_update, jsonout.json_obj([pair_text("component", "BCGManager"), pair_text("channel", ""), pair_text("message", "update"), jsonout.json_pair("payload", gamedata.quest_team_data_envelope(active_qid, get_saved_team()))])] else [inventory_update] end
+  jsonout.encode_compact(jsonout.json_obj([jsonout.json_pair("error", jsonout.json_null()), jsonout.json_pair("result", result), jsonout.json_pair("async", jsonout.json_list(async_list))]))
 end
 
 function use_game_store_response(btxt: text, quest_use: boolean): text
@@ -1551,7 +1715,7 @@ function use_game_store_response(btxt: text, quest_use: boolean): text
   let quantity: integer = length(entries)
   if not game_store_use_valid(entries, item, bid) then "\{\"error\":\"invalid\",\"result\":null}"
   else if inventory_count(item) < quantity then "\{\"error\":\"nsf\",\"result\":null}"
-  else game_store_use_result(item, quantity, quest_use)
+  else game_store_use_result(item, bid, quantity, quest_use)
   end
 end
 
@@ -2432,6 +2596,7 @@ function begin_position(qid: text): Position
   let begin_y: integer = if preserve_progress then previous.y else gamedata.quest_start_y_for(qid) end
   let cleared_list: a list of text = if preserve_progress then previous.cleared else [] end
   let begun: Position = Position { qid: qid, x: begin_x, y: begin_y, pending: previous.pending and preserve_progress, completed: previous.completed and preserve_progress, cleared: cleared_list }
+  if not preserve_progress then gamedata.reset_quest_hp() end
   set_position(begun)
   activate_quest(qid)
   begun
@@ -2514,22 +2679,26 @@ function position_after_win(position: Position, effective_qid: text): Position
   Position { qid: position.qid, x: position.x, y: position.y, pending: if clears then false else position.pending end, completed: if clears then true else position.completed end, cleared: cleared }
 end
 
+function append_unique_qid(items: a list of text, qid: text): a list of text
+  intent: append qid to items only when nonempty and not already present
+  if qid != "" and not contains(items, qid) then append(items, qid) else items end
+end
+
 function record_win(submitted: text, is_final_boss: boolean): nothing
-  intent: save every position and record story quest completion after applying a won match
+  intent: save every position, persistent explored tiles, completed and mastered story quests after a won match
   let state: ServerState = load_state()
-  let effective_qid: text = if submitted == "" then state.active_qid else normalize_qid(submitted) end
+  let qid: text = if submitted == "" then state.active_qid else normalize_qid(submitted) end
   mutable positions: a list of Position = []
-  mutable completed_quests: a list of text = state.completed_quests
+  mutable explored: a list of text = state.explored
   for position in state.positions do
     let point: text = to_text(position.x) ++ "," ++ to_text(position.y)
-    let first_clear: boolean = position.pending and effective_qid != "" and position.qid == effective_qid and not contains(position.cleared, point)
-    if first_clear then update_inventory_count("repair_kit", 1) end
-    set positions = append(positions, position_after_win(position, effective_qid))
+    let pending_here: boolean = position.pending and qid != "" and position.qid == qid
+    if pending_here then set explored = merge_explored_entry(explored, qid, point) end
+    set positions = append(positions, position_after_win(position, qid))
   end
-  if is_final_boss and effective_qid != "" and not contains(completed_quests, effective_qid) then
-    set completed_quests = append(completed_quests, effective_qid)
-  end
-  save_state(ServerState { team: state.team, positions: positions, active_qid: state.active_qid, completed_quests: completed_quests })
+  let comp: a list of text = if is_final_boss then append_unique_qid(state.completed_quests, qid) else state.completed_quests end
+  let mast: a list of text = if is_final_boss and qid != "" and length(explored_pts_for(explored, qid)) >= quest_encounter_target(qid) then append_unique_qid(state.mastered_quests, qid) else state.mastered_quests end
+  save_state(ServerState { team: state.team, positions: positions, active_qid: state.active_qid, completed_quests: comp, mastered_quests: mast, explored: explored })
 end
 
 function resolved_outcome(req: Json): text
@@ -2568,29 +2737,36 @@ function battle_complete_action(position: Position, final_boss: boolean, redeems
   jsonout.json_obj([jsonout.json_pair("action", jsonout.json_obj([jsonout.json_pair("battlecomplete", at)])), jsonout.json_pair("redeems", redeems)])
 end
 
-function quest_complete_action(position: Position, redeems: Json): Json
-  intent: build a questcomplete quest action with exploration percentage and completion rewards
+function quest_complete_action(qid: text, position: Position, redeems: Json, first_clear: boolean, was_mastered: boolean, now_mastered: boolean): Json
+  intent: build a questcomplete quest action with real multi-branch exploration percentage and mastery flags
   let at: Json = jsonout.json_obj([pair_int("x", position.x), pair_int("y", position.y), pair_bool("isFinalBoss", true)])
-  let cleared_cnt: integer = max(1, length(position.cleared) + 1)
-  jsonout.json_obj([jsonout.json_pair("action", jsonout.json_obj([jsonout.json_pair("questcomplete", at)])), pair_int("visibleClearedCount", cleared_cnt), pair_int("walkableCount", cleared_cnt), pair_int("visibleWalkableCount", cleared_cnt), pair_bool("newlyCompleted", true), pair_bool("newlyMastered", true), pair_bool("previouslyMastered", false), jsonout.json_pair("redeems", redeems), jsonout.json_pair("firstResults", redeems), jsonout.json_pair("replayResults", redeems), jsonout.json_pair("masteryResults", redeems)])
+  let walk_cnt: integer = gamedata.quest_walkable_count(qid)
+  let raw_exp: integer = length(explored_pts_for(load_state().explored, qid))
+  let vis_cleared: integer = if now_mastered then walk_cnt else min(walk_cnt, max(1, raw_exp + 1)) end
+  jsonout.json_obj([jsonout.json_pair("action", jsonout.json_obj([jsonout.json_pair("questcomplete", at)])), pair_int("visibleClearedCount", vis_cleared), pair_int("walkableCount", walk_cnt), pair_int("visibleWalkableCount", walk_cnt), pair_bool("newlyCompleted", first_clear), pair_bool("newlyMastered", now_mastered and not was_mastered), pair_bool("previouslyMastered", was_mastered), jsonout.json_pair("redeems", redeems), jsonout.json_pair("firstResults", redeems), jsonout.json_pair("replayResults", redeems), jsonout.json_pair("masteryResults", redeems)])
 end
 
-function fight_result_actions(qid: text, position: Position, encounter: QuestEncounter, won: boolean): a list of Json
-  intent: the result actions of a fight with visible drops and quest completion rewards
+function fight_result_actions_ex(qid: text, position: Position, encounter: QuestEncounter, won: boolean, was_completed: boolean, was_mastered: boolean, drops: a list of text, total_gold: integer): a list of Json
+  intent: the result actions of a fight with visible drops and real exploration mastery state
   if not won then return [result_action("fightlost", position, encounter.final_boss)] end
-  let drops: a list of text = upgrades.win_drop_for(qid, encounter.final_boss, upgrades.win_count())
-  let redeems: Json = drop_redeemer_list(drops, xp_award_for(qid, encounter.final_boss, true), gold_award_for(qid, encounter.final_boss, true))
-  if encounter.final_boss then [battle_complete_action(position, true, redeems), quest_complete_action(position, redeems)]
+  let redeems: Json = drop_redeemer_list(drops, xp_award_for(qid, encounter.final_boss, true), total_gold)
+  let now_mastered: boolean = encounter.final_boss and (was_mastered or (length(explored_pts_for(load_state().explored, qid)) + 1) >= quest_encounter_target(qid))
+  if encounter.final_boss then [battle_complete_action(position, true, redeems), quest_complete_action(qid, position, redeems, not was_completed, was_mastered, now_mastered)]
   else [battle_complete_action(position, false, redeems)] end
 end
 
-function match_resolved_async(qid: text, wire_qid: text, battle_id: text, won: boolean): a list of Json
-  intent: build the match-resolved async message for a won or lost quest fight
-  let position: Position = position_for(qid)
-  let encounter: QuestEncounter = gamedata.quest_encounter_at(qid, position.x, position.y)
-  let results: a list of Json = fight_result_actions(qid, position, encounter, won)
-  let payload: Json = jsonout.json_obj([jsonout.json_pair("qid", jsonout.json_text(wire_qid)), jsonout.json_pair("battleId", jsonout.json_text(battle_id)), jsonout.json_pair("results", jsonout.json_list(results))])
-  [jsonout.json_obj([pair_text("component", "QuestsManager"), pair_text("channel", ""), pair_text("message", "match-resolved"), jsonout.json_pair("payload", payload)])]
+function fight_result_actions(qid: text, position: Position, encounter: QuestEncounter, won: boolean): a list of Json
+  intent: build default fight result actions using standard drops and gold
+  let drops: a list of text = if won then upgrades.win_drop_for(qid, encounter.final_boss, upgrades.win_count()) else [] end
+  let gold: integer = if won then gold_award_for_drops(qid, encounter.final_boss, true, drops, false) else 0 end
+  fight_result_actions_ex(qid, position, encounter, won, false, false, drops, gold)
+end
+
+function match_resolved_async(qid: text, wire_qid: text, battle_id: text, won: boolean, was_completed: boolean, was_mastered: boolean, drops: a list of text, total_gold: integer): a list of Json
+  intent: build the match-resolved async message including persisted teamData hp fractions
+  let pos: Position = position_for(qid)
+  let results: a list of Json = fight_result_actions_ex(qid, pos, gamedata.quest_encounter_at(qid, pos.x, pos.y), won, was_completed, was_mastered, drops, total_gold)
+  [jsonout.json_obj([pair_text("component", "QuestsManager"), pair_text("channel", ""), pair_text("message", "match-resolved"), jsonout.json_pair("payload", jsonout.json_obj([pair_text("qid", wire_qid), pair_text("battleId", battle_id), jsonout.json_pair("results", jsonout.json_list(results)), jsonout.json_pair("teamData", gamedata.quest_team_data_envelope(qid, get_saved_team()))]))])]
 end
 
 function pvp_resolved_async(path: text, btxt: text, outcome: text): a list of Json
@@ -2626,22 +2802,94 @@ function report_pvp_match_outcome(path: text, outcome: text): nothing
   end
 end
 
-function resolve_match_response(path: text, btxt: text): text
-  intent: record a won quest match and report the outcome to the pvp reconciliation
-  let req: Json = request_object(btxt)
-  let outcome: text = resolved_outcome(req)
+function persist_quest_fight_hp(req: Json, qid: text, outcome: text): nothing
+  intent: record post-fight player and enemy remaining hp fractions for story quests
+  let up: text = uppercase(outcome)
+  if not gamedata.is_museum_edition() and qid != "" and (up == "WON" or up == "LOST") then
+    let mine: Json = fight_stats(req, "player_0_stats")
+    let theirs: Json = fight_stats(req, "player_1_stats")
+    let my_bid: text = json_text_or(mine, "char", "")
+    let my_hp: decimal = if up == "LOST" then 0.0 else stat_health(mine, 1.0) end
+    if my_bid != "" then gamedata.set_quest_hero_hp(my_bid, my_hp) end
+    let pos: Position = position_for(qid)
+    let enemy_hp: decimal = if up == "WON" then 1.0 else max(0.01, stat_health(theirs, 1.0)) end
+    gamedata.set_quest_enemy_hp(qid, pos.x, pos.y, enemy_hp)
+  end
+end
+
+function consumable_drop_async(is_boss: boolean, won: boolean): a list of Json
+  intent: small chance to drop repair, team repair or revive kits on won quest fights
+  if not won or gamedata.is_museum_edition() then return [] end
+  let w: integer = upgrades.win_count()
+  mutable msgs: a list of Json = []
+  if (is_boss and w % 3 == 0) or (not is_boss and w % 7 == 0) then
+    update_inventory_count("repair_kit", 1)
+    set msgs = append(msgs, jsonout.json_obj([pair_text("component", "InventoryManager"), pair_text("channel", ""), pair_text("message", "update"), jsonout.json_pair("payload", jsonout.json_list([jsonout.json_obj([pair_text("item", "repair_kit"), pair_int("quantity", inventory_count("repair_kit"))])]))]))
+  end
+  if not is_boss and w % 20 == 5 then
+    update_inventory_count("team_repair_kit", 1)
+    set msgs = append(msgs, jsonout.json_obj([pair_text("component", "InventoryManager"), pair_text("channel", ""), pair_text("message", "update"), jsonout.json_pair("payload", jsonout.json_list([jsonout.json_obj([pair_text("item", "team_repair_kit"), pair_int("quantity", inventory_count("team_repair_kit"))])]))]))
+  end
+  if is_boss and w % 5 == 0 then
+    update_inventory_count("revive_kit", 1)
+    set msgs = append(msgs, jsonout.json_obj([pair_text("component", "InventoryManager"), pair_text("channel", ""), pair_text("message", "update"), jsonout.json_pair("payload", jsonout.json_list([jsonout.json_obj([pair_text("item", "revive_kit"), pair_int("quantity", inventory_count("revive_kit"))])]))]))
+  end
+  msgs
+end
+
+function grant_quest_win_extras(qid: text, is_boss: boolean, was_completed: boolean, was_mastered: boolean, outcome: text, total_gold: integer): a list of Json
+  intent: award xp, gold, drops (40 pct only after 100 pct mastery), consumables and story crystal rewards
   let won: boolean = uppercase(outcome) == "WON"
-  let req_qid: text = json_text_or(req, "qid", "")
-  let effective_qid: text = if req_qid == "" then load_state().active_qid else normalize_qid(req_qid) end
-  let is_boss_fight: boolean = is_encounter_boss_now(effective_qid)
-  let async_items: a list of Json = if effective_qid != "" and (won or uppercase(outcome) == "LOST") then match_resolved_async(effective_qid, if req_qid != "" then req_qid else effective_qid ++ "-0" end, json_text_or(req, "id", ""), won) else [] end
-  if won then
+  let xp_gold: a list of Json = concat(award_fight_xp_for(qid, is_boss, outcome), award_fight_gold_amount(total_gold))
+  let drops_msg: a list of Json = upgrades.award_fight_drop_for_ex(qid, is_boss, won, was_mastered)
+  let now_mastered: boolean = contains(load_state().mastered_quests, qid)
+  let crystal_msg: a list of Json = if won and is_boss then award_story_crystals(qid, was_completed, was_mastered, now_mastered) else [] end
+  let cons_msg: a list of Json = consumable_drop_async(is_boss, won)
+  concat(concat(concat(xp_gold, drops_msg), crystal_msg), cons_msg)
+end
+
+function record_match_outcome(req_qid: text, is_boss_fight: boolean, outcome: text): nothing
+  intent: persist won encounter or museum-edition loss progression
+  if uppercase(outcome) == "WON" then
     record_win(req_qid, is_boss_fight)
   else if gamedata.is_museum_edition() and uppercase(outcome) == "LOST" then
     record_win(req_qid, false)
   end
-  let xp_gold_items: a list of Json = concat(award_fight_xp_for(effective_qid, is_boss_fight, outcome), award_fight_gold_for(effective_qid, is_boss_fight, outcome))
-  let xp_items: a list of Json = concat(xp_gold_items, upgrades.award_fight_drop_for(effective_qid, is_boss_fight, won))
+end
+
+function resolve_quest_gold(qid: text, is_boss: boolean, was_completed: boolean, was_mastered: boolean, won: boolean): integer
+  intent: compute total fight gold (40 pct after 100 pct mastery) plus first-clear boss bonus
+  if not won then return 0 end
+  let full_drops: a list of text = upgrades.win_drop_for(qid, is_boss, upgrades.win_count())
+  let bonus: integer = if is_boss and not was_completed then first_clear_bonus_gold(qid) else 0 end
+  gold_award_for_drops(qid, is_boss, true, full_drops, was_mastered) + bonus
+end
+
+function resolve_quest_async_items(req: Json, qid: text, is_boss: boolean, was_completed: boolean, was_mastered: boolean, outcome: text, total_gold: integer): a list of Json
+  intent: build match-resolved async payload for a finished quest fight
+  let won: boolean = uppercase(outcome) == "WON"
+  if qid == "" or (not won and uppercase(outcome) != "LOST") then return [] end
+  let req_qid: text = json_text_or(req, "qid", "")
+  let wire_qid: text = if req_qid != "" then req_qid else qid ++ "-0" end
+  let drops: a list of text = if won then upgrades.win_drop_for_ex(qid, is_boss, upgrades.win_count(), was_mastered) else [] end
+  match_resolved_async(qid, wire_qid, json_text_or(req, "id", ""), won, was_completed, was_mastered, drops, total_gold)
+end
+
+function resolve_match_response(path: text, btxt: text): text
+  intent: record a won quest match and report the outcome to the pvp reconciliation
+  let req: Json = request_object(btxt)
+  let outcome: text = resolved_outcome(req)
+  let req_qid: text = json_text_or(req, "qid", "")
+  let qid: text = if req_qid == "" then load_state().active_qid else normalize_qid(req_qid) end
+  let is_boss: boolean = is_encounter_boss_now(qid)
+  let st: ServerState = load_state()
+  let was_comp: boolean = qid != "" and contains(st.completed_quests, qid)
+  let was_mast: boolean = qid != "" and contains(st.mastered_quests, qid)
+  let total_gold: integer = resolve_quest_gold(qid, is_boss, was_comp, was_mast, uppercase(outcome) == "WON")
+  persist_quest_fight_hp(req, qid, outcome)
+  let async_items: a list of Json = resolve_quest_async_items(req, qid, is_boss, was_comp, was_mast, outcome, total_gold)
+  record_match_outcome(req_qid, is_boss, outcome)
+  let xp_items: a list of Json = grant_quest_win_extras(qid, is_boss, was_comp, was_mast, outcome, total_gold)
   report_pvp_match_outcome(path, outcome)
   resolved_envelope(path, btxt, outcome, if contains_text(path, "/quests_fight") then async_items else [] end, xp_items)
 end
@@ -3434,6 +3682,21 @@ function ave_dynamic(path: text, p: text, btxt: text): text
   if gamedata.is_museum_edition() then ave_museum_disabled(path, p, btxt) else ave_dynamic_active(path, p, btxt) end
 end
 
+function pve_active_quest_reply(): Json
+  intent: build activeQuests entry for the in-progress PvE story quest when present
+  let state: ServerState = load_state()
+  let qid: text = state.active_qid
+  if qid == "" or not position_exists_in(state, qid) then return jsonout.json_obj([]) end
+  let pos: Position = position_for_in(state, qid)
+  if pos.completed and gamedata.quest_encounter_at(qid, pos.x, pos.y).final_boss then return jsonout.json_obj([]) end
+  gamedata.build_quest_begin_with_cleared(qid, gamedata.quest_set_id_for(qid), get_saved_team(), pos.x, pos.y, cleared_json(pos.cleared))
+end
+
+function quest_active_combined(path: text, btxt: text): text
+  intent: return active AvE quest immediately without stalling login with a huge PvE board payload
+  spaced_envelope(ave_active(ave_load()))
+end
+
 function ave_dynamic_active(path: text, p: text, btxt: text): text
   intent: answer active operation endpoints in progression edition
   let req: Json = request_object(btxt)
@@ -3446,17 +3709,18 @@ function ave_dynamic_active(path: text, p: text, btxt: text): text
   else if contains_text(p, "/matches/resolve-match/quests_fight") and ave.is_qid(json_text_or(req, "qid", "")) then ave_fight_route(req)
   else if (ends_with(p, "/quests/quest-historical-results/AvE") or ends_with(p, "/quests/quest-historical-results/ave")) then spaced_envelope(jsonout.json_list([]))
   else if ends_with(p, "/quests/quest-resync/avx/") then ave_resync_path(path, req)
-  else if ends_with(p, "/quests/quest-active") and (contains_text(btxt, "AvE") or contains_text(path, "AvE")) then spaced_envelope(ave_active(ave_load()))
+  else if ends_with(p, "/quests/quest-active") and (contains_text(btxt, "AvE") or contains_text(path, "AvE")) then quest_active_combined(path, btxt)
   else if ends_with(p, "/autorefresh/ave/refresh") then compact_envelope(jsonout.json_obj([jsonout.json_pair("ave", ave_group_data())]))
   else "" end
 end
 
 function story_progress_entry_in(state: ServerState, qid: text, unlocked: boolean, completed: boolean): Json
-  intent: encode one story quest progression entry using preloaded state
-  let has_pos: boolean = position_exists_in(state, qid)
-  let cleared_list: Json = if has_pos then cleared_json(position_for_in(state, qid).cleared) else jsonout.json_list([]) end
-  let cleared_cnt: integer = if has_pos then length(position_for_in(state, qid).cleared) else 0 end
-  jsonout.json_obj([pair_bool("unlocked", unlocked), pair_bool("completed", completed), pair_bool("mastered", completed), jsonout.json_pair("cleared", cleared_list), pair_int("visibleClearedCount", cleared_cnt)])
+  intent: encode one story quest progression entry using real persistent multi-branch exploration state
+  let exp_pts: a list of text = explored_pts_for(state.explored, qid)
+  let mastered: boolean = contains(state.mastered_quests, qid)
+  let walk_cnt: integer = gamedata.quest_walkable_count(qid)
+  let vis_cleared: integer = if mastered then walk_cnt else min(walk_cnt, length(exp_pts)) end
+  jsonout.json_obj([pair_bool("unlocked", unlocked), pair_bool("completed", completed), pair_bool("mastered", mastered), jsonout.json_pair("cleared", cleared_json(exp_pts)), pair_int("visibleClearedCount", vis_cleared)])
 end
 
 function canned_event_progression(): Json
@@ -4140,7 +4404,7 @@ public function odr_manifest_in(dir: text, path: text): text
   intent: read the manifest.json of an ODR dir for a get-manifest path, or empty
   let p: text = unwrap_or(get(split(path, "?"), 0), path)
   let file: text = path_join(dir, "manifest.json")
-  if dir == "" or not ends_with(p, "/odr/get-manifest") or not file_exists(file) then "" else read_file(file) end
+  if dir == "" or not ends_with(p, "/odr/get-manifest") or not file_exists(file) then "" else replace(read_file(file), "http://127.0.0.1:8090", "http://127.0.0.1:18090") end
 end
 
 function odr_dir_manifest(path: text): text
