@@ -17,8 +17,8 @@ Default TFTF_WORK "C:\tftf-310-win"
 Default TFTF_310_APK "$env:USERPROFILE\Downloads\com.kabam.bigrobot_v3.1.0-822754_Android-4.4.apk"
 Default TFTF_92_APK "$Repo\transformers-forged-to-fight-9-2-0.apk"
 Default TFTF_TREES_BIN "$env:TFTF_WORK\treedb\trees.bin"      # run.sh treedb; shell only
-# shell only: legible-lang's development branch (short-circuit and/or, which the server scripts rely on), built with
-# cargo build --release --no-default-features --bin legible
+# shell only: standalone Go server (preferred) or legacy legible.exe fallback
+Default TFTF_GO_WIN "$Repo\build\go_server\win-amd64\tftf_server.exe"
 Default TFTF_LEGIBLE_WIN "$env:TFTF_WORK\legible-target-dev\release\legible.exe"
 Default RIPPED "$env:TFTF_WORK\ripped"
 Default ILSPY_OUT "$env:TFTF_WORK\ilspy-out"
@@ -89,7 +89,11 @@ function Copy-ApkStreamingAssets {  # full build only: what Android finalize cop
 
 function Step-Build {
     if (-not (Test-Path $env:UNITY_2020_EXE)) { throw "set UNITY_2020_EXE to the Windows Unity 2020.3.31f1 Unity.exe" }
-    if ($Shell) { Need @("TFTF_LEGIBLE_WIN") }
+    if ($Shell) {
+        if (-not (Test-Path $env:TFTF_GO_WIN) -and -not (Test-Path $env:TFTF_LEGIBLE_WIN)) {
+            throw "missing server binary: set TFTF_GO_WIN ($($env:TFTF_GO_WIN)) or TFTF_LEGIBLE_WIN ($($env:TFTF_LEGIBLE_WIN))"
+        }
+    }
     else {
         $endpoint = if ($env:TFTF_ENDPOINT) { $env:TFTF_ENDPOINT } else { "http://127.0.0.1:8080" }
         [IO.File]::WriteAllText("$P\Assets\Resources\endpointconfig.bytes", '{"Default":{"Prod":"' + $endpoint + '"}}')
@@ -113,13 +117,17 @@ function Step-Build {
     # The Android build's SDK glue (JNI, Android-only native libraries) throws on a PC player: stub it (needs the .NET 10 SDK).
     & dotnet run --file "$Mono310\launcher\tools\jnistub.cs" -- "$P\win\TFTF_Data\Managed"
     if ($LASTEXITCODE) { throw "jnistub failed ($LASTEXITCODE)" }
-    if ($Shell) { Copy-Item $env:TFTF_LEGIBLE_WIN "$P\win\legible.exe" }   # TftfServer starts it from next to TFTF.exe
+    if ($Shell) {
+        if (Test-Path $env:TFTF_GO_WIN) { Copy-Item $env:TFTF_GO_WIN "$P\win\tftf_server.exe" }
+        if (Test-Path $env:TFTF_LEGIBLE_WIN) { Copy-Item $env:TFTF_LEGIBLE_WIN "$P\win\legible.exe" }
+    }
     "done: $out"
 }
 
-function Step-Package {  # shell release: TFTF-Revival\ (player + legible.exe) zipped with its SHA-256
+function Step-Package {  # shell release: TFTF-Revival\ (player + tftf_server.exe) zipped with its SHA-256
     if (-not $Shell) { throw "only the assetless shell is packaged; the full build carries game assets" }
-    if (-not (Test-Path "$P\win\TFTF.exe") -or -not (Test-Path "$P\win\legible.exe")) { throw "run the build step first" }
+    $hasServer = (Test-Path "$P\win\tftf_server.exe") -or (Test-Path "$P\win\legible.exe")
+    if (-not (Test-Path "$P\win\TFTF.exe") -or -not $hasServer) { throw "run the build step first" }
     $version = (Select-String -Path "$Mono310\launcher\shell\Tftf\TftfLauncher.cs" -Pattern 'LauncherVersion = "([^"]+)"').Matches[0].Groups[1].Value
     $stage = "$env:TFTF_WORK\win-stage"; $out = "$env:TFTF_WORK\tftf-launcher-windows-x64-$version.zip"
     Remove-Item -Recurse -Force $stage, $out -ErrorAction SilentlyContinue

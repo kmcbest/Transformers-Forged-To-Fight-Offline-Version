@@ -546,6 +546,22 @@ def main():
             SERVER_SHA_MARK.write_text(cur_zip_sha, encoding="utf-8")
             print(f"🔄 Refreshed AppData Server cache (zip sha={cur_zip_sha})")
 
+    # Sync latest Go Win64 server binary & live skill tables so edits take effect immediately
+    import shutil
+    go_win_src = UPSTREAM_ROOT / "build" / "go_server" / "win-amd64" / "tftf_server.exe"
+    go_win_dst = WIN64_DIR / "tftf_server.exe"
+    if go_win_src.exists() and sha256_file(go_win_src) != sha256_file(go_win_dst):
+        shutil.copy2(go_win_src, go_win_dst)
+        print(f"🔄 Synced tftf_server.exe into {WIN64_DIR}")
+    appdata_data_dir = APPDATA_SERVER_DIR / "data"
+    if appdata_data_dir.exists():
+        for fname in ("stat_modifiers.json", "stat_mod_appears.json"):
+            src = UPSTREAM_ROOT / "Server" / "data" / fname
+            dst = appdata_data_dir / fname
+            if src.exists() and sha256_file(src) != sha256_file(dst):
+                shutil.copy2(src, dst)
+                print(f"🔄 Synced live {fname} into AppData Server cache")
+
     passed = 0
     failed = 0
     skipped = 0

@@ -35,10 +35,74 @@ func NewStage1(cfg config.Config, st *store.Store, gd *gamedata.Engine, fallback
 		loginFile = "GET__bcg_getLoginData_museum.json"
 	}
 	if raw, err := os.ReadFile(filepath.Join(cfg.WorkDir, "Server", "responses", loginFile)); err == nil && len(raw) > 0 {
-		h.LoginData = raw
-		log.Printf("[TFTF-GO] preloaded %s (%d bytes)", loginFile, len(raw))
+		h.LoginData = overlayStatModifiers(cfg.WorkDir, raw)
+		log.Printf("[TFTF-GO] preloaded %s (%d bytes)", loginFile, len(h.LoginData))
 	}
 	return h
+}
+
+// overlayStatModifiers merges Server/data/stat_modifiers.json and stat_mod_appears.json
+// by key into pre-baked getLoginData, preserving injected UI profile entries while
+// making skill table edits take effect immediately without re-running Legible.
+func overlayStatModifiers(workDir string, raw []byte) []byte {
+	modsRaw, modsErr := os.ReadFile(filepath.Join(workDir, "Server", "data", "stat_modifiers.json"))
+	apprsRaw, apprsErr := os.ReadFile(filepath.Join(workDir, "Server", "data", "stat_mod_appears.json"))
+	if modsErr != nil && apprsErr != nil {
+		return raw
+	}
+
+	var top map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &top); err != nil {
+		return raw
+	}
+	resRaw, ok := top["result"]
+	if !ok {
+		return raw
+	}
+	var res map[string]json.RawMessage
+	if err := json.Unmarshal(resRaw, &res); err != nil {
+		return raw
+	}
+
+	mergeSection := func(field string, diskRaw []byte) int {
+		if len(diskRaw) == 0 {
+			return 0
+		}
+		var diskMap map[string]json.RawMessage
+		if err := json.Unmarshal(diskRaw, &diskMap); err != nil || len(diskMap) == 0 {
+			return 0
+		}
+		existing := make(map[string]json.RawMessage, len(diskMap))
+		if cur, ok := res[field]; ok && len(cur) > 0 {
+			_ = json.Unmarshal(cur, &existing)
+		}
+		for k, v := range diskMap {
+			existing[k] = v
+		}
+		if encoded, err := json.Marshal(existing); err == nil {
+			res[field] = encoded
+			return len(diskMap)
+		}
+		return 0
+	}
+
+	mCnt := mergeSection("statMods", modsRaw)
+	aCnt := mergeSection("statModAppears", apprsRaw)
+	if mCnt == 0 && aCnt == 0 {
+		return raw
+	}
+
+	newRes, err := json.Marshal(res)
+	if err != nil {
+		return raw
+	}
+	top["result"] = newRes
+	out, err := json.Marshal(top)
+	if err != nil {
+		return raw
+	}
+	log.Printf("[TFTF-GO] overlaid live stat_modifiers (%d) & stat_mod_appears (%d) into getLoginData", mCnt, aCnt)
+	return out
 }
 
 // HandleODRManifest serves /odr/get-manifest with automatic :8090 -> :18090 rewrite.
