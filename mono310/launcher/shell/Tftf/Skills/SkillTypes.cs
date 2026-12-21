@@ -148,6 +148,7 @@ namespace Tftf.Skills
         int GetComboMediumIndex(int playerIndex);
 
         void AddMana(int playerIndex, float delta);
+        void SetMana(int playerIndex, float value);
         void Heal(int playerIndex, float amount);
         void DealDamage(int playerIndex, float amount);
         void StunPlayer(int targetIndex, float durationSec);
@@ -162,7 +163,21 @@ namespace Tftf.Skills
         bool DispelRandomBuffByMask(int targetIndex, int mask, out string removedId);
         int DispelAllArmorBuffs(int targetIndex);
         int RefreshTargetDebuffs(int targetIndex);
+        int FuseTargetDebuffs(int targetIndex);
+        bool HasFusedDebuff(int targetIndex);
+        bool StealRandomBuff(int thiefIndex, int victimIndex, float durationSec, out string stolenId);
+        bool CloneBuffFromOpponent(int selfIndex, int oppIndex, float durationSec, out string clonedId);
+        int CopySelfDebuffsToOpponent(int selfIndex, int oppIndex, float durationSec);
         int ModifyActiveDots(int targetIndex, float dmgMult, float remDurMult);
+        int AccelerateDots(int targetIndex, float speedMult);
+        bool IsBuffModifier(string modId);
+        bool IsDebuffModifier(string modId);
+        void SetSpecialLock(int targetIndex, int spMask, long durationMs);
+        void InterruptSpecial(int targetIndex);
+        void TriggerKnockdownHitReact(int targetIndex);
+        void SetTimeScale(float scale, long durationMs);
+        void PlayBotMove(int playerIndex, string moveName);
+        void StopBotMove(int playerIndex, string moveName);
 
         void SetUnstoppable(int playerIndex, long durationMs);
         bool IsUnstoppable(int playerIndex);
@@ -211,6 +226,7 @@ namespace Tftf.Skills
         public virtual bool OnTestRoll(SkillTestRollContext ctx, out bool rollResult, ISkillBridge env) { rollResult = false; return false; }
         public virtual void OnTestRollPost(SkillTestRollContext ctx, bool rollResult, ISkillBridge env) { }
         public virtual bool OnPowerGainRate(int playerIndex, ref float mult, ISkillBridge env) { return false; }
+        public virtual bool OnAttackerPowerGainRate(int playerIndex, ref float mult, ISkillBridge env) { return false; }
         public virtual void OnBlockState(int playerIndex, bool entered, ISkillBridge env) { }
         public virtual void OnOpponentBlockState(int opponentIndex, bool entered, ISkillBridge env) { }
         public virtual void OnDodgeEnter(int playerIndex, bool isSidestep, ISkillBridge env) { }
@@ -222,5 +238,6 @@ namespace Tftf.Skills
         public virtual bool OnProjectileSpeed(int playerIndex, bool isHeavy, ref float speedMult, ISkillBridge env) { return false; }
         public virtual bool OnRangedPierceCheck(int playerIndex, int atkLevel, ISkillBridge env) { return false; }
         public virtual float OnFilterDamage(int targetIndex, float finalDamage, ISkillBridge env) { return finalDamage; }
+        public virtual bool OnInvulnerableCheck(int targetIndex, out bool invulnerable, ISkillBridge env) { invulnerable = false; return false; }
     }
 }

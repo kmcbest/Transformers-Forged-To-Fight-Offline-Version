@@ -26,6 +26,16 @@ namespace Tftf.Skills.Bots
             }
         }
 
+        private static void CheckLongBackfire(int tp, ISkillBridge env)
+        {
+            int cur = env.CountBuffs(tp, "barricade_backfire_ranged") + env.CountBuffs(tp, "barricade_backfire_sp1");
+            if (cur >= 3 && !env.HasBuff(tp, "barricade_backfire_long"))
+            {
+                env.ApplyBuff(tp, "barricade_backfire_long", -1.0f);
+                env.Log(string.Format("BARRICADE_LONG_BACKFIRE: P{0} reached {1} simultaneous Backfire stacks -> applied permanent unpurifiable barricade_backfire_long", tp, cur));
+            }
+        }
+
         public override void OnHitConnected(SkillHitContext ctx, ISkillBridge env)
         {
             if (ctx == null) return;
@@ -52,6 +62,7 @@ namespace Tftf.Skills.Bots
                     if (env.RandomFloat() < 0.20f)
                     {
                         env.ApplyBuff(tp, "barricade_backfire_ranged", 10.2f);
+                        CheckLongBackfire(tp, env);
                         env.Overlay(string.Format("[{0}] 远程触发逆火 (10.2s)", ap == 0 ? "我方" : "敌方"));
                         env.Log(string.Format("BARRICADE: P{0} basic ranged ({1}) -> applied barricade_backfire_ranged (10.2s) to P{2}",
                             ap, ctx.IsBlocked ? "blocked" : "hit", tp));
@@ -60,6 +71,7 @@ namespace Tftf.Skills.Bots
                 else if (!ctx.IsBlocked && ctx.SpecialIndex == 1 && ctx.IsLastHit)
                 {
                     env.ApplyBuff(tp, "barricade_backfire_sp1", 15.3f);
+                    CheckLongBackfire(tp, env);
                     env.Overlay(string.Format("[{0}] SP1 命中 -> 施加逆火 (15.3s)", ap == 0 ? "我方" : "敌方"));
                     env.Log(string.Format("BARRICADE: P{0} SP1 last hit -> applied barricade_backfire_sp1 (15.3s) to P{1}", ap, tp));
                 }
@@ -158,7 +170,8 @@ namespace Tftf.Skills.Bots
 
             int rangedStacks = env.CountBuffs(opponentIndex, "barricade_backfire_ranged");
             int sp1Stacks = env.CountBuffs(opponentIndex, "barricade_backfire_sp1");
-            int stacks = rangedStacks + sp1Stacks;
+            int longStacks = env.CountBuffs(opponentIndex, "barricade_backfire_long");
+            int stacks = rangedStacks + sp1Stacks + longStacks;
             if (stacks <= 0) return;
 
             float atk = env.GetAttack(bp);
@@ -166,6 +179,7 @@ namespace Tftf.Skills.Bots
             env.DealDamage(opponentIndex, dmg);
             if (rangedStacks > 0) env.ConsumeBuff(opponentIndex, "barricade_backfire_ranged", rangedStacks);
             if (sp1Stacks > 0) env.ConsumeBuff(opponentIndex, "barricade_backfire_sp1", sp1Stacks);
+            if (longStacks > 0) env.ConsumeBuff(opponentIndex, "barricade_backfire_long", longStacks);
 
             env.Overlay(string.Format("逆火触发 ({0}层) -> 造成 {1:F0} 瞬时伤害!", stacks, dmg));
             env.Log(string.Format("BARRICADE: Opponent P{0} used SP{1} -> Backfire {2} stacks dealt {3:F1} instant dmg (atk={4:F1}) and consumed",

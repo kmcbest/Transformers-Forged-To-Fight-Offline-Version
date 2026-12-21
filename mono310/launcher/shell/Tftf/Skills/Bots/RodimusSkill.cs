@@ -199,10 +199,10 @@ namespace Tftf.Skills.Bots
             else if (spLevel == 2 && entered)
             {
                 float hpR = env.GetHpRatio(playerIndex);
-                if (hpR > 0.0f && hpR < 0.05f)
+                if (hpR > 0.0f && hpR < 0.20f)
                 {
                     env.ApplyBuff(playerIndex, "rodimus_sp2_repair", 3.0f);
-                    env.Log(string.Format("RODIMUS_SP2_REPAIR: P{0} hp={1:0.0}% < 5% -> 3.0s 5% repair",
+                    env.Log(string.Format("RODIMUS_SP2_REPAIR: P{0} hp={1:0.0}% < 20% -> 3.0s 5% repair",
                         playerIndex, hpR * 100.0f));
                 }
             }

@@ -237,12 +237,12 @@ namespace Tftf.Skills.Bots
             if (p < 0 || p >= 2) return false;
             int opp = 1 - p;
 
-            // 觉醒技：拥有传送充能时，70% 几率闪避对手 SP1 或 SP2 的最后一击并消耗 1 层充能
+            // 觉醒技：拥有传送充能时，75% 几率闪避对手 SP1 或 SP2 的最后一击并消耗 1 层充能
             int oppAct = env.GetCurrentAction(opp);
             bool oppSp1Or2 = env.IsSpecialAttacking(opp) && (oppAct == 0 || oppAct == 16 || oppAct == 32);
             if (_charges[p] > 0 && oppSp1Or2 && env.IsCurrentHitLast())
             {
-                if (env.RandomFloat() < 0.70f)
+                if (env.RandomFloat() < 0.75f)
                 {
                     evade = true;
                     _lastCutAndRunMs[p] = env.NowMs();

@@ -128,12 +128,12 @@ namespace Tftf.Skills.Bots
             }
         }
 
-        public override bool OnPowerGainRate(int playerIndex, ref float mult, ISkillBridge env)
+        public override bool OnAttackerPowerGainRate(int playerIndex, ref float mult, ISkillBridge env)
         {
             if (playerIndex < 0 || playerIndex >= 2) return false;
             if (!Matches(env.GetBotId(playerIndex))) return false;
 
-            // 声波的普通近战和普通远程攻击不产生能量
+            // 声波的普通近战和普通远程攻击不产生能量；被对手击中正常产生能量
             if (!env.IsSpecialAttacking(playerIndex))
             {
                 mult = 0.0f;
@@ -212,9 +212,12 @@ namespace Tftf.Skills.Bots
                         env.Log("SOUNDWAVE_SP2_FLOW: P" + ap + " started 6.7%/s power flow");
                     }
                 }
-                else if (ctx.SpecialIndex == 3 && ctx.IsLastHit)
+                else if (ctx.SpecialIndex == 3 && ctx.HitIndex <= 1 && !ctx.IsBlocked)
                 {
-                    env.ApplyBuff(tp, "soundwave_sp3_shock", 6.0f);
+                    env.ApplyBuff(tp, "soundwave_sp3_shock", 5.0f);
+                }
+                if (ctx.SpecialIndex == 3 && ctx.IsLastHit)
+                {
                     if (env.RandomFloat() < 0.60f)
                     {
                         env.ApplyBuff(tp, "soundwave_sp3_stun", 1.5f);

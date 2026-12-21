@@ -153,7 +153,7 @@ namespace Tftf.Skills.Bots
 
                 if (ctx.SpecialIndex == 1 && env.HasBuff(tp, "jazz_confused"))
                 {
-                    if (env.RandomFloat() < 0.20f)
+                    if (env.RandomFloat() < 0.25f)
                     {
                         env.StunPlayer(tp, 3.0f);
                         env.ApplyBuff(tp, "jazz_sp1_stun", 3.0f);

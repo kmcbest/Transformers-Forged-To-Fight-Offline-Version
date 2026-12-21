@@ -62,6 +62,18 @@ namespace Tftf.Skills
             Register(new SunstreakerSkill());
             Register(new RamjetSkill());
             Register(new JazzSkill());
+            Register(new G1MegatronSkill());
+            Register(new GalvatronSkill());
+            Register(new MegatronusSkill());
+            Register(new BlackoutSkill());
+            Register(new WaspinatorSkill());
+            Register(new ProwlSkill());
+            Register(new WheeljackSkill());
+            Register(new BlitzwingSkill());
+            Register(new ElitaSkill());
+            Register(new NemesisPrimeSkill());
+            Register(new OptimusSgSkill());
+            Register(new StrongarmSkill());
         }
 
         public void Register(BotSkillBase handler)
@@ -270,7 +282,7 @@ namespace Tftf.Skills
                     _handlers[i].OnTestRollPost(ctx, rollResult, Bridge);
         }
 
-        public float GetPowerGainRateMult(int playerIndex)
+        public float GetPowerGainRateMult(int playerIndex, bool isDefender = false)
         {
             float mult = 1.0f;
             if (Bridge == null) return mult;
@@ -280,7 +292,11 @@ namespace Tftf.Skills
             {
                 var h = _handlers[i];
                 if (h.Matches(bid) || h.Matches(oppBid))
+                {
+                    if (!isDefender)
+                        h.OnAttackerPowerGainRate(playerIndex, ref mult, Bridge);
                     h.OnPowerGainRate(playerIndex, ref mult, Bridge);
+                }
             }
             return mult;
         }
@@ -386,6 +402,17 @@ namespace Tftf.Skills
                 if (_handlers[i].Matches(bid))
                     dmg = _handlers[i].OnFilterDamage(targetIndex, dmg, Bridge);
             return dmg;
+        }
+
+        public bool CheckInvulnerable(int targetIndex, out bool invulnerable)
+        {
+            invulnerable = false;
+            if (Bridge == null) return false;
+            string bid = Bridge.GetBotId(targetIndex);
+            for (int i = 0; i < _handlers.Count; i++)
+                if (_handlers[i].Matches(bid) && _handlers[i].OnInvulnerableCheck(targetIndex, out invulnerable, Bridge))
+                    return true;
+            return false;
         }
     }
 }

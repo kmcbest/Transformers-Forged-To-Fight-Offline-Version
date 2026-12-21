@@ -82,6 +82,7 @@ sealed class MockSkillBridge : ISkillBridge
     public int GetComboMediumIndex(int p) { return ComboMediumIdx[p]; }
 
     public void AddMana(int p, float delta) { if (delta > 0f && PowerLockMs[p] > 0) return; Mana[p] = Math.Max(0f, Math.Min(3f, Mana[p] + delta)); }
+    public void SetMana(int p, float value) { Mana[p] = Math.Max(0f, Math.Min(3f, value)); }
     public void Heal(int p, float amount) { if (amount > 0f) Hp[p] = Math.Min(MaxHp[p], Hp[p] + amount); }
     public void DealDamage(int p, float amount) { Hp[p] -= amount; }
     public void StunPlayer(int p, float durationSec) { StunSec[p] = durationSec; Buffs[p].Add("gp_stun"); }
@@ -154,7 +155,102 @@ sealed class MockSkillBridge : ISkillBridge
         return c;
     }
     public int RefreshTargetDebuffs(int targetIndex) { RefreshedDebuffCount++; return Buffs[targetIndex].Count; }
+    public int FuseTargetDebuffs(int targetIndex)
+    {
+        int fused = 0;
+        for (int i = 0; i < Buffs[targetIndex].Count; i++)
+        {
+            string id = Buffs[targetIndex][i];
+            if (IsDebuffModifier(id))
+            {
+                float d;
+                if (BuffDurations[targetIndex].TryGetValue(id, out d) && d > 0f)
+                {
+                    BuffDurations[targetIndex][id] = -1.0f;
+                    fused++;
+                }
+            }
+        }
+        return fused;
+    }
+    public bool HasFusedDebuff(int targetIndex)
+    {
+        for (int i = 0; i < Buffs[targetIndex].Count; i++)
+        {
+            string id = Buffs[targetIndex][i];
+            float d;
+            if (IsDebuffModifier(id) && BuffDurations[targetIndex].TryGetValue(id, out d) && d < 0f)
+                return true;
+        }
+        return false;
+    }
+    public bool StealRandomBuff(int thiefIndex, int victimIndex, float durationSec, out string stolenId)
+    {
+        stolenId = "";
+        for (int i = 0; i < Buffs[victimIndex].Count; i++)
+        {
+            string id = Buffs[victimIndex][i];
+            if (IsBuffModifier(id))
+            {
+                stolenId = id;
+                Buffs[victimIndex].RemoveAt(i);
+                ApplyBuff(thiefIndex, stolenId, durationSec > 0f ? durationSec : 5f);
+                return true;
+            }
+        }
+        return false;
+    }
+    public bool CloneBuffFromOpponent(int selfIndex, int oppIndex, float durationSec, out string clonedId)
+    {
+        clonedId = "";
+        for (int i = 0; i < Buffs[oppIndex].Count; i++)
+        {
+            string id = Buffs[oppIndex][i];
+            if (IsBuffModifier(id))
+            {
+                clonedId = id;
+                ApplyBuff(selfIndex, clonedId, durationSec > 0f ? durationSec : 6f);
+                return true;
+            }
+        }
+        return false;
+    }
+    public int CopySelfDebuffsToOpponent(int selfIndex, int oppIndex, float durationSec)
+    {
+        int cnt = 0;
+        var snap = new List<string>(Buffs[selfIndex]);
+        for (int i = 0; i < snap.Count; i++)
+        {
+            if (IsDebuffModifier(snap[i]))
+            {
+                ApplyBuff(oppIndex, snap[i], durationSec);
+                cnt++;
+            }
+        }
+        return cnt;
+    }
     public int ModifyActiveDots(int targetIndex, float dmgMult, float remDurMult) { ModifiedDotCount++; return Buffs[targetIndex].Count; }
+    public int AccelerateDots(int targetIndex, float speedMult) { return ModifyActiveDots(targetIndex, speedMult, speedMult > 0f ? 1f / speedMult : 1f); }
+    public bool IsBuffModifier(string modId)
+    {
+        if (string.IsNullOrEmpty(modId)) return false;
+        return !IsDebuffModifier(modId);
+    }
+    public bool IsDebuffModifier(string modId)
+    {
+        if (string.IsNullOrEmpty(modId)) return false;
+        string s = modId.ToLowerInvariant();
+        return s.Contains("debuff") || s.Contains("bleed") || s.Contains("burn") || s.Contains("shock") ||
+               s.Contains("acid") || s.Contains("poison") || s.Contains("stun") || s.Contains("break") ||
+               s.Contains("leak") || s.Contains("lock") || s.Contains("daze") || s.Contains("fear") ||
+               s.Contains("backfire") || s.Contains("disable");
+    }
+    public void SetSpecialLock(int targetIndex, int spMask, long durationMs) { if ((spMask & 2) != 0) ApplyBuff(targetIndex, "gp_disable_sp2_silent", durationMs / 1000f); if ((spMask & 4) != 0) ApplyBuff(targetIndex, "gp_disable_sp3_silent", durationMs / 1000f); }
+    public void InterruptSpecial(int targetIndex) { }
+    public void TriggerKnockdownHitReact(int targetIndex) { }
+    public void SetTimeScale(float scale, long durationMs) { }
+    public void PlayBotMove(int playerIndex, string moveName) { }
+    public void StopBotMove(int playerIndex, string moveName) { }
     public void SetUnstoppable(int p, long durationMs) { UnstopMs[p] = durationMs; }
     public bool IsUnstoppable(int p) { return UnstopMs[p] > 0 || DashUnstop[p]; }
     public void SetDashUnstoppable(int p, long durationMs) { DashUnstop[p] = durationMs > 0; }
@@ -229,36 +325,50 @@ static class Program
         disp.Bridge = env;
         disp.ResetFight();
 
-        // 1. Amp Charge: SP1 +1, SP2 +4, capped at 10
+        // 1. Amp Charge: SP2 +1, SP1 +4 (1 base + 3 extra), capped at 10
+        disp.NotifySpecialState(0, 2, true);
+        Assert(env.CountBuffs(0, "blaster_amp_charge") == 1 && env.HasBuff(1, "blaster_sp2_interference"),
+            "Blaster: SP2 grants +1 Amp Charge and applies 20s SP2 Interference");
+        env.Rng.Enqueue(0.10f); // SP1 60% power gain
         disp.NotifySpecialState(0, 1, true);
-        Assert(env.CountBuffs(0, "blaster_amp_charge") == 1, "Blaster: SP1 grants +1 Amp Charge");
-        disp.NotifySpecialState(0, 2, true);
-        Assert(env.CountBuffs(0, "blaster_amp_charge") == 5, "Blaster: SP2 grants +4 Amp Charges");
-        disp.NotifySpecialState(0, 2, true);
-        disp.NotifySpecialState(0, 2, true);
+        Assert(env.CountBuffs(0, "blaster_amp_charge") == 5 && env.HasBuff(0, "blaster_sp1_power_gain"),
+            "Blaster: SP1 grants +4 Amp Charges and 10s Power Gain");
+        env.Rng.Enqueue(0.90f);
+        disp.NotifySpecialState(0, 1, true);
+        env.Rng.Enqueue(0.90f);
+        disp.NotifySpecialState(0, 1, true);
         Assert(env.CountBuffs(0, "blaster_amp_charge") == 10, "Blaster: Amp Charge caps at 10 stacks");
 
-        // 2. +6% damage per Amp Charge on ranged/heavy, not on basic melee
+        // 2. +7% damage per Amp Charge on ranged/heavy, not on basic melee
         var rangedHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true };
         env.Rng.Enqueue(0.95f); // skip interference for isolation
         disp.NotifyHitConnected(rangedHit);
-        Assert(Math.Abs(rangedHit.ModifiedDamage - 160f) < 0.01f, "Blaster: 10 Amp Charges scale ranged dmg 100 -> 160 (+60%)");
+        Assert(Math.Abs(rangedHit.ModifiedDamage - 170f) < 0.01f, "Blaster: 10 Amp Charges scale ranged dmg 100 -> 170 (+70%)");
 
         var heavyHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsHeavy = true };
         disp.NotifyHitConnected(heavyHit);
-        Assert(Math.Abs(heavyHit.ModifiedDamage - 160f) < 0.01f && env.HasBuff(1, "blaster_heavy_shock"),
-            "Blaster: Heavy scales +60% and applies 5s shock on unblocked hit");
+        Assert(Math.Abs(heavyHit.ModifiedDamage - 170f) < 0.01f && env.HasBuff(1, "blaster_heavy_shock"),
+            "Blaster: Heavy scales +70% and applies 5s shock on unblocked hit");
 
         var meleeHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true };
         disp.NotifyHitConnected(meleeHit);
         Assert(Math.Abs(meleeHit.ModifiedDamage - 100f) < 0.01f, "Blaster: Amp Charge does not scale basic melee damage");
 
-        // 3. Basic ranged 80% Interference (even on block)
-        env.Rng.Enqueue(0.50f);
+        // 3. Basic ranged 85% Interference (even on block) & SP2 last-hit stun
+        env.Rng.Enqueue(0.82f);
         disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true, SpecialIndex = 0, IsBlocked = true });
-        Assert(env.HasBuff(1, "blaster_interference"), "Blaster: basic ranged applies Interference at <0.80");
+        Assert(env.HasBuff(1, "blaster_interference"), "Blaster: basic ranged applies Interference at <0.85");
 
-        // 4. Block shield duration: enter -> 30s, release -> 0.5s + 0.25s * amp (3.0s at 10 amp)
+        env.Rng.Enqueue(0.50f); // 10 amps -> 70% stun
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, IsLastHit = true });
+        Assert(env.HasBuff(1, "blaster_sp2_stun"), "Blaster: SP2 last hit stuns opponent based on Amp Charges");
+
+        // 4. SP3 exit applies 1+amp (max 11) attack debuff stacks
+        disp.NotifySpecialState(0, 3, true);
+        disp.NotifySpecialState(0, 3, false);
+        Assert(env.CountBuffs(1, "blaster_sp3_atk_debuff") == 11, "Blaster: SP3 applies 1+10=11 Attack Debuff stacks");
+
+        // 5. Block shield duration: enter -> 30s, release -> 0.5s + 0.25s * amp (3.0s at 10 amp)
         disp.NotifyBlockState(0, true);
         Assert(env.HasBuff(0, "blaster_block_shield") && Math.Abs(env.GetBuffDuration(0, "blaster_block_shield") - 30.0f) < 0.01f,
             "Blaster: block enter grants 30s shield");
@@ -266,24 +376,26 @@ static class Program
         Assert(Math.Abs(env.GetBuffDuration(0, "blaster_block_shield") - 3.0f) < 0.01f,
             "Blaster: block release sets shield duration 0.5 + 0.25*10 = 3.0s");
 
-        // 5. Defending: Interference -20% enemy ranged damage + Shield Unstoppable & 40% Repair
+        // 6. Defending: clear SP3 atk debuff and SP2 interference to isolate basic interference (-22%) + shield extra (-20%)
+        env.ConsumeBuff(1, "blaster_sp3_atk_debuff", 99);
+        env.ConsumeBuff(1, "blaster_sp2_interference", 99);
         env.Hp[0] = 500f;
         env.Atk[1] = 200f;
         env.Rng.Enqueue(0.10f); // <0.40 repair
         var inRanged = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true };
         disp.NotifyHitConnected(inRanged);
-        Assert(Math.Abs(inRanged.ModifiedDamage - 80f) < 0.01f && env.UnstopMs[0] == 600 &&
+        Assert(Math.Abs(inRanged.ModifiedDamage - 62.4f) < 0.05f && env.UnstopMs[0] == 600 &&
                env.HasBuff(0, "blaster_sig_absorb_unstoppable") && env.HasBuff(0, "blaster_sig_repair_basic") &&
                Math.Abs(env.Hp[0] - 534f) < 0.01f,
-            "Blaster: defending Interference -20% ranged, Shield grants Unstoppable & 17% basic repair");
+            "Blaster: defending Interference -22% & Shield -20% energy ranged, Unstoppable & 17% repair");
 
         env.UnstopMs[0] = 0;
         env.Rng.Enqueue(0.10f); // <0.40 repair on ranged special
         var inSp = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 1, IsRanged = true };
         disp.NotifyHitConnected(inSp);
-        Assert(Math.Abs(inSp.ModifiedDamage - 80f) < 0.01f && env.UnstopMs[0] == 600 &&
+        Assert(Math.Abs(inSp.ModifiedDamage - 78f) < 0.05f && env.UnstopMs[0] == 0 &&
                env.HasBuff(0, "blaster_sig_repair_special") && Math.Abs(env.Hp[0] - 602f) < 0.01f,
-            "Blaster: defending Shield on incoming ranged SP grants Unstoppable & 34% special repair");
+            "Blaster: defending Shield on incoming energy SP repairs 34% without basic-only Unstoppable");
     }
 
     static void TestChromiaSkill()
@@ -434,23 +546,32 @@ static class Program
                Math.Abs(disp.GetCritChanceBonus(0, 1, 0, false)) < 0.001f,
             "Ratchet: +20% crit chance on ranged (atkLevel=8), 0 on light");
 
-        // 2. SP2: missing HP power (+0.864 * lost) & repair (17% * missing HP)
+        // 2. SP2: missing HP power (+0.96 * lost = 32%) & repair (18% * missing HP)
         env.MaxHp[0] = 1000f;
         env.Hp[0] = 500f; // 50% missing
         env.Mana[0] = 0f;
         disp.NotifySpecialState(0, 2, true);
-        Assert(Math.Abs(env.Mana[0] - 0.432f) < 0.001f && Math.Abs(env.Hp[0] - 585f) < 0.01f &&
+        Assert(Math.Abs(env.Mana[0] - 0.48f) < 0.001f && Math.Abs(env.Hp[0] - 590f) < 0.01f &&
                env.HasBuff(0, "ratchet_sp2_power_gain") && env.HasBuff(0, "ratchet_sp2_repair"),
-            "Ratchet: SP2 at 50% HP grants +0.432 mana and repairs 85 HP");
+            "Ratchet: SP2 at 50% HP grants +0.48 mana (32% scale) and repairs 90 HP (18%)");
 
-        // 3. Emergency Repair: incoming dmg > 8% max HP -> 75% chance heal 80% excess
+        // 3. Emergency Repair: single hit dmg > 120% opp ATK -> 60% chance HoT repair full hit dmg over 4s
         env.Hp[0] = 500f;
-        env.Rng.Enqueue(0.50f); // <0.75
-        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], ModifiedDamage = 180f });
-        Assert(Math.Abs(env.Hp[0] - 580f) < 0.01f, "Ratchet: Emergency Repair heals 80% of damage exceeding 8% max HP");
+        env.Atk[1] = 100f;
+        env.Rng.Enqueue(0.50f); // <0.60
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], ModifiedDamage = 160f });
+        Assert(env.HasBuff(0, "ratchet_sig_emergency_repair") && Math.Abs(env.Hp[0] - 500f) < 0.01f,
+            "Ratchet: Emergency Repair queues 4s HoT without instant heal");
+        for (int t = 0; t < 4; t++) { env.TimeMs += 1000; disp.Tick(env.TimeMs); }
+        Assert(Math.Abs(env.Hp[0] - 660f) < 0.01f, "Ratchet: Emergency Repair heals 160 HP over 4s");
 
-        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], ModifiedDamage = 70f });
-        Assert(Math.Abs(env.Hp[0] - 580f) < 0.01f, "Ratchet: damage <= 8% max HP does not trigger Emergency Repair");
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], ModifiedDamage = 120f });
+        for (int t = 0; t < 4; t++) { env.TimeMs += 1000; disp.Tick(env.TimeMs); }
+        Assert(Math.Abs(env.Hp[0] - 660f) < 0.01f, "Ratchet: damage <= 120% opp ATK does not trigger Emergency Repair");
+
+        // 3b. SP3 grants +50% Crit Rate buff (16s)
+        disp.NotifySpecialState(0, 3, true);
+        Assert(env.HasBuff(0, "ratchet_sp3_crit_rate"), "Ratchet: SP3 grants +50% crit rate buff");
 
         // 4. Heavy action ended below 50% HP -> Self Diagnosis (10s HoT + power buffs only, no instant double heal)
         env.Hp[0] = 400f;
@@ -3061,9 +3182,10 @@ static class Program
             disp.Bridge = env;
             disp.ResetFight();
 
-            // 1. Basic attacks gain 0 power; special attacks keep normal power gain
+            // 1. Basic attacks gain 0 power; special attacks and defender hits keep normal power gain
             env.SpecialAttacking[0] = false;
             Assert(Math.Abs(disp.GetPowerGainRateMult(0)) < 0.001f, "Soundwave: basic attacks grant 0 power");
+            Assert(Math.Abs(disp.GetPowerGainRateMult(0, true) - 1.0f) < 0.001f, "Soundwave: defender hit retains 1.0x power gain");
             env.SpecialAttacking[0] = true;
             Assert(Math.Abs(disp.GetPowerGainRateMult(0) - 1.0f) < 0.001f, "Soundwave: special attacks retain 1.0x power gain");
             env.SpecialAttacking[0] = false;
@@ -3613,6 +3735,18 @@ static class Program
         TestSunstreakerSkill();
         TestRamjetSkill();
         TestJazzSkill();
+        TestG1MegatronSkill();
+        TestGalvatronSkill();
+        TestMegatronusSkill();
+        TestBlackoutSkill();
+        TestWaspinatorSkill();
+        TestProwlSkill();
+        TestWheeljackSkill();
+        TestBlitzwingSkill();
+        TestElitaSkill();
+        TestNemesisPrimeSkill();
+        TestOptimusSgSkill();
+        TestStrongarmSkill();
         Console.WriteLine(string.Format("\nSummary: {0} passed, {1} failed", _passed, _failed));
         Environment.Exit(_failed == 0 ? 0 : 1);
     }
@@ -3669,6 +3803,13 @@ static class Program
         disp.NotifyHitConnected(spHit);
         Assert(Math.Abs(spHit.ModifiedDamage - 142f) < 0.01f && env.HasBuff(1, "grimlock_sp1_burn"),
             "Grimlock: explicit sig(+30%)+sp1(+12%) melee buffs scale special melee & apply SP1 burn");
+        Assert(Math.Abs(disp.FilterDamage(0, 500f)) < 0.01f,
+            "Grimlock: immune to all damage during special animation");
+        disp.NotifySpecialState(0, 1, false);
+        disp.NotifySpecialState(0, 3, true);
+        disp.NotifySpecialState(0, 3, false);
+        Assert(env.HasBuff(1, "grimlock_sp3_burn"),
+            "Grimlock: SP3 completion applies burn");
     }
 
     static void TestMovieBumblebeeSkill()
@@ -3740,17 +3881,32 @@ static class Program
         disp.ResetFight();
 
         disp.NotifyAttackStart(0, 4);
-        Assert(disp.CheckRangedPierce(0, 8), "Slipstream: heavy grants ranged pierce");
+        Assert(disp.CheckRangedPierce(0, 8) && env.HasBuff(0, "slipstream_heavy_crit_damage"),
+            "Slipstream: heavy start grants ranged pierce and crit damage buff");
 
         env.Mana[1] = 3.0f;
         env.Rng.Enqueue(0.20f); // ranged atk buff
-        env.Rng.Enqueue(0.10f); // backstab
+        env.Rng.Enqueue(0.10f); // backstab #1
         disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true, IsCrit = true });
-        env.Rng.Enqueue(0.50f); // backstab choose power_drain (index 1 of 3)
+        env.TimeMs += 600;
+        disp.Tick(env.TimeMs);
+        Assert(env.HasBuff(1, "slipstream_crit_resist_down"),
+            "Slipstream: 1st sequential backstab applies crit_resist_down");
+
+        env.Rng.Enqueue(0.20f); // ranged atk buff
+        env.Rng.Enqueue(0.10f); // backstab #2
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true, IsCrit = true });
         env.TimeMs += 600;
         disp.Tick(env.TimeMs);
         Assert(env.HasBuff(1, "slipstream_power_drain") && Math.Abs(disp.GetPowerGainRateMult(1) - 0.70f) < 0.001f,
-            "Slipstream: crit backstab applies power_drain (-30% power gain rate on opp)");
+            "Slipstream: 2nd sequential backstab applies power_drain (-30% power gain rate on opp)");
+
+        // SP3 grants 3 unpurifiable backfires & optional power drain
+        disp.NotifySpecialState(0, 3, true);
+        env.Rng.Enqueue(0.10f); // <0.60 power drain
+        disp.NotifySpecialState(0, 3, false);
+        Assert(env.CountBuffs(1, "slipstream_sp3_backfire") == 3 && env.HasBuff(1, "slipstream_sp3_power_drain"),
+            "Slipstream: SP3 applies 3x unpurifiable backfire and power drain");
     }
 
     static void TestG1OptimusSkill()
@@ -3989,5 +4145,283 @@ static class Program
         disp.NotifyDodgeEnter(0, true);
         Assert(env.Mana[1] < 0.90f && env.HasBuff(0, "jazz_sig_exhaust_stun") == false && env.HasBuff(1, "jazz_sig_exhaust_stun"),
             "Jazz: dodge drains 6% max power and triggers Exhaustion Stun on power bar loss");
+    }
+
+    static void TestG1MegatronSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "megatron_gs_leader2015";
+        env.BotIds[1] = "optimusprime_gs_t3";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        disp.Tick(env.TimeMs);
+        Assert(env.HasBuff(0, "megatron_fusion_cd"), "G1Megatron: starts 6s fusion countdown");
+        env.TimeMs += 6100;
+        disp.Tick(env.TimeMs);
+        Assert(env.CountBuffs(0, "megatron_fusion_cannon") == 1, "G1Megatron: gains 1 Fusion Cannon charge after 6s");
+        Assert(Math.Abs(disp.GetProjectileSpeedMult(0, true) - 1.50f) < 0.01f, "G1Megatron: heavy projectile speed +50% with charge");
+
+        env.ApplyBuff(1, "test_bleed_debuff", 5.0f);
+        var hHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsHeavy = true, IsLastHit = true };
+        disp.NotifyHitConnected(hHit);
+        Assert(Math.Abs(hHit.ModifiedDamage - 130f) < 0.01f && env.HasFusedDebuff(1) && env.CountBuffs(0, "megatron_fusion_cannon") == 0,
+            "G1Megatron: heavy consumes charge, +30% dmg, fuses debuff to permanent");
+
+        env.ApplyBuff(1, "test_armor_up", 6.0f);
+        env.Rng.Enqueue(0.10f);
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsMelee = true });
+        Assert(env.HasBuff(0, "megatron_no_mercy_steal") && env.HasBuff(0, "test_armor_up"),
+            "G1Megatron: No Mercy steals buff vs fused debuff");
+
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3, IsLastHit = true });
+        Assert(env.HasBuff(0, "megatron_fusion_overload") && env.HasBuff(1, "megatron_sp3_shock"),
+            "G1Megatron: SP3 activates Fusion Overload and Shock");
+    }
+
+    static void TestGalvatronSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "galvatron_gs_voyager2016";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        env.OppDist = 12f;
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        disp.NotifyBlockState(0, true);
+        disp.Tick(env.TimeMs);
+        env.TimeMs += 650;
+        disp.Tick(env.TimeMs);
+        Assert(env.CountBuffs(0, "galvatron_dark_energy_charge") == 10, "Galvatron: ranged block builds 10 dark energy charges in 650ms");
+
+        var rHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true };
+        disp.NotifyHitConnected(rHit);
+        Assert(Math.Abs(rHit.ModifiedDamage - 150f) < 0.01f, "Galvatron: 10 charges boost ranged dmg +50%");
+
+        disp.NotifySpecialState(0, 3, true);
+        Assert(env.CountBuffs(0, "galvatron_dark_energy_charge") == 40, "Galvatron: SP3 adds +30 dark energy charges");
+    }
+
+    static void TestMegatronusSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "megatronus_gs_kabam";
+        env.BotIds[1] = "optimusprime_gs_t3";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        Assert(env.HasBuff(0, "megatronus_relic_fury") && Math.Abs(disp.GetPowerGainRateMult(0)) < 0.001f,
+            "Megatronus: starts in Relic of Fury with 0 normal power gain");
+        var hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f };
+        disp.NotifyHitConnected(hit);
+        Assert(Math.Abs(hit.ModifiedDamage - 160f) < 0.01f, "Megatronus: Fury boosts damage +60%");
+
+        env.Hp[0] = 200f;
+        float clamped = disp.FilterDamage(0, 500f);
+        Assert(Math.Abs(clamped - 100f) < 0.01f && env.HasBuff(0, "megatronus_relic_immortality"),
+            "Megatronus: clamps lethal hit at 10% HP and activates Immortality");
+    }
+
+    static void TestBlackoutSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "blackout_cin_tf";
+        env.BotIds[1] = "optimusprime_gs_t3";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        for (int i = 0; i < 5; i++)
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1] });
+        Assert(env.CountBuffs(0, "blackout_combo_crit_rate") == 1, "Blackout: every 5 combo hits grants crit rate stack");
+
+        disp.Tick(env.TimeMs);
+        Assert(env.HasBuff(0, "blackout_emp_cooldown"), "Blackout: starts 20s EMP cooldown");
+        env.TimeMs += 20100;
+        disp.Tick(env.TimeMs);
+        Assert(env.HasBuff(0, "blackout_emp_charge") && env.HasBuff(1, "blackout_emp_daze"),
+            "Blackout: EMP charge ready after 20s unhit and dazes opponent");
+    }
+
+    static void TestWaspinatorSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "waspinator_gs_deluxe";
+        env.BotIds[1] = "optimusprime_gs_t3";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        env.Hp[0] = 100f;
+        float clamped = disp.FilterDamage(0, 300f);
+        bool inv;
+        bool invH = disp.CheckInvulnerable(0, out inv);
+        Assert(Math.Abs(clamped - 99f) < 0.01f && invH && inv && env.HasBuff(0, "waspinator_sig_revive"),
+            "Waspinator: clamps lethal hit at 1 HP and enters invulnerable revive");
+
+        env.Hp[0] = 200f;
+        disp.Tick(env.TimeMs);
+        var spHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 1 };
+        disp.NotifyHitConnected(spHit);
+        Assert(Math.Abs(spHit.ModifiedDamage - 130f) < 0.01f, "Waspinator: <=25% HP boosts SP dmg +30%");
+    }
+
+    static void TestProwlSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "prowl_gs_deluxe2016";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        disp.NotifyDodgeEnter(0, false);
+        env.TimeMs += 1100;
+        disp.Tick(env.TimeMs);
+        Assert(env.CountBuffs(0, "prowl_melee_charge") >= 1, "Prowl: backdash builds melee charge");
+
+        var mHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f };
+        disp.NotifyHitConnected(mHit);
+        Assert(env.HasBuff(0, "prowl_passive_melee_buff") && mHit.ModifiedDamage > 100f,
+            "Prowl: melee hit converts charge to +11%/stack melee buff");
+
+        env.Mana[1] = 2.0f;
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, HitIndex = 0 });
+        Assert(env.HasBuff(1, "prowl_s1_power_burn") && env.Mana[1] < 1.0f, "Prowl: SP1 hit 0 burns 1.215 mana");
+    }
+
+    static void TestWheeljackSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "wheeljack_gs_mp20";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        disp.NotifyAttackStart(0, 4);
+        Assert(env.HasBuff(0, "wheeljack_upgrade_building"), "Wheeljack: heavy starts 4s upgrade build");
+        env.Rng.Enqueue(0.10f); // Attack upgrade
+        env.TimeMs += 4100;
+        disp.Tick(env.TimeMs);
+        Assert(env.CountBuffs(0, "wheeljack_upgrade_attack") == 1, "Wheeljack: build completes into Attack Upgrade");
+
+        float clamped = disp.FilterDamage(0, 400f);
+        Assert(Math.Abs(clamped - 250f) < 0.01f && env.HasBuff(0, "wheeljack_sig_force_shield"),
+            "Wheeljack: clamps hit at 75% HP and activates 8s Force Shield");
+    }
+
+    static void TestBlitzwingSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "blitzwing_gs";
+        env.BotIds[1] = "optimusprime_gs_t3";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        Assert(env.HasBuff(0, "blitzwing_tank_mode"), "Blitzwing: starts in Tank Mode");
+        disp.NotifyBlockState(0, true);
+        env.TimeMs += 1100;
+        env.Rng.Enqueue(0.10f);
+        disp.Tick(env.TimeMs);
+        Assert(env.HasBuff(0, "blitzwing_jet_mode") && env.HasBuff(0, "blitzwing_jet_crit"),
+            "Blitzwing: holding block 1s switches to Jet Mode");
+
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3, IsLastHit = true });
+        Assert(env.CountBuffs(1, "blitzwing_clamp_sp3") == 5, "Blitzwing: SP3 applies 5 universal clamps");
+    }
+
+    static void TestElitaSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "elita_one_gs_kabam";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        env.UnstopMs[1] = 2000;
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        bool evade;
+        bool handled = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = false }, out evade);
+        Assert(handled && evade, "Elita: evades melee vs unstoppable opponent");
+        disp.NotifyEvadeTriggered(0, false);
+        Assert(env.HasBuff(0, "gp_evade_callout") && env.HasBuff(0, "elita_tactical_insight_melee_buff"),
+            "Elita: evade unstoppable triggers callout and +30% melee buff");
+
+        disp.NotifySpecialState(0, 3, true);
+        disp.NotifySpecialState(0, 3, false);
+        Assert(env.HasBuff(1, "elita_sp3_tactical_lockdown"), "Elita: SP3 exit applies Tactical Lockdown");
+    }
+
+    static void TestNemesisPrimeSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "nemesisprime_gs_voyager2015";
+        env.BotIds[1] = "optimusprime_gs_t3";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        disp.NotifySpecialState(0, 1, true);
+        disp.NotifySpecialState(0, 1, false);
+        Assert(env.CountBuffs(0, "nemesisprime_dark_energy") == 2, "NemesisPrime: SP1 end grants +2 Dark Energy stacks");
+
+        env.Hp[0] = 500f;
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 200f, ModifiedDamage = 200f, SpecialIndex = 2 });
+        Assert(env.Hp[0] > 540f && env.HasBuff(0, "nemesisprime_matrix_lifesteal"),
+            "NemesisPrime: Artificial Matrix heals 25% of SP damage");
+
+        disp.NotifySpecialState(0, 3, true);
+        disp.NotifySpecialState(0, 3, false);
+        Assert(env.HasBuff(0, "nemesisprime_sp3_unblockable") && env.CountBuffs(0, "nemesisprime_dark_energy") == 0,
+            "NemesisPrime: SP3 consumes Dark Energy for unblockable");
+    }
+
+    static void TestOptimusSgSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "optimusprime_sg_voyager2015";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        disp.NotifySpecialState(0, 2, true);
+        Assert(env.HasBuff(0, "optimusprime_sg_sp2_attack_buff") && env.CountBuffs(0, "optimusprime_sg_spark_charge") == 1,
+            "OptimusSG: SP2 grants +30% atk buff and spark charge");
+
+        env.ApplyBuff(0, "bleed", 4.0f);
+        disp.NotifyBuffApplied(0, "bleed");
+        var hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, IsHeavy = true };
+        disp.NotifyHitConnected(hit);
+        Assert(Math.Abs(hit.ModifiedDamage - 169f) < 0.1f && env.HasBuff(0, "optimusprime_sg_debuff_control"),
+            "OptimusSG: SP2(+30%) + Struggle(+30%) scale dmg and Heavy triggers debuff control");
+    }
+
+    static void TestStrongarmSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "strongarm_gs";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        env.BotFactions[1] = "decepticon";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        disp.NotifyAttackStart(1, 4);
+        Assert(env.CountBuffs(0, "strongarm_citation") == 1, "Strongarm: opponent heavy issues citation");
+
+        var spHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 1, IsLastHit = true };
+        disp.NotifyHitConnected(spHit);
+        Assert(Math.Abs(spHit.ModifiedDamage - 120f) < 0.01f && env.CountBuffs(0, "strongarm_citation") == 0,
+            "Strongarm: SP cashes citations (+20%/citation)");
+
+        disp.NotifySpecialState(0, 3, true);
+        disp.NotifySpecialState(0, 3, false);
+        Assert(env.HasBuff(1, "strongarm_sp3_power_lock"), "Strongarm: SP3 end applies 12s Power Lock");
     }
 }

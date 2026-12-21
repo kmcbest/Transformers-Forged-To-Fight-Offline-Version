@@ -308,11 +308,16 @@ public sealed class UnitySkillBridge : ISkillBridge
 
     public static float GetPowerGainRateMult(PlayerController pc)
     {
+        return GetPowerGainRateMult(pc, false);
+    }
+
+    public static float GetPowerGainRateMult(PlayerController pc, bool isDefender)
+    {
         EnsureRegistered();
         int idx = GetFighterIndex(pc);
         if (idx < 0) return 1.0f;
         if (Instance._powerLockEndMs[idx] > Instance.NowMs()) return 0f;
-        return TftfSkillDispatcher.Shared.GetPowerGainRateMult(idx);
+        return TftfSkillDispatcher.Shared.GetPowerGainRateMult(idx, isDefender);
     }
 
     public static float GetProjectileSpeedMult(PlayerController owner, HitData hitData)
@@ -727,6 +732,20 @@ public sealed class UnitySkillBridge : ISkillBridge
         }
     }
 
+    public void SetMana(int p, float value)
+    {
+        var f = GetFighter(p);
+        if (f == null || f.Attributes == null) return;
+        float target = Mathf.Clamp(value, 0f, 3f);
+        float cur = GetMana(p);
+        float delta = target - cur;
+        if (Mathf.Abs(delta) > 0.0001f)
+        {
+            float perBar = f.Attributes.MaxMana > 0f ? (f.Attributes.MaxMana / 3.0f) : 300f;
+            f.ApplyManaGain(delta * perBar);
+        }
+    }
+
     public void Heal(int p, float amount)
     {
         var f = GetFighter(p);
@@ -765,8 +784,12 @@ public sealed class UnitySkillBridge : ISkillBridge
         if (b.StartsWith("megatron_cin_rotf")) return m.StartsWith("megatron_rotf_");
         if (b.StartsWith("megatron_gs")) return m.StartsWith("megatron_") && !m.StartsWith("megatron_rotf_") && !m.StartsWith("megatronus_");
         if (b.StartsWith("optimusprime_cin_tf")) return m.StartsWith("optimusprime_cin_tf_");
-        if (b.StartsWith("optimusprime_gs")) return m.StartsWith("optimus_") && !m.StartsWith("optimusprime_cin_tf_") && !m.StartsWith("optimusprimal_");
+        if (b.StartsWith("optimusprime_sg")) return m.StartsWith("optimusprime_sg_");
+        if (b.StartsWith("optimusprime_gs")) return m.StartsWith("optimus_") && !m.StartsWith("optimusprime_cin_tf_") && !m.StartsWith("optimusprime_sg_") && !m.StartsWith("optimusprimal_");
         if (b.StartsWith("optimusprimal")) return m.StartsWith("optimusprimal_") || m.StartsWith("primal_");
+        if (b.StartsWith("nemesisprime")) return m.StartsWith("nemesisprime_");
+        if (b.StartsWith("elita")) return m.StartsWith("elita_");
+        if (b.StartsWith("megatronus")) return m.StartsWith("megatronus_");
         if (b.StartsWith("sideswipe_cin")) return m.StartsWith("sideswipe_cin_");
         if (b.StartsWith("sideswipe_gs")) return m.StartsWith("sideswipe_") && !m.StartsWith("sideswipe_cin_");
         if (b.StartsWith("rodimusprime")) return m.StartsWith("rodimus_") || m.StartsWith("rodimusprime_");
@@ -1037,10 +1060,149 @@ public sealed class UnitySkillBridge : ISkillBridge
         int debuffs = 0;
         var list = f.BuffsController.Buffs;
         for (int i = 0; i < list.Count; i++)
-            if (list[i] != null && list[i].ModType == BuffModTypes.debuff) debuffs++;
+            if (list[i] != null && !list[i].IsStopped && list[i].ModType == BuffModTypes.debuff) debuffs++;
         if (debuffs > 0) f.BuffsController.RefreshBuffs(BuffModTypes.debuff);
         return debuffs;
     }
+
+    private void EnsureBuffFields()
+    {
+        if (_fiBuffDuration == null)
+        {
+            const System.Reflection.BindingFlags bf = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            _fiBuffDuration = typeof(Buff).GetField("_duration", bf);
+            _fiBuffOrigDuration = typeof(Buff).GetField("_originalDuration", bf);
+            _fiBuffTime = typeof(Buff).GetField("_time", bf);
+        }
+    }
+
+    public int FuseTargetDebuffs(int targetIndex)
+    {
+        var f = GetFighter(targetIndex);
+        if (f == null || f.BuffsController == null || f.BuffsController.Buffs == null) return 0;
+        EnsureBuffFields();
+        int fused = 0;
+        var list = f.BuffsController.Buffs;
+        for (int i = 0; i < list.Count; i++)
+        {
+            var b = list[i];
+            if (b != null && !b.IsStopped && b.ModType == BuffModTypes.debuff && b.Duration > 0f)
+            {
+                if (_fiBuffDuration != null) _fiBuffDuration.SetValue(b, -1f);
+                if (_fiBuffOrigDuration != null) _fiBuffOrigDuration.SetValue(b, -1f);
+                if (_fiBuffTime != null) _fiBuffTime.SetValue(b, 0f);
+                if (BattleArbiter.IsInitialized) BattleArbiter.Instance.NotifyBuffRefreshed(targetIndex, b);
+                fused++;
+            }
+        }
+        return fused;
+    }
+
+    public bool HasFusedDebuff(int targetIndex)
+    {
+        var f = GetFighter(targetIndex);
+        if (f == null || f.BuffsController == null || f.BuffsController.Buffs == null) return false;
+        var list = f.BuffsController.Buffs;
+        for (int i = 0; i < list.Count; i++)
+        {
+            var b = list[i];
+            if (b != null && !b.IsStopped && b.ModType == BuffModTypes.debuff && b.Duration < 0f)
+                return true;
+        }
+        return false;
+    }
+
+    public bool StealRandomBuff(int thiefIndex, int victimIndex, float durationSec, out string stolenId)
+    {
+        stolenId = "";
+        var v = GetFighter(victimIndex);
+        if (v == null || v.BuffsController == null || v.BuffsController.Buffs == null) return false;
+        var cands = new List<string>();
+        var list = v.BuffsController.Buffs;
+        for (int i = 0; i < list.Count; i++)
+        {
+            var b = list[i];
+            if (b != null && !b.IsStopped && b.ModType == BuffModTypes.buff && !string.IsNullOrEmpty(b.ID))
+                cands.Add(b.ID);
+        }
+        if (cands.Count == 0) return false;
+        int pick = Mathf.Clamp((int)(RandomFloat() * cands.Count), 0, cands.Count - 1);
+        stolenId = cands[pick];
+        v.BuffsController.RemoveBuffsByID(stolenId, 1);
+        ApplyBuff(thiefIndex, stolenId, durationSec > 0f ? durationSec : 5f);
+        return true;
+    }
+
+    public bool CloneBuffFromOpponent(int selfIndex, int oppIndex, float durationSec, out string clonedId)
+    {
+        clonedId = "";
+        var opp = GetFighter(oppIndex);
+        if (opp == null || opp.BuffsController == null || opp.BuffsController.Buffs == null) return false;
+        var cands = new List<string>();
+        var list = opp.BuffsController.Buffs;
+        for (int i = 0; i < list.Count; i++)
+        {
+            var b = list[i];
+            if (b != null && !b.IsStopped && b.ModType == BuffModTypes.buff && !string.IsNullOrEmpty(b.ID))
+                cands.Add(b.ID);
+        }
+        if (cands.Count == 0) return false;
+        int pick = Mathf.Clamp((int)(RandomFloat() * cands.Count), 0, cands.Count - 1);
+        clonedId = cands[pick];
+        ApplyBuff(selfIndex, clonedId, durationSec > 0f ? durationSec : 6f);
+        return true;
+    }
+
+    public int CopySelfDebuffsToOpponent(int selfIndex, int oppIndex, float durationSec)
+    {
+        var self = GetFighter(selfIndex);
+        if (self == null || self.BuffsController == null || self.BuffsController.Buffs == null) return 0;
+        var ids = new List<string>();
+        var list = self.BuffsController.Buffs;
+        for (int i = 0; i < list.Count; i++)
+        {
+            var b = list[i];
+            if (b != null && !b.IsStopped && b.ModType == BuffModTypes.debuff && !string.IsNullOrEmpty(b.ID))
+                ids.Add(b.ID);
+        }
+        for (int i = 0; i < ids.Count; i++)
+            ApplyBuff(oppIndex, ids[i], durationSec);
+        return ids.Count;
+    }
+
+    public int AccelerateDots(int targetIndex, float speedMult)
+    {
+        if (speedMult <= 0f) return 0;
+        return ModifyActiveDots(targetIndex, speedMult, 1.0f / speedMult);
+    }
+
+    public bool IsBuffModifier(string modId)
+    {
+        if (string.IsNullOrEmpty(modId)) return false;
+        BCGStatModifier def = BCGHelper.GetStatModifier(modId);
+        return def != null && def.ModType == BuffModTypes.buff;
+    }
+
+    public bool IsDebuffModifier(string modId)
+    {
+        if (string.IsNullOrEmpty(modId)) return false;
+        BCGStatModifier def = BCGHelper.GetStatModifier(modId);
+        return def != null && def.ModType == BuffModTypes.debuff;
+    }
+
+    public void SetSpecialLock(int targetIndex, int spMask, long durationMs)
+    {
+        if (targetIndex < 0 || targetIndex > 1 || durationMs <= 0) return;
+        float sec = (float)durationMs / 1000f;
+        if ((spMask & 2) != 0) ApplyBuff(targetIndex, "gp_disable_sp2_silent", sec);
+        if ((spMask & 4) != 0) ApplyBuff(targetIndex, "gp_disable_sp3_silent", sec);
+    }
+
+    public void InterruptSpecial(int targetIndex) { Log("InterruptSpecial P" + targetIndex); }
+    public void TriggerKnockdownHitReact(int targetIndex) { Log("TriggerKnockdownHitReact P" + targetIndex); }
+    public void SetTimeScale(float scale, long durationMs) { }
+    public void PlayBotMove(int playerIndex, string moveName) { }
+    public void StopBotMove(int playerIndex, string moveName) { }
 
     public int ModifyActiveDots(int targetIndex, float dmgMult, float remDurMult)
     {

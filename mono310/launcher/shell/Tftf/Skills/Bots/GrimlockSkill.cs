@@ -14,6 +14,9 @@ namespace Tftf.Skills.Bots
         private readonly long[] _slotPurifyMs = new long[MaxPurifySlots];
         private readonly string[] _slotModId = new string[MaxPurifySlots];
         private readonly long[] _heavyUnstopStartMs = new long[2];
+        private readonly bool[] _heavyActive = new bool[2];
+        private readonly bool[] _spActive = new bool[2];
+        private readonly bool[] _sp3BurnDone = new bool[2];
 
         private static bool IsCurableDot(string modId, float dur)
         {
@@ -53,6 +56,7 @@ namespace Tftf.Skills.Bots
         private void EndHeavyUnstoppable(int p, ISkillBridge env)
         {
             if (p < 0 || p >= 2) return;
+            _heavyActive[p] = false;
             if (_heavyUnstopStartMs[p] > 0 || env.HasBuff(p, "grimlock_heavy_unstoppable"))
             {
                 _heavyUnstopStartMs[p] = 0;
@@ -66,6 +70,9 @@ namespace Tftf.Skills.Bots
         {
             if (playerIndex < 0 || playerIndex >= 2) return;
             _heavyUnstopStartMs[playerIndex] = 0;
+            _heavyActive[playerIndex] = false;
+            _spActive[playerIndex] = false;
+            _sp3BurnDone[playerIndex] = false;
             for (int i = 0; i < MaxPurifySlots; i++)
             {
                 if (_slotActive[i] && _slotTarget[i] == playerIndex)
@@ -74,6 +81,16 @@ namespace Tftf.Skills.Bots
                     _slotModId[i] = null;
                 }
             }
+        }
+
+        // 重击和所有特殊技动画全过程中免疫任何伤害 (含 DOT、黑暗燃烧、即时震击、逆火和反伤)
+        public override float OnFilterDamage(int targetIndex, float finalDamage, ISkillBridge env)
+        {
+            if (targetIndex < 0 || targetIndex >= 2 || !Matches(env.GetBotId(targetIndex))) return finalDamage;
+            if (_heavyActive[targetIndex] || _spActive[targetIndex] ||
+                env.IsHeavyAttacking(targetIndex) || env.IsSpecialAttacking(targetIndex))
+                return 0f;
+            return finalDamage;
         }
 
         public override void OnBuffApplied(int targetPlayerIndex, string modId, ISkillBridge env)
@@ -111,8 +128,7 @@ namespace Tftf.Skills.Bots
                 {
                     env.ConsumeBuff(tp, mid, 1);
                     env.ApplyBuff(tp, "grimlock_dino_rage", 0.8f);
-                    if (env.RandomFloat() < 0.30f)
-                        env.ApplyBuff(tp, "grimlock_sig_melee_buff", 5.0f);
+                    env.ApplyBuff(tp, "grimlock_sig_melee_buff", 5.0f);
                 }
             }
 
@@ -147,6 +163,7 @@ namespace Tftf.Skills.Bots
             if (playerIndex < 0 || playerIndex >= 2) return;
             if (actionType == 4 || actionType == 0x100)
             {
+                _heavyActive[playerIndex] = true;
                 if (!env.IsHeavyAttacking(playerIndex)) return;
                 if (_heavyUnstopStartMs[playerIndex] == 0 && !env.HasBuff(playerIndex, "grimlock_heavy_unstoppable"))
                 {
@@ -167,10 +184,29 @@ namespace Tftf.Skills.Bots
 
         public override void OnSpecialState(int playerIndex, int spLevel, bool entered, ISkillBridge env)
         {
-            if (playerIndex < 0 || playerIndex >= 2 || !entered) return;
-            if (spLevel == 1) env.ApplyBuff(playerIndex, "grimlock_sp1_melee_buff", 5.0f);
-            else if (spLevel == 2) env.ApplyBuff(playerIndex, "grimlock_sp2_melee_buff", 5.0f);
-            else if (spLevel == 3) env.ApplyBuff(playerIndex, "grimlock_sp3_melee_buff", 5.0f);
+            if (playerIndex < 0 || playerIndex >= 2) return;
+            if (!Matches(env.GetBotId(playerIndex))) return;
+
+            if (entered)
+            {
+                _spActive[playerIndex] = true;
+                if (spLevel == 1) env.ApplyBuff(playerIndex, "grimlock_sp1_melee_buff", 5.0f);
+                else if (spLevel == 2) env.ApplyBuff(playerIndex, "grimlock_sp2_melee_buff", 5.0f);
+                else if (spLevel == 3)
+                {
+                    _sp3BurnDone[playerIndex] = false;
+                    env.ApplyBuff(playerIndex, "grimlock_sp3_melee_buff", 5.0f);
+                }
+            }
+            else
+            {
+                _spActive[playerIndex] = false;
+                if (spLevel == 3 && !_sp3BurnDone[playerIndex])
+                {
+                    _sp3BurnDone[playerIndex] = true;
+                    env.ApplyBuff(1 - playerIndex, "grimlock_sp3_burn", 7.0f);
+                }
+            }
         }
 
         public override void OnHitConnected(SkillHitContext ctx, ISkillBridge env)
@@ -202,12 +238,13 @@ namespace Tftf.Skills.Bots
 
                 if (!ctx.IsBlocked)
                 {
+                    if (ctx.SpecialIndex >= 1 && ctx.SpecialIndex <= 3)
+                        RefreshAllMeleeBuffs(ap, env);
+
                     if (ctx.IsHeavy && env.RandomFloat() < 0.70f)
                         env.ApplyBuff(tp, "grimlock_heavy_burn", 2.0f);
                     else if (ctx.SpecialIndex == 1 && ctx.IsLastHit)
                         env.ApplyBuff(tp, "grimlock_sp1_burn", 4.0f);
-                    else if (ctx.SpecialIndex == 3 && ctx.IsLastHit)
-                        env.ApplyBuff(tp, "grimlock_sp3_burn", 7.0f);
                 }
             }
         }
