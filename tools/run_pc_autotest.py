@@ -201,11 +201,13 @@ def encode_initial_buffs(buffs):
     return ";".join(out)
 
 
-def write_cfg(sc, cfg_path: Path = CFG_PATH):
+def write_cfg(sc, cfg_path: Path = CFG_PATH, gui_auto_quit: bool = False):
     p0 = sc.get("p0", {})
     p1 = sc.get("p1", {})
     lines = [
         f"name={sc.get('name', 'scenario')}",
+        f"banner={sc.get('banner', sc.get('name', 'scenario'))}",
+        f"gui_auto_quit={1 if gui_auto_quit else 0}",
         f"p0={p0.get('bid', 'motormaster_gs_voyager2015')}",
         f"p1={p1.get('bid', 'optimusprime_cin_tf')}",
         f"p0_mana={p0.get('mana', 0.0)}",
@@ -612,7 +614,9 @@ def run_one(
 
     if gui:
         subprocess.run(["taskkill", "/F", "/IM", "TFTF.exe"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        write_cfg(sc, CFG_PATH)
+        subprocess.run(["taskkill", "/F", "/IM", "tftf_server.exe"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(0.3)
+        write_cfg(sc, CFG_PATH, gui_auto_quit=True)
         print(f"🎬 GUI: {name} ({sc.get('banner', '')})")
         subprocess.run(["schtasks", "/run", "/tn", "LaunchTFTF_GUI"], check=False)
         return "GUI", [], 0.0
@@ -634,6 +638,8 @@ def run_one(
         env["TFTF_AUTOTEST_CFG"] = str(cfg_path)
     else:
         subprocess.run(["taskkill", "/F", "/IM", "TFTF.exe"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["taskkill", "/F", "/IM", "tftf_server.exe"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(0.2)
         write_cfg(sc, CFG_PATH)
 
     timeout_s = max(55, int(sc.get("max_duration_ms", 25000) / 1000) + 40)

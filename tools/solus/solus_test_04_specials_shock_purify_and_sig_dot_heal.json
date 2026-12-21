@@ -1,0 +1,51 @@
+{
+  "active": true,
+  "name": "solus_test_04_specials_shock_purify_and_sig_dot_heal",
+  "banner": "#4 赛天骄：SP1净化燃烧+震击流失 + SP2+90%暴击锁能 + SP3三紫盾+夜莺 + 签名<30% HP DOT转回血",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": {
+    "bid": "solus_gs",
+    "mana": 3.0,
+    "hp_ratio": 1.0
+  },
+  "p1": {
+    "bid": "optimusprime_cin_tf",
+    "mana": 2.0,
+    "hp_ratio": 1.0,
+    "freeze_ai": 1,
+    "invincible_dummy": 1
+  },
+  "auto_fight": 0,
+  "max_duration_ms": 24000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "APPLY_BUFF", "target": "P0", "id": "blackout_heavy_crit_burn", "dur": 6.0 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3000 },
+    { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3800 },
+    { "action": "SET_MANA", "target": "P0", "mana": 3.0 },
+    { "action": "SP3", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 6200 },
+    { "action": "SET_HP", "target": "P0", "ratio": 0.25 },
+    { "action": "APPLY_BUFF", "target": "P0", "id": "optimusprime_cin_tf_sp1_bleed", "dur": 4.0 },
+    { "action": "WAIT", "duration_ms": 3500 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 22000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "solus_sp1_purify", "min_count": 1 },
+      { "target": "P1", "mod_substr": "solus_sp1_shock", "min_count": 1 },
+      { "target": "P1", "mod_substr": "solus_sp2_power_lock", "min_count": 1 },
+      { "target": "P0", "mod_substr": "solus_purple_shield", "min_count": 3 },
+      { "target": "P1", "mod_substr": "solus_rune_nightingale", "min_count": 1 },
+      { "target": "P0", "mod_substr": "solus_sig_dot_heal", "min_count": 1 }
+    ]
+  }
+}

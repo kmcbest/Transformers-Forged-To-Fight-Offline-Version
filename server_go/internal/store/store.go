@@ -260,7 +260,16 @@ func (s *Store) readTeamFile(name string) []string {
 	if t == "" {
 		return nil
 	}
-	return strings.Split(t, ",")
+	parts := strings.FieldsFunc(t, func(r rune) bool {
+		return r == ',' || r == '\n' || r == '\r'
+	})
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if s := strings.TrimSpace(p); s != "" {
+			out = append(out, s)
+		}
+	}
+	return out
 }
 
 func (s *Store) GetSavedQuestTeam() []string {

@@ -178,6 +178,7 @@ namespace Tftf.Skills
         void SetTimeScale(float scale, long durationMs);
         void PlayBotMove(int playerIndex, string moveName);
         void StopBotMove(int playerIndex, string moveName);
+        void SpawnRunePopup(int targetIndex, string runeKey);
 
         void SetUnstoppable(int playerIndex, long durationMs);
         bool IsUnstoppable(int playerIndex);

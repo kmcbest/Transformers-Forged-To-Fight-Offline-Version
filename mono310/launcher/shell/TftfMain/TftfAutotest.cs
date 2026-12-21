@@ -16,6 +16,19 @@ public class TftfAutotest : MonoBehaviour
 
     private string _cfgPath;
     private string _name = "custom";
+    private string _banner = "";
+    private bool _guiAutoQuit = false;
+    private string _hudPhase = "";
+    private string _hudStep = "";
+    private bool _hudSplash = false;
+    private float _hudCountdown = 0f;
+    private Font _hudFont;
+    private GUIStyle _hudBoxStyle;
+    private GUIStyle _hudTitleStyle;
+    private GUIStyle _hudBodyStyle;
+    private GUIStyle _hudBarStyle;
+    private Texture2D _hudBgTex;
+    private Texture2D _hudBarTex;
     private string _p0Bid = "motormaster_gs_voyager2015";
     private string _p1Bid = "optimusprime_cin_tf";
     private float _p0Mana = 3.0f;
@@ -100,6 +113,8 @@ public class TftfAutotest : MonoBehaviour
             string k = line.Substring(0, eq).Trim().ToLowerInvariant();
             string v = line.Substring(eq + 1).Trim();
             if (k == "name") _name = v;
+            else if (k == "banner") _banner = v;
+            else if (k == "gui_auto_quit") _guiAutoQuit = (v == "1" || v.Equals("true", StringComparison.OrdinalIgnoreCase));
             else if (k == "p0") _p0Bid = v;
             else if (k == "p1") _p1Bid = v;
             else if (k == "p0_mana") float.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out _p0Mana);
@@ -275,6 +290,7 @@ public class TftfAutotest : MonoBehaviour
                 argStr = raw.Substring(colon + 1).Trim();
             }
             string actUp = act.ToUpperInvariant();
+            if (idx == 0) _hudStep = actUp + (argStr.Length > 0 ? (":" + argStr) : "");
             float argF = 1f;
             if (argStr.Length > 0) float.TryParse(argStr, NumberStyles.Float, CultureInfo.InvariantCulture, out argF);
             int rep = Mathf.Max(1, Mathf.RoundToInt(argF));
@@ -447,6 +463,20 @@ public class TftfAutotest : MonoBehaviour
         ApplyInitialBuffs(1, _p1InitBuffsRaw);
         LogState("fight_main", p0, p1);
 
+        if (!Application.isBatchMode)
+        {
+            _hudSplash = true;
+            _hudPhase = "准备开始";
+            for (int cd = 3; cd >= 1; cd--)
+            {
+                _hudCountdown = cd;
+                yield return new WaitForSeconds(1.0f);
+            }
+            _hudCountdown = 0f;
+            _hudSplash = false;
+            _hudPhase = "测试中";
+        }
+
         bool p0Done = false;
         bool p1Done = string.IsNullOrEmpty(_p1ScriptRaw);
         StartCoroutine(RunFighterScript(0, p0, _p0ScriptRaw, () => { p0Done = true; }));
@@ -468,9 +498,97 @@ public class TftfAutotest : MonoBehaviour
         }
 
         Debug.Log("[AUTOTEST] DONE name=" + _name);
-        yield return new WaitForSeconds(0.2f);
-        if (Application.isBatchMode)
+        if (!Application.isBatchMode)
+        {
+            _hudPhase = "本场测试完成";
+            _hudStep = "DONE";
+            if (_guiAutoQuit)
+            {
+                yield return new WaitForSeconds(2.0f);
+                Application.Quit(0);
+            }
+        }
+        else
+        {
+            yield return new WaitForSeconds(0.2f);
             Application.Quit(0);
+        }
+    }
+
+    private void EnsureHudStyles()
+    {
+        if (_hudBoxStyle != null) return;
+        try
+        {
+            _hudFont = Font.CreateDynamicFontFromOSFont(new string[] { "Microsoft YaHei", "SimHei", "Arial" }, 22);
+        }
+        catch (Exception) { _hudFont = null; }
+
+        _hudBgTex = new Texture2D(1, 1);
+        _hudBgTex.SetPixel(0, 0, new Color(0.06f, 0.09f, 0.16f, 0.88f));
+        _hudBgTex.Apply();
+
+        _hudBarTex = new Texture2D(1, 1);
+        _hudBarTex.SetPixel(0, 0, new Color(0.05f, 0.08f, 0.14f, 0.78f));
+        _hudBarTex.Apply();
+
+        _hudBoxStyle = new GUIStyle(GUI.skin.box);
+        _hudBoxStyle.normal.background = _hudBgTex;
+        _hudBoxStyle.padding = new RectOffset(22, 22, 16, 16);
+
+        _hudTitleStyle = new GUIStyle(GUI.skin.label);
+        if (_hudFont != null) _hudTitleStyle.font = _hudFont;
+        _hudTitleStyle.fontSize = 24;
+        _hudTitleStyle.fontStyle = FontStyle.Bold;
+        _hudTitleStyle.alignment = TextAnchor.MiddleCenter;
+        _hudTitleStyle.normal.textColor = new Color(0.35f, 0.90f, 1.0f, 1.0f);
+
+        _hudBodyStyle = new GUIStyle(GUI.skin.label);
+        if (_hudFont != null) _hudBodyStyle.font = _hudFont;
+        _hudBodyStyle.fontSize = 20;
+        _hudBodyStyle.wordWrap = true;
+        _hudBodyStyle.alignment = TextAnchor.MiddleCenter;
+        _hudBodyStyle.normal.textColor = Color.white;
+
+        _hudBarStyle = new GUIStyle(GUI.skin.label);
+        if (_hudFont != null) _hudBarStyle.font = _hudFont;
+        _hudBarStyle.fontSize = 15;
+        _hudBarStyle.wordWrap = true;
+        _hudBarStyle.alignment = TextAnchor.MiddleCenter;
+        _hudBarStyle.normal.textColor = new Color(0.92f, 0.97f, 1.0f, 1.0f);
+    }
+
+    private void OnGUI()
+    {
+        if (!_enabled || Application.isBatchMode) return;
+        string text = !string.IsNullOrEmpty(_banner) ? _banner : _name;
+        if (string.IsNullOrEmpty(text)) return;
+
+        EnsureHudStyles();
+        float sw = Screen.width;
+        float sh = Screen.height;
+
+        if (_hudSplash)
+        {
+            float w = Mathf.Min(sw * 0.84f, 980f);
+            float h = 190f;
+            Rect box = new Rect((sw - w) * 0.5f, sh * 0.22f, w, h);
+            GUI.Box(box, GUIContent.none, _hudBoxStyle);
+            GUI.Label(new Rect(box.x + 16f, box.y + 12f, box.width - 32f, 36f),
+                "【靶场实机验证】  " + _hudCountdown.ToString("0") + " 秒后开始", _hudTitleStyle);
+            GUI.Label(new Rect(box.x + 24f, box.y + 56f, box.width - 48f, 118f),
+                text, _hudBodyStyle);
+        }
+        else if (!string.IsNullOrEmpty(_hudPhase))
+        {
+            float w = Mathf.Min(sw * 0.92f, 1140f);
+            float h = 44f;
+            Rect bar = new Rect((sw - w) * 0.5f, 6f, w, h);
+            GUI.DrawTexture(bar, _hudBarTex);
+            string suffix = string.IsNullOrEmpty(_hudStep) ? "" : ("   [" + _hudStep + "]");
+            GUI.Label(new Rect(bar.x + 10f, bar.y + 2f, bar.width - 20f, bar.height - 4f),
+                "【" + _hudPhase + "】 " + text + suffix, _hudBarStyle);
+        }
     }
 
     private void ApplyInitialBuffs(int targetIdx, string raw)

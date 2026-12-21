@@ -47,7 +47,7 @@ namespace Tftf.Skills.Bots
             if (targetIndex < 0 || targetIndex >= 2 || !Matches(env.GetBotId(targetIndex))) return finalDamage;
             if (_reviveActive[targetIndex]) return 0f;
 
-            if (!_reviveUsed[targetIndex])
+            if (!_reviveUsed[targetIndex] && !env.HasBuff(targetIndex, "solus_rune_eternal_night"))
             {
                 float curHp = env.GetHp(targetIndex);
                 if (curHp > 0f && (curHp - finalDamage) <= 1.0f)

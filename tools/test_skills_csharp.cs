@@ -251,6 +251,9 @@ sealed class MockSkillBridge : ISkillBridge
     public void SetTimeScale(float scale, long durationMs) { }
     public void PlayBotMove(int playerIndex, string moveName) { }
     public void StopBotMove(int playerIndex, string moveName) { }
+    public string LastRunePopup = "";
+    public int LastRunePopupTarget = -1;
+    public void SpawnRunePopup(int targetIndex, string runeKey) { LastRunePopupTarget = targetIndex; LastRunePopup = runeKey ?? ""; }
     public void SetUnstoppable(int p, long durationMs) { UnstopMs[p] = durationMs; }
     public bool IsUnstoppable(int p) { return UnstopMs[p] > 0 || DashUnstop[p]; }
     public void SetDashUnstoppable(int p, long durationMs) { DashUnstop[p] = durationMs > 0; }
@@ -3747,6 +3750,7 @@ static class Program
         TestNemesisPrimeSkill();
         TestOptimusSgSkill();
         TestStrongarmSkill();
+        TestSolusPrimeSkill();
         Console.WriteLine(string.Format("\nSummary: {0} passed, {1} failed", _passed, _failed));
         Environment.Exit(_failed == 0 ? 0 : 1);
     }
@@ -4423,5 +4427,111 @@ static class Program
         disp.NotifySpecialState(0, 3, true);
         disp.NotifySpecialState(0, 3, false);
         Assert(env.HasBuff(1, "strongarm_sp3_power_lock"), "Strongarm: SP3 end applies 12s Power Lock");
+    }
+
+    static void TestSolusPrimeSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "solus_gs";
+        env.BotIds[1] = "megatronus_gs_kabam";
+        env.MaxHp[0] = 1000f; env.Hp[0] = 1000f; env.Atk[0] = 100f;
+        env.MaxHp[1] = 1000f; env.Hp[1] = 1000f; env.Atk[1] = 100f;
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        Action<int, bool> hit = (act, ranged) =>
+        {
+            env.TimeMs += 200;
+            disp.NotifyHitConnected(new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+                ActionType = act, IsRanged = ranged, BaseDamage = 100f, ModifiedDamage = 100f
+            });
+        };
+
+        // 1. Eternal Night (M-L-L-M) + popup + blocks Megatronus Immortality
+        hit(2, false); hit(1, false); hit(1, false); hit(2, false);
+        Assert(env.HasBuff(1, "solus_rune_eternal_night") && env.LastRunePopup == "eternal_night" && env.LastRunePopupTarget == 1,
+            "SolusPrime: M-L-L-M applies Eternal Night rune and spawns opponent popup");
+        float lethal = disp.FilterDamage(1, 950f);
+        Assert(lethal >= 950f, "SolusPrime: Eternal Night blocks Megatronus Immortality");
+
+        // 2. Anti-Crit (R-M-L within 500ms) suppresses opponent crit
+        hit(0, true); hit(2, false); hit(1, false);
+        Assert(env.HasBuff(1, "solus_rune_anti_crit") && env.LastRunePopup == "anti_crit",
+            "SolusPrime: R-M-L within 500ms applies Anti-Crit rune");
+        float oppCrit = disp.GetCritChanceBonus(1, 1, 0, true);
+        Assert(oppCrit < -1.0f,
+            "SolusPrime: Anti-Crit suppresses opponent crit chance");
+
+        // 3. Forbidden Rune (L-M-L-M vs 3 bars) locks SP3, cleared on SP2
+        env.Mana[1] = 3.0f;
+        hit(1, false); hit(2, false); hit(1, false); hit(2, false);
+        Assert(env.HasBuff(1, "solus_rune_forbidden") && env.HasBuff(1, "gp_disable_sp3_silent"),
+            "SolusPrime: L-M-L-M locks SP3 vs 3-bar opponent");
+        disp.NotifySpecialState(1, 2, true);
+        Assert(!env.HasBuff(1, "solus_rune_forbidden"), "SolusPrime: Forbidden Rune clears when opponent casts SP2");
+
+        // 4. Empty dodge does NOT grant Blue Shield; dodging opponent melee grants Blue Shield; M-L-L-L-L converts to Purple Shield -> 3s heal -> 6s cd
+        disp.NotifyDodgeEnter(0, false);
+        Assert(env.CountBuffs(0, "solus_blue_shield") == 0, "SolusPrime: Empty backdash without opponent melee does NOT grant Blue Shield");
+        env.TimeMs += 300;
+        env.MeleeAttacking[1] = true;
+        disp.NotifyDodgeEnter(0, false);
+        env.MeleeAttacking[1] = false;
+        Assert(env.CountBuffs(0, "solus_blue_shield") == 1, "SolusPrime: Dodging opponent melee grants Blue Shield");
+        hit(2, false); hit(1, false); hit(1, false); hit(1, false); hit(1, false);
+        Assert(env.CountBuffs(0, "solus_blue_shield") == 0 && env.CountBuffs(0, "solus_purple_shield") == 1 && env.LastRunePopup == "flowing_legacy",
+            "SolusPrime: M-L-L-L-L converts Blue Shield to Purple Shield with self popup");
+
+        env.Hp[0] = 600f;
+        disp.NotifyHitConnected(new SkillHitContext
+        {
+            AttackerIndex = 1, TargetIndex = 0,
+            AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0],
+            BaseDamage = 150f, ModifiedDamage = 150f
+        });
+        float dmgAfterPurple = disp.FilterDamage(0, 150f);
+        Assert(dmgAfterPurple == 0f && env.Hp[0] > 700f && env.HasBuff(0, "solus_rune_flowing_legacy"),
+            "SolusPrime: Purple Shield absorbs hit and heals during 3s Flowing Legacy");
+        env.TimeMs += 3100;
+        disp.Tick(env.TimeMs);
+        Assert(env.HasBuff(0, "solus_rune_flowing_cd"), "SolusPrime: Flowing Legacy ends into 6s resistance-down cooldown");
+
+        // 5. Nightingale (R-R-R) executes <10% HP opponent on SP hit
+        hit(0, true); hit(0, true); hit(0, true);
+        Assert(env.HasBuff(1, "solus_rune_nightingale") && env.LastRunePopup == "nightingale",
+            "SolusPrime: R-R-R applies Nightingale rune");
+        env.Hp[1] = 80f;
+        var spExec = new SkillHitContext
+        {
+            AttackerIndex = 0, TargetIndex = 1,
+            AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+            SpecialIndex = 1, IsLastHit = true, BaseDamage = 50f, ModifiedDamage = 50f
+        };
+        disp.NotifyHitConnected(spExec);
+        Assert(spExec.ModifiedDamage >= 2000f && env.HasBuff(1, "solus_nightingale_execute"),
+            "SolusPrime: Nightingale executes <10% HP opponent on SP hit");
+
+        // 6. Signature: <30% HP with rune on opponent converts DOT to heal
+        env.Hp[0] = 200f;
+        float dotRes = disp.FilterDamage(0, 40f);
+        Assert(dotRes == 0f && env.Hp[0] > 235f && env.HasBuff(0, "solus_sig_dot_heal"),
+            "SolusPrime: Signature converts DOT to heal when <30% HP and opponent has rune");
+
+        // 7. Heavy Range Pierce (identical to Windblade)
+        disp.NotifyAttackStart(0, 4);
+        Assert(env.HasBuff(0, "solus_heavy_range_immune") && disp.CheckRangedPierce(0, 8) && disp.CheckRangedPierce(0, 4),
+            "SolusPrime: Heavy grants ranged penetration against basic & heavy ranged attacks");
+        disp.NotifyHitConnected(new SkillHitContext
+        {
+            AttackerIndex = 0, TargetIndex = 1,
+            AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1],
+            IsHeavy = true, BaseDamage = 100f, ModifiedDamage = 100f
+        });
+        Assert(!env.HasBuff(0, "solus_heavy_range_immune"),
+            "SolusPrime: Heavy ranged penetration clears on heavy hit");
     }
 }

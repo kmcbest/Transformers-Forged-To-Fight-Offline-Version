@@ -176,6 +176,7 @@ namespace Tftf.Skills.Bots
             if (ctx == null || string.IsNullOrEmpty(ctx.ModifierId)) return false;
             string mid = ctx.ModifierId;
             if (mid.IndexOf("megatronus_", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                mid.StartsWith("solus_rune_", StringComparison.OrdinalIgnoreCase) ||
                 mid.StartsWith("gp_", StringComparison.OrdinalIgnoreCase) ||
                 mid.StartsWith("gb_", StringComparison.OrdinalIgnoreCase) ||
                 mid.StartsWith("sp_callout_", StringComparison.OrdinalIgnoreCase) ||
@@ -257,7 +258,7 @@ namespace Tftf.Skills.Bots
 
             float curHp = env.GetHp(targetIndex);
             float maxHp = env.GetMaxHp(targetIndex);
-            if (!_immortalityUsed[targetIndex] && maxHp > 0f)
+            if (!_immortalityUsed[targetIndex] && maxHp > 0f && !env.HasBuff(targetIndex, "solus_rune_eternal_night"))
             {
                 float threshold = maxHp * 0.10f;
                 if (curHp - finalDamage <= threshold)

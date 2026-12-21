@@ -1154,6 +1154,7 @@ public class CyberLauncherView extends FrameLayout {
                     @Override
                     public void onToggle(boolean checked) {
                         config.enableSwipeSpecials = checked;
+                        notifyConfigChanged();
                     }
                 }));
         leftSwitches.addView(makeHudSwitchRow(ctx,
@@ -1184,6 +1185,7 @@ public class CyberLauncherView extends FrameLayout {
                     @Override
                     public void onToggle(boolean checked) {
                         config.freezeEnemyAi = checked;
+                        notifyConfigChanged();
                     }
                 }));
         rightSwitches.addView(makeHudSwitchRow(ctx,
@@ -1192,6 +1194,7 @@ public class CyberLauncherView extends FrameLayout {
                     @Override
                     public void onToggle(boolean checked) {
                         config.startFullPower = checked;
+                        notifyConfigChanged();
                     }
                 }));
         rightSwitches.addView(makeHudSwitchRow(ctx,

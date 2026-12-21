@@ -440,7 +440,7 @@ func (h *Stage1) HandleGetBaseHeroData(w http.ResponseWriter, r *http.Request) {
 	req := readJSONBody(r)
 	heroes, _ := req["heroes"].([]any)
 	st := h.Store.LoadState()
-	isChallenge := st.ActiveQID == "9.1.1"
+	isChallenge := st.ActiveQID == "9.1.1" || st.ActiveQID == "1.1.2"
 	h.writeEnvelope(w, r, start, h.GD.BuildBaseHeroDetailsScaled(heroes, isChallenge))
 }
 

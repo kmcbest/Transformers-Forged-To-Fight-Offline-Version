@@ -1,1 +1,1548 @@
-{"acidstorm_gs_leader2015":{"sig":["sig_acidstorm_gs_leader2015"],"ui":["ability_acidstorm_gs_leader2015_0","ability_acidstorm_gs_leader2015_1","ability_acidstorm_gs_leader2015_2","sp_ui_acidstorm_gs_leader2015_1_0","sp_ui_acidstorm_gs_leader2015_2_0","sp_ui_acidstorm_gs_leader2015_3_0"]},"arcee_gs_deluxe2014":{"sig":["sig_arcee_gs_deluxe2014"],"ui":["ability_arcee_gs_deluxe2014_0","ability_arcee_gs_deluxe2014_1","ability_arcee_gs_deluxe2014_2","ability_arcee_gs_deluxe2014_3","ability_arcee_gs_deluxe2014_4","ability_arcee_gs_deluxe2014_5","ability_arcee_gs_deluxe2014_6","sp_ui_arcee_gs_deluxe2014_1_0","sp_ui_arcee_gs_deluxe2014_2_0","sp_ui_arcee_gs_deluxe2014_3_0"]},"barricade_cin_dotm":{"sig":["sig_barricade_cin_dotm"],"ui":["ability_barricade_cin_dotm_0","ability_barricade_cin_dotm_1","ability_barricade_cin_dotm_2","ability_barricade_cin_dotm_3","ability_barricade_cin_dotm_4","ability_barricade_cin_dotm_5","ability_barricade_cin_dotm_6","ability_barricade_cin_dotm_7","ability_barricade_cin_dotm_8","sp_ui_barricade_cin_dotm_1_0","sp_ui_barricade_cin_dotm_2_0","sp_ui_barricade_cin_dotm_3_0"]},"bitstream_gs_leader2015":{"sig":["sig_bitstream_gs_leader2015"],"ui":["ability_bitstream_gs_leader2015_0","ability_bitstream_gs_leader2015_1","ability_bitstream_gs_leader2015_2","ability_bitstream_gs_leader2015_3","sp_ui_bitstream_gs_leader2015_1_0","sp_ui_bitstream_gs_leader2015_2_0","sp_ui_bitstream_gs_leader2015_3_0"]},"blackout_cin_tf":{"sig":["sig_blackout_cin_tf"],"ui":["ability_blackout_cin_tf_0","ability_blackout_cin_tf_1","ability_blackout_cin_tf_2","ability_blackout_cin_tf_3","ability_blackout_cin_tf_4","ability_blackout_cin_tf_5","ability_blackout_cin_tf_6","ability_blackout_cin_tf_7","sp_ui_blackout_cin_tf_1_0","sp_ui_blackout_cin_tf_1_1","sp_ui_blackout_cin_tf_2_0","sp_ui_blackout_cin_tf_2_1","sp_ui_blackout_cin_tf_3_0","sp_ui_blackout_cin_tf_3_1"]},"blaster_gs_leader2016":{"sig":["sig_blaster_gs_leader2016"],"ui":["ability_blaster_gs_leader2016_0","ability_blaster_gs_leader2016_1","ability_blaster_gs_leader2016_2","ability_blaster_gs_leader2016_3","ability_blaster_gs_leader2016_4","ability_blaster_gs_leader2016_5","ability_blaster_gs_leader2016_6","sp_ui_blaster_gs_leader2016_1_0","sp_ui_blaster_gs_leader2016_2_0","sp_ui_blaster_gs_leader2016_3_0"]},"blastoff_gs":{"sig":[],"ui":["sp_ui_blastoff_gs_1_0","sp_ui_blastoff_gs_2_0","sp_ui_blastoff_gs_3_0"]},"blitzwing_gs":{"sig":["sig_blitzwing_gs"],"ui":["ability_blitzwing_gs_0","ability_blitzwing_gs_1","ability_blitzwing_gs_2","ability_blitzwing_gs_3","ability_blitzwing_gs_4","ability_blitzwing_gs_5","ability_blitzwing_gs_6","sp_ui_blitzwing_gs_1_0","sp_ui_blitzwing_gs_1_1","sp_ui_blitzwing_gs_1_2","sp_ui_blitzwing_gs_2_0","sp_ui_blitzwing_gs_2_1","sp_ui_blitzwing_gs_2_2","sp_ui_blitzwing_gs_3_0"]},"bludgeon_gs_rd20":{"sig":["sig_bludgeon_gs_rd20"],"ui":["ability_bludgeon_gs_rd20_0","ability_bludgeon_gs_rd20_1","ability_bludgeon_gs_rd20_2","ability_bludgeon_gs_rd20_3","ability_bludgeon_gs_rd20_4","ability_bludgeon_gs_rd20_5","sp_ui_bludgeon_gs_rd20_1_0","sp_ui_bludgeon_gs_rd20_2_0","sp_ui_bludgeon_gs_rd20_3_0"]},"bonecrusher_cin_rotf":{"sig":["sig_bonecrusher_cin_rotf"],"ui":["ability_bonecrusher_cin_rotf_0","ability_bonecrusher_cin_rotf_1","ability_bonecrusher_cin_rotf_2","ability_bonecrusher_cin_rotf_3","ability_bonecrusher_cin_rotf_4","ability_bonecrusher_cin_rotf_5","sp_ui_bonecrusher_cin_rotf_1_0","sp_ui_bonecrusher_cin_rotf_2_0","sp_ui_bonecrusher_cin_rotf_3_0"]},"brawl_gs":{"sig":[],"ui":["sp_ui_brawl_gs_1_0","sp_ui_brawl_gs_2_0","sp_ui_brawl_gs_3_0"]},"breakdown_gs":{"sig":["sig_breakdown_gs"],"ui":["ability_breakdown_gs_0","ability_breakdown_gs_1","ability_breakdown_gs_2","ability_breakdown_gs_3","sp_ui_breakdown_gs_1_0","sp_ui_breakdown_gs_1_1","sp_ui_breakdown_gs_2_0","sp_ui_breakdown_gs_2_1","sp_ui_breakdown_gs_3_0","sp_ui_breakdown_gs_3_1"]},"bugbite_gs_kabam":{"sig":["sig_bugbite_gs_kabam"],"ui":["ability_bugbite_gs_kabam_0","ability_bugbite_gs_kabam_1","sp_ui_bugbite_gs_kabam_1_0","sp_ui_bugbite_gs_kabam_2_0","sp_ui_bugbite_gs_kabam_3_0"]},"bumblebee_cin_dotm":{"sig":["sig_bumblebee_cin_dotm"],"ui":["ability_bumblebee_cin_dotm_0","ability_bumblebee_cin_dotm_1","ability_bumblebee_cin_dotm_2","ability_bumblebee_cin_dotm_3","ability_bumblebee_cin_dotm_4","ability_bumblebee_cin_dotm_5","ability_bumblebee_cin_dotm_6","sp_ui_bumblebee_cin_dotm_1_0","sp_ui_bumblebee_cin_dotm_2_0","sp_ui_bumblebee_cin_dotm_3_0"]},"bumblebee_gs_kabam":{"sig":["sig_bumblebee_gs_kabam"],"ui":["ability_bumblebee_gs_kabam_0","ability_bumblebee_gs_kabam_1","ability_bumblebee_gs_kabam_2","ability_bumblebee_gs_kabam_3","ability_bumblebee_gs_kabam_4","ability_bumblebee_gs_kabam_5","ability_bumblebee_gs_kabam_6","sp_ui_bumblebee_gs_kabam_1_0","sp_ui_bumblebee_gs_kabam_2_0","sp_ui_bumblebee_gs_kabam_3_0"]},"cheetor_bw_transmetal":{"sig":["sig_cheetor_bw_transmetal"],"ui":["ability_cheetor_bw_transmetal_0","ability_cheetor_bw_transmetal_1","ability_cheetor_bw_transmetal_2","ability_cheetor_bw_transmetal_3","ability_cheetor_bw_transmetal_4","ability_cheetor_bw_transmetal_5","ability_cheetor_bw_transmetal_6","ability_cheetor_bw_transmetal_7","sp_ui_cheetor_bw_transmetal_1_0","sp_ui_cheetor_bw_transmetal_1_1","sp_ui_cheetor_bw_transmetal_2_0","sp_ui_cheetor_bw_transmetal_2_1","sp_ui_cheetor_bw_transmetal_3_0","sp_ui_cheetor_bw_transmetal_3_1","sp_ui_cheetor_bw_transmetal_3_2"]},"chromia_gs_kabam":{"sig":["sig_chromia_gs_kabam"],"ui":["ability_chromia_gs_kabam_0","ability_chromia_gs_kabam_1","ability_chromia_gs_kabam_2","ability_chromia_gs_kabam_3","ability_chromia_gs_kabam_4","ability_chromia_gs_kabam_5","sp_ui_chromia_gs_kabam_1_0","sp_ui_chromia_gs_kabam_1_1","sp_ui_chromia_gs_kabam_2_0","sp_ui_chromia_gs_kabam_2_1","sp_ui_chromia_gs_kabam_3_0","sp_ui_chromia_gs_kabam_3_1"]},"cliffjumper_gs_kabam":{"sig":["sig_cliffjumper_gs_kabam"],"ui":["ability_cliffjumper_gs_kabam_0","ability_cliffjumper_gs_kabam_1","ability_cliffjumper_gs_kabam_2","ability_cliffjumper_gs_kabam_3","ability_cliffjumper_gs_kabam_4","sp_ui_cliffjumper_gs_kabam_1_0","sp_ui_cliffjumper_gs_kabam_2_0","sp_ui_cliffjumper_gs_kabam_2_1","sp_ui_cliffjumper_gs_kabam_3_0"]},"cyclonus_gs_uw06":{"sig":["sig_cyclonus_gs_uw06"],"ui":["ability_cyclonus_gs_uw06_0","ability_cyclonus_gs_uw06_1","ability_cyclonus_gs_uw06_2","ability_cyclonus_gs_uw06_3","ability_cyclonus_gs_uw06_4","ability_cyclonus_gs_uw06_5","ability_cyclonus_gs_uw06_6","ability_cyclonus_gs_uw06_7","sp_ui_cyclonus_gs_uw06_1_0","sp_ui_cyclonus_gs_uw06_2_0","sp_ui_cyclonus_gs_uw06_3_0"]},"deadend_gs_deluxe2015":{"sig":["sig_deadend_gs_deluxe2015"],"ui":["ability_deadend_gs_deluxe2015_0","ability_deadend_gs_deluxe2015_1","ability_deadend_gs_deluxe2015_2","ability_deadend_gs_deluxe2015_3","ability_deadend_gs_deluxe2015_4","ability_deadend_gs_deluxe2015_5","sp_ui_deadend_gs_deluxe2015_1_0","sp_ui_deadend_gs_deluxe2015_2_0","sp_ui_deadend_gs_deluxe2015_3_0"]},"dinobot_bw_kabam":{"sig":["sig_dinobot_bw_kabam"],"ui":["ability_dinobot_bw_kabam_0","ability_dinobot_bw_kabam_1","ability_dinobot_bw_kabam_2","ability_dinobot_bw_kabam_3","ability_dinobot_bw_kabam_4","ability_dinobot_bw_kabam_5","ability_dinobot_bw_kabam_6","ability_dinobot_bw_kabam_7","ability_dinobot_bw_kabam_8","sp_ui_dinobot_bw_kabam_1_0","sp_ui_dinobot_bw_kabam_2_0","sp_ui_dinobot_bw_kabam_3_0","sp_ui_dinobot_bw_kabam_3_1"]},"dirge_gs_deluxe2008":{"sig":["sig_dirge_gs_deluxe2008"],"ui":["ability_dirge_gs_deluxe2008_0","ability_dirge_gs_deluxe2008_1","ability_dirge_gs_deluxe2008_2","ability_dirge_gs_deluxe2008_3","ability_dirge_gs_deluxe2008_4","ability_dirge_gs_deluxe2008_5","ability_dirge_gs_deluxe2008_6","ability_dirge_gs_deluxe2008_7","ability_dirge_gs_deluxe2008_8","ability_dirge_gs_deluxe2008_9","sp_ui_dirge_gs_deluxe2008_2_0","sp_ui_dirge_gs_deluxe2008_3_0"]},"dragstrip_gs_deluxe2016":{"sig":["sig_dragstrip_gs_deluxe2016"],"ui":["ability_dragstrip_gs_deluxe2016_0","ability_dragstrip_gs_deluxe2016_1","ability_dragstrip_gs_deluxe2016_2","ability_dragstrip_gs_deluxe2016_3","ability_dragstrip_gs_deluxe2016_4","ability_dragstrip_gs_deluxe2016_5","ability_dragstrip_gs_deluxe2016_6","ability_dragstrip_gs_deluxe2016_7","ability_dragstrip_gs_deluxe2016_8","ability_dragstrip_gs_deluxe2016_9","sp_ui_dragstrip_gs_deluxe2016_1_0","sp_ui_dragstrip_gs_deluxe2016_1_1","sp_ui_dragstrip_gs_deluxe2016_2_0","sp_ui_dragstrip_gs_deluxe2016_2_1","sp_ui_dragstrip_gs_deluxe2016_3_0","sp_ui_dragstrip_gs_deluxe2016_3_1"]},"drift_cin_aoe":{"sig":["sig_drift_cin_aoe"],"ui":["ability_drift_cin_aoe_0","ability_drift_cin_aoe_1","ability_drift_cin_aoe_2","ability_drift_cin_aoe_3","ability_drift_cin_aoe_4","ability_drift_cin_aoe_5","ability_drift_cin_aoe_6","sp_ui_drift_cin_aoe_1_0","sp_ui_drift_cin_aoe_2_0","sp_ui_drift_cin_aoe_3_0"]},"elita_one_gs":{"sig":["sig_elita_one_gs"],"ui":["ability_elita_one_gs_0","ability_elita_one_gs_1","ability_elita_one_gs_2","ability_elita_one_gs_3","ability_elita_one_gs_4","ability_elita_one_gs_5","ability_elita_one_gs_6","ability_elita_one_gs_7","ability_elita_one_gs_8","sp_ui_elita_one_gs_1_0","sp_ui_elita_one_gs_1_1","sp_ui_elita_one_gs_2_0","sp_ui_elita_one_gs_2_1","sp_ui_elita_one_gs_3_0","sp_ui_elita_one_gs_3_1"]},"fte_optimus_gs_t3":{"sig":["sig_fte_optimus_gs_t3"],"ui":["ability_fte_optimus_gs_t3_0","ability_fte_optimus_gs_t3_1","ability_fte_optimus_gs_t3_2","ability_fte_optimus_gs_t3_3","ability_fte_optimus_gs_t3_4","sp_ui_fte_optimus_gs_t3_1_0","sp_ui_fte_optimus_gs_t3_1_1","sp_ui_fte_optimus_gs_t3_2_0","sp_ui_fte_optimus_gs_t3_3_0"]},"fte_stars_gs_t3":{"sig":["sig_fte_stars_gs_t3"],"ui":["ability_fte_stars_gs_t3_0","ability_fte_stars_gs_t3_1","ability_fte_stars_gs_t3_2","ability_fte_stars_gs_t3_3","ability_fte_stars_gs_t3_4","ability_fte_stars_gs_t3_5","ability_fte_stars_gs_t3_6","ability_fte_stars_gs_t3_7","sp_ui_fte_stars_gs_t3_1_0","sp_ui_fte_stars_gs_t3_2_0","sp_ui_fte_stars_gs_t3_3_0"]},"galvatron_gs_voyager2016":{"sig":["sig_galvatron_gs_voyager2016"],"ui":["ability_galvatron_gs_voyager2016_0","ability_galvatron_gs_voyager2016_1","ability_galvatron_gs_voyager2016_2","ability_galvatron_gs_voyager2016_3","ability_galvatron_gs_voyager2016_4","ability_galvatron_gs_voyager2016_5","ability_galvatron_gs_voyager2016_6","sp_ui_galvatron_gs_voyager2016_1_0","sp_ui_galvatron_gs_voyager2016_2_0","sp_ui_galvatron_gs_voyager2016_3_0"]},"grimlock_gs_mp08":{"sig":["sig_grimlock_gs_mp08"],"ui":["ability_grimlock_gs_mp08_0","ability_grimlock_gs_mp08_1","ability_grimlock_gs_mp08_2","ability_grimlock_gs_mp08_3","ability_grimlock_gs_mp08_4","ability_grimlock_gs_mp08_5","sp_ui_grimlock_gs_mp08_1_0","sp_ui_grimlock_gs_mp08_1_1","sp_ui_grimlock_gs_mp08_2_0","sp_ui_grimlock_gs_mp08_3_0","sp_ui_grimlock_gs_mp08_3_1"]},"grindor_cin_rotf":{"sig":["sig_grindor_cin_rotf"],"ui":["ability_grindor_cin_rotf_0","ability_grindor_cin_rotf_1","ability_grindor_cin_rotf_2","ability_grindor_cin_rotf_3","ability_grindor_cin_rotf_4","ability_grindor_cin_rotf_5","ability_grindor_cin_rotf_6","sp_ui_grindor_cin_rotf_1_0","sp_ui_grindor_cin_rotf_1_1","sp_ui_grindor_cin_rotf_2_0","sp_ui_grindor_cin_rotf_2_1","sp_ui_grindor_cin_rotf_3_0","sp_ui_grindor_cin_rotf_3_1","sp_ui_grindor_cin_rotf_3_2"]},"hotlink_gs_leader2015":{"sig":["sig_hotlink_gs_leader2015"],"ui":["ability_hotlink_gs_leader2015_0","ability_hotlink_gs_leader2015_1","ability_hotlink_gs_leader2015_2","sp_ui_hotlink_gs_leader2015_1_0","sp_ui_hotlink_gs_leader2015_2_0","sp_ui_hotlink_gs_leader2015_3_0"]},"hotrod_cin_tlk":{"sig":["sig_hotrod_cin_tlk"],"ui":["ability_hotrod_cin_tlk_0","ability_hotrod_cin_tlk_1","ability_hotrod_cin_tlk_2","ability_hotrod_cin_tlk_3","ability_hotrod_cin_tlk_4","ability_hotrod_cin_tlk_5","sp_ui_hotrod_cin_tlk_1_0","sp_ui_hotrod_cin_tlk_2_0","sp_ui_hotrod_cin_tlk_3_0"]},"hound_cin_tlk":{"sig":["sig_hound_cin_tlk"],"ui":["ability_hound_cin_tlk_0","ability_hound_cin_tlk_1","ability_hound_cin_tlk_2","ability_hound_cin_tlk_3","ability_hound_cin_tlk_4","ability_hound_cin_tlk_5","ability_hound_cin_tlk_6","ability_hound_cin_tlk_7","sp_ui_hound_cin_tlk_1_0","sp_ui_hound_cin_tlk_1_1","sp_ui_hound_cin_tlk_2_0","sp_ui_hound_cin_tlk_2_1","sp_ui_hound_cin_tlk_3_0","sp_ui_hound_cin_tlk_3_1"]},"ionstorm_gs_leader2015":{"sig":["sig_ionstorm_gs_leader2015"],"ui":["ability_ionstorm_gs_leader2015_0","ability_ionstorm_gs_leader2015_1","ability_ionstorm_gs_leader2015_2","sp_ui_ionstorm_gs_leader2015_1_0","sp_ui_ionstorm_gs_leader2015_2_0","sp_ui_ionstorm_gs_leader2015_3_0"]},"ironhide_cin_rotf":{"sig":["sig_ironhide_cin_rotf"],"ui":["ability_ironhide_cin_rotf_0","ability_ironhide_cin_rotf_1","ability_ironhide_cin_rotf_2","ability_ironhide_cin_rotf_3","ability_ironhide_cin_rotf_4","ability_ironhide_cin_rotf_5","sp_ui_ironhide_cin_rotf_1_0","sp_ui_ironhide_cin_rotf_2_0","sp_ui_ironhide_cin_rotf_3_0"]},"ironhide_gs_kabam":{"sig":["sig_ironhide_gs_kabam"],"ui":["ability_ironhide_gs_kabam_0","ability_ironhide_gs_kabam_1","ability_ironhide_gs_kabam_2","ability_ironhide_gs_kabam_3","ability_ironhide_gs_kabam_4","ability_ironhide_gs_kabam_5","ability_ironhide_gs_kabam_6","ability_ironhide_gs_kabam_7","ability_ironhide_gs_kabam_8","ability_ironhide_gs_kabam_9","ability_ironhide_gs_kabam_10","sp_ui_ironhide_gs_kabam_1_0","sp_ui_ironhide_gs_kabam_2_0","sp_ui_ironhide_gs_kabam_2_1","sp_ui_ironhide_gs_kabam_3_0","sp_ui_ironhide_gs_kabam_3_1"]},"jazz_gs_twm05":{"sig":["sig_jazz_gs_twm05"],"ui":["ability_jazz_gs_twm05_0","ability_jazz_gs_twm05_1","ability_jazz_gs_twm05_2","ability_jazz_gs_twm05_3","ability_jazz_gs_twm05_4","ability_jazz_gs_twm05_5","ability_jazz_gs_twm05_6","sp_ui_jazz_gs_twm05_1_0","sp_ui_jazz_gs_twm05_2_0","sp_ui_jazz_gs_twm05_3_0"]},"jetfire_gs_leader2014":{"sig":["sig_jetfire_gs_leader2014"],"ui":["ability_jetfire_gs_leader2014_0","ability_jetfire_gs_leader2014_1","ability_jetfire_gs_leader2014_2","ability_jetfire_gs_leader2014_3","ability_jetfire_gs_leader2014_4","ability_jetfire_gs_leader2014_5","ability_jetfire_gs_leader2014_6","sp_ui_jetfire_gs_leader2014_1_0","sp_ui_jetfire_gs_leader2014_1_1","sp_ui_jetfire_gs_leader2014_2_0","sp_ui_jetfire_gs_leader2014_2_1","sp_ui_jetfire_gs_leader2014_3_0","sp_ui_jetfire_gs_leader2014_3_1"]},"kickback_gs_kabam":{"sig":["sig_kickback_gs_kabam"],"ui":["ability_kickback_gs_kabam_0","ability_kickback_gs_kabam_1","ability_kickback_gs_kabam_2","ability_kickback_gs_kabam_3","ability_kickback_gs_kabam_4","ability_kickback_gs_kabam_5","ability_kickback_gs_kabam_6","ability_kickback_gs_kabam_7","ability_kickback_gs_kabam_8","ability_kickback_gs_kabam_9","sp_ui_kickback_gs_kabam_1_0","sp_ui_kickback_gs_kabam_2_0","sp_ui_kickback_gs_kabam_2_1","sp_ui_kickback_gs_kabam_2_2","sp_ui_kickback_gs_kabam_3_0","sp_ui_kickback_gs_kabam_3_1"]},"lifeline_gs_deluxe2014":{"sig":["sig_lifeline_gs_deluxe2014"],"ui":["ability_lifeline_gs_deluxe2014_0","ability_lifeline_gs_deluxe2014_1","ability_lifeline_gs_deluxe2014_2","ability_lifeline_gs_deluxe2014_3","ability_lifeline_gs_deluxe2014_4","sp_ui_lifeline_gs_deluxe2014_1_0","sp_ui_lifeline_gs_deluxe2014_2_0","sp_ui_lifeline_gs_deluxe2014_3_0"]},"megatron_cin_rotf":{"sig":["sig_megatron_cin_rotf"],"ui":["ability_megatron_cin_rotf_0","ability_megatron_cin_rotf_1","ability_megatron_cin_rotf_2","ability_megatron_cin_rotf_3","ability_megatron_cin_rotf_4","ability_megatron_cin_rotf_5","ability_megatron_cin_rotf_6","sp_ui_megatron_cin_rotf_1_0","sp_ui_megatron_cin_rotf_2_0","sp_ui_megatron_cin_rotf_3_0"]},"megatron_gs_leader2015":{"sig":["sig_megatron_gs_leader2015"],"ui":["ability_megatron_gs_leader2015_0","ability_megatron_gs_leader2015_1","ability_megatron_gs_leader2015_2","ability_megatron_gs_leader2015_3","ability_megatron_gs_leader2015_4","ability_megatron_gs_leader2015_5","ability_megatron_gs_leader2015_6","ability_megatron_gs_leader2015_7","sp_ui_megatron_gs_leader2015_1_0","sp_ui_megatron_gs_leader2015_2_0","sp_ui_megatron_gs_leader2015_3_0"]},"megatronus_gs_kabam":{"sig":["sig_megatronus_gs_kabam"],"ui":["ability_megatronus_gs_kabam_0","ability_megatronus_gs_kabam_1","ability_megatronus_gs_kabam_2","ability_megatronus_gs_kabam_3","ability_megatronus_gs_kabam_4","ability_megatronus_gs_kabam_5","ability_megatronus_gs_kabam_6","ability_megatronus_gs_kabam_7","ability_megatronus_gs_kabam_8","ability_megatronus_gs_kabam_9","sp_ui_megatronus_gs_kabam_1_0","sp_ui_megatronus_gs_kabam_1_1","sp_ui_megatronus_gs_kabam_2_0","sp_ui_megatronus_gs_kabam_2_1","sp_ui_megatronus_gs_kabam_3_0","sp_ui_megatronus_gs_kabam_3_1","sp_ui_megatronus_gs_kabam_3_2"]},"mirage_gs_deluxe2016":{"sig":["sig_mirage_gs_deluxe2016"],"ui":["ability_mirage_gs_deluxe2016_0","ability_mirage_gs_deluxe2016_1","ability_mirage_gs_deluxe2016_2","ability_mirage_gs_deluxe2016_3","ability_mirage_gs_deluxe2016_4","ability_mirage_gs_deluxe2016_5","ability_mirage_gs_deluxe2016_6","sp_ui_mirage_gs_deluxe2016_1_0","sp_ui_mirage_gs_deluxe2016_2_0","sp_ui_mirage_gs_deluxe2016_3_0"]},"mixmaster_cin_rotf":{"sig":["sig_mixmaster_cin_rotf"],"ui":["ability_mixmaster_cin_rotf_0","ability_mixmaster_cin_rotf_1","ability_mixmaster_cin_rotf_2","ability_mixmaster_cin_rotf_3","ability_mixmaster_cin_rotf_4","ability_mixmaster_cin_rotf_5","ability_mixmaster_cin_rotf_6","ability_mixmaster_cin_rotf_7","ability_mixmaster_cin_rotf_8","sp_ui_mixmaster_cin_rotf_1_0","sp_ui_mixmaster_cin_rotf_2_0","sp_ui_mixmaster_cin_rotf_3_0","sp_ui_mixmaster_cin_rotf_3_1"]},"motormaster_gs_voyager2015":{"sig":["sig_motormaster_gs_voyager2015"],"ui":["ability_motormaster_gs_voyager2015_0","ability_motormaster_gs_voyager2015_1","ability_motormaster_gs_voyager2015_2","ability_motormaster_gs_voyager2015_3","ability_motormaster_gs_voyager2015_4","ability_motormaster_gs_voyager2015_5","sp_ui_motormaster_gs_voyager2015_1_0","sp_ui_motormaster_gs_voyager2015_2_0","sp_ui_motormaster_gs_voyager2015_3_0","sp_ui_motormaster_gs_voyager2015_3_1"]},"necrotronus_gs_kabam":{"sig":["sig_necrotronus_gs_kabam"],"ui":["ability_necrotronus_gs_kabam_0","ability_necrotronus_gs_kabam_1","ability_necrotronus_gs_kabam_2","ability_necrotronus_gs_kabam_3","ability_necrotronus_gs_kabam_4","ability_necrotronus_gs_kabam_5","ability_necrotronus_gs_kabam_6","ability_necrotronus_gs_kabam_7","ability_necrotronus_gs_kabam_8","ability_necrotronus_gs_kabam_9","sp_ui_necrotronus_gs_kabam_1_0","sp_ui_necrotronus_gs_kabam_2_0","sp_ui_necrotronus_gs_kabam_3_0"]},"nemesisprime_gs_voyager2015":{"sig":["sig_nemesisprime_gs_voyager2015"],"ui":["ability_nemesisprime_gs_voyager2015_0","ability_nemesisprime_gs_voyager2015_1","ability_nemesisprime_gs_voyager2015_2","ability_nemesisprime_gs_voyager2015_3","ability_nemesisprime_gs_voyager2015_4","ability_nemesisprime_gs_voyager2015_5","sp_ui_nemesisprime_gs_voyager2015_1_0","sp_ui_nemesisprime_gs_voyager2015_2_0","sp_ui_nemesisprime_gs_voyager2015_3_0"]},"novastorm_gs_leader2015":{"sig":["sig_novastorm_gs_leader2015"],"ui":["ability_novastorm_gs_leader2015_0","ability_novastorm_gs_leader2015_1","ability_novastorm_gs_leader2015_2","ability_novastorm_gs_leader2015_3","ability_novastorm_gs_leader2015_4","sp_ui_novastorm_gs_leader2015_1_0","sp_ui_novastorm_gs_leader2015_2_0","sp_ui_novastorm_gs_leader2015_3_0"]},"onslaught_gs":{"sig":["sig_onslaught_gs"],"ui":["ability_onslaught_gs_0","ability_onslaught_gs_1","ability_onslaught_gs_2","ability_onslaught_gs_3","ability_onslaught_gs_4","ability_onslaught_gs_5","ability_onslaught_gs_6","ability_onslaught_gs_7","ability_onslaught_gs_8","ability_onslaught_gs_9","sp_ui_onslaught_gs_1_0","sp_ui_onslaught_gs_1_1","sp_ui_onslaught_gs_2_0","sp_ui_onslaught_gs_2_1","sp_ui_onslaught_gs_3_0","sp_ui_onslaught_gs_3_1"]},"optimusprimal_bw_mp32":{"sig":["sig_optimusprimal_bw_mp32"],"ui":["ability_optimusprimal_bw_mp32_0","ability_optimusprimal_bw_mp32_1","ability_optimusprimal_bw_mp32_2","ability_optimusprimal_bw_mp32_3","ability_optimusprimal_bw_mp32_4","ability_optimusprimal_bw_mp32_5","sp_ui_optimusprimal_bw_mp32_1_0","sp_ui_optimusprimal_bw_mp32_2_0","sp_ui_optimusprimal_bw_mp32_3_0","sp_ui_optimusprimal_bw_mp32_3_1"]},"optimusprime_cin_tf":{"sig":["sig_optimusprime_cin_tf"],"ui":["ability_optimusprime_cin_tf_0","ability_optimusprime_cin_tf_1","ability_optimusprime_cin_tf_2","ability_optimusprime_cin_tf_3","ability_optimusprime_cin_tf_4","ability_optimusprime_cin_tf_5","ability_optimusprime_cin_tf_6","sp_ui_optimusprime_cin_tf_1_0","sp_ui_optimusprime_cin_tf_1_1","sp_ui_optimusprime_cin_tf_2_0","sp_ui_optimusprime_cin_tf_3_0"]},"optimusprime_sg_voyager2015":{"sig":["sig_optimusprime_sg_voyager2015"],"ui":["ability_optimusprime_sg_voyager2015_0","ability_optimusprime_sg_voyager2015_1","ability_optimusprime_sg_voyager2015_2","ability_optimusprime_sg_voyager2015_3","ability_optimusprime_sg_voyager2015_4","ability_optimusprime_sg_voyager2015_5","sp_ui_optimusprime_sg_voyager2015_1_0","sp_ui_optimusprime_sg_voyager2015_2_0","sp_ui_optimusprime_sg_voyager2015_2_1","sp_ui_optimusprime_sg_voyager2015_3_0"]},"prowl_gs_deluxe2016":{"sig":["sig_prowl_gs_deluxe2016"],"ui":["ability_prowl_gs_deluxe2016_0","ability_prowl_gs_deluxe2016_1","ability_prowl_gs_deluxe2016_2","ability_prowl_gs_deluxe2016_3","ability_prowl_gs_deluxe2016_4","ability_prowl_gs_deluxe2016_5","ability_prowl_gs_deluxe2016_6","sp_ui_prowl_gs_deluxe2016_1_0","sp_ui_prowl_gs_deluxe2016_2_0","sp_ui_prowl_gs_deluxe2016_3_0"]},"ramjet_gs_deluxe2008":{"sig":["sig_ramjet_gs_deluxe2008"],"ui":["ability_ramjet_gs_deluxe2008_0","ability_ramjet_gs_deluxe2008_1","ability_ramjet_gs_deluxe2008_2","ability_ramjet_gs_deluxe2008_3","ability_ramjet_gs_deluxe2008_4","ability_ramjet_gs_deluxe2008_5","sp_ui_ramjet_gs_deluxe2008_1_0","sp_ui_ramjet_gs_deluxe2008_2_0","sp_ui_ramjet_gs_deluxe2008_2_1","sp_ui_ramjet_gs_deluxe2008_3_0","sp_ui_ramjet_gs_deluxe2008_3_1"]},"ratchet_gs_kabam":{"sig":["sig_ratchet_gs_kabam"],"ui":["ability_ratchet_gs_kabam_0","ability_ratchet_gs_kabam_1","ability_ratchet_gs_kabam_2","ability_ratchet_gs_kabam_3","ability_ratchet_gs_kabam_4","ability_ratchet_gs_kabam_5","sp_ui_ratchet_gs_kabam_1_0","sp_ui_ratchet_gs_kabam_2_0","sp_ui_ratchet_gs_kabam_2_1","sp_ui_ratchet_gs_kabam_3_0"]},"rhinox_gs_voyager2014":{"sig":["sig_rhinox_gs_voyager2014"],"ui":["ability_rhinox_gs_voyager2014_0","ability_rhinox_gs_voyager2014_1","ability_rhinox_gs_voyager2014_2","ability_rhinox_gs_voyager2014_3","ability_rhinox_gs_voyager2014_4","ability_rhinox_gs_voyager2014_5","ability_rhinox_gs_voyager2014_6","sp_ui_rhinox_gs_voyager2014_1_0","sp_ui_rhinox_gs_voyager2014_1_1","sp_ui_rhinox_gs_voyager2014_2_0","sp_ui_rhinox_gs_voyager2014_3_0"]},"rodimusprime_gs_mp09":{"sig":["sig_rodimusprime_gs_mp09"],"ui":["ability_rodimusprime_gs_mp09_0","ability_rodimusprime_gs_mp09_1","ability_rodimusprime_gs_mp09_2","ability_rodimusprime_gs_mp09_3","ability_rodimusprime_gs_mp09_4","ability_rodimusprime_gs_mp09_5","ability_rodimusprime_gs_mp09_6","sp_ui_rodimusprime_gs_mp09_1_0","sp_ui_rodimusprime_gs_mp09_1_1","sp_ui_rodimusprime_gs_mp09_2_0","sp_ui_rodimusprime_gs_mp09_2_1","sp_ui_rodimusprime_gs_mp09_3_0","sp_ui_rodimusprime_gs_mp09_3_1"]},"scorponok_bw_kabam":{"sig":["sig_scorponok_bw_kabam"],"ui":["ability_scorponok_bw_kabam_0","ability_scorponok_bw_kabam_1","ability_scorponok_bw_kabam_2","ability_scorponok_bw_kabam_3","ability_scorponok_bw_kabam_4","ability_scorponok_bw_kabam_5","ability_scorponok_bw_kabam_6","sp_ui_scorponok_bw_kabam_1_0","sp_ui_scorponok_bw_kabam_2_0","sp_ui_scorponok_bw_kabam_3_0"]},"sharkticon_gs_brawler":{"sig":["sig_sharkticon_gs_brawler"],"ui":["sp_ui_sharkticon_gs_brawler_1_0"]},"sharkticon_gs_demolition":{"sig":["sig_sharkticon_gs_demolition"],"ui":["sp_ui_sharkticon_gs_demolition_1_0"]},"sharkticon_gs_kabam":{"sig":["sig_sharkticon_gs_kabam"],"ui":["sp_ui_sharkticon_gs_kabam_1_0"]},"sharkticon_gs_scout":{"sig":["sig_sharkticon_gs_scout"],"ui":["sp_ui_sharkticon_gs_scout_1_0"]},"sharkticon_gs_tactician":{"sig":["sig_sharkticon_gs_tactician"],"ui":["sp_ui_sharkticon_gs_tactician_1_0"]},"sharkticon_gs_tech":{"sig":["sig_sharkticon_gs_tech"],"ui":["sp_ui_sharkticon_gs_tech_1_0"]},"sharkticon_gs_warrior":{"sig":["sig_sharkticon_gs_warrior"],"ui":["ability_sharkticon_gs_warrior_0","sp_ui_sharkticon_gs_warrior_1_0"]},"shockwave_gs":{"sig":["sig_shockwave_gs"],"ui":["ability_shockwave_gs_0","ability_shockwave_gs_1","ability_shockwave_gs_2","ability_shockwave_gs_3","ability_shockwave_gs_4","ability_shockwave_gs_5","sp_ui_shockwave_gs_1_0","sp_ui_shockwave_gs_1_1","sp_ui_shockwave_gs_2_0","sp_ui_shockwave_gs_2_1","sp_ui_shockwave_gs_3_0","sp_ui_shockwave_gs_3_1","sp_ui_shockwave_gs_3_2"]},"sideswipe_cin_rotf":{"sig":["sig_sideswipe_cin_rotf"],"ui":["ability_sideswipe_cin_rotf_0","ability_sideswipe_cin_rotf_1","ability_sideswipe_cin_rotf_2","ability_sideswipe_cin_rotf_3","ability_sideswipe_cin_rotf_4","ability_sideswipe_cin_rotf_5","ability_sideswipe_cin_rotf_6","ability_sideswipe_cin_rotf_7","sp_ui_sideswipe_cin_rotf_1_0","sp_ui_sideswipe_cin_rotf_2_0","sp_ui_sideswipe_cin_rotf_3_0"]},"sideswipe_gs":{"sig":["sig_sideswipe_gs"],"ui":["ability_sideswipe_gs_0","ability_sideswipe_gs_1","ability_sideswipe_gs_2","ability_sideswipe_gs_3","ability_sideswipe_gs_4","ability_sideswipe_gs_5","ability_sideswipe_gs_6","ability_sideswipe_gs_7","ability_sideswipe_gs_8","ability_sideswipe_gs_9","sp_ui_sideswipe_gs_1_0","sp_ui_sideswipe_gs_1_1","sp_ui_sideswipe_gs_2_0","sp_ui_sideswipe_gs_2_1","sp_ui_sideswipe_gs_3_0","sp_ui_sideswipe_gs_3_1"]},"skywarp_gs_leader2015":{"sig":["sig_skywarp_gs_leader2015"],"ui":["ability_skywarp_gs_leader2015_0","ability_skywarp_gs_leader2015_1","ability_skywarp_gs_leader2015_2","ability_skywarp_gs_leader2015_3","ability_skywarp_gs_leader2015_4","ability_skywarp_gs_leader2015_5","ability_skywarp_gs_leader2015_6","sp_ui_skywarp_gs_leader2015_1_0","sp_ui_skywarp_gs_leader2015_2_0","sp_ui_skywarp_gs_leader2015_3_0","sp_ui_skywarp_gs_leader2015_3_1"]},"slipstream_gs":{"sig":["sig_slipstream_gs"],"ui":["ability_slipstream_gs_0","ability_slipstream_gs_1","ability_slipstream_gs_2","ability_slipstream_gs_3","ability_slipstream_gs_4","ability_slipstream_gs_5","ability_slipstream_gs_6","ability_slipstream_gs_7","ability_slipstream_gs_8","ability_slipstream_gs_9","ability_slipstream_gs_10","sp_ui_slipstream_gs_1_0","sp_ui_slipstream_gs_2_0","sp_ui_slipstream_gs_3_0"]},"soundblaster_gs_mp13b":{"sig":["sig_soundblaster_gs_mp13b"],"ui":["ability_soundblaster_gs_mp13b_0","ability_soundblaster_gs_mp13b_1","ability_soundblaster_gs_mp13b_2","ability_soundblaster_gs_mp13b_3","ability_soundblaster_gs_mp13b_4","ability_soundblaster_gs_mp13b_5","ability_soundblaster_gs_mp13b_6","ability_soundblaster_gs_mp13b_7","ability_soundblaster_gs_mp13b_8","sp_ui_soundblaster_gs_mp13b_1_0","sp_ui_soundblaster_gs_mp13b_1_1","sp_ui_soundblaster_gs_mp13b_2_0","sp_ui_soundblaster_gs_mp13b_3_0","sp_ui_soundblaster_gs_mp13b_3_1"]},"soundwave_gs":{"sig":["sig_soundwave_gs"],"ui":["ability_soundwave_gs_0","ability_soundwave_gs_1","ability_soundwave_gs_2","ability_soundwave_gs_3","ability_soundwave_gs_4","sp_ui_soundwave_gs_1_0","sp_ui_soundwave_gs_1_1","sp_ui_soundwave_gs_2_0","sp_ui_soundwave_gs_2_1","sp_ui_soundwave_gs_3_0","sp_ui_soundwave_gs_3_1","sp_ui_soundwave_gs_3_2"]},"starsaber_gs_leader2014":{"sig":["sig_starsaber_gs_leader2014"],"ui":["ability_starsaber_gs_leader2014_0","ability_starsaber_gs_leader2014_1","ability_starsaber_gs_leader2014_2","sp_ui_starsaber_gs_leader2014_1_0","sp_ui_starsaber_gs_leader2014_2_0","sp_ui_starsaber_gs_leader2014_3_0"]},"starscream_ghost_gs":{"sig":["sig_starscream_ghost_gs"],"ui":["ability_starscream_ghost_gs_0","ability_starscream_ghost_gs_1","ability_starscream_ghost_gs_2","sp_ui_starscream_ghost_gs_1_0","sp_ui_starscream_ghost_gs_2_0","sp_ui_starscream_ghost_gs_3_0"]},"strongarm_gs":{"sig":["sig_strongarm_gs"],"ui":["ability_strongarm_gs_0","ability_strongarm_gs_1","ability_strongarm_gs_2","ability_strongarm_gs_3","ability_strongarm_gs_4","ability_strongarm_gs_5","ability_strongarm_gs_6","ability_strongarm_gs_7","ability_strongarm_gs_8","sp_ui_strongarm_gs_1_0","sp_ui_strongarm_gs_1_1","sp_ui_strongarm_gs_2_0","sp_ui_strongarm_gs_2_1","sp_ui_strongarm_gs_3_0","sp_ui_strongarm_gs_3_1","sp_ui_strongarm_gs_3_2"]},"sunstorm_gs_leader2015":{"sig":["sig_sunstorm_gs_leader2015"],"ui":["ability_sunstorm_gs_leader2015_0","ability_sunstorm_gs_leader2015_1","ability_sunstorm_gs_leader2015_2","ability_sunstorm_gs_leader2015_3","sp_ui_sunstorm_gs_leader2015_1_0","sp_ui_sunstorm_gs_leader2015_2_0","sp_ui_sunstorm_gs_leader2015_3_0"]},"sunstreaker_gs_deluxe2008":{"sig":["sig_sunstreaker_gs_deluxe2008"],"ui":["ability_sunstreaker_gs_deluxe2008_0","ability_sunstreaker_gs_deluxe2008_1","ability_sunstreaker_gs_deluxe2008_2","ability_sunstreaker_gs_deluxe2008_3","ability_sunstreaker_gs_deluxe2008_4","ability_sunstreaker_gs_deluxe2008_5","ability_sunstreaker_gs_deluxe2008_6","ability_sunstreaker_gs_deluxe2008_7","sp_ui_sunstreaker_gs_deluxe2008_1_0","sp_ui_sunstreaker_gs_deluxe2008_2_0","sp_ui_sunstreaker_gs_deluxe2008_3_0"]},"swindle_gs":{"sig":["sig_swindle_gs"],"ui":["ability_swindle_gs_0","ability_swindle_gs_1","ability_swindle_gs_2","ability_swindle_gs_3","ability_swindle_gs_4","ability_swindle_gs_5","ability_swindle_gs_6","ability_swindle_gs_7","ability_swindle_gs_8","ability_swindle_gs_9","sp_ui_swindle_gs_1_0","sp_ui_swindle_gs_1_1","sp_ui_swindle_gs_2_0","sp_ui_swindle_gs_2_1","sp_ui_swindle_gs_3_0","sp_ui_swindle_gs_3_1","sp_ui_swindle_gs_3_2"]},"tantrum_gs_kabam":{"sig":["sig_tantrum_gs_kabam"],"ui":["ability_tantrum_gs_kabam_0","ability_tantrum_gs_kabam_1","ability_tantrum_gs_kabam_2","ability_tantrum_gs_kabam_3","ability_tantrum_gs_kabam_4","ability_tantrum_gs_kabam_5","sp_ui_tantrum_gs_kabam_1_0","sp_ui_tantrum_gs_kabam_2_0","sp_ui_tantrum_gs_kabam_3_0","sp_ui_tantrum_gs_kabam_3_1"]},"tarn_gs":{"sig":[],"ui":["sp_ui_tarn_gs_1_0","sp_ui_tarn_gs_2_0","sp_ui_tarn_gs_3_0"]},"thrust_gs_deluxe2008":{"sig":["sig_thrust_gs_deluxe2008"],"ui":["ability_thrust_gs_deluxe2008_0","ability_thrust_gs_deluxe2008_1","sp_ui_thrust_gs_deluxe2008_1_0","sp_ui_thrust_gs_deluxe2008_2_0","sp_ui_thrust_gs_deluxe2008_3_0"]},"thundercracker_gs_leader2015":{"sig":["sig_thundercracker_gs_leader2015"],"ui":["ability_thundercracker_gs_leader2015_0","ability_thundercracker_gs_leader2015_1","ability_thundercracker_gs_leader2015_2","ability_thundercracker_gs_leader2015_3","ability_thundercracker_gs_leader2015_4","ability_thundercracker_gs_leader2015_5","ability_thundercracker_gs_leader2015_6","ability_thundercracker_gs_leader2015_7","ability_thundercracker_gs_leader2015_8","ability_thundercracker_gs_leader2015_9","sp_ui_thundercracker_gs_leader2015_1_0","sp_ui_thundercracker_gs_leader2015_2_0","sp_ui_thundercracker_gs_leader2015_3_0"]},"ultramagnus_gs_leader":{"sig":["sig_ultramagnus_gs_leader"],"ui":["ability_ultramagnus_gs_leader_0","ability_ultramagnus_gs_leader_1","ability_ultramagnus_gs_leader_2","ability_ultramagnus_gs_leader_3","ability_ultramagnus_gs_leader_4","ability_ultramagnus_gs_leader_5","ability_ultramagnus_gs_leader_6","sp_ui_ultramagnus_gs_leader_1_0","sp_ui_ultramagnus_gs_leader_1_1","sp_ui_ultramagnus_gs_leader_2_0","sp_ui_ultramagnus_gs_leader_2_1","sp_ui_ultramagnus_gs_leader_2_2","sp_ui_ultramagnus_gs_leader_3_0","sp_ui_ultramagnus_gs_leader_3_1"]},"ultramagnus_sg_leader":{"sig":["sig_ultramagnus_sg_leader"],"ui":["ability_ultramagnus_sg_leader_0","ability_ultramagnus_sg_leader_1","ability_ultramagnus_sg_leader_2","sp_ui_ultramagnus_sg_leader_1_0","sp_ui_ultramagnus_sg_leader_2_0","sp_ui_ultramagnus_sg_leader_3_0"]},"vortex_gs":{"sig":["sig_vortex_gs"],"ui":[]},"waspinator_gs_deluxe":{"sig":["sig_waspinator_gs_deluxe"],"ui":["ability_waspinator_gs_deluxe_0","ability_waspinator_gs_deluxe_1","ability_waspinator_gs_deluxe_2","ability_waspinator_gs_deluxe_3","ability_waspinator_gs_deluxe_4","ability_waspinator_gs_deluxe_5","sp_ui_waspinator_gs_deluxe_1_0","sp_ui_waspinator_gs_deluxe_1_1","sp_ui_waspinator_gs_deluxe_2_0","sp_ui_waspinator_gs_deluxe_3_0"]},"wheeljack_gs_mp20":{"sig":["sig_wheeljack_gs_mp20"],"ui":["ability_wheeljack_gs_mp20_0","ability_wheeljack_gs_mp20_1","ability_wheeljack_gs_mp20_2","ability_wheeljack_gs_mp20_3","ability_wheeljack_gs_mp20_4","ability_wheeljack_gs_mp20_5","ability_wheeljack_gs_mp20_6","sp_ui_wheeljack_gs_mp20_1_0","sp_ui_wheeljack_gs_mp20_1_1","sp_ui_wheeljack_gs_mp20_1_2","sp_ui_wheeljack_gs_mp20_2_0","sp_ui_wheeljack_gs_mp20_2_1","sp_ui_wheeljack_gs_mp20_2_2","sp_ui_wheeljack_gs_mp20_2_3","sp_ui_wheeljack_gs_mp20_3_0","sp_ui_wheeljack_gs_mp20_3_1","sp_ui_wheeljack_gs_mp20_3_2","sp_ui_wheeljack_gs_mp20_3_3"]},"wildrider_gs_deluxe2016":{"sig":["sig_wildrider_gs_deluxe2016"],"ui":["ability_wildrider_gs_deluxe2016_0","ability_wildrider_gs_deluxe2016_1","ability_wildrider_gs_deluxe2016_2","ability_wildrider_gs_deluxe2016_3","ability_wildrider_gs_deluxe2016_4","ability_wildrider_gs_deluxe2016_5","ability_wildrider_gs_deluxe2016_6","ability_wildrider_gs_deluxe2016_7","ability_wildrider_gs_deluxe2016_8","sp_ui_wildrider_gs_deluxe2016_1_0","sp_ui_wildrider_gs_deluxe2016_2_0","sp_ui_wildrider_gs_deluxe2016_3_0"]},"windblade_gs":{"sig":["sig_windblade_gs"],"ui":["ability_windblade_gs_0","ability_windblade_gs_1","ability_windblade_gs_2","ability_windblade_gs_3","ability_windblade_gs_4","ability_windblade_gs_5","ability_windblade_gs_6","ability_windblade_gs_7","sp_ui_windblade_gs_1_0","sp_ui_windblade_gs_1_1","sp_ui_windblade_gs_2_0","sp_ui_windblade_gs_3_0"]}}
+{
+  "acidstorm_gs_leader2015": {
+    "sig": [
+      "sig_acidstorm_gs_leader2015"
+    ],
+    "ui": [
+      "ability_acidstorm_gs_leader2015_0",
+      "ability_acidstorm_gs_leader2015_1",
+      "ability_acidstorm_gs_leader2015_2",
+      "sp_ui_acidstorm_gs_leader2015_1_0",
+      "sp_ui_acidstorm_gs_leader2015_2_0",
+      "sp_ui_acidstorm_gs_leader2015_3_0"
+    ]
+  },
+  "arcee_gs_deluxe2014": {
+    "sig": [
+      "sig_arcee_gs_deluxe2014"
+    ],
+    "ui": [
+      "ability_arcee_gs_deluxe2014_0",
+      "ability_arcee_gs_deluxe2014_1",
+      "ability_arcee_gs_deluxe2014_2",
+      "ability_arcee_gs_deluxe2014_3",
+      "ability_arcee_gs_deluxe2014_4",
+      "ability_arcee_gs_deluxe2014_5",
+      "ability_arcee_gs_deluxe2014_6",
+      "sp_ui_arcee_gs_deluxe2014_1_0",
+      "sp_ui_arcee_gs_deluxe2014_2_0",
+      "sp_ui_arcee_gs_deluxe2014_3_0"
+    ]
+  },
+  "barricade_cin_dotm": {
+    "sig": [
+      "sig_barricade_cin_dotm"
+    ],
+    "ui": [
+      "ability_barricade_cin_dotm_0",
+      "ability_barricade_cin_dotm_1",
+      "ability_barricade_cin_dotm_2",
+      "ability_barricade_cin_dotm_3",
+      "ability_barricade_cin_dotm_4",
+      "ability_barricade_cin_dotm_5",
+      "ability_barricade_cin_dotm_6",
+      "ability_barricade_cin_dotm_7",
+      "ability_barricade_cin_dotm_8",
+      "sp_ui_barricade_cin_dotm_1_0",
+      "sp_ui_barricade_cin_dotm_2_0",
+      "sp_ui_barricade_cin_dotm_3_0"
+    ]
+  },
+  "bitstream_gs_leader2015": {
+    "sig": [
+      "sig_bitstream_gs_leader2015"
+    ],
+    "ui": [
+      "ability_bitstream_gs_leader2015_0",
+      "ability_bitstream_gs_leader2015_1",
+      "ability_bitstream_gs_leader2015_2",
+      "ability_bitstream_gs_leader2015_3",
+      "sp_ui_bitstream_gs_leader2015_1_0",
+      "sp_ui_bitstream_gs_leader2015_2_0",
+      "sp_ui_bitstream_gs_leader2015_3_0"
+    ]
+  },
+  "blackout_cin_tf": {
+    "sig": [
+      "sig_blackout_cin_tf"
+    ],
+    "ui": [
+      "ability_blackout_cin_tf_0",
+      "ability_blackout_cin_tf_1",
+      "ability_blackout_cin_tf_2",
+      "ability_blackout_cin_tf_3",
+      "ability_blackout_cin_tf_4",
+      "ability_blackout_cin_tf_5",
+      "ability_blackout_cin_tf_6",
+      "ability_blackout_cin_tf_7",
+      "sp_ui_blackout_cin_tf_1_0",
+      "sp_ui_blackout_cin_tf_1_1",
+      "sp_ui_blackout_cin_tf_2_0",
+      "sp_ui_blackout_cin_tf_2_1",
+      "sp_ui_blackout_cin_tf_3_0",
+      "sp_ui_blackout_cin_tf_3_1"
+    ]
+  },
+  "blaster_gs_leader2016": {
+    "sig": [
+      "sig_blaster_gs_leader2016"
+    ],
+    "ui": [
+      "ability_blaster_gs_leader2016_0",
+      "ability_blaster_gs_leader2016_1",
+      "ability_blaster_gs_leader2016_2",
+      "ability_blaster_gs_leader2016_3",
+      "ability_blaster_gs_leader2016_4",
+      "ability_blaster_gs_leader2016_5",
+      "ability_blaster_gs_leader2016_6",
+      "sp_ui_blaster_gs_leader2016_1_0",
+      "sp_ui_blaster_gs_leader2016_2_0",
+      "sp_ui_blaster_gs_leader2016_3_0"
+    ]
+  },
+  "blastoff_gs": {
+    "sig": [],
+    "ui": [
+      "sp_ui_blastoff_gs_1_0",
+      "sp_ui_blastoff_gs_2_0",
+      "sp_ui_blastoff_gs_3_0"
+    ]
+  },
+  "blitzwing_gs": {
+    "sig": [
+      "sig_blitzwing_gs"
+    ],
+    "ui": [
+      "ability_blitzwing_gs_0",
+      "ability_blitzwing_gs_1",
+      "ability_blitzwing_gs_2",
+      "ability_blitzwing_gs_3",
+      "ability_blitzwing_gs_4",
+      "ability_blitzwing_gs_5",
+      "ability_blitzwing_gs_6",
+      "sp_ui_blitzwing_gs_1_0",
+      "sp_ui_blitzwing_gs_1_1",
+      "sp_ui_blitzwing_gs_1_2",
+      "sp_ui_blitzwing_gs_2_0",
+      "sp_ui_blitzwing_gs_2_1",
+      "sp_ui_blitzwing_gs_2_2",
+      "sp_ui_blitzwing_gs_3_0"
+    ]
+  },
+  "bludgeon_gs_rd20": {
+    "sig": [
+      "sig_bludgeon_gs_rd20"
+    ],
+    "ui": [
+      "ability_bludgeon_gs_rd20_0",
+      "ability_bludgeon_gs_rd20_1",
+      "ability_bludgeon_gs_rd20_2",
+      "ability_bludgeon_gs_rd20_3",
+      "ability_bludgeon_gs_rd20_4",
+      "ability_bludgeon_gs_rd20_5",
+      "sp_ui_bludgeon_gs_rd20_1_0",
+      "sp_ui_bludgeon_gs_rd20_2_0",
+      "sp_ui_bludgeon_gs_rd20_3_0"
+    ]
+  },
+  "bonecrusher_cin_rotf": {
+    "sig": [
+      "sig_bonecrusher_cin_rotf"
+    ],
+    "ui": [
+      "ability_bonecrusher_cin_rotf_0",
+      "ability_bonecrusher_cin_rotf_1",
+      "ability_bonecrusher_cin_rotf_2",
+      "ability_bonecrusher_cin_rotf_3",
+      "ability_bonecrusher_cin_rotf_4",
+      "ability_bonecrusher_cin_rotf_5",
+      "sp_ui_bonecrusher_cin_rotf_1_0",
+      "sp_ui_bonecrusher_cin_rotf_2_0",
+      "sp_ui_bonecrusher_cin_rotf_3_0"
+    ]
+  },
+  "brawl_gs": {
+    "sig": [],
+    "ui": [
+      "sp_ui_brawl_gs_1_0",
+      "sp_ui_brawl_gs_2_0",
+      "sp_ui_brawl_gs_3_0"
+    ]
+  },
+  "breakdown_gs": {
+    "sig": [
+      "sig_breakdown_gs"
+    ],
+    "ui": [
+      "ability_breakdown_gs_0",
+      "ability_breakdown_gs_1",
+      "ability_breakdown_gs_2",
+      "ability_breakdown_gs_3",
+      "sp_ui_breakdown_gs_1_0",
+      "sp_ui_breakdown_gs_1_1",
+      "sp_ui_breakdown_gs_2_0",
+      "sp_ui_breakdown_gs_2_1",
+      "sp_ui_breakdown_gs_3_0",
+      "sp_ui_breakdown_gs_3_1"
+    ]
+  },
+  "bugbite_gs_kabam": {
+    "sig": [
+      "sig_bugbite_gs_kabam"
+    ],
+    "ui": [
+      "ability_bugbite_gs_kabam_0",
+      "ability_bugbite_gs_kabam_1",
+      "sp_ui_bugbite_gs_kabam_1_0",
+      "sp_ui_bugbite_gs_kabam_2_0",
+      "sp_ui_bugbite_gs_kabam_3_0"
+    ]
+  },
+  "bumblebee_cin_dotm": {
+    "sig": [
+      "sig_bumblebee_cin_dotm"
+    ],
+    "ui": [
+      "ability_bumblebee_cin_dotm_0",
+      "ability_bumblebee_cin_dotm_1",
+      "ability_bumblebee_cin_dotm_2",
+      "ability_bumblebee_cin_dotm_3",
+      "ability_bumblebee_cin_dotm_4",
+      "ability_bumblebee_cin_dotm_5",
+      "ability_bumblebee_cin_dotm_6",
+      "sp_ui_bumblebee_cin_dotm_1_0",
+      "sp_ui_bumblebee_cin_dotm_2_0",
+      "sp_ui_bumblebee_cin_dotm_3_0"
+    ]
+  },
+  "bumblebee_gs_kabam": {
+    "sig": [
+      "sig_bumblebee_gs_kabam"
+    ],
+    "ui": [
+      "ability_bumblebee_gs_kabam_0",
+      "ability_bumblebee_gs_kabam_1",
+      "ability_bumblebee_gs_kabam_2",
+      "ability_bumblebee_gs_kabam_3",
+      "ability_bumblebee_gs_kabam_4",
+      "ability_bumblebee_gs_kabam_5",
+      "ability_bumblebee_gs_kabam_6",
+      "sp_ui_bumblebee_gs_kabam_1_0",
+      "sp_ui_bumblebee_gs_kabam_2_0",
+      "sp_ui_bumblebee_gs_kabam_3_0"
+    ]
+  },
+  "cheetor_bw_transmetal": {
+    "sig": [
+      "sig_cheetor_bw_transmetal"
+    ],
+    "ui": [
+      "ability_cheetor_bw_transmetal_0",
+      "ability_cheetor_bw_transmetal_1",
+      "ability_cheetor_bw_transmetal_2",
+      "ability_cheetor_bw_transmetal_3",
+      "ability_cheetor_bw_transmetal_4",
+      "ability_cheetor_bw_transmetal_5",
+      "ability_cheetor_bw_transmetal_6",
+      "ability_cheetor_bw_transmetal_7",
+      "sp_ui_cheetor_bw_transmetal_1_0",
+      "sp_ui_cheetor_bw_transmetal_1_1",
+      "sp_ui_cheetor_bw_transmetal_2_0",
+      "sp_ui_cheetor_bw_transmetal_2_1",
+      "sp_ui_cheetor_bw_transmetal_3_0",
+      "sp_ui_cheetor_bw_transmetal_3_1",
+      "sp_ui_cheetor_bw_transmetal_3_2"
+    ]
+  },
+  "chromia_gs_kabam": {
+    "sig": [
+      "sig_chromia_gs_kabam"
+    ],
+    "ui": [
+      "ability_chromia_gs_kabam_0",
+      "ability_chromia_gs_kabam_1",
+      "ability_chromia_gs_kabam_2",
+      "ability_chromia_gs_kabam_3",
+      "ability_chromia_gs_kabam_4",
+      "ability_chromia_gs_kabam_5",
+      "sp_ui_chromia_gs_kabam_1_0",
+      "sp_ui_chromia_gs_kabam_1_1",
+      "sp_ui_chromia_gs_kabam_2_0",
+      "sp_ui_chromia_gs_kabam_2_1",
+      "sp_ui_chromia_gs_kabam_3_0",
+      "sp_ui_chromia_gs_kabam_3_1"
+    ]
+  },
+  "cliffjumper_gs_kabam": {
+    "sig": [
+      "sig_cliffjumper_gs_kabam"
+    ],
+    "ui": [
+      "ability_cliffjumper_gs_kabam_0",
+      "ability_cliffjumper_gs_kabam_1",
+      "ability_cliffjumper_gs_kabam_2",
+      "ability_cliffjumper_gs_kabam_3",
+      "ability_cliffjumper_gs_kabam_4",
+      "sp_ui_cliffjumper_gs_kabam_1_0",
+      "sp_ui_cliffjumper_gs_kabam_2_0",
+      "sp_ui_cliffjumper_gs_kabam_2_1",
+      "sp_ui_cliffjumper_gs_kabam_3_0"
+    ]
+  },
+  "cyclonus_gs_uw06": {
+    "sig": [
+      "sig_cyclonus_gs_uw06"
+    ],
+    "ui": [
+      "ability_cyclonus_gs_uw06_0",
+      "ability_cyclonus_gs_uw06_1",
+      "ability_cyclonus_gs_uw06_2",
+      "ability_cyclonus_gs_uw06_3",
+      "ability_cyclonus_gs_uw06_4",
+      "ability_cyclonus_gs_uw06_5",
+      "ability_cyclonus_gs_uw06_6",
+      "ability_cyclonus_gs_uw06_7",
+      "sp_ui_cyclonus_gs_uw06_1_0",
+      "sp_ui_cyclonus_gs_uw06_2_0",
+      "sp_ui_cyclonus_gs_uw06_3_0"
+    ]
+  },
+  "deadend_gs_deluxe2015": {
+    "sig": [
+      "sig_deadend_gs_deluxe2015"
+    ],
+    "ui": [
+      "ability_deadend_gs_deluxe2015_0",
+      "ability_deadend_gs_deluxe2015_1",
+      "ability_deadend_gs_deluxe2015_2",
+      "ability_deadend_gs_deluxe2015_3",
+      "ability_deadend_gs_deluxe2015_4",
+      "ability_deadend_gs_deluxe2015_5",
+      "sp_ui_deadend_gs_deluxe2015_1_0",
+      "sp_ui_deadend_gs_deluxe2015_2_0",
+      "sp_ui_deadend_gs_deluxe2015_3_0"
+    ]
+  },
+  "dinobot_bw_kabam": {
+    "sig": [
+      "sig_dinobot_bw_kabam"
+    ],
+    "ui": [
+      "ability_dinobot_bw_kabam_0",
+      "ability_dinobot_bw_kabam_1",
+      "ability_dinobot_bw_kabam_2",
+      "ability_dinobot_bw_kabam_3",
+      "ability_dinobot_bw_kabam_4",
+      "ability_dinobot_bw_kabam_5",
+      "ability_dinobot_bw_kabam_6",
+      "ability_dinobot_bw_kabam_7",
+      "ability_dinobot_bw_kabam_8",
+      "sp_ui_dinobot_bw_kabam_1_0",
+      "sp_ui_dinobot_bw_kabam_2_0",
+      "sp_ui_dinobot_bw_kabam_3_0",
+      "sp_ui_dinobot_bw_kabam_3_1"
+    ]
+  },
+  "dirge_gs_deluxe2008": {
+    "sig": [
+      "sig_dirge_gs_deluxe2008"
+    ],
+    "ui": [
+      "ability_dirge_gs_deluxe2008_0",
+      "ability_dirge_gs_deluxe2008_1",
+      "ability_dirge_gs_deluxe2008_2",
+      "ability_dirge_gs_deluxe2008_3",
+      "ability_dirge_gs_deluxe2008_4",
+      "ability_dirge_gs_deluxe2008_5",
+      "ability_dirge_gs_deluxe2008_6",
+      "ability_dirge_gs_deluxe2008_7",
+      "ability_dirge_gs_deluxe2008_8",
+      "ability_dirge_gs_deluxe2008_9",
+      "sp_ui_dirge_gs_deluxe2008_2_0",
+      "sp_ui_dirge_gs_deluxe2008_3_0"
+    ]
+  },
+  "dragstrip_gs_deluxe2016": {
+    "sig": [
+      "sig_dragstrip_gs_deluxe2016"
+    ],
+    "ui": [
+      "ability_dragstrip_gs_deluxe2016_0",
+      "ability_dragstrip_gs_deluxe2016_1",
+      "ability_dragstrip_gs_deluxe2016_2",
+      "ability_dragstrip_gs_deluxe2016_3",
+      "ability_dragstrip_gs_deluxe2016_4",
+      "ability_dragstrip_gs_deluxe2016_5",
+      "ability_dragstrip_gs_deluxe2016_6",
+      "ability_dragstrip_gs_deluxe2016_7",
+      "ability_dragstrip_gs_deluxe2016_8",
+      "ability_dragstrip_gs_deluxe2016_9",
+      "sp_ui_dragstrip_gs_deluxe2016_1_0",
+      "sp_ui_dragstrip_gs_deluxe2016_1_1",
+      "sp_ui_dragstrip_gs_deluxe2016_2_0",
+      "sp_ui_dragstrip_gs_deluxe2016_2_1",
+      "sp_ui_dragstrip_gs_deluxe2016_3_0",
+      "sp_ui_dragstrip_gs_deluxe2016_3_1"
+    ]
+  },
+  "drift_cin_aoe": {
+    "sig": [
+      "sig_drift_cin_aoe"
+    ],
+    "ui": [
+      "ability_drift_cin_aoe_0",
+      "ability_drift_cin_aoe_1",
+      "ability_drift_cin_aoe_2",
+      "ability_drift_cin_aoe_3",
+      "ability_drift_cin_aoe_4",
+      "ability_drift_cin_aoe_5",
+      "ability_drift_cin_aoe_6",
+      "sp_ui_drift_cin_aoe_1_0",
+      "sp_ui_drift_cin_aoe_2_0",
+      "sp_ui_drift_cin_aoe_3_0"
+    ]
+  },
+  "elita_one_gs": {
+    "sig": [
+      "sig_elita_one_gs"
+    ],
+    "ui": [
+      "ability_elita_one_gs_0",
+      "ability_elita_one_gs_1",
+      "ability_elita_one_gs_2",
+      "ability_elita_one_gs_3",
+      "ability_elita_one_gs_4",
+      "ability_elita_one_gs_5",
+      "ability_elita_one_gs_6",
+      "ability_elita_one_gs_7",
+      "ability_elita_one_gs_8",
+      "sp_ui_elita_one_gs_1_0",
+      "sp_ui_elita_one_gs_1_1",
+      "sp_ui_elita_one_gs_2_0",
+      "sp_ui_elita_one_gs_2_1",
+      "sp_ui_elita_one_gs_3_0",
+      "sp_ui_elita_one_gs_3_1"
+    ]
+  },
+  "fte_optimus_gs_t3": {
+    "sig": [
+      "sig_fte_optimus_gs_t3"
+    ],
+    "ui": [
+      "ability_fte_optimus_gs_t3_0",
+      "ability_fte_optimus_gs_t3_1",
+      "ability_fte_optimus_gs_t3_2",
+      "ability_fte_optimus_gs_t3_3",
+      "ability_fte_optimus_gs_t3_4",
+      "sp_ui_fte_optimus_gs_t3_1_0",
+      "sp_ui_fte_optimus_gs_t3_1_1",
+      "sp_ui_fte_optimus_gs_t3_2_0",
+      "sp_ui_fte_optimus_gs_t3_3_0"
+    ]
+  },
+  "fte_stars_gs_t3": {
+    "sig": [
+      "sig_fte_stars_gs_t3"
+    ],
+    "ui": [
+      "ability_fte_stars_gs_t3_0",
+      "ability_fte_stars_gs_t3_1",
+      "ability_fte_stars_gs_t3_2",
+      "ability_fte_stars_gs_t3_3",
+      "ability_fte_stars_gs_t3_4",
+      "ability_fte_stars_gs_t3_5",
+      "ability_fte_stars_gs_t3_6",
+      "ability_fte_stars_gs_t3_7",
+      "sp_ui_fte_stars_gs_t3_1_0",
+      "sp_ui_fte_stars_gs_t3_2_0",
+      "sp_ui_fte_stars_gs_t3_3_0"
+    ]
+  },
+  "galvatron_gs_voyager2016": {
+    "sig": [
+      "sig_galvatron_gs_voyager2016"
+    ],
+    "ui": [
+      "ability_galvatron_gs_voyager2016_0",
+      "ability_galvatron_gs_voyager2016_1",
+      "ability_galvatron_gs_voyager2016_2",
+      "ability_galvatron_gs_voyager2016_3",
+      "ability_galvatron_gs_voyager2016_4",
+      "ability_galvatron_gs_voyager2016_5",
+      "ability_galvatron_gs_voyager2016_6",
+      "sp_ui_galvatron_gs_voyager2016_1_0",
+      "sp_ui_galvatron_gs_voyager2016_2_0",
+      "sp_ui_galvatron_gs_voyager2016_3_0"
+    ]
+  },
+  "grimlock_gs_mp08": {
+    "sig": [
+      "sig_grimlock_gs_mp08"
+    ],
+    "ui": [
+      "ability_grimlock_gs_mp08_0",
+      "ability_grimlock_gs_mp08_1",
+      "ability_grimlock_gs_mp08_2",
+      "ability_grimlock_gs_mp08_3",
+      "ability_grimlock_gs_mp08_4",
+      "ability_grimlock_gs_mp08_5",
+      "sp_ui_grimlock_gs_mp08_1_0",
+      "sp_ui_grimlock_gs_mp08_1_1",
+      "sp_ui_grimlock_gs_mp08_2_0",
+      "sp_ui_grimlock_gs_mp08_3_0",
+      "sp_ui_grimlock_gs_mp08_3_1"
+    ]
+  },
+  "grindor_cin_rotf": {
+    "sig": [
+      "sig_grindor_cin_rotf"
+    ],
+    "ui": [
+      "ability_grindor_cin_rotf_0",
+      "ability_grindor_cin_rotf_1",
+      "ability_grindor_cin_rotf_2",
+      "ability_grindor_cin_rotf_3",
+      "ability_grindor_cin_rotf_4",
+      "ability_grindor_cin_rotf_5",
+      "ability_grindor_cin_rotf_6",
+      "sp_ui_grindor_cin_rotf_1_0",
+      "sp_ui_grindor_cin_rotf_1_1",
+      "sp_ui_grindor_cin_rotf_2_0",
+      "sp_ui_grindor_cin_rotf_2_1",
+      "sp_ui_grindor_cin_rotf_3_0",
+      "sp_ui_grindor_cin_rotf_3_1",
+      "sp_ui_grindor_cin_rotf_3_2"
+    ]
+  },
+  "hotlink_gs_leader2015": {
+    "sig": [
+      "sig_hotlink_gs_leader2015"
+    ],
+    "ui": [
+      "ability_hotlink_gs_leader2015_0",
+      "ability_hotlink_gs_leader2015_1",
+      "ability_hotlink_gs_leader2015_2",
+      "sp_ui_hotlink_gs_leader2015_1_0",
+      "sp_ui_hotlink_gs_leader2015_2_0",
+      "sp_ui_hotlink_gs_leader2015_3_0"
+    ]
+  },
+  "hotrod_cin_tlk": {
+    "sig": [
+      "sig_hotrod_cin_tlk"
+    ],
+    "ui": [
+      "ability_hotrod_cin_tlk_0",
+      "ability_hotrod_cin_tlk_1",
+      "ability_hotrod_cin_tlk_2",
+      "ability_hotrod_cin_tlk_3",
+      "ability_hotrod_cin_tlk_4",
+      "ability_hotrod_cin_tlk_5",
+      "sp_ui_hotrod_cin_tlk_1_0",
+      "sp_ui_hotrod_cin_tlk_2_0",
+      "sp_ui_hotrod_cin_tlk_3_0"
+    ]
+  },
+  "hound_cin_tlk": {
+    "sig": [
+      "sig_hound_cin_tlk"
+    ],
+    "ui": [
+      "ability_hound_cin_tlk_0",
+      "ability_hound_cin_tlk_1",
+      "ability_hound_cin_tlk_2",
+      "ability_hound_cin_tlk_3",
+      "ability_hound_cin_tlk_4",
+      "ability_hound_cin_tlk_5",
+      "ability_hound_cin_tlk_6",
+      "ability_hound_cin_tlk_7",
+      "sp_ui_hound_cin_tlk_1_0",
+      "sp_ui_hound_cin_tlk_1_1",
+      "sp_ui_hound_cin_tlk_2_0",
+      "sp_ui_hound_cin_tlk_2_1",
+      "sp_ui_hound_cin_tlk_3_0",
+      "sp_ui_hound_cin_tlk_3_1"
+    ]
+  },
+  "ionstorm_gs_leader2015": {
+    "sig": [
+      "sig_ionstorm_gs_leader2015"
+    ],
+    "ui": [
+      "ability_ionstorm_gs_leader2015_0",
+      "ability_ionstorm_gs_leader2015_1",
+      "ability_ionstorm_gs_leader2015_2",
+      "sp_ui_ionstorm_gs_leader2015_1_0",
+      "sp_ui_ionstorm_gs_leader2015_2_0",
+      "sp_ui_ionstorm_gs_leader2015_3_0"
+    ]
+  },
+  "ironhide_cin_rotf": {
+    "sig": [
+      "sig_ironhide_cin_rotf"
+    ],
+    "ui": [
+      "ability_ironhide_cin_rotf_0",
+      "ability_ironhide_cin_rotf_1",
+      "ability_ironhide_cin_rotf_2",
+      "ability_ironhide_cin_rotf_3",
+      "ability_ironhide_cin_rotf_4",
+      "ability_ironhide_cin_rotf_5",
+      "sp_ui_ironhide_cin_rotf_1_0",
+      "sp_ui_ironhide_cin_rotf_2_0",
+      "sp_ui_ironhide_cin_rotf_3_0"
+    ]
+  },
+  "ironhide_gs_kabam": {
+    "sig": [
+      "sig_ironhide_gs_kabam"
+    ],
+    "ui": [
+      "ability_ironhide_gs_kabam_0",
+      "ability_ironhide_gs_kabam_1",
+      "ability_ironhide_gs_kabam_2",
+      "ability_ironhide_gs_kabam_3",
+      "ability_ironhide_gs_kabam_4",
+      "ability_ironhide_gs_kabam_5",
+      "ability_ironhide_gs_kabam_6",
+      "ability_ironhide_gs_kabam_7",
+      "ability_ironhide_gs_kabam_8",
+      "ability_ironhide_gs_kabam_9",
+      "ability_ironhide_gs_kabam_10",
+      "sp_ui_ironhide_gs_kabam_1_0",
+      "sp_ui_ironhide_gs_kabam_2_0",
+      "sp_ui_ironhide_gs_kabam_2_1",
+      "sp_ui_ironhide_gs_kabam_3_0",
+      "sp_ui_ironhide_gs_kabam_3_1"
+    ]
+  },
+  "jazz_gs_twm05": {
+    "sig": [
+      "sig_jazz_gs_twm05"
+    ],
+    "ui": [
+      "ability_jazz_gs_twm05_0",
+      "ability_jazz_gs_twm05_1",
+      "ability_jazz_gs_twm05_2",
+      "ability_jazz_gs_twm05_3",
+      "ability_jazz_gs_twm05_4",
+      "ability_jazz_gs_twm05_5",
+      "ability_jazz_gs_twm05_6",
+      "sp_ui_jazz_gs_twm05_1_0",
+      "sp_ui_jazz_gs_twm05_2_0",
+      "sp_ui_jazz_gs_twm05_3_0"
+    ]
+  },
+  "jetfire_gs_leader2014": {
+    "sig": [
+      "sig_jetfire_gs_leader2014"
+    ],
+    "ui": [
+      "ability_jetfire_gs_leader2014_0",
+      "ability_jetfire_gs_leader2014_1",
+      "ability_jetfire_gs_leader2014_2",
+      "ability_jetfire_gs_leader2014_3",
+      "ability_jetfire_gs_leader2014_4",
+      "ability_jetfire_gs_leader2014_5",
+      "ability_jetfire_gs_leader2014_6",
+      "sp_ui_jetfire_gs_leader2014_1_0",
+      "sp_ui_jetfire_gs_leader2014_1_1",
+      "sp_ui_jetfire_gs_leader2014_2_0",
+      "sp_ui_jetfire_gs_leader2014_2_1",
+      "sp_ui_jetfire_gs_leader2014_3_0",
+      "sp_ui_jetfire_gs_leader2014_3_1"
+    ]
+  },
+  "kickback_gs_kabam": {
+    "sig": [
+      "sig_kickback_gs_kabam"
+    ],
+    "ui": [
+      "ability_kickback_gs_kabam_0",
+      "ability_kickback_gs_kabam_1",
+      "ability_kickback_gs_kabam_2",
+      "ability_kickback_gs_kabam_3",
+      "ability_kickback_gs_kabam_4",
+      "ability_kickback_gs_kabam_5",
+      "ability_kickback_gs_kabam_6",
+      "ability_kickback_gs_kabam_7",
+      "ability_kickback_gs_kabam_8",
+      "ability_kickback_gs_kabam_9",
+      "sp_ui_kickback_gs_kabam_1_0",
+      "sp_ui_kickback_gs_kabam_2_0",
+      "sp_ui_kickback_gs_kabam_2_1",
+      "sp_ui_kickback_gs_kabam_2_2",
+      "sp_ui_kickback_gs_kabam_3_0",
+      "sp_ui_kickback_gs_kabam_3_1"
+    ]
+  },
+  "lifeline_gs_deluxe2014": {
+    "sig": [
+      "sig_lifeline_gs_deluxe2014"
+    ],
+    "ui": [
+      "ability_lifeline_gs_deluxe2014_0",
+      "ability_lifeline_gs_deluxe2014_1",
+      "ability_lifeline_gs_deluxe2014_2",
+      "ability_lifeline_gs_deluxe2014_3",
+      "ability_lifeline_gs_deluxe2014_4",
+      "sp_ui_lifeline_gs_deluxe2014_1_0",
+      "sp_ui_lifeline_gs_deluxe2014_2_0",
+      "sp_ui_lifeline_gs_deluxe2014_3_0"
+    ]
+  },
+  "megatron_cin_rotf": {
+    "sig": [
+      "sig_megatron_cin_rotf"
+    ],
+    "ui": [
+      "ability_megatron_cin_rotf_0",
+      "ability_megatron_cin_rotf_1",
+      "ability_megatron_cin_rotf_2",
+      "ability_megatron_cin_rotf_3",
+      "ability_megatron_cin_rotf_4",
+      "ability_megatron_cin_rotf_5",
+      "ability_megatron_cin_rotf_6",
+      "sp_ui_megatron_cin_rotf_1_0",
+      "sp_ui_megatron_cin_rotf_2_0",
+      "sp_ui_megatron_cin_rotf_3_0"
+    ]
+  },
+  "megatron_gs_leader2015": {
+    "sig": [
+      "sig_megatron_gs_leader2015"
+    ],
+    "ui": [
+      "ability_megatron_gs_leader2015_0",
+      "ability_megatron_gs_leader2015_1",
+      "ability_megatron_gs_leader2015_2",
+      "ability_megatron_gs_leader2015_3",
+      "ability_megatron_gs_leader2015_4",
+      "ability_megatron_gs_leader2015_5",
+      "ability_megatron_gs_leader2015_6",
+      "ability_megatron_gs_leader2015_7",
+      "sp_ui_megatron_gs_leader2015_1_0",
+      "sp_ui_megatron_gs_leader2015_2_0",
+      "sp_ui_megatron_gs_leader2015_3_0"
+    ]
+  },
+  "megatronus_gs_kabam": {
+    "sig": [
+      "sig_megatronus_gs_kabam"
+    ],
+    "ui": [
+      "ability_megatronus_gs_kabam_0",
+      "ability_megatronus_gs_kabam_1",
+      "ability_megatronus_gs_kabam_2",
+      "ability_megatronus_gs_kabam_3",
+      "ability_megatronus_gs_kabam_4",
+      "ability_megatronus_gs_kabam_5",
+      "ability_megatronus_gs_kabam_6",
+      "ability_megatronus_gs_kabam_7",
+      "ability_megatronus_gs_kabam_8",
+      "ability_megatronus_gs_kabam_9",
+      "sp_ui_megatronus_gs_kabam_1_0",
+      "sp_ui_megatronus_gs_kabam_1_1",
+      "sp_ui_megatronus_gs_kabam_2_0",
+      "sp_ui_megatronus_gs_kabam_2_1",
+      "sp_ui_megatronus_gs_kabam_3_0",
+      "sp_ui_megatronus_gs_kabam_3_1",
+      "sp_ui_megatronus_gs_kabam_3_2"
+    ]
+  },
+  "mirage_gs_deluxe2016": {
+    "sig": [
+      "sig_mirage_gs_deluxe2016"
+    ],
+    "ui": [
+      "ability_mirage_gs_deluxe2016_0",
+      "ability_mirage_gs_deluxe2016_1",
+      "ability_mirage_gs_deluxe2016_2",
+      "ability_mirage_gs_deluxe2016_3",
+      "ability_mirage_gs_deluxe2016_4",
+      "ability_mirage_gs_deluxe2016_5",
+      "ability_mirage_gs_deluxe2016_6",
+      "sp_ui_mirage_gs_deluxe2016_1_0",
+      "sp_ui_mirage_gs_deluxe2016_2_0",
+      "sp_ui_mirage_gs_deluxe2016_3_0"
+    ]
+  },
+  "mixmaster_cin_rotf": {
+    "sig": [
+      "sig_mixmaster_cin_rotf"
+    ],
+    "ui": [
+      "ability_mixmaster_cin_rotf_0",
+      "ability_mixmaster_cin_rotf_1",
+      "ability_mixmaster_cin_rotf_2",
+      "ability_mixmaster_cin_rotf_3",
+      "ability_mixmaster_cin_rotf_4",
+      "ability_mixmaster_cin_rotf_5",
+      "ability_mixmaster_cin_rotf_6",
+      "ability_mixmaster_cin_rotf_7",
+      "ability_mixmaster_cin_rotf_8",
+      "sp_ui_mixmaster_cin_rotf_1_0",
+      "sp_ui_mixmaster_cin_rotf_2_0",
+      "sp_ui_mixmaster_cin_rotf_3_0",
+      "sp_ui_mixmaster_cin_rotf_3_1"
+    ]
+  },
+  "motormaster_gs_voyager2015": {
+    "sig": [
+      "sig_motormaster_gs_voyager2015"
+    ],
+    "ui": [
+      "ability_motormaster_gs_voyager2015_0",
+      "ability_motormaster_gs_voyager2015_1",
+      "ability_motormaster_gs_voyager2015_2",
+      "ability_motormaster_gs_voyager2015_3",
+      "ability_motormaster_gs_voyager2015_4",
+      "ability_motormaster_gs_voyager2015_5",
+      "sp_ui_motormaster_gs_voyager2015_1_0",
+      "sp_ui_motormaster_gs_voyager2015_2_0",
+      "sp_ui_motormaster_gs_voyager2015_3_0",
+      "sp_ui_motormaster_gs_voyager2015_3_1"
+    ]
+  },
+  "necrotronus_gs_kabam": {
+    "sig": [
+      "sig_necrotronus_gs_kabam"
+    ],
+    "ui": [
+      "ability_necrotronus_gs_kabam_0",
+      "ability_necrotronus_gs_kabam_1",
+      "ability_necrotronus_gs_kabam_2",
+      "ability_necrotronus_gs_kabam_3",
+      "ability_necrotronus_gs_kabam_4",
+      "ability_necrotronus_gs_kabam_5",
+      "ability_necrotronus_gs_kabam_6",
+      "ability_necrotronus_gs_kabam_7",
+      "ability_necrotronus_gs_kabam_8",
+      "ability_necrotronus_gs_kabam_9",
+      "sp_ui_necrotronus_gs_kabam_1_0",
+      "sp_ui_necrotronus_gs_kabam_2_0",
+      "sp_ui_necrotronus_gs_kabam_3_0"
+    ]
+  },
+  "nemesisprime_gs_voyager2015": {
+    "sig": [
+      "sig_nemesisprime_gs_voyager2015"
+    ],
+    "ui": [
+      "ability_nemesisprime_gs_voyager2015_0",
+      "ability_nemesisprime_gs_voyager2015_1",
+      "ability_nemesisprime_gs_voyager2015_2",
+      "ability_nemesisprime_gs_voyager2015_3",
+      "ability_nemesisprime_gs_voyager2015_4",
+      "ability_nemesisprime_gs_voyager2015_5",
+      "sp_ui_nemesisprime_gs_voyager2015_1_0",
+      "sp_ui_nemesisprime_gs_voyager2015_2_0",
+      "sp_ui_nemesisprime_gs_voyager2015_3_0"
+    ]
+  },
+  "novastorm_gs_leader2015": {
+    "sig": [
+      "sig_novastorm_gs_leader2015"
+    ],
+    "ui": [
+      "ability_novastorm_gs_leader2015_0",
+      "ability_novastorm_gs_leader2015_1",
+      "ability_novastorm_gs_leader2015_2",
+      "ability_novastorm_gs_leader2015_3",
+      "ability_novastorm_gs_leader2015_4",
+      "sp_ui_novastorm_gs_leader2015_1_0",
+      "sp_ui_novastorm_gs_leader2015_2_0",
+      "sp_ui_novastorm_gs_leader2015_3_0"
+    ]
+  },
+  "onslaught_gs": {
+    "sig": [
+      "sig_onslaught_gs"
+    ],
+    "ui": [
+      "ability_onslaught_gs_0",
+      "ability_onslaught_gs_1",
+      "ability_onslaught_gs_2",
+      "ability_onslaught_gs_3",
+      "ability_onslaught_gs_4",
+      "ability_onslaught_gs_5",
+      "ability_onslaught_gs_6",
+      "ability_onslaught_gs_7",
+      "ability_onslaught_gs_8",
+      "ability_onslaught_gs_9",
+      "sp_ui_onslaught_gs_1_0",
+      "sp_ui_onslaught_gs_1_1",
+      "sp_ui_onslaught_gs_2_0",
+      "sp_ui_onslaught_gs_2_1",
+      "sp_ui_onslaught_gs_3_0",
+      "sp_ui_onslaught_gs_3_1"
+    ]
+  },
+  "optimusprimal_bw_mp32": {
+    "sig": [
+      "sig_optimusprimal_bw_mp32"
+    ],
+    "ui": [
+      "ability_optimusprimal_bw_mp32_0",
+      "ability_optimusprimal_bw_mp32_1",
+      "ability_optimusprimal_bw_mp32_2",
+      "ability_optimusprimal_bw_mp32_3",
+      "ability_optimusprimal_bw_mp32_4",
+      "ability_optimusprimal_bw_mp32_5",
+      "sp_ui_optimusprimal_bw_mp32_1_0",
+      "sp_ui_optimusprimal_bw_mp32_2_0",
+      "sp_ui_optimusprimal_bw_mp32_3_0",
+      "sp_ui_optimusprimal_bw_mp32_3_1"
+    ]
+  },
+  "optimusprime_cin_tf": {
+    "sig": [
+      "sig_optimusprime_cin_tf"
+    ],
+    "ui": [
+      "ability_optimusprime_cin_tf_0",
+      "ability_optimusprime_cin_tf_1",
+      "ability_optimusprime_cin_tf_2",
+      "ability_optimusprime_cin_tf_3",
+      "ability_optimusprime_cin_tf_4",
+      "ability_optimusprime_cin_tf_5",
+      "ability_optimusprime_cin_tf_6",
+      "sp_ui_optimusprime_cin_tf_1_0",
+      "sp_ui_optimusprime_cin_tf_1_1",
+      "sp_ui_optimusprime_cin_tf_2_0",
+      "sp_ui_optimusprime_cin_tf_3_0"
+    ]
+  },
+  "optimusprime_sg_voyager2015": {
+    "sig": [
+      "sig_optimusprime_sg_voyager2015"
+    ],
+    "ui": [
+      "ability_optimusprime_sg_voyager2015_0",
+      "ability_optimusprime_sg_voyager2015_1",
+      "ability_optimusprime_sg_voyager2015_2",
+      "ability_optimusprime_sg_voyager2015_3",
+      "ability_optimusprime_sg_voyager2015_4",
+      "ability_optimusprime_sg_voyager2015_5",
+      "sp_ui_optimusprime_sg_voyager2015_1_0",
+      "sp_ui_optimusprime_sg_voyager2015_2_0",
+      "sp_ui_optimusprime_sg_voyager2015_2_1",
+      "sp_ui_optimusprime_sg_voyager2015_3_0"
+    ]
+  },
+  "prowl_gs_deluxe2016": {
+    "sig": [
+      "sig_prowl_gs_deluxe2016"
+    ],
+    "ui": [
+      "ability_prowl_gs_deluxe2016_0",
+      "ability_prowl_gs_deluxe2016_1",
+      "ability_prowl_gs_deluxe2016_2",
+      "ability_prowl_gs_deluxe2016_3",
+      "ability_prowl_gs_deluxe2016_4",
+      "ability_prowl_gs_deluxe2016_5",
+      "ability_prowl_gs_deluxe2016_6",
+      "sp_ui_prowl_gs_deluxe2016_1_0",
+      "sp_ui_prowl_gs_deluxe2016_2_0",
+      "sp_ui_prowl_gs_deluxe2016_3_0"
+    ]
+  },
+  "ramjet_gs_deluxe2008": {
+    "sig": [
+      "sig_ramjet_gs_deluxe2008"
+    ],
+    "ui": [
+      "ability_ramjet_gs_deluxe2008_0",
+      "ability_ramjet_gs_deluxe2008_1",
+      "ability_ramjet_gs_deluxe2008_2",
+      "ability_ramjet_gs_deluxe2008_3",
+      "ability_ramjet_gs_deluxe2008_4",
+      "ability_ramjet_gs_deluxe2008_5",
+      "sp_ui_ramjet_gs_deluxe2008_1_0",
+      "sp_ui_ramjet_gs_deluxe2008_2_0",
+      "sp_ui_ramjet_gs_deluxe2008_2_1",
+      "sp_ui_ramjet_gs_deluxe2008_3_0",
+      "sp_ui_ramjet_gs_deluxe2008_3_1"
+    ]
+  },
+  "ratchet_gs_kabam": {
+    "sig": [
+      "sig_ratchet_gs_kabam"
+    ],
+    "ui": [
+      "ability_ratchet_gs_kabam_0",
+      "ability_ratchet_gs_kabam_1",
+      "ability_ratchet_gs_kabam_2",
+      "ability_ratchet_gs_kabam_3",
+      "ability_ratchet_gs_kabam_4",
+      "ability_ratchet_gs_kabam_5",
+      "sp_ui_ratchet_gs_kabam_1_0",
+      "sp_ui_ratchet_gs_kabam_2_0",
+      "sp_ui_ratchet_gs_kabam_2_1",
+      "sp_ui_ratchet_gs_kabam_3_0"
+    ]
+  },
+  "rhinox_gs_voyager2014": {
+    "sig": [
+      "sig_rhinox_gs_voyager2014"
+    ],
+    "ui": [
+      "ability_rhinox_gs_voyager2014_0",
+      "ability_rhinox_gs_voyager2014_1",
+      "ability_rhinox_gs_voyager2014_2",
+      "ability_rhinox_gs_voyager2014_3",
+      "ability_rhinox_gs_voyager2014_4",
+      "ability_rhinox_gs_voyager2014_5",
+      "ability_rhinox_gs_voyager2014_6",
+      "sp_ui_rhinox_gs_voyager2014_1_0",
+      "sp_ui_rhinox_gs_voyager2014_1_1",
+      "sp_ui_rhinox_gs_voyager2014_2_0",
+      "sp_ui_rhinox_gs_voyager2014_3_0"
+    ]
+  },
+  "rodimusprime_gs_mp09": {
+    "sig": [
+      "sig_rodimusprime_gs_mp09"
+    ],
+    "ui": [
+      "ability_rodimusprime_gs_mp09_0",
+      "ability_rodimusprime_gs_mp09_1",
+      "ability_rodimusprime_gs_mp09_2",
+      "ability_rodimusprime_gs_mp09_3",
+      "ability_rodimusprime_gs_mp09_4",
+      "ability_rodimusprime_gs_mp09_5",
+      "ability_rodimusprime_gs_mp09_6",
+      "sp_ui_rodimusprime_gs_mp09_1_0",
+      "sp_ui_rodimusprime_gs_mp09_1_1",
+      "sp_ui_rodimusprime_gs_mp09_2_0",
+      "sp_ui_rodimusprime_gs_mp09_2_1",
+      "sp_ui_rodimusprime_gs_mp09_3_0",
+      "sp_ui_rodimusprime_gs_mp09_3_1"
+    ]
+  },
+  "scorponok_bw_kabam": {
+    "sig": [
+      "sig_scorponok_bw_kabam"
+    ],
+    "ui": [
+      "ability_scorponok_bw_kabam_0",
+      "ability_scorponok_bw_kabam_1",
+      "ability_scorponok_bw_kabam_2",
+      "ability_scorponok_bw_kabam_3",
+      "ability_scorponok_bw_kabam_4",
+      "ability_scorponok_bw_kabam_5",
+      "ability_scorponok_bw_kabam_6",
+      "sp_ui_scorponok_bw_kabam_1_0",
+      "sp_ui_scorponok_bw_kabam_2_0",
+      "sp_ui_scorponok_bw_kabam_3_0"
+    ]
+  },
+  "sharkticon_gs_brawler": {
+    "sig": [
+      "sig_sharkticon_gs_brawler"
+    ],
+    "ui": [
+      "sp_ui_sharkticon_gs_brawler_1_0"
+    ]
+  },
+  "sharkticon_gs_demolition": {
+    "sig": [
+      "sig_sharkticon_gs_demolition"
+    ],
+    "ui": [
+      "sp_ui_sharkticon_gs_demolition_1_0"
+    ]
+  },
+  "sharkticon_gs_kabam": {
+    "sig": [
+      "sig_sharkticon_gs_kabam"
+    ],
+    "ui": [
+      "sp_ui_sharkticon_gs_kabam_1_0"
+    ]
+  },
+  "sharkticon_gs_scout": {
+    "sig": [
+      "sig_sharkticon_gs_scout"
+    ],
+    "ui": [
+      "sp_ui_sharkticon_gs_scout_1_0"
+    ]
+  },
+  "sharkticon_gs_tactician": {
+    "sig": [
+      "sig_sharkticon_gs_tactician"
+    ],
+    "ui": [
+      "sp_ui_sharkticon_gs_tactician_1_0"
+    ]
+  },
+  "sharkticon_gs_tech": {
+    "sig": [
+      "sig_sharkticon_gs_tech"
+    ],
+    "ui": [
+      "sp_ui_sharkticon_gs_tech_1_0"
+    ]
+  },
+  "sharkticon_gs_warrior": {
+    "sig": [
+      "sig_sharkticon_gs_warrior"
+    ],
+    "ui": [
+      "ability_sharkticon_gs_warrior_0",
+      "sp_ui_sharkticon_gs_warrior_1_0"
+    ]
+  },
+  "shockwave_gs": {
+    "sig": [
+      "sig_shockwave_gs"
+    ],
+    "ui": [
+      "ability_shockwave_gs_0",
+      "ability_shockwave_gs_1",
+      "ability_shockwave_gs_2",
+      "ability_shockwave_gs_3",
+      "ability_shockwave_gs_4",
+      "ability_shockwave_gs_5",
+      "sp_ui_shockwave_gs_1_0",
+      "sp_ui_shockwave_gs_1_1",
+      "sp_ui_shockwave_gs_2_0",
+      "sp_ui_shockwave_gs_2_1",
+      "sp_ui_shockwave_gs_3_0",
+      "sp_ui_shockwave_gs_3_1",
+      "sp_ui_shockwave_gs_3_2"
+    ]
+  },
+  "sideswipe_cin_rotf": {
+    "sig": [
+      "sig_sideswipe_cin_rotf"
+    ],
+    "ui": [
+      "ability_sideswipe_cin_rotf_0",
+      "ability_sideswipe_cin_rotf_1",
+      "ability_sideswipe_cin_rotf_2",
+      "ability_sideswipe_cin_rotf_3",
+      "ability_sideswipe_cin_rotf_4",
+      "ability_sideswipe_cin_rotf_5",
+      "ability_sideswipe_cin_rotf_6",
+      "ability_sideswipe_cin_rotf_7",
+      "sp_ui_sideswipe_cin_rotf_1_0",
+      "sp_ui_sideswipe_cin_rotf_2_0",
+      "sp_ui_sideswipe_cin_rotf_3_0"
+    ]
+  },
+  "sideswipe_gs": {
+    "sig": [
+      "sig_sideswipe_gs"
+    ],
+    "ui": [
+      "ability_sideswipe_gs_0",
+      "ability_sideswipe_gs_1",
+      "ability_sideswipe_gs_2",
+      "ability_sideswipe_gs_3",
+      "ability_sideswipe_gs_4",
+      "ability_sideswipe_gs_5",
+      "ability_sideswipe_gs_6",
+      "ability_sideswipe_gs_7",
+      "ability_sideswipe_gs_8",
+      "ability_sideswipe_gs_9",
+      "sp_ui_sideswipe_gs_1_0",
+      "sp_ui_sideswipe_gs_1_1",
+      "sp_ui_sideswipe_gs_2_0",
+      "sp_ui_sideswipe_gs_2_1",
+      "sp_ui_sideswipe_gs_3_0",
+      "sp_ui_sideswipe_gs_3_1"
+    ]
+  },
+  "skywarp_gs_leader2015": {
+    "sig": [
+      "sig_skywarp_gs_leader2015"
+    ],
+    "ui": [
+      "ability_skywarp_gs_leader2015_0",
+      "ability_skywarp_gs_leader2015_1",
+      "ability_skywarp_gs_leader2015_2",
+      "ability_skywarp_gs_leader2015_3",
+      "ability_skywarp_gs_leader2015_4",
+      "ability_skywarp_gs_leader2015_5",
+      "ability_skywarp_gs_leader2015_6",
+      "sp_ui_skywarp_gs_leader2015_1_0",
+      "sp_ui_skywarp_gs_leader2015_2_0",
+      "sp_ui_skywarp_gs_leader2015_3_0",
+      "sp_ui_skywarp_gs_leader2015_3_1"
+    ]
+  },
+  "slipstream_gs": {
+    "sig": [
+      "sig_slipstream_gs"
+    ],
+    "ui": [
+      "ability_slipstream_gs_0",
+      "ability_slipstream_gs_1",
+      "ability_slipstream_gs_2",
+      "ability_slipstream_gs_3",
+      "ability_slipstream_gs_4",
+      "ability_slipstream_gs_5",
+      "ability_slipstream_gs_6",
+      "ability_slipstream_gs_7",
+      "ability_slipstream_gs_8",
+      "ability_slipstream_gs_9",
+      "ability_slipstream_gs_10",
+      "sp_ui_slipstream_gs_1_0",
+      "sp_ui_slipstream_gs_2_0",
+      "sp_ui_slipstream_gs_3_0"
+    ]
+  },
+  "soundblaster_gs_mp13b": {
+    "sig": [
+      "sig_soundblaster_gs_mp13b"
+    ],
+    "ui": [
+      "ability_soundblaster_gs_mp13b_0",
+      "ability_soundblaster_gs_mp13b_1",
+      "ability_soundblaster_gs_mp13b_2",
+      "ability_soundblaster_gs_mp13b_3",
+      "ability_soundblaster_gs_mp13b_4",
+      "ability_soundblaster_gs_mp13b_5",
+      "ability_soundblaster_gs_mp13b_6",
+      "ability_soundblaster_gs_mp13b_7",
+      "ability_soundblaster_gs_mp13b_8",
+      "sp_ui_soundblaster_gs_mp13b_1_0",
+      "sp_ui_soundblaster_gs_mp13b_1_1",
+      "sp_ui_soundblaster_gs_mp13b_2_0",
+      "sp_ui_soundblaster_gs_mp13b_3_0",
+      "sp_ui_soundblaster_gs_mp13b_3_1"
+    ]
+  },
+  "soundwave_gs": {
+    "sig": [
+      "sig_soundwave_gs"
+    ],
+    "ui": [
+      "ability_soundwave_gs_0",
+      "ability_soundwave_gs_1",
+      "ability_soundwave_gs_2",
+      "ability_soundwave_gs_3",
+      "ability_soundwave_gs_4",
+      "sp_ui_soundwave_gs_1_0",
+      "sp_ui_soundwave_gs_1_1",
+      "sp_ui_soundwave_gs_2_0",
+      "sp_ui_soundwave_gs_2_1",
+      "sp_ui_soundwave_gs_3_0",
+      "sp_ui_soundwave_gs_3_1",
+      "sp_ui_soundwave_gs_3_2"
+    ]
+  },
+  "starsaber_gs_leader2014": {
+    "sig": [
+      "sig_starsaber_gs_leader2014"
+    ],
+    "ui": [
+      "ability_starsaber_gs_leader2014_0",
+      "ability_starsaber_gs_leader2014_1",
+      "ability_starsaber_gs_leader2014_2",
+      "sp_ui_starsaber_gs_leader2014_1_0",
+      "sp_ui_starsaber_gs_leader2014_2_0",
+      "sp_ui_starsaber_gs_leader2014_3_0"
+    ]
+  },
+  "starscream_ghost_gs": {
+    "sig": [
+      "sig_starscream_ghost_gs"
+    ],
+    "ui": [
+      "ability_starscream_ghost_gs_0",
+      "ability_starscream_ghost_gs_1",
+      "ability_starscream_ghost_gs_2",
+      "sp_ui_starscream_ghost_gs_1_0",
+      "sp_ui_starscream_ghost_gs_2_0",
+      "sp_ui_starscream_ghost_gs_3_0"
+    ]
+  },
+  "strongarm_gs": {
+    "sig": [
+      "sig_strongarm_gs"
+    ],
+    "ui": [
+      "ability_strongarm_gs_0",
+      "ability_strongarm_gs_1",
+      "ability_strongarm_gs_2",
+      "ability_strongarm_gs_3",
+      "ability_strongarm_gs_4",
+      "ability_strongarm_gs_5",
+      "ability_strongarm_gs_6",
+      "ability_strongarm_gs_7",
+      "ability_strongarm_gs_8",
+      "sp_ui_strongarm_gs_1_0",
+      "sp_ui_strongarm_gs_1_1",
+      "sp_ui_strongarm_gs_2_0",
+      "sp_ui_strongarm_gs_2_1",
+      "sp_ui_strongarm_gs_3_0",
+      "sp_ui_strongarm_gs_3_1",
+      "sp_ui_strongarm_gs_3_2"
+    ]
+  },
+  "sunstorm_gs_leader2015": {
+    "sig": [
+      "sig_sunstorm_gs_leader2015"
+    ],
+    "ui": [
+      "ability_sunstorm_gs_leader2015_0",
+      "ability_sunstorm_gs_leader2015_1",
+      "ability_sunstorm_gs_leader2015_2",
+      "ability_sunstorm_gs_leader2015_3",
+      "sp_ui_sunstorm_gs_leader2015_1_0",
+      "sp_ui_sunstorm_gs_leader2015_2_0",
+      "sp_ui_sunstorm_gs_leader2015_3_0"
+    ]
+  },
+  "sunstreaker_gs_deluxe2008": {
+    "sig": [
+      "sig_sunstreaker_gs_deluxe2008"
+    ],
+    "ui": [
+      "ability_sunstreaker_gs_deluxe2008_0",
+      "ability_sunstreaker_gs_deluxe2008_1",
+      "ability_sunstreaker_gs_deluxe2008_2",
+      "ability_sunstreaker_gs_deluxe2008_3",
+      "ability_sunstreaker_gs_deluxe2008_4",
+      "ability_sunstreaker_gs_deluxe2008_5",
+      "ability_sunstreaker_gs_deluxe2008_6",
+      "ability_sunstreaker_gs_deluxe2008_7",
+      "sp_ui_sunstreaker_gs_deluxe2008_1_0",
+      "sp_ui_sunstreaker_gs_deluxe2008_2_0",
+      "sp_ui_sunstreaker_gs_deluxe2008_3_0"
+    ]
+  },
+  "swindle_gs": {
+    "sig": [
+      "sig_swindle_gs"
+    ],
+    "ui": [
+      "ability_swindle_gs_0",
+      "ability_swindle_gs_1",
+      "ability_swindle_gs_2",
+      "ability_swindle_gs_3",
+      "ability_swindle_gs_4",
+      "ability_swindle_gs_5",
+      "ability_swindle_gs_6",
+      "ability_swindle_gs_7",
+      "ability_swindle_gs_8",
+      "ability_swindle_gs_9",
+      "sp_ui_swindle_gs_1_0",
+      "sp_ui_swindle_gs_1_1",
+      "sp_ui_swindle_gs_2_0",
+      "sp_ui_swindle_gs_2_1",
+      "sp_ui_swindle_gs_3_0",
+      "sp_ui_swindle_gs_3_1",
+      "sp_ui_swindle_gs_3_2"
+    ]
+  },
+  "tantrum_gs_kabam": {
+    "sig": [
+      "sig_tantrum_gs_kabam"
+    ],
+    "ui": [
+      "ability_tantrum_gs_kabam_0",
+      "ability_tantrum_gs_kabam_1",
+      "ability_tantrum_gs_kabam_2",
+      "ability_tantrum_gs_kabam_3",
+      "ability_tantrum_gs_kabam_4",
+      "ability_tantrum_gs_kabam_5",
+      "sp_ui_tantrum_gs_kabam_1_0",
+      "sp_ui_tantrum_gs_kabam_2_0",
+      "sp_ui_tantrum_gs_kabam_3_0",
+      "sp_ui_tantrum_gs_kabam_3_1"
+    ]
+  },
+  "tarn_gs": {
+    "sig": [],
+    "ui": [
+      "sp_ui_tarn_gs_1_0",
+      "sp_ui_tarn_gs_2_0",
+      "sp_ui_tarn_gs_3_0"
+    ]
+  },
+  "thrust_gs_deluxe2008": {
+    "sig": [
+      "sig_thrust_gs_deluxe2008"
+    ],
+    "ui": [
+      "ability_thrust_gs_deluxe2008_0",
+      "ability_thrust_gs_deluxe2008_1",
+      "sp_ui_thrust_gs_deluxe2008_1_0",
+      "sp_ui_thrust_gs_deluxe2008_2_0",
+      "sp_ui_thrust_gs_deluxe2008_3_0"
+    ]
+  },
+  "thundercracker_gs_leader2015": {
+    "sig": [
+      "sig_thundercracker_gs_leader2015"
+    ],
+    "ui": [
+      "ability_thundercracker_gs_leader2015_0",
+      "ability_thundercracker_gs_leader2015_1",
+      "ability_thundercracker_gs_leader2015_2",
+      "ability_thundercracker_gs_leader2015_3",
+      "ability_thundercracker_gs_leader2015_4",
+      "ability_thundercracker_gs_leader2015_5",
+      "ability_thundercracker_gs_leader2015_6",
+      "ability_thundercracker_gs_leader2015_7",
+      "ability_thundercracker_gs_leader2015_8",
+      "ability_thundercracker_gs_leader2015_9",
+      "sp_ui_thundercracker_gs_leader2015_1_0",
+      "sp_ui_thundercracker_gs_leader2015_2_0",
+      "sp_ui_thundercracker_gs_leader2015_3_0"
+    ]
+  },
+  "ultramagnus_gs_leader": {
+    "sig": [
+      "sig_ultramagnus_gs_leader"
+    ],
+    "ui": [
+      "ability_ultramagnus_gs_leader_0",
+      "ability_ultramagnus_gs_leader_1",
+      "ability_ultramagnus_gs_leader_2",
+      "ability_ultramagnus_gs_leader_3",
+      "ability_ultramagnus_gs_leader_4",
+      "ability_ultramagnus_gs_leader_5",
+      "ability_ultramagnus_gs_leader_6",
+      "sp_ui_ultramagnus_gs_leader_1_0",
+      "sp_ui_ultramagnus_gs_leader_1_1",
+      "sp_ui_ultramagnus_gs_leader_2_0",
+      "sp_ui_ultramagnus_gs_leader_2_1",
+      "sp_ui_ultramagnus_gs_leader_2_2",
+      "sp_ui_ultramagnus_gs_leader_3_0",
+      "sp_ui_ultramagnus_gs_leader_3_1"
+    ]
+  },
+  "ultramagnus_sg_leader": {
+    "sig": [
+      "sig_ultramagnus_sg_leader"
+    ],
+    "ui": [
+      "ability_ultramagnus_sg_leader_0",
+      "ability_ultramagnus_sg_leader_1",
+      "ability_ultramagnus_sg_leader_2",
+      "sp_ui_ultramagnus_sg_leader_1_0",
+      "sp_ui_ultramagnus_sg_leader_2_0",
+      "sp_ui_ultramagnus_sg_leader_3_0"
+    ]
+  },
+  "vortex_gs": {
+    "sig": [
+      "sig_vortex_gs"
+    ],
+    "ui": []
+  },
+  "waspinator_gs_deluxe": {
+    "sig": [
+      "sig_waspinator_gs_deluxe"
+    ],
+    "ui": [
+      "ability_waspinator_gs_deluxe_0",
+      "ability_waspinator_gs_deluxe_1",
+      "ability_waspinator_gs_deluxe_2",
+      "ability_waspinator_gs_deluxe_3",
+      "ability_waspinator_gs_deluxe_4",
+      "ability_waspinator_gs_deluxe_5",
+      "sp_ui_waspinator_gs_deluxe_1_0",
+      "sp_ui_waspinator_gs_deluxe_1_1",
+      "sp_ui_waspinator_gs_deluxe_2_0",
+      "sp_ui_waspinator_gs_deluxe_3_0"
+    ]
+  },
+  "wheeljack_gs_mp20": {
+    "sig": [
+      "sig_wheeljack_gs_mp20"
+    ],
+    "ui": [
+      "ability_wheeljack_gs_mp20_0",
+      "ability_wheeljack_gs_mp20_1",
+      "ability_wheeljack_gs_mp20_2",
+      "ability_wheeljack_gs_mp20_3",
+      "ability_wheeljack_gs_mp20_4",
+      "ability_wheeljack_gs_mp20_5",
+      "ability_wheeljack_gs_mp20_6",
+      "sp_ui_wheeljack_gs_mp20_1_0",
+      "sp_ui_wheeljack_gs_mp20_1_1",
+      "sp_ui_wheeljack_gs_mp20_1_2",
+      "sp_ui_wheeljack_gs_mp20_2_0",
+      "sp_ui_wheeljack_gs_mp20_2_1",
+      "sp_ui_wheeljack_gs_mp20_2_2",
+      "sp_ui_wheeljack_gs_mp20_2_3",
+      "sp_ui_wheeljack_gs_mp20_3_0",
+      "sp_ui_wheeljack_gs_mp20_3_1",
+      "sp_ui_wheeljack_gs_mp20_3_2",
+      "sp_ui_wheeljack_gs_mp20_3_3"
+    ]
+  },
+  "wildrider_gs_deluxe2016": {
+    "sig": [
+      "sig_wildrider_gs_deluxe2016"
+    ],
+    "ui": [
+      "ability_wildrider_gs_deluxe2016_0",
+      "ability_wildrider_gs_deluxe2016_1",
+      "ability_wildrider_gs_deluxe2016_2",
+      "ability_wildrider_gs_deluxe2016_3",
+      "ability_wildrider_gs_deluxe2016_4",
+      "ability_wildrider_gs_deluxe2016_5",
+      "ability_wildrider_gs_deluxe2016_6",
+      "ability_wildrider_gs_deluxe2016_7",
+      "ability_wildrider_gs_deluxe2016_8",
+      "sp_ui_wildrider_gs_deluxe2016_1_0",
+      "sp_ui_wildrider_gs_deluxe2016_2_0",
+      "sp_ui_wildrider_gs_deluxe2016_3_0"
+    ]
+  },
+  "windblade_gs": {
+    "sig": [
+      "sig_windblade_gs"
+    ],
+    "ui": [
+      "ability_windblade_gs_0",
+      "ability_windblade_gs_1",
+      "ability_windblade_gs_2",
+      "ability_windblade_gs_3",
+      "ability_windblade_gs_4",
+      "ability_windblade_gs_5",
+      "ability_windblade_gs_6",
+      "ability_windblade_gs_7",
+      "sp_ui_windblade_gs_1_0",
+      "sp_ui_windblade_gs_1_1",
+      "sp_ui_windblade_gs_2_0",
+      "sp_ui_windblade_gs_3_0"
+    ]
+  },
+  "solus_gs": {
+    "sig": [
+      "sig_solus_gs"
+    ],
+    "ui": [
+      "ability_solus_gs_0",
+      "ability_solus_gs_1",
+      "ability_solus_gs_2",
+      "ability_solus_gs_3",
+      "ability_solus_gs_4",
+      "ability_solus_gs_5",
+      "ability_solus_gs_6",
+      "ability_solus_gs_7",
+      "ability_solus_gs_8",
+      "ability_solus_gs_9",
+      "ability_solus_gs_10",
+      "ability_solus_gs_11",
+      "ability_solus_gs_12",
+      "ability_solus_gs_13",
+      "ability_solus_gs_14",
+      "ability_solus_gs_15",
+      "ability_solus_gs_16",
+      "ability_solus_gs_17",
+      "ability_solus_gs_18",
+      "ability_solus_gs_19",
+      "ability_solus_gs_20",
+      "ability_solus_gs_21"
+    ]
+  }
+}

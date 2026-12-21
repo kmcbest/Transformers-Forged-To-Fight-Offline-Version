@@ -16,6 +16,8 @@ public static class TftfMuseumHacks
     private static bool _enableSwipeSpecials = true;
     private static bool _playerInvincible;
     private static float _challengeHpMultiplier = 10.0f;
+    private static float _playerManaGain = 1.0f;
+    private static float _enemyManaGain = 0.5f;
 
     // Selective Special Swipe state (Right swipe = SP1, Up swipe = SP2, Tap = highest SP)
     private static bool _spPressTracking;
@@ -61,12 +63,18 @@ public static class TftfMuseumHacks
             _enableSwipeSpecials = ReadBool(json, "enable_swipe_specials", true);
             _playerInvincible = ReadBool(json, "player_invincible", false);
             _challengeHpMultiplier = ReadFloat(json, "challenge_hp_multiplier", 10.0f);
+            _playerManaGain = ReadFloat(json, "player_mana_gain", 1.0f);
+            _enemyManaGain = ReadFloat(json, "enemy_mana_gain", 0.5f);
             if (_challengeHpMultiplier < 1.0f) _challengeHpMultiplier = 1.0f;
+            if (_playerManaGain < 0.0f) _playerManaGain = 0.0f;
+            if (_enemyManaGain < 0.0f) _enemyManaGain = 0.0f;
 
             Debug.Log("[MUSEUM_HACKS] loaded: fullPower=" + _startFullPower +
                 " freezeAi=" + _freezeEnemyAi +
                 " swipeSp=" + _enableSwipeSpecials +
                 " karmaHpMult=" + _challengeHpMultiplier.ToString("0.0", CultureInfo.InvariantCulture) +
+                " pMana=" + _playerManaGain.ToString("0.00", CultureInfo.InvariantCulture) +
+                " eMana=" + _enemyManaGain.ToString("0.00", CultureInfo.InvariantCulture) +
                 " inv=" + _playerInvincible);
         }
         catch (Exception ex)
@@ -118,6 +126,13 @@ public static class TftfMuseumHacks
         return _playerInvincible;
     }
 
+    public static float GetManaGainMultiplier(int playerIndex)
+    {
+        if (!IsMuseumActive) return 1.0f;
+        EnsureLoaded();
+        return (playerIndex == 0) ? _playerManaGain : _enemyManaGain;
+    }
+
     public static float GetKarmaSixEnemyHpMultiplier(PlayerController owner)
     {
         // Karma Six enemy HP/ATK/PI scaling is applied uniformly by Server/gamedata.lbl
@@ -153,9 +168,12 @@ public static class TftfMuseumHacks
         _spPressTracking = false;
 
         Vector2 curPos = (UICamera.currentTouch != null) ? UICamera.currentTouch.pos : (Vector2)Input.mousePosition;
-        float dx = curPos.x - _spPressPos.x;
-        float dy = curPos.y - _spPressPos.y;
-        const float threshold = 35f;
+        Vector2 delta = curPos - _spPressPos;
+        if (UICamera.currentTouch != null && UICamera.currentTouch.totalDelta.sqrMagnitude > delta.sqrMagnitude)
+            delta = UICamera.currentTouch.totalDelta;
+        float dx = delta.x;
+        float dy = delta.y;
+        const float threshold = 28f;
 
         int forced = 0;
         if (dx >= threshold && dx >= Mathf.Abs(dy))

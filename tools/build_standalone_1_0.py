@@ -387,11 +387,35 @@ def build_apk(new_dex: Path):
 
         # 5. Read-only embed Museum Edition overlay bundles (never copied into git repo)
         overlay_src = Path(os.environ.get("TFTF_MUSEUM_OVERLAY_SRC", r"E:\Agent\TFTF\assets_redeco"))
+        blender_overlay_src = Path(os.environ.get("TFTF_BLENDER_OVERLAY_SRC", r"E:\Agent\TFTF-blender\assets_redeco"))
         embedded_overlay_names = set()
+        embedded_portrait_names = set()
+
+        # 5a. Priority read-only embed Solus Prime & updated moves.assetbundle from TFTF-blender/assets_redeco
+        if blender_overlay_src.is_dir():
+            blender_bundles = 0
+            for bname in ("solus_gs.assetbundle", "moves.assetbundle"):
+                bp = blender_overlay_src / bname
+                if bp.is_file():
+                    zout.write(bp, f"assets/tftf_payload/tftf/museum_overlay/{bp.name}", compress_type=zipfile.ZIP_STORED)
+                    embedded_overlay_names.add(bp.name.lower())
+                    blender_bundles += 1
+                    count += 1
+            blender_portraits = 0
+            for pat in ("portrait_solus*.png", "portrait_solus*.jpg", "solus*.png"):
+                for p in sorted(blender_overlay_src.glob(pat)):
+                    if not p.is_file() or p.name.lower() in embedded_portrait_names:
+                        continue
+                    zout.write(p, f"assets/tftf_payload/tftf/museum_overlay/portraits/{p.name}", compress_type=zipfile.ZIP_STORED)
+                    embedded_portrait_names.add(p.name.lower())
+                    blender_portraits += 1
+                    count += 1
+            print(f"Embedded {blender_bundles} priority blender bundles + {blender_portraits} Solus portraits (read-only from {blender_overlay_src})")
+
         if overlay_src.is_dir():
             overlay_count = 0
             for p in sorted(overlay_src.glob("*.assetbundle")):
-                if not p.is_file():
+                if not p.is_file() or p.name.lower() in embedded_overlay_names:
                     continue
                 arcname = f"assets/tftf_payload/tftf/museum_overlay/{p.name}"
                 zout.write(p, arcname, compress_type=zipfile.ZIP_STORED)
@@ -402,10 +426,11 @@ def build_apk(new_dex: Path):
             portrait_count = 0
             for pat in ("portrait_*.png", "portrait_*.jpg", "poster_*.png", "poster_*.jpg"):
                 for p in sorted(overlay_src.glob(pat)):
-                    if not p.is_file():
+                    if not p.is_file() or p.name.lower() in embedded_portrait_names:
                         continue
                     arcname = f"assets/tftf_payload/tftf/museum_overlay/portraits/{p.name}"
                     zout.write(p, arcname, compress_type=zipfile.ZIP_STORED)
+                    embedded_portrait_names.add(p.name.lower())
                     portrait_count += 1
                     count += 1
             print(f"Embedded {portrait_count} Museum overlay portraits & posters (read-only from {overlay_src})")

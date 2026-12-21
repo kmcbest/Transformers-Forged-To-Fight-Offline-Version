@@ -317,7 +317,7 @@ public sealed class UnitySkillBridge : ISkillBridge
         int idx = GetFighterIndex(pc);
         if (idx < 0) return 1.0f;
         if (Instance._powerLockEndMs[idx] > Instance.NowMs()) return 0f;
-        return TftfSkillDispatcher.Shared.GetPowerGainRateMult(idx, isDefender);
+        return TftfSkillDispatcher.Shared.GetPowerGainRateMult(idx, isDefender) * TftfMuseumHacks.GetManaGainMultiplier(idx);
     }
 
     public static float GetProjectileSpeedMult(PlayerController owner, HitData hitData)
@@ -772,8 +772,13 @@ public sealed class UnitySkillBridge : ISkillBridge
 
     public void Heal(int p, float amount)
     {
+        if (HasBuff(p, "solus_rune_eternal_night")) return;
         var f = GetFighter(p);
-        if (f != null && amount > 0f) f.ApplyHealing(amount);
+        if (f != null && amount > 0f)
+        {
+            f.ApplyHealing(amount);
+            FloatingText_BuffEffect.Play(amount, f, HudFloatingTextStyleFlags.Healing);
+        }
     }
 
     public void DealDamage(int p, float amount)
@@ -1304,6 +1309,13 @@ public sealed class UnitySkillBridge : ISkillBridge
         _powerLeakEndMs[targetIndex] = durationMs > 0 ? now + durationMs : 0;
         _powerLeakStep[targetIndex] = stepPerSec;
         _lastPowerLeakMs[targetIndex] = now;
+    }
+
+    public void SpawnRunePopup(int targetIndex, string runeKey)
+    {
+        var f = GetFighter(targetIndex);
+        if (f == null || string.IsNullOrEmpty(runeKey)) return;
+        Tftf.TftfRunePopupFx.SpawnByKey(runeKey, f.transform);
     }
 
     public bool BotIsPhysicalRanged(string botId)

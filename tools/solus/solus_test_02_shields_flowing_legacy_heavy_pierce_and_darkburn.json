@@ -1,0 +1,70 @@
+{
+  "active": true,
+  "name": "solus_test_02_shields_flowing_legacy_and_darkburn",
+  "banner": "#2 赛天骄：免疫黑暗燃烧 + 空闪无盾/闪避近战得蓝盾 + 流芳符文(MLLLL蓝转紫->3s受击回血->6s降抗冷却)",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": {
+    "bid": "solus_gs",
+    "mana": 0.0,
+    "hp_ratio": 0.65
+  },
+  "p1": {
+    "bid": "cyclonus_gs_uw06",
+    "mana": 0.0,
+    "hp_ratio": 1.0,
+    "freeze_ai": 1,
+    "invincible_dummy": 1
+  },
+  "auto_fight": 0,
+  "max_duration_ms": 22000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 300 },
+    { "action": "APPLY_BUFF", "target": "P0", "id": "cyclonus_dark_burn", "dur": 5.0 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 820 },
+    { "action": "DODGE", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 130 },
+    { "action": "LIGHT", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 145 },
+    { "action": "LIGHT", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 145 },
+    { "action": "LIGHT", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 145 },
+    { "action": "LIGHT", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 145 },
+    { "action": "LIGHT", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 6500 },
+    { "action": "WAIT", "duration_ms": 1500 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 1400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4200 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 130 },
+    { "action": "LIGHT", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 150 },
+    { "action": "LIGHT", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3600 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 130 },
+    { "action": "LIGHT", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 150 },
+    { "action": "LIGHT", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 1200 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "solus_blue_shield", "min_count": 1, "max_count": 1 },
+      { "target": "P0", "mod_substr": "solus_purple_shield", "min_count": 1, "max_count": 1 },
+      { "target": "P0", "mod_substr": "solus_rune_flowing_legacy", "min_count": 1 },
+      { "target": "P0", "mod_substr": "solus_rune_flowing_cd", "min_count": 1 }
+    ],
+    "forbid_apply_buffs": [
+      { "target": "P0", "mod_substr": "cyclonus_dark_burn" }
+    ]
+  }
+}

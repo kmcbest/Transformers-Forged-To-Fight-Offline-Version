@@ -1,0 +1,61 @@
+{
+  "active": true,
+  "name": "solus_test_03_forbidden_sp3_lock_and_nightingale_execute",
+  "banner": "#3 赛天骄：禁断符文(LMLM锁SP3一次、放SP2解除) + 夜莺符文(RRR 20s) + <10% HP 任意SP立即秒杀",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": {
+    "bid": "solus_gs",
+    "mana": 2.0,
+    "hp_ratio": 1.0
+  },
+  "p1": {
+    "bid": "ironhide_gs_kabam",
+    "mana": 3.0,
+    "hp_ratio": 1.0,
+    "freeze_ai": 1,
+    "invincible_dummy": 0
+  },
+  "auto_fight": 0,
+  "max_duration_ms": 26000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 120 },
+    { "action": "LIGHT", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 150 },
+    { "action": "MEDIUM", "repeat": 1 },
+    { "action": "BLOCK", "duration_ms": 800 },
+    { "action": "WAIT", "duration_ms": 250 },
+    { "action": "LIGHT", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 150 },
+    { "action": "MEDIUM", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 7200 },
+    { "action": "BACK", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 350 },
+    { "action": "RANGED", "repeat": 1 },
+    { "action": "RANGED", "repeat": 1 },
+    { "action": "RANGED", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 800 },
+    { "action": "SET_HP", "target": "P1", "ratio": 0.08 },
+    { "action": "SET_MANA", "target": "P0", "mana": 1.5 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 1500 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 2200 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 14000 }
+  ],
+  "assertions": {
+    "must_apply_buffs": [
+      { "target": "P1", "mod_substr": "solus_rune_forbidden", "min_count": 1, "max_count": 1 },
+      { "target": "P1", "mod_substr": "gp_disable_sp3_silent", "min_count": 1 },
+      { "target": "P1", "mod_substr": "solus_rune_nightingale", "min_count": 1 },
+      { "target": "P1", "mod_substr": "solus_nightingale_execute", "min_count": 1 }
+    ]
+  }
+}

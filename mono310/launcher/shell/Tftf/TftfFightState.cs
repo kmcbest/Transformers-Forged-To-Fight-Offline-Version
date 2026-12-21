@@ -14,15 +14,7 @@ public static class TftfFightState
 
     public static bool FullMana
     {
-        get
-        {
-            if (Time.unscaledTime >= _next)
-            {
-                _next = Time.unscaledTime + 1f;
-                try { _fullMana = File.Exists(Path.Combine(Application.persistentDataPath, "tftf/fullmana.txt")); } catch (System.Exception) { _fullMana = false; }
-            }
-            return _fullMana;
-        }
+        get { return false; }
     }
 
     // P53 (VR): the fight camera and the point it frames (CameraController reports both every frame of a fight), and the

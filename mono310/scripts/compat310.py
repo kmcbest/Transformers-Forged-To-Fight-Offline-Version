@@ -1792,7 +1792,7 @@ def apply(assets: Path):
                "P_SKILL1a PlayerController CheckEvade hook")
     replace_in(main, "PlayerController.cs",
                "\t\tresult.Damage = ApplyPreDamage(result);\n\t\tif (result.Damage > 0f)\n\t\t{\n\t\t\tApplyDamage(result.Damage, knockoutIfDead: false);\n\t\t}\n\t\tresult.IsDeathBlow = hitData.DeathBlow && IsHealthDepleted;\n\t\tbool flag5 = !IsDead && Attributes.Unstoppable;",
-               "\t\tresult.Damage = ApplyPreDamage(result);\n\t\tUnitySkillBridge.OnHitConnected(instigator, this, hitData, result, flag, flag2);\n\t\tif (result.Damage > 0f)\n\t\t{\n\t\t\tApplyDamage(result.Damage, knockoutIfDead: false);\n\t\t}\n\t\tresult.IsDeathBlow = hitData.DeathBlow && IsHealthDepleted;\n\t\tbool flag5 = !IsDead && (Attributes.Unstoppable || UnitySkillBridge.IsUnstoppable(this));",
+               "\t\tresult.Damage = ApplyPreDamage(result);\n\t\tUnitySkillBridge.OnHitConnected(instigator, this, hitData, result, flag, flag2);\n\t\tif (result.Damage > 0f)\n\t\t{\n\t\t\tif (!ApplyDamage(result.Damage, knockoutIfDead: false)) { result.Damage = 0f; }\n\t\t}\n\t\tresult.IsDeathBlow = hitData.DeathBlow && IsHealthDepleted;\n\t\tbool flag5 = !IsDead && (Attributes.Unstoppable || UnitySkillBridge.IsUnstoppable(this));",
                "P_SKILL1b PlayerController OnHitConnected + IsUnstoppable hook")
     replace_in(main, "PlayerController.cs",
                "\tpublic void Simulate(float deltaTime)\n\t{\n\t\tif (IsInCinematic)",
@@ -1832,7 +1832,7 @@ def apply(assets: Path):
                "P_SKILL1d PlayerController GetCritChanceBonus hook")
     replace_in(main, "PlayerController.cs",
                "\t\t\tAttributes.ApplyDamage(amount);\n\t\t\tif (Attributes.NormalizedHealth <= 0f && knockoutIfDead && !TftfNetGlue.HoldKnockout(this))",
-               "\t\t\tamount = UnitySkillBridge.FilterDamage(this, amount);\n\t\t\tAttributes.ApplyDamage(amount);\n\t\t\tTftfAutotest.ClampInvincibleHealth(this, amount);\n\t\t\tif (Attributes.NormalizedHealth <= 0f && knockoutIfDead && !TftfNetGlue.HoldKnockout(this))",
+               "\t\t\tamount = UnitySkillBridge.FilterDamage(this, amount);\n\t\t\tif (amount <= 0f) { return false; }\n\t\t\tAttributes.ApplyDamage(amount);\n\t\t\tTftfAutotest.ClampInvincibleHealth(this, amount);\n\t\t\tif (Attributes.NormalizedHealth <= 0f && knockoutIfDead && !TftfNetGlue.HoldKnockout(this))",
                "P_SKILL1e PlayerController FilterDamage + ClampInvincibleHealth hook")
     for _none_tok in ("0", "HitResultFlags.None"):
         replace_in(main, "PlayerController.cs",
@@ -1892,6 +1892,10 @@ def apply(assets: Path):
                "\tprivate void OnSpecialButtonPressed(GameObject sender, bool pressed)\n\t{\n\t\tif (pressed)\n\t\t{\n\t\t\tif (OnSpecialButtonClicked != null)\n\t\t\t{\n\t\t\t\tOnSpecialButtonClicked();\n\t\t\t}\n\t\t\treturn;",
                "\tprivate void OnSpecialButtonPressed(GameObject sender, bool pressed)\n\t{\n\t\tif (TftfMuseumHacks.HandleSpecialButtonPress(pressed, () => { if (OnSpecialButtonClicked != null) OnSpecialButtonClicked(); })) return;\n\t\tif (pressed)\n\t\t{\n\t\t\tif (OnSpecialButtonClicked != null)\n\t\t\t{\n\t\t\t\tOnSpecialButtonClicked();\n\t\t\t}\n\t\t\treturn;",
                "P_HACK2 HudSpecialMeter selective special swipe gesture")
+    replace_in(main, "Simulation.cs",
+               "\t\t\tif (_aiController[k] != null && _aiController[k].enabled)\n\t\t\t{\n\t\t\t\t_aiController[k].Simulate(DeltaTime);\n\t\t\t}",
+               "\t\t\tif (_aiController[k] != null && _aiController[k].enabled && !(k == 1 && TftfMuseumHacks.ShouldFreezeEnemyAi()))\n\t\t\t{\n\t\t\t\t_aiController[k].Simulate(DeltaTime);\n\t\t\t}",
+               "P_HACK5 Simulation freeze enemy AI gate")
     replace_in(main, "PlayerController.cs",
                "\tpublic int GetHighestAvailableSpecialAttack()\n\t{\n\t\treturn (Attributes != null) ? Attributes.HighestAvailableSpecial() : 0;\n\t}",
                "\tpublic int GetHighestAvailableSpecialAttack()\n\t{\n\t\tint h = (Attributes != null) ? Attributes.HighestAvailableSpecial() : 0;\n\t\treturn TftfMuseumHacks.ResolveSpecialLevel(this, h);\n\t}",

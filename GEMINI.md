@@ -89,3 +89,5 @@ python tools/test_stage4_standalone.py
    - 严禁跨目录修改 `E:\Agent\TFTF` 或 `E:\Agent\TFTF-blender`（仅允许只读读取已约定素材）。
    - 严禁未经用户指令擅自 ADB 安装到手机，严禁未经用户验收擅自 `git commit` / `git push`。
    - 后台编译长任务严禁频繁定时轮询，静默等待任务结束通知即可。
+10. **靶场剧本编写与战斗表现避坑规范**：
+   - 详见 `docs/SOLUS_AND_AUTOTEST_LESSONS.md`（涵盖：场景防混搭、极限闪避 `OnDodgeEnter`+`OnOpponentAttackStart` 双序对齐、60fps GUI vs 200fps 无头连招甜区、`FilterDamage` 归零屏蔽假红/白字、抗性减伤防 JSON+C# 双重叠乘、以及 `UnityPy` `_m_target_platform` 校验）。

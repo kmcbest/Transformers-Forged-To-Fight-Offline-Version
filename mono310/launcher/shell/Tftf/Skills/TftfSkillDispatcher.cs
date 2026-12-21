@@ -74,6 +74,7 @@ namespace Tftf.Skills
             Register(new NemesisPrimeSkill());
             Register(new OptimusSgSkill());
             Register(new StrongarmSkill());
+            Register(new SolusPrimeSkill());
         }
 
         public void Register(BotSkillBase handler)
@@ -243,6 +244,8 @@ namespace Tftf.Skills
         {
             float bonus = 0f;
             if (Bridge == null) return bonus;
+            if (Bridge.HasBuff(attackerIndex, "solus_rune_anti_crit"))
+                return -10.0f;
             string bid = Bridge.GetBotId(attackerIndex);
             for (int i = 0; i < _handlers.Count; i++)
                 if (_handlers[i].Matches(bid))

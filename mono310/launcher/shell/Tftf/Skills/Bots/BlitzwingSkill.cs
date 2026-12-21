@@ -115,6 +115,7 @@ namespace Tftf.Skills.Bots
                 mid.IndexOf("nemesisprime_dark_", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 mid.IndexOf("allspark", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 mid.IndexOf("stance", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                mid.StartsWith("solus_rune_", StringComparison.OrdinalIgnoreCase) ||
                 mid.IndexOf("blitzwing_", StringComparison.OrdinalIgnoreCase) >= 0)
                 return false;
 
