@@ -80,7 +80,8 @@ namespace Tftf.Skills.Bots
             }
 
             bool isL4 = (ctx.ActionType == 1 && (env.GetComboLightIndex(ap) >= 4 || ctx.HitIndex == 3));
-            bool isM2 = (ctx.ActionType == 2 && env.GetComboMediumIndex(ap) >= 2 && ctx.HitIndex == 0);
+            bool isM2 = (ctx.ActionType == 2 && (env.GetComboMediumIndex(ap) >= 2 ||
+                         (env.GetComboMediumIndex(ap) >= 1 && env.NowMs() - env.GetLastDashMs(ap) <= 1500)) && ctx.HitIndex == 0);
             if (!ctx.IsRanged && ctx.SpecialIndex == 0 && !ctx.IsHeavy && (isL4 || isM2))
                 env.ApplyBuff(ap, "kickback_crit_rate", 0.5f);
 
@@ -93,10 +94,14 @@ namespace Tftf.Skills.Bots
             if (ctx.IsHeavy)
             {
                 int dispelled = 0;
-                int pg = env.CountBuffs(tp, "power_gain");
-                if (pg > 0) { dispelled += pg; env.ConsumeBuff(tp, "power_gain", 99); }
-                int pr = env.CountBuffs(tp, "power_rate");
-                if (pr > 0) { dispelled += pr; env.ConsumeBuff(tp, "power_rate", 99); }
+                bool oppIsMegatronus = env.GetBotId(tp).IndexOf("megatronus", StringComparison.OrdinalIgnoreCase) >= 0;
+                if (!oppIsMegatronus)
+                {
+                    int pg = env.CountBuffs(tp, "power_gain");
+                    if (pg > 0) { dispelled += pg; env.ConsumeBuff(tp, "power_gain", 99); }
+                    int pr = env.CountBuffs(tp, "power_rate");
+                    if (pr > 0) { dispelled += pr; env.ConsumeBuff(tp, "power_rate", 99); }
+                }
                 if (dispelled > 0)
                 {
                     int stacks = Math.Min(5, dispelled);

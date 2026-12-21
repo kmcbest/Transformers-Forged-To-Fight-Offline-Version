@@ -83,7 +83,10 @@ public class TftfAutotest : MonoBehaviour
 
     private void Start()
     {
-        _cfgPath = Path.Combine(Path.Combine(Application.persistentDataPath, "tftf"), "autotest.txt");
+        string envCfg = Environment.GetEnvironmentVariable("TFTF_AUTOTEST_CFG");
+        _cfgPath = !string.IsNullOrEmpty(envCfg)
+            ? envCfg
+            : Path.Combine(Path.Combine(Application.persistentDataPath, "tftf"), "autotest.txt");
         if (!File.Exists(_cfgPath)) return;
         _enabled = true;
         string[] lines = File.ReadAllLines(_cfgPath);
@@ -290,12 +293,36 @@ public class TftfAutotest : MonoBehaviour
             }
             else if (actUp == "SET_HP" || actUp == "DMG50")
             {
-                float ratio = actUp == "DMG50" ? 0.50f : Mathf.Clamp01(argF);
-                if (pc.Attributes != null) pc.Attributes.Health = Mathf.Max(1f, pc.Attributes.MaxHealth * ratio);
+                PlayerController tgtPc = pc;
+                float ratio = 0.50f;
+                if (actUp == "SET_HP")
+                {
+                    string[] parts = argStr.Split('|');
+                    float parsed = 0.50f;
+                    if (parts.Length > 0) float.TryParse(parts[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out parsed);
+                    ratio = Mathf.Clamp01(parsed);
+                    if (parts.Length > 1)
+                    {
+                        string t = parts[1].Trim().ToUpperInvariant();
+                        if (t == "P0" && p0 != null) tgtPc = p0;
+                        else if (t == "P1" && p1 != null) tgtPc = p1;
+                    }
+                }
+                if (tgtPc != null && tgtPc.Attributes != null) tgtPc.Attributes.Health = Mathf.Max(1f, tgtPc.Attributes.MaxHealth * ratio);
             }
             else if (actUp == "SET_MANA")
             {
-                if (pc.Attributes != null) pc.Attributes.Mana = Mathf.Clamp(argF * (pc.Attributes.MaxMana / 3f), 0f, pc.Attributes.MaxMana);
+                PlayerController tgtPc = pc;
+                float val = argF;
+                string[] parts = argStr.Split('|');
+                if (parts.Length > 0) float.TryParse(parts[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out val);
+                if (parts.Length > 1)
+                {
+                    string t = parts[1].Trim().ToUpperInvariant();
+                    if (t == "P0" && p0 != null) tgtPc = p0;
+                    else if (t == "P1" && p1 != null) tgtPc = p1;
+                }
+                if (tgtPc != null && tgtPc.Attributes != null) tgtPc.Attributes.Mana = Mathf.Clamp(val * (tgtPc.Attributes.MaxMana / 3f), 0f, tgtPc.Attributes.MaxMana);
             }
             else if (actUp == "APPLY_BUFF")
             {

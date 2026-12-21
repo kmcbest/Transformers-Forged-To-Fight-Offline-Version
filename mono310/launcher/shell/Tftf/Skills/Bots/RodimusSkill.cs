@@ -233,6 +233,9 @@ namespace Tftf.Skills.Bots
             if (ariseStacks > 0)
                 ctx.ModifiedDamage *= (1.0f + 0.10f * (float)ariseStacks);
 
+            if (env.IsDashAttacking(ap))
+                TryDashPurify(ap, env);
+
             // 1. 近战终结技 (L4/M2): 50% 驱散近战增益，50% 驱散护甲增益 (排除 DASH 与首击误判)
             bool isComboEnder = (ctx.SpecialIndex == 0 && !ctx.IsRanged && !ctx.IsHeavy &&
                                  !env.IsDashAttacking(ap) &&

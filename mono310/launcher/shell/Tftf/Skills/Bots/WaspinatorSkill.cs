@@ -145,8 +145,31 @@ namespace Tftf.Skills.Bots
         public override void OnHitConnected(SkillHitContext ctx, ISkillBridge env)
         {
             if (ctx == null || !Matches(ctx.AttackerBotId)) return;
-            if (ctx.SpecialIndex >= 1 && _spDmgOn[ctx.AttackerIndex])
+            int ap = ctx.AttackerIndex;
+            int tp = ctx.TargetIndex;
+            if (ctx.SpecialIndex >= 1 && _spDmgOn[ap])
                 ctx.ModifiedDamage *= 1.30f;
+
+            if (ctx.IsBlocked) return;
+            if (ctx.SpecialIndex == 0)
+            {
+                if (ctx.IsHeavy)
+                    env.ApplyBuff(tp, "waspinator_heavy_resist_debuff", 5.0f);
+                else if (ctx.IsRanged)
+                    env.ApplyBuff(tp, "waspinator_ranged_resist_debuff", 2.0f);
+            }
+            else if (ctx.SpecialIndex == 1 && ctx.IsLastHit)
+            {
+                env.ApplyBuff(tp, "waspinator_sp1_anti_evade", 4.0f);
+            }
+            else if (ctx.SpecialIndex == 2 && ctx.IsLastHit)
+            {
+                env.ApplyBuff(tp, "waspinator_sp2_resist_debuff", 5.0f);
+            }
+            else if (ctx.SpecialIndex == 3 && ctx.IsLastHit)
+            {
+                env.ApplyBuff(tp, "waspinator_s3_burn", 5.0f);
+            }
         }
 
         public override bool OnTestRoll(SkillTestRollContext ctx, out bool rollResult, ISkillBridge env)

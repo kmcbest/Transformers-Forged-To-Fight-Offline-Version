@@ -135,14 +135,13 @@ namespace Tftf.Skills.Bots
             for (int p = 0; p < 2; p++)
             {
                 if (!Matches(env.GetBotId(p))) continue;
-                if (env.IsHeavyAttacking(p))
+                if (env.IsHeavyAttacking(p) && !env.IsBlocking(p))
                 {
                     if (_heavyUnstopStartMs[p] == 0 && !env.HasBuff(p, "grimlock_heavy_unstoppable"))
                     {
                         _heavyUnstopStartMs[p] = nowMs;
                         env.SetUnstoppable(p, 2000);
                         env.ApplyBuff(p, "grimlock_heavy_unstoppable", 2.0f);
-                        env.ApplyBuff(p, "grimlock_heavy_unstoppable_vfx", 2.0f);
                         RefreshAllMeleeBuffs(p, env);
                     }
                 }
@@ -164,13 +163,12 @@ namespace Tftf.Skills.Bots
             if (actionType == 4 || actionType == 0x100)
             {
                 _heavyActive[playerIndex] = true;
-                if (!env.IsHeavyAttacking(playerIndex)) return;
+                if (!env.IsHeavyAttacking(playerIndex) || env.IsBlocking(playerIndex)) return;
                 if (_heavyUnstopStartMs[playerIndex] == 0 && !env.HasBuff(playerIndex, "grimlock_heavy_unstoppable"))
                 {
                     _heavyUnstopStartMs[playerIndex] = env.NowMs();
                     env.SetUnstoppable(playerIndex, 2000);
                     env.ApplyBuff(playerIndex, "grimlock_heavy_unstoppable", 2.0f);
-                    env.ApplyBuff(playerIndex, "grimlock_heavy_unstoppable_vfx", 2.0f);
                     RefreshAllMeleeBuffs(playerIndex, env);
                 }
             }

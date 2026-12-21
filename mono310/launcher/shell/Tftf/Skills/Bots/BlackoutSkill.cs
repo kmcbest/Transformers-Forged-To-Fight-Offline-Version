@@ -174,6 +174,25 @@ namespace Tftf.Skills.Bots
             return false;
         }
 
+        public override bool OnEvadeCheck(SkillEvadeContext ctx, out bool evade, ISkillBridge env)
+        {
+            evade = false;
+            if (ctx == null || !Matches(ctx.BotId)) return false;
+            int p = ctx.PlayerIndex;
+            if (ctx.IsRanged && _empState[p] == EmpReady)
+            {
+                evade = env.RandomFloat() < 0.40f;
+                return true;
+            }
+            return false;
+        }
+
+        public override void OnEvadeTriggered(int evaderIndex, bool isRanged, ISkillBridge env)
+        {
+            if (evaderIndex < 0 || evaderIndex >= 2 || !Matches(env.GetBotId(evaderIndex))) return;
+            env.ApplyBuff(evaderIndex, "gp_evade_callout", 1.0f);
+        }
+
         public override void OnHitConnected(SkillHitContext ctx, ISkillBridge env)
         {
             if (ctx == null) return;
@@ -192,6 +211,9 @@ namespace Tftf.Skills.Bots
                         env.ApplyBuff(ap, "blackout_combo_crit_rate", -1.0f);
                 }
 
+                if (ctx.IsHeavy && ctx.IsCrit && !ctx.IsBlocked)
+                    env.ApplyBuff(tp, "blackout_heavy_crit_burn", 6.0f);
+
                 if (ctx.SpecialIndex == 3 && ctx.IsLastHit)
                 {
                     env.ApplyBuff(tp, "blackout_sp3_crit_resist_debuff", -1.0f);
@@ -201,7 +223,7 @@ namespace Tftf.Skills.Bots
                 SyncInfiniteFury(ap, env);
             }
 
-            if (Matches(ctx.TargetBotId) && !ctx.IsBlocked)
+            if (Matches(ctx.TargetBotId) && !ctx.IsBlocked && !ctx.IsRanged && ctx.SpecialIndex == 0)
                 ResetEmpToCooldown(tp, env.NowMs(), false, env);
         }
 
@@ -249,7 +271,6 @@ namespace Tftf.Skills.Bots
                 env.ConsumeBuff(playerIndex, "blackout_combo_crit_rate", 99);
                 env.ConsumeBuff(playerIndex, "blackout_infinite_fury_crit_dmg", 99);
             }
-            ResetEmpToCooldown(playerIndex, env.NowMs(), false, env);
         }
 
         public override bool OnBuffGated(SkillBuffGateContext ctx, ISkillBridge env)

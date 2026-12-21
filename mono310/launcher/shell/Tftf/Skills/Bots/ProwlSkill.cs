@@ -71,8 +71,13 @@ namespace Tftf.Skills.Bots
         public override void OnSpecialState(int playerIndex, int spLevel, bool entered, ISkillBridge env)
         {
             if (playerIndex < 0 || playerIndex >= 2 || !Matches(env.GetBotId(playerIndex))) return;
-            if (entered && _charging[playerIndex])
-                FinishCharge(playerIndex, env);
+            if (entered)
+            {
+                if (_charging[playerIndex])
+                    FinishCharge(playerIndex, env);
+                if (spLevel == 2)
+                    env.ApplyBuff(playerIndex, "prowl_s2_ranged_boost", 6.0f);
+            }
         }
 
         public override void OnHitReactEnter(int playerIndex, ISkillBridge env)

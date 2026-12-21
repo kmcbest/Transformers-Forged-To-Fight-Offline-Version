@@ -77,8 +77,8 @@ namespace Tftf.Skills.Bots
 
                         if (curCharges < 3)
                         {
-                            _lastChargeMs[p] = nowMs;
-                            env.ApplyBuff(p, "megatron_fusion_cd", 6.0f);
+                            // Clear _lastChargeMs so the next simulation tick re-applies megatron_fusion_cd cleanly
+                            _lastChargeMs[p] = 0;
                         }
                         else
                         {
@@ -216,7 +216,8 @@ namespace Tftf.Skills.Bots
 
             // 被动【近战刷新】：M2 击中刷新对手全部带倒计时减益
             bool isM2 = (sp == 0 && !ctx.IsRanged && ctx.ActionType == 2 &&
-                         (env.GetComboMediumIndex(ap) >= 2 || ctx.HitIndex == 1));
+                         (env.GetComboMediumIndex(ap) >= 2 || ctx.HitIndex == 1 ||
+                          (env.GetComboMediumIndex(ap) >= 1 && env.NowMs() - env.GetLastDashMs(ap) <= 1500)));
             if (isM2)
             {
                 int refreshed = env.RefreshTargetDebuffs(tp);

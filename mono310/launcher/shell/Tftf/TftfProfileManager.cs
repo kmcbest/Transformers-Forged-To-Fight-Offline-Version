@@ -123,10 +123,18 @@ public static class TftfProfileManager
     public static void SaveActiveProfile(string appRoot, TftfActiveProfile profile)
     {
         if (profile == null) return;
-        Directory.CreateDirectory(ProfilesRoot(appRoot));
-        Directory.CreateDirectory(ProfileDir(appRoot, profile.profile_id));
-        string json = JsonUtility.ToJson(profile, true);
-        File.WriteAllText(ActiveProfileFile(appRoot), json, Encoding.UTF8);
+        if (Environment.GetEnvironmentVariable("TFTF_EXTERNAL_SERVER") == "1") return;
+        try
+        {
+            Directory.CreateDirectory(ProfilesRoot(appRoot));
+            Directory.CreateDirectory(ProfileDir(appRoot, profile.profile_id));
+            string json = JsonUtility.ToJson(profile, true);
+            File.WriteAllText(ActiveProfileFile(appRoot), json, Encoding.UTF8);
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[TFTF] SaveActiveProfile skipped: " + e.Message);
+        }
     }
 
     public static List<TftfSlotInfo> ListProgressionSlots(string appRoot)

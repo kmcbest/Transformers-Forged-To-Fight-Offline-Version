@@ -691,7 +691,31 @@ public sealed class UnitySkillBridge : ISkillBridge
     public float GetHpRatio(int p) { var f = GetFighter(p); return f != null && f.Attributes != null ? f.Attributes.NormalizedHealth : 0f; }
     public float GetAttack(int p) { var f = GetFighter(p); return f != null && f.Attributes != null ? f.Attributes.Attack : 0f; }
     public float GetMana(int p) { var f = GetFighter(p); return f != null && f.Attributes != null ? f.Attributes.NormalizedMana * 3.0f : 0f; }
-    public float GetTotalCritChance(int p) { var f = GetFighter(p); return f != null && f.Attributes != null ? f.Attributes.GetCritChance(0f) : 0f; }
+    public float GetTotalCritChance(int p)
+    {
+        var f = GetFighter(p);
+        if (f == null || f.Attributes == null) return 0f;
+        float clamped = f.Attributes.GetCritChance(0f);
+        if (f.BuffsController != null && f.BuffsController.Buffs != null)
+        {
+            float buffSum = 0f;
+            var list = f.BuffsController.Buffs;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var b = list[i];
+                if (b == null || b.IsStopped || string.IsNullOrEmpty(b.ID)) continue;
+                BCGStatModifier def = BCGHelper.GetStatModifier(b.ID);
+                if (def != null && def.Type.ToString() == "crit_rate")
+                    buffSum += def.Modifier;
+            }
+            if (buffSum > 0f)
+            {
+                float est = 0.20f + buffSum;
+                if (est > clamped) return est;
+            }
+        }
+        return clamped;
+    }
 
     public float GetOpponentDistance(int p)
     {
@@ -838,6 +862,15 @@ public sealed class UnitySkillBridge : ISkillBridge
     public void ApplyBuff(int p, string modId, float duration = 0f)
     {
         if (string.IsNullOrEmpty(modId)) return;
+        var gateCtx = new SkillBuffGateContext
+        {
+            TargetPlayerIndex = p,
+            ModifierId = modId,
+            CurrentHitIsLast = IsCurrentHitLast(),
+            AllowApplication = true
+        };
+        if (TftfSkillDispatcher.Shared.CheckBuffGate(gateCtx) && !gateCtx.AllowApplication)
+            return;
         bool useDur = duration > 0f || duration < 0f;
         var f = GetFighter(p);
         var opp = GetFighter(1 - p);
@@ -1083,14 +1116,24 @@ public sealed class UnitySkillBridge : ISkillBridge
         EnsureBuffFields();
         int fused = 0;
         var list = f.BuffsController.Buffs;
+        var alreadyPerm = new HashSet<string>();
+        for (int i = 0; i < list.Count; i++)
+        {
+            var b = list[i];
+            if (b != null && !b.IsStopped && b.ModType == BuffModTypes.debuff && b.Duration < 0f && !string.IsNullOrEmpty(b.ID))
+                alreadyPerm.Add(b.ID);
+        }
         for (int i = 0; i < list.Count; i++)
         {
             var b = list[i];
             if (b != null && !b.IsStopped && b.ModType == BuffModTypes.debuff && b.Duration > 0f)
             {
+                if (!string.IsNullOrEmpty(b.ID) && alreadyPerm.Contains(b.ID))
+                    continue;
                 if (_fiBuffDuration != null) _fiBuffDuration.SetValue(b, -1f);
                 if (_fiBuffOrigDuration != null) _fiBuffOrigDuration.SetValue(b, -1f);
                 if (_fiBuffTime != null) _fiBuffTime.SetValue(b, 0f);
+                if (!string.IsNullOrEmpty(b.ID)) alreadyPerm.Add(b.ID);
                 if (BattleArbiter.IsInitialized) BattleArbiter.Instance.NotifyBuffRefreshed(targetIndex, b);
                 fused++;
             }
@@ -1270,7 +1313,7 @@ public sealed class UnitySkillBridge : ISkillBridge
         return b.IndexOf("hound") >= 0 || b.IndexOf("ironhide_cin") >= 0 || b.IndexOf("barricade") >= 0 ||
                b.IndexOf("blackout") >= 0 || b.IndexOf("grindor") >= 0 || b.IndexOf("mixmaster") >= 0 ||
                b.IndexOf("bumblebee_cin") >= 0 || b.IndexOf("sideswipe") >= 0 || b.IndexOf("prowl") >= 0 ||
-               b.IndexOf("drift") >= 0 || b.IndexOf("arcee") >= 0 || b.IndexOf("chromia") >= 0 ||
+               b.IndexOf("drift") >= 0 || b.IndexOf("chromia") >= 0 ||
                b.IndexOf("bludgeon") >= 0 || b.IndexOf("kickback") >= 0;
     }
 

@@ -17,6 +17,11 @@ public static class TftfStaticServer
     public static void Start(string root)
     {
         if (listener != null) return;
+        if (Environment.GetEnvironmentVariable("TFTF_EXTERNAL_SERVER") == "1")
+        {
+            UnityEngine.Debug.Log("[TFTF] external static server mode, skipping local :" + Port);
+            return;
+        }
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
         // A stale legible.exe child from a previous run can inherit the :8090 listening socket on Windows and block re-binding.
         try { foreach (var p in System.Diagnostics.Process.GetProcessesByName("legible")) { try { p.Kill(); p.WaitForExit(1000); } catch { } } } catch { }

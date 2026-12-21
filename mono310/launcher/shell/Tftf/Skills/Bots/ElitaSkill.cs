@@ -208,6 +208,8 @@ namespace Tftf.Skills.Bots
             if (ctx.IsRanged)
             {
                 ctx.ArmorPenetration = 1.0f;
+                if (ctx.IsCrit && !ctx.IsBlocked)
+                    env.ApplyBuff(tp, "elita_ranged_crit_armor_break", 6.0f);
                 if (env.RandomFloat() < 0.70f && env.RefreshTargetDebuffs(tp) > 0)
                     env.ApplyBuff(tp, "elita_joint_aim_refresh", 0.5f);
             }
@@ -242,9 +244,13 @@ namespace Tftf.Skills.Bots
                     env.ApplyBuff(tp, "elita_sp1_power_burn", 0.5f);
                 }
             }
-            else if (ctx.SpecialIndex == 2 && ctx.IsLastHit)
+            else if (ctx.SpecialIndex == 2)
             {
-                env.ApplyBuff(tp, "elita_sp2_shock", 10.0f);
+                string removed;
+                if (env.RandomFloat() < 0.80f && env.DispelRandomBuffByCategory(tp, true, true, out removed))
+                    env.ApplyBuff(tp, "elita_sp2_nullify", 0.5f);
+                if (ctx.IsLastHit)
+                    env.ApplyBuff(tp, "elita_sp2_shock", 10.0f);
             }
             else if (ctx.SpecialIndex == 3 && ctx.IsLastHit)
             {

@@ -37,6 +37,20 @@ public static class TftfServer
 
     public static IEnumerator Start(string root)
     {
+        if (System.Environment.GetEnvironmentVariable("TFTF_EXTERNAL_SERVER") == "1")
+        {
+            string extEd = System.Environment.GetEnvironmentVariable("TFTF_EDITION");
+            ActiveEdition = string.IsNullOrEmpty(extEd) ? TftfProfileManager.EditionMuseum : extEd;
+            UnityEngine.Debug.Log("[TFTF] external server mode, reusing 127.0.0.1:" + Port + " edition=" + ActiveEdition);
+            for (int i = 0; i < 100; i++)
+            {
+                try { using (var probe = new System.Net.Sockets.TcpClient()) { probe.Connect("127.0.0.1", Port); yield break; } }
+                catch { }
+                yield return new WaitForSeconds(0.1f);
+            }
+            UnityEngine.Debug.LogError("[TFTF] external server not listening on :" + Port);
+            yield break;
+        }
         string serverDir = Path.Combine(root, "Server");
         string marker = Path.Combine(serverDir, ".extracted");
         string stamp = Application.version + "/" + Application.buildGUID;
