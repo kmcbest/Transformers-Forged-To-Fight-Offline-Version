@@ -23,7 +23,7 @@ func (h *Stage1) postedTeamFromReq(req map[string]any) []string {
 }
 
 func (h *Stage1) storyTileAt(qid string, x, y int) map[string]any {
-	cs, ok := h.GD.CompiledStories[qid]
+	cs, ok := h.GD.StoryAt(qid)
 	if !ok || cs == nil || cs.Board.Grid == nil {
 		return nil
 	}
@@ -76,7 +76,7 @@ func tileHasLink(tile map[string]any, tx, ty int) bool {
 }
 
 func (h *Stage1) storyStartCoords(qid string) (int, int) {
-	cs, ok := h.GD.CompiledStories[qid]
+	cs, ok := h.GD.StoryAt(qid)
 	if ok && cs != nil {
 		for x, row := range cs.Board.Grid {
 			for y, tile := range row {
@@ -90,7 +90,7 @@ func (h *Stage1) storyStartCoords(qid string) (int, int) {
 }
 
 func (h *Stage1) storyEncounterTarget(qid string) int {
-	cs, ok := h.GD.CompiledStories[qid]
+	cs, ok := h.GD.StoryAt(qid)
 	if !ok || cs == nil {
 		return 1
 	}
@@ -109,7 +109,7 @@ func (h *Stage1) storyEncounterTarget(qid string) int {
 }
 
 func (h *Stage1) storyRevealedTiles(qid string) []any {
-	cs, ok := h.GD.CompiledStories[qid]
+	cs, ok := h.GD.StoryAt(qid)
 	if !ok || cs == nil {
 		return []any{}
 	}
@@ -235,7 +235,7 @@ func (h *Stage1) buildStoryProgression(qid string, pos store.Position, team []st
 }
 
 func (h *Stage1) buildStoryTeamData(qid string, team []string) map[string]any {
-	resolved := h.GD.ResolveTeam(team)
+	resolved := h.GD.EnforceQuestTeam(qid, team)
 	progress := h.Store.LoadAllHeroProgress()
 	hps := h.Store.LoadQuestHeroHPs()
 	heroes := map[string]any{}
@@ -278,14 +278,21 @@ func (h *Stage1) HandleQuestBegin(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	req := readJSONBody(r)
 	posted := h.postedTeamFromReq(req)
+	rule := h.GD.SpecialQuestRuleFor(qid)
+	var team []string
 	if len(posted) > 0 {
-		h.Store.SetSavedQuestTeam(h.GD.ResolveTeam(posted))
+		cand := h.GD.ResolveTeam(posted)
+		if !rule.IsNonLeisure || rule.MaxTeamSize > 1 {
+			h.Store.SetSavedQuestTeam(cand)
+		}
+		team = cand
+	} else {
+		team = h.Store.GetSavedQuestTeam()
 	}
-	team := h.Store.GetSavedQuestTeam()
 	if len(team) == 0 {
 		team = h.GD.DefaultTeam()
 	}
-	team = h.GD.ResolveTeam(team)
+	team = h.GD.EnforceQuestTeam(qid, team)
 
 	st := h.Store.LoadState()
 	prev, exists := findPosition(st, qid)
@@ -296,6 +303,22 @@ func (h *Stage1) HandleQuestBegin(w http.ResponseWriter, r *http.Request) {
 		walkablePrev, _ = prevTile["walkable"].(bool)
 	}
 	preserve := exists && walkablePrev && !finishedBoss
+
+	if h.GD.IsMuseum && qid == "1.1.1" {
+		if preserve {
+			saved := h.Store.LoadMuseumArrivalEnemies()
+			if len(saved) == 6 && h.GD.ApplyMuseumArrivalEnemies(saved) {
+				// restored saved enemies for this active run
+			} else {
+				picked := h.GD.EnsureMuseumArrivalStory(saved)
+				_ = h.Store.SaveMuseumArrivalEnemies(picked)
+			}
+		} else {
+			picked := h.GD.RollMuseumArrivalEnemies(team)
+			_ = h.Store.SaveMuseumArrivalEnemies(picked)
+			h.GD.ApplyMuseumArrivalEnemies(picked)
+		}
+	}
 
 	sx, sy := h.storyStartCoords(qid)
 	var begun store.Position
@@ -420,7 +443,7 @@ func (h *Stage1) handleStoryMoveDir(w http.ResponseWriter, r *http.Request, qid 
 	if len(team) == 0 {
 		team = h.GD.DefaultTeam()
 	}
-	team = h.GD.ResolveTeam(team)
+	team = h.GD.EnforceQuestTeam(qid, team)
 
 	actions := []any{}
 	if offX != 0 || offY != 0 {
@@ -681,6 +704,7 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 	if len(team) == 0 {
 		team = h.GD.DefaultTeam()
 	}
+	team = h.GD.EnforceQuestTeam(qid, team)
 	battleID, _ := req["id"].(string)
 	asyncItems := []any{
 		map[string]any{

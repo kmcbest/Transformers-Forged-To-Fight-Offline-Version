@@ -2,7 +2,9 @@
 """Export reverse-eng Museum Edition Special Missions (1.1.3-1.1.7), Museum quest-list,
 and Museum offline Arena events_refresh from E:\\Agent\\TFTF\\Server\\gamedata.py (read-only).
 """
+import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -12,7 +14,19 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
 REPO = Path(__file__).resolve().parent.parent
-REV_SERVER = Path(r"E:\Agent\TFTF\Server")
+
+
+def _resolve_rev_server() -> Path:
+    env_p = os.environ.get("TFTF_REV_SERVER", "").strip()
+    candidates = [Path(env_p)] if env_p else []
+    candidates += [REPO.parent / "tftf" / "Server", Path(r"E:\Agent\TFTF\Server")]
+    for c in candidates:
+        if (c / "gamedata.py").is_file():
+            return c
+    raise FileNotFoundError(f"Could not find reverse-eng gamedata.py in: {[str(c) for c in candidates]}")
+
+
+REV_SERVER = _resolve_rev_server()
 COMPILED_DIR = REPO / "Server" / "data" / "stories_compiled"
 RESP_DIR = REPO / "Server" / "responses"
 
@@ -137,9 +151,13 @@ def export_museum_events_refresh() -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Export museum special missions from reverse-eng gamedata.py.")
+    parser.add_argument("--special-only", action="store_true", help="Only re-export 1.1.3-1.1.7 compiled story JSONs.")
+    args = parser.parse_args()
     export_special_compiled()
-    export_museum_quest_list()
-    export_museum_events_refresh()
+    if not args.special_only:
+        export_museum_quest_list()
+        export_museum_events_refresh()
 
 
 if __name__ == "__main__":

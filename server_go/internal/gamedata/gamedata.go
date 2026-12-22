@@ -3,10 +3,12 @@ package gamedata
 import (
 	"encoding/json"
 	"math"
+	"math/rand"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 
 	"tftf-server/internal/store"
 )
@@ -91,6 +93,8 @@ type Engine struct {
 
 	// Stage 1B preloaded quest tables
 	CompiledStories  map[string]*CompiledStory
+	arrivalMu        sync.RWMutex
+	arrivalRand      *rand.Rand
 	QuestTerrain     QuestTerrainTable
 	StoryScenery     map[string][]SceneryPiece
 	EventProgression any
@@ -706,6 +710,7 @@ func (e *Engine) BuildUserData(st *store.Store) map[string]any {
 			activeTeams = append(activeTeams, buildActiveTeam(mq+"-0", team))
 		}
 		activeTeams = append(activeTeams, buildActiveTeam("1.1.5-0", []string{"rodimusprime_gs_mp09"}))
+		activeTeams = append(activeTeams, buildActiveTeam("custom_arena", team))
 	}
 
 	savedEvos, hasEvos := st.LoadEvoCounts()

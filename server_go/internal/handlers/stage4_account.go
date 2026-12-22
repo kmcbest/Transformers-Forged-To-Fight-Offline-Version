@@ -481,9 +481,15 @@ func (h *Stage1) HandleSetSavedTeam(w http.ResponseWriter, r *http.Request) {
 	savedTeam := map[string]any{"sid": teamID, "heroes": heroEntries}
 
 	buildActive := func(aid string) map[string]any {
+		bids := resolved
+		if aid == "1.1.5-0" {
+			bids = []string{"rodimusprime_gs_mp09"}
+		} else if (aid == "1.1.3-0" || aid == "1.1.4-0" || aid == "1.1.6-0") && len(bids) > 1 {
+			bids = bids[:1]
+		}
 		heroMap := map[string]any{}
 		hps := h.Store.LoadQuestHeroHPs()
-		for _, bid := range resolved {
+		for _, bid := range bids {
 			ent := h.GD.BuildSavedHeroEntry(bid, progress)
 			if !h.GD.IsMuseum {
 				if hp, ok := hps[bid]; ok {
@@ -505,7 +511,7 @@ func (h *Stage1) HandleSetSavedTeam(w http.ResponseWriter, r *http.Request) {
 
 	var activeTeams []any
 	if strings.HasPrefix(teamID, "PVP") {
-		activeTeams = []any{buildActive("arena_versus")}
+		activeTeams = []any{buildActive("arena_versus"), buildActive("custom_arena")}
 	} else {
 		aids := []string{"1.1.1-" + teamID, "1.1.2-0", "1.1.3-0", "1.1.4-0", "1.1.5-0", "1.1.6-0", "1.1.7-0", "2.1.1-0", "2.2.1-0", "2.3.1-0", "2.4.1-0", "2.5.1-0", "9.1.1-0"}
 		for _, qid := range h.GD.StoryProgressionOrder() {

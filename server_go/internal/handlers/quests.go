@@ -100,6 +100,13 @@ func (h *Stage1) HandleQuestDetail(w http.ResponseWriter, r *http.Request) {
 		"data":        h.GD.BuildImportedStorySummary(qid, setID),
 		"progression": map[string]any{},
 	}
+	if qid == "1.1.5" {
+		res["updates"] = map[string]any{
+			"activeTeams": []any{
+				h.GD.BuildActiveTeamMap("1.1.5-0", []string{"rodimusprime_gs_mp09"}, h.Store),
+			},
+		}
+	}
 	h.writeEnvelope(w, r, start, res)
 }
 
@@ -120,6 +127,11 @@ func (h *Stage1) HandleQuestMap(w http.ResponseWriter, r *http.Request) {
 	if st.ActiveQID != qid {
 		st.ActiveQID = qid
 		_ = h.Store.SaveState(st)
+	}
+	if h.GD.IsMuseum && qid == "1.1.1" {
+		if saved := h.Store.LoadMuseumArrivalEnemies(); len(saved) == 6 {
+			h.GD.ApplyMuseumArrivalEnemies(saved)
+		}
 	}
 	qmap := h.GD.BuildImportedStoryMap(qid, h.Store.LoadQuestEnemyHPs())
 	res := map[string]any{
@@ -156,6 +168,9 @@ func (h *Stage1) HandleQuestQuit(w http.ResponseWriter, r *http.Request) {
 	st.Positions = filtered
 	if st.ActiveQID == qid {
 		st.ActiveQID = ""
+	}
+	if h.GD.IsMuseum && qid == "1.1.1" {
+		_ = h.Store.SaveMuseumArrivalEnemies(nil)
 	}
 	_ = h.Store.SaveState(st)
 	h.writeEnvelope(w, r, start, map[string]any{})

@@ -13,6 +13,7 @@ public static class TftfServer
 {
     public const int Port = 18080;
     public static string ActiveEdition { get; private set; } = TftfProfileManager.EditionMuseum;
+    public static string ActiveProfileDir { get; private set; } = "";
 #if UNITY_ANDROID && !UNITY_EDITOR
     static AndroidJavaObject process;
 #elif UNITY_IOS && !UNITY_EDITOR
@@ -41,6 +42,8 @@ public static class TftfServer
         {
             string extEd = System.Environment.GetEnvironmentVariable("TFTF_EDITION");
             ActiveEdition = string.IsNullOrEmpty(extEd) ? TftfProfileManager.EditionMuseum : extEd;
+            string extLog = System.Environment.GetEnvironmentVariable("TFTF_LOG_DIR");
+            if (!string.IsNullOrEmpty(extLog)) ActiveProfileDir = extLog;
             UnityEngine.Debug.Log("[TFTF] external server mode, reusing 127.0.0.1:" + Port + " edition=" + ActiveEdition);
             for (int i = 0; i < 100; i++)
             {
@@ -88,6 +91,7 @@ public static class TftfServer
         string logDir = TftfProfileManager.ProfileDir(root, activeProfile.profile_id);
         string edition = string.IsNullOrEmpty(activeProfile.edition) ? TftfProfileManager.EditionMuseum : activeProfile.edition;
         ActiveEdition = edition;
+        ActiveProfileDir = logDir;
         Directory.CreateDirectory(logDir);
         UnityEngine.Debug.Log("[TFTF] active profile: id=" + activeProfile.profile_id + " edition=" + edition + " logDir=" + logDir);
         string log = Path.Combine(root, "server.log");

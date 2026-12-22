@@ -11,6 +11,7 @@ public class TftfArenaOnline : MonoBehaviour
 
     public static float LastOpen = -1000f;      // Time.realtimeSinceStartup the Arena screen was last open
     public static bool Hold;                    // a match against the AI was started: no search until the screen opens again
+    public static bool IsCustomArenaMode;       // custom_arena always fights local AI with player-chosen opponents
 
     GameObject _root;
     UILabel _status;
@@ -20,7 +21,7 @@ public class TftfArenaOnline : MonoBehaviour
     void Update()
     {
         LastOpen = Time.realtimeSinceStartup;
-        Search();
+        if (!IsCustomArenaMode) Search();
         if (_status == null && !Build()) return;
         bool fight = TftfNet.LockstepActive || Time.frameCount - TftfNet.FightFrame < 5;
         _status.gameObject.SetActive(!fight);
@@ -32,7 +33,7 @@ public class TftfArenaOnline : MonoBehaviour
 
     void Search()
     {
-        if (Hold) return;
+        if (Hold || IsCustomArenaMode) return;
         var status = TftfNet.Status;
         if (status == TftfNet.State.Failed && _failedAt < 0f) _failedAt = Time.realtimeSinceStartup;
         if (status == TftfNet.State.Off || status == TftfNet.State.Failed && Time.realtimeSinceStartup - _failedAt > RetryAfter)
@@ -52,6 +53,7 @@ public class TftfArenaOnline : MonoBehaviour
 
     static string Text()
     {
+        if (IsCustomArenaMode) return "CUSTOM ARENA  -  LOCAL AI";
         switch (TftfNet.Status)
         {
             case TftfNet.State.Matched: return "ONLINE  -  OPPONENT: " + TftfNet.PeerName.ToUpperInvariant();

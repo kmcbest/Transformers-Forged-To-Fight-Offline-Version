@@ -38,6 +38,38 @@ public sealed class UnitySkillBridge : ISkillBridge
     private readonly int[] _comboMediumIdx = new int[2];
     private readonly bool[] _sp3HadLastHit = new bool[2];
     private readonly SkillHitContext[] _sp3LastCtx = new SkillHitContext[2];
+    private string _activeSpecialQid = "";
+
+    public static bool IsFembotsNoSpecialActive()
+    {
+        return !TftfAutotest.IsActive && Instance._activeSpecialQid == "1.1.6";
+    }
+
+    private static string ReadActiveSpecialQuestId()
+    {
+        if (TftfAutotest.IsActive) return "";
+        if (!string.Equals(TftfServer.ActiveEdition, "museum", StringComparison.OrdinalIgnoreCase)) return "";
+        try
+        {
+            string dir = TftfServer.ActiveProfileDir;
+            if (string.IsNullOrEmpty(dir)) return "";
+            string statePath = System.IO.Path.Combine(dir, ".fakeserver-state");
+            if (!System.IO.File.Exists(statePath)) return "";
+            string[] lines = System.IO.File.ReadAllLines(statePath);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string line = lines[i].Trim();
+                if (line.StartsWith("A|"))
+                {
+                    string qid = line.Substring(2).Trim();
+                    if (qid == "1.1.6" || qid == "1.1.7") return qid;
+                    return "";
+                }
+            }
+        }
+        catch { }
+        return "";
+    }
 
     private static void EnsureRegistered()
     {
@@ -104,8 +136,19 @@ public sealed class UnitySkillBridge : ISkillBridge
         _registeredFighters.Clear();
         TftfSkillDispatcher.Shared.ResetFight();
         TftfMuseumHacks.ResetFightState();
+        Instance._activeSpecialQid = ReadActiveSpecialQuestId();
         var p0 = GetFighter(0);
-        if (p0 != null && p0.Attributes != null && TftfMuseumHacks.ShouldStartFullPower())
+        if (Instance._activeSpecialQid == "1.1.6")
+        {
+            if (p0 != null && p0.Attributes != null && p0.Attributes.MaxMana > 0f)
+                p0.ApplyManaGain(-p0.Attributes.MaxMana);
+            Debug.Log("[FEMBOTS] 1.1.6 active: player specials and mana gain disabled");
+        }
+        else if (Instance._activeSpecialQid == "1.1.7")
+        {
+            Debug.Log("[PICNIC] 1.1.7 active: only ranged attacks damage enemies");
+        }
+        else if (p0 != null && p0.Attributes != null && TftfMuseumHacks.ShouldStartFullPower())
             p0.ApplyManaGain(p0.Attributes.MaxMana);
         TftfMuseumHacks.ApplyEnemyAiFreeze(GetFighter(1));
     }
@@ -117,6 +160,8 @@ public sealed class UnitySkillBridge : ISkillBridge
         long now = Instance.NowMs();
         if (now - Instance._lastTickMs < 33) return;
         Instance._lastTickMs = now;
+        if (Instance._activeSpecialQid == "1.1.6" && pc != null && pc.Attributes != null && pc.Attributes.NormalizedMana > 0.0001f)
+            pc.ApplyManaGain(-pc.Attributes.MaxMana);
         TftfMuseumHacks.ApplyEnemyAiFreeze(GetFighter(1));
 
         // Drive active power leaks (drain mana per 0.5s tick)
@@ -316,6 +361,7 @@ public sealed class UnitySkillBridge : ISkillBridge
         EnsureRegistered();
         int idx = GetFighterIndex(pc);
         if (idx < 0) return 1.0f;
+        if (idx == 0 && Instance._activeSpecialQid == "1.1.6") return 0f;
         if (Instance._powerLockEndMs[idx] > Instance.NowMs()) return 0f;
         return TftfSkillDispatcher.Shared.GetPowerGainRateMult(idx, isDefender) * TftfMuseumHacks.GetManaGainMultiplier(idx);
     }
@@ -428,6 +474,11 @@ public sealed class UnitySkillBridge : ISkillBridge
             ctx.ModifiedDamage *= (1.0f + penBonus);
         }
         result.Damage = ctx.ModifiedDamage;
+        if (ap == 0 && tp == 1 && Instance._activeSpecialQid == "1.1.7" && !isRanged && result.Damage > 0f)
+        {
+            Debug.Log("[PICNIC_DMG] blocked non-ranged hit dmg=" + result.Damage.ToString("0.0") + " -> 0 (sp=" + spIdx + " heavy=" + (isHeavy ? 1 : 0) + ")");
+            result.Damage = 0f;
+        }
         if (TftfAutotest.IsActive)
         {
             TftfAutotest.RecordHitDamage(tp, result.Damage);

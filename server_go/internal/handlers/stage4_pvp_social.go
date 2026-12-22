@@ -159,6 +159,18 @@ func (h *Stage1) HandleAvESync(w http.ResponseWriter, r *http.Request) {
 func (h *Stage1) HandlePvP(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	p := r.URL.Path
+	if strings.HasSuffix(p, "/pvp/set-custom-opponents") {
+		h.handleSetCustomOpponents(w, r, start)
+		return
+	}
+	if strings.HasSuffix(p, "/pvp/get-custom-opponents") {
+		h.handleGetCustomOpponents(w, r, start)
+		return
+	}
+	if strings.HasSuffix(p, "/pvp/find-custom-match") {
+		h.handleFindCustomMatch(w, r, start)
+		return
+	}
 	if h.GD.IsMuseum && (strings.HasSuffix(p, "/pvp/heartbeat") ||
 		strings.HasSuffix(p, "/pvp/lobby") ||
 		strings.HasSuffix(p, "/pvp/leave-match") ||
@@ -170,6 +182,7 @@ func (h *Stage1) HandlePvP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.HasSuffix(p, "/matches/activate-match/pvp_fight") {
+		req := readJSONBody(r)
 		team := h.Store.GetSavedRaidTeam(h.GD.DefaultTeam())
 		if len(team) == 0 {
 			team = h.Store.GetSavedQuestTeam()
@@ -179,6 +192,20 @@ func (h *Stage1) HandlePvP(w http.ResponseWriter, r *http.Request) {
 		}
 		userBID := team[0]
 		oppBID := "megatron_gs_leader2015"
+		pid, _ := req["pid"].(string)
+		if pid == "" {
+			pid, _ = req["eventId"].(string)
+		}
+		customOpps := h.Store.LoadCustomArenaOpponents()
+		if pid == "custom_arena" && len(customOpps) > 0 {
+			slot := 0
+			if v, ok := req["matchIndex"].(float64); ok && int(v) >= 0 {
+				slot = int(v)
+			} else if v, ok := req["slot"].(float64); ok && int(v) >= 0 {
+				slot = int(v)
+			}
+			oppBID = customOpps[slot%len(customOpps)]
+		}
 		details := h.GD.BuildBaseHeroDetailsScaled([]any{
 			map[string]any{"bid": userBID, "rank": 1, "level": 1},
 			map[string]any{"bid": oppBID, "rank": 1, "level": 1},
@@ -201,4 +228,97 @@ func (h *Stage1) HandlePvP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.HandleCannedFallback(w, r)
+}
+
+func (h *Stage1) parseValidCustomOpponents(raw any) []string {
+	arr, ok := raw.([]any)
+	if !ok {
+		return nil
+	}
+	out := make([]string, 0, 3)
+	for _, it := range arr {
+		bid, _ := it.(string)
+		bid = strings.TrimSpace(bid)
+		if bid == "" {
+			continue
+		}
+		if _, exists := h.GD.RosterMap[bid]; !exists {
+			continue
+		}
+		out = append(out, bid)
+		if len(out) >= 3 {
+			break
+		}
+	}
+	return out
+}
+
+func (h *Stage1) handleSetCustomOpponents(w http.ResponseWriter, r *http.Request, start time.Time) {
+	req := readJSONBody(r)
+	picked := h.parseValidCustomOpponents(req["opponents"])
+	if len(picked) == 0 {
+		picked = h.parseValidCustomOpponents(req["heroes"])
+	}
+	if err := h.Store.SaveCustomArenaOpponents(picked); err != nil {
+		http.Error(w, `{"error":"save_failed","result":null}`, http.StatusInternalServerError)
+		return
+	}
+	h.writeEnvelope(w, r, start, map[string]any{
+		"ok":        true,
+		"pid":       "custom_arena",
+		"opponents": picked,
+	})
+}
+
+func (h *Stage1) handleGetCustomOpponents(w http.ResponseWriter, r *http.Request, start time.Time) {
+	opps := h.Store.LoadCustomArenaOpponents()
+	if opps == nil {
+		opps = []string{}
+	}
+	h.writeEnvelope(w, r, start, map[string]any{
+		"pid":       "custom_arena",
+		"opponents": opps,
+	})
+}
+
+// handleFindCustomMatch returns 3 opponent squads where slot 0 is the player-configured custom_arena squad.
+func (h *Stage1) handleFindCustomMatch(w http.ResponseWriter, r *http.Request, start time.Time) {
+	custom := h.Store.LoadCustomArenaOpponents()
+	if len(custom) == 0 {
+		picked := h.GD.RollMuseumArrivalEnemies(nil)
+		if len(picked) > 3 {
+			picked = picked[:3]
+		}
+		custom = picked
+	}
+	buildSquad := func(idx int, name string, bids []string) map[string]any {
+		specs := make([]any, 0, len(bids))
+		for _, b := range bids {
+			specs = append(specs, map[string]any{"bid": b, "rank": 1, "level": 1})
+		}
+		heroes := h.GD.BuildBaseHeroDetailsScaled(specs, false)
+		return map[string]any{
+			"slot":     idx,
+			"name":     name,
+			"isCustom": idx == 0,
+			"bids":     bids,
+			"heroes":   heroes,
+		}
+	}
+	randSquad := func(exclude []string) []string {
+		p := h.GD.RollMuseumArrivalEnemies(exclude)
+		if len(p) > 3 {
+			return p[:3]
+		}
+		return p
+	}
+	squads := []any{
+		buildSquad(0, "Custom Squad", custom),
+		buildSquad(1, "Random Squad A", randSquad(custom)),
+		buildSquad(2, "Random Squad B", randSquad(custom)),
+	}
+	h.writeEnvelope(w, r, start, map[string]any{
+		"pid":       "custom_arena",
+		"opponents": squads,
+	})
 }

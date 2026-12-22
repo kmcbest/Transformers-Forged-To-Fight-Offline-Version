@@ -2,10 +2,12 @@ package gamedata
 
 import (
 	"encoding/json"
+	"math/rand"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"tftf-server/internal/store"
 )
@@ -124,6 +126,9 @@ func (e *Engine) loadQuestData(serverDir, dataDir string) {
 	}
 
 	// Preload quest-list JSON
+	if e.IsMuseum {
+		e.EnsureMuseumArrivalStory(nil)
+	}
 	listFile := "GET__quests_quest-list.json"
 	if e.IsMuseum {
 		listFile = "GET__quests_quest-list_museum.json"
@@ -216,11 +221,261 @@ func sanitizeBoardArenas(board *StoryBoard, qid string) {
 	}
 }
 
+// museumArrivalNodes mirrors reverse-eng QUEST_OCTAGON_NODES[:7] for 1.1.1 (宿命降临).
+var museumArrivalNodes = [][2]int{
+	{0, 2}, // 0: Start
+	{0, 1}, // 1: Encounter 1
+	{1, 0}, // 2: Encounter 2
+	{2, 0}, // 3: Encounter 3
+	{3, 1}, // 4: Encounter 4
+	{3, 2}, // 5: Encounter 5
+	{2, 3}, // 6: Final Boss
+}
+
+func (e *Engine) StoryAt(qid string) (*CompiledStory, bool) {
+	e.arrivalMu.RLock()
+	cs, ok := e.CompiledStories[qid]
+	e.arrivalMu.RUnlock()
+	return cs, ok
+}
+
+func (e *Engine) museumArrivalPool() []string {
+	seen := make(map[string]bool, len(e.RosterList))
+	pool := make([]string, 0, len(e.RosterList))
+	for _, r := range e.RosterList {
+		if r.BID == "" || r.BID == "fte_marissa_t1" || seen[r.BID] {
+			continue
+		}
+		seen[r.BID] = true
+		pool = append(pool, r.BID)
+	}
+	return pool
+}
+
+func (e *Engine) isValidMuseumArrivalEnemy(bid string) bool {
+	if bid == "" || bid == "fte_marissa_t1" {
+		return false
+	}
+	_, ok := e.RosterMap[bid]
+	return ok
+}
+
+// RollMuseumArrivalEnemies picks 6 distinct bots from the museum roster, excluding team members when possible.
+func (e *Engine) RollMuseumArrivalEnemies(exclude []string) []string {
+	const count = 6
+	pool := e.museumArrivalPool()
+	if len(pool) == 0 {
+		return nil
+	}
+	excl := make(map[string]bool, len(exclude))
+	for _, b := range exclude {
+		if b != "" {
+			excl[b] = true
+		}
+	}
+	cands := make([]string, 0, len(pool))
+	for _, b := range pool {
+		if !excl[b] {
+			cands = append(cands, b)
+		}
+	}
+	if len(cands) < count {
+		cands = append([]string(nil), pool...)
+	}
+
+	e.arrivalMu.Lock()
+	if e.arrivalRand == nil {
+		e.arrivalRand = rand.New(rand.NewSource(time.Now().UnixNano()))
+	}
+	e.arrivalRand.Shuffle(len(cands), func(i, j int) {
+		cands[i], cands[j] = cands[j], cands[i]
+	})
+	e.arrivalMu.Unlock()
+
+	if len(cands) > count {
+		cands = cands[:count]
+	}
+	return cands
+}
+
+func (e *Engine) buildMuseumArrivalStory(enemies []string, baseMeta *StoryMeta) *CompiledStory {
+	const dim = 7
+	n := len(museumArrivalNodes)
+	idxByPos := make(map[[2]int]int, n)
+	for i, p := range museumArrivalNodes {
+		idxByPos[p] = i
+	}
+
+	grid := make([][]map[string]any, dim)
+	for x := 0; x < dim; x++ {
+		col := make([]map[string]any, dim)
+		for y := 0; y < dim; y++ {
+			idx, ok := idxByPos[[2]int{x, y}]
+			if !ok {
+				col[y] = map[string]any{"walkable": false, "hidden": true}
+				continue
+			}
+			links := make([]any, 0, 2)
+			if idx > 0 {
+				links = append(links, map[string]any{"x": museumArrivalNodes[idx-1][0], "y": museumArrivalNodes[idx-1][1]})
+			}
+			if idx < n-1 {
+				links = append(links, map[string]any{"x": museumArrivalNodes[idx+1][0], "y": museumArrivalNodes[idx+1][1]})
+			}
+			if idx == 0 {
+				col[y] = map[string]any{
+					"start":        true,
+					"walkable":     true,
+					"hidden":       false,
+					"lab":          "起点 (Start)",
+					"links":        links,
+					"visibleLinks": links,
+				}
+				continue
+			}
+			eKey := enemies[idx-1]
+			isFinal := idx == n-1
+			label := "Encounter " + strconv.Itoa(idx)
+			if isFinal {
+				label = "Boss"
+			}
+			col[y] = map[string]any{
+				"final":        isFinal,
+				"walkable":     true,
+				"hidden":       false,
+				"lab":          label,
+				"links":        links,
+				"visibleLinks": links,
+				"boss":         eKey,
+				"entities": map[string]any{
+					eKey: map[string]any{
+						"key":              eKey,
+						"character":        eKey,
+						"entityType":       "boss",
+						"parentEntityType": "boss",
+						"isFinalBoss":      isFinal,
+						"characters":       []any{eKey},
+						"rank":             1,
+						"level":            50,
+						"sig_lvl":          100,
+						"flvl":             0,
+						"aiType":           0,
+						"aiString":         "default",
+						"aiPer":            "default",
+						"mapOverride":      SanitizeArenaMap("", 111+x*13+y*7),
+						"todIndex":         0,
+					},
+				},
+			}
+		}
+		grid[x] = col
+	}
+
+	revealed := make([]map[string]int, n)
+	path := make([]map[string]int, n)
+	for i, p := range museumArrivalNodes {
+		revealed[i] = map[string]int{"x": p[0], "y": p[1]}
+		path[i] = map[string]int{"x": p[0], "y": p[1]}
+	}
+	encounters := make(map[string]StoryEncounterMeta, n-1)
+	for i := 1; i < n; i++ {
+		p := museumArrivalNodes[i]
+		isFinal := i == n-1
+		label := "Encounter " + strconv.Itoa(i)
+		if isFinal {
+			label = "Boss"
+		}
+		encounters[strconv.Itoa(p[0])+","+strconv.Itoa(p[1])] = StoryEncounterMeta{
+			Key:       enemies[i-1],
+			FinalBoss: isFinal,
+			Label:     label,
+		}
+	}
+
+	meta := StoryMeta{
+		QID:           "1.1.1",
+		Act:           1,
+		Chapter:       1,
+		ChapterSlot:   1,
+		Mission:       1,
+		FriendlyName:  "宿命降临",
+		Description:   "宿命的初战。",
+		Dim:           dim,
+		StartX:        museumArrivalNodes[0][0],
+		StartY:        museumArrivalNodes[0][1],
+		WalkableCount: n,
+		Revealed:      revealed,
+		Encounters:    encounters,
+	}
+	if baseMeta != nil {
+		if baseMeta.Act != 0 {
+			meta.Act = baseMeta.Act
+		}
+		if baseMeta.Chapter != 0 {
+			meta.Chapter = baseMeta.Chapter
+		}
+		if baseMeta.ChapterSlot != 0 {
+			meta.ChapterSlot = baseMeta.ChapterSlot
+		}
+		if baseMeta.Mission != 0 {
+			meta.Mission = baseMeta.Mission
+		}
+		meta.PortraitImage = baseMeta.PortraitImage
+	}
+
+	return &CompiledStory{
+		Meta: meta,
+		Board: StoryBoard{
+			Dim:           dim,
+			WalkableCount: n,
+			Grid:          grid,
+			Path:          path,
+		},
+		Dialogue: map[string]any{},
+	}
+}
+
+// ApplyMuseumArrivalEnemies swaps the in-memory 1.1.1 board to the given 6 enemies (Museum only).
+func (e *Engine) ApplyMuseumArrivalEnemies(enemies []string) bool {
+	if !e.IsMuseum || len(enemies) != 6 {
+		return false
+	}
+	for _, b := range enemies {
+		if !e.isValidMuseumArrivalEnemy(b) {
+			return false
+		}
+	}
+	e.arrivalMu.Lock()
+	var baseMeta *StoryMeta
+	if cur, ok := e.CompiledStories["1.1.1"]; ok && cur != nil {
+		m := cur.Meta
+		baseMeta = &m
+	}
+	e.CompiledStories["1.1.1"] = e.buildMuseumArrivalStory(enemies, baseMeta)
+	e.arrivalMu.Unlock()
+	return true
+}
+
+// EnsureMuseumArrivalStory guarantees Museum 1.1.1 uses the 7-tile dialogue-free octagon board.
+func (e *Engine) EnsureMuseumArrivalStory(enemies []string) []string {
+	if !e.IsMuseum {
+		return nil
+	}
+	if e.ApplyMuseumArrivalEnemies(enemies) {
+		return enemies
+	}
+	picked := e.RollMuseumArrivalEnemies(nil)
+	if len(picked) == 6 {
+		e.ApplyMuseumArrivalEnemies(picked)
+	}
+	return picked
+}
+
 func (e *Engine) IsImportedStory(qid string) bool {
 	if qid == "" {
 		return false
 	}
-	_, ok := e.CompiledStories[qid]
+	_, ok := e.StoryAt(qid)
 	return ok
 }
 
@@ -233,7 +488,7 @@ func isBuiltinQuest(qid string) bool {
 }
 
 func (e *Engine) WalkableCount(qid string) int {
-	if cs, ok := e.CompiledStories[qid]; ok {
+	if cs, ok := e.StoryAt(qid); ok {
 		if cs.Meta.WalkableCount > 0 {
 			return cs.Meta.WalkableCount
 		}
@@ -399,8 +654,82 @@ func (e *Engine) buildCompletionRewards(qid string) map[string]any {
 	}
 }
 
+// SpecialQuestRule defines team and combat constraints for Museum special quests (1.1.3-1.1.7).
+type SpecialQuestRule struct {
+	IsNonLeisure    bool
+	MinTeamSize     int
+	MaxTeamSize     int
+	AllowedHeroBIDs []string
+}
+
+func (e *Engine) SpecialQuestRuleFor(qid string) SpecialQuestRule {
+	switch qid {
+	case "1.1.3", "1.1.4", "1.1.6":
+		return SpecialQuestRule{IsNonLeisure: true, MinTeamSize: 1, MaxTeamSize: 1}
+	case "1.1.5":
+		return SpecialQuestRule{
+			IsNonLeisure:    true,
+			MinTeamSize:     1,
+			MaxTeamSize:     1,
+			AllowedHeroBIDs: []string{"rodimusprime_gs_mp09"},
+		}
+	case "1.1.7":
+		return SpecialQuestRule{IsNonLeisure: true, MinTeamSize: 1, MaxTeamSize: 5}
+	default:
+		return SpecialQuestRule{IsNonLeisure: false, MinTeamSize: 1, MaxTeamSize: 5}
+	}
+}
+
+// EnforceQuestTeam clamps/filters a team according to special quest rules (e.g. 1.1.5 Rodimus-only, 1.1.3/4/6 solo).
+func (e *Engine) EnforceQuestTeam(qid string, team []string) []string {
+	rule := e.SpecialQuestRuleFor(qid)
+	if len(rule.AllowedHeroBIDs) > 0 {
+		allowed := make(map[string]bool, len(rule.AllowedHeroBIDs))
+		for _, b := range rule.AllowedHeroBIDs {
+			allowed[b] = true
+		}
+		out := make([]string, 0, rule.MaxTeamSize)
+		for _, b := range team {
+			if allowed[b] {
+				out = append(out, b)
+			}
+		}
+		if len(out) == 0 {
+			out = append(out, rule.AllowedHeroBIDs[0])
+		}
+		if rule.MaxTeamSize > 0 && len(out) > rule.MaxTeamSize {
+			out = out[:rule.MaxTeamSize]
+		}
+		return out
+	}
+	res := e.ResolveTeam(team)
+	if rule.MaxTeamSize > 0 && len(res) > rule.MaxTeamSize {
+		return res[:rule.MaxTeamSize]
+	}
+	return res
+}
+
+// BuildActiveTeamMap builds a single activeTeams entry for quest-detail / updates payloads.
+func (e *Engine) BuildActiveTeamMap(aid string, bids []string, st *store.Store) map[string]any {
+	progress := st.LoadAllHeroProgress()
+	heroMap := make(map[string]any, len(bids))
+	for _, bid := range bids {
+		heroMap[bid] = e.BuildSavedHeroEntry(bid, progress)
+	}
+	return map[string]any{
+		"aid":    aid,
+		"type":   "PvE",
+		"modes":  []string{"PvE"},
+		"heroes": heroMap,
+		"expire": 0,
+	}
+}
+
 func (e *Engine) BuildImportedStorySummary(qid, setID string) map[string]any {
-	cs := e.CompiledStories[qid]
+	cs, _ := e.StoryAt(qid)
+	if cs == nil {
+		cs = &CompiledStory{Dialogue: map[string]any{}}
+	}
 	if setID == "" {
 		setID = "custom_story_act1"
 	}
@@ -428,7 +757,8 @@ func (e *Engine) BuildImportedStorySummary(qid, setID string) map[string]any {
 		cat = "Event"
 	}
 	terrain := e.QuestTerrainFor(qid)
-	return map[string]any{
+	rule := e.SpecialQuestRuleFor(qid)
+	summary := map[string]any{
 		"id":                qid,
 		"setId":             setID,
 		"hash":              "custom-story-h1",
@@ -437,7 +767,7 @@ func (e *Engine) BuildImportedStorySummary(qid, setID string) map[string]any {
 		"mission":           mission,
 		"missionIndex":      mission,
 		"index":             mission,
-		"teamSizeMax":       5,
+		"teamSizeMax":       rule.MaxTeamSize,
 		"friendlyName":      name,
 		"description":       cs.Meta.Description,
 		"category":          cat,
@@ -450,13 +780,36 @@ func (e *Engine) BuildImportedStorySummary(qid, setID string) map[string]any {
 		"image":             cs.Meta.PortraitImage,
 		"theme":             terrain.Theme,
 		"todIndex":          terrain.TOD,
+		"isLeisure":         !rule.IsNonLeisure,
 		"completionRewards": e.buildCompletionRewards(qid),
 		"dialogueTable":     cs.Dialogue,
 	}
+	if rule.IsNonLeisure {
+		summary["minTeamSize"] = rule.MinTeamSize
+		summary["maxTeamSize"] = rule.MaxTeamSize
+		summary["teamSizeMin"] = rule.MinTeamSize
+		summary["teamSettings"] = map[string]any{
+			"v":           1,
+			"minTeamSize": rule.MinTeamSize,
+			"maxTeamSize": rule.MaxTeamSize,
+			"teamSizeMin": rule.MinTeamSize,
+			"teamSizeMax": rule.MaxTeamSize,
+			"presetTeam":  false,
+		}
+		if len(rule.AllowedHeroBIDs) > 0 {
+			summary["restrictions"] = []map[string]any{
+				{"type": "blueprint", "allowed": rule.AllowedHeroBIDs},
+			}
+		}
+	}
+	return summary
 }
 
 func (e *Engine) BuildImportedStoryMap(qid string, enemyHPs map[string]float64) map[string]any {
-	cs := e.CompiledStories[qid]
+	cs, _ := e.StoryAt(qid)
+	if cs == nil {
+		cs = &CompiledStory{Dialogue: map[string]any{}}
+	}
 	dim := cs.Board.Dim
 	if dim == 0 {
 		dim = 5
@@ -672,7 +1025,12 @@ func (e *Engine) BuildActivePvEQuestReply(st *store.Store) (map[string]any, bool
 	if pos == nil {
 		return map[string]any{}, true
 	}
-	cs, ok := e.CompiledStories[qid]
+	if e.IsMuseum && qid == "1.1.1" {
+		if saved := st.LoadMuseumArrivalEnemies(); len(saved) == 6 {
+			e.ApplyMuseumArrivalEnemies(saved)
+		}
+	}
+	cs, ok := e.StoryAt(qid)
 	if !ok {
 		// Non-compiled legacy quest: return empty quickly or fallback.
 		return map[string]any{}, true

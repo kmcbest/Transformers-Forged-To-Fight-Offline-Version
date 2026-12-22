@@ -288,6 +288,48 @@ func (s *Store) GetSavedRaidTeam(defaultTeam []string) []string {
 	return res
 }
 
+// LoadMuseumArrivalEnemies returns the persisted 6 randomized enemy BIDs for Museum 1.1.1.
+func (s *Store) LoadMuseumArrivalEnemies() []string {
+	return s.readTeamFile(".fakeserver-arrival-enemies")
+}
+
+// SaveMuseumArrivalEnemies persists (or clears when empty) the 6 randomized enemy BIDs for Museum 1.1.1.
+func (s *Store) SaveMuseumArrivalEnemies(bids []string) error {
+	p := s.path(".fakeserver-arrival-enemies")
+	if len(bids) == 0 {
+		err := os.Remove(p)
+		if os.IsNotExist(err) {
+			return nil
+		}
+		return err
+	}
+	if err := os.MkdirAll(s.Dir, 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(p, []byte(strings.Join(bids, ",")+"\n"), 0o644)
+}
+
+// LoadCustomArenaOpponents returns the player-selected enemy BIDs (up to 3) for custom_arena.
+func (s *Store) LoadCustomArenaOpponents() []string {
+	return s.readTeamFile(".fakeserver-custom-arena")
+}
+
+// SaveCustomArenaOpponents persists (or clears when empty) the enemy BIDs for custom_arena.
+func (s *Store) SaveCustomArenaOpponents(bids []string) error {
+	p := s.path(".fakeserver-custom-arena")
+	if len(bids) == 0 {
+		err := os.Remove(p)
+		if os.IsNotExist(err) {
+			return nil
+		}
+		return err
+	}
+	if err := os.MkdirAll(s.Dir, 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(p, []byte(strings.Join(bids, ",")+"\n"), 0o644)
+}
+
 func (s *Store) SaveHeroProgress(bid string, rank, level, xp, sigLvl int) error {
 	if sigLvl < 0 {
 		sigLvl = 0

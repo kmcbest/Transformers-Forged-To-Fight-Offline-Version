@@ -193,6 +193,8 @@ public static class TftfMuseumHacks
 
     public static int ResolveSpecialLevel(PlayerController pc, int nativeHighest)
     {
+        if (pc != null && pc.Id == 0 && UnitySkillBridge.IsFembotsNoSpecialActive())
+            return 0;
         if (nativeHighest <= 0 || pc == null || pc.Id != 0 || !IsMuseumActive)
             return nativeHighest;
         if (_forcedSpecialLevel > 0)

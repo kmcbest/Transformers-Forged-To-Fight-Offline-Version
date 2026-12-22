@@ -43,7 +43,7 @@ public static class TftfNetGlue
     // against it. True: handled here (the result handler is called later).
     public static bool InterceptFightData(string scene, EB.Action<FightData, string> resultHandler)
     {
-        if (_inner) return false;
+        if (_inner || TftfArenaOnline.IsCustomArenaMode) return false;
         if (!TftfNet.Connected)
         {
             // a match started before an opponent was found is against the AI; pairing now would start mid-match
