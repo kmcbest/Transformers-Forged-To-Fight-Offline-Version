@@ -2253,6 +2253,18 @@ def apply(assets: Path):
                "\t\t\t\tfor (int num = array.Length; i < num; i++)\n\t\t\t\t{\n\t\t\t\t\tarray[i].color = LoadingScreenConfig.BeforePresentationReadyColor;\n\t\t\t\t}\n\t\t\t}\n\t\t}",
                "\t\t\t\tfor (int num = array.Length; i < num; i++)\n\t\t\t\t{\n\t\t\t\t\tarray[i].color = Color.black;\n\t\t\t\t\tarray[i].width = 8192;\n\t\t\t\t\tarray[i].height = 4096;\n\t\t\t\t}\n\t\t\t}\n\t\t}",
                "P_WIDESCREEN_FUSE_LOADING_BACKING expand BeforePresentationReady to full black widescreen")
+    replace_in(main, "CharacterFilterSortPanelSplit.cs",
+               "\tpublic bool IsTooltipButtonEnabled()\n\t{\n\t\treturn _tooltipButton.SafeIsActive();\n\t}\n\n\tpublic void SetTooltipButtonEnabled(bool enabled)\n\t{\n\t\t_tooltipButton.SafeSetEnabled(enabled);\n\t}",
+               "\tpublic bool IsTooltipButtonEnabled()\n\t{\n\t\treturn _tooltipButton != null && _tooltipButton.SafeIsActive();\n\t}\n\n\tpublic void SetTooltipButtonEnabled(bool enabled)\n\t{\n\t\tif (_tooltipButton != null)\n\t\t{\n\t\t\t_tooltipButton.SafeSetEnabled(enabled);\n\t\t}\n\t}",
+               "P_FILTER_SORT_BTN_NULL_GUARD guard _tooltipButton enable helpers")
+    replace_in(main, "CharacterFilterSortPanelSplit.cs",
+               "\tprivate void Show()\n\t{\n\t\tFilterSortToolTip.FilterSortToolTipConfig filterSortToolTipConfig = new FilterSortToolTip.FilterSortToolTipConfig();",
+               "\tprivate void Show()\n\t{\n\t\tif (_tooltipButton == null)\n\t\t{\n\t\t\t_tooltipButton = GetComponentInChildren<TFormInputHandler>(includeInactive: true);\n\t\t}\n\t\tif (_tooltipButton == null)\n\t\t{\n\t\t\treturn;\n\t\t}\n\t\tFilterSortToolTip.FilterSortToolTipConfig filterSortToolTipConfig = new FilterSortToolTip.FilterSortToolTipConfig();",
+               "P_FILTER_SORT_SHOW_NULL_GUARD guard _tooltipButton in Show")
+    replace_in(main, "CharacterFilterSortPanelSplit.cs",
+               "\tprivate void InternalConfigure()\n\t{\n\t\tif (_config == null)\n\t\t{\n\t\t\treturn;\n\t\t}\n\t\t_tooltipButton.SetOnClickEvent(SafeAction.Wrap<GameObject>(this, delegate",
+               "\tprivate void InternalConfigure()\n\t{\n\t\tif (_config == null)\n\t\t{\n\t\t\treturn;\n\t\t}\n\t\tif (_tooltipButton == null)\n\t\t{\n\t\t\t_tooltipButton = GetComponentInChildren<TFormInputHandler>(includeInactive: true);\n\t\t}\n\t\tif (_tooltipButton == null)\n\t\t{\n\t\t\tisReady = true;\n\t\t\treturn;\n\t\t}\n\t\t_tooltipButton.SetOnClickEvent(SafeAction.Wrap<GameObject>(this, delegate",
+               "P_FILTER_SORT_INIT_NULL_GUARD guard _tooltipButton in InternalConfigure")
     if os.environ.get("TFTF_VR") == "1":
         vr(fp, main)
     log_driven(assets.parent)
