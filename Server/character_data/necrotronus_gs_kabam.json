@@ -1,0 +1,297 @@
+{
+  "bot_id": "necrotronus_gs_kabam",
+  "name_zh": "亡灵天尊",
+  "name_en": "Necrotronus",
+  "faction": "decepticon",
+  "class": "warr",
+  "signature": {
+    "title_zh": "愤怒",
+    "title_en": "Outrage",
+    "desc_zh": "泰坦充能最大值提升为40。当势不可挡的力量激活时，暴击伤害增加80.3%",
+    "pua_icon": "E906",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "起起落落",
+      "name_en": "Fall and Rise Again",
+      "desc_zh": "60%概率得到30%的能量功率增益，持续6秒\n技能命中消耗10层泰坦充能",
+      "pua_icon": "E606",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "能量功率",
+          "title_en": "Power Rate",
+          "desc_zh": "60%概率得到30%的能量功率增益，持续6秒\n技能命中消耗10层泰坦充能",
+          "pua_icon": "E606"
+        }
+      ],
+      "flavor_zh": "待补全技能风味描述",
+      "flavor_en": ""
+    },
+    "sp2": {
+      "name_zh": "两种看法",
+      "name_en": "Two Minds",
+      "desc_zh": "65%的概率得到20%的暴击几率增益，持续12秒\n技能命中消耗15层泰坦充能",
+      "pua_icon": "E40D",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "暴击几率",
+          "title_en": "Crit Rate",
+          "desc_zh": "65%的概率得到20%的暴击几率增益，持续12秒\n技能命中消耗15层泰坦充能",
+          "pua_icon": "E40D"
+        }
+      ],
+      "flavor_zh": "待补全技能风味描述",
+      "flavor_en": ""
+    },
+    "sp3": {
+      "name_zh": "时间的主人",
+      "name_en": "Master of Timelines",
+      "desc_zh": "85%概率施加流血，造成攻击力40%的伤害，持续7秒。\n技能命中消耗20层泰坦充能",
+      "pua_icon": "E401",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "流血",
+          "title_en": "Bleed",
+          "desc_zh": "85%概率施加流血，造成攻击力40%的伤害，持续7秒。\n技能命中消耗20层泰坦充能",
+          "pua_icon": "E401"
+        }
+      ],
+      "flavor_zh": "待补全技能风味描述",
+      "flavor_en": ""
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "势不可当的力量",
+      "title_en": "Overwhelming Power",
+      "desc_zh": "降低格挡精通，并降低对近战攻击的防御力。",
+      "pua_icon": "E91A",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "能量功率下降",
+      "title_en": "Power Rate Debuff",
+      "desc_zh": "减少对手获取能量的能力。",
+      "pua_icon": "E607",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "流血",
+      "title_en": "Bleed",
+      "desc_zh": "流失的能量晶体会持续造成直接伤害。",
+      "pua_icon": "E401",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "流血",
+      "title_en": "Bleed",
+      "desc_zh": "进入势不可挡的力量模式后，所有攻击100%概率施加流血，造成攻击力25%的伤害，持续6秒。流血不可叠加，如果对方正在流血，则刷新倒计时。",
+      "pua_icon": "0xe401",
+      "category": "passive",
+      "ui_trigger": "流血",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "能量功率减益",
+      "title_en": "Power Rate Debuff",
+      "desc_zh": "当对手比自己能量更多时，对手能量功率降低30%",
+      "pua_icon": "E606",
+      "category": "passive",
+      "ui_trigger": "能量功率减益",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "泰坦充能",
+      "title_en": "Titan Charge",
+      "desc_zh": "所有攻击命中时，获得1层泰坦充能\n每层泰坦充能增加1.5%的攻击力",
+      "pua_icon": "E91A",
+      "category": "passive",
+      "ui_trigger": "泰坦充能",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "势不可挡的力量",
+      "title_en": "Overwhelming Power",
+      "desc_zh": "当泰坦充能达到20层时，进入势不可挡的力量模式\n进入此状态时，自身受到的近战伤害放大30%",
+      "pua_icon": "E91A",
+      "category": "passive",
+      "ui_trigger": "势不可挡的力量",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "不可阻挡",
+      "title_en": "Unstoppable",
+      "desc_zh": "对方发动特殊技时，我方有30%的概率获得不可阻挡增益，持续0.95秒",
+      "pua_icon": "0xe915",
+      "category": "passive",
+      "ui_trigger": "不可阻挡",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "暴击几率",
+      "title_en": "Crit Rate",
+      "desc_zh": "重击命中时，每个泰坦充能增加1%的的暴击几率",
+      "pua_icon": "0xe40d",
+      "category": "passive",
+      "ui_trigger": "暴击几率",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "规避克制",
+      "title_en": "Anti Evade",
+      "desc_zh": "近战攻击降低对手20%的规避几率",
+      "pua_icon": "",
+      "category": "passive",
+      "ui_trigger": "规避克制",
+      "show_on_main_screen": false
+    }
+  ],
+  "abilities": [
+    {
+      "title_zh": "势不可当的力量",
+      "title_en": "Overwhelming Power",
+      "desc_zh": "降低格挡精通，并降低对近战攻击的防御力。",
+      "pua_icon": "E91A",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "能量功率下降",
+      "title_en": "Power Rate Debuff",
+      "desc_zh": "减少对手获取能量的能力。",
+      "pua_icon": "E607",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "流血",
+      "title_en": "Bleed",
+      "desc_zh": "流失的能量晶体会持续造成直接伤害。",
+      "pua_icon": "E401",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "流血",
+      "title_en": "Bleed",
+      "desc_zh": "进入势不可挡的力量模式后，所有攻击100%概率施加流血，造成攻击力25%的伤害，持续6秒。流血不可叠加，如果对方正在流血，则刷新倒计时。",
+      "pua_icon": "0xe401",
+      "category": "passive",
+      "ui_trigger": "流血",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "能量功率减益",
+      "title_en": "Power Rate Debuff",
+      "desc_zh": "当对手比自己能量更多时，对手能量功率降低30%",
+      "pua_icon": "E606",
+      "category": "passive",
+      "ui_trigger": "能量功率减益",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "泰坦充能",
+      "title_en": "Titan Charge",
+      "desc_zh": "所有攻击命中时，获得1层泰坦充能\n每层泰坦充能增加1.5%的攻击力",
+      "pua_icon": "E91A",
+      "category": "passive",
+      "ui_trigger": "泰坦充能",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "势不可挡的力量",
+      "title_en": "Overwhelming Power",
+      "desc_zh": "当泰坦充能达到20层时，进入势不可挡的力量模式\n进入此状态时，自身受到的近战伤害放大30%",
+      "pua_icon": "E91A",
+      "category": "passive",
+      "ui_trigger": "势不可挡的力量",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "不可阻挡",
+      "title_en": "Unstoppable",
+      "desc_zh": "对方发动特殊技时，我方有30%的概率获得不可阻挡增益，持续0.95秒",
+      "pua_icon": "0xe915",
+      "category": "passive",
+      "ui_trigger": "不可阻挡",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "暴击几率",
+      "title_en": "Crit Rate",
+      "desc_zh": "重击命中时，每个泰坦充能增加1%的的暴击几率",
+      "pua_icon": "0xe40d",
+      "category": "passive",
+      "ui_trigger": "暴击几率",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "规避克制",
+      "title_en": "Anti Evade",
+      "desc_zh": "近战攻击降低对手20%的规避几率",
+      "pua_icon": "",
+      "category": "passive",
+      "ui_trigger": "规避克制",
+      "show_on_main_screen": false
+    }
+  ],
+  "synergies": [
+    {
+      "title_zh": "",
+      "title_en": "",
+      "desc_zh": "渴望 - 威震天 - 使用 {{var_12}}~{{var_13}} 泰坦冲锋开始战斗。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    },
+    {
+      "title_zh": "",
+      "title_en": "",
+      "desc_zh": "消耗的力量 - 威震天 - +{{var_14}}~{{var_15}} 当威震天拥有比对手更多的力量时的暴击率。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    },
+    {
+      "title_zh": "",
+      "title_en": "",
+      "desc_zh": "门徒 - Nemesis Prime、Bludgeon - 当你的机器人的力量低于对手时，+{{var_16}}~{{var_17}} 力量增益。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    },
+    {
+      "title_zh": "",
+      "title_en": "",
+      "desc_zh": "Cityspeaker - Windblade - +{{var_18}}~{{var_19}} 剑攻击带来的力量增益。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    },
+    {
+      "title_zh": "",
+      "title_en": "",
+      "desc_zh": "泰坦猎人 - 雷霆、黄蜂 - +{{var_20}}~{{var_21}} 穿甲。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    },
+    {
+      "title_zh": "领袖威仪 (5星)",
+      "title_en": "Leadership (5 Star)",
+      "desc_zh": "作为领导者的灯塔，所有较低级别的队友都获得+{{var_22}}暴击率。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    }
+  ]
+}

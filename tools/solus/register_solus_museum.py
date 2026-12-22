@@ -151,9 +151,12 @@ def update_ui_profiles_and_strings(up_data: dict):
         ("ID_SOLUS_GS_NAME_SHORT", "赛天骄"),
         ("ID_BOT_NAME_SOLUS_GS", "赛天骄"),
         ("ID_BOT_DESC_SOLUS_GS", up_data.get("desc_zh", "")),
-        ("ID_SP1_SOLUS_GS", up_data.get("sp1_name_zh", "星辰锻击")),
-        ("ID_SP2_SOLUS_GS", up_data.get("sp2_name_zh", "符文烙印")),
-        ("ID_SP3_SOLUS_GS", up_data.get("sp3_name_zh", "归源裁决")),
+        ("ID_SPECIAL_ATTACK_SOLUS_0", up_data.get("sp1_name_zh", "星辰锻击")),
+        ("ID_SPECIAL_ATTACK_SOLUS_1", up_data.get("sp2_name_zh", "符文烙印")),
+        ("ID_SPECIAL_ATTACK_SOLUS_2", up_data.get("sp3_name_zh", "归源裁决")),
+        ("ID_SPECIAL_ATTACK_SOLUS_GS_0", up_data.get("sp1_name_zh", "星辰锻击")),
+        ("ID_SPECIAL_ATTACK_SOLUS_GS_1", up_data.get("sp2_name_zh", "符文烙印")),
+        ("ID_SPECIAL_ATTACK_SOLUS_GS_2", up_data.get("sp3_name_zh", "归源裁决")),
     ]
     added = 0
     for k, v in new_pairs:
@@ -176,6 +179,8 @@ def update_museum_login_data():
         for rk, rv in h_entry.items():
             if isinstance(rv, dict):
                 rv["id"] = BOT_ID
+                rv["sig_mods"] = []
+                rv["stat_mods"] = []
         res["heroes"][BOT_ID] = h_entry
 
     # 2. blueprints

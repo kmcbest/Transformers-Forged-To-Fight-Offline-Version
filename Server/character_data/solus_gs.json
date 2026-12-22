@@ -1,0 +1,296 @@
+{
+  "bot_id": "solus_gs",
+  "name_zh": "赛天骄",
+  "name_en": "Solus Prime",
+  "faction": "autobot",
+  "class": "tech",
+  "signature": {
+    "title_zh": "天元印记",
+    "title_en": "Prime's Sigil",
+    "desc_zh": "赛天骄施加的所有符文属于专属印记，不受阻止减益效果（如顺从遗迹）和强度削弱的影响，不可被净化或驱散。\n生命值降至25%以下且对手身上存在任意一种符文时，赛天骄受到的所有持续伤害效果（DOT）转为生命修复，持续到对手身上所有符文被解除为止；若赛天骄处于修复阻止状态，则无法触发修复。",
+    "pua_icon": "E503",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "星辰锻击",
+      "name_en": "Forge Strike",
+      "desc_zh": "最后一击命中时施加震击，造成攻击力60%的能量伤害，持续6秒，并同步触发每秒扣除对手最大能量0.87%的能量流失。",
+      "pua_icon": "E914",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "震击",
+          "title_en": "Shock",
+          "desc_zh": "最后一击命中时施加震击，造成攻击力60%的能量伤害，持续6秒，并同步触发每秒扣除对手最大能量0.87%的能量流失。",
+          "pua_icon": "E914"
+        },
+        {
+          "title_zh": "净化",
+          "title_en": "Purify",
+          "desc_zh": "立即净化赛天骄自身所有燃烧效果。",
+          "pua_icon": "E602"
+        }
+      ],
+      "flavor_zh": "待补全技能风味描述",
+      "flavor_en": ""
+    },
+    "sp2": {
+      "name_zh": "符文烙印",
+      "name_en": "Runic Brand",
+      "desc_zh": "最后一击暴击率提升90%。",
+      "pua_icon": "E40D",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "暴击几率",
+          "title_en": "Crit Rate",
+          "desc_zh": "最后一击暴击率提升90%。",
+          "pua_icon": "E40D"
+        },
+        {
+          "title_zh": "能量锁定",
+          "title_en": "Power Lock",
+          "desc_zh": "最后一击命中时施加能量锁定，阻止对手获取任何能量，持续6秒。",
+          "pua_icon": "E523"
+        }
+      ],
+      "flavor_zh": "待补全技能风味描述",
+      "flavor_en": ""
+    },
+    "sp3": {
+      "name_zh": "归源裁决",
+      "name_en": "Return to the Well",
+      "desc_zh": "技能结束后获得3个能量晶体护盾（紫色图标）。",
+      "pua_icon": "E515",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "能量晶体护盾",
+          "title_en": "Energon Shield",
+          "desc_zh": "技能结束后获得3个能量晶体护盾（紫色图标）。",
+          "pua_icon": "E515"
+        },
+        {
+          "title_zh": "夜莺符文",
+          "title_en": "Nightbird Rune",
+          "desc_zh": "技能结束后对对手施加夜莺符文：对手生命值低于10%时被赛天骄任意特殊技命中则立即触发秒杀。",
+          "pua_icon": "E901"
+        }
+      ],
+      "flavor_zh": "待补全技能风味描述",
+      "flavor_en": ""
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "符文",
+      "title_en": "Rune",
+      "desc_zh": "通过特定普通攻击序列刻印的专属印记，用于压制对手核心能力。",
+      "pua_icon": "E901"
+    },
+    {
+      "title_zh": "护盾",
+      "title_en": "Shield",
+      "desc_zh": "展开力场吸收或限制来袭伤害。",
+      "pua_icon": "E515"
+    },
+    {
+      "title_zh": "震击",
+      "title_en": "Shock",
+      "desc_zh": "持续造成电磁能量伤害。",
+      "pua_icon": "E914"
+    },
+    {
+      "title_zh": "能量流失",
+      "title_en": "Power Leak",
+      "desc_zh": "随时间推移持续扣减对手一定比例的能量槽。",
+      "pua_icon": "E607"
+    },
+    {
+      "title_zh": "能量锁定",
+      "title_en": "Power Lock",
+      "desc_zh": "临时阻止目标从攻击或被动机制中获取任何能量。",
+      "pua_icon": "E523"
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "永夜符文",
+      "title_en": "Eternal Night Rune",
+      "desc_zh": "连续命中M1-L1-L2-M2后施加：禁止对手回血、修复、不朽遗迹与复活。持续生效，直到赛天骄被特殊技击中为止。",
+      "pua_icon": "E901",
+      "ui_trigger": "永夜符文"
+    },
+    {
+      "title_zh": "流芳符文",
+      "title_en": "Flowing Legacy Rune",
+      "desc_zh": "连续命中M1-L1-L2-L3-L4后触发：将一个减伤护盾（蓝色图标）转化为能量晶体护盾（紫色图标）；护盾起效时首次被攻击后进入3秒倒计时，期间被攻击时不扣血反而加血（每次回血不超过赛天骄攻击力的200%）；倒计时结束后抗性降低50%，持续6秒。这6秒结束后才能再次使用流芳符文。",
+      "pua_icon": "E515",
+      "ui_trigger": "流芳符文"
+    },
+    {
+      "title_zh": "防爆符文",
+      "title_en": "Anti-Crit Rune",
+      "desc_zh": "远程连击第一发（R1）命中后0.5秒内立即接上M1-L1（即R1-M1-L1序列，不能命中两发远程）后施加：禁止对手触发暴击。持续生效，直到赛天骄被特殊技击中为止。",
+      "pua_icon": "E912",
+      "ui_trigger": "防爆符文"
+    },
+    {
+      "title_zh": "禁断符文",
+      "title_en": "Forbidden Rune",
+      "desc_zh": "连续命中L1-M1-L2-M2后触发：如果对手有三格能量，锁定对手特殊攻击3一次（满三格能量时对手改为可释放特殊攻击2），对手使用特殊攻击2后解除。一回合只能使用一次。",
+      "pua_icon": "E523",
+      "ui_trigger": "禁断符文"
+    },
+    {
+      "title_zh": "夜莺符文",
+      "title_en": "Nightingale Rune",
+      "desc_zh": "连续命中三次远程攻击（R1-R2-R3）后施加：对手生命值低于10%时被赛天骄任意特殊技命中则立即触发秒杀。",
+      "pua_icon": "E901",
+      "ui_trigger": "夜莺符文"
+    },
+    {
+      "title_zh": "火种源庇护",
+      "title_en": "Allspark Ward",
+      "desc_zh": "赛天骄免疫黑暗燃烧伤害。\n闪避对手近战攻击时，获得一个减伤护盾（蓝色图标），最多叠加3层，将一次攻击造成的伤害上限限制为对手攻击力的80%。被近战攻击命中一次消耗一个护盾。",
+      "pua_icon": "E515",
+      "ui_trigger": "火种源庇护"
+    },
+    {
+      "title_zh": "震击与能量流失",
+      "title_en": "Shock & Power Leak",
+      "desc_zh": "远程攻击暴击时施加震击，造成攻击力45%的能量伤害，持续5秒。// 数值占位，待GUI微调\n赛天骄施加任何震击的同时触发能量流失，每秒扣除对手最大能量的0.87%。",
+      "pua_icon": "E914",
+      "ui_trigger": "震击与能量流失"
+    }
+  ],
+  "synergies": [
+    {
+      "title_zh": "宿命之敌",
+      "title_en": "Fated Nemesis",
+      "desc_zh": "对抗震天尊时，赛天骄攻击评分提升10%~20%。// 协同占位，待GUI微调",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "megatronus_gs_kabam"
+      ]
+    },
+    {
+      "title_zh": "领袖威仪 (5星)",
+      "title_en": "Leadership (5 Star)",
+      "desc_zh": "团队所有低星级队员获得+10%能量功率。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    }
+  ],
+  "abilities": [
+    {
+      "title_zh": "符文",
+      "title_en": "Rune",
+      "desc_zh": "通过特定普通攻击序列刻印的专属印记，用于压制对手核心能力。",
+      "pua_icon": "E901",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "护盾",
+      "title_en": "Shield",
+      "desc_zh": "展开力场吸收或限制来袭伤害。",
+      "pua_icon": "E515",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "震击",
+      "title_en": "Shock",
+      "desc_zh": "持续造成电磁能量伤害。",
+      "pua_icon": "E914",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "能量流失",
+      "title_en": "Power Leak",
+      "desc_zh": "随时间推移持续扣减对手一定比例的能量槽。",
+      "pua_icon": "E607",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "能量锁定",
+      "title_en": "Power Lock",
+      "desc_zh": "临时阻止目标从攻击或被动机制中获取任何能量。",
+      "pua_icon": "E523",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "永夜符文",
+      "title_en": "Eternal Night Rune",
+      "desc_zh": "连续命中M1-L1-L2-M2后施加：禁止对手回血、修复、不朽遗迹与复活。持续生效，直到赛天骄被特殊技击中为止。",
+      "pua_icon": "E901",
+      "category": "passive",
+      "ui_trigger": "永夜符文",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "流芳符文",
+      "title_en": "Flowing Legacy Rune",
+      "desc_zh": "连续命中M1-L1-L2-L3-L4后触发：将一个减伤护盾（蓝色图标）转化为能量晶体护盾（紫色图标）；护盾起效时首次被攻击后进入3秒倒计时，期间被攻击时不扣血反而加血（每次回血不超过赛天骄攻击力的200%）；倒计时结束后抗性降低50%，持续6秒。这6秒结束后才能再次使用流芳符文。",
+      "pua_icon": "E515",
+      "category": "passive",
+      "ui_trigger": "流芳符文",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "防爆符文",
+      "title_en": "Anti-Crit Rune",
+      "desc_zh": "远程连击第一发（R1）命中后0.5秒内立即接上M1-L1（即R1-M1-L1序列，不能命中两发远程）后施加：禁止对手触发暴击。持续生效，直到赛天骄被特殊技击中为止。",
+      "pua_icon": "E912",
+      "category": "passive",
+      "ui_trigger": "防爆符文",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "禁断符文",
+      "title_en": "Forbidden Rune",
+      "desc_zh": "连续命中L1-M1-L2-M2后触发：如果对手有三格能量，锁定对手特殊攻击3一次（满三格能量时对手改为可释放特殊攻击2），对手使用特殊攻击2后解除。一回合只能使用一次。",
+      "pua_icon": "E523",
+      "category": "passive",
+      "ui_trigger": "禁断符文",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "夜莺符文",
+      "title_en": "Nightingale Rune",
+      "desc_zh": "连续命中三次远程攻击（R1-R2-R3）后施加：对手生命值低于10%时被赛天骄任意特殊技命中则立即触发秒杀。",
+      "pua_icon": "E901",
+      "category": "passive",
+      "ui_trigger": "夜莺符文",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "火种源庇护",
+      "title_en": "Allspark Ward",
+      "desc_zh": "赛天骄免疫黑暗燃烧伤害。\n闪避对手近战攻击时，获得一个减伤护盾（蓝色图标），最多叠加3层，将一次攻击造成的伤害上限限制为对手攻击力的80%。被近战攻击命中一次消耗一个护盾。",
+      "pua_icon": "E515",
+      "category": "passive",
+      "ui_trigger": "火种源庇护",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "震击与能量流失",
+      "title_en": "Shock & Power Leak",
+      "desc_zh": "远程攻击暴击时施加震击，造成攻击力45%的能量伤害，持续5秒。// 数值占位，待GUI微调\n赛天骄施加任何震击的同时触发能量流失，每秒扣除对手最大能量的0.87%。",
+      "pua_icon": "E914",
+      "category": "passive",
+      "ui_trigger": "震击与能量流失",
+      "show_on_main_screen": false
+    }
+  ]
+}

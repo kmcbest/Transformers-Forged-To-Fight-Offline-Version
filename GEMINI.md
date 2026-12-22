@@ -91,3 +91,13 @@ python tools/test_stage4_standalone.py
    - 后台编译长任务严禁频繁定时轮询，静默等待任务结束通知即可。
 10. **靶场剧本编写与战斗表现避坑规范**：
    - 详见 `docs/SOLUS_AND_AUTOTEST_LESSONS.md`（涵盖：场景防混搭、极限闪避 `OnDodgeEnter`+`OnOpponentAttackStart` 双序对齐、60fps GUI vs 200fps 无头连招甜区、`FilterDamage` 归零屏蔽假红/白字、抗性减伤防 JSON+C# 双重叠乘、以及 `UnityPy` `_m_target_platform` 校验）。
+11. **六大职业官方标准中文译名（严禁写错）**：
+   - **`Scout` (`scou`) → 侦查**（严禁写成“侦察”）
+   - **`Warrior` (`warr`) → 战士**（严禁写成“勇士”）
+   - **`Brawler` (`braw`) → 斗士**（严禁写成“格斗”）
+   - **`Tactician` (`tact`) → 战术**
+   - **`Demolitions` (`demo`) → 爆破**
+   - **`Tech` (`tech`) → 科技**
+12. **特殊攻击一句话风味描述独立字段规范**：
+   - 特殊攻击（`sp1`/`sp2`/`sp3`）弹窗招式名下方的一句话风味描述**独立存放在数据库 `characters` 表的 `sp1_desc_zh` / `sp1_desc_en`、`sp2_desc_zh` / `sp2_desc_en`、`sp3_desc_zh` / `sp3_desc_en` 字段**（以及 `character_data/*.json` 的 `special_attacks.sp{1,2,3}.flavor_{zh,en}`），与 `character_abilities` 下的具体效果条目完全解耦。
+   - 严禁再把风味描述用 `[[...]]` 塞进第 1 条效果里，也严禁把概率/持续时间等参数行写进 `sp{1,2,3}_desc_{zh,en}`。

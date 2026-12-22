@@ -3751,6 +3751,7 @@ static class Program
         TestOptimusSgSkill();
         TestStrongarmSkill();
         TestSolusPrimeSkill();
+        TestSharkticonSkills();
         Console.WriteLine(string.Format("\nSummary: {0} passed, {1} failed", _passed, _failed));
         Environment.Exit(_failed == 0 ? 0 : 1);
     }
@@ -4533,5 +4534,140 @@ static class Program
         });
         Assert(!env.HasBuff(0, "solus_heavy_range_immune"),
             "SolusPrime: Heavy ranged penetration clears on heavy hit");
+    }
+
+    static void TestSharkticonSkills()
+    {
+        // 1. Brawler
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "sharkticon_gs_brawler";
+            env.BotIds[1] = "grimlock_gs_mp08";
+            disp.Bridge = env;
+            disp.ResetFight();
+            env.Rng.Enqueue(0.10f);
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f });
+            Assert(env.CountBuffs(0, "shark_braw_armor") == 1, "SharkBrawler: struck grants 1x armor buff");
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, IsLastHit = true, BaseDamage = 100f, ModifiedDamage = 100f });
+            Assert(env.HasBuff(1, "shark_braw_sp1_crit_debuff"), "SharkBrawler: SP1 last hit applies -40% crit debuff");
+            disp.NotifySpecialState(0, 2, true);
+            Assert(env.HasBuff(0, "shark_braw_sp2_unstoppable"), "SharkBrawler: SP2 enter grants unstoppable");
+        }
+        // 2. Demolition
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "sharkticon_gs_demolition";
+            env.BotIds[1] = "grimlock_gs_mp08";
+            env.Hp[0] = 400f;
+            disp.Bridge = env;
+            disp.ResetFight();
+            disp.Tick(1000);
+            Assert(env.HasBuff(0, "shark_demo_low_hp_sp_dmg"), "SharkDemo: <50% HP grants permanent +30% SP dmg");
+            env.Rng.Enqueue(0.50f);
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, HitIndex = 1, BaseDamage = 100f, ModifiedDamage = 100f });
+            Assert(env.StunSec[1] >= 2.4f && env.HasBuff(1, "shark_demo_sp1_stun"), "SharkDemo: SP1 hit 2 stuns 2.5s");
+            disp.NotifySpecialState(0, 2, true);
+            Assert(env.HasBuff(0, "shark_demo_sp2_ranged") && env.RangedDmgBonus[0] >= 0.39f && env.RangedSpeedBonus[0] >= 0.39f, "SharkDemo: SP2 enter grants +40% ranged dmg & speed");
+        }
+        // 3. Scout
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "sharkticon_gs_scout";
+            env.BotIds[1] = "grimlock_gs_mp08";
+            disp.Bridge = env;
+            disp.ResetFight();
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], IsHeavy = true, BaseDamage = 100f, ModifiedDamage = 100f });
+            env.TimeMs = 2100;
+            disp.Tick(2100);
+            bool ev;
+            bool handled = disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = true }, out ev);
+            Assert(handled && ev, "SharkScout: knockdown grants 100% melee+ranged evade");
+            disp.NotifySpecialState(0, 1, true);
+            Assert(Math.Abs(disp.GetCritChanceBonus(0, 16, 0, false) - 0.25f) < 0.01f, "SharkScout: SP1 grants +25% crit chance");
+            var sp2 = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, BaseDamage = 100f, ModifiedDamage = 100f };
+            disp.NotifyHitConnected(sp2);
+            Assert(sp2.ArmorPenetration >= 1.0f, "SharkScout: SP2 has 100% armor penetration");
+        }
+        // 4. Tactician + CombatDamageRules
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "sharkticon_gs_tactician";
+            env.BotIds[1] = "shockwave_gs";
+            disp.Bridge = env;
+            disp.ResetFight();
+            Assert(CombatDamageRules.IsEnergyHit(new SkillHitContext { AttackerBotId = "shockwave_gs", SpecialIndex = 1, HitIndex = 1 }), "CombatDamageRules: Shockwave SP1 hit 1 is energy");
+            Assert(CombatDamageRules.IsPhysicalHit(new SkillHitContext { AttackerBotId = "grimlock_gs_mp08", IsMelee = true }), "CombatDamageRules: Grimlock melee is physical");
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = "grimlock_gs_mp08", TargetBotId = env.BotIds[0], IsMelee = true, BaseDamage = 100f, ModifiedDamage = 100f });
+            Assert(env.CountBuffs(0, "shark_tact_phys_res") == 1, "SharkTact: physical hit adds 1 phys resistance");
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = "shockwave_gs", TargetBotId = env.BotIds[0], SpecialIndex = 1, HitIndex = 1, BaseDamage = 100f, ModifiedDamage = 100f });
+            Assert(env.CountBuffs(0, "shark_tact_ener_res") == 1 && env.CountBuffs(0, "shark_tact_phys_res") == 0, "SharkTact: energy hit adds ener res and removes 1 phys res");
+            env.Rng.Enqueue(0.50f);
+            disp.NotifySpecialState(0, 1, true);
+            Assert(env.HasBuff(0, "shark_tact_sp1_atk"), "SharkTact: SP1 enter grants +20% attack buff");
+            env.Rng.Enqueue(0.50f);
+            env.Rng.Enqueue(0.50f);
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, HitIndex = 0, BaseDamage = 100f, ModifiedDamage = 100f });
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, HitIndex = 1, BaseDamage = 100f, ModifiedDamage = 100f });
+            Assert(env.CountBuffs(1, "shark_tact_sp2_armor_break") == 2, "SharkTact: SP2 armor break stacks per hit");
+        }
+        // 5. Tech
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "sharkticon_gs_tech";
+            env.BotIds[1] = "grimlock_gs_mp08";
+            env.Mana[1] = 2.0f;
+            disp.Bridge = env;
+            disp.ResetFight();
+            disp.Tick(1000);
+            Assert(env.CountBuffs(0, "shark_tech_shield") == 6, "SharkTech: starts with 6 shields");
+            Assert(Math.Abs(disp.FilterDamage(0, 500f) - 80f) < 0.1f && env.CountBuffs(0, "shark_tech_shield") == 5, "SharkTech: shield caps hit to 8% max HP and consumes 1");
+            disp.NotifySpecialState(0, 2, true);
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, HitIndex = 0, BaseDamage = 100f, ModifiedDamage = 100f });
+            bool ub;
+            Assert(disp.CheckUnblockable(0, out ub) && ub, "SharkTech: SP2 hit 2 is unblockable");
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, IsLastHit = true, BaseDamage = 100f, ModifiedDamage = 100f });
+            Assert(Math.Abs(env.Mana[1] - 1.30f) < 0.01f && env.HasBuff(1, "shark_tech_sp1_power_burn"), "SharkTech: SP1 last hit burns 0.70 bar power without extra dmg");
+        }
+        // 6. Warrior
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "sharkticon_gs_warrior";
+            env.BotIds[1] = "grimlock_gs_mp08";
+            disp.Bridge = env;
+            disp.ResetFight();
+            env.Rng.Enqueue(0.10f);
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsMelee = true, IsCrit = true, BaseDamage = 100f, ModifiedDamage = 100f });
+            Assert(env.HasBuff(1, "shark_warr_crit_bleed"), "SharkWarrior: melee crit inflicts bleed");
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, HitIndex = 0, BaseDamage = 100f, ModifiedDamage = 100f });
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, HitIndex = 1, BaseDamage = 100f, ModifiedDamage = 100f });
+            Assert(env.CountBuffs(1, "shark_warr_sp1_bleed") == 2, "SharkWarrior: SP1 bleeds on every hit");
+            var sp2 = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, HitIndex = 0, BaseDamage = 100f, ModifiedDamage = 100f };
+            disp.NotifyHitConnected(sp2);
+            Assert(sp2.ArmorPenetration >= 1.0f && env.HasBuff(1, "shark_warr_sp2_bleed"), "SharkWarrior: SP2 pierces armor and bleeds on every hit");
+        }
+        // 7. S-1000
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "sharkticon_gs_kabam";
+            env.BotIds[1] = "sharkticon_gs_kabam";
+            disp.Bridge = env;
+            disp.ResetFight();
+            env.BuffDurations[1]["armor_up"] = 8.0f;
+            disp.NotifyBuffApplied(1, "armor_up");
+            Assert(env.CountBuffs(0, "shark_s1000_copy_armor") == 1 && Math.Abs(env.GetBuffDuration(0, "shark_s1000_copy_armor") - 8.0f) < 0.01f, "SharkS1000: copies opp armor with original duration");
+            disp.NotifyBuffApplied(1, "shark_s1000_copy_armor");
+            Assert(env.CountBuffs(0, "shark_s1000_copy_armor") == 1, "SharkS1000: ignores copied buff loop and caps 1 stack");
+            env.Hp[0] = 150f;
+            env.Rng.Enqueue(0.10f);
+            disp.Tick(1500);
+            Assert(env.CountBuffs(0, "shark_s1000_frenzy_armor") == 3 && env.CountBuffs(0, "shark_s1000_frenzy_fury") == 3, "SharkS1000: <=20% HP triggers Shark Frenzy once");
+        }
     }
 }

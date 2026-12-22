@@ -1,0 +1,231 @@
+{
+  "bot_id": "bludgeon_gs_rd20",
+  "name_zh": "雷震",
+  "name_en": "Bludgeon",
+  "faction": "decepticon",
+  "class": "warr",
+  "signature": {
+    "title_zh": "钢铠法",
+    "title_en": "Metallikato",
+    "desc_zh": "当雷震的近战攻击落空时，他摧毁对手的渴望变得更强，下一次暴击命中时增加250%暴击伤害。",
+    "pua_icon": "E404",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "剑之道",
+      "name_en": "Way of the Blade",
+      "desc_zh": "最后一击有50%的概率施加流血，造成攻击力50%的伤害，持续6秒",
+      "pua_icon": "E401",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "流血",
+          "title_en": "Bleed",
+          "desc_zh": "最后一击有50%的概率施加流血，造成攻击力50%的伤害，持续6秒",
+          "pua_icon": "E401"
+        }
+      ],
+      "flavor_zh": "雷震从一个隐蔽位置跳进甲板舱，并拔出了隐藏的利刃。",
+      "flavor_en": ""
+    },
+    "sp2": {
+      "name_zh": "畸变",
+      "name_en": "Aberrance",
+      "desc_zh": "最后一击命中时：64%的概率造成眩晕，持续2.5秒。",
+      "pua_icon": "0xe605",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "眩晕",
+          "title_en": "Stun",
+          "desc_zh": "最后一击命中时：64%的概率造成眩晕，持续2.5秒。",
+          "pua_icon": "0xe605"
+        }
+      ],
+      "flavor_zh": "那些畏惧面对钢铠法的人永远无法取胜。",
+      "flavor_en": ""
+    },
+    "sp3": {
+      "name_zh": "练习稠射击",
+      "name_en": "Target Practice",
+      "desc_zh": "最后一击90%的概率造成眩晕，持续3.5秒。",
+      "pua_icon": "0xe605",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "眩晕",
+          "title_en": "Stun",
+          "desc_zh": "最后一击90%的概率造成眩晕，持续3.5秒。",
+          "pua_icon": "0xe605"
+        }
+      ],
+      "flavor_zh": "塞伯坦最致命的一轮射击。拉！",
+      "flavor_en": ""
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "流血",
+      "title_en": "Bleed",
+      "desc_zh": "流失的能量晶体会持续造成直接伤害。",
+      "pua_icon": "E401",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "护甲增益",
+      "title_en": "Armor Buff",
+      "desc_zh": "临时提升装甲厚度，降低受到攻击的伤害。",
+      "pua_icon": "E517",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "眩晕",
+      "title_en": "Stun",
+      "desc_zh": "临时阻止目标采取任何行动。",
+      "pua_icon": "E605",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "暴击流血",
+      "title_en": "Bleed on Crit",
+      "desc_zh": "暴击时有25%的概率触发流血，在5秒内造成攻击力120%的伤害。如果是特殊技中的剑刃暴击，概率+60%",
+      "pua_icon": "0xe401",
+      "category": "passive",
+      "ui_trigger": "暴击流血",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "护甲增益",
+      "title_en": "Armor Buff",
+      "desc_zh": "当被对方暴击命中时，有60%的概率获得1层51的护甲增益，持续7秒",
+      "pua_icon": "0xe517",
+      "category": "passive",
+      "ui_trigger": "护甲增益",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "眩晕",
+      "title_en": "Stun",
+      "desc_zh": "重击命中有19%的概率眩晕，持续1.5秒\n重击启动时立即刷新雷震身上所有护甲增益的倒计时。",
+      "pua_icon": "E605",
+      "category": "passive",
+      "ui_trigger": "眩晕",
+      "show_on_main_screen": false
+    }
+  ],
+  "abilities": [
+    {
+      "title_zh": "流血",
+      "title_en": "Bleed",
+      "desc_zh": "流失的能量晶体会持续造成直接伤害。",
+      "pua_icon": "E401",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "护甲增益",
+      "title_en": "Armor Buff",
+      "desc_zh": "临时提升装甲厚度，降低受到攻击的伤害。",
+      "pua_icon": "E517",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "眩晕",
+      "title_en": "Stun",
+      "desc_zh": "临时阻止目标采取任何行动。",
+      "pua_icon": "E605",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "暴击流血",
+      "title_en": "Bleed on Crit",
+      "desc_zh": "暴击时有25%的概率触发流血，在5秒内造成攻击力120%的伤害。如果是特殊技中的剑刃暴击，概率+60%",
+      "pua_icon": "0xe401",
+      "category": "passive",
+      "ui_trigger": "暴击流血",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "护甲增益",
+      "title_en": "Armor Buff",
+      "desc_zh": "当被对方暴击命中时，有60%的概率获得1层51的护甲增益，持续7秒",
+      "pua_icon": "0xe517",
+      "category": "passive",
+      "ui_trigger": "护甲增益",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "眩晕",
+      "title_en": "Stun",
+      "desc_zh": "重击命中有19%的概率眩晕，持续1.5秒\n重击启动时立即刷新雷震身上所有护甲增益的倒计时。",
+      "pua_icon": "E605",
+      "category": "passive",
+      "ui_trigger": "眩晕",
+      "show_on_main_screen": false
+    }
+  ],
+  "synergies": [
+    {
+      "title_zh": "盟友",
+      "title_en": "Allies",
+      "desc_zh": "+{{var_16}}~{{var_17}} 装甲。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "soundwave_gs",
+        "ramjet_gs_deluxe2008",
+        "kickback_gs_kabam"
+      ]
+    },
+    {
+      "title_zh": "宿敌",
+      "title_en": "Enemies",
+      "desc_zh": "+{{var_18}}~{{var_19}} 攻击评级。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "fte_optimus_gs_t3"
+      ]
+    },
+    {
+      "title_zh": "宿敌",
+      "title_en": "Enemies",
+      "desc_zh": "+{{var_20}}~{{var_21}} 攻击评级。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "jazz_gs_twm05",
+        "wheeljack_gs_mp20"
+      ]
+    },
+    {
+      "title_zh": "剑圣",
+      "title_en": "Swordmasters",
+      "desc_zh": "{{var_22}}~{{var_23}} 每次剑攻击的暴击伤害，在下一次暴击之前不会成为暴击。 （这不计算对具有有效暴击抗性增益的对手或当剑圣机器人具有有效暴击率减益时的命中。） 在单人任务中+{{var_24}}~{{var_25}}更多致命一击。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "windblade_gs",
+        "drift_cin_aoe",
+        "dinobot_bw_kabam"
+      ]
+    },
+    {
+      "title_zh": "领袖威仪 (5星)",
+      "title_en": "Leadership (5 Star)",
+      "desc_zh": "所有较低级别的队友都会获得 +{{var_26}} 暴击伤害。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    }
+  ]
+}

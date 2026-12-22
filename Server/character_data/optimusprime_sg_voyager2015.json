@@ -1,0 +1,215 @@
+{
+  "bot_id": "optimusprime_sg_voyager2015",
+  "name_zh": "倾天柱",
+  "name_en": "SG Optimus Prime",
+  "faction": "autobot",
+  "class": "braw",
+  "signature": {
+    "title_zh": "暴虐火种",
+    "title_en": "Spark of Tyranny",
+    "desc_zh": "所有特殊技发动时，获得一个概率充能，提升下一次特殊技无法防御的概率30%，直到特殊技触发无法防御时消耗掉。\n如果使用不可防御的SP1或SP2击中对手，则额外获得一层不可防御，下一次L1或M1必然不可防御，然后消耗掉。",
+    "pua_icon": "E909",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "欺世之斧",
+      "name_en": "Axe of Deceit",
+      "desc_zh": "除第1击外，每1击有30%的概率在流血、震击、燃烧和酸液4种减益中随机施加2种，造成攻击力50%的伤害，持续3秒",
+      "pua_icon": "E936",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "减益循环",
+          "title_en": "Debuff Cycle",
+          "desc_zh": "除第1击外，每1击有30%的概率在流血、震击、燃烧和酸液4种减益中随机施加2种，造成攻击力50%的伤害，持续3秒",
+          "pua_icon": "E936"
+        }
+      ],
+      "flavor_zh": "待补全技能风味描述",
+      "flavor_en": ""
+    },
+    "sp2": {
+      "name_zh": "断魂之斧",
+      "name_en": "Axe of Oblivion",
+      "desc_zh": "技能发动时获得30%的攻击增益，持续7秒",
+      "pua_icon": "0xe406",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "攻击增益",
+          "title_en": "Attack Buff",
+          "desc_zh": "技能发动时获得30%的攻击增益，持续7秒",
+          "pua_icon": "0xe406"
+        },
+        {
+          "title_zh": "减益循环",
+          "title_en": "Debuff Cycle",
+          "desc_zh": "每1击有30%的概率在流血、震击、燃烧和酸液4种减益中随机施加2种，造成攻击力70%的伤害，持续3秒",
+          "pua_icon": "E936"
+        }
+      ],
+      "flavor_zh": "待补全技能风味描述",
+      "flavor_en": ""
+    },
+    "sp3": {
+      "name_zh": "夺命之斧",
+      "name_en": "Axe of Death",
+      "desc_zh": "最后1击施加30%的攻击减益，直到被对手的特殊攻击击中。",
+      "pua_icon": "E916",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "攻击减益",
+          "title_en": "Attack Debuff",
+          "desc_zh": "最后1击施加30%的攻击减益，直到被对手的特殊攻击击中。",
+          "pua_icon": "E916"
+        }
+      ],
+      "flavor_zh": "待补全技能风味描述",
+      "flavor_en": ""
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "减益循环",
+      "title_en": "Debuff Cycle",
+      "desc_zh": "根据受到的减益，向对手施加不同的减益",
+      "pua_icon": "E936",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "减益控制",
+      "title_en": "Debuff Control",
+      "desc_zh": "减轻受到伤害减益的强度",
+      "pua_icon": "E407",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "攻击增益",
+      "title_en": "Attack Buff",
+      "desc_zh": "临时增加机体攻击评分与造成的全部伤害。",
+      "pua_icon": "E406",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "逆境暴发",
+      "title_en": "Struggle",
+      "desc_zh": "处于伤害减益状态时，攻击力提升50%",
+      "pua_icon": "E406",
+      "category": "passive",
+      "ui_trigger": "逆境暴发",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "减益控制",
+      "title_en": "Debuff Control",
+      "desc_zh": "被施加伤害减益时重击命中对手，可将所有伤害减益强度降低99%，但时间延长300%。",
+      "pua_icon": "E407",
+      "category": "passive",
+      "ui_trigger": "减益控制",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "减益循环",
+      "title_en": "Debuff Cycle",
+      "desc_zh": "自身处于流血状态时，所有攻击有10%的概率施加1层燃烧，造成攻击力70%的伤害，持续3秒，最大堆叠1层，可刷新\n自身处于燃烧状态时，所有攻击有10%的概率施加1层震击，造成攻击力70%的伤害，持续3秒，最大堆叠1层，可刷新\n自身处于震击状态时，所有攻击有10%的概率施加1层酸液，造成攻击力70%的伤害，持续3秒，最大堆叠1层，可刷新\n自身处于酸液状态时，所有攻击有10%的概率施加1层流血，造成攻击力70%的伤害，持续3秒，最大堆叠1层，可刷新",
+      "pua_icon": "E936",
+      "category": "passive",
+      "ui_trigger": "减益循环",
+      "show_on_main_screen": false
+    }
+  ],
+  "abilities": [
+    {
+      "title_zh": "减益循环",
+      "title_en": "Debuff Cycle",
+      "desc_zh": "根据受到的减益，向对手施加不同的减益",
+      "pua_icon": "E936",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "减益控制",
+      "title_en": "Debuff Control",
+      "desc_zh": "减轻受到伤害减益的强度",
+      "pua_icon": "E407",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "攻击增益",
+      "title_en": "Attack Buff",
+      "desc_zh": "临时增加机体攻击评分与造成的全部伤害。",
+      "pua_icon": "E406",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "逆境暴发",
+      "title_en": "Struggle",
+      "desc_zh": "处于伤害减益状态时，攻击力提升50%",
+      "pua_icon": "E406",
+      "category": "passive",
+      "ui_trigger": "逆境暴发",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "减益控制",
+      "title_en": "Debuff Control",
+      "desc_zh": "被施加伤害减益时重击命中对手，可将所有伤害减益强度降低99%，但时间延长300%。",
+      "pua_icon": "E407",
+      "category": "passive",
+      "ui_trigger": "减益控制",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "减益循环",
+      "title_en": "Debuff Cycle",
+      "desc_zh": "自身处于流血状态时，所有攻击有10%的概率施加1层燃烧，造成攻击力70%的伤害，持续3秒，最大堆叠1层，可刷新\n自身处于燃烧状态时，所有攻击有10%的概率施加1层震击，造成攻击力70%的伤害，持续3秒，最大堆叠1层，可刷新\n自身处于震击状态时，所有攻击有10%的概率施加1层酸液，造成攻击力70%的伤害，持续3秒，最大堆叠1层，可刷新\n自身处于酸液状态时，所有攻击有10%的概率施加1层流血，造成攻击力70%的伤害，持续3秒，最大堆叠1层，可刷新",
+      "pua_icon": "E936",
+      "category": "passive",
+      "ui_trigger": "减益循环",
+      "show_on_main_screen": false
+    }
+  ],
+  "synergies": [
+    {
+      "title_zh": "镜像宿命",
+      "title_en": "Mirror Nemesis",
+      "desc_zh": "与G1擎天柱对决或同队时，获得 +{{var_2}} 攻击力。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "fte_optimus_gs_t3"
+      ]
+    },
+    {
+      "title_zh": "碎玻璃暴君同盟",
+      "title_en": "Shattered Tyrants",
+      "desc_zh": "与捅天枭、暗天陨同队时，破甲与吸血效果提升 {{var_3}}。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "ultramagnus_sg_leader",
+        "nemesisprime_gs_voyager2015"
+      ]
+    },
+    {
+      "title_zh": "领袖威仪 (5星)",
+      "title_en": "Leadership (5 Star)",
+      "desc_zh": "团队所有低星级队员获得 +{{var_4}} 暴击伤害。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    }
+  ]
+}

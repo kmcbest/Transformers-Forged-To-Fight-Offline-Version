@@ -1,0 +1,163 @@
+{
+  "bot_id": "sharkticon_gs_scout",
+  "name_zh": "饿鲨（侦查）",
+  "name_en": "Sharkticon Scout",
+  "faction": "decepticon",
+  "class": "scou",
+  "signature": {
+    "title_zh": "鲨鱼强化",
+    "title_en": "Shark Enhancement",
+    "desc_zh": "被击倒时：100%概率获得规避增益，允许饿鲨规避近战和远程攻击，持续3~3.5秒。//借鉴路障\n特殊攻击1：有概率获得暴击几率增益。\n特殊攻击2：具备穿甲（破甲）效果，并有概率获得远程伤害增益。 \n// 侦查系；需觉醒后解锁，具体概率与数值见SP1/SP2条目。",
+    "desc_en": "When Knocked Down: 100% chance to gain an Evasion buff allowing the Sharkticon to Evade Melee and Ranged Attacks for 3~3.5 seconds.\nSpecial Attack 1: Chance to gain a Crit Chance Buff.\nSpecial Attack 2: Has Armor Piercing and a chance to gain a Ranged Bonus Buff.",
+    "pua_icon": "E412",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "大摇大摆的鲨鱼",
+      "name_en": "Shark Swagger",
+      "desc_zh": "技能发动时，100%概率触发13%~25%暴击几率增益，持续4秒。\n最后一击命中，40%概率触发眩晕，持续1.5秒。\n// 模仿横炮（Sideswipe）特殊攻击1",
+      "desc_en": "Shark Swagger (Sideswipe's Special 1) - A couple punches do the trick, but look cooler with a flash kick.\n100% chance to trigger a 13~25% Crit Chance buff for 4 seconds.\n40% chance to trigger a Stun for 1.5 seconds.",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "大摇大摆的鲨鱼",
+          "title_en": "Shark Swagger",
+          "desc_zh": "技能发动时，100%概率触发13%~25%暴击几率增益，持续4秒。\n最后一击命中，40%概率触发眩晕，持续1.5秒。\n// 模仿横炮（Sideswipe）特殊攻击1",
+          "desc_en": "Shark Swagger (Sideswipe's Special 1) - A couple punches do the trick, but look cooler with a flash kick.\n100% chance to trigger a 13~25% Crit Chance buff for 4 seconds.\n40% chance to trigger a Stun for 1.5 seconds.",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "乱拳打死老师傅。",
+      "flavor_en": ""
+    },
+    "sp2": {
+      "name_zh": "枪手鱼",
+      "name_en": "Gunslinger Fish",
+      "desc_zh": "100%护甲穿透。\n100%概率触发29%~45%远程（投射物）加成增益，持续6秒。\n// 模仿警车（Prowl）特殊攻击2",
+      "desc_en": "Gunslinger Fish (Prowl's Special 2) - Locked, loaded, and he's quick on the draw. Watch out!\nHas Armor Piercing.\n100% chance to trigger a 29~45% Projectile Bonus for 6 seconds.",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "枪手鱼",
+          "title_en": "Gunslinger Fish",
+          "desc_zh": "100%护甲穿透。\n100%概率触发29%~45%远程（投射物）加成增益，持续6秒。\n// 模仿警车（Prowl）特殊攻击2",
+          "desc_en": "Gunslinger Fish (Prowl's Special 2) - Locked, loaded, and he's quick on the draw. Watch out!\nHas Armor Piercing.\n100% chance to trigger a 29~45% Projectile Bonus for 6 seconds.",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "锁定，上膛，他发动了一次快速射击。小心！",
+      "flavor_en": ""
+    },
+    "sp3": {
+      "name_zh": "饿鲨来袭",
+      "name_en": "Shark Attack",
+      "desc_zh": "",
+      "desc_en": "Shark Attack - These Sharks are just as deadly on land.",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "饿鲨来袭",
+          "title_en": "Shark Attack",
+          "desc_zh": "",
+          "desc_en": "Shark Attack - These Sharks are just as deadly on land.",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "这些鲨鱼在陆地上同样致命。",
+      "flavor_en": ""
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "招牌强化",
+      "title_en": "Sharkticon Awakening",
+      "desc_zh": "饿鲨只有在招牌能力解锁后，才能获得自身模仿来的能力。",
+      "pua_icon": ""
+    },
+    {
+      "title_zh": "模仿能力",
+      "title_en": "Imitated Abilities",
+      "desc_zh": "饿鲨的能力与特殊攻击模仿自新昆塔萨上各类不同的机器人。",
+      "pua_icon": ""
+    },
+    {
+      "title_zh": "等级与招牌成长",
+      "title_en": "Rank & Signature Scaling",
+      "desc_zh": "招牌能力解锁后，各项能力随机器人级别与招牌等级提升（招牌等级最高提升50%能力强度）。",
+      "pua_icon": ""
+    },
+    {
+      "title_zh": "群鲨协同",
+      "title_en": "Pack Synergy",
+      "desc_zh": "与其他饿鲨协同合作时，饿鲨会变得强大得多。",
+      "pua_icon": ""
+    }
+  ],
+  "game_abilities": [],
+  "abilities": [
+    {
+      "title_zh": "招牌强化",
+      "title_en": "Sharkticon Awakening",
+      "desc_zh": "饿鲨只有在招牌能力解锁后，才能获得自身模仿来的能力。",
+      "pua_icon": "",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "模仿能力",
+      "title_en": "Imitated Abilities",
+      "desc_zh": "饿鲨的能力与特殊攻击模仿自新昆塔萨上各类不同的机器人。",
+      "pua_icon": "",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "等级与招牌成长",
+      "title_en": "Rank & Signature Scaling",
+      "desc_zh": "招牌能力解锁后，各项能力随机器人级别与招牌等级提升（招牌等级最高提升50%能力强度）。",
+      "pua_icon": "",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "群鲨协同",
+      "title_en": "Pack Synergy",
+      "desc_zh": "与其他饿鲨协同合作时，饿鲨会变得强大得多。",
+      "pua_icon": "",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    }
+  ],
+  "synergies": [
+    {
+      "title_zh": "侦查狂暴",
+      "title_en": "Scout Frenzy",
+      "desc_zh": "全队所有饿鲨：暴击率+3%~8%~15%。",
+      "desc_en": "All Sharkticons: +3~8~15% Critical Rate.",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "sharkticon_gs_kabam"
+      ]
+    },
+    {
+      "title_zh": "饿鲨狂暴",
+      "title_en": "Shark Frenzy",
+      "desc_zh": "全队所有饿鲨：如果你的整个队伍均由饿鲨组成，使用特殊攻击3时，所有饿鲨为队伍中每个存活的机器人恢复1%~1.5%~3%生命值。",
+      "desc_en": "All Sharkticons: If your entire team consists of Sharkticons, all Sharkticons heal 1~1.5~3% health for each Alive bot on your team when using Special Attack 3.",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "sharkticon_gs_kabam"
+      ]
+    }
+  ],
+  "desc_zh": "激进的异类，以身为六个饿鲨类中最快的一种而自豪。如果所有六个类别协同合作，由此产生的狂暴将是不可阻挡的。",
+  "desc_en": "Radical outsiders proud to be the quickest of the six Sharkticon Classes. If all six coordinated, the resulting frenzy would be unstoppable."
+}

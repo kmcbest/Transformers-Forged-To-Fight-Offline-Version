@@ -1,0 +1,294 @@
+{
+  "bot_id": "onslaught_gs",
+  "name_zh": "袭击",
+  "name_en": "Onslaught",
+  "faction": "decepticon",
+  "class": "demo",
+  "signature": {
+    "title_zh": "失控的完美主义",
+    "title_en": "Flawed Perfection",
+    "desc_zh": "谋划巅峰：处于5层战斗谋划时，袭击的特殊攻击暴击伤害提升50%，且所有特殊技最后一击获得80%护甲穿透。\n狂怒超载：触发挫败狂怒瞬间，立即净化自身所有破甲、近战减益与攻击减益（含永久减益），并在挫败狂怒期间获得15%的能量功率提升。",
+    "pua_icon": "E409",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "音速震荡",
+      "name_en": "Sonic Disruption",
+      "desc_zh": "最后一击有70%的概率造成眩晕，持续2.5秒。处于战斗谋划模式时，技能结束时消耗最多2层战斗谋划，每消耗1层使本次特殊攻击暴击伤害额外提升20%；若成功消耗2层，眩晕持续时间延长至3.5秒。",
+      "pua_icon": "E605",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "眩晕",
+          "title_en": "Stun",
+          "desc_zh": "最后一击有70%的概率造成眩晕，持续2.5秒。处于战斗谋划模式时，技能结束时消耗最多2层战斗谋划，每消耗1层使本次特殊攻击暴击伤害额外提升20%；若成功消耗2层，眩晕持续时间延长至3.5秒。",
+          "pua_icon": "E605"
+        },
+        {
+          "title_zh": "抗性减益",
+          "title_en": "Resistance Debuff",
+          "desc_zh": "处于挫败狂怒状态时，最后一击100%施加26%抗性减益，持续8秒，并使当前挫败狂怒剩余持续时间延长3秒（每次进入狂怒期间限触发1次）。",
+          "pua_icon": "E60A"
+        }
+      ],
+      "flavor_zh": "袭击抬起小臂转轮重机炮倾泻高密度弹幕，强力轰退前方目标。",
+      "flavor_en": ""
+    },
+    "sp2": {
+      "name_zh": "完美坐标",
+      "name_en": "Calculated Bombardment",
+      "desc_zh": "每次命中有80%的概率施加燃烧减益，在6秒内造成攻击力30%的热能伤害。处于挫败狂怒状态时，本次特殊攻击暴击伤害提升35%；若对手已处于抗性减益状态，每次命中施加燃烧的概率提升至100%。",
+      "pua_icon": "E41D",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "燃烧",
+          "title_en": "Burn",
+          "desc_zh": "每次命中有80%的概率施加燃烧减益，在6秒内造成攻击力30%的热能伤害。处于挫败狂怒状态时，本次特殊攻击暴击伤害提升35%；若对手已处于抗性减益状态，每次命中施加燃烧的概率提升至100%。",
+          "pua_icon": "E41D"
+        },
+        {
+          "title_zh": "精准轰炸",
+          "title_en": "Precision Salvo",
+          "desc_zh": "处于战斗谋划模式时，技能最后一击判定完成后统一消耗全部战斗谋划增益（本次技能全程保留原有特殊攻击伤害加成）。释放时若拥有5层战斗谋划，本次特殊攻击额外提升30%暴击几率，最后一击不可防御，且命中时100%驱散对手1个抗性增益并施加28%抗性减益，持续10秒。",
+          "pua_icon": "E41F"
+        }
+      ],
+      "flavor_zh": "双臂机炮与背部双联防空火箭炮协同齐射，引爆毁灭性重型爆破火力。",
+      "flavor_en": ""
+    },
+    "sp3": {
+      "name_zh": "全弹倾斜·暴怒接管",
+      "name_en": "Ruthless Escalation",
+      "desc_zh": "100%概率施加25%抗性减益，持续25秒。",
+      "pua_icon": "E60A",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "抗性减益",
+          "title_en": "Resistance Debuff",
+          "desc_zh": "100%概率施加25%抗性减益，持续25秒。",
+          "pua_icon": "E60A"
+        },
+        {
+          "title_zh": "暴怒接管",
+          "title_en": "Fury Takeover",
+          "desc_zh": "技能结束时无视冷静冷却或当前状态，立即消耗可能残留的所有战斗谋划，并进入满额挫败狂怒状态（视同消耗5层战斗谋划），持续13秒。若释放时已处于挫败狂怒状态，则将狂怒剩余时间重置为13秒，同时刷新觉醒净化与特殊攻击1的延长次数，并额外获得5秒不可阻挡增益。",
+          "pua_icon": "E91A"
+        }
+      ],
+      "flavor_zh": "变形为塞伯坦重型导弹卡车全速碾压突进，并发射全弹仓制导火箭彻底摧毁敌阵。",
+      "flavor_en": ""
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "抗性减益",
+      "title_en": "Resistance Debuff",
+      "desc_zh": "降低目标抗性评级，放大其承受的所有伤害。",
+      "pua_icon": "E60A"
+    },
+    {
+      "title_zh": "燃烧",
+      "title_en": "Burn",
+      "desc_zh": "持续造成能量伤害。",
+      "pua_icon": "E41D"
+    },
+    {
+      "title_zh": "眩晕",
+      "title_en": "Stun",
+      "desc_zh": "临时阻止目标采取任何行动。",
+      "pua_icon": "E605"
+    },
+    {
+      "title_zh": "不可阻挡",
+      "title_en": "Unstoppable",
+      "desc_zh": "进攻动作无视对手攻击冲击。",
+      "pua_icon": "E915"
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "不可防御",
+      "title_en": "Unblockable",
+      "desc_zh": "特定攻击无法被防御。",
+      "pua_icon": "E41F",
+      "ui_trigger": "none"
+    },
+    {
+      "title_zh": "驱散",
+      "title_en": "Nullify",
+      "desc_zh": "消除对手身上的增益效果，使其增益立即失效。",
+      "pua_icon": "E950",
+      "ui_trigger": "none"
+    },
+    {
+      "title_zh": "重装底盘与电磁干扰",
+      "title_en": "Heavy Chassis & EMI",
+      "desc_zh": "袭击坚固的塞博坦重装底盘为其提供永久10%被动护甲。//不显示图标\n电磁干扰：当袭击身上存在任意震击减益时，无法被动生成战斗谋划增益，且基础远程攻击与特殊攻击2的远程命中（不含特殊攻击3）有35%的概率未命中。",
+      "pua_icon": "E517",
+      "ui_trigger": "重装底盘与电磁干扰"
+    },
+    {
+      "title_zh": "战斗谋划",
+      "title_en": "Combat Planning",
+      "desc_zh": "开局默认处于战斗谋划模式，袭击的基础近战攻击伤害降低15%。// Callout 战斗谋划，自身侧出现红色E99C图标\n在战斗谋划模式下且未处于震击状态时，每3.5秒自动获得1层战斗谋划增益，最多叠加5层；在远程距离格挡敌方远程攻击时，立即额外获得1层战斗谋划，内置冷却1.5秒。每次通过格挡获得战斗谋划时，重置3.5秒自动充能倒计时。//战斗谋划可被驱散与窃取，图标为白色E223，充能期间显示3.5秒倒计时转圈，受到震击时倒计时归零暂停直到震击结束\n每层战斗谋划使远程攻击伤害提升8%、特殊攻击伤害提升12%（满5层时总计提升40%远程伤害与60%特殊攻击伤害）。",
+      "pua_icon": "E41C",
+      "ui_trigger": "战斗谋划"
+    },
+    {
+      "title_zh": "挫败狂怒",
+      "title_en": "Frustrated Fury",
+      "desc_zh": "在战斗谋划模式下满足以下任意条件时，立即消耗当前剩余的所有战斗谋划增益并进入挫败狂怒被动状态，基础持续8秒（每消耗或刚被破坏1层战斗谋划额外延长1秒，最长13秒）：  // E951橙色图标，已经进入挫败狂怒时，再出现以下任意条件均不再重复触发\n- 袭击身上的任意增益（含战斗谋划）被对手驱散或窃取；\n- 袭击的远程攻击或重击被对手格挡、闪避或规避累计3次；\n- 累计承受5次敌方近战攻击（含格挡承受的近战命中）；\n- 被对手击倒；\n- 生命值首次降至60%或30%以下（通过血线阈值触发时，额外获得2秒不可阻挡增益）。\n\n挫败狂怒期间：   //（挫败狂怒不可被驱散或窃取）\n- 移除战斗谋划模式的近战伤害惩罚，但期间无法生成战斗谋划，且格挡精通降低15%；\n- 获得20%的攻击加成（触发时每消耗或被破坏1层战斗谋划额外提升5%攻击力，满5层总计45%）与40%暴击伤害；\n- M1和M2暴击几率提升25%，近战暴击100%概率施加1层15%的抗性减益，持续6秒，最多叠加2层。\n挫败狂怒结束后进入6秒冷静冷却，随后回到战斗谋划模式。//冷却期间承受近战、格挡受阻、被驱散与击倒计数停止且不触发狂怒，但特殊攻击3与生命阈值仍可触发",
+      "pua_icon": "E951",
+      "ui_trigger": "挫败狂怒"
+    },
+    {
+      "title_zh": "音速眩晕枪",
+      "title_en": "Sonic Stun Gun",
+      "desc_zh": "基础远程攻击命中时，有30%的概率驱散对手1个抗性增益，并施加22%抗性减益，持续5秒。\n当前拥有5层战斗谋划时，基础远程攻击暴击几率提升20%。",
+      "pua_icon": "E60A",
+      "ui_trigger": "音速眩晕枪"
+    }
+  ],
+  "synergies": [
+    {
+      "title_zh": "叛乱之师",
+      "title_en": "Renegade Brigade",
+      "desc_zh": "袭击：每层战斗谋划提供的特殊攻击伤害额外提升2%~5%。红蜘蛛：脉冲射线驱散敌方增益时造成的即时震击伤害提升10%~25%。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "fte_stars_gs_t3"
+      ]
+    },
+    {
+      "title_zh": "合体队长",
+      "title_en": "Combiner Commanders",
+      "desc_zh": "袭击：战斗开始时自带1~2层战斗谋划增益。汽车大师：重击冲撞施加的减益持续时间延长15%~30%。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "motormaster_gs_voyager2015"
+      ]
+    },
+    {
+      "title_zh": "冷酷谋士",
+      "title_en": "Masterminds of War",
+      "desc_zh": "全队霸天虎攻击处于抗性减益或破甲状态的对手时，暴击几率提升5%~12%。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "megatron_gs_leader2015",
+        "shockwave_gs"
+      ]
+    },
+    {
+      "title_zh": "宿敌",
+      "title_en": "Enemies",
+      "desc_zh": "+2%~8% 攻击评分。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "prowl_gs_deluxe2016",
+        "ultramagnus_gs_leader"
+      ]
+    },
+    {
+      "title_zh": "领袖威仪 (5星)",
+      "title_en": "Leadership (5 Star)",
+      "desc_zh": "团队所有低星级队员获得+10%特殊攻击伤害。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    }
+  ],
+  "abilities": [
+    {
+      "title_zh": "抗性减益",
+      "title_en": "Resistance Debuff",
+      "desc_zh": "降低目标抗性评级，放大其承受的所有伤害。",
+      "pua_icon": "E60A",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "燃烧",
+      "title_en": "Burn",
+      "desc_zh": "持续造成能量伤害。",
+      "pua_icon": "E41D",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "眩晕",
+      "title_en": "Stun",
+      "desc_zh": "临时阻止目标采取任何行动。",
+      "pua_icon": "E605",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "不可阻挡",
+      "title_en": "Unstoppable",
+      "desc_zh": "进攻动作无视对手攻击冲击。",
+      "pua_icon": "E915",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "不可防御",
+      "title_en": "Unblockable",
+      "desc_zh": "特定攻击无法被防御。",
+      "pua_icon": "E41F",
+      "category": "passive",
+      "ui_trigger": "none",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "驱散",
+      "title_en": "Nullify",
+      "desc_zh": "消除对手身上的增益效果，使其增益立即失效。",
+      "pua_icon": "E950",
+      "category": "passive",
+      "ui_trigger": "none",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "重装底盘与电磁干扰",
+      "title_en": "Heavy Chassis & EMI",
+      "desc_zh": "袭击坚固的塞博坦重装底盘为其提供永久10%被动护甲。//不显示图标\n电磁干扰：当袭击身上存在任意震击减益时，无法被动生成战斗谋划增益，且基础远程攻击与特殊攻击2的远程命中（不含特殊攻击3）有35%的概率未命中。",
+      "pua_icon": "E517",
+      "category": "passive",
+      "ui_trigger": "重装底盘与电磁干扰",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "战斗谋划",
+      "title_en": "Combat Planning",
+      "desc_zh": "开局默认处于战斗谋划模式，袭击的基础近战攻击伤害降低15%。// Callout 战斗谋划，自身侧出现红色E99C图标\n在战斗谋划模式下且未处于震击状态时，每3.5秒自动获得1层战斗谋划增益，最多叠加5层；在远程距离格挡敌方远程攻击时，立即额外获得1层战斗谋划，内置冷却1.5秒。每次通过格挡获得战斗谋划时，重置3.5秒自动充能倒计时。//战斗谋划可被驱散与窃取，图标为白色E223，充能期间显示3.5秒倒计时转圈，受到震击时倒计时归零暂停直到震击结束\n每层战斗谋划使远程攻击伤害提升8%、特殊攻击伤害提升12%（满5层时总计提升40%远程伤害与60%特殊攻击伤害）。",
+      "pua_icon": "E41C",
+      "category": "passive",
+      "ui_trigger": "战斗谋划",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "挫败狂怒",
+      "title_en": "Frustrated Fury",
+      "desc_zh": "在战斗谋划模式下满足以下任意条件时，立即消耗当前剩余的所有战斗谋划增益并进入挫败狂怒被动状态，基础持续8秒（每消耗或刚被破坏1层战斗谋划额外延长1秒，最长13秒）：  // E951橙色图标，已经进入挫败狂怒时，再出现以下任意条件均不再重复触发\n- 袭击身上的任意增益（含战斗谋划）被对手驱散或窃取；\n- 袭击的远程攻击或重击被对手格挡、闪避或规避累计3次；\n- 累计承受5次敌方近战攻击（含格挡承受的近战命中）；\n- 被对手击倒；\n- 生命值首次降至60%或30%以下（通过血线阈值触发时，额外获得2秒不可阻挡增益）。\n\n挫败狂怒期间：   //（挫败狂怒不可被驱散或窃取）\n- 移除战斗谋划模式的近战伤害惩罚，但期间无法生成战斗谋划，且格挡精通降低15%；\n- 获得20%的攻击加成（触发时每消耗或被破坏1层战斗谋划额外提升5%攻击力，满5层总计45%）与40%暴击伤害；\n- M1和M2暴击几率提升25%，近战暴击100%概率施加1层15%的抗性减益，持续6秒，最多叠加2层。\n挫败狂怒结束后进入6秒冷静冷却，随后回到战斗谋划模式。//冷却期间承受近战、格挡受阻、被驱散与击倒计数停止且不触发狂怒，但特殊攻击3与生命阈值仍可触发",
+      "pua_icon": "E951",
+      "category": "passive",
+      "ui_trigger": "挫败狂怒",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "音速眩晕枪",
+      "title_en": "Sonic Stun Gun",
+      "desc_zh": "基础远程攻击命中时，有30%的概率驱散对手1个抗性增益，并施加22%抗性减益，持续5秒。\n当前拥有5层战斗谋划时，基础远程攻击暴击几率提升20%。",
+      "pua_icon": "E60A",
+      "category": "passive",
+      "ui_trigger": "音速眩晕枪",
+      "show_on_main_screen": false
+    }
+  ]
+}

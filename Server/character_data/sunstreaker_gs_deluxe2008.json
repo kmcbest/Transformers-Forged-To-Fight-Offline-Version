@@ -1,0 +1,265 @@
+{
+  "bot_id": "sunstreaker_gs_deluxe2008",
+  "name_zh": "飞毛腿",
+  "name_en": "Sunstreaker",
+  "faction": "autobot",
+  "class": "braw",
+  "signature": {
+    "title_zh": "超模",
+    "title_en": "Premium Model",
+    "desc_zh": "当飞毛腿身上的近战增益或护甲增益到期时：\n- 有60%几率获得1层永久的10%近战增益。（最多叠加10层）\n- 有60%几率获得1层永久的10%护甲增益。（最多叠加10层）",
+    "pua_icon": "",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "别打脸",
+      "name_en": "Not The Face",
+      "desc_zh": "技能发动时：\n- 如果处于整洁状态，获得4秒的不可阻挡增益\n- 如果处于污损状态，最后一击无法防御\n- 如果两种状态都没有，则会同时获得不可阻挡增益，20%的护甲增益和10%概率的近战规避，均持续4秒。",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "状态增益",
+          "title_en": "State Buffs",
+          "desc_zh": "技能发动时：\n- 如果处于整洁状态，获得4秒的不可阻挡增益\n- 如果处于污损状态，最后一击无法防御\n- 如果两种状态都没有，则会同时获得不可阻挡增益，20%的护甲增益和10%概率的近战规避，均持续4秒。",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "一串花拳绣腿固然好看，但一记速踢更中用",
+      "flavor_en": ""
+    },
+    "sp2": {
+      "name_zh": "刚刚镀铬",
+      "name_en": "Just Been Chromed",
+      "desc_zh": "技能发动时：\n- 如果处于整洁状态，最后一击无法防御\n- 如果处于污损状态，获得20%的护甲增益和10%概率的近战规避，均持续6秒\n- 如果两种状态都没有，则会同时获得不可阻挡增益，20%的护甲增益和10%概率的近战规避，均持续6秒。",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "状态增益",
+          "title_en": "State Buffs",
+          "desc_zh": "技能发动时：\n- 如果处于整洁状态，最后一击无法防御\n- 如果处于污损状态，获得20%的护甲增益和10%概率的近战规避，均持续6秒\n- 如果两种状态都没有，则会同时获得不可阻挡增益，20%的护甲增益和10%概率的近战规避，均持续6秒。",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "用一次潇洒的肩部加农炮射击改写剧本。",
+      "flavor_en": ""
+    },
+    "sp3": {
+      "name_zh": "华丽攻击",
+      "name_en": "State Buffs",
+      "desc_zh": "技能结束后，同时获得不可阻挡增益，20%的护甲增益和10%概率的近战规避，均持续6秒。",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "状态增益",
+          "title_en": "State Buffs",
+          "desc_zh": "技能结束后，同时获得不可阻挡增益，20%的护甲增益和10%概率的近战规避，均持续6秒。",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "用你的风格让对手念念不忘。",
+      "flavor_en": ""
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "能量获取",
+      "title_en": "Power Gain",
+      "desc_zh": "持续进行的被动能量积蓄，加速特殊技能量条充盈。",
+      "pua_icon": "E608",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "近战增益",
+      "title_en": "Melee Buff",
+      "desc_zh": "临时增加近战普通攻击与近战重击的伤害。",
+      "pua_icon": "E412",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "不可阻挡",
+      "title_en": "Unstoppable",
+      "desc_zh": "进攻动作无视对手攻击冲击与受击打断。",
+      "pua_icon": "E915",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "能量获取",
+      "title_en": "Power Gain",
+      "desc_zh": "L4或者M2命中对手的时候，在1秒内获得最大能量槽的5%。",
+      "pua_icon": "E608",
+      "category": "passive",
+      "ui_trigger": "能量获取",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "近战增益",
+      "title_en": "Melee Buff",
+      "desc_zh": "重击发起时，有30%的概率获得14%的近战增益，持续5秒",
+      "pua_icon": "E412",
+      "category": "passive",
+      "ui_trigger": "近战增益",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "整洁状态",
+      "title_en": "Pristine State",
+      "desc_zh": "生命值在60%以上时处于整洁状态，获得10%概率的近战规避和20%的护甲增益\n规避对方近战暴击的概率升至30%",
+      "pua_icon": "E602",
+      "category": "passive",
+      "ui_trigger": "整洁状态",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "污损状态",
+      "title_en": "Blemish State",
+      "desc_zh": "生命值掉到40%以下时进入污损状态，得到5秒的不可阻挡增益。",
+      "pua_icon": "E514",
+      "category": "passive",
+      "ui_trigger": "污损状态",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "净化",
+      "title_en": "Purify",
+      "desc_zh": "远程攻击命中时，有20%概率净化自身1个减益",
+      "pua_icon": "E602",
+      "category": "passive",
+      "ui_trigger": "净化",
+      "show_on_main_screen": false
+    }
+  ],
+  "abilities": [
+    {
+      "title_zh": "能量获取",
+      "title_en": "Power Gain",
+      "desc_zh": "持续进行的被动能量积蓄，加速特殊技能量条充盈。",
+      "pua_icon": "E608",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "近战增益",
+      "title_en": "Melee Buff",
+      "desc_zh": "临时增加近战普通攻击与近战重击的伤害。",
+      "pua_icon": "E412",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "不可阻挡",
+      "title_en": "Unstoppable",
+      "desc_zh": "进攻动作无视对手攻击冲击与受击打断。",
+      "pua_icon": "E915",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "能量获取",
+      "title_en": "Power Gain",
+      "desc_zh": "L4或者M2命中对手的时候，在1秒内获得最大能量槽的5%。",
+      "pua_icon": "E608",
+      "category": "passive",
+      "ui_trigger": "能量获取",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "近战增益",
+      "title_en": "Melee Buff",
+      "desc_zh": "重击发起时，有30%的概率获得14%的近战增益，持续5秒",
+      "pua_icon": "E412",
+      "category": "passive",
+      "ui_trigger": "近战增益",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "整洁状态",
+      "title_en": "Pristine State",
+      "desc_zh": "生命值在60%以上时处于整洁状态，获得10%概率的近战规避和20%的护甲增益\n规避对方近战暴击的概率升至30%",
+      "pua_icon": "E602",
+      "category": "passive",
+      "ui_trigger": "整洁状态",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "污损状态",
+      "title_en": "Blemish State",
+      "desc_zh": "生命值掉到40%以下时进入污损状态，得到5秒的不可阻挡增益。",
+      "pua_icon": "E514",
+      "category": "passive",
+      "ui_trigger": "污损状态",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "净化",
+      "title_en": "Purify",
+      "desc_zh": "远程攻击命中时，有20%概率净化自身1个减益",
+      "pua_icon": "E602",
+      "category": "passive",
+      "ui_trigger": "净化",
+      "show_on_main_screen": false
+    }
+  ],
+  "synergies": [
+    {
+      "title_zh": "喷射柔道",
+      "title_en": "Jet Judo",
+      "desc_zh": "+{{var_22}}~{{var_23}} 以空中替代形式对抗机器人的近战增益。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "jetfire_gs_leader2014"
+      ]
+    },
+    {
+      "title_zh": "双引擎",
+      "title_en": "Twin Engines",
+      "desc_zh": "通过{{var_24}}~{{var_25}} 增加功率增益。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "sideswipe_gs"
+      ]
+    },
+    {
+      "title_zh": "巨擎天柱",
+      "title_en": "Optimus Maximus",
+      "desc_zh": "使用{{var_26}}~{{var_27}} Power开始战斗。仅当团队中的所有机器人都具有此协同羁绊时才适用。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "fte_optimus_gs_t3",
+        "ironhide_gs_kabam",
+        "prowl_gs_deluxe2016",
+        "mirage_gs_deluxe2016"
+      ]
+    },
+    {
+      "title_zh": "华丽六人组",
+      "title_en": "Magnificent Six",
+      "desc_zh": "当被击倒时，{{var_28}}~{{var_29}}有几率为{{var_31}}获得+{{var_30}}特殊伤害。每次击倒后增加 {{var_32}}。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "jazz_gs_twm05"
+      ]
+    },
+    {
+      "title_zh": "领袖威仪 (5星)",
+      "title_en": "Leadership (5 Star)",
+      "desc_zh": "作为领导的灯塔，所有较低级别的队友都获得 +{{var_33}} 攻击评级",
+      "pua_icon": "",
+      "bonus_heroes": []
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "bot_id": "bonecrusher_cin_rotf",
+  "name_zh": "碎骨魔",
+  "name_en": "Bonecrusher",
+  "faction": "decepticon",
+  "class": "warr",
+  "signature": {
+    "title_zh": "纯粹的仇恨",
+    "title_en": "Pure Hate",
+    "desc_zh": "对手身上每多一层流血，碎骨魔得到一个16%的攻击增益和30%的能量功率增益，对方得到16%的攻击减益和30%的能量功率减益",
+    "pua_icon": "",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "蝎尾痛蝥",
+      "name_en": "Scorpion Sting",
+      "desc_zh": "每一击90%的概率触发流血，造成攻击力115%的伤害，持续2秒。",
+      "pua_icon": "0xe401",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "流血",
+          "title_en": "Heavy Attacks Bleed",
+          "desc_zh": "每一击90%的概率触发流血，造成攻击力115%的伤害，持续2秒。",
+          "pua_icon": "0xe401"
+        }
+      ],
+      "flavor_zh": "副作用可能包括疼痛、感觉异常和猝死。",
+      "flavor_en": ""
+    },
+    "sp2": {
+      "name_zh": "厌恶",
+      "name_en": "Abhornado",
+      "desc_zh": "每一击71%的概率触发流血，造成攻击力72%的伤害，持续7秒。",
+      "pua_icon": "0xe401",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "流血",
+          "title_en": "Bleed",
+          "desc_zh": "每一击71%的概率触发流血，造成攻击力72%的伤害，持续7秒。",
+          "pua_icon": "0xe401"
+        }
+      ],
+      "flavor_zh": "一次由利爪和憎恨构成的野蛮旋转。",
+      "flavor_en": ""
+    },
+    "sp3": {
+      "name_zh": "杀无赦！",
+      "name_en": "No Survivors!",
+      "desc_zh": "每一击45%的概率触发流血，造成攻击力198%的伤害，持续18秒。",
+      "pua_icon": "0xe401",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "流血",
+          "title_en": "Heavy Attacks Bleed",
+          "desc_zh": "每一击45%的概率触发流血，造成攻击力198%的伤害，持续18秒。",
+          "pua_icon": "0xe401"
+        }
+      ],
+      "flavor_zh": "撤退毫无荣誉可言。我们将战至粉身碎骨。",
+      "flavor_en": ""
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "暴击率增益",
+      "title_en": "Crit Rate Buff",
+      "desc_zh": "临时增加攻击命中时触发暴击的几率。",
+      "pua_icon": "E40D",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "流血",
+      "title_en": "Bleed",
+      "desc_zh": "流失的能量晶体会持续造成直接伤害。",
+      "pua_icon": "E401",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "受暴击反伤流血",
+      "title_en": "Bleed when Struck by Crit",
+      "desc_zh": "被近战暴击击中时：90%的几率给对方施加流血，造成攻击力89.6%的伤害，持续7秒，可叠加。",
+      "pua_icon": "0xe401",
+      "category": "passive",
+      "ui_trigger": "受暴击反伤流血",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "重击流血",
+      "title_en": "Heavy Attacks Bleed",
+      "desc_zh": "重击命中时：70%几率触发流血，造成攻击力45%的伤害，持续5.6秒。",
+      "pua_icon": "0xe401",
+      "category": "passive",
+      "ui_trigger": "重击流血",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "规避克制",
+      "title_en": "Anti Evade",
+      "desc_zh": "每1层流血降低对方25%的规避概率",
+      "pua_icon": "E92A",
+      "category": "passive",
+      "ui_trigger": "规避克制",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "暴击几率",
+      "title_en": "Crit Rate",
+      "desc_zh": "对方发动特殊技时，碎骨魔立即得到1层暴击几率增益，提升重击和所有特殊攻击的暴击率22%，持续8秒。",
+      "pua_icon": "0xe40d",
+      "category": "passive",
+      "ui_trigger": "暴击几率",
+      "show_on_main_screen": false
+    }
+  ],
+  "abilities": [
+    {
+      "title_zh": "暴击率增益",
+      "title_en": "Crit Rate Buff",
+      "desc_zh": "临时增加攻击命中时触发暴击的几率。",
+      "pua_icon": "E40D",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "流血",
+      "title_en": "Bleed",
+      "desc_zh": "流失的能量晶体会持续造成直接伤害。",
+      "pua_icon": "E401",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "受暴击反伤流血",
+      "title_en": "Bleed when Struck by Crit",
+      "desc_zh": "被近战暴击击中时：90%的几率给对方施加流血，造成攻击力89.6%的伤害，持续7秒，可叠加。",
+      "pua_icon": "0xe401",
+      "category": "passive",
+      "ui_trigger": "受暴击反伤流血",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "重击流血",
+      "title_en": "Heavy Attacks Bleed",
+      "desc_zh": "重击命中时：70%几率触发流血，造成攻击力45%的伤害，持续5.6秒。",
+      "pua_icon": "0xe401",
+      "category": "passive",
+      "ui_trigger": "重击流血",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "规避克制",
+      "title_en": "Anti Evade",
+      "desc_zh": "每1层流血降低对方25%的规避概率",
+      "pua_icon": "E92A",
+      "category": "passive",
+      "ui_trigger": "规避克制",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "暴击几率",
+      "title_en": "Crit Rate",
+      "desc_zh": "对方发动特殊技时，碎骨魔立即得到1层暴击几率增益，提升重击和所有特殊攻击的暴击率22%，持续8秒。",
+      "pua_icon": "0xe40d",
+      "category": "passive",
+      "ui_trigger": "暴击几率",
+      "show_on_main_screen": false
+    }
+  ],
+  "synergies": [
+    {
+      "title_zh": "盟友",
+      "title_en": "Allies",
+      "desc_zh": "+{{var_22}}~{{var_23}} 装甲。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "barricade_cin_dotm"
+      ]
+    },
+    {
+      "title_zh": "盟友",
+      "title_en": "Allies",
+      "desc_zh": "{{var_24}}~{{var_25}} 装甲。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "grindor_cin_rotf",
+        "mixmaster_cin_rotf"
+      ]
+    },
+    {
+      "title_zh": "宿敌",
+      "title_en": "Enemies",
+      "desc_zh": "+{{var_26}}~{{var_27}} 攻击评级。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "optimusprime_cin_tf"
+      ]
+    },
+    {
+      "title_zh": "锻造服务",
+      "title_en": "Forged to Serve",
+      "desc_zh": "当对手达到 20 个伤害指控时，威震天有 {{var_28}}~{{var_29}} 机会击晕对手。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "megatron_cin_rotf"
+      ]
+    },
+    {
+      "title_zh": "锻造服务",
+      "title_en": "Forged to Serve",
+      "desc_zh": "威震天的每个爪牙都为他提供了独特的能力。作为回报，威震天提供+{{var_30}}~{{var_31}} 装甲。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "megatron_gs_leader2015"
+      ]
+    },
+    {
+      "title_zh": "领袖威仪 (5星)",
+      "title_en": "Leadership (5 Star)",
+      "desc_zh": "作为团队的领导灯塔，所有较低级别的队友都会获得 +{{var_32}} 暴击伤害。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    }
+  ]
+}

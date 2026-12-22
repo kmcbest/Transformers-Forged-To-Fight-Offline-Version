@@ -84,11 +84,18 @@ public static class TftfMuseumOverlay
         catch (Exception e) { Debug.LogWarning("[TFTF] custom strings load failed: " + e.Message); }
     }
 
+    const string TriggerSubtitlePrefix = "ID_UI_STAT_ATTRIBUTE_TRIGGER_SUBTITLE_";
+
     public static string TryLocalize(string id)
     {
         if (string.IsNullOrEmpty(id)) return null;
         string val;
         if (_customStrings.Count > 0 && _customStrings.TryGetValue(id, out val)) return val;
+        if (id.StartsWith(TriggerSubtitlePrefix, StringComparison.Ordinal))
+        {
+            string sub = id.Substring(TriggerSubtitlePrefix.Length);
+            if (!string.IsNullOrEmpty(sub)) return sub;
+        }
         if (!id.StartsWith("ID_", StringComparison.Ordinal))
         {
             for (int i = 0; i < id.Length; i++)

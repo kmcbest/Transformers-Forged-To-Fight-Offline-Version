@@ -131,8 +131,11 @@ def export_custom_strings() -> None:
                         if isinstance(v2, dict) and "specials" in v2:
                             entries[k2] = v2
         for bid, rec in sorted(entries.items()):
-            idx = bid.rfind("_")
-            stem = bid[:idx].upper() if idx > 0 else bid.upper()
+            if bid.startswith("sharkticon_gs_"):
+                stem = bid.upper()
+            else:
+                idx = bid.rfind("_")
+                stem = bid[:idx].upper() if idx > 0 else bid.upper()
             specs = rec.get("specials") or []
             for i, sp in enumerate(specs[:3]):
                 name = str(sp.get("name") or "").replace("\t", " ").replace("\n", " ").strip()

@@ -1,0 +1,210 @@
+{
+  "bot_id": "tantrum_gs_kabam",
+  "name_zh": "野牛",
+  "name_en": "Tantrum",
+  "faction": "decepticon",
+  "class": "braw",
+  "signature": {
+    "title_zh": "狂暴",
+    "title_en": "Frenzy",
+    "desc_zh": "当野牛获得3个近战增益后将获得狂暴，给予他70%的暴击几率，并有20%概率得到不可阻挡，持续6秒。\n进入狂暴状态净化所有伤害减益，并且在狂暴期间不能被施加任何伤害减益。",
+    "pua_icon": "E951",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "喷火器",
+      "name_en": "Flamethrower",
+      "desc_zh": "野牛身上每个近战增益提升10%的施加燃烧的概率，施加1层攻击力70%的燃烧减益，持续4秒。",
+      "pua_icon": "0xe41d",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "燃烧",
+          "title_en": "Burn",
+          "desc_zh": "野牛身上每个近战增益提升10%的施加燃烧的概率，施加1层攻击力70%的燃烧减益，持续4秒。",
+          "pua_icon": "0xe41d"
+        }
+      ],
+      "flavor_zh": "野牛总是很鲁莽。",
+      "flavor_en": ""
+    },
+    "sp2": {
+      "name_zh": "电能剑",
+      "name_en": "Electro-Sword",
+      "desc_zh": "野牛身上每个近战增益提升10%的施加眩晕的概率，持续3秒",
+      "pua_icon": "E605",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "眩晕",
+          "title_en": "Stun",
+          "desc_zh": "野牛身上每个近战增益提升10%的施加眩晕的概率，持续3秒",
+          "pua_icon": "E605"
+        }
+      ],
+      "flavor_zh": "准备好牛躯一震吧。",
+      "flavor_en": ""
+    },
+    "sp3": {
+      "name_zh": "横冲直撞",
+      "name_en": "Bull Rush",
+      "desc_zh": "技能结束后获得7.5秒的不可阻挡增益。",
+      "pua_icon": "E915",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "不可阻挡",
+          "title_en": "Unstoppable",
+          "desc_zh": "技能结束后获得7.5秒的不可阻挡增益。",
+          "pua_icon": "E915"
+        },
+        {
+          "title_zh": "近战增益",
+          "title_en": "Melee Buff",
+          "desc_zh": "技能结束后获得3层近战增益，每层增加24%的近战伤害，最大叠加10层。",
+          "pua_icon": "E412"
+        }
+      ],
+      "flavor_zh": "不屈不挠，无法阻挡，并且完全不可阻挡。",
+      "flavor_en": ""
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "不可阻挡",
+      "title_en": "Unstoppable",
+      "desc_zh": "进攻动作无视对手攻击冲击与受击打断。",
+      "pua_icon": "E915",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "燃烧",
+      "title_en": "Burn",
+      "desc_zh": "持续造成能量伤害。",
+      "pua_icon": "E41D",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "近战增益",
+      "title_en": "Melee Buff",
+      "desc_zh": "临时增加近战普通攻击与近战重击的伤害。",
+      "pua_icon": "E412",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "不可阻挡",
+      "title_en": "Unstoppable",
+      "desc_zh": "进入防御状态1.5秒后，获得4.5秒的不可阻挡增益。\n野牛身上每多一个近战增益，进入不可阻挡的充能时间减少8%。",
+      "pua_icon": "E915",
+      "category": "passive",
+      "ui_trigger": "不可阻挡",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "近战增益",
+      "title_en": "Melee Buff",
+      "desc_zh": "前冲时100%获得一层近战增益，增加24%的近战伤害，最大叠加10层。\n如果野牛后闪且身上没有不可阻挡状态，则失去所有近战增益",
+      "pua_icon": "E412",
+      "category": "passive",
+      "ui_trigger": "近战增益",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "天然护甲",
+      "title_en": "Permanent Armor",
+      "desc_zh": "+10%的永久护甲增益，无图标，不可被破甲移除",
+      "pua_icon": "",
+      "category": "passive",
+      "ui_trigger": "天然护甲",
+      "show_on_main_screen": false
+    }
+  ],
+  "abilities": [
+    {
+      "title_zh": "不可阻挡",
+      "title_en": "Unstoppable",
+      "desc_zh": "进攻动作无视对手攻击冲击与受击打断。",
+      "pua_icon": "E915",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "燃烧",
+      "title_en": "Burn",
+      "desc_zh": "持续造成能量伤害。",
+      "pua_icon": "E41D",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "近战增益",
+      "title_en": "Melee Buff",
+      "desc_zh": "临时增加近战普通攻击与近战重击的伤害。",
+      "pua_icon": "E412",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "不可阻挡",
+      "title_en": "Unstoppable",
+      "desc_zh": "进入防御状态1.5秒后，获得4.5秒的不可阻挡增益。\n野牛身上每多一个近战增益，进入不可阻挡的充能时间减少8%。",
+      "pua_icon": "E915",
+      "category": "passive",
+      "ui_trigger": "不可阻挡",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "近战增益",
+      "title_en": "Melee Buff",
+      "desc_zh": "前冲时100%获得一层近战增益，增加24%的近战伤害，最大叠加10层。\n如果野牛后闪且身上没有不可阻挡状态，则失去所有近战增益",
+      "pua_icon": "E412",
+      "category": "passive",
+      "ui_trigger": "近战增益",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "天然护甲",
+      "title_en": "Permanent Armor",
+      "desc_zh": "+10%的永久护甲增益，无图标，不可被破甲移除",
+      "pua_icon": "",
+      "category": "passive",
+      "ui_trigger": "天然护甲",
+      "show_on_main_screen": false
+    }
+  ],
+  "synergies": [
+    {
+      "title_zh": "盟友——惊破天、狂飙",
+      "title_en": "Allies – Galvatron, Cyclonus",
+      "desc_zh": "+{{var_20}}~{{var_21}} 装甲。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    },
+    {
+      "title_zh": "– 敌人 – Blaster、阿尔西",
+      "title_en": "– Enemies – Blaster, Arcee",
+      "desc_zh": "+{{var_22}}~{{var_23}} 攻击评级。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    },
+    {
+      "title_zh": "兽祖 – 全兽战机器人",
+      "title_en": "Beast Ancestor – All Beast War Bots",
+      "desc_zh": "每次重击后，该机器人都会获得野兽之怒增益，使攻击有 {{var_24}}~{{var_25}} 机会无法被 {{var_26}} 阻挡。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    }
+  ]
+}

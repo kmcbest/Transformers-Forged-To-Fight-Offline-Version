@@ -1,0 +1,163 @@
+{
+  "bot_id": "sharkticon_gs_tech",
+  "name_zh": "饿鲨（科技）",
+  "name_en": "Tech Sharkticon",
+  "faction": "decepticon",
+  "class": "tech",
+  "signature": {
+    "title_zh": "鲨鱼强化",
+    "title_en": "Shark Enhancement",
+    "desc_zh": "被动：饿鲨开局获得6层护盾增益，每层护盾将单次受到的伤害上限限制为饿鲨最大生命值的8%。//类似犀牛的护盾，但是不会重新获得",
+    "desc_en": "Passive: The Shark starts with 6 Shield buffs that each cap incoming damage to 8% of the Shark's total health.",
+    "pua_icon": "E412",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "鲨鱼爆炸",
+      "name_en": "Shark Blast",
+      "desc_zh": "100%概率触发能量燃烧，扣除对手一格能量的30%~70%。\n// 模仿震荡波（Shockwave）特殊攻击1，但是是瞬间扣除",
+      "desc_en": "Shark Blast (Shockwave's Special 1) - A quick warm up to knock the boom glitches out of the enemy's brain garage.\n100% chance to Drain 30~70% of a bar of Power.",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "鲨鱼爆炸",
+          "title_en": "Shark Blast",
+          "desc_zh": "100%概率触发能量燃烧，扣除对手一格能量的30%~70%。\n// 模仿震荡波（Shockwave）特殊攻击1，但是是瞬间扣除",
+          "desc_en": "Shark Blast (Shockwave's Special 1) - A quick warm up to knock the boom glitches out of the enemy's brain garage.\n100% chance to Drain 30~70% of a bar of Power.",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "一次针对敌人核心车库制造爆炸的简短热身。",
+      "flavor_en": ""
+    },
+    "sp2": {
+      "name_zh": "指如疾风，鳍如闪电",
+      "name_en": "Sleight of Hand and Fin",
+      "desc_zh": "第二击不可格挡。\n// 模仿幻影（Mirage）特殊攻击2",
+      "desc_en": "Sleight of Hand and Fin (Mirage's Special 2) - A stealth approach using technology and trickery helps maintain that freshly-waxed shine.\nSecond hit is Unblockable.",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "指如疾风，鳍如闪电",
+          "title_en": "Sleight of Hand and Fin",
+          "desc_zh": "第二击不可格挡。\n// 模仿幻影（Mirage）特殊攻击2",
+          "desc_en": "Sleight of Hand and Fin (Mirage's Special 2) - A stealth approach using technology and trickery helps maintain that freshly-waxed shine.\nSecond hit is Unblockable.",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "一次通过科技和伪装来维持新鲜的外观的秘密行动。",
+      "flavor_en": ""
+    },
+    "sp3": {
+      "name_zh": "饿鲨来袭",
+      "name_en": "Shark Attack",
+      "desc_zh": "",
+      "desc_en": "Shark Attack - These Sharks are just as deadly on land.",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "饿鲨来袭",
+          "title_en": "Shark Attack",
+          "desc_zh": "",
+          "desc_en": "Shark Attack - These Sharks are just as deadly on land.",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "这些鲨鱼在陆地上同样致命。",
+      "flavor_en": ""
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "招牌强化",
+      "title_en": "Sharkticon Awakening",
+      "desc_zh": "饿鲨只有在招牌能力解锁后，才能获得自身模仿来的能力。",
+      "pua_icon": ""
+    },
+    {
+      "title_zh": "模仿能力",
+      "title_en": "Imitated Abilities",
+      "desc_zh": "饿鲨的能力与特殊攻击模仿自新昆塔萨上各类不同的机器人。",
+      "pua_icon": ""
+    },
+    {
+      "title_zh": "等级与招牌成长",
+      "title_en": "Rank & Signature Scaling",
+      "desc_zh": "招牌能力解锁后，各项能力随机器人级别与招牌等级提升（招牌等级最高提升50%能力强度）。",
+      "pua_icon": ""
+    },
+    {
+      "title_zh": "群鲨协同",
+      "title_en": "Pack Synergy",
+      "desc_zh": "与其他饿鲨协同合作时，饿鲨会变得强大得多。",
+      "pua_icon": ""
+    }
+  ],
+  "game_abilities": [],
+  "abilities": [
+    {
+      "title_zh": "招牌强化",
+      "title_en": "Sharkticon Awakening",
+      "desc_zh": "饿鲨只有在招牌能力解锁后，才能获得自身模仿来的能力。",
+      "pua_icon": "",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "模仿能力",
+      "title_en": "Imitated Abilities",
+      "desc_zh": "饿鲨的能力与特殊攻击模仿自新昆塔萨上各类不同的机器人。",
+      "pua_icon": "",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "等级与招牌成长",
+      "title_en": "Rank & Signature Scaling",
+      "desc_zh": "招牌能力解锁后，各项能力随机器人级别与招牌等级提升（招牌等级最高提升50%能力强度）。",
+      "pua_icon": "",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "群鲨协同",
+      "title_en": "Pack Synergy",
+      "desc_zh": "与其他饿鲨协同合作时，饿鲨会变得强大得多。",
+      "pua_icon": "",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    }
+  ],
+  "synergies": [
+    {
+      "title_zh": "科技狂暴",
+      "title_en": "Tech Frenzy",
+      "desc_zh": "全队所有饿鲨：能量获取率+3%~8%~15%。",
+      "desc_en": "All Sharkticons: +3~8~15% Power Rate.",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "sharkticon_gs_kabam"
+      ]
+    },
+    {
+      "title_zh": "饿鲨狂暴",
+      "title_en": "Shark Frenzy",
+      "desc_zh": "全队所有饿鲨：如果你的整个队伍均由饿鲨组成，使用特殊攻击3时，所有饿鲨为队伍中每个存活的机器人恢复1%~1.5%~3%生命值。",
+      "desc_en": "All Sharkticons: If your entire team consists of Sharkticons, all Sharkticons heal 1~1.5~3% health for each Alive bot on your team when using Special Attack 3.",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "sharkticon_gs_kabam"
+      ]
+    }
+  ],
+  "desc_zh": "一类以操控力场著称的天才工程师，是六个饿鲨类之一。如果所有六个类别协同合作，由此产生的狂暴将是不可阻挡的。",
+  "desc_en": "A class of genius engineers known for manipulating force fields, and one of the six Classes of Sharkticons. If all six coordinated, the resulting frenzy would be unstoppable."
+}

@@ -1,0 +1,293 @@
+{
+  "bot_id": "soundblaster_gs_mp13b",
+  "name_zh": "音板",
+  "name_en": "Soundblaster",
+  "faction": "mercenary",
+  "class": "tact",
+  "signature": {
+    "title_zh": "信号扰乱",
+    "title_en": "Signal Scramble",
+    "desc_zh": "远程攻击或远程重击命中：施加1层概率减益，使敌人触发增益效果的几率降低10%。",
+    "pua_icon": "E909",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "兆赫兹！",
+      "name_en": "That Megahertz!",
+      "desc_zh": "最后一击命中80%的概率施加20%的破甲减益，持续8秒",
+      "pua_icon": "E516",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "破甲",
+          "title_en": "Armor Break",
+          "desc_zh": "最后一击命中80%的概率施加20%的破甲减益，持续8秒",
+          "pua_icon": "E516"
+        },
+        {
+          "title_zh": "增伤",
+          "title_en": "Increase Damage",
+          "desc_zh": "连击槽每多20，此技能伤害增加10%。",
+          "pua_icon": "0xe406"
+        }
+      ],
+      "flavor_zh": "待补全技能风味描述",
+      "flavor_en": ""
+    },
+    "sp2": {
+      "name_zh": "悍豹",
+      "name_en": "Howlback",
+      "desc_zh": "100%的概率施加震击，造成攻击120%的伤害，持续3秒。\n连击槽每多10，震击时间延长1秒。",
+      "pua_icon": "0xe914",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "震击",
+          "title_en": "Shock",
+          "desc_zh": "100%的概率施加震击，造成攻击120%的伤害，持续3秒。\n连击槽每多10，震击时间延长1秒。",
+          "pua_icon": "0xe914"
+        }
+      ],
+      "flavor_zh": "待补全技能风味描述",
+      "flavor_en": ""
+    },
+    "sp3": {
+      "name_zh": "致命反馈",
+      "name_en": "Fatal Feedback",
+      "desc_zh": "技能结束时，施加一个增益控制，缩短对手50%的增益有效时间，持续45秒。",
+      "pua_icon": "E50B",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "增益控制",
+          "title_en": "Buff Control",
+          "desc_zh": "技能结束时，施加一个增益控制，缩短对手50%的增益有效时间，持续45秒。",
+          "pua_icon": "E50B"
+        },
+        {
+          "title_zh": "破甲",
+          "title_en": "Armor Break",
+          "desc_zh": "每1击有5%的概率施加1层20%的破甲减益，持续20秒，连击数每多1，概率提升1%。",
+          "pua_icon": "E516"
+        }
+      ],
+      "flavor_zh": "待补全技能风味描述",
+      "flavor_en": ""
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "震击",
+      "title_en": "Shock",
+      "desc_zh": "持续造成电磁能量伤害。",
+      "pua_icon": "E914",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "眩晕",
+      "title_en": "Stun",
+      "desc_zh": "临时阻止目标采取任何行动。",
+      "pua_icon": "E605",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "破甲",
+      "title_en": "Armor Break",
+      "desc_zh": "移除护甲增益，降低护甲评级并提升受到攻击的伤害量。",
+      "pua_icon": "E516",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "连击保护",
+      "title_en": "Combo Meter Guard",
+      "desc_zh": "临时提升装甲厚度，降低受到攻击的伤害。",
+      "pua_icon": "E50B",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "连击保护",
+      "title_en": "Combo Meter Guard",
+      "desc_zh": "音板的连击数只有在受到远程暴击和特殊攻击中的暴击时才被重置，其他攻击不会重置连击。",
+      "pua_icon": "E50B",
+      "category": "passive",
+      "ui_trigger": "连击保护",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "驱散",
+      "title_en": "Nullify",
+      "desc_zh": "远程攻击和重击有30%的概率驱散对方身上一个护甲或近战增益。\n连击数每多5，概率增加10%。",
+      "pua_icon": "E950",
+      "category": "passive",
+      "ui_trigger": "驱散",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "眩晕",
+      "title_en": "Stun",
+      "desc_zh": "重击命中不可阻挡状态下的对手，立即造成2.5秒的眩晕",
+      "pua_icon": "0xe605",
+      "category": "passive",
+      "ui_trigger": "眩晕",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "攻击增益",
+      "title_en": "Attack Buff",
+      "desc_zh": "任何特殊技结束后，如果音板的连击数为偶数，音板获得25%的攻击增益，持续10秒。",
+      "pua_icon": "0xe406",
+      "category": "passive",
+      "ui_trigger": "攻击增益",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "攻击减益",
+      "title_en": "Attack Debuff",
+      "desc_zh": "任何特殊技结束后，如果音板的连击数为奇数，向对手施加1层30%的攻击减益，持续10秒",
+      "pua_icon": "E916",
+      "category": "passive",
+      "ui_trigger": "攻击减益",
+      "show_on_main_screen": false
+    }
+  ],
+  "abilities": [
+    {
+      "title_zh": "震击",
+      "title_en": "Shock",
+      "desc_zh": "持续造成电磁能量伤害。",
+      "pua_icon": "E914",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "眩晕",
+      "title_en": "Stun",
+      "desc_zh": "临时阻止目标采取任何行动。",
+      "pua_icon": "E605",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "破甲",
+      "title_en": "Armor Break",
+      "desc_zh": "移除护甲增益，降低护甲评级并提升受到攻击的伤害量。",
+      "pua_icon": "E516",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "连击保护",
+      "title_en": "Combo Meter Guard",
+      "desc_zh": "临时提升装甲厚度，降低受到攻击的伤害。",
+      "pua_icon": "E50B",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "连击保护",
+      "title_en": "Combo Meter Guard",
+      "desc_zh": "音板的连击数只有在受到远程暴击和特殊攻击中的暴击时才被重置，其他攻击不会重置连击。",
+      "pua_icon": "E50B",
+      "category": "passive",
+      "ui_trigger": "连击保护",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "驱散",
+      "title_en": "Nullify",
+      "desc_zh": "远程攻击和重击有30%的概率驱散对方身上一个护甲或近战增益。\n连击数每多5，概率增加10%。",
+      "pua_icon": "E950",
+      "category": "passive",
+      "ui_trigger": "驱散",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "眩晕",
+      "title_en": "Stun",
+      "desc_zh": "重击命中不可阻挡状态下的对手，立即造成2.5秒的眩晕",
+      "pua_icon": "0xe605",
+      "category": "passive",
+      "ui_trigger": "眩晕",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "攻击增益",
+      "title_en": "Attack Buff",
+      "desc_zh": "任何特殊技结束后，如果音板的连击数为偶数，音板获得25%的攻击增益，持续10秒。",
+      "pua_icon": "0xe406",
+      "category": "passive",
+      "ui_trigger": "攻击增益",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "攻击减益",
+      "title_en": "Attack Debuff",
+      "desc_zh": "任何特殊技结束后，如果音板的连击数为奇数，向对手施加1层30%的攻击减益，持续10秒",
+      "pua_icon": "E916",
+      "category": "passive",
+      "ui_trigger": "攻击减益",
+      "show_on_main_screen": false
+    }
+  ],
+  "synergies": [
+    {
+      "title_zh": "能量走私者",
+      "title_en": "Energon Smuggler",
+      "desc_zh": "远程攻击有 {{var_24}} 几率窃取对手当前能量条的 {{var_25}}~{{var_26}}。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "bumblebee_gs_kabam"
+      ]
+    },
+    {
+      "title_zh": "粘在一起",
+      "title_en": "Taped Together",
+      "desc_zh": "重击伤害增加 {{var_27}}~{{var_28}}。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "soundwave_gs",
+        "blaster_gs_leader2016"
+      ]
+    },
+    {
+      "title_zh": "放大的不和谐",
+      "title_en": "Amplified Dissonance",
+      "desc_zh": "减少对手的远程伤害{{var_29}}~{{var_30}}。 （3 星错误地说 {{var_31}}）",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "dirge_gs_deluxe2008"
+      ]
+    },
+    {
+      "title_zh": "认识你的创造者",
+      "title_en": "Meet Your Maker",
+      "desc_zh": "增加 {{var_32}}~{{var_33}} 的特殊伤害。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "shockwave_gs"
+      ]
+    },
+    {
+      "title_zh": "领袖威仪 (5星)",
+      "title_en": "Leadership (5 Star)",
+      "desc_zh": "作为团队的领导灯塔，所有低级别队友都获得 +{{var_34}} 装甲等级。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    }
+  ]
+}

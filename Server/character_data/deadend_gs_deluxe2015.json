@@ -1,0 +1,216 @@
+{
+  "bot_id": "deadend_gs_deluxe2015",
+  "name_zh": "封锁",
+  "name_en": "Dead End",
+  "faction": "decepticon",
+  "class": "demo",
+  "signature": {
+    "title_zh": "这是不可避免的",
+    "title_en": "IT'S INEVITABLE",
+    "desc_zh": "所有攻击：每当特殊技的最后一击不是暴击时，获得 +x.x% 特殊暴击率。下次特殊技的最后一击是暴击时，这种情况就会消失。",
+    "pua_icon": "",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "详尽的结束",
+      "name_en": "Exhaustive End",
+      "desc_zh": "《死胡同》摇摆不定，就像没有明天一样。",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "详尽的结束",
+          "title_en": "Exhaustive End",
+          "desc_zh": "《死胡同》摇摆不定，就像没有明天一样。",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "待补全技能风味描述",
+      "flavor_en": ""
+    },
+    "sp2": {
+      "name_zh": "特殊技 2",
+      "name_en": "Special Attack 2",
+      "desc_zh": "刷新所有抵抗力下降减益效果。",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "特殊技 2",
+          "title_en": "Special Attack 2",
+          "desc_zh": "刷新所有抵抗力下降减益效果。",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "待补全技能风味描述",
+      "flavor_en": ""
+    },
+    "sp3": {
+      "name_zh": "特殊技 3",
+      "name_en": "Special Attack 3",
+      "desc_zh": "{{var_14}} 近战升级为 {{var_15}}。",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "特殊技 3",
+          "title_en": "Special Attack 3",
+          "desc_zh": "{{var_14}} 近战升级为 {{var_15}}。",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "待补全技能风味描述",
+      "flavor_en": ""
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "抗性减益",
+      "title_en": "Resistance Debuff",
+      "desc_zh": "降低目标抗性评级，放大其承受的所有伤害。",
+      "pua_icon": "E60A",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "近战增益",
+      "title_en": "Melee Buff",
+      "desc_zh": "临时增加近战普通攻击与近战重击的伤害。",
+      "pua_icon": "E412",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "抗性减益 4",
+      "title_en": "Resistance Debuff 4",
+      "desc_zh": "抗性减益 4",
+      "pua_icon": "",
+      "category": "passive",
+      "ui_trigger": "抗性减益 4",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "抵抗减益会增强攻击力。",
+      "title_en": "Resistance Debuffs amplify attack damage.",
+      "desc_zh": "抵抗减益会增强攻击力。",
+      "pua_icon": "",
+      "category": "passive",
+      "ui_trigger": "抵抗减益会增强攻击力。",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "近战增益 4",
+      "title_en": "Melee Buff 4",
+      "desc_zh": "近战增益 4",
+      "pua_icon": "",
+      "category": "passive",
+      "ui_trigger": "近战增益 4",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "暂时增加近战攻击的伤害。",
+      "title_en": "Temporarily increases the damage of Melee Attacks.",
+      "desc_zh": "暂时增加近战攻击的伤害。",
+      "pua_icon": "",
+      "category": "passive",
+      "ui_trigger": "暂时增加近战攻击的伤害。",
+      "show_on_main_screen": false
+    }
+  ],
+  "abilities": [
+    {
+      "title_zh": "抗性减益",
+      "title_en": "Resistance Debuff",
+      "desc_zh": "降低目标抗性评级，放大其承受的所有伤害。",
+      "pua_icon": "E60A",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "近战增益",
+      "title_en": "Melee Buff",
+      "desc_zh": "临时增加近战普通攻击与近战重击的伤害。",
+      "pua_icon": "E412",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "抗性减益 4",
+      "title_en": "Resistance Debuff 4",
+      "desc_zh": "抗性减益 4",
+      "pua_icon": "",
+      "category": "passive",
+      "ui_trigger": "抗性减益 4",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "抵抗减益会增强攻击力。",
+      "title_en": "Resistance Debuffs amplify attack damage.",
+      "desc_zh": "抵抗减益会增强攻击力。",
+      "pua_icon": "",
+      "category": "passive",
+      "ui_trigger": "抵抗减益会增强攻击力。",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "近战增益 4",
+      "title_en": "Melee Buff 4",
+      "desc_zh": "近战增益 4",
+      "pua_icon": "",
+      "category": "passive",
+      "ui_trigger": "近战增益 4",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "暂时增加近战攻击的伤害。",
+      "title_en": "Temporarily increases the damage of Melee Attacks.",
+      "desc_zh": "暂时增加近战攻击的伤害。",
+      "pua_icon": "",
+      "category": "passive",
+      "ui_trigger": "暂时增加近战攻击的伤害。",
+      "show_on_main_screen": false
+    }
+  ],
+  "synergies": [
+    {
+      "title_zh": "盟友",
+      "title_en": "Allies",
+      "desc_zh": "机器人 - +{{var_23}}~{{var_24}} 装甲。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    },
+    {
+      "title_zh": "宿敌",
+      "title_en": "Enemies",
+      "desc_zh": "机器人 - +{{var_25}}~{{var_26}} 攻击评级。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    },
+    {
+      "title_zh": "领袖威仪 (5星)",
+      "title_en": "Leadership (5 Star)",
+      "desc_zh": "作为领导力的灯塔，所有下层队友都获得+{{var_27}}",
+      "pua_icon": "",
+      "bonus_heroes": []
+    },
+    {
+      "title_zh": "飞天虎 (Menasor)",
+      "title_en": "Menasor",
+      "desc_zh": "战斗开始时获得 {{var_28}}~{{var_29}} 初始能量与 +{{var_30}} 攻击力和护甲。仅当队伍中所有成员均具有此协同（飞虎队全员）时激活。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "motormaster_gs_voyager2015",
+        "breakdown_gs",
+        "dragstrip_gs_deluxe2016",
+        "wildrider_gs_deluxe2016"
+      ]
+    }
+  ]
+}

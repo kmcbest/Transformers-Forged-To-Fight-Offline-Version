@@ -1,0 +1,253 @@
+{
+  "bot_id": "skywarp_gs_leader2015",
+  "name_zh": "闹翻天",
+  "name_en": "Skywarp",
+  "faction": "decepticon",
+  "class": "tech",
+  "signature": {
+    "title_zh": "闪避——闹翻天也可以利用他的传送进行防御，躲避危险。",
+    "title_en": "Cut and Run - Skywarp can use his teleportation defensively too, dodging away from danger.",
+    "desc_zh": "受到攻击时：如果闹天有传送冲锋，{{var_14}} 几率闪避特殊技 1 或特殊技 2 的最后一击。这会消耗传送冲锋。\n\n+{{var_15}} 每级",
+    "pua_icon": "",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "诡诈打击",
+      "name_en": "Deceitful Hit",
+      "desc_zh": "获得9秒能量燃烧状态，普通远程和远程重击命中或被防时立即扣除对手最大能量的8%",
+      "pua_icon": "0xe607",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "能量燃烧",
+          "title_en": "Power Burn",
+          "desc_zh": "获得9秒能量燃烧状态，普通远程和远程重击命中或被防时立即扣除对手最大能量的8%",
+          "pua_icon": "0xe607"
+        }
+      ],
+      "flavor_zh": "奉承者的最后复仇",
+      "flavor_en": ""
+    },
+    "sp2": {
+      "name_zh": "从天而降的死亡",
+      "name_en": "Death from Above",
+      "desc_zh": "最后一击命中时100%概率触发修复阻止，阻止对方所有回血能力，持续12秒",
+      "pua_icon": "E90C",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "修复阻止",
+          "title_en": "Repair Block",
+          "desc_zh": "最后一击命中时100%概率触发修复阻止，阻止对方所有回血能力，持续12秒",
+          "pua_icon": "E90C"
+        }
+      ],
+      "flavor_zh": "他瞄准你了！",
+      "flavor_en": ""
+    },
+    "sp3": {
+      "name_zh": "游击打击",
+      "name_en": "Seeker Strike",
+      "desc_zh": "100%的概率窃取对手最大能量的50%",
+      "pua_icon": "0xe607",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "能量窃取",
+          "title_en": "Power Steal",
+          "desc_zh": "100%的概率窃取对手最大能量的50%",
+          "pua_icon": "0xe607"
+        },
+        {
+          "title_zh": "能量涌动",
+          "title_en": "Power Flow",
+          "desc_zh": "如果能量窃取之后对方能量减为0，则得到一个永久能量涌动增益，提升能量功率15%，只能叠加一层。",
+          "pua_icon": "E608"
+        }
+      ],
+      "flavor_zh": "消灭掉敌人，才能做到征服。",
+      "flavor_en": ""
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "暴击率增益",
+      "title_en": "Crit Rate Buff",
+      "desc_zh": "临时增加攻击命中时触发暴击的几率。",
+      "pua_icon": "E40D",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "能量燃烧",
+      "title_en": "Power Burn",
+      "desc_zh": "立即扣减对手的能量槽。",
+      "pua_icon": "E607",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "能量窃取",
+      "title_en": "Power Steal",
+      "desc_zh": "盗取对手当前储存的能量槽，并将其转移给自己。",
+      "pua_icon": "E607",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "修复阻止",
+      "title_en": "Heal Block",
+      "desc_zh": "临时阻止目标回复生命值，全面抑制回血与再生效果。",
+      "pua_icon": "E90C",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "传送充能",
+      "title_en": "Teleport Charge",
+      "desc_zh": "每8秒得到一个传送充能，最大叠加3层\n如果闹翻天受到暴击，有25%的概率丢失一个传送充能，受到战士系暴击时概率为50%\n成功闪避一次特殊攻击，得到一个传送充能",
+      "pua_icon": "E98F",
+      "category": "passive",
+      "ui_trigger": "传送充能",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "特殊伤害减益",
+      "title_en": "Special Damage Debuff",
+      "desc_zh": "普通远程攻击命中时有20%的概率施加1层特殊伤害减益，减少10%的特殊伤害，持续5秒\n远程重击命中时有50%的概率施加1层特殊伤害减益，减少10%的特殊伤害，持续9秒",
+      "pua_icon": "E41C",
+      "category": "passive",
+      "ui_trigger": "特殊伤害减益",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "传送攻击",
+      "title_en": "Teleport Attack",
+      "desc_zh": "在拥有传送充能时，特殊攻击1和2会变为传送攻击\n\n传送攻击的暴击率增加27%\n传送攻击不可防御\n传送攻击有50%的概率施加8秒的能量锁定\n传送攻击100%概率净化所有震击减益",
+      "pua_icon": "E98F",
+      "category": "passive",
+      "ui_trigger": "传送攻击",
+      "show_on_main_screen": false
+    }
+  ],
+  "abilities": [
+    {
+      "title_zh": "暴击率增益",
+      "title_en": "Crit Rate Buff",
+      "desc_zh": "临时增加攻击命中时触发暴击的几率。",
+      "pua_icon": "E40D",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "能量燃烧",
+      "title_en": "Power Burn",
+      "desc_zh": "立即扣减对手的能量槽。",
+      "pua_icon": "E607",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "能量窃取",
+      "title_en": "Power Steal",
+      "desc_zh": "盗取对手当前储存的能量槽，并将其转移给自己。",
+      "pua_icon": "E607",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "修复阻止",
+      "title_en": "Heal Block",
+      "desc_zh": "临时阻止目标回复生命值，全面抑制回血与再生效果。",
+      "pua_icon": "E90C",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "传送充能",
+      "title_en": "Teleport Charge",
+      "desc_zh": "每8秒得到一个传送充能，最大叠加3层\n如果闹翻天受到暴击，有25%的概率丢失一个传送充能，受到战士系暴击时概率为50%\n成功闪避一次特殊攻击，得到一个传送充能",
+      "pua_icon": "E98F",
+      "category": "passive",
+      "ui_trigger": "传送充能",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "特殊伤害减益",
+      "title_en": "Special Damage Debuff",
+      "desc_zh": "普通远程攻击命中时有20%的概率施加1层特殊伤害减益，减少10%的特殊伤害，持续5秒\n远程重击命中时有50%的概率施加1层特殊伤害减益，减少10%的特殊伤害，持续9秒",
+      "pua_icon": "E41C",
+      "category": "passive",
+      "ui_trigger": "特殊伤害减益",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "传送攻击",
+      "title_en": "Teleport Attack",
+      "desc_zh": "在拥有传送充能时，特殊攻击1和2会变为传送攻击\n\n传送攻击的暴击率增加27%\n传送攻击不可防御\n传送攻击有50%的概率施加8秒的能量锁定\n传送攻击100%概率净化所有震击减益",
+      "pua_icon": "E98F",
+      "category": "passive",
+      "ui_trigger": "传送攻击",
+      "show_on_main_screen": false
+    }
+  ],
+  "synergies": [
+    {
+      "title_zh": "红蜘蛛的探索者",
+      "title_en": "Starscream’s Seekers",
+      "desc_zh": "+{{var_24}}~{{var_25}} 伤害和 {{var_26}}~{{var_27}} 所有霸天虎远程攻击的穿甲。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "fte_stars_gs_t3",
+        "thundercracker_gs_leader2015",
+        "ramjet_gs_deluxe2008",
+        "dirge_gs_deluxe2008"
+      ]
+    },
+    {
+      "title_zh": "棘手技术",
+      "title_en": "Tricky Tech",
+      "desc_zh": "+{{var_28}}~{{var_29}} 特殊技力。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "mirage_gs_deluxe2016"
+      ]
+    },
+    {
+      "title_zh": "大脑增益",
+      "title_en": "Brain Gain",
+      "desc_zh": "{{var_30}}~{{var_31}} 增加对拆除机器人的攻击评级。仅当团队中的所有机器人都具有此协同羁绊时，冲击波才能受益于此奖励",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "shockwave_gs"
+      ]
+    },
+    {
+      "title_zh": "心智压榨",
+      "title_en": "Brain Drain",
+      "desc_zh": "{{var_32}}~{{var_33}} 战斗开始时对{{var_34}}进行远程回避。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "shockwave_gs"
+      ]
+    },
+    {
+      "title_zh": "领袖威仪 (5星)",
+      "title_en": "Leadership (5 Star)",
+      "desc_zh": "作为领导的灯塔，所有较低级别的队友都获得+{{var_35}}功率率。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    }
+  ]
+}

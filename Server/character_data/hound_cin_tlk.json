@@ -1,0 +1,279 @@
+{
+  "bot_id": "hound_cin_tlk",
+  "name_zh": "探长",
+  "name_en": "Hound",
+  "faction": "autobot",
+  "class": "warr",
+  "signature": {
+    "title_zh": "战士系芭蕾舞者",
+    "title_en": "Warrior Ballerina",
+    "desc_zh": "当探长极限闪避远程攻击会进行翻滚，并得到1层远程增益，提升200%的远程伤害和40%的远程射速，持续5秒。",
+    "pua_icon": "E41B",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "雷霆滚滚",
+      "name_en": "Rolling Thunder",
+      "desc_zh": "如果在精准弹药状态下，最后一击命中向对手施加100%的暴击率减益，持续20秒",
+      "pua_icon": "E40D",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "暴击几率减益",
+          "title_en": "Crit Debuff",
+          "desc_zh": "如果在精准弹药状态下，最后一击命中向对手施加100%的暴击率减益，持续20秒",
+          "pua_icon": "E40D"
+        },
+        {
+          "title_zh": "燃烧",
+          "title_en": "Burn",
+          "desc_zh": "如果在地狱弹药状态下，最后一击命中向对手施加燃烧，造成攻击力80%的伤害，持续8秒",
+          "pua_icon": "0xe41d"
+        }
+      ],
+      "flavor_zh": "男子汉来咯！",
+      "flavor_en": ""
+    },
+    "sp2": {
+      "name_zh": "保险栓解除",
+      "name_en": "Safeties Off",
+      "desc_zh": "除最后一击外，每一击50%的概率触发流血，造成攻击力40%的伤害，持续5秒。",
+      "pua_icon": "0xe401",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "流血",
+          "title_en": "Heavy Attacks Bleed",
+          "desc_zh": "除最后一击外，每一击50%的概率触发流血，造成攻击力40%的伤害，持续5秒。",
+          "pua_icon": "0xe401"
+        },
+        {
+          "title_zh": "燃烧",
+          "title_en": "Burn",
+          "desc_zh": "最后一击有50%几率造成燃烧，施加攻击力40%的伤害，持续5秒。",
+          "pua_icon": "E41D"
+        }
+      ],
+      "flavor_zh": "用海军旋转加农炮打洞什么的就太棒了。",
+      "flavor_en": ""
+    },
+    "sp3": {
+      "name_zh": "纯汽车人",
+      "name_en": "Full Autobot",
+      "desc_zh": "技能结束时，获得1层10%的护甲增益，持续30秒。",
+      "pua_icon": "E517",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "护甲增益",
+          "title_en": "Armor Buff",
+          "desc_zh": "技能结束时，获得1层10%的护甲增益，持续30秒。",
+          "pua_icon": "E517"
+        },
+        {
+          "title_zh": "暴击抗性减益",
+          "title_en": "Crit Resistance Debuff",
+          "desc_zh": "技能结束时，向对手施加1层暴击抗性减益，在对手身上打出暴击的几率提升40%，持续20秒，从被对手近战攻击击中开始倒计时，否则一直有效。",
+          "pua_icon": "E409"
+        }
+      ],
+      "flavor_zh": "战斗到弹药耗尽那一刻！",
+      "flavor_en": ""
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "地狱弹药",
+      "title_en": "Inferno Ammo",
+      "desc_zh": "远程暴击命中将施加燃烧，并随时间推移造成伤害。",
+      "pua_icon": "E41D",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "精准弹药",
+      "title_en": "Precision Ammo",
+      "desc_zh": "远程攻击拥有更高暴击几率并且不能被规避。",
+      "pua_icon": "E40D",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "弹药种类",
+      "title_en": "Ammo Type",
+      "desc_zh": "在远程攻击的距离按住防御0.6秒，会切换弹药的种类",
+      "pua_icon": "E14A",
+      "category": "passive",
+      "ui_trigger": "弹药种类",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "地狱弹药",
+      "title_en": "Inferno Ammo",
+      "desc_zh": "远程暴击命中将施加燃烧，造成攻击力35%的伤害，持续10秒\n一次远程连射的第3发攻击，命中或被防时，100%概率刷新对手身上所有燃烧减益和流血减益",
+      "pua_icon": "E41D",
+      "category": "passive",
+      "ui_trigger": "地狱弹药",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "精准弹药",
+      "title_en": "Precision Ammo",
+      "desc_zh": "远程攻击暴击几率增加50%\n远程攻击无法被规避，也无视所有让远程攻击打不中的效果\n切换到精准弹药时立即净化所有目眩效果\n远程3发连射的第2发命中或被防有60%的概率驱散对手身上一个护盾类增益，第3发有80%的概率驱散对手身上一个护盾类增益",
+      "pua_icon": "E40D",
+      "category": "passive",
+      "ui_trigger": "精准弹药",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "暴击伤害",
+      "title_en": "Crit Damage",
+      "desc_zh": "如果对手在燃烧减益下被探长暴击击中，增加80%的暴击伤害",
+      "pua_icon": "0xe906",
+      "category": "passive",
+      "ui_trigger": "暴击伤害",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "护甲增益",
+      "title_en": "Armor Buff",
+      "desc_zh": "重击命中时，获得1层10%的护甲增益，持续6秒。",
+      "pua_icon": "E517",
+      "category": "passive",
+      "ui_trigger": "护甲增益",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "暴击抗性减益",
+      "title_en": "Crit Resistance Debuff",
+      "desc_zh": "重击命中时50%概率增加1层暴击抗性减益，在对手身上打出暴击的几率提升27.2%，持续8秒",
+      "pua_icon": "E409",
+      "category": "passive",
+      "ui_trigger": "暴击抗性减益",
+      "show_on_main_screen": false
+    }
+  ],
+  "abilities": [
+    {
+      "title_zh": "地狱弹药",
+      "title_en": "Inferno Ammo",
+      "desc_zh": "远程暴击命中将施加燃烧，并随时间推移造成伤害。",
+      "pua_icon": "E41D",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "精准弹药",
+      "title_en": "Precision Ammo",
+      "desc_zh": "远程攻击拥有更高暴击几率并且不能被规避。",
+      "pua_icon": "E40D",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "弹药种类",
+      "title_en": "Ammo Type",
+      "desc_zh": "在远程攻击的距离按住防御0.6秒，会切换弹药的种类",
+      "pua_icon": "E14A",
+      "category": "passive",
+      "ui_trigger": "弹药种类",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "地狱弹药",
+      "title_en": "Inferno Ammo",
+      "desc_zh": "远程暴击命中将施加燃烧，造成攻击力35%的伤害，持续10秒\n一次远程连射的第3发攻击，命中或被防时，100%概率刷新对手身上所有燃烧减益和流血减益",
+      "pua_icon": "E41D",
+      "category": "passive",
+      "ui_trigger": "地狱弹药",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "精准弹药",
+      "title_en": "Precision Ammo",
+      "desc_zh": "远程攻击暴击几率增加50%\n远程攻击无法被规避，也无视所有让远程攻击打不中的效果\n切换到精准弹药时立即净化所有目眩效果\n远程3发连射的第2发命中或被防有60%的概率驱散对手身上一个护盾类增益，第3发有80%的概率驱散对手身上一个护盾类增益",
+      "pua_icon": "E40D",
+      "category": "passive",
+      "ui_trigger": "精准弹药",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "暴击伤害",
+      "title_en": "Crit Damage",
+      "desc_zh": "如果对手在燃烧减益下被探长暴击击中，增加80%的暴击伤害",
+      "pua_icon": "0xe906",
+      "category": "passive",
+      "ui_trigger": "暴击伤害",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "护甲增益",
+      "title_en": "Armor Buff",
+      "desc_zh": "重击命中时，获得1层10%的护甲增益，持续6秒。",
+      "pua_icon": "E517",
+      "category": "passive",
+      "ui_trigger": "护甲增益",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "暴击抗性减益",
+      "title_en": "Crit Resistance Debuff",
+      "desc_zh": "重击命中时50%概率增加1层暴击抗性减益，在对手身上打出暴击的几率提升27.2%，持续8秒",
+      "pua_icon": "E409",
+      "category": "passive",
+      "ui_trigger": "暴击抗性减益",
+      "show_on_main_screen": false
+    }
+  ],
+  "synergies": [
+    {
+      "title_zh": "敌人——路障",
+      "title_en": "Enemies – Barricade",
+      "desc_zh": "+{{var_36}}~{{var_37}} 攻击评级。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    },
+    {
+      "title_zh": "神枪手——幻影、阿尔茜",
+      "title_en": "Sharpshooters – Mirage, Arcee",
+      "desc_zh": "+{{var_38}}~{{var_39}} 远程攻击的暴击率。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    },
+    {
+      "title_zh": "武器专家 - Mixmaster、Ironhide、Rhinox",
+      "title_en": "Weapon Specialists – Mixmaster, Ironhide, Rhinox",
+      "desc_zh": "+{{var_40}}~{{var_41}} 所有伤害减益的持续时间。 +{{var_42}}~{{var_43}} 联盟任务中的攻击评级。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    },
+    {
+      "title_zh": "医疗支援 – 擎天柱 (MV1)、漂移",
+      "title_en": "Medic Support – Optimus Prime (MV1), Drift",
+      "desc_zh": "战斗开始时修复基地生命值的{{var_44}}~{{var_45}}。 +{{var_46}}~{{var_47}} 突袭中的额外修复。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    },
+    {
+      "title_zh": "盟友 – 擎天柱 MV1、漂移",
+      "title_en": "Allies – Optimus Prime MV1, Drift",
+      "desc_zh": "+{{var_48}}~{{var_49}} 装甲。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    },
+    {
+      "title_zh": "领袖威仪 (5星)",
+      "title_en": "Leadership (5 Star)",
+      "desc_zh": "+{{var_50}} 严重伤害。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    }
+  ]
+}

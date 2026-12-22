@@ -1,0 +1,254 @@
+{
+  "bot_id": "waspinator_gs_deluxe",
+  "name_zh": "黄蜂勇士",
+  "name_en": "Waspinator",
+  "faction": "predacon",
+  "class": "demo",
+  "signature": {
+    "title_zh": "远程增益",
+    "title_en": "Ranged Buff",
+    "desc_zh": "体力少于50%时，远程攻击速度提升50%",
+    "pua_icon": "E41B",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "激光眼",
+      "name_en": "Eye Lasers",
+      "desc_zh": "45%的概率得到暴击几率增益，提升30%的暴击几率，持续4秒",
+      "pua_icon": "0xe40d",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "暴击几率",
+          "title_en": "Crit Rate",
+          "desc_zh": "45%的概率得到暴击几率增益，提升30%的暴击几率，持续4秒",
+          "pua_icon": "0xe40d"
+        },
+        {
+          "title_zh": "规避克制",
+          "title_en": "Anti Evade",
+          "desc_zh": "施加规避克制，降低对手30%的规避概率，持续4秒",
+          "pua_icon": "E92A"
+        }
+      ],
+      "flavor_zh": "黄蜂勇士的光学传感器超载了！",
+      "flavor_en": ""
+    },
+    "sp2": {
+      "name_zh": "不稳定叮刺",
+      "name_en": "Unsteady Sting Shot",
+      "desc_zh": "最后一击施加一层30%的抗性减益，持续5秒",
+      "pua_icon": "E60A",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "抗性减益",
+          "title_en": "Resistance Debuff",
+          "desc_zh": "最后一击施加一层30%的抗性减益，持续5秒",
+          "pua_icon": "E60A"
+        }
+      ],
+      "flavor_zh": "黄蜂勇士一记飞踢转而用枪。",
+      "flavor_en": ""
+    },
+    "sp3": {
+      "name_zh": "核惊喜",
+      "name_en": "Surprise Nuke",
+      "desc_zh": "100%概率施加燃烧，造成攻击力100%的伤害，持续5秒。",
+      "pua_icon": "0xe41d",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "燃烧",
+          "title_en": "Burn",
+          "desc_zh": "100%概率施加燃烧，造成攻击力100%的伤害，持续5秒。",
+          "pua_icon": "0xe41d"
+        }
+      ],
+      "flavor_zh": "现在黄蜂勇士有了巨型炸弹！现在黄蜂勇士是最强的原始兽！",
+      "flavor_en": ""
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "抗性减益",
+      "title_en": "Resistance Debuff",
+      "desc_zh": "降低目标抗性评级，放大其承受的所有伤害。",
+      "pua_icon": "E60A",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "远程增益",
+      "title_en": "Ranged Buff",
+      "desc_zh": "临时增加远程攻击的速度、射击频率与伤害。",
+      "pua_icon": "E41B",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "特殊伤害",
+      "title_en": "Special Damage",
+      "desc_zh": "增加组合连击与全部特殊攻击造成的破坏力。",
+      "pua_icon": "E41C",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "远程增益",
+      "title_en": "Ranged Buff",
+      "desc_zh": "体力少于50%时，获得远程增益，远程攻击速度提升50%",
+      "pua_icon": "E41B",
+      "category": "passive",
+      "ui_trigger": "远程增益",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "特殊技伤害",
+      "title_en": "Special Damage",
+      "desc_zh": "生命值小于25%时，获得30%的永久特殊技伤害",
+      "pua_icon": "E41C",
+      "category": "passive",
+      "ui_trigger": "特殊技伤害",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "抗性减益",
+      "title_en": "Resistance Debuff",
+      "desc_zh": "普通远程攻击命中对手时施加一层30%的抗性减益，持续2秒\n重击命中对手时施加一层30%的抗性减益，持续5秒",
+      "pua_icon": "E60A",
+      "category": "passive",
+      "ui_trigger": "抗性减益",
+      "show_on_main_screen": false
+    }
+  ],
+  "abilities": [
+    {
+      "title_zh": "抗性减益",
+      "title_en": "Resistance Debuff",
+      "desc_zh": "降低目标抗性评级，放大其承受的所有伤害。",
+      "pua_icon": "E60A",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "远程增益",
+      "title_en": "Ranged Buff",
+      "desc_zh": "临时增加远程攻击的速度、射击频率与伤害。",
+      "pua_icon": "E41B",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "特殊伤害",
+      "title_en": "Special Damage",
+      "desc_zh": "增加组合连击与全部特殊攻击造成的破坏力。",
+      "pua_icon": "E41C",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "远程增益",
+      "title_en": "Ranged Buff",
+      "desc_zh": "体力少于50%时，获得远程增益，远程攻击速度提升50%",
+      "pua_icon": "E41B",
+      "category": "passive",
+      "ui_trigger": "远程增益",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "特殊技伤害",
+      "title_en": "Special Damage",
+      "desc_zh": "生命值小于25%时，获得30%的永久特殊技伤害",
+      "pua_icon": "E41C",
+      "category": "passive",
+      "ui_trigger": "特殊技伤害",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "抗性减益",
+      "title_en": "Resistance Debuff",
+      "desc_zh": "普通远程攻击命中对手时施加一层30%的抗性减益，持续2秒\n重击命中对手时施加一层30%的抗性减益，持续5秒",
+      "pua_icon": "E60A",
+      "category": "passive",
+      "ui_trigger": "抗性减益",
+      "show_on_main_screen": false
+    }
+  ],
+  "synergies": [
+    {
+      "title_zh": "宿敌",
+      "title_en": "Enemies",
+      "desc_zh": "{{var_21}}~{{var_22}} 攻击评级。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "rhinox_gs_voyager2014",
+        "dinobot_bw_kabam",
+        "optimusprimal_bw_mp32",
+        "cheetor_bw_transmetal"
+      ]
+    },
+    {
+      "title_zh": "盟友",
+      "title_en": "Allies",
+      "desc_zh": "{{var_23}}~{{var_24}} 装甲。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "scorponok_bw_kabam"
+      ]
+    },
+    {
+      "title_zh": "天空突击",
+      "title_en": "Sky Assault",
+      "desc_zh": "{{var_25}}~{{var_26}} 反规避",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "windblade_gs",
+        "fte_stars_gs_t3"
+      ]
+    },
+    {
+      "title_zh": "武器铁匠",
+      "title_en": "Weaponsmiths",
+      "desc_zh": "{{var_27}}~{{var_28}} 重击造成暴击的几率。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "mixmaster_cin_rotf"
+      ]
+    },
+    {
+      "title_zh": "野兽净化",
+      "title_en": "Beast Purification",
+      "desc_zh": "重击：只要团队中有两个或更多其他野兽战争机器人与擎天柱一起，野兽战争角色就会获得{{var_31}}的{{var_29}}~{{var_30}}攻击力并净化伤害减益。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "optimusprimal_bw_mp32"
+      ]
+    },
+    {
+      "title_zh": "兽祖",
+      "title_en": "Beast Ancestor",
+      "desc_zh": "每次重击后，该机器人都会获得野兽之怒增益，使攻击有 {{var_32}}~{{var_33}} 机会无法被 {{var_34}} 阻挡。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "tantrum_gs_kabam"
+      ]
+    },
+    {
+      "title_zh": "领袖威仪 (5星)",
+      "title_en": "Leadership (5 Star)",
+      "desc_zh": "所有较低级别的队友都会获得 +{{var_35}} 特殊伤害。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    }
+  ]
+}

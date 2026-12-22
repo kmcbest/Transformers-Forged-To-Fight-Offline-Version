@@ -1521,6 +1521,12 @@
       "sig_solus_gs"
     ],
     "ui": [
+      "sp_ui_solus_gs_1_0",
+      "sp_ui_solus_gs_1_1",
+      "sp_ui_solus_gs_2_0",
+      "sp_ui_solus_gs_2_1",
+      "sp_ui_solus_gs_3_0",
+      "sp_ui_solus_gs_3_1",
       "ability_solus_gs_0",
       "ability_solus_gs_1",
       "ability_solus_gs_2",
@@ -1533,16 +1539,7 @@
       "ability_solus_gs_9",
       "ability_solus_gs_10",
       "ability_solus_gs_11",
-      "ability_solus_gs_12",
-      "ability_solus_gs_13",
-      "ability_solus_gs_14",
-      "ability_solus_gs_15",
-      "ability_solus_gs_16",
-      "ability_solus_gs_17",
-      "ability_solus_gs_18",
-      "ability_solus_gs_19",
-      "ability_solus_gs_20",
-      "ability_solus_gs_21"
+      "ability_solus_gs_12"
     ]
   }
 }

@@ -75,6 +75,13 @@ namespace Tftf.Skills
             Register(new OptimusSgSkill());
             Register(new StrongarmSkill());
             Register(new SolusPrimeSkill());
+            Register(new SharkticonBrawlerSkill());
+            Register(new SharkticonDemolitionSkill());
+            Register(new SharkticonScoutSkill());
+            Register(new SharkticonTacticianSkill());
+            Register(new SharkticonTechSkill());
+            Register(new SharkticonWarriorSkill());
+            Register(new SharkticonS1000Skill());
         }
 
         public void Register(BotSkillBase handler)

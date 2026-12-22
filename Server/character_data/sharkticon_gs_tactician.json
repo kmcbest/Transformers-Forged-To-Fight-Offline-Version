@@ -1,0 +1,130 @@
+{
+  "bot_id": "sharkticon_gs_tactician",
+  "name_zh": "饿鲨（战术）",
+  "name_en": "Sharkticon Tactician",
+  "faction": "decepticon",
+  "class": "tact",
+  "signature": {
+    "title_zh": "鲨鱼强化",
+    "title_en": "Shark Enhancement",
+    "desc_zh": "被动：\n- 受到物理攻击命中时，获得1层2%~3%物理抗性增益（最多10层），并失去1层能量抗性增益。\n- 受到能量攻击命中时，获得1层1%~2%能量抗性增益（最多10层），并失去1层物理抗性增益。\n特殊攻击1：有概率获得攻击力提升增益。\n特殊攻击2：每次命中均有概率施加破甲减益。\n// 战术系；需觉醒后解锁，具体概率与数值见SP1/SP2条目。",
+    "desc_en": "Passive:\n- Gains a 2~3% Physical Resistance buff and loses an Energy Resistance buff when hit by a Physical Attack. (Max 10)\n- Gains a 1~2% Energy Resistance buff and loses a Physical Resistance buff when hit by an Energy Attack. (Max 10)\nSpecial Attack 1: Chance to gain an Attack Up Buff.\nSpecial Attack 2: Chance to inflict Armor Breaks with each hit.",
+    "pua_icon": "E412",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "甩鳍",
+      "name_en": "Fin Kick",
+      "desc_zh": "40%~80%概率获得20%攻击力提升增益。\n// 模仿大黄蜂（Bumblebee）特殊攻击1",
+      "desc_en": "Fin Kick (Bumblebee's Special 1) - He may float like a butterfly, but he bites like a Sharkticon.\n40~80% chance to gain a 20% Attack Up buff.",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "甩鳍",
+          "title_en": "Fin Kick",
+          "desc_zh": "40%~80%概率获得20%攻击力提升增益。\n// 模仿大黄蜂（Bumblebee）特殊攻击1",
+          "desc_en": "Fin Kick (Bumblebee's Special 1) - He may float like a butterfly, but he bites like a Sharkticon.\n40~80% chance to gain a 20% Attack Up buff.",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "浮游如蝶舞，撕咬似狂鲨。",
+      "flavor_en": ""
+    },
+    "sp2": {
+      "name_zh": "猛力一砍",
+      "name_en": "Axed",
+      "desc_zh": "每次命中60%~85%概率触发28%~35%破甲减益，持续6秒。\n// 模仿擎天柱（Optimus Prime）特殊攻击2",
+      "desc_en": "Axed (Optimus Prime's Special 2) - Say goodbye to the weakest link with a few chops of sharpened Energon.\n60~85% chance to trigger a 28~35% Armor Break debuff for 6 seconds.",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "猛力一砍",
+          "title_en": "Axed",
+          "desc_zh": "每次命中60%~85%概率触发28%~35%破甲减益，持续6秒。\n// 模仿擎天柱（Optimus Prime）特殊攻击2",
+          "desc_en": "Axed (Optimus Prime's Special 2) - Say goodbye to the weakest link with a few chops of sharpened Energon.\n60~85% chance to trigger a 28~35% Armor Break debuff for 6 seconds.",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "在锐利的能量斩击面前说再见吧。",
+      "flavor_en": ""
+    },
+    "sp3": {
+      "name_zh": "饿鲨来袭",
+      "name_en": "Shark Attack",
+      "desc_zh": "",
+      "desc_en": "Shark Attack - These Sharks are just as deadly on land.",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "饿鲨来袭",
+          "title_en": "Shark Attack",
+          "desc_zh": "",
+          "desc_en": "Shark Attack - These Sharks are just as deadly on land.",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "这些鲨鱼在陆地上同样致命。",
+      "flavor_en": ""
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "招牌强化",
+      "title_en": "Sharkticon Awakening",
+      "desc_zh": "饿鲨只有在招牌能力解锁后，才能获得自身模仿来的能力。",
+      "desc_en": "Sharkticons gain their abilities only once their Signature Ability has been unlocked.",
+      "pua_icon": ""
+    },
+    {
+      "title_zh": "模仿能力",
+      "title_en": "Imitated Abilities",
+      "desc_zh": "饿鲨的能力与特殊攻击模仿自新昆塔萨上各类不同的机器人。",
+      "desc_en": "Sharkticon abilities and Special Attacks are imitations of those from the various bots on New Quintessa.",
+      "pua_icon": ""
+    },
+    {
+      "title_zh": "等级与招牌成长",
+      "title_en": "Rank & Signature Scaling",
+      "desc_zh": "招牌能力解锁后，各项能力随机器人级别与招牌等级提升（招牌等级最高提升50%能力强度）。",
+      "desc_en": "Once the Signature Ability has been unlocked, abilities scale with bot Rank and Signature Level. Signature Level increases ability strength up to 50%.",
+      "pua_icon": ""
+    },
+    {
+      "title_zh": "群鲨协同",
+      "title_en": "Pack Synergy",
+      "desc_zh": "与其他饿鲨协同合作时，饿鲨会变得强大得多。",
+      "desc_en": "Sharks become much more powerful when synergized with other Sharkticons.",
+      "pua_icon": ""
+    }
+  ],
+  "game_abilities": [],
+  "abilities": [],
+  "synergies": [
+    {
+      "title_zh": "战术狂暴",
+      "title_en": "Tactician Frenzy",
+      "desc_zh": "全队所有饿鲨：攻击评分+3%~8%~15%。",
+      "desc_en": "All Sharkticons: +3~8~15% Attack Rating.",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "sharkticon_gs_kabam"
+      ]
+    },
+    {
+      "title_zh": "饿鲨狂暴",
+      "title_en": "Shark Frenzy",
+      "desc_zh": "全队所有饿鲨：如果你的整个队伍均由饿鲨组成，使用特殊攻击3时，所有饿鲨为队伍中每个存活的机器人恢复1%~1.5%~3%生命值。",
+      "desc_en": "All Sharkticons: If your entire team consists of Sharkticons, all Sharkticons heal 1~1.5~3% health for each Alive bot on your team when using Special Attack 3.",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "sharkticon_gs_kabam"
+      ]
+    }
+  ],
+  "desc_zh": "六个饿鲨类中最年长的一种，展现出领袖气质。如果所有六个类别协同合作，由此产生的狂暴将是不可阻挡的。",
+  "desc_en": "The oldest of the six Sharkticon Classes who demonstrate leadership qualities. If all six coordinated, the resulting frenzy would be unstoppable."
+}

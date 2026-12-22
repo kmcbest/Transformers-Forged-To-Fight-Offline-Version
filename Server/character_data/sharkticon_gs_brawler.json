@@ -1,0 +1,163 @@
+{
+  "bot_id": "sharkticon_gs_brawler",
+  "name_zh": "饿鲨（斗士）",
+  "name_en": "Sharkticon Brawler",
+  "faction": "decepticon",
+  "class": "braw",
+  "signature": {
+    "title_zh": "鲨鱼强化",
+    "title_en": "Shark Enhancement",
+    "desc_zh": "被动：被对手击中或防御对手攻击时，12%~20%概率得到一层16%~40%护甲增益，最大一层，可刷新\n特殊攻击1：有概率施加暴击几率减益。\n特殊攻击2：有概率进入不可阻挡状态。\n// 斗士系；需觉醒后解锁，具体概率与数值见SP1/SP2条目。",
+    "desc_en": "Passive: 12~20% chance to trigger a 16~40% Armor buff when hit.\nSpecial Attack 1: Chance to inflict a Critical Rate Debuff.\nSpecial Attack 2: Chance to become Unstoppable.",
+    "pua_icon": "E412",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "鲨鱼疗法",
+      "name_en": "Shark Therapy",
+      "desc_zh": "100%概率触发16%~40%暴击几率减益。\n// 模仿碾碎器（Grindor）特殊攻击1",
+      "desc_en": "Shark Therapy (Grindor's Special 1) - A physical outburst at the opponent's expense.\n100% chance to trigger a -16~-40% Critical Chance debuff.",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "鲨鱼疗法",
+          "title_en": "Shark Therapy",
+          "desc_zh": "100%概率触发16%~40%暴击几率减益。\n// 模仿碾碎器（Grindor）特殊攻击1",
+          "desc_en": "Shark Therapy (Grindor's Special 1) - A physical outburst at the opponent's expense.\n100% chance to trigger a -16~-40% Critical Chance debuff.",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "一个物理爆发令对手付出代价。",
+      "flavor_en": ""
+    },
+    "sp2": {
+      "name_zh": "不可阻挡的狂暴",
+      "name_en": "Unstoppable Frenzy",
+      "desc_zh": "技能发动时100%概率进入不可阻挡状态，持续3~5秒。\n// 模仿汽车大师（Motormaster）特殊攻击2",
+      "desc_en": "Unstoppable Frenzy (Motormaster's Special 2) - An unstoppable combo from this Brawler Sharkticon.\n100% chance to become Unstoppable for 3~5 seconds.",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "不可阻挡的狂暴",
+          "title_en": "Unstoppable Frenzy",
+          "desc_zh": "技能发动时100%概率进入不可阻挡状态，持续3~5秒。\n// 模仿汽车大师（Motormaster）特殊攻击2",
+          "desc_en": "Unstoppable Frenzy (Motormaster's Special 2) - An unstoppable combo from this Brawler Sharkticon.\n100% chance to become Unstoppable for 3~5 seconds.",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "来自这个斗士系饿鲨不可阻挡的连击。",
+      "flavor_en": ""
+    },
+    "sp3": {
+      "name_zh": "饿鲨来袭",
+      "name_en": "Shark Attack",
+      "desc_zh": "",
+      "desc_en": "Shark Attack - These Sharks are just as deadly on land.",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "饿鲨来袭",
+          "title_en": "Shark Attack",
+          "desc_zh": "",
+          "desc_en": "Shark Attack - These Sharks are just as deadly on land.",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "这些鲨鱼在陆地上同样致命。",
+      "flavor_en": ""
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "招牌强化",
+      "title_en": "Sharkticon Awakening",
+      "desc_zh": "饿鲨只有在招牌能力解锁后，才能获得自身模仿来的能力。",
+      "pua_icon": ""
+    },
+    {
+      "title_zh": "模仿能力",
+      "title_en": "Imitated Abilities",
+      "desc_zh": "饿鲨的能力与特殊攻击模仿自新昆塔萨上各类不同的机器人。",
+      "pua_icon": ""
+    },
+    {
+      "title_zh": "等级与招牌成长",
+      "title_en": "Rank & Signature Scaling",
+      "desc_zh": "招牌能力解锁后，各项能力随机器人级别与招牌等级提升（招牌等级最高提升50%能力强度）。",
+      "pua_icon": ""
+    },
+    {
+      "title_zh": "群鲨协同",
+      "title_en": "Pack Synergy",
+      "desc_zh": "与其他饿鲨协同合作时，饿鲨会变得强大得多。",
+      "pua_icon": ""
+    }
+  ],
+  "game_abilities": [],
+  "abilities": [
+    {
+      "title_zh": "招牌强化",
+      "title_en": "Sharkticon Awakening",
+      "desc_zh": "饿鲨只有在招牌能力解锁后，才能获得自身模仿来的能力。",
+      "pua_icon": "",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "模仿能力",
+      "title_en": "Imitated Abilities",
+      "desc_zh": "饿鲨的能力与特殊攻击模仿自新昆塔萨上各类不同的机器人。",
+      "pua_icon": "",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "等级与招牌成长",
+      "title_en": "Rank & Signature Scaling",
+      "desc_zh": "招牌能力解锁后，各项能力随机器人级别与招牌等级提升（招牌等级最高提升50%能力强度）。",
+      "pua_icon": "",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    },
+    {
+      "title_zh": "群鲨协同",
+      "title_en": "Pack Synergy",
+      "desc_zh": "与其他饿鲨协同合作时，饿鲨会变得强大得多。",
+      "pua_icon": "",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
+    }
+  ],
+  "synergies": [
+    {
+      "title_zh": "斗士狂暴",
+      "title_en": "Brawler Frenzy",
+      "desc_zh": "全队所有饿鲨：装甲+3%~8%~15%。",
+      "desc_en": "All Sharkticons: +3~8~15% Armor.",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "sharkticon_gs_kabam"
+      ]
+    },
+    {
+      "title_zh": "饿鲨狂暴",
+      "title_en": "Shark Frenzy",
+      "desc_zh": "全队所有饿鲨：如果你的整个队伍均由饿鲨组成，使用特殊攻击3时，所有饿鲨为队伍中每个存活的机器人恢复1%~1.5%~3%生命值。",
+      "desc_en": "All Sharkticons: If your entire team consists of Sharkticons, all Sharkticons heal 1~1.5~3% health for each Alive bot on your team when using Special Attack 3.",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "sharkticon_gs_kabam"
+      ]
+    }
+  ],
+  "desc_zh": "六个饿鲨类中最大、最强的一种，但不是很聪明。如果所有六个类别协同合作，由此产生的狂暴将是不可阻挡的。",
+  "desc_en": "The largest and strongest of the six Sharkticon Classes, but not very bright. If all six coordinated, the resulting frenzy would be unstoppable."
+}
