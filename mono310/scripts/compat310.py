@@ -2073,7 +2073,7 @@ def apply(assets: Path):
                "P_UNOWNED_BOTS5 open CharacterDetailScreen on unowned bot click")
     replace_in(main, "HeroPortrait.cs",
                "\tprivate void ToggleBlueprintMode(bool enable)",
-               "\tpublic void SetUnownedGrayscale(bool enable)\n\t{\n\t\tif (_portraitTexture != null)\n\t\t{\n\t\t\tif (enable)\n\t\t\t{\n\t\t\t\tMaterial mat = TftfRosterHelper.GetGrayscaleMaterial();\n\t\t\t\tif (mat != null) _portraitTexture.material = mat;\n\t\t\t\t_portraitTexture.color = new Color(0.72f, 0.72f, 0.72f, 1f);\n\t\t\t}\n\t\t\telse\n\t\t\t{\n\t\t\t\t_portraitTexture.material = null;\n\t\t\t\t_portraitTexture.color = Color.white;\n\t\t\t}\n\t\t}\n\t\tif (_existingOverlays != null)\n\t\t{\n\t\t\tfor (int i = 0; i < _existingOverlays.Count; i++)\n\t\t\t{\n\t\t\t\tHeroPortraitOverlay ov = _existingOverlays[i];\n\t\t\t\tif (ov != null && !ov.name.StartsWith(\"BotName\", StringComparison.OrdinalIgnoreCase)) ov.gameObject.SetActive(!enable);\n\t\t\t}\n\t\t}\n\t}\n\n\tprivate void ToggleBlueprintMode(bool enable)",
+               "\tpublic void SetUnownedGrayscale(bool enable)\n\t{\n\t\tif (_portraitTexture != null)\n\t\t{\n\t\t\tif (enable)\n\t\t\t{\n\t\t\t\tMaterial mat = TftfRosterHelper.GetGrayscaleMaterial();\n\t\t\t\tif (mat != null) _portraitTexture.material = mat;\n\t\t\t\t_portraitTexture.color = new Color(0.72f, 0.72f, 0.72f, 1f);\n\t\t\t}\n\t\t\telse\n\t\t\t{\n\t\t\t\t_portraitTexture.material = null;\n\t\t\t\t_portraitTexture.color = Color.white;\n\t\t\t}\n\t\t}\n\t\tif (_frame != null)\n\t\t{\n\t\t\tif (enable)\n\t\t\t{\n\t\t\t\t_frame.spriteName = rarityFrameSpritePrefix + \"1\";\n\t\t\t\t_frame.color = new Color(0.55f, 0.55f, 0.55f, 1f);\n\t\t\t}\n\t\t\telse\n\t\t\t{\n\t\t\t\tif (_heroData != null && _heroData.blueprint != null) SetRarityFrame(_heroData.blueprint.Rarity);\n\t\t\t\t_frame.color = Color.white;\n\t\t\t}\n\t\t}\n\t\tif (_existingOverlays != null)\n\t\t{\n\t\t\tfor (int i = 0; i < _existingOverlays.Count; i++)\n\t\t\t{\n\t\t\t\tHeroPortraitOverlay ov = _existingOverlays[i];\n\t\t\t\tif (ov != null && !ov.name.StartsWith(\"BotName\", StringComparison.OrdinalIgnoreCase)) ov.gameObject.SetActive(!enable);\n\t\t\t}\n\t\t}\n\t}\n\n\tprivate void ToggleBlueprintMode(bool enable)",
                "P_UNOWNED_BOTS6 HeroPortrait SetUnownedGrayscale")
     replace_in(main, "CustomRedeemerMappings/ResourceRedeemerMapping.cs",
                'private static HashSet<string> _resourceDisplayWhitelist = new HashSet<string> { "xp", "sc", "hc", "pve-energy", "pvp-cur", "ap", "rt", "mdl", "rc", "sp" };',
@@ -2147,6 +2147,91 @@ def apply(assets: Path):
                "\t\tprivate AssetBundleInfo FindBundleInfo(string path)\n\t\t{\n\t\t\tpath = PathName(path);\n\t\t\tAssetBundleInfo value = null;\n\t\t\t_pathToAssetBundleInfo.TryGetValue(path, out value);\n\t\t\treturn value;\n\t\t}",
                "\t\tprivate AssetBundleInfo TryLoadMuseumOverlayInfo(string path)\n\t\t{\n\t\t\tstring bid;\n\t\t\tAssetBundle ab = TftfMuseumOverlay.TryLoadByAssetPath(path, out bid);\n\t\t\tif (ab == null || string.IsNullOrEmpty(bid)) return null;\n\t\t\tAssetBundleInfo info;\n\t\t\tif (!_bundles.TryGetValue(bid, out info))\n\t\t\t{\n\t\t\t\tinfo = new AssetBundleInfo { id = bid, bundle = ab };\n\t\t\t\tforeach (string an in ab.GetAllAssetNames())\n\t\t\t\t{\n\t\t\t\t\tstring norm = PathName(an);\n\t\t\t\t\tinfo.paths[norm] = an;\n\t\t\t\t\t_pathToAssetBundleInfo[norm] = info;\n\t\t\t\t\tstring stripped = an.StartsWith(\"assets/\", StringComparison.OrdinalIgnoreCase) ? an.Substring(7) : an;\n\t\t\t\t\tint dot = stripped.LastIndexOf('.');\n\t\t\t\t\tstring noExt = dot > 0 ? stripped.Substring(0, dot) : stripped;\n\t\t\t\t\tstring norm2 = PathName(noExt);\n\t\t\t\t\tinfo.paths[norm2] = an;\n\t\t\t\t\t_pathToAssetBundleInfo[norm2] = info;\n\t\t\t\t\tstring fstem = Path.GetFileNameWithoutExtension(an);\n\t\t\t\t\tif (!string.IsNullOrEmpty(fstem))\n\t\t\t\t\t{\n\t\t\t\t\t\tstring flat = PathName(\"bundles/characters/merged/\" + fstem);\n\t\t\t\t\t\tinfo.paths[flat] = an;\n\t\t\t\t\t\t_pathToAssetBundleInfo[flat] = info;\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t_bundles[bid] = info;\n\t\t\t}\n\t\t\tif (!info.paths.Contains(path))\n\t\t\t{\n\t\t\t\tstring reqStem = Path.GetFileNameWithoutExtension(path);\n\t\t\t\tstring fallback = null;\n\t\t\t\tforeach (string an in ab.GetAllAssetNames())\n\t\t\t\t{\n\t\t\t\t\tif (fallback == null && an.EndsWith(\".prefab\", StringComparison.OrdinalIgnoreCase)) fallback = an;\n\t\t\t\t\tif (string.Equals(Path.GetFileNameWithoutExtension(an), reqStem, StringComparison.OrdinalIgnoreCase)) { fallback = an; break; }\n\t\t\t\t}\n\t\t\t\tif (fallback != null) info.paths[path] = fallback;\n\t\t\t}\n\t\t\tif (!_pathToAssetBundleInfo.ContainsKey(path)) _pathToAssetBundleInfo[path] = info;\n\t\t\treturn info;\n\t\t}\n\n\t\tprivate AssetBundleInfo FindBundleInfo(string path)\n\t\t{\n\t\t\tpath = PathName(path);\n\t\t\tAssetBundleInfo value = null;\n\t\t\t_pathToAssetBundleInfo.TryGetValue(path, out value);\n\t\t\tif (value == null && TftfMuseumOverlay.IsActive) value = TryLoadMuseumOverlayInfo(path);\n\t\t\treturn value;\n\t\t}",
                "P_MUSEUM_ABM AssetBundleManager overlay exclusive bots")
+    # P_CUSTOM_ARENA: Museum Edition Custom Arena ("custom_arena") two-step team picker & local AI mode
+    replace_in(main, "PVPFlow.cs",
+               "\tpublic override IEnumerator Exit(bool exitAll = false)\n\t{\n\t\tPrintLog(\"PVPFlow.Exit\");\n\t\tWindowManager.Instance.WindowCloseNotification -= WindowClosed;",
+               "\tpublic override IEnumerator Exit(bool exitAll = false)\n\t{\n\t\tPrintLog(\"PVPFlow.Exit\");\n\t\tTftfCustomArena.Reset();\n\t\tWindowManager.Instance.WindowCloseNotification -= WindowClosed;",
+               "P_CUSTOM_ARENA_1 reset custom arena state on PVPFlow.Exit")
+    replace_in(main, "PVPFlow.cs",
+               "\t\t\tCurrentArenaID = arena.Id;\n\t\t\tCurrentArenaReqTeamSize = arena.TeamSize;\n\t\t\tAdvanceFlowState();",
+               "\t\t\tCurrentArenaID = arena.Id;\n\t\t\tCurrentArenaReqTeamSize = arena.TeamSize;\n\t\t\tTftfArenaOnline.IsCustomArenaMode = TftfCustomArena.IsCustomArena(arena.Id);\n\t\t\tTftfCustomArena.IsPickingOpponents = false;\n\t\t\tTftfCustomArena.PendingPlayerTeam = null;\n\t\t\tAdvanceFlowState();",
+               "P_CUSTOM_ARENA_2 set IsCustomArenaMode on SelectArena")
+    replace_in(main, "PVPFlow.cs",
+               "\tpublic void ReEnterFromUI()\n\t{\n\t\tCurrentArenaID = string.Empty;",
+               "\tpublic void ReEnterFromUI()\n\t{\n\t\tTftfCustomArena.Reset();\n\t\tCurrentArenaID = string.Empty;",
+               "P_CUSTOM_ARENA_3 reset custom arena state on ReEnterFromUI")
+    replace_in(main, "PVPFlow.cs",
+               "\t\tif (eventById != null)\n\t\t{\n\t\t\tTeamData activeTeam = BCGHelper.GetActiveTeam(CurrentArenaID);\n\t\t\tresult = ((activeTeam == null) ? PVPFlowState.TeamSelect : PVPFlowState.Match);\n\t\t}",
+               "\t\tif (eventById != null)\n\t\t{\n\t\t\tif (TftfCustomArena.IsCustomArena(CurrentArenaID))\n\t\t\t{\n\t\t\t\tPVPMatchData cur = PVPManager.Instance.CurrentMatchData;\n\t\t\t\tbool hasActiveCustom = cur != null && cur.PVPID == CurrentArenaID && (cur.State & ePVPState.ACTIVE_STATES) == cur.State;\n\t\t\t\treturn hasActiveCustom ? PVPFlowState.Match : PVPFlowState.TeamSelect;\n\t\t\t}\n\t\t\tTeamData activeTeam = BCGHelper.GetActiveTeam(CurrentArenaID);\n\t\t\tresult = ((activeTeam == null) ? PVPFlowState.TeamSelect : PVPFlowState.Match);\n\t\t}",
+               "P_CUSTOM_ARENA_4 enter TeamSelect when custom_arena has no active match")
+    replace_in(main, "PVPFlow.cs",
+               "\t\t\t\t\tPrintLog(\"CurrentArenaID({0}).\", CurrentArenaID);\n\t\t\t\t\tonTeamSelected.SafeInvoke(closingData.Team);\n\t\t\t\t}\n\t\t\t}\n\t\t});\n\t}\n\n\tprivate void TeamSelected(TeamData team)\n\t{\n\t\tPrintLog(\"TeamSelected\");\n\t\tFindMatch(team, FoundMatch);\n\t}",
+               "\t\t\t\t\tPrintLog(\"CurrentArenaID({0}).\", CurrentArenaID);\n\t\t\t\t\tonTeamSelected.SafeInvoke(closingData.Team);\n\t\t\t\t}\n\t\t\t}\n\t\t\telse if (TftfCustomArena.IsCustomArena(CurrentArenaID))\n\t\t\t{\n\t\t\t\tTftfCustomArena.IsPickingOpponents = false;\n\t\t\t\tTftfCustomArena.PendingPlayerTeam = null;\n\t\t\t}\n\t\t});\n\t}\n\n\tprivate void TeamSelected(TeamData team)\n\t{\n\t\tPrintLog(\"TeamSelected\");\n\t\tif (TftfCustomArena.IsCustomArena(CurrentArenaID))\n\t\t{\n\t\t\tif (!TftfCustomArena.IsPickingOpponents)\n\t\t\t{\n\t\t\t\tTftfCustomArena.PendingPlayerTeam = team;\n\t\t\t\tTftfCustomArena.IsPickingOpponents = true;\n\t\t\t\tOpenTeamSelectScreen(TeamSelected);\n\t\t\t\treturn;\n\t\t\t}\n\t\t\tTftfCustomArena.IsPickingOpponents = false;\n\t\t\tif (team != null)\n\t\t\t{\n\t\t\t\tTftfCustomArena.PostCustomOpponents(team.GetHeroIDs());\n\t\t\t}\n\t\t\tTeamData playerTeam = TftfCustomArena.PendingPlayerTeam ?? team;\n\t\t\tTftfCustomArena.PendingPlayerTeam = null;\n\t\t\tFindMatch(playerTeam, FoundMatch);\n\t\t\treturn;\n\t\t}\n\t\tFindMatch(team, FoundMatch);\n\t}",
+               "P_CUSTOM_ARENA_5 two-step player + opponent team picker")
+    replace_in(main, "PVPFlow.cs",
+               "\t\tif (BCGHelper.GetActiveTeam(CurrentArenaID) != null)\n\t\t{\n\t\t\tteamData = null;\n\t\t}",
+               "\t\tif (BCGHelper.GetActiveTeam(CurrentArenaID) != null && !TftfCustomArena.IsCustomArena(CurrentArenaID))\n\t\t{\n\t\t\tteamData = null;\n\t\t}",
+               "P_CUSTOM_ARENA_6 preserve newly picked player team on custom_arena FindArenaOpponent")
+    replace_in(main, "EditTeamCallbacks.cs",
+               "\tpublic void OnDone(EB.Action onCancel)\n\t{\n\t\tSystem.Action<EB.Action> done = OnDone;",
+               "\tpublic void OnDone(EB.Action onCancel)\n\t{\n\t\tif (TftfCustomArena.IsPickingOpponents)\n\t\t{\n\t\t\tOnTeamSaveComplete();\n\t\t\treturn;\n\t\t}\n\t\tSystem.Action<EB.Action> done = OnDone;",
+               "P_CUSTOM_ARENA_7 skip SetSavedTeam when picking custom arena opponents")
+    replace_in(main, "EditTeamModel.cs",
+               "\tpublic bool CheckForExclusivity(HeroData data)\n\t{\n\t\treturn QuestUtils.CheckForQuestCategoryExclusivity(QuestSummary, data);\n\t}\n\n\tpublic bool CheckForExclusivity(HeroData data, out string blockedByReason)\n\t{\n\t\tblockedByReason = string.Empty;\n\t\tif (QuestSummary != null)\n\t\t{\n\t\t\tList<string> blockedBy;\n\t\t\tbool flag = QuestUtils.CheckForQuestCategoryExclusivity(QuestSummary.category, data, out blockedBy);\n\t\t\tif (flag && !blockedBy.IsNullOrEmpty())\n\t\t\t{\n\t\t\t\tblockedByReason = blockedBy[0];\n\t\t\t}\n\t\t\treturn flag;\n\t\t}\n\t\treturn false;\n\t}\n\n\tpublic bool CheckForPVPStamina(HeroData data)\n\t{\n\t\treturn IsPVP() && data.userHero.Stamina < 1;\n\t}",
+               "\tpublic bool CheckForExclusivity(HeroData data)\n\t{\n\t\tif (TftfCustomArena.IsPickingOpponents)\n\t\t{\n\t\t\treturn false;\n\t\t}\n\t\treturn QuestUtils.CheckForQuestCategoryExclusivity(QuestSummary, data);\n\t}\n\n\tpublic bool CheckForExclusivity(HeroData data, out string blockedByReason)\n\t{\n\t\tblockedByReason = string.Empty;\n\t\tif (TftfCustomArena.IsPickingOpponents)\n\t\t{\n\t\t\treturn false;\n\t\t}\n\t\tif (QuestSummary != null)\n\t\t{\n\t\t\tList<string> blockedBy;\n\t\t\tbool flag = QuestUtils.CheckForQuestCategoryExclusivity(QuestSummary.category, data, out blockedBy);\n\t\t\tif (flag && !blockedBy.IsNullOrEmpty())\n\t\t\t{\n\t\t\t\tblockedByReason = blockedBy[0];\n\t\t\t}\n\t\t\treturn flag;\n\t\t}\n\t\treturn false;\n\t}\n\n\tpublic bool CheckForPVPStamina(HeroData data)\n\t{\n\t\tif (TftfCustomArena.IsPickingOpponents || TftfArenaOnline.IsCustomArenaMode)\n\t\t{\n\t\t\treturn false;\n\t\t}\n\t\treturn IsPVP() && data.userHero.Stamina < 1;\n\t}",
+               "P_CUSTOM_ARENA_8 allow mirrors and disable stamina lockout in custom arena")
+    replace_in(main, "EditTeamScreenPresentation.cs",
+               "\t\tif (_titleLabel != null)\n\t\t{\n\t\t\t_titleLabel.text = ((_config.ActiveSlots <= 1) ? \"ID_UI_TEAM_SELECT_SELECT_HERO\" : \"ID_UI_TEAM_SELECT_EDIT_TEAM\");\n\t\t}",
+               "\t\tif (_titleLabel != null)\n\t\t{\n\t\t\t_titleLabel.text = (TftfCustomArena.IsPickingOpponents ? \"选择敌方阵容 (3人)\" : ((_config.ActiveSlots <= 1) ? \"ID_UI_TEAM_SELECT_SELECT_HERO\" : \"ID_UI_TEAM_SELECT_EDIT_TEAM\"));\n\t\t}",
+               "P_CUSTOM_ARENA_9 show Chinese opponent picker title in Step 2")
+    replace_in(main, "EditTeamModel.cs",
+               "\t\t_team = new TeamData(parameters.team);",
+               "\t\t_team = (TftfCustomArena.IsPickingOpponents ? new TeamData(string.Empty) : new TeamData(parameters.team));",
+               "P_CUSTOM_ARENA_10 force empty team slots in Step 2 opponent picker")
+    replace_in(main, "PVPFlow.cs",
+               "\t\tparameters.TeamID = $\"PVP{maxTeamSize.ToString()}\";",
+               "\t\tparameters.TeamID = (TftfCustomArena.IsPickingOpponents ? \"PVP_CUSTOM_OPP\" : $\"PVP{maxTeamSize.ToString()}\");",
+               "P_CUSTOM_ARENA_11 use isolated TeamID for Step 2 opponent picker")
+    replace_in(main, "PVPMatchupPointsItem.cs",
+               "\t\tif (hero != null && hero.PVPPointsBoosts != null)\n\t\t{\n\t\t\t_multiplier = hero.PVPPointsBoosts.Modifier;\n\t\t}",
+               "\t\tif (hero != null && hero.PVPPointsBoosts != null)\n\t\t{\n\t\t\t_multiplier = hero.PVPPointsBoosts.Modifier;\n\t\t}\n\t\tif (_multiplier <= 0f)\n\t\t{\n\t\t\t_multiplier = 1f;\n\t\t}",
+               "P_PVP_POINTS_DIV0 guard zero PVPPointsBoosts multiplier against int.MinValue overflow")
+    replace_in(main, "CharacterDetailScreen.cs",
+               "\t\t\t\t\tif (!heroes.IsNullOrEmpty() && heroes.Count >= 15)",
+               "\t\t\t\t\tif (!heroes.IsNullOrEmpty() && heroes.Count >= 10)",
+               "P_FORGE_UNLOCK_10a lower hero forge unlock threshold to 10 bots in CharacterDetailScreen")
+    replace_in(main, "HeroActionPopup.cs",
+               "\t\t\t\t\tif (!heroes.IsNullOrEmpty() && heroes.Count >= 15)",
+               "\t\t\t\t\tif (!heroes.IsNullOrEmpty() && heroes.Count >= 10)",
+               "P_FORGE_UNLOCK_10b lower hero forge unlock threshold to 10 bots in HeroActionPopup")
+    replace_in(main, "UpgradeScreenData.cs",
+               "\t\t\t\t\tif (!heroes.IsNullOrEmpty() && heroes.Count >= 15)",
+               "\t\t\t\t\tif (!heroes.IsNullOrEmpty() && heroes.Count >= 10)",
+               "P_FORGE_UNLOCK_10c lower hero forge unlock threshold to 10 bots in UpgradeScreenData")
+    replace_in(main, "HeroData.cs",
+               "\t\t\t\tint num2 = (int)((float)mBlueprint.MaxForgeLevel + num);\n\t\t\t\tresult = mUserHero.ForgedLevel == num2;",
+               "\t\t\t\tint baseMax = ((mUserHero.MaxForgeLevel > 0) ? mUserHero.MaxForgeLevel : mBlueprint.MaxForgeLevel);\n\t\t\t\tint hardMax = (mBlueprint.Rarity >= 3) ? UnityEngine.Mathf.Max(100, (int)((float)baseMax + num)) : UnityEngine.Mathf.Max(49, (int)((float)baseMax + num));\n\t\t\t\tresult = hardMax > 0 && mUserHero.ForgedLevel >= hardMax;",
+               "P_FORGE_MAX_FIX use 100/49 hard forge cap so 75/75 stays open for same-bot breakthrough")
+    replace_in(main, "UpgradeScreenData.cs",
+               "\t\t\tresult = d.userHero.MaxForgeLevel >= 0;",
+               "\t\t\tresult = d.userHero.MaxForgeLevel >= 100;",
+               "P_FORGE_SOFT_CAP_FIX treat mfl=75 as soft cap and mfl>=100 as unlocked")
+    replace_in(main, "UpgradeScreenData.cs",
+               "\t\treturn (int)((float)blueprint.NextForgeRank * Mathf.Pow((float)level / (float)(blueprint.MaxForgeLevel - 1), blueprint.ForgeGrowthRate));",
+               "\t\tif (blueprint == null || blueprint.MaxForgeLevel <= 1 || blueprint.NextForgeRank <= 0) return (_heroData != null && _heroData.userHero != null && _heroData.userHero.MaxForgeXP > 0) ? _heroData.userHero.MaxForgeXP : 100;\n\t\tint req = (int)((float)blueprint.NextForgeRank * Mathf.Pow((float)level / (float)(blueprint.MaxForgeLevel - 1), blueprint.ForgeGrowthRate));\n\t\treturn (req > 0) ? req : 100;",
+               "P_FORGE_XP_GUARD prevent zero/NaN forge XP infinite loop")
+    replace_in(main, "UpgradeScreenData.cs",
+               "\t\t\t\t\tint num4 = heroBase.CalculateForgeXPValue(value.Level, value.SigLvl, sameClassBonus, sameCharacterBonus);\n\t\t\t\t\tnum2 = num4 + num3;",
+               "\t\t\t\t\tint num4 = heroBase.CalculateForgeXPValue(value.Level, value.SigLvl, sameClassBonus, sameCharacterBonus);\n\t\t\t\t\tif (num4 <= 0 && tFBCGBlueprintBase != null)\n\t\t\t\t\t{\n\t\t\t\t\t\tbool isShark = enumerator.Current.StartsWith(\"sharkticon_\", StringComparison.OrdinalIgnoreCase);\n\t\t\t\t\t\tint star = tFBCGBlueprintBase.Rarity;\n\t\t\t\t\t\tint rk = Mathf.Max(1, value.Rank);\n\t\t\t\t\t\tfloat lv = Mathf.Max(0, value.Level - 1);\n\t\t\t\t\t\tfloat[] bTbl; float[] sTbl;\n\t\t\t\t\t\tif (isShark) { if (star == 2) { bTbl = new float[] { 168f, 283f, 739f }; sTbl = new float[] { 18f, 42f, 76f }; } else if (star == 3) { bTbl = new float[] { 1144f, 1350f, 2415f, 4683f }; sTbl = new float[] { 24f, 100f, 140f, 240f }; } else { bTbl = new float[] { 6880f, 7834f, 10144f, 15884f, 29768f }; sTbl = new float[] { 160f, 200f, 340f, 580f, 1504f }; } }\n\t\t\t\t\t\telse { if (star <= 1) { bTbl = new float[] { 15f, 67f }; sTbl = new float[] { 5f, 7.5f }; } else if (star == 2) { bTbl = new float[] { 159f, 262f, 699f }; sTbl = new float[] { 9f, 21f, 38f }; } else if (star == 3) { bTbl = new float[] { 1132f, 1300f, 2343f, 4563f }; sTbl = new float[] { 12f, 50f, 70f, 120f }; } else { bTbl = new float[] { 6800f, 7734f, 9974f, 15594f, 29016f }; sTbl = new float[] { 80f, 100f, 170f, 290f, 752f }; } }\n\t\t\t\t\t\tint idx = Mathf.Clamp(rk - 1, 0, bTbl.Length - 1);\n\t\t\t\t\t\tfloat fBonus = flag2 ? 1.2f : (flag ? 1.1f : 1.0f);\n\t\t\t\t\t\tint sigPer = (star == 2) ? 31 : ((star == 3) ? 220 : ((star >= 4) ? 1100 : 0));\n\t\t\t\t\t\tif (isShark) sigPer *= 2;\n\t\t\t\t\t\tnum4 = Mathf.Max(1, Mathf.CeilToInt(sigPer * Mathf.Max(0, value.SigLvl) + (bTbl[idx] + sTbl[idx] * lv) * fBonus));\n\t\t\t\t\t}\n\t\t\t\t\tnum2 = num4 + num3;",
+               "P_FORGE_XP_PREVIEW match server forgeLevelExp formula when blueprint returns 0")
+    replace_in(main, "BCGManagerBase.cs",
+               "\t\t\telse\n\t\t\t{\n\t\t\t\tList<RedeemerItem> obj = Dot.List(\"redeemers\", result, new List<RedeemerItem>());\n\t\t\t\tcallback(err, obj);\n\t\t\t}",
+               "\t\t\telse\n\t\t\t{\n\t\t\t\tif (result != null && (result.ContainsKey(\"updates\") || result.ContainsKey(\"deletes\"))) UpdateUserData(result);\n\t\t\t\tList<RedeemerItem> obj = Dot.List(\"redeemers\", result, new List<RedeemerItem>());\n\t\t\t\tcallback(err, obj);\n\t\t\t}",
+               "P_FORGE_SYNC_UPDATE apply updates/deletes immediately before SellHero callback so celebration animation plays")
+    replace_in(main, "UpgradeScreenPresentation.cs",
+               "\t\t\tif (oldActor.userHero.ForgedLevel != actor.userHero.ForgedLevel)",
+               "\t\t\tif (oldActor.userHero.ForgedLevel != actor.userHero.ForgedLevel || oldActor.userHero.MaxForgeLevel != actor.userHero.MaxForgeLevel)",
+               "P_FORGE_UNLOCK100_ANIM play PlayerForge celebration animation on MaxForgeLevel 75->100 unlock")
     if os.environ.get("TFTF_VR") == "1":
         vr(fp, main)
     log_driven(assets.parent)

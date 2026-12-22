@@ -834,17 +834,20 @@ def main():
         print(f"ERROR: Win64 binary not found: {TFTF_EXE}")
         sys.exit(1)
 
-    # Auto-invalidate stale AppData/tftf/Server cache when tftf_server.zip changes
+    # Auto-refresh stale or missing AppData/tftf/Server cache when tftf_server.zip changes
     if WIN64_SERVER_ZIP.exists():
         cur_zip_sha = sha256_file(WIN64_SERVER_ZIP)
         old_zip_sha = SERVER_SHA_MARK.read_text(encoding="utf-8").strip() if SERVER_SHA_MARK.exists() else ""
-        if cur_zip_sha != old_zip_sha:
+        if cur_zip_sha != old_zip_sha or not APPDATA_SERVER_DIR.exists():
+            import shutil, zipfile
             if APPDATA_SERVER_DIR.exists():
-                import shutil
                 shutil.rmtree(APPDATA_SERVER_DIR, ignore_errors=True)
+            APPDATA_SERVER_DIR.parent.mkdir(parents=True, exist_ok=True)
+            with zipfile.ZipFile(WIN64_SERVER_ZIP, "r") as zf:
+                zf.extractall(APPDATA_SERVER_DIR.parent)
             SERVER_SHA_MARK.parent.mkdir(parents=True, exist_ok=True)
             SERVER_SHA_MARK.write_text(cur_zip_sha, encoding="utf-8")
-            print(f"🔄 Refreshed AppData Server cache (zip sha={cur_zip_sha})")
+            print(f"🔄 Refreshed & extracted AppData Server cache (zip sha={cur_zip_sha})")
 
     # Sync latest Go Win64 server binary & live skill tables so edits take effect immediately
     import shutil
@@ -855,7 +858,7 @@ def main():
         print(f"🔄 Synced tftf_server.exe into {WIN64_DIR}")
     appdata_data_dir = APPDATA_SERVER_DIR / "data"
     if appdata_data_dir.exists():
-        for fname in ("stat_modifiers.json", "stat_mod_appears.json"):
+        for fname in ("stat_modifiers.json", "stat_mod_appears.json", "combat_damage_rules.json"):
             src = UPSTREAM_ROOT / "Server" / "data" / fname
             dst = appdata_data_dir / fname
             if src.exists() and sha256_file(src) != sha256_file(dst):

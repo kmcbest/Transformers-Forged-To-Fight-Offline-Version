@@ -545,6 +545,10 @@ func (e *Engine) buildHeroEntryFullXP(bid string, star, rank, level, xp, xpNext,
 	if xpNext > 0 {
 		reqXP = maxInt(0, xpNext-xp)
 	}
+	reqFxp := 0
+	if flvl < mfl {
+		reqFxp = 100
+	}
 	return map[string]any{
 		"entity_type":        "bot",
 		"bid":                bid,
@@ -575,7 +579,7 @@ func (e *Engine) buildHeroEntryFullXP(bid string, star, rank, level, xp, xpNext,
 		"cpw":                1.0,
 		"class_power":        1.0,
 		"flvl":               flvl,
-		"req_fxp":            0,
+		"req_fxp":            reqFxp,
 		"max_fxp":            100,
 		"mfl":                mfl,
 	}
@@ -647,6 +651,31 @@ func (e *Engine) moduleUserEntry(mod ModuleCatalogItem) map[string]any {
 	}
 }
 
+func (e *Engine) BuildHeroEntryWithForge(st *store.Store, bid string, allProg map[string]store.HeroProgress) map[string]any {
+	if e.IsMuseum {
+		return e.BuildSavedHeroEntry(bid, allProg)
+	}
+	prog, ok := allProg[bid]
+	if !ok {
+		prog = store.HeroProgress{Rank: 1, Level: 1, XP: 0, SigLvl: 0}
+	}
+	entry := e.LookupRoster(bid)
+	xpNext := e.HeroXPToNext(entry.Star, prog.Rank, prog.Level)
+	fst := st.ReadForgeState(bid)
+	h := e.buildHeroEntryFullXP(bid, entry.Star, prog.Rank, prog.Level, prog.XP, xpNext, prog.SigLvl, fst.Flvl, fst.Mfl)
+	need := e.forgePtsAt(entry.Star, fst.Flvl)
+	if need <= 0 {
+		need = 100
+	}
+	h["max_fxp"] = need
+	if fst.Flvl >= fst.Mfl {
+		h["req_fxp"] = 0
+	} else {
+		h["req_fxp"] = maxInt(0, need-fst.Fxp)
+	}
+	return h
+}
+
 func (e *Engine) BuildUserData(st *store.Store) map[string]any {
 	allProg := st.LoadAllHeroProgress()
 	heroHPs := st.LoadQuestHeroHPs()
@@ -657,7 +686,7 @@ func (e *Engine) BuildUserData(st *store.Store) map[string]any {
 
 	heroes := make([]map[string]any, 0, len(ownedBids)+len(e.Modules))
 	for _, bid := range ownedBids {
-		h := e.BuildSavedHeroEntry(bid, allProg)
+		h := e.BuildHeroEntryWithForge(st, bid, allProg)
 		e.AttachUIProfile(h)
 		heroes = append(heroes, h)
 	}
@@ -695,22 +724,36 @@ func (e *Engine) BuildUserData(st *store.Store) map[string]any {
 		}
 	}
 
-	activeQIDs := []string{"1.1.1", "2.1.1", "2.2.1", "2.3.1", "2.3.2", "2.4.1", "1.1.2"}
-	for _, iq := range e.StoryIndex.ImportedQIDs {
-		if iq != "" {
-			activeQIDs = append(activeQIDs, iq)
-		}
-	}
-	activeTeams := make([]map[string]any, 0, len(activeQIDs)+5)
-	for _, qid := range activeQIDs {
-		activeTeams = append(activeTeams, buildActiveTeam(qid+"-0", team))
-	}
+	activeTeams := make([]map[string]any, 0, len(e.StoryIndex.ImportedQIDs)+12)
 	if e.IsMuseum {
+		activeQIDs := []string{"1.1.1", "2.1.1", "2.2.1", "2.3.1", "2.3.2", "2.4.1", "1.1.2"}
+		for _, iq := range e.StoryIndex.ImportedQIDs {
+			if iq != "" {
+				activeQIDs = append(activeQIDs, iq)
+			}
+		}
+		for _, qid := range activeQIDs {
+			activeTeams = append(activeTeams, buildActiveTeam(qid+"-0", team))
+		}
 		for _, mq := range []string{"1.1.3", "1.1.4", "1.1.6", "1.1.7"} {
 			activeTeams = append(activeTeams, buildActiveTeam(mq+"-0", team))
 		}
 		activeTeams = append(activeTeams, buildActiveTeam("1.1.5-0", []string{"rodimusprime_gs_mp09"}))
 		activeTeams = append(activeTeams, buildActiveTeam("custom_arena", team))
+	} else {
+		stState := st.LoadState()
+		if stState.ActiveQID != "" {
+			inProgress := false
+			for _, pos := range stState.Positions {
+				if pos.QID == stState.ActiveQID && !pos.Completed {
+					inProgress = true
+					break
+				}
+			}
+			if inProgress {
+				activeTeams = append(activeTeams, buildActiveTeam(stState.ActiveQID+"-0", team))
+			}
+		}
 	}
 
 	savedEvos, hasEvos := st.LoadEvoCounts()

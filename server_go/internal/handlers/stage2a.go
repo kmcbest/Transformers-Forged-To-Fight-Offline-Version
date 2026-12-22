@@ -123,26 +123,119 @@ func (h *Stage1) HandleEvolveHero(w http.ResponseWriter, r *http.Request) {
 	h.writeRawEnvelope(w, r, start, env)
 }
 
-// HandleSellHero serves /bcg/sell-hero in <2ms.
+// HandleSellHero serves /bcg/sell-hero (forging multiple fodder bots into target or selling bots).
 func (h *Stage1) HandleSellHero(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	req := readJSONBody(r)
 	target := jsonString(req, "target", jsonString(req, "bid", ""))
-	targetStar := jsonInt(req, "targetStar", 5)
-	defaultFodderStar := targetStar - 1
-	if defaultFodderStar < 1 {
-		defaultFodderStar = 1
+	bids := jsonStringList(req, "bids")
+	if len(bids) == 0 {
+		if single := jsonString(req, "fodder", ""); single != "" {
+			bids = []string{single}
+		}
 	}
-	res := h.GD.SellHero(h.Store, gamedata.SellHeroRequest{
-		Target:      target,
-		Fodder:      jsonString(req, "fodder", ""),
-		TargetStar:  targetStar,
-		FodderStar:  jsonInt(req, "fodderStar", defaultFodderStar),
-		FodderRank:  jsonInt(req, "fodderRank", 1),
-		FodderLevel: jsonInt(req, "fodderLevel", 1),
-		FodderSig:   jsonInt(req, "fodderSig", 0),
-		FodderFlvl:  jsonInt(req, "fodderFlvl", 0),
-		FodderRem:   jsonInt(req, "fodderRemain", 0),
-	})
-	h.writeEnvelope(w, r, start, res)
+
+	allProg := h.Store.LoadAllHeroProgress()
+	targetEntry := h.GD.LookupRoster(target)
+	targetStar := jsonInt(req, "targetStar", targetEntry.Star)
+	if targetStar <= 0 {
+		targetStar = 3
+	}
+
+	var lastRes map[string]any
+	totalGained := 0
+	totalShards := 0
+	deletedHeroes := make([]any, 0, len(bids))
+
+	for _, fodderBid := range bids {
+		if fodderBid == "" || fodderBid == target {
+			continue
+		}
+		fEntry := h.GD.LookupRoster(fodderBid)
+		fProg := allProg[fodderBid]
+		fRank := fProg.Rank
+		if fRank <= 0 {
+			fRank = 1
+		}
+		fLevel := fProg.Level
+		if fLevel <= 0 {
+			fLevel = 1
+		}
+		fForge := h.Store.ReadForgeState(fodderBid)
+		fStar := fEntry.Star
+		if fStar <= 0 {
+			fStar = 1
+		}
+		if target != "" {
+			res := h.GD.SellHero(h.Store, gamedata.SellHeroRequest{
+				Target:      target,
+				Fodder:      fodderBid,
+				TargetStar:  targetStar,
+				FodderStar:  fStar,
+				FodderRank:  fRank,
+				FodderLevel: fLevel,
+				FodderSig:   fProg.SigLvl,
+				FodderFlvl:  fForge.Flvl,
+				FodderRem:   fForge.Fxp,
+			})
+			lastRes = res
+			if g, ok := res["gained"].(int); ok {
+				totalGained += g
+			}
+			if sh, ok := res["shards"].(int); ok {
+				totalShards += sh
+			}
+		}
+		deletedHeroes = append(deletedHeroes, map[string]any{"bid": fodderBid})
+	}
+
+	if len(bids) > 0 && !h.GD.IsMuseum {
+		h.Store.RemoveOwnedBots(h.GD.OwnedBots(h.Store), bids)
+	}
+
+	updatedHeroes := []any{}
+	if target != "" {
+		uh := h.GD.BuildHeroEntryWithForge(h.Store, target, allProg)
+		h.GD.AttachUIProfile(uh)
+		updatedHeroes = append(updatedHeroes, uh)
+	}
+
+	updatePayload := map[string]any{
+		"result": map[string]any{
+			"updates": map[string]any{
+				"heroes": updatedHeroes,
+			},
+			"deletes": map[string]any{
+				"heroes": deletedHeroes,
+			},
+		},
+	}
+	asyncMsgs := []any{
+		map[string]any{
+			"component": "BCGManager",
+			"channel":   "",
+			"message":   "heroes-updated",
+			"payload":   updatePayload,
+		},
+	}
+
+	result := map[string]any{
+		"redeemers": []any{},
+		"gained":    totalGained,
+		"shards":    totalShards,
+		"updates": map[string]any{
+			"heroes": updatedHeroes,
+		},
+		"deletes": map[string]any{
+			"heroes": deletedHeroes,
+		},
+	}
+	if lastRes != nil {
+		for k, v := range lastRes {
+			if _, exists := result[k]; !exists {
+				result[k] = v
+			}
+		}
+	}
+	h.writeEnvelopeAsync(w, r, start, result, asyncMsgs)
 }

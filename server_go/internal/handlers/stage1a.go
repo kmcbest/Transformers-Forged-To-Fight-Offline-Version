@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"tftf-server/internal/config"
@@ -16,11 +17,13 @@ import (
 )
 
 type Stage1 struct {
-	Cfg       config.Config
-	Store     *store.Store
-	GD        *gamedata.Engine
-	LoginData []byte
-	Fallback  http.Handler
+	Cfg        config.Config
+	Store      *store.Store
+	GD         *gamedata.Engine
+	LoginData  []byte
+	Fallback   http.Handler
+	pvpMu      sync.Mutex
+	pvpMatches map[string]*pvpSeriesState
 }
 
 func NewStage1(cfg config.Config, st *store.Store, gd *gamedata.Engine, fallback http.Handler) *Stage1 {

@@ -95,8 +95,9 @@ namespace Tftf.Skills.Bots
             if (env == null || string.IsNullOrEmpty(modId)) return;
             int self = 1 - opponentIndex;
             if (self < 0 || self >= 2 || !Matches(env.GetBotId(self))) return;
-            // 防死循环：忽略 S-1000 自己复制出来的增益
+            // 防死循环与系统内部标记过滤：忽略 S-1000 自己复制出来的增益及 gp_* 引擎内部触发器（如 gp_heal_ft）
             if (Contains(modId, "shark_s1000_copy_")) return;
+            if (modId.StartsWith("gp_", StringComparison.OrdinalIgnoreCase)) return;
             if (env.IsDebuffModifier(modId)) return;
 
             float dur = env.GetBuffDuration(opponentIndex, modId);
@@ -110,7 +111,7 @@ namespace Tftf.Skills.Bots
             else if (Contains(modId, "power_gain") || Contains(modId, "mana_gain")) copyId = "shark_s1000_copy_power";
             else if (Contains(modId, "heal") || Contains(modId, "repair")) copyId = "shark_s1000_copy_repair";
             else if (Contains(modId, "armor_up") || Contains(modId, "armor")) copyId = "shark_s1000_copy_armor";
-            else if (Contains(modId, "attack_buff") || Contains(modId, "melee") || Contains(modId, "fury")) copyId = "shark_s1000_copy_atk";
+            else if (Contains(modId, "attack_buff") || Contains(modId, "melee") || Contains(modId, "fury") || Contains(modId, "_atk") || Contains(modId, "atk_")) copyId = "shark_s1000_copy_atk";
 
             if (copyId == null) return;
             env.ConsumeBuff(self, copyId, 99);

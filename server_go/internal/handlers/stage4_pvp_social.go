@@ -171,6 +171,50 @@ func (h *Stage1) HandlePvP(w http.ResponseWriter, r *http.Request) {
 		h.handleFindCustomMatch(w, r, start)
 		return
 	}
+	if strings.HasSuffix(p, "/pvp/find-arena-opponent") {
+		h.handleFindArenaOpponent(w, r, start)
+		return
+	}
+	if strings.HasSuffix(p, "/pvp/get-new-opponent") {
+		h.handleGetNewArenaOpponent(w, r, start)
+		return
+	}
+	if strings.HasSuffix(p, "/pvp/select-opponent") {
+		h.handleSelectArenaOpponent(w, r, start)
+		return
+	}
+	if strings.HasSuffix(p, "/pvp/lockin") {
+		h.handleArenaLockIn(w, r, start)
+		return
+	}
+	if strings.HasSuffix(p, "/pvp/quit") {
+		h.handleArenaQuit(w, r, start)
+		return
+	}
+	if strings.HasSuffix(p, "/pvp/match-loaded") {
+		h.writeEnvelope(w, r, start, map[string]any{"ok": true})
+		return
+	}
+	if strings.HasSuffix(p, "/pvp/retry-match") {
+		h.handleArenaRetryMatch(w, r, start)
+		return
+	}
+	if strings.HasSuffix(p, "/pvp/claim-rewards") {
+		h.handleArenaClaimRewards(w, r, start)
+		return
+	}
+	if strings.HasSuffix(p, "/pvp/get-pvp-match-data") {
+		h.handleGetActivePvPData(w, r, start)
+		return
+	}
+	if strings.HasSuffix(p, "/pvp/get-user-data") {
+		h.handleGetPvPUserData(w, r, start)
+		return
+	}
+	if strings.HasSuffix(p, "/pvp/clear-invalid-teams") {
+		h.writeEnvelope(w, r, start, map[string]any{"pvpMatchData": []any{}, "pvpUserData": h.buildPvPUserDataList()})
+		return
+	}
 	if h.GD.IsMuseum && (strings.HasSuffix(p, "/pvp/heartbeat") ||
 		strings.HasSuffix(p, "/pvp/lobby") ||
 		strings.HasSuffix(p, "/pvp/leave-match") ||
@@ -182,49 +226,11 @@ func (h *Stage1) HandlePvP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.HasSuffix(p, "/matches/activate-match/pvp_fight") {
-		req := readJSONBody(r)
-		team := h.Store.GetSavedRaidTeam(h.GD.DefaultTeam())
-		if len(team) == 0 {
-			team = h.Store.GetSavedQuestTeam()
-		}
-		if len(team) == 0 {
-			team = h.GD.DefaultTeam()
-		}
-		userBID := team[0]
-		oppBID := "megatron_gs_leader2015"
-		pid, _ := req["pid"].(string)
-		if pid == "" {
-			pid, _ = req["eventId"].(string)
-		}
-		customOpps := h.Store.LoadCustomArenaOpponents()
-		if pid == "custom_arena" && len(customOpps) > 0 {
-			slot := 0
-			if v, ok := req["matchIndex"].(float64); ok && int(v) >= 0 {
-				slot = int(v)
-			} else if v, ok := req["slot"].(float64); ok && int(v) >= 0 {
-				slot = int(v)
-			}
-			oppBID = customOpps[slot%len(customOpps)]
-		}
-		details := h.GD.BuildBaseHeroDetailsScaled([]any{
-			map[string]any{"bid": userBID, "rank": 1, "level": 1},
-			map[string]any{"bid": oppBID, "rank": 1, "level": 1},
-		}, false)
-		data := map[string]any{
-			"pvpMatchData": []any{},
-			"pvpUserData":  []any{},
-			"matchAttributes": map[string]any{
-				"userHero":     details[0],
-				"opponentHero": details[1],
-			},
-		}
-		asyncMsg := map[string]any{
-			"component": "PVPManager",
-			"channel":   "",
-			"message":   "match-activated",
-			"payload":   data,
-		}
-		h.writeEnvelopeAsync(w, r, start, data, []any{asyncMsg})
+		h.handleActivatePvPFight(w, r, start)
+		return
+	}
+	if strings.HasSuffix(p, "/matches/resolve-match/pvp_fight") {
+		h.handleResolvePvPFight(w, r, start)
 		return
 	}
 	h.HandleCannedFallback(w, r)

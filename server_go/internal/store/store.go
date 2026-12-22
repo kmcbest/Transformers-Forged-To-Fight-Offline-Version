@@ -443,6 +443,24 @@ func (s *Store) GrantOwnedBot(starters []string, bid string) bool {
 	return true
 }
 
+func (s *Store) RemoveOwnedBots(current []string, remove []string) {
+	if len(remove) == 0 {
+		return
+	}
+	drop := make(map[string]bool, len(remove))
+	for _, b := range remove {
+		drop[b] = true
+	}
+	kept := make([]string, 0, len(current))
+	for _, b := range current {
+		if !drop[b] {
+			kept = append(kept, b)
+		}
+	}
+	_ = os.MkdirAll(s.Dir, 0o755)
+	_ = os.WriteFile(s.path(".fakeserver-owned"), []byte(strings.Join(kept, "\n")+"\n"), 0o644)
+}
+
 // ForgeState mirrors .fakeserver-forge lines: bid|flvl|fxp|mfl|rankup_discount.
 type ForgeState struct {
 	Flvl     int

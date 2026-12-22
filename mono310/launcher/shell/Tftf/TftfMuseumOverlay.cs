@@ -91,6 +91,18 @@ public static class TftfMuseumOverlay
         if (string.IsNullOrEmpty(id)) return null;
         string val;
         if (_customStrings.Count > 0 && _customStrings.TryGetValue(id, out val)) return val;
+        if (_customStrings.Count > 0 && id.StartsWith("ID_SPECIAL_ATTACK_", StringComparison.OrdinalIgnoreCase))
+        {
+            int lastUs = id.LastIndexOf('_');
+            if (lastUs > 18)
+            {
+                string tail = id.Substring(lastUs);
+                string stem = id.Substring(0, lastUs);
+                int prevUs = stem.LastIndexOf('_');
+                if (prevUs > 18 && _customStrings.TryGetValue(stem.Substring(0, prevUs) + tail, out val))
+                    return val;
+            }
+        }
         if (id.StartsWith(TriggerSubtitlePrefix, StringComparison.Ordinal))
         {
             string sub = id.Substring(TriggerSubtitlePrefix.Length);

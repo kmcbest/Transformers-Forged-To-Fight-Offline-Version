@@ -450,9 +450,10 @@ type SellHeroRequest struct {
 
 func (e *Engine) SellHero(st *store.Store, req SellHeroRequest) map[string]any {
 	isShark := strings.HasPrefix(req.Fodder, "sharkticon_")
+	sameBot := req.Fodder != "" && stripStarSuffix(req.Fodder) == stripStarSuffix(req.Target)
 	fBonus := 1.0
 	if req.Fodder != "" {
-		if req.Fodder == req.Target {
+		if sameBot {
 			fBonus = 1.2
 		} else if e.LookupRoster(req.Fodder).Klass == e.LookupRoster(req.Target).Klass {
 			fBonus = 1.1
@@ -461,7 +462,7 @@ func (e *Engine) SellHero(st *store.Store, req SellHeroRequest) map[string]any {
 	gained := forgeLevelExp(isShark, req.FodderStar, req.FodderRank, req.FodderLevel, req.FodderSig, fBonus) +
 		e.fodderInheritedExp(req.FodderStar, req.FodderFlvl, req.FodderRem)
 
-	unlock100 := req.Fodder != "" && req.Fodder == req.Target && req.FodderStar == req.TargetStar-1
+	unlock100 := sameBot && req.FodderStar == req.TargetStar-1
 	fst := st.ReadForgeState(req.Target)
 	fst.Fxp += maxInt(0, gained)
 	if unlock100 {

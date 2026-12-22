@@ -1,0 +1,49 @@
+{
+  "active": true,
+  "name": "shark_05_tech",
+  "banner": "#5 饿鲨（科技）：开局6层8%封顶护盾 + SP1末击烧能70% + SP2第2击不可格挡",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": {
+    "bid": "sharkticon_gs_tech",
+    "mana": 3.0,
+    "hp_ratio": 1.0
+  },
+  "p1": {
+    "bid": "optimusprime_cin_tf",
+    "mana": 2.0,
+    "hp_ratio": 1.0,
+    "freeze_ai": 1,
+    "invincible_dummy": 1
+  },
+  "auto_fight": 0,
+  "max_duration_ms": 20000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 3800 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3200 },
+    { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 4000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 500 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "LIGHT", "repeat": 3 },
+    { "action": "WAIT", "duration_ms": 4200 },
+    { "action": "BLOCK", "duration_ms": 4000 },
+    { "action": "WAIT", "duration_ms": 5000 }
+  ],
+  "assertions": {
+    "must_hit_connected": [
+      { "attacker": "P0", "sp": 1, "min_count": 1 },
+      { "attacker": "P0", "sp": 2, "min_count": 1 }
+    ],
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "shark_tech_shield", "min_count": 6 },
+      { "target": "P1", "mod_substr": "shark_tech_sp1_power_burn", "min_count": 1 }
+    ]
+  }
+}

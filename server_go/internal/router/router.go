@@ -93,6 +93,7 @@ func New(cfg config.Config, fallback http.Handler, legibleReady func() bool) htt
 	mux.HandleFunc("/bcg/getBaseHeroData", s1.HandleGetBaseHeroData)
 	mux.HandleFunc("/bcg/setSavedTeam", s1.HandleSetSavedTeam)
 	mux.HandleFunc("/autorefresh/events/refresh", s1.HandleEventsRefresh)
+	mux.HandleFunc("/events/refresh", s1.HandleEventsRefresh)
 	mux.HandleFunc("/autorefresh/grouprefresh", s1.HandleGroupRefresh)
 	mux.HandleFunc("/chat/data", s1.HandleChatData)
 	mux.HandleFunc("/chat/token", s1.HandleChatToken)
@@ -102,6 +103,7 @@ func New(cfg config.Config, fallback http.Handler, legibleReady func() bool) htt
 	mux.HandleFunc("/tftf/ave/sync", s1.HandleAvESync)
 	mux.HandleFunc("/pvp/", s1.HandlePvP)
 	mux.HandleFunc("/matches/activate-match/pvp_fight", s1.HandlePvP)
+	mux.HandleFunc("/matches/resolve-match/pvp_fight", s1.HandlePvP)
 
 	if fallback != nil {
 		mux.Handle("/", fallback)

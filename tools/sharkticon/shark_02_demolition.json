@@ -1,0 +1,53 @@
+{
+  "active": true,
+  "name": "shark_02_demolition",
+  "banner": "#2 饿鲨（爆破）：<50%HP永久特攻增伤 + SP1第2击眩晕 + SP2远程增伤射速",
+  "qid": "1.1.1",
+  "player_invincible": 1,
+  "p0": {
+    "bid": "sharkticon_gs_demolition",
+    "mana": 3.0,
+    "hp_ratio": 1.0
+  },
+  "p1": {
+    "bid": "optimusprime_cin_tf",
+    "mana": 0.0,
+    "hp_ratio": 1.0,
+    "freeze_ai": 1,
+    "invincible_dummy": 1
+  },
+  "auto_fight": 0,
+  "max_duration_ms": 20000,
+  "p0_script": [
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "SET_HP", "target": "P0", "ratio": 0.40 },
+    { "action": "WAIT", "duration_ms": 400 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3000 },
+    { "action": "SET_MANA", "target": "P0", "mana": 1.0 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP1", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3000 },
+    { "action": "SET_MANA", "target": "P0", "mana": 2.0 },
+    { "action": "DASH", "repeat": 1 },
+    { "action": "SP2", "repeat": 1 },
+    { "action": "WAIT", "duration_ms": 3500 },
+    { "action": "RANGED", "repeat": 2 },
+    { "action": "WAIT", "duration_ms": 2000 }
+  ],
+  "p1_script": [
+    { "action": "WAIT", "duration_ms": 18000 }
+  ],
+  "assertions": {
+    "must_hit_connected": [
+      { "attacker": "P0", "sp": 1, "min_count": 2 },
+      { "attacker": "P0", "sp": 2, "min_count": 1 }
+    ],
+    "must_apply_buffs": [
+      { "target": "P0", "mod_substr": "shark_demo_low_hp_sp_dmg", "min_count": 1 },
+      { "target": "P1", "mod_substr": "shark_demo_sp1_stun", "min_count": 1 },
+      { "target": "P0", "mod_substr": "shark_demo_sp2_ranged", "min_count": 1 }
+    ]
+  }
+}
