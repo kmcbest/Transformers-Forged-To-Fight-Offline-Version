@@ -117,10 +117,9 @@ def export_ui_profiles() -> None:
 
 def export_custom_strings() -> None:
     out_path = REPO / "Server" / "data" / "museum_custom_strings.txt"
-    lines = []
+    kv: dict[str, str] = {}
     if REV_XLATE.exists():
         raw = json.loads(REV_XLATE.read_text(encoding="utf-8"))
-        # Support both nested dict (e.g. {"zh-CN": {...}}) and flat dict
         entries = {}
         if isinstance(raw, dict):
             for k, v in raw.items():
@@ -141,11 +140,46 @@ def export_custom_strings() -> None:
                 name = str(sp.get("name") or "").replace("\t", " ").replace("\n", " ").strip()
                 desc = str(sp.get("desc") or "").replace("\t", " ").replace("\n", " ").strip()
                 if name:
-                    lines.append(f"ID_SPECIAL_ATTACK_{stem}_{i}\t{name}")
+                    kv[f"ID_SPECIAL_ATTACK_{stem}_{i}"] = name
                 if desc:
-                    lines.append(f"ID_SPECIAL_ATTACK_DESCRIPTION_{stem}_{i}\t{desc}")
+                    kv[f"ID_SPECIAL_ATTACK_DESCRIPTION_{stem}_{i}"] = desc
+
+    # Overlay authoritative special_attacks.sp{1,2,3}.{name_zh,flavor_zh} from Server/character_data/*.json
+    char_dir = REPO / "Server" / "character_data"
+    flavor_applied = 0
+    if char_dir.is_dir():
+        for jp in sorted(char_dir.glob("*.json")):
+            try:
+                doc = json.loads(jp.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            bid = str(doc.get("bid") or jp.stem).strip()
+            if not bid:
+                continue
+            full_stem = bid.upper()
+            if bid.startswith("sharkticon_gs_"):
+                short_stem = full_stem
+            else:
+                idx = bid.rfind("_")
+                short_stem = bid[:idx].upper() if idx > 0 else full_stem
+            sp_map = doc.get("special_attacks") or {}
+            for i, spk in enumerate(("sp1", "sp2", "sp3")):
+                sp = sp_map.get(spk)
+                if not isinstance(sp, dict):
+                    continue
+                name = str(sp.get("name_zh") or "").replace("\t", " ").replace("\n", " ").strip()
+                flavor = str(sp.get("flavor_zh") or "").replace("\t", " ").replace("\n", " ").strip()
+                if name:
+                    kv[f"ID_SPECIAL_ATTACK_{short_stem}_{i}"] = name
+                    kv[f"ID_SPECIAL_ATTACK_{full_stem}_{i}"] = name
+                if flavor:
+                    kv[f"ID_SPECIAL_ATTACK_DESCRIPTION_{short_stem}_{i}"] = flavor
+                    kv[f"ID_SPECIAL_ATTACK_DESCRIPTION_{full_stem}_{i}"] = flavor
+                    flavor_applied += 1
+
+    lines = [f"{k}\t{kv[k]}" for k in sorted(kv.keys())]
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"[OK] {out_path.name}: {len(lines)} localized special attack lines")
+    print(f"[OK] {out_path.name}: {len(lines)} localized special attack lines ({flavor_applied} flavor_zh overlaid)")
 
 
 def main() -> None:

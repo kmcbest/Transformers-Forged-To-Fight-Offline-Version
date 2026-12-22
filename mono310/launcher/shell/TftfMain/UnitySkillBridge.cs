@@ -36,8 +36,13 @@ public sealed class UnitySkillBridge : ISkillBridge
     private long _lastTickMs;
     private readonly int[] _comboLightIdx = new int[2];
     private readonly int[] _comboMediumIdx = new int[2];
+    private readonly bool[] _inDashEnter = new bool[2];
     private readonly bool[] _sp3HadLastHit = new bool[2];
     private readonly SkillHitContext[] _sp3LastCtx = new SkillHitContext[2];
+    private readonly bool[] _fxBleedActive = new bool[2];
+    private readonly bool[] _fxBurnActive = new bool[2];
+    private readonly bool[] _fxShockActive = new bool[2];
+    private readonly bool[] _fxUnstopActive = new bool[2];
     private string _activeSpecialQid = "";
 
     public static bool IsFembotsNoSpecialActive()
@@ -131,6 +136,21 @@ public sealed class UnitySkillBridge : ISkillBridge
             Instance._lastHitIsRanged[i] = false;
             Instance._lastHitIsHeavy[i] = false;
             Instance._lastHitBlocked[i] = false;
+            var prevF = GetFighter(i);
+            if (prevF != null && prevF.MoveSequencer != null)
+            {
+                ToggleStatusMove(prevF.MoveSequencer, "status_bleed", false, ref Instance._fxBleedActive[i]);
+                ToggleStatusMove(prevF.MoveSequencer, "status_burn", false, ref Instance._fxBurnActive[i]);
+                ToggleStatusMove(prevF.MoveSequencer, "status_shock", false, ref Instance._fxShockActive[i]);
+                ToggleStatusMove(prevF.MoveSequencer, "status_unstoppable", false, ref Instance._fxUnstopActive[i]);
+            }
+            else
+            {
+                Instance._fxBleedActive[i] = false;
+                Instance._fxBurnActive[i] = false;
+                Instance._fxShockActive[i] = false;
+                Instance._fxUnstopActive[i] = false;
+            }
         }
         Instance._lastTickMs = 0;
         _registeredFighters.Clear();
@@ -178,6 +198,57 @@ public sealed class UnitySkillBridge : ISkillBridge
         }
 
         TftfSkillDispatcher.Shared.Tick(now);
+
+        // Sync looping DOT visual status FX (bleed / burn / shock) on both fighters
+        for (int i = 0; i < 2; i++)
+            Instance.SyncDotStatusFx(i, GetFighter(i));
+    }
+
+    private void SyncDotStatusFx(int p, PlayerController f)
+    {
+        if (f == null || f.MoveSequencer == null) return;
+        bool alive = !f.IsDead && (f.Attributes == null || f.Attributes.Health > 0f);
+        bool hasBleed = false, hasBurn = false, hasShock = false, hasUnstop = false;
+
+        if (alive && f.BuffsController != null && f.BuffsController.Buffs != null)
+        {
+            var list = f.BuffsController.Buffs;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var b = list[i];
+                if (b == null || b.IsStopped || string.IsNullOrEmpty(b.BuffType)) continue;
+                if (string.Equals(b.BuffType, "dmg_bleed", StringComparison.OrdinalIgnoreCase))
+                    hasBleed = true;
+                else if (string.Equals(b.BuffType, "dmg_burn", StringComparison.OrdinalIgnoreCase))
+                    hasBurn = true;
+                else if (string.Equals(b.BuffType, "dmg_shock", StringComparison.OrdinalIgnoreCase))
+                    hasShock = true;
+                else if (string.Equals(b.BuffType, "unstoppable", StringComparison.OrdinalIgnoreCase))
+                    hasUnstop = true;
+            }
+        }
+        if (alive && IsUnstoppable(p)) hasUnstop = true;
+
+        ToggleStatusMove(f.MoveSequencer, "status_bleed", hasBleed, ref _fxBleedActive[p]);
+        ToggleStatusMove(f.MoveSequencer, "status_burn", hasBurn, ref _fxBurnActive[p]);
+        ToggleStatusMove(f.MoveSequencer, "status_shock", hasShock, ref _fxShockActive[p]);
+        ToggleStatusMove(f.MoveSequencer, "status_unstoppable", hasUnstop, ref _fxUnstopActive[p]);
+    }
+
+    private static void ToggleStatusMove(EB.MoveEditor.MoveSequencer seq, string moveName, bool shouldBeActive, ref bool active)
+    {
+        if (shouldBeActive == active) return;
+        try
+        {
+            if (shouldBeActive) seq.EnterMove(moveName);
+            else seq.ExitMove(moveName);
+            active = shouldBeActive;
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[DOT_FX] ToggleStatusMove(" + moveName + ", " + shouldBeActive + ") failed: " + ex.Message);
+            active = shouldBeActive;
+        }
     }
 
     public static bool IsUnstoppable(PlayerController pc)
@@ -522,7 +593,7 @@ public sealed class UnitySkillBridge : ISkillBridge
         }
     }
 
-    public static void OnAttackStart(PlayerController pc, int actionType)
+    public static void OnAttackStart(PlayerController pc, int actionType, bool isDash = false)
     {
         EnsureRegistered();
         int idx = GetFighterIndex(pc);
@@ -530,13 +601,32 @@ public sealed class UnitySkillBridge : ISkillBridge
         {
             long now = Instance.NowMs();
             Instance._currentAction[idx] = actionType;
+            bool dashing = isDash || (pc != null && (pc.IsDashing || pc.IsDashAttacking));
             if (actionType == 1)
                 Instance._comboLightIdx[idx] = (pc.LightAttackIndex == 0) ? 4 : pc.LightAttackIndex;
             else if (actionType == 2)
-                Instance._comboMediumIdx[idx] = (pc.MediumAttackIndex == 0) ? 2 : pc.MediumAttackIndex;
-            if (actionType == 2 && pc != null && pc.IsDashing) Instance._lastDashMs[idx] = now;
+            {
+                if (dashing || (pc != null && !Instance.IsInCombo(idx) && pc.MediumAttackIndex == 0))
+                {
+                    Instance._comboLightIdx[idx] = 0;
+                    Instance._comboMediumIdx[idx] = 1;
+                    Instance._lastDashMs[idx] = now;
+                }
+                else
+                {
+                    Instance._comboMediumIdx[idx] = (pc.MediumAttackIndex == 0) ? 2 : pc.MediumAttackIndex;
+                }
+            }
             if (actionType == 1 || actionType == 2 || actionType == 4) Instance._lastMeleeMs[idx] = now;
-            TftfSkillDispatcher.Shared.NotifyAttackStart(idx, actionType);
+            Instance._inDashEnter[idx] = isDash;
+            try
+            {
+                TftfSkillDispatcher.Shared.NotifyAttackStart(idx, actionType);
+            }
+            finally
+            {
+                Instance._inDashEnter[idx] = false;
+            }
         }
     }
 
@@ -788,7 +878,7 @@ public sealed class UnitySkillBridge : ISkillBridge
     public bool IsMeleeAttacking(int p) { var f = GetFighter(p); return f != null && f.IsCurrentState("Attack"); }
     public bool IsHeavyAttacking(int p) { var f = GetFighter(p); return f != null && f.IsHeavyAttacking; }
     public bool IsSpecialAttacking(int p) { var f = GetFighter(p); return f != null && f.IsSpecialAttacking; }
-    public bool IsDashing(int p) { var f = GetFighter(p); return f != null && f.IsDashing; }
+    public bool IsDashing(int p) { if (p >= 0 && p < 2 && _inDashEnter[p]) return true; var f = GetFighter(p); return f != null && f.IsDashing; }
     public bool IsBlocking(int p) { if (p < 0 || p > 1) return false; if (_blockEnterMs[p] > 0) return true; var f = GetFighter(p); return f != null && f.IsBlocking; }
     public bool IsHitReacting(int p) { var f = GetFighter(p); return f != null && f.IsCurrentState("HitReact"); }
     public bool IsCurrentHitLast() { return _currentHitIsLast; }

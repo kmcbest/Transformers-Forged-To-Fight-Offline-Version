@@ -35,11 +35,14 @@ namespace Tftf.Skills.Bots
                 if (env.IsDashUnstoppable(p))
                 {
                     bool inFollowCombo = env.GetComboLightIndex(p) > 0 ||
-                                         env.GetComboMediumIndex(p) >= 2 ||
-                                         (env.IsInCombo(p) && !env.IsDashAttacking(p));
+                                         env.GetComboMediumIndex(p) >= 2;
                     bool timedOut = _lastDashMs[p] > 0 && nowMs >= _lastDashMs[p] && (nowMs - _lastDashMs[p] >= 850);
                     if (inFollowCombo || timedOut)
+                    {
                         env.ClearDashUnstoppable(p);
+                        env.ConsumeBuff(p, "motormaster_dash_unstoppable", 10);
+                        env.ConsumeBuff(p, "motormaster_dash_unstoppable_vfx", 10);
+                    }
                 }
 
                 // Signature: King of the Road — +60% melee per 20% missing HP (max 4 stacks, dynamic)
@@ -62,7 +65,7 @@ namespace Tftf.Skills.Bots
         {
             if (playerIndex < 0 || playerIndex >= 2) return;
 
-            // Only true ranged Dash startup (PlayerDashState -> IsDashing == true, not close M1 or combo M2)
+            // Strictly true ranged Dash startup only (PlayerDashState -> IsDashing == true; close M1/M2 never trigger)
             if (actionType == 2 && env.IsDashing(playerIndex) && !env.IsInCombo(playerIndex))
             {
                 long nowMs = env.NowMs();

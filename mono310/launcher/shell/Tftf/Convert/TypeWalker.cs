@@ -22,35 +22,43 @@ namespace Tftf.Convert
 
         public static void Skip(TreeNode n, ByteReader r)
         {
-            Visit(n, r, null);
+            Visit(n, r, null, null);
         }
 
         /// <summary>Walks a value like Skip and reports every PPtr (file id, path id) it contains.</summary>
         public static void CollectPPtrs(TreeNode n, ByteReader r, Action<int, long> found)
         {
-            Visit(n, r, found);
+            Visit(n, r, found, null);
         }
 
-        static void Visit(TreeNode n, ByteReader r, Action<int, long> found)
+        /// <summary>Walks a value like Skip and reports (byte offset, file id, path id) for every PPtr it contains.</summary>
+        public static void CollectPPtrPositions(TreeNode n, ByteReader r, Action<int, int, long> foundPos)
         {
-            VisitBody(n, r, found);
+            Visit(n, r, null, foundPos);
+        }
+
+        static void Visit(TreeNode n, ByteReader r, Action<int, long> found, Action<int, int, long> foundPos)
+        {
+            VisitBody(n, r, found, foundPos);
             if (n.Aligned) r.Align(4);
         }
 
-        static void VisitBody(TreeNode n, ByteReader r, Action<int, long> found)
+        static void VisitBody(TreeNode n, ByteReader r, Action<int, long> found, Action<int, int, long> foundPos)
         {
             int p = PrimitiveSize(n.Type);
             if (p > 0) { r.Pos += p; return; }
             if (n.Type == "string") { int len = r.I32(); if (len > 0) { r.Pos += len; r.Align(4); } return; }
             if (n.Type == "TypelessData") { int len = r.I32(); r.Pos += len; return; }
-            if (found != null && n.Type.StartsWith("PPtr<", StringComparison.Ordinal))
+            if ((found != null || foundPos != null) && n.Type.StartsWith("PPtr<", StringComparison.Ordinal))
             {
+                int pos = r.Pos;
                 int f = r.I32();
                 long pid = r.I64();
-                found(f, pid);
+                if (found != null) found(f, pid);
+                if (foundPos != null) foundPos(pos, f, pid);
                 return;
             }
-            if (n.Type == "pair") { Visit(n.Children[0], r, found); Visit(n.Children[1], r, found); return; }
+            if (n.Type == "pair") { Visit(n.Children[0], r, found, foundPos); Visit(n.Children[1], r, found, foundPos); return; }
             if (n.Children.Count > 0 && n.Children[0].Type == "Array")
             {
                 bool align = n.Children[0].Aligned;
@@ -58,17 +66,17 @@ namespace Tftf.Convert
                 var sub = n.Children[0].Children[1];
                 if (sub.Aligned)
                 {
-                    for (int i = 0; i < size; i++) VisitBody(sub, r, found);
+                    for (int i = 0; i < size; i++) VisitBody(sub, r, found, foundPos);
                     r.Align(4);
                 }
                 else
                 {
-                    for (int i = 0; i < size; i++) Visit(sub, r, found);
+                    for (int i = 0; i < size; i++) Visit(sub, r, found, foundPos);
                 }
                 if (align) r.Align(4);
                 return;
             }
-            foreach (var c in n.Children) Visit(c, r, found);
+            foreach (var c in n.Children) Visit(c, r, found, foundPos);
         }
 
         /// <summary>Byte range [start, end) of the field at the given path of child names below the root.</summary>

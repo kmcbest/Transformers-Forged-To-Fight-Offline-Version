@@ -86,6 +86,21 @@ namespace Tftf.Skills.Bots
             }
         }
 
+        private static void ClearHeavyUnstoppable(int p, ISkillBridge env)
+        {
+            if (p < 0 || p >= 2 || env == null) return;
+            env.ConsumeBuff(p, "ramjet_heavy_unstoppable", 10);
+            env.SetUnstoppable(p, 0);
+        }
+
+        public override void OnAttackEnded(int playerIndex, int attackLevel, ISkillBridge env)
+        {
+            if (playerIndex < 0 || playerIndex >= 2 || env == null) return;
+            if (!Matches(env.GetBotId(playerIndex))) return;
+            if (attackLevel == 4)
+                ClearHeavyUnstoppable(playerIndex, env);
+        }
+
         public override void OnHitConnected(SkillHitContext ctx, ISkillBridge env)
         {
             if (ctx == null) return;

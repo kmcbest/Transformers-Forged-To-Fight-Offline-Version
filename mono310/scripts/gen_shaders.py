@@ -9,7 +9,7 @@ names = """EBG/UI/BlendColored|EBG/UI/BlendColored (AlphaClip)|EBG/UI/BlendColor
 EBG/UI/Blend|EBG/UI/Blend (AlphaClip)|EBG/UI/Blend (SoftClip)
 EBG/UI/BlendColoredAlpha8|EBG/UI/BlendColoredAlpha8 (AlphaClip)|EBG/UI/BlendColoredAlpha8 (SoftClip)
 EBG/UI/AdditiveMultColoredAlpha8|EBG/UI/AdditiveMultColoredAlpha8 (AlphaClip)|EBG/UI/AdditiveMultColoredAlpha8 (SoftClip)
-EBG/UI/Additive|EBG/UI/AdditiveColored|EBG/UI/AdditiveColored (SoftClip)
+EBG/UI/Additive|EBG/UI/Additive (SoftClip)|Hidden/EBG/UI/Additive (SoftClip)|EBG/UI/AdditiveColored|EBG/UI/AdditiveColored (AlphaClip)|EBG/UI/AdditiveColored (SoftClip)|Unlit/Additive Colored
 EBG/UI/OverlayColored|EBG/UI/OverlayColored (AlphaClip)|EBG/UI/OverlayColored (SoftClip)
 EBG/UI/BlendDesaturate|EBG/UI/BlendDesaturateColored|EBG/UI/BlendDesaturate (AlphaClip)|EBG/UI/BlendDesaturate (SoftClip)
 EBG/UI/BlendHologram|EBG/UI/BlendHologram (AlphaClip)|EBG/UI/BlendHologram (SoftClip)
@@ -48,9 +48,12 @@ MASKED = {"EBG/UI/BlendColoredMask", "EBG/UI/BlendColoredMask (SoftClip)", "Hidd
 MULTIPASS = 8  # Hidden/EB/* effects index passes up to ~6 (Blur/DepthBlur/FXAA...)
 OPAQUE = {"EBG/UI/Opaque", "EBG/UI/OpaqueColored", "EBG/UI/OpaqueColoredDepth", "EBG/UI/OpaqueTint", "EBG/UI/OpaqueFlat", "Diffuse"}
 ADDITIVE = {"Hidden/Light/Flare", "Hidden/EB/LensFlare",
-            "EBG/UI/Additive", "EBG/UI/AdditiveColored", "EBG/UI/AdditiveColored (SoftClip)", "Hidden/EBG/UI/AdditiveColored (SoftClip)",
+            "EBG/UI/Additive", "EBG/UI/Additive (SoftClip)", "Hidden/EBG/UI/Additive (SoftClip)",
+            "EBG/UI/AdditiveColored", "EBG/UI/AdditiveColored (AlphaClip)", "EBG/UI/AdditiveColored (SoftClip)", "Hidden/EBG/UI/AdditiveColored (SoftClip)",
             "EBG/UI/AdditiveMultColoredAlpha8", "EBG/UI/AdditiveMultColoredAlpha8 (AlphaClip)", "EBG/UI/AdditiveMultColoredAlpha8 (SoftClip)", "Hidden/EBG/UI/AdditiveMultColoredAlpha8 (SoftClip)",
-            "EBG/UI/AdditiveText", "EBG/UI/AdditiveText (SoftClip)", "Hidden/EBG/UI/AdditiveText (SoftClip)"}
+            "EBG/UI/AdditiveText", "EBG/UI/AdditiveText (SoftClip)", "Hidden/EBG/UI/AdditiveText (SoftClip)",
+            "Unlit/Additive Colored"}
+ADDITIVE_ONE = {"EBG/UI/Additive", "EBG/UI/Additive (SoftClip)", "Hidden/EBG/UI/Additive (SoftClip)", "Unlit/Additive Colored"}
 
 PASS = '''        Pass
         {{
@@ -133,7 +136,7 @@ for n in names:
     f.write_text(tpl.format(name=n, queue="Transparent" if ui_op else ("Geometry" if op else "Transparent"),
                             rt="Opaque" if op else "Transparent",
                             passes=one * count, zw="Off" if (not op or ui_op) else "On",
-                            blend="Off" if op else "SrcAlpha One" if n in ADDITIVE else "SrcAlpha OneMinusSrcAlpha"))
+                            blend="Off" if op else ("One One" if n in ADDITIVE_ONE else "SrcAlpha One" if n in ADDITIVE else "SrcAlpha OneMinusSrcAlpha")))
 LIT = '''Shader "TFTF/LitTex"
 {
     Properties { _MainTex ("Texture", 2D) = "white" {} _Color ("Tint", Color) = (1,1,1,1) }

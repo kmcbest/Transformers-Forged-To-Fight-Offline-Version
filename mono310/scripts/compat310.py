@@ -203,14 +203,14 @@ public static class ShaderFallback
 		Shader s = TftfResources.FindBundleShader(name);
 		if (s != null) return s;
 		s = Shader.Find(name);
-		if (s != null) return s;
+		if (s != null && s.isSupported) return s;
 		s = Resources.Load<Shader>("Shader310/" + Regex.Replace(name, "[^A-Za-z0-9]+", "_"));
 		if (s != null) return s;
 		if (name.Contains("(TextureClip)"))
 		{
 			string softName = name.Replace("(TextureClip)", "(SoftClip)");
 			s = Shader.Find(softName);
-			if (s != null) return s;
+			if (s != null && s.isSupported) return s;
 			s = Resources.Load<Shader>("Shader310/" + Regex.Replace(softName, "[^A-Za-z0-9]+", "_"));
 			if (s != null) return s;
 		}
@@ -221,13 +221,14 @@ public static class ShaderFallback
 			foreach (string tfb in new string[] { "TFTF/Text", "GUI/Text Shader", "GUI/Text Shader (SoftClip)", "Unlit/Text" })
 			{
 				Shader t = Shader.Find(tfb);
-				if (t != null) return t;
+				if (t != null && t.isSupported) return t;
 			}
 		}
 		if (name.Contains("(SoftClip)") || name.Contains("(TextureClip)"))
 		{
 			bool isTxt = Regex.IsMatch(name, "Text(?!ure)|Font", RegexOptions.IgnoreCase);
-			s = Resources.Load<Shader>(isTxt ? "Shader310/Hidden_TFTF_Text_SoftClip_" : "Shader310/Hidden_EBG_UI_BlendColored_SoftClip_");
+			bool isAdd = name.IndexOf("Additive", System.StringComparison.OrdinalIgnoreCase) >= 0;
+			s = Resources.Load<Shader>(isTxt ? "Shader310/Hidden_TFTF_Text_SoftClip_" : isAdd ? "Shader310/Hidden_EBG_UI_AdditiveColored_SoftClip_" : "Shader310/Hidden_EBG_UI_BlendColored_SoftClip_");
 			if (s != null) return s;
 		}
 		// Never hand back null: a Material(null) throws and the game turns that into a critical error.
@@ -2232,6 +2233,26 @@ def apply(assets: Path):
                "\t\t\tif (oldActor.userHero.ForgedLevel != actor.userHero.ForgedLevel)",
                "\t\t\tif (oldActor.userHero.ForgedLevel != actor.userHero.ForgedLevel || oldActor.userHero.MaxForgeLevel != actor.userHero.MaxForgeLevel)",
                "P_FORGE_UNLOCK100_ANIM play PlayerForge celebration animation on MaxForgeLevel 75->100 unlock")
+    replace_in(main, "PlayerNewHeavyAttackState.cs",
+               "\tpublic override void OnExit()\n\t{\n\t\tbase.OnExit();",
+               "\tpublic override void OnExit()\n\t{\n\t\tUnitySkillBridge.OnAttackEnded(base.StateMachine, 4);\n\t\tbase.OnExit();",
+               "P_HEAVY_END_HOOK notify UnitySkillBridge.OnAttackEnded(4) on heavy attack exit")
+    replace_in(main, "PlayerDashState.cs",
+               "\t\tUnitySkillBridge.OnAttackStart(base.StateMachine, 2);",
+               "\t\tUnitySkillBridge.OnAttackStart(base.StateMachine, 2, true);",
+               "P_DASH_START_FLAG pass explicit isDash=true from PlayerDashState.OnEnter")
+    replace_in(main, "SimpleScreen.cs",
+               "\t\tfloat num = 1f;\n\t\tif (_primaryImageTexture != null)\n\t\t{\n\t\t\tnum = (float)(Screen.width * _primaryImageTexture.height) / (float)(Screen.height * _primaryImageTexture.width);\n\t\t\t_primaryImageTexture.width = (int)((float)_primaryImageTexture.width * num);\n\t\t\t_primaryImageTexture.height = (int)((float)_primaryImageTexture.height * num);\n\t\t}",
+               "\t\tif (_primaryImageTexture != null)\n\t\t{\n\t\t\tTransform parent = _primaryImageTexture.transform.parent;\n\t\t\tif (parent != null && parent.Find(\"WidescreenBlackBacking\") == null)\n\t\t\t{\n\t\t\t\tGameObject bgGo = new GameObject(\"WidescreenBlackBacking\");\n\t\t\t\tbgGo.layer = _primaryImageTexture.gameObject.layer;\n\t\t\t\tbgGo.transform.SetParent(parent, worldPositionStays: false);\n\t\t\t\tbgGo.transform.localPosition = Vector3.zero;\n\t\t\t\tbgGo.transform.localScale = Vector3.one;\n\t\t\t\tUITexture bgTex = bgGo.AddComponent<UITexture>();\n\t\t\t\tTexture2D blackTex = Resources.Load<Texture2D>(\"loading/black_backing\");\n\t\t\t\tif (blackTex == null) { blackTex = new Texture2D(1, 1, TextureFormat.RGBA32, false); blackTex.SetPixel(0, 0, Color.black); blackTex.Apply(); }\n\t\t\t\tShader uiSh = Shader.Find(\"EBG/UI/BlendColored\");\n\t\t\t\tif (uiSh != null) bgTex.shader = uiSh;\n\t\t\t\tbgTex.mainTexture = blackTex;\n\t\t\t\tbgTex.color = Color.white;\n\t\t\t\tbgTex.keepAspectRatio = UIWidget.AspectRatioSource.Free;\n\t\t\t\tbgTex.depth = _primaryImageTexture.depth - 1;\n\t\t\t\tbgTex.width = 8192;\n\t\t\t\tbgTex.height = 4096;\n\t\t\t}\n\t\t\tUIRoot root = NGUITools.FindInParents<UIRoot>(_primaryImageTexture.gameObject);\n\t\t\tint uiH = (root != null && root.activeHeight > 0) ? root.activeHeight : 720;\n\t\t\tfloat scrAspect = (Screen.height > 0) ? ((float)Screen.width / (float)Screen.height) : (16f / 9f);\n\t\t\tconst float targetAspect = 16f / 9f;\n\t\t\t_primaryImageTexture.keepAspectRatio = UIWidget.AspectRatioSource.Free;\n\t\t\tif (scrAspect >= targetAspect)\n\t\t\t{\n\t\t\t\t_primaryImageTexture.height = uiH;\n\t\t\t\t_primaryImageTexture.width = Mathf.RoundToInt((float)uiH * targetAspect);\n\t\t\t}\n\t\t\telse\n\t\t\t{\n\t\t\t\tint uiW = Mathf.RoundToInt((float)uiH * scrAspect);\n\t\t\t\t_primaryImageTexture.width = uiW;\n\t\t\t\t_primaryImageTexture.height = Mathf.RoundToInt((float)uiW / targetAspect);\n\t\t\t}\n\t\t}",
+               "P_WIDESCREEN_TITLE_BG restore 16:9 aspect for 9.2.0 POT title_background with black widescreen backing")
+    replace_in(main, "EB/UI/Loading/LoadingPresentation.cs",
+               "\t\t\t_loadingLabel = Util.FindComponentUnder<UILabel>(base.gameObject, \"LoadingLabel\");\n\t\t\tif (_loadingLabel != null && _loadingLabel.gameObject != null)\n\t\t\t{\n\t\t\t\t_loadingLabel.gameObject.SetActive(Localizer.HasString(_loadingLabel.localizationId));\n\t\t\t}\n\t\t}",
+               "\t\t\t_loadingLabel = Util.FindComponentUnder<UILabel>(base.gameObject, \"LoadingLabel\");\n\t\t\tif (_loadingLabel != null && _loadingLabel.gameObject != null)\n\t\t\t{\n\t\t\t\t_loadingLabel.gameObject.SetActive(Localizer.HasString(_loadingLabel.localizationId));\n\t\t\t}\n\t\t\tApplyWidescreenLoadingVisuals();\n\t\t}\n\n\t\tprivate void ApplyWidescreenLoadingVisuals()\n\t\t{\n\t\t\tUITexture[] textures = base.gameObject.GetComponentsInChildren<UITexture>(includeInactive: true);\n\t\t\tUITexture bgTex = null;\n\t\t\tint minDepth = 0;\n\t\t\tfor (int i = 0; i < textures.Length; i++)\n\t\t\t{\n\t\t\t\tUITexture t = textures[i];\n\t\t\t\tif (t == null) continue;\n\t\t\t\tif (bgTex == null || t.depth < minDepth)\n\t\t\t\t{\n\t\t\t\t\tminDepth = t.depth;\n\t\t\t\t\tbgTex = t;\n\t\t\t\t}\n\t\t\t}\n\t\t\tTransform host = (bgTex != null && bgTex.transform.parent != null) ? bgTex.transform.parent : base.transform;\n\t\t\tint layer = (bgTex != null) ? bgTex.gameObject.layer : base.gameObject.layer;\n\t\t\tif (host.Find(\"WidescreenBlackBacking\") == null)\n\t\t\t{\n\t\t\t\tGameObject blkGo = new GameObject(\"WidescreenBlackBacking\");\n\t\t\t\tblkGo.layer = layer;\n\t\t\t\tblkGo.transform.SetParent(host, worldPositionStays: false);\n\t\t\t\tblkGo.transform.localPosition = Vector3.zero;\n\t\t\t\tblkGo.transform.localScale = Vector3.one;\n\t\t\t\tUITexture blk = blkGo.AddComponent<UITexture>();\n\t\t\t\tTexture2D blackTex = Resources.Load<Texture2D>(\"loading/black_backing\");\n\t\t\t\tif (blackTex == null) { blackTex = new Texture2D(1, 1, TextureFormat.RGBA32, false); blackTex.SetPixel(0, 0, Color.black); blackTex.Apply(); }\n\t\t\t\tShader uiSh = Shader.Find(\"EBG/UI/BlendColored\");\n\t\t\t\tif (uiSh != null) blk.shader = uiSh;\n\t\t\t\tblk.mainTexture = blackTex;\n\t\t\t\tblk.color = Color.white;\n\t\t\t\tblk.keepAspectRatio = UIWidget.AspectRatioSource.Free;\n\t\t\t\tUIRoot bRoot = NGUITools.FindInParents<UIRoot>(base.gameObject);\n\t\t\t\tint bUiH = (bRoot != null && bRoot.activeHeight > 0) ? bRoot.activeHeight : 1536;\n\t\t\t\tfloat bAspect = (Screen.height > 0) ? ((float)Screen.width / (float)Screen.height) : 2.5f;\n\t\t\t\tblk.depth = minDepth - 2;\n\t\t\t\tblk.width = Mathf.Max(8192, Mathf.CeilToInt((float)bUiH * bAspect * 1.5f));\n\t\t\t\tblk.height = Mathf.Max(4096, Mathf.CeilToInt((float)bUiH * 1.5f));\n\t\t\t}\n\t\t\tTexture2D rosterTex = Resources.Load<Texture2D>(\"loading/bot_roster\");\n\t\t\tif (rosterTex != null && host.Find(\"LoadingBotRoster\") == null)\n\t\t\t{\n\t\t\t\tUIRoot root = NGUITools.FindInParents<UIRoot>(base.gameObject);\n\t\t\t\tint uiH = (root != null && root.activeHeight > 0) ? root.activeHeight : 720;\n\t\t\t\tint size = Mathf.RoundToInt((float)uiH * 0.78f);\n\t\t\t\tGameObject rGo = new GameObject(\"LoadingBotRoster\");\n\t\t\t\trGo.layer = layer;\n\t\t\t\trGo.transform.SetParent(host, worldPositionStays: false);\n\t\t\t\trGo.transform.localPosition = new Vector3(0f, (float)uiH * 0.05f, 0f);\n\t\t\t\trGo.transform.localScale = Vector3.one;\n\t\t\t\tUITexture rTex = rGo.AddComponent<UITexture>();\n\t\t\t\tShader rSh = Shader.Find(\"EBG/UI/BlendColored\");\n\t\t\t\tif (rSh != null) rTex.shader = rSh;\n\t\t\t\trTex.mainTexture = rosterTex;\n\t\t\t\trTex.keepAspectRatio = UIWidget.AspectRatioSource.Free;\n\t\t\t\trTex.depth = minDepth + 1;\n\t\t\t\trTex.width = size;\n\t\t\t\trTex.height = size;\n\t\t\t}\n\t\t}",
+               "P_WIDESCREEN_LOADING_ROSTER add full-screen black backing and 9.2.0 hex bot_roster overlay on loading screen")
+    replace_in(main, "EB/UI/Loading/FuseLoadingScreen.cs",
+               "\t\t\t\tfor (int num = array.Length; i < num; i++)\n\t\t\t\t{\n\t\t\t\t\tarray[i].color = LoadingScreenConfig.BeforePresentationReadyColor;\n\t\t\t\t}\n\t\t\t}\n\t\t}",
+               "\t\t\t\tfor (int num = array.Length; i < num; i++)\n\t\t\t\t{\n\t\t\t\t\tarray[i].color = Color.black;\n\t\t\t\t\tarray[i].width = 8192;\n\t\t\t\t\tarray[i].height = 4096;\n\t\t\t\t}\n\t\t\t}\n\t\t}",
+               "P_WIDESCREEN_FUSE_LOADING_BACKING expand BeforePresentationReady to full black widescreen")
     if os.environ.get("TFTF_VR") == "1":
         vr(fp, main)
     log_driven(assets.parent)

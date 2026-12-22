@@ -240,6 +240,7 @@ namespace Tftf.Convert
                     else if (o.ClassId == ClsAudioClip) FixAudio(o, db, resPath, stats);
                     else if (o.ClassId == ClsTextAsset) FixEndpoint(o, db, serverUrl, stats);
                     else if (o.ClassId == ClsTexture2D) FixTexture(o, db, resBlob, resPath, stats);
+                    else if (nativeShaders != null && o.ClassId != ClsShader) FixComponentShaders(sf, n, o, shaderName, nativeShaders, shaderExtPath);
                 }
                 sf.Objects.Clear();
                 sf.Objects.AddRange(kept);
@@ -380,6 +381,34 @@ namespace Tftf.Convert
                 if (string.Equals(sf.Externals[i].Path, path, StringComparison.OrdinalIgnoreCase)) return i + 1;
             sf.Externals.Add(new External { Path = path });
             return sf.Externals.Count;
+        }
+
+        static void FixComponentShaders(SerializedFile sf, string file, SerObject o, Dictionary<string, string> shaderName, NativeShaderPack nativeShaders, string shaderExtPath)
+        {
+            TreeNode tree = null;
+            foreach (var t in sf.Types) if (t.ClassId == o.TypeId) { tree = t.Node; break; }
+            if (tree == null) return;
+            int extFid = 0;
+            TypeWalker.CollectPPtrPositions(tree, new ByteReader(o.Data), (pos, fid, pid) =>
+            {
+                if (pid == 0) return;
+                string owner;
+                if (fid == 0) owner = file;
+                else if (fid - 1 < sf.Externals.Count) owner = Base(sf.Externals[fid - 1].Path);
+                else return;
+                string nm;
+                long nativePid;
+                if (!shaderName.TryGetValue(owner + "|" + pid, out nm) || string.IsNullOrEmpty(nm)) return;
+                if (!nativeShaders.PidOf.TryGetValue(nm, out nativePid)) return;
+                if (extFid == 0) extFid = EnsureExternal(sf, shaderExtPath);
+                // In-place 12-byte PPtr rewrite (little-endian int32 fileID + int64 pathID)
+                o.Data[pos] = (byte)(extFid & 0xFF);
+                o.Data[pos + 1] = (byte)((extFid >> 8) & 0xFF);
+                o.Data[pos + 2] = (byte)((extFid >> 16) & 0xFF);
+                o.Data[pos + 3] = (byte)((extFid >> 24) & 0xFF);
+                for (int b = 0; b < 8; b++)
+                    o.Data[pos + 4 + b] = (byte)((nativePid >> (b * 8)) & 0xFF);
+            });
         }
 
         static void FixMaterial(SerializedFile sf, string file, SerObject o, TreeDb db, Dictionary<string, string> shaderName, NativeShaderPack nativeShaders, string shaderExtPath, ConvertStats stats, Action<string> log = null)
