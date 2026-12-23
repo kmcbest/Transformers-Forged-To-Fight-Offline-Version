@@ -58,14 +58,8 @@ func TestStoryHPCarryOverAndKO(t *testing.T) {
 	// Verify response payload carries persisted teamData HP fractions.
 	var env struct {
 		Async []struct {
-			Message string `json:"message"`
-			Payload struct {
-				TeamData struct {
-					Heroes map[string]struct {
-						HP float64 `json:"hp"`
-					} `json:"heroes"`
-				} `json:"teamData"`
-			} `json:"payload"`
+			Message string          `json:"message"`
+			Payload json.RawMessage `json:"payload"`
 		} `json:"async"`
 	}
 	if err := json.Unmarshal(recLose.Body.Bytes(), &env); err != nil {
@@ -74,10 +68,20 @@ func TestStoryHPCarryOverAndKO(t *testing.T) {
 	if len(env.Async) == 0 || env.Async[0].Message != "match-resolved" {
 		t.Fatalf("missing match-resolved async: %+v", env.Async)
 	}
-	if env.Async[0].Payload.TeamData.Heroes["ironhide_cin_rotf_2s"].HP != 0.0 {
-		t.Fatalf("expected teamData KO=0.0, got %+v", env.Async[0].Payload.TeamData.Heroes)
+	var resolved struct {
+		TeamData struct {
+			Heroes map[string]struct {
+				HP float64 `json:"hp"`
+			} `json:"heroes"`
+		} `json:"teamData"`
 	}
-	if env.Async[0].Payload.TeamData.Heroes["ratchet_gs_kabam_2s"].HP < 0.41 {
-		t.Fatalf("expected teamData ratchet~0.42, got %+v", env.Async[0].Payload.TeamData.Heroes)
+	if err := json.Unmarshal(env.Async[0].Payload, &resolved); err != nil {
+		t.Fatalf("unmarshal payload: %v", err)
+	}
+	if resolved.TeamData.Heroes["ironhide_cin_rotf_2s"].HP != 0.0 {
+		t.Fatalf("expected teamData KO=0.0, got %+v", resolved.TeamData.Heroes)
+	}
+	if resolved.TeamData.Heroes["ratchet_gs_kabam_2s"].HP < 0.41 {
+		t.Fatalf("expected teamData ratchet~0.42, got %+v", resolved.TeamData.Heroes)
 	}
 }

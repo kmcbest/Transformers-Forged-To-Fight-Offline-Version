@@ -10,12 +10,18 @@ using UnityEngine;
 public static class TftfMuseumOverlay
 {
     public static bool IsActive { get; private set; }
+    public static bool HasBundles { get { return _files.Count > 0; } }
     public static string OverlayDir { get; private set; }
 
     static readonly Dictionary<string, string> _files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, string> _rawFiles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, string> _customStrings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, AssetBundle> _loaded = new Dictionary<string, AssetBundle>(StringComparer.OrdinalIgnoreCase);
+
+    static readonly HashSet<string> _sharedArenaBundles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "chicago_merged", "hongkong_merged", "rust_merged"
+    };
 
     public static void Init(string tftfRoot, string edition)
     {
@@ -24,12 +30,6 @@ public static class TftfMuseumOverlay
         _customStrings.Clear();
         LoadCustomStrings(Path.Combine(tftfRoot, "Server/data/museum_custom_strings.txt"));
         IsActive = string.Equals(edition, TftfProfileManager.EditionMuseum, StringComparison.OrdinalIgnoreCase);
-        if (!IsActive)
-        {
-            OverlayDir = null;
-            Debug.Log("[TFTF] museum overlay disabled (edition=" + (edition ?? "null") + ")");
-            return;
-        }
         string dir = Path.Combine(tftfRoot, "museum_overlay");
         if (!Directory.Exists(dir))
         {
@@ -40,6 +40,19 @@ public static class TftfMuseumOverlay
         if (!Directory.Exists(dir))
         {
             Debug.Log("[TFTF] museum overlay directory not present: " + dir);
+            return;
+        }
+        if (!IsActive)
+        {
+            // Progression keeps 100% vanilla bots/moves/portraits, but still mounts the 3 shared
+            // verified-good arena bundles (chicago/hongkong/rust) so SanitizeArenaMap never falls back to Karnak.
+            foreach (string path in Directory.GetFiles(dir, "*.assetbundle", SearchOption.TopDirectoryOnly))
+            {
+                string stem = Path.GetFileNameWithoutExtension(path);
+                if (!string.IsNullOrEmpty(stem) && _sharedArenaBundles.Contains(stem))
+                    _files[stem] = path;
+            }
+            Debug.Log("[TFTF] museum overlay disabled (edition=" + (edition ?? "null") + "), shared arenas mounted=" + _files.Count);
             return;
         }
         foreach (string path in Directory.GetFiles(dir, "*.assetbundle", SearchOption.TopDirectoryOnly))
@@ -167,11 +180,31 @@ public static class TftfMuseumOverlay
 
     public static string TryResolveRawFile(string relativeFilePath)
     {
-        if (!IsActive || _rawFiles.Count == 0 || string.IsNullOrEmpty(relativeFilePath)) return null;
-        string stem = Path.GetFileNameWithoutExtension(relativeFilePath);
-        if (string.IsNullOrEmpty(stem)) return null;
-        string full;
-        return _rawFiles.TryGetValue(stem, out full) && File.Exists(full) ? full : null;
+        if (string.IsNullOrEmpty(relativeFilePath)) return null;
+        if (IsActive && _rawFiles.Count > 0)
+        {
+            string stem = Path.GetFileNameWithoutExtension(relativeFilePath);
+            string full;
+            if (!string.IsNullOrEmpty(stem) && _rawFiles.TryGetValue(stem, out full) && File.Exists(full))
+                return full;
+        }
+        // Fallback for custom raw ODR textures extracted into persistentDataPath/odr/ (e.g. Act posters, redeemer icons)
+        try
+        {
+            string rel = relativeFilePath.TrimStart('/', '\\');
+            string odrBase = Path.Combine(Application.persistentDataPath, "odr");
+            string direct = Path.Combine(odrBase, rel);
+            if (File.Exists(direct)) return direct;
+            if (!Path.HasExtension(direct))
+            {
+                string jpg = direct + ".jpg";
+                if (File.Exists(jpg)) return jpg;
+                string png = direct + ".png";
+                if (File.Exists(png)) return png;
+            }
+        }
+        catch { }
+        return null;
     }
 
     public static string MovesBundlePath()
@@ -207,7 +240,7 @@ public static class TftfMuseumOverlay
 
     public static AssetBundle TryLoadExistingEntry(string entryFileName)
     {
-        if (!IsActive || _files.Count == 0 || string.IsNullOrEmpty(entryFileName)) return null;
+        if (_files.Count == 0 || string.IsNullOrEmpty(entryFileName)) return null;
         string file = Path.GetFileName(entryFileName);
         if (string.IsNullOrEmpty(file) || !file.EndsWith(".assetbundle", StringComparison.OrdinalIgnoreCase)) return null;
         string stem = Path.GetFileNameWithoutExtension(file);
@@ -233,7 +266,7 @@ public static class TftfMuseumOverlay
     public static AssetBundle TryLoadByAssetPath(string normalizedPath, out string bundleId)
     {
         bundleId = null;
-        if (!IsActive || _files.Count == 0 || string.IsNullOrEmpty(normalizedPath)) return null;
+        if (_files.Count == 0 || string.IsNullOrEmpty(normalizedPath)) return null;
         string[] segs = normalizedPath.Split('/');
         for (int i = segs.Length - 1; i >= 0; i--)
         {

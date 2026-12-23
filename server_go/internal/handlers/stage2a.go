@@ -244,8 +244,8 @@ func (h *Stage1) HandleSellHero(w http.ResponseWriter, r *http.Request) {
 			asyncExtras = append(asyncExtras, map[string]any{
 				"component": "GachaManager",
 				"channel":   "",
-				"message":   "update",
-				"payload":   map[string]any{"fragments": fragUpdates},
+				"message":   "fragment",
+				"payload":   map[string]any{"changes": fragUpdates},
 			})
 		}
 	}

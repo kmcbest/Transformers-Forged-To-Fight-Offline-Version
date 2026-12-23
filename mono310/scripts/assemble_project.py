@@ -276,14 +276,14 @@ def package_server(A):
         t.parent.mkdir(parents=True, exist_ok=True)
         if not t.exists():
             shutil.copy(p, t)
-    # Copy bundled override UI resources (e.g. 9.2.0 widescreen title_background & loading bot_roster)
-    custom_res = REPO / "mono310/unity/resources"
-    if custom_res.is_dir():
-        for p in sorted(custom_res.rglob("*")):
-            if p.is_file():
-                t = A / "Resources" / p.relative_to(custom_res)
-                t.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy(p, t)
+    # Copy bundled override UI resources (e.g. 9.2.0 widescreen title_background, loading bot_roster & generic redeemer icons)
+    for custom_res in (REPO / "mono310/unity/resources", REPO / "mono310/launcher/shell/resources"):
+        if custom_res.is_dir():
+            for p in sorted(custom_res.rglob("*")):
+                if p.is_file():
+                    t = A / "Resources" / p.relative_to(custom_res)
+                    t.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy(p, t)
     shutil.copy(REPO / "mono310/launcher/shell/android/icon/icon-512.png", sa / "revival-icon.png")   # first-run screen logo
     shutil.copy(REPO / "mono310/launcher/shell/android/icon/icon-1024.png", sa / "revival-splash.png")   # in-game splash
     (A / "Icons").mkdir(exist_ok=True)

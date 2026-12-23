@@ -271,7 +271,7 @@ func (h *Stage1) buildStoryTeamData(qid string, team []string) map[string]any {
 
 // HandleQuestBegin serves POST /quests/quest-begin/<qid>.
 func (h *Stage1) HandleQuestBegin(w http.ResponseWriter, r *http.Request) {
-	qid := lastPathSegment(r.URL.Path)
+	qid := strings.TrimSuffix(lastPathSegment(r.URL.Path), "-0")
 	if !h.GD.IsImportedStory(qid) {
 		h.HandleCannedFallback(w, r)
 		return
@@ -610,7 +610,7 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 		if !won {
 			enemyHP = math.Max(0.01, statHealth(theirs, 1.0))
 		}
-		_ = h.Store.SetQuestEnemyHP(qid, pos.X, pos.Y, enemyHP)
+		h.Store.SetQuestEnemyHP(qid, pos.X, pos.Y, enemyHP)
 		log.Printf("[TFTF-HP] qid=%s outcome=%s bid=%s hp=%.4f enemy=%.4f", qid, outcome, myBID, myHP, enemyHP)
 	}
 
@@ -882,17 +882,17 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 			bonusCrystals["crystal_premium_bot"] = 1
 		}
 		if len(bonusCrystals) > 0 {
-			tokUpdates := map[string]any{}
+			tokChanges := make([]map[string]any, 0, len(bonusCrystals))
 			for tok, q := range bonusCrystals {
-				cur := h.Store.GachaStateValue("T", tok, 0)
-				_ = h.Store.SaveGachaValue("T", tok, cur+q)
-				tokUpdates[tok] = cur + q
+				cur := h.GD.TokenCount(h.Store, tok)
+				h.GD.SetTokenCount(h.Store, tok, cur+q)
+				tokChanges = append(tokChanges, map[string]any{"token": tok, "count": cur + q})
 			}
 			asyncItems = append(asyncItems, map[string]any{
 				"component": "GachaManager",
 				"channel":   "",
-				"message":   "update",
-				"payload":   map[string]any{"tokens": tokUpdates},
+				"message":   "token",
+				"payload":   map[string]any{"changes": tokChanges},
 			})
 		}
 	}

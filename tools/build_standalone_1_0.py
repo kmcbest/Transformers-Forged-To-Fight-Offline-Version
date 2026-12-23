@@ -456,6 +456,30 @@ def build_apk(new_dex: Path):
         if extra_arenas:
             print(f"Embedded {extra_arenas} extra 9.2.0 arena bundles (chicago/hongkong) into museum_overlay/")
 
+        # 5c. Embed custom redeemer icons (e.g. generic awaken/signature program icons) into odr/redeemers/
+        redeemer_src = REPO / "mono310" / "launcher" / "shell" / "resources" / "redeemers"
+        if redeemer_src.is_dir():
+            rc = 0
+            for p in sorted(redeemer_src.glob("*.png")):
+                if p.is_file():
+                    zout.write(p, f"assets/tftf_payload/odr/redeemers/{p.name}", compress_type=zipfile.ZIP_STORED)
+                    rc += 1
+                    count += 1
+            if rc:
+                print(f"Embedded {rc} custom redeemer icons into odr/redeemers/")
+
+        # 5d. Embed custom fightlanding posters (e.g. Act1Poster, Act2Poster) into odr/fightlanding/
+        fl_src = REPO / "mono310" / "launcher" / "shell" / "resources" / "fightlanding"
+        if fl_src.is_dir():
+            fc = 0
+            for p in sorted(fl_src.glob("*.jpg")):
+                if p.is_file():
+                    zout.write(p, f"assets/tftf_payload/odr/fightlanding/{p.name}", compress_type=zipfile.ZIP_STORED)
+                    fc += 1
+                    count += 1
+            if fc:
+                print(f"Embedded {fc} custom fightlanding posters into odr/fightlanding/")
+
     print(f"Packed {count} payload files into unsigned.apk ({unsigned_apk.stat().st_size / 1048576:.2f} MB) in {time.time() - t0:.1f}s")
 
     # 5. zipalign (-p aligns .so to 4096-byte page boundary for Android 11+)

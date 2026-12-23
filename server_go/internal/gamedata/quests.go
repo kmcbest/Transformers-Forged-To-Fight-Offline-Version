@@ -758,6 +758,30 @@ func (e *Engine) BuildImportedStorySummary(qid, setID string) map[string]any {
 	}
 	terrain := e.QuestTerrainFor(qid)
 	rule := e.SpecialQuestRuleFor(qid)
+	bossTable := map[string]any{}
+	for _, col := range cs.Board.Grid {
+		for _, tile := range col {
+			if tile == nil {
+				continue
+			}
+			if ents, ok := tile["entities"].(map[string]any); ok {
+				for ek, rawEnt := range ents {
+					if ent, ok := rawEnt.(map[string]any); ok {
+						if fb, _ := ent["isFinalBoss"].(bool); fb {
+							bossTable[ek] = ent
+							break
+						}
+					}
+				}
+			}
+			if len(bossTable) > 0 {
+				break
+			}
+		}
+		if len(bossTable) > 0 {
+			break
+		}
+	}
 	summary := map[string]any{
 		"id":                qid,
 		"setId":             setID,
@@ -781,6 +805,7 @@ func (e *Engine) BuildImportedStorySummary(qid, setID string) map[string]any {
 		"theme":             terrain.Theme,
 		"todIndex":          terrain.TOD,
 		"isLeisure":         !rule.IsNonLeisure,
+		"bossTable":         bossTable,
 		"completionRewards": e.buildCompletionRewards(qid),
 		"dialogueTable":     cs.Dialogue,
 	}
