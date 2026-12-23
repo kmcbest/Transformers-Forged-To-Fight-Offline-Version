@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"fmt"
+	"log"
 	"math"
 	"net/http"
 	"strconv"
@@ -524,8 +525,11 @@ func (h *Stage1) storyWinDrops(qid string, isBoss bool, winCount int, wasMastere
 		drops = append(drops, fmt.Sprintf("ore_generic_t%d", t))
 	}
 	if isBoss && winCount%2 == 0 {
-		spTier := maxInt(1, minInt(3, tier-1))
-		drops = append(drops, fmt.Sprintf("spark_basic_t%d", spTier))
+		spTier := maxInt(1, minInt(4, tier-1))
+		if ok && cfg.SparkTier > 0 {
+			spTier = maxInt(1, minInt(4, cfg.SparkTier))
+		}
+		drops = append(drops, fmt.Sprintf("spark_generic_t%d", spTier))
 	}
 	return drops
 }
@@ -566,6 +570,12 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 	wasCompleted := containsPoint(st.CompletedQuests, qid)
 	wasMastered := containsPoint(st.MasteredQuests, qid)
 
+	team := h.Store.GetSavedQuestTeam()
+	if len(team) == 0 {
+		team = h.GD.DefaultTeam()
+	}
+	team = h.GD.EnforceQuestTeam(qid, team)
+
 	// Persist player & enemy remaining HP fractions (progression mode).
 	if !h.GD.IsMuseum && qid != "" && (outcome == "WON" || outcome == "LOST") {
 		var mine, theirs map[string]any
@@ -573,19 +583,35 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 			mine, _ = gs["player_0_stats"].(map[string]any)
 			theirs, _ = gs["player_1_stats"].(map[string]any)
 		}
+		if mine == nil {
+			mine, _ = req["player_0_stats"].(map[string]any)
+		}
+		if theirs == nil {
+			theirs, _ = req["player_1_stats"].(map[string]any)
+		}
 		myBID, _ := mine["char"].(string)
+		if myBID != "" && !containsPoint(team, myBID) {
+			base := gamedata.BaseBID(myBID)
+			for _, tb := range team {
+				if gamedata.BaseBID(tb) == base {
+					myBID = tb
+					break
+				}
+			}
+		}
 		myHP := 0.0
 		if won {
 			myHP = statHealth(mine, 1.0)
 		}
 		if myBID != "" {
-			h.Store.SetQuestHeroHP(myBID, myHP)
+			_ = h.Store.SetQuestHeroHP(myBID, myHP)
 		}
 		enemyHP := 1.0
 		if !won {
 			enemyHP = math.Max(0.01, statHealth(theirs, 1.0))
 		}
-		h.Store.SetQuestEnemyHP(qid, pos.X, pos.Y, enemyHP)
+		_ = h.Store.SetQuestEnemyHP(qid, pos.X, pos.Y, enemyHP)
+		log.Printf("[TFTF-HP] qid=%s outcome=%s bid=%s hp=%.4f enemy=%.4f", qid, outcome, myBID, myHP, enemyHP)
 	}
 
 	winCount := h.Store.WinCount()
@@ -657,13 +683,66 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 	// Build redeemer list & actions.
 	redeems := []any{}
 	for _, d := range drops {
-		redeems = append(redeems, map[string]any{"t": "ebp", "n": d, "q": 1})
+		rt := "ebp"
+		if strings.HasPrefix(d, "spark_") {
+			rt = "hevl"
+		}
+		redeems = append(redeems, map[string]any{"t": rt, "n": d, "q": 1})
 	}
 	if xpAward > 0 {
 		redeems = append(redeems, map[string]any{"t": "res", "n": "xp", "q": xpAward})
 	}
 	if totalGold > 0 {
 		redeems = append(redeems, map[string]any{"t": "res", "n": "sc", "q": totalGold})
+	}
+
+	newlyCompleted := won && isBoss && !wasCompleted
+	newlyMastered := won && isBoss && nowMastered && !wasMastered
+	questCfg, hasQuestCfg := h.GD.StoryIndex.QuestRewards[qid]
+	bonusEvos := map[string]int{}
+	bonusCrystals := map[string]int{}
+	bonusPrograms := map[string]int{}
+	firstRedeems := append([]any{}, redeems...)
+	mastRedeems := append([]any{}, redeems...)
+	if newlyCompleted && hasQuestCfg {
+		for k, q := range questCfg.FirstSparks {
+			if q > 0 {
+				bonusEvos[k] += q
+				firstRedeems = append(firstRedeems, map[string]any{"t": "hevl", "n": k, "q": q})
+			}
+		}
+		for k, q := range questCfg.FirstCrystals {
+			if q > 0 {
+				bonusCrystals[k] += q
+				firstRedeems = append(firstRedeems, map[string]any{"t": "gs", "n": k, "q": q})
+			}
+		}
+		for k, q := range questCfg.FirstPrograms {
+			if q > 0 {
+				bonusPrograms[k] += q
+				firstRedeems = append(firstRedeems, map[string]any{"t": "itm", "n": k, "q": q})
+			}
+		}
+	}
+	if newlyMastered && hasQuestCfg {
+		for k, q := range questCfg.MasterySparks {
+			if q > 0 {
+				bonusEvos[k] += q
+				mastRedeems = append(mastRedeems, map[string]any{"t": "hevl", "n": k, "q": q})
+			}
+		}
+		for k, q := range questCfg.MasteryCrystals {
+			if q > 0 {
+				bonusCrystals[k] += q
+				mastRedeems = append(mastRedeems, map[string]any{"t": "gs", "n": k, "q": q})
+			}
+		}
+		for k, q := range questCfg.MasteryPrograms {
+			if q > 0 {
+				bonusPrograms[k] += q
+				mastRedeems = append(mastRedeems, map[string]any{"t": "itm", "n": k, "q": q})
+			}
+		}
 	}
 
 	actions := []any{}
@@ -692,19 +771,14 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 				"newlyCompleted":       !wasCompleted,
 				"newlyMastered":        nowMastered && !wasMastered,
 				"previouslyMastered":   wasMastered,
-				"redeems":              redeems,
-				"firstResults":         redeems,
+				"redeems":              firstRedeems,
+				"firstResults":         firstRedeems,
 				"replayResults":        redeems,
-				"masteryResults":       redeems,
+				"masteryResults":       mastRedeems,
 			})
 		}
 	}
 
-	team := h.Store.GetSavedQuestTeam()
-	if len(team) == 0 {
-		team = h.GD.DefaultTeam()
-	}
-	team = h.GD.EnforceQuestTeam(qid, team)
 	battleID, _ := req["id"].(string)
 	asyncItems := []any{
 		map[string]any{
@@ -745,15 +819,16 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 			"payload":   []any{map[string]any{"resource": "sc", "balance": newSC, "max": 999999999}},
 		})
 	}
-	if len(drops) > 0 && !h.GD.IsMuseum {
-		evos, _ := h.Store.LoadEvoCounts()
-		if evos == nil {
-			evos = map[string]int{}
-		}
+	if (len(drops) > 0 || len(bonusEvos) > 0) && !h.GD.IsMuseum {
+		evos, _ := h.GD.CurrentEvoCounts(h.Store)
 		evoUpdates := map[string]any{}
 		for _, d := range drops {
 			evos[d] = evos[d] + 1
 			evoUpdates[d] = evos[d]
+		}
+		for k, q := range bonusEvos {
+			evos[k] = evos[k] + q
+			evoUpdates[k] = evos[k]
 		}
 		_ = h.Store.SaveEvoCounts(h.GD.EvoItemIDs, evos, winCount)
 		asyncItems = append(asyncItems, map[string]any{
@@ -764,33 +839,60 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 		})
 	}
 	if won && !h.GD.IsMuseum {
-		if (isBoss && winCount%3 == 0) || (!isBoss && winCount%7 == 0) {
-			h.Store.UpdateInventoryCount("repair_kit", 1)
+		invUpdates := []any{}
+		if newlyCompleted && hasQuestCfg {
+			if questCfg.RepairCount > 0 {
+				h.Store.UpdateInventoryCount("repair_kit", questCfg.RepairCount)
+				invUpdates = append(invUpdates, map[string]any{"item": "repair_kit", "quantity": h.Store.InventoryCount("repair_kit")})
+			}
+			if questCfg.TeamRepairCount > 0 {
+				h.Store.UpdateInventoryCount("team_repair_kit", questCfg.TeamRepairCount)
+				invUpdates = append(invUpdates, map[string]any{"item": "team_repair_kit", "quantity": h.Store.InventoryCount("team_repair_kit")})
+			}
+			if questCfg.ReviveCount > 0 {
+				h.Store.UpdateInventoryCount("revive_kit", questCfg.ReviveCount)
+				invUpdates = append(invUpdates, map[string]any{"item": "revive_kit", "quantity": h.Store.InventoryCount("revive_kit")})
+			}
+		} else {
+			if (isBoss && winCount%3 == 0) || (!isBoss && winCount%7 == 0) {
+				h.Store.UpdateInventoryCount("repair_kit", 1)
+				invUpdates = append(invUpdates, map[string]any{"item": "repair_kit", "quantity": h.Store.InventoryCount("repair_kit")})
+			}
+			if isBoss && winCount%5 == 0 {
+				h.Store.UpdateInventoryCount("revive_kit", 1)
+				invUpdates = append(invUpdates, map[string]any{"item": "revive_kit", "quantity": h.Store.InventoryCount("revive_kit")})
+			}
+		}
+		for pk, pq := range bonusPrograms {
+			if pq > 0 {
+				h.Store.UpdateInventoryCount(pk, pq)
+				invUpdates = append(invUpdates, map[string]any{"item": pk, "quantity": h.Store.InventoryCount(pk)})
+			}
+		}
+		if len(invUpdates) > 0 {
 			asyncItems = append(asyncItems, map[string]any{
 				"component": "InventoryManager",
 				"channel":   "",
 				"message":   "update",
-				"payload":   []any{map[string]any{"item": "repair_kit", "quantity": h.Store.InventoryCount("repair_kit")}},
+				"payload":   invUpdates,
 			})
 		}
-		if isBoss && winCount%5 == 0 {
-			h.Store.UpdateInventoryCount("revive_kit", 1)
-			asyncItems = append(asyncItems, map[string]any{
-				"component": "InventoryManager",
-				"channel":   "",
-				"message":   "update",
-				"payload":   []any{map[string]any{"item": "revive_kit", "quantity": h.Store.InventoryCount("revive_kit")}},
-			})
+		// Milestone crystals (first-clear & mastery bundles, with legacy +1 premium fallback).
+		if len(bonusCrystals) == 0 && newlyCompleted {
+			bonusCrystals["crystal_premium_bot"] = 1
 		}
-		// Milestone crystal: +1 premium crystal on first clear of any mission.
-		if isBoss && !wasCompleted {
-			cur := h.Store.GachaStateValue("T", "crystal_premium_bot", 0)
-			_ = h.Store.SaveGachaValue("T", "crystal_premium_bot", cur+1)
+		if len(bonusCrystals) > 0 {
+			tokUpdates := map[string]any{}
+			for tok, q := range bonusCrystals {
+				cur := h.Store.GachaStateValue("T", tok, 0)
+				_ = h.Store.SaveGachaValue("T", tok, cur+q)
+				tokUpdates[tok] = cur + q
+			}
 			asyncItems = append(asyncItems, map[string]any{
 				"component": "GachaManager",
 				"channel":   "",
 				"message":   "update",
-				"payload":   map[string]any{"tokens": map[string]any{"crystal_premium_bot": cur + 1}},
+				"payload":   map[string]any{"tokens": tokUpdates},
 			})
 		}
 	}

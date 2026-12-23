@@ -62,12 +62,21 @@ type CustomStoriesIndex struct {
 }
 
 type QuestRewardConfig struct {
-	OreTierMax int `json:"oreTierMax"`
-	OreCount   int `json:"oreCount"`
-	SparkTier  int `json:"sparkTier"`
-	SparkCount int `json:"sparkCount"`
-	XPWin      int `json:"xpWin"`
-	XPBoss     int `json:"xpBoss"`
+	OreTierMax      int            `json:"oreTierMax"`
+	OreCount        int            `json:"oreCount"`
+	SparkTier       int            `json:"sparkTier"`
+	SparkCount      int            `json:"sparkCount"`
+	XPWin           int            `json:"xpWin"`
+	XPBoss          int            `json:"xpBoss"`
+	RepairCount     int            `json:"repairCount"`
+	TeamRepairCount int            `json:"teamRepairCount"`
+	ReviveCount     int            `json:"reviveCount"`
+	FirstSparks     map[string]int `json:"firstSparks"`
+	MasterySparks   map[string]int `json:"masterySparks"`
+	FirstCrystals   map[string]int `json:"firstCrystals"`
+	MasteryCrystals map[string]int `json:"masteryCrystals"`
+	FirstPrograms   map[string]int `json:"firstPrograms"`
+	MasteryPrograms map[string]int `json:"masteryPrograms"`
 }
 
 type CampaignConfig struct {
@@ -799,7 +808,7 @@ func buildEvoItemIDs() []string {
 
 func startingEvoCount(id string) int {
 	generic := []int{30, 15, 8, 3, 1}
-	basicSparks := []int{6, 4, 2, 1, 0}
+	basicSparks := []int{18, 4, 2, 1, 0}
 	alphaSparks := []int{2, 0, 0, 0, 0}
 	classOre := []int{10, 5, 0, 0, 0}
 	classSparks := []int{6, 4, 2, 2, 0}

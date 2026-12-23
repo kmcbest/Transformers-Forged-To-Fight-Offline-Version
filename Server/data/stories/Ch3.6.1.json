@@ -1,0 +1,525 @@
+{
+  "act": 2,
+  "actName": "ACT 2",
+  "chapter": 6,
+  "chapterName": "第六章：深渊闸门·星海远征",
+  "mission": 1,
+  "qid": "3.6.1",
+  "friendlyName": "鲨潮海峡",
+  "description": "空间门前的海沟被六系饿鲨全面封锁。侦查、科技、爆破、战术、斗士与战士六路狂暴配合，金色统帅饿鲨-1000潜伏在海峡深处。",
+  "portraitImage": "sharkticon_gs_kabam",
+  "board": {
+    "dim": 7,
+    "theme": "quintessa",
+    "todIndex": 4,
+    "arenaPool": [
+      "mine",
+      "rust"
+    ],
+    "sceneryStyle": "auto",
+    "start": {
+      "x": 0,
+      "y": 3
+    }
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 3,
+      "type": "start",
+      "lab": "起点：防鲨堤坝",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "type": "encounter",
+      "lab": "侦爆暗礁·前哨：侦查饿鲨",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 86,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "dlg_3_6_1_intro",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "侦爆暗礁·伏兵：爆破饿鲨",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 88,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "侦爆暗礁·防线：侦查饿鲨",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 90,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "dlg_3_6_1_mid",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "type": "encounter",
+      "lab": "侦爆暗礁·精锐：爆破饿鲨",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 92,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "侦爆暗礁·死士：战术饿鲨",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 94,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "type": "encounter",
+      "lab": "技战主槽·前哨：科技饿鲨",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 86,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "技战主槽·伏兵：战术饿鲨",
+      "boss": "sharkticon_gs_tactician",
+      "isFinalBoss": false,
+      "enemyLevel": 88,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "dlg_3_6_1_lane",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "技战主槽·防线：科技饿鲨",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 90,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "type": "encounter",
+      "lab": "技战主槽·精锐：斗士饿鲨",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 92,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "type": "encounter",
+      "lab": "技战主槽·死士：战士饿鲨",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 94,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "type": "encounter",
+      "lab": "斗战深渊·前哨：斗士饿鲨",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 86,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "type": "encounter",
+      "lab": "斗战深渊·伏兵：战士饿鲨",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 88,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "type": "encounter",
+      "lab": "斗战深渊·防线：斗士饿鲨",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 90,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "type": "encounter",
+      "lab": "斗战深渊·精锐：战士饿鲨",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 92,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "type": "encounter",
+      "lab": "斗战深渊·死士：科技饿鲨",
+      "boss": "sharkticon_gs_tech",
+      "isFinalBoss": false,
+      "enemyLevel": 94,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "type": "encounter",
+      "lab": "海峡核心：饿鲨-1000",
+      "boss": "sharkticon_gs_kabam",
+      "isFinalBoss": true,
+      "enemyLevel": 96,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "dlg_3_6_1_boss_pre",
+      "dialoguePE": "dlg_3_6_1_boss_post",
+      "links": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_3_6_1_intro": [
+      {
+        "inShadow": false,
+        "character": "sharkticon_gs_kabam",
+        "side": "right",
+        "style": "shout",
+        "line": "六系齐聚，狂暴无双！血肉与钢板，统统献给新昆特莎！"
+      },
+      {
+        "inShadow": false,
+        "character": "grimlock_gs_mp08",
+        "side": "left",
+        "style": "shout",
+        "line": "钢锁不怕小鱼！大铁锤砸扁它们！"
+      }
+    ],
+    "dlg_3_6_1_lane": [
+      {
+        "inShadow": false,
+        "character": "sharkticon_gs_tech",
+        "side": "right",
+        "style": "regular",
+        "line": "力场护盾上线！你的攻击伤不到我！"
+      },
+      {
+        "inShadow": false,
+        "character": "prowl_gs_deluxe2016",
+        "side": "left",
+        "style": "regular",
+        "line": "先破掉科技饿鲨的护盾，再防备饿鲨-1000复制增益！"
+      }
+    ],
+    "dlg_3_6_1_mid": [
+      {
+        "inShadow": false,
+        "character": "sharkticon_gs_warrior",
+        "side": "right",
+        "style": "regular",
+        "line": "每天训练十五小时，就是为了斩开你们的装甲！"
+      },
+      {
+        "inShadow": false,
+        "character": "drift_cin_aoe",
+        "side": "left",
+        "style": "regular",
+        "line": "剑意不错，可惜心智已被五面怪扭曲。"
+      }
+    ],
+    "dlg_3_6_1_boss_pre": [
+      {
+        "inShadow": false,
+        "character": "sharkticon_gs_kabam",
+        "side": "right",
+        "style": "shout",
+        "line": "你们的力量不错，马上就归我复制了！"
+      },
+      {
+        "inShadow": false,
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "style": "regular",
+        "line": "注意控制自身增益节奏，别让它借力反制！"
+      }
+    ],
+    "dlg_3_6_1_boss_post": [
+      {
+        "inShadow": true,
+        "character": "sharkticon_gs_kabam",
+        "side": "right",
+        "style": "regular",
+        "line": "狂暴协议……失灵……"
+      },
+      {
+        "inShadow": false,
+        "character": "wheeljack_gs_mp20",
+        "side": "left",
+        "style": "regular",
+        "line": "饿鲨群溃散了！但前方哨所突然切断了全部无线频段……"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 5600,
+    "xpPerFight": 510,
+    "oreTierMax": 5,
+    "sparkTier": 3,
+    "oreCount": 7,
+    "sparkCount": 2
+  }
+}

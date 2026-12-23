@@ -1,0 +1,445 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 3,
+  "chapterName": "第三章：铁堡试炼·心智拷问",
+  "mission": 2,
+  "qid": "4.3.2",
+  "friendlyName": "铁律与自由",
+  "description": "记忆回廊将警车最痛悔的一次战术牺牲重现眼前。热破、探长与漂移的往日残影层层施压，警车必须亲手击碎“绝对无情计算”的心魔。",
+  "portraitImage": "prowl_gs_deluxe2016",
+  "board": {
+    "dim": 8,
+    "theme": "ruinedcity",
+    "todIndex": 0,
+    "arenaPool": [
+      "chicago",
+      "hongkong"
+    ],
+    "sceneryStyle": "auto",
+    "start": {
+      "x": 0,
+      "y": 3
+    }
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 3,
+      "type": "start",
+      "lab": "起点：防线残影",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "type": "encounter",
+      "lab": "阻击高台·前哨：热破",
+      "boss": "hotrod_cin_tlk",
+      "isFinalBoss": false,
+      "enemyLevel": 120,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_3_2_intro",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "阻击高台·伏兵：探长",
+      "boss": "hound_cin_tlk",
+      "isFinalBoss": false,
+      "enemyLevel": 122,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "阻击高台·防线：漂移",
+      "boss": "drift_cin_aoe",
+      "isFinalBoss": false,
+      "enemyLevel": 124,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_3_2_mid",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "type": "encounter",
+      "lab": "阻击高台·精锐：G1铁皮",
+      "boss": "ironhide_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 126,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "阻击高台·死士：大黄蜂",
+      "boss": "bumblebee_cin_dotm",
+      "isFinalBoss": false,
+      "enemyLevel": 128,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "type": "encounter",
+      "lab": "阻击高台·守将：漂移",
+      "boss": "drift_cin_aoe",
+      "isFinalBoss": false,
+      "enemyLevel": 130,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "type": "encounter",
+      "lab": "铁门大道·前哨：大黄蜂",
+      "boss": "bumblebee_cin_dotm",
+      "isFinalBoss": false,
+      "enemyLevel": 120,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "type": "encounter",
+      "lab": "铁门大道·伏兵：漂移",
+      "boss": "drift_cin_aoe",
+      "isFinalBoss": false,
+      "enemyLevel": 122,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_3_2_lane",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "type": "encounter",
+      "lab": "铁门大道·防线：热破",
+      "boss": "hotrod_cin_tlk",
+      "isFinalBoss": false,
+      "enemyLevel": 124,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "type": "encounter",
+      "lab": "铁门大道·精锐：幻影",
+      "boss": "mirage_gs_deluxe2016",
+      "isFinalBoss": false,
+      "enemyLevel": 126,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "type": "encounter",
+      "lab": "铁门大道·死士：探长",
+      "boss": "hound_cin_tlk",
+      "isFinalBoss": false,
+      "enemyLevel": 128,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "type": "encounter",
+      "lab": "铁门大道·守将：阿尔茜",
+      "boss": "arcee_gs_deluxe2014",
+      "isFinalBoss": false,
+      "enemyLevel": 130,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "type": "encounter",
+      "lab": "铁门岗亭：警车的心魔幻影",
+      "boss": "prowl_gs_deluxe2016",
+      "isFinalBoss": true,
+      "enemyLevel": 130,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_3_2_boss_pre",
+      "dialoguePE": "dlg_4_3_2_boss_post",
+      "links": [
+        {
+          "x": 6,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_3_2_intro": [
+      {
+        "inShadow": false,
+        "character": "prowl_gs_deluxe2016",
+        "side": "right",
+        "style": "regular",
+        "line": "计算显示：只要放弃掩护侧翼，整体存活率能提升百分之十二。"
+      },
+      {
+        "inShadow": false,
+        "character": "prowl_gs_deluxe2016",
+        "side": "left",
+        "style": "regular",
+        "line": "那不是我真正的选择！放弃同伴永远不算胜利！"
+      }
+    ],
+    "dlg_4_3_2_lane": [
+      {
+        "inShadow": false,
+        "character": "drift_cin_aoe",
+        "side": "right",
+        "style": "regular",
+        "line": "过去的迟疑让战友付出代价，你还不悔悟吗？"
+      },
+      {
+        "inShadow": false,
+        "character": "windblade_gs",
+        "side": "left",
+        "style": "regular",
+        "line": "振作起来，这是辐射放大的自责幻象！"
+      }
+    ],
+    "dlg_4_3_2_mid": [
+      {
+        "inShadow": false,
+        "character": "hound_cin_tlk",
+        "side": "right",
+        "style": "regular",
+        "line": "弹药快见底了，这里真的守得住吗？"
+      },
+      {
+        "inShadow": false,
+        "character": "ironhide_gs_kabam",
+        "side": "left",
+        "style": "regular",
+        "line": "只要兄弟们站在一起，没有守不住的阵地！"
+      }
+    ],
+    "dlg_4_3_2_boss_pre": [
+      {
+        "inShadow": false,
+        "character": "prowl_gs_deluxe2016",
+        "side": "right",
+        "style": "shout",
+        "line": "感情只会拖累最优解，交出指挥权吧！"
+      },
+      {
+        "inShadow": false,
+        "character": "prowl_gs_deluxe2016",
+        "side": "left",
+        "style": "shout",
+        "line": "正因为珍视每一个人，我才会找到你算不到的胜算！"
+      }
+    ],
+    "dlg_4_3_2_boss_post": [
+      {
+        "inShadow": true,
+        "character": "prowl_gs_deluxe2016",
+        "side": "right",
+        "style": "regular",
+        "line": "……或许，信念本身就是最关键的变量。"
+      },
+      {
+        "inShadow": false,
+        "character": "ratchet_gs_kabam",
+        "side": "left",
+        "style": "regular",
+        "line": "前面传来急救警报……那是战火中最惨烈的一间野战医护舱。"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 7600,
+    "xpPerFight": 1050,
+    "oreTierMax": 5,
+    "sparkTier": 4,
+    "oreCount": 10,
+    "sparkCount": 4
+  }
+}

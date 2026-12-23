@@ -1,0 +1,525 @@
+{
+  "act": 2,
+  "actName": "ACT 2",
+  "chapter": 5,
+  "chapterName": "第五章：天空霸权·寻觅者集结",
+  "mission": 2,
+  "qid": "3.5.2",
+  "friendlyName": "瞬移雷区",
+  "description": "闹翻天利用暗紫辐射强化了瞬移跃迁，带领冲锋与惊天雷在平流层穿梭偷袭。必须摸清折跃规律才能夺下制空权。",
+  "portraitImage": "skywarp_gs_leader2015",
+  "board": {
+    "dim": 7,
+    "theme": "quintessa",
+    "todIndex": 6,
+    "arenaPool": [
+      "hongkong",
+      "rust"
+    ],
+    "sceneryStyle": "auto",
+    "start": {
+      "x": 0,
+      "y": 3
+    }
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 3,
+      "type": "start",
+      "lab": "起点：高空跳台",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "type": "encounter",
+      "lab": "热流左廊·前哨：闹翻天",
+      "boss": "skywarp_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 80,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "dlg_3_5_2_intro",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "热流左廊·伏兵：惊天雷",
+      "boss": "thundercracker_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 82,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "热流左廊·防线：冲锋",
+      "boss": "ramjet_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 84,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "dlg_3_5_2_mid",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "type": "encounter",
+      "lab": "热流左廊·精锐：闹翻天",
+      "boss": "skywarp_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 86,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "热流左廊·死士：挽歌",
+      "boss": "dirge_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 88,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "type": "encounter",
+      "lab": "折跃核心道·前哨：冲锋",
+      "boss": "ramjet_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 80,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "折跃核心道·伏兵：爆破饿鲨",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 82,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "dlg_3_5_2_lane",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "折跃核心道·防线：闹翻天",
+      "boss": "skywarp_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 84,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "type": "encounter",
+      "lab": "折跃核心道·精锐：惊天雷",
+      "boss": "thundercracker_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 86,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "type": "encounter",
+      "lab": "折跃核心道·死士：闹翻天",
+      "boss": "skywarp_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 88,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "type": "encounter",
+      "lab": "冷阱右廊·前哨：惊天雷",
+      "boss": "thundercracker_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 80,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "type": "encounter",
+      "lab": "冷阱右廊·伏兵：挽歌",
+      "boss": "dirge_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 82,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "type": "encounter",
+      "lab": "冷阱右廊·防线：闹翻天",
+      "boss": "skywarp_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 84,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "type": "encounter",
+      "lab": "冷阱右廊·精锐：滑流",
+      "boss": "slipstream_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 86,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "type": "encounter",
+      "lab": "冷阱右廊·死士：冲锋",
+      "boss": "ramjet_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 88,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "type": "encounter",
+      "lab": "折跃穹顶：闹翻天",
+      "boss": "skywarp_gs_leader2015",
+      "isFinalBoss": true,
+      "enemyLevel": 90,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "dlg_3_5_2_boss_pre",
+      "dialoguePE": "dlg_3_5_2_boss_post",
+      "links": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_3_5_2_intro": [
+      {
+        "inShadow": false,
+        "character": "skywarp_gs_leader2015",
+        "side": "right",
+        "style": "regular",
+        "line": "猜猜看，我这次会从哪一侧闪出来？嘿嘿！"
+      },
+      {
+        "inShadow": false,
+        "character": "ratchet_gs_kabam",
+        "side": "left",
+        "style": "regular",
+        "line": "他的能量轨迹会先在空气里留紫光，盯紧闪光！"
+      }
+    ],
+    "dlg_3_5_2_lane": [
+      {
+        "inShadow": false,
+        "character": "thundercracker_gs_leader2015",
+        "side": "right",
+        "style": "regular",
+        "line": "音爆齐射！别想轻易飞过平流层！"
+      },
+      {
+        "inShadow": false,
+        "character": "arcee_gs_deluxe2014",
+        "side": "left",
+        "style": "regular",
+        "line": "贴近压制，别给他拉开距离蓄能！"
+      }
+    ],
+    "dlg_3_5_2_mid": [
+      {
+        "inShadow": false,
+        "character": "chromia_gs_kabam",
+        "side": "left",
+        "style": "regular",
+        "line": "折跃信标就在穹顶上方，马上就能锁定他！"
+      },
+      {
+        "inShadow": false,
+        "character": "jetfire_gs_leader2014",
+        "side": "left",
+        "style": "regular",
+        "line": "注意防空火力，准备合围！"
+      }
+    ],
+    "dlg_3_5_2_boss_pre": [
+      {
+        "inShadow": false,
+        "character": "skywarp_gs_leader2015",
+        "side": "right",
+        "style": "shout",
+        "line": "抓住我再说吧，笨重的汽车人！"
+      },
+      {
+        "inShadow": false,
+        "character": "jetfire_gs_leader2014",
+        "side": "left",
+        "style": "shout",
+        "line": "这次你无处可逃！"
+      }
+    ],
+    "dlg_3_5_2_boss_post": [
+      {
+        "inShadow": true,
+        "character": "skywarp_gs_leader2015",
+        "side": "right",
+        "style": "regular",
+        "line": "喂喂……滑流队长，他们真的追上来了！"
+      },
+      {
+        "inShadow": false,
+        "character": "windblade_gs",
+        "side": "left",
+        "style": "regular",
+        "line": "闹翻天撤退了。前面就是寻觅者统帅滑流的旗舰航道。"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 4800,
+    "xpPerFight": 470,
+    "oreTierMax": 4,
+    "sparkTier": 3,
+    "oreCount": 8,
+    "sparkCount": 2
+  }
+}

@@ -15,6 +15,15 @@
     "3.3.1",
     "3.3.2",
     "3.3.3",
+    "3.4.1",
+    "3.4.2",
+    "3.4.3",
+    "3.5.1",
+    "3.5.2",
+    "3.5.3",
+    "3.6.1",
+    "3.6.2",
+    "3.6.3",
     "4.1.1",
     "4.1.2",
     "4.1.3",
@@ -26,7 +35,31 @@
     "4.2.3",
     "4.2.4",
     "4.2.5",
-    "4.2.6"
+    "4.2.6",
+    "4.3.1",
+    "4.3.2",
+    "4.3.3",
+    "4.3.4",
+    "4.3.5",
+    "4.3.6",
+    "4.4.1",
+    "4.4.2",
+    "4.4.3",
+    "4.4.4",
+    "4.4.5",
+    "4.4.6",
+    "4.5.1",
+    "4.5.2",
+    "4.5.3",
+    "4.5.4",
+    "4.5.5",
+    "4.5.6",
+    "4.6.1",
+    "4.6.2",
+    "4.6.3",
+    "4.6.4",
+    "4.6.5",
+    "4.6.6"
   ],
   "importedQids": [
     "3.1.1",
@@ -38,6 +71,15 @@
     "3.3.1",
     "3.3.2",
     "3.3.3",
+    "3.4.1",
+    "3.4.2",
+    "3.4.3",
+    "3.5.1",
+    "3.5.2",
+    "3.5.3",
+    "3.6.1",
+    "3.6.2",
+    "3.6.3",
     "4.1.1",
     "4.1.2",
     "4.1.3",
@@ -49,268 +91,1812 @@
     "4.2.3",
     "4.2.4",
     "4.2.5",
-    "4.2.6"
+    "4.2.6",
+    "4.3.1",
+    "4.3.2",
+    "4.3.3",
+    "4.3.4",
+    "4.3.5",
+    "4.3.6",
+    "4.4.1",
+    "4.4.2",
+    "4.4.3",
+    "4.4.4",
+    "4.4.5",
+    "4.4.6",
+    "4.5.1",
+    "4.5.2",
+    "4.5.3",
+    "4.5.4",
+    "4.5.5",
+    "4.5.6",
+    "4.6.1",
+    "4.6.2",
+    "4.6.3",
+    "4.6.4",
+    "4.6.5",
+    "4.6.6"
   ],
   "questRewards": {
     "2.1.1": {
-      "xpWin": 180,
-      "xpLoss": 60,
-      "xpBoss": 290,
-      "oreTierMax": 4,
-      "oreCount": 6,
+      "xpWin": 175,
+      "xpLoss": 58,
+      "xpBoss": 280,
+      "oreTierMax": 2,
+      "oreCount": 5,
       "sparkTier": 1,
-      "sparkCount": 2,
-      "bossBonusSpark": true
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 1,
+      "teamRepairCount": 0,
+      "reviveCount": 0,
+      "firstSparks": {
+        "spark_brawler_t1": 1,
+        "spark_generic_t1": 2
+      },
+      "masterySparks": {
+        "spark_generic_t1": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {},
+      "masteryPrograms": {}
     },
     "2.2.1": {
-      "xpWin": 220,
-      "xpLoss": 75,
-      "xpBoss": 350,
-      "oreTierMax": 4,
-      "oreCount": 8,
-      "sparkTier": 2,
-      "sparkCount": 2,
-      "bossBonusSpark": true
+      "xpWin": 210,
+      "xpLoss": 70,
+      "xpBoss": 336,
+      "oreTierMax": 2,
+      "oreCount": 6,
+      "sparkTier": 1,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 1,
+      "teamRepairCount": 0,
+      "reviveCount": 0,
+      "firstSparks": {
+        "spark_generic_t1": 2,
+        "spark_tactician_t1": 1
+      },
+      "masterySparks": {
+        "spark_generic_t1": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {},
+      "masteryPrograms": {}
     },
     "2.3.1": {
-      "xpWin": 260,
-      "xpLoss": 85,
-      "xpBoss": 420,
-      "oreTierMax": 4,
-      "oreCount": 10,
-      "sparkTier": 2,
-      "sparkCount": 2,
-      "bossBonusSpark": true
+      "xpWin": 245,
+      "xpLoss": 81,
+      "xpBoss": 392,
+      "oreTierMax": 3,
+      "oreCount": 7,
+      "sparkTier": 1,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 1,
+      "teamRepairCount": 0,
+      "reviveCount": 0,
+      "firstSparks": {
+        "spark_generic_t1": 2,
+        "spark_scout_t1": 1
+      },
+      "masterySparks": {
+        "spark_generic_t1": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {},
+      "masteryPrograms": {}
     },
     "2.3.2": {
-      "xpWin": 300,
-      "xpLoss": 100,
-      "xpBoss": 480,
-      "oreTierMax": 5,
-      "oreCount": 6,
-      "sparkTier": 3,
-      "sparkCount": 2,
-      "bossBonusSpark": true
+      "xpWin": 245,
+      "xpLoss": 81,
+      "xpBoss": 392,
+      "oreTierMax": 3,
+      "oreCount": 7,
+      "sparkTier": 1,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 1,
+      "teamRepairCount": 0,
+      "reviveCount": 0,
+      "firstSparks": {
+        "spark_demolitions_t1": 1,
+        "spark_generic_t1": 2
+      },
+      "masterySparks": {
+        "spark_generic_t1": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {},
+      "masteryPrograms": {}
     },
     "2.4.1": {
-      "xpWin": 360,
-      "xpLoss": 120,
-      "xpBoss": 580,
-      "oreTierMax": 5,
+      "xpWin": 280,
+      "xpLoss": 93,
+      "xpBoss": 448,
+      "oreTierMax": 3,
       "oreCount": 8,
-      "sparkTier": 3,
-      "sparkCount": 2,
-      "bossBonusSpark": true
+      "sparkTier": 1,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 1,
+      "teamRepairCount": 0,
+      "reviveCount": 0,
+      "firstSparks": {
+        "spark_alpha_t1": 1,
+        "spark_generic_t1": 2,
+        "spark_generic_t2": 2,
+        "spark_warrior_t1": 1
+      },
+      "masterySparks": {
+        "spark_generic_t1": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1,
+        "crystal_3star_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {},
+      "masteryPrograms": {}
     },
     "3.1.1": {
-      "xpWin": 220,
-      "xpLoss": 73,
-      "xpBoss": 352,
+      "xpWin": 280,
+      "xpLoss": 93,
+      "xpBoss": 448,
       "oreTierMax": 3,
-      "oreCount": 6,
-      "sparkTier": 2,
-      "sparkCount": 2,
-      "bossBonusSpark": true
+      "oreCount": 5,
+      "sparkTier": 1,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 2,
+      "teamRepairCount": 0,
+      "reviveCount": 0,
+      "firstSparks": {
+        "spark_generic_t1": 1,
+        "spark_generic_t2": 1,
+        "spark_tech_t1": 1
+      },
+      "masterySparks": {
+        "spark_generic_t2": 1,
+        "spark_scout_t1": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {},
+      "masteryPrograms": {}
     },
     "3.1.2": {
-      "xpWin": 260,
-      "xpLoss": 86,
-      "xpBoss": 416,
-      "oreTierMax": 4,
-      "oreCount": 9,
-      "sparkTier": 3,
-      "sparkCount": 2,
-      "bossBonusSpark": true
+      "xpWin": 295,
+      "xpLoss": 98,
+      "xpBoss": 472,
+      "oreTierMax": 3,
+      "oreCount": 5,
+      "sparkTier": 1,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 2,
+      "teamRepairCount": 0,
+      "reviveCount": 0,
+      "firstSparks": {
+        "spark_brawler_t1": 1,
+        "spark_generic_t1": 1,
+        "spark_generic_t2": 1
+      },
+      "masterySparks": {
+        "spark_demolitions_t1": 1,
+        "spark_generic_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {},
+      "masteryPrograms": {}
     },
     "3.1.3": {
-      "xpWin": 300,
-      "xpLoss": 100,
-      "xpBoss": 480,
-      "oreTierMax": 5,
-      "oreCount": 6,
-      "sparkTier": 3,
-      "sparkCount": 2,
-      "bossBonusSpark": true
+      "xpWin": 310,
+      "xpLoss": 103,
+      "xpBoss": 496,
+      "oreTierMax": 3,
+      "oreCount": 5,
+      "sparkTier": 1,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 2,
+      "teamRepairCount": 0,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_generic_t1": 1,
+        "spark_generic_t2": 1,
+        "spark_tactician_t1": 1
+      },
+      "masterySparks": {
+        "spark_generic_t2": 1,
+        "spark_warrior_t1": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {},
+      "masteryPrograms": {}
     },
     "3.2.1": {
-      "xpWin": 250,
-      "xpLoss": 83,
-      "xpBoss": 400,
+      "xpWin": 325,
+      "xpLoss": 108,
+      "xpBoss": 520,
       "oreTierMax": 3,
-      "oreCount": 7,
+      "oreCount": 6,
       "sparkTier": 2,
-      "sparkCount": 2,
-      "bossBonusSpark": true
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 2,
+      "teamRepairCount": 0,
+      "reviveCount": 0,
+      "firstSparks": {
+        "spark_generic_t2": 1,
+        "spark_scout_t1": 1
+      },
+      "masterySparks": {
+        "spark_generic_t2": 1,
+        "spark_tech_t1": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {},
+      "masteryPrograms": {}
     },
     "3.2.2": {
-      "xpWin": 320,
-      "xpLoss": 106,
-      "xpBoss": 512,
-      "oreTierMax": 5,
-      "oreCount": 7,
-      "sparkTier": 3,
-      "sparkCount": 2,
-      "bossBonusSpark": true
+      "xpWin": 340,
+      "xpLoss": 113,
+      "xpBoss": 544,
+      "oreTierMax": 3,
+      "oreCount": 6,
+      "sparkTier": 2,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 2,
+      "teamRepairCount": 0,
+      "reviveCount": 0,
+      "firstSparks": {
+        "spark_demolitions_t1": 1,
+        "spark_generic_t2": 1
+      },
+      "masterySparks": {
+        "spark_brawler_t1": 1,
+        "spark_generic_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {},
+      "masteryPrograms": {}
     },
     "3.2.3": {
-      "xpWin": 360,
-      "xpLoss": 120,
-      "xpBoss": 576,
-      "oreTierMax": 5,
-      "oreCount": 8,
-      "sparkTier": 3,
-      "sparkCount": 3,
-      "bossBonusSpark": true
+      "xpWin": 355,
+      "xpLoss": 118,
+      "xpBoss": 568,
+      "oreTierMax": 3,
+      "oreCount": 6,
+      "sparkTier": 2,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 2,
+      "teamRepairCount": 0,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_alpha_t1": 1,
+        "spark_generic_t2": 1,
+        "spark_warrior_t1": 1
+      },
+      "masterySparks": {
+        "spark_generic_t2": 1,
+        "spark_tactician_t1": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1,
+        "crystal_3star_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {},
+      "masteryPrograms": {}
     },
     "3.3.1": {
-      "xpWin": 380,
-      "xpLoss": 126,
-      "xpBoss": 608,
-      "oreTierMax": 5,
-      "oreCount": 8,
-      "sparkTier": 3,
-      "sparkCount": 3,
-      "bossBonusSpark": true
+      "xpWin": 370,
+      "xpLoss": 123,
+      "xpBoss": 592,
+      "oreTierMax": 4,
+      "oreCount": 7,
+      "sparkTier": 2,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 2,
+      "teamRepairCount": 0,
+      "reviveCount": 0,
+      "firstSparks": {
+        "spark_generic_t2": 1,
+        "spark_tech_t2": 1
+      },
+      "masterySparks": {
+        "spark_scout_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1
+      },
+      "masteryPrograms": {}
     },
     "3.3.2": {
-      "xpWin": 420,
-      "xpLoss": 140,
-      "xpBoss": 672,
-      "oreTierMax": 5,
-      "oreCount": 9,
-      "sparkTier": 4,
-      "sparkCount": 2,
-      "bossBonusSpark": true
+      "xpWin": 385,
+      "xpLoss": 128,
+      "xpBoss": 616,
+      "oreTierMax": 4,
+      "oreCount": 7,
+      "sparkTier": 2,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 2,
+      "teamRepairCount": 0,
+      "reviveCount": 0,
+      "firstSparks": {
+        "spark_brawler_t2": 1,
+        "spark_generic_t2": 1
+      },
+      "masterySparks": {
+        "spark_demolitions_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1
+      },
+      "masteryPrograms": {}
     },
     "3.3.3": {
+      "xpWin": 400,
+      "xpLoss": 133,
+      "xpBoss": 640,
+      "oreTierMax": 4,
+      "oreCount": 7,
+      "sparkTier": 2,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 2,
+      "teamRepairCount": 0,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_alpha_t1": 1,
+        "spark_generic_t2": 1,
+        "spark_tactician_t2": 1
+      },
+      "masterySparks": {
+        "spark_generic_t3": 1,
+        "spark_warrior_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_awaken_3s": 1,
+        "generic_sig_3s": 2
+      },
+      "masteryPrograms": {}
+    },
+    "3.4.1": {
+      "xpWin": 415,
+      "xpLoss": 138,
+      "xpBoss": 664,
+      "oreTierMax": 4,
+      "oreCount": 7,
+      "sparkTier": 2,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 0,
+      "firstSparks": {
+        "spark_generic_t2": 1,
+        "spark_scout_t2": 1
+      },
+      "masterySparks": {
+        "spark_tech_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "3.4.2": {
+      "xpWin": 430,
+      "xpLoss": 143,
+      "xpBoss": 688,
+      "oreTierMax": 4,
+      "oreCount": 7,
+      "sparkTier": 2,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 0,
+      "firstSparks": {
+        "spark_demolitions_t2": 1,
+        "spark_generic_t2": 1
+      },
+      "masterySparks": {
+        "spark_brawler_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "3.4.3": {
+      "xpWin": 445,
+      "xpLoss": 148,
+      "xpBoss": 712,
+      "oreTierMax": 4,
+      "oreCount": 7,
+      "sparkTier": 2,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_alpha_t1": 1,
+        "spark_generic_t2": 1,
+        "spark_warrior_t2": 1
+      },
+      "masterySparks": {
+        "spark_alpha_t1": 1,
+        "spark_generic_t3": 1,
+        "spark_tactician_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1,
+        "crystal_3star_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_awaken_3s": 1,
+        "generic_sig_3s": 2
+      },
+      "masteryPrograms": {}
+    },
+    "3.5.1": {
       "xpWin": 460,
       "xpLoss": 153,
       "xpBoss": 736,
-      "oreTierMax": 5,
-      "oreCount": 9,
-      "sparkTier": 4,
-      "sparkCount": 2,
-      "bossBonusSpark": true
+      "oreTierMax": 4,
+      "oreCount": 7,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 0,
+      "firstSparks": {
+        "spark_generic_t3": 1,
+        "spark_tech_t2": 1
+      },
+      "masterySparks": {
+        "spark_scout_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "3.5.2": {
+      "xpWin": 475,
+      "xpLoss": 158,
+      "xpBoss": 760,
+      "oreTierMax": 4,
+      "oreCount": 7,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 0,
+      "firstSparks": {
+        "spark_brawler_t2": 1,
+        "spark_generic_t3": 1
+      },
+      "masterySparks": {
+        "spark_demolitions_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "3.5.3": {
+      "xpWin": 490,
+      "xpLoss": 163,
+      "xpBoss": 784,
+      "oreTierMax": 4,
+      "oreCount": 7,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_alpha_t1": 1,
+        "spark_generic_t3": 1,
+        "spark_tactician_t2": 1
+      },
+      "masterySparks": {
+        "spark_alpha_t1": 1,
+        "spark_generic_t3": 1,
+        "spark_warrior_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_awaken_3s": 1,
+        "generic_sig_3s": 2
+      },
+      "masteryPrograms": {}
+    },
+    "3.6.1": {
+      "xpWin": 505,
+      "xpLoss": 168,
+      "xpBoss": 808,
+      "oreTierMax": 4,
+      "oreCount": 7,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 0,
+      "firstSparks": {
+        "spark_generic_t3": 1,
+        "spark_scout_t2": 1
+      },
+      "masterySparks": {
+        "spark_tech_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "3.6.2": {
+      "xpWin": 520,
+      "xpLoss": 173,
+      "xpBoss": 832,
+      "oreTierMax": 4,
+      "oreCount": 7,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 0,
+      "firstSparks": {
+        "spark_demolitions_t2": 1,
+        "spark_generic_t3": 1
+      },
+      "masterySparks": {
+        "spark_brawler_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "3.6.3": {
+      "xpWin": 535,
+      "xpLoss": 178,
+      "xpBoss": 856,
+      "oreTierMax": 4,
+      "oreCount": 7,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_alpha_t1": 1,
+        "spark_generic_t3": 1,
+        "spark_warrior_t2": 1
+      },
+      "masterySparks": {
+        "spark_alpha_t1": 1,
+        "spark_generic_t3": 1,
+        "spark_tactician_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1,
+        "crystal_3star_bot": 1,
+        "crystal_4star_bot": 1
+      },
+      "masteryCrystals": {
+        "crystal_4star_bot": 1
+      },
+      "firstPrograms": {
+        "generic_awaken_3s": 1,
+        "generic_sig_3s": 2
+      },
+      "masteryPrograms": {}
     },
     "4.1.1": {
-      "xpWin": 500,
-      "xpLoss": 166,
-      "xpBoss": 800,
-      "oreTierMax": 5,
-      "oreCount": 9,
-      "sparkTier": 4,
-      "sparkCount": 2,
-      "bossBonusSpark": true
+      "xpWin": 525,
+      "xpLoss": 175,
+      "xpBoss": 840,
+      "oreTierMax": 4,
+      "oreCount": 6,
+      "sparkTier": 2,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_generic_t2": 1,
+        "spark_tech_t2": 1
+      },
+      "masterySparks": {
+        "spark_scout_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1
+      },
+      "masteryPrograms": {}
     },
     "4.1.2": {
-      "xpWin": 540,
-      "xpLoss": 180,
-      "xpBoss": 864,
-      "oreTierMax": 5,
-      "oreCount": 9,
-      "sparkTier": 4,
-      "sparkCount": 2,
-      "bossBonusSpark": true
+      "xpWin": 550,
+      "xpLoss": 183,
+      "xpBoss": 880,
+      "oreTierMax": 4,
+      "oreCount": 6,
+      "sparkTier": 2,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_alpha_t1": 1,
+        "spark_brawler_t2": 1,
+        "spark_generic_t2": 1
+      },
+      "masterySparks": {
+        "spark_demolitions_t2": 1,
+        "spark_generic_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1
+      },
+      "masteryPrograms": {}
     },
     "4.1.3": {
-      "xpWin": 580,
-      "xpLoss": 193,
-      "xpBoss": 928,
-      "oreTierMax": 5,
-      "oreCount": 10,
-      "sparkTier": 4,
-      "sparkCount": 2,
-      "bossBonusSpark": true
+      "xpWin": 575,
+      "xpLoss": 191,
+      "xpBoss": 920,
+      "oreTierMax": 4,
+      "oreCount": 6,
+      "sparkTier": 2,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_generic_t2": 1,
+        "spark_tactician_t2": 1
+      },
+      "masterySparks": {
+        "spark_warrior_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1,
+        "crystal_3star_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1
+      },
+      "masteryPrograms": {
+        "generic_sig_3s": 4
+      }
     },
     "4.1.4": {
-      "xpWin": 620,
-      "xpLoss": 206,
-      "xpBoss": 992,
-      "oreTierMax": 5,
-      "oreCount": 10,
-      "sparkTier": 4,
-      "sparkCount": 3,
-      "bossBonusSpark": true
+      "xpWin": 600,
+      "xpLoss": 200,
+      "xpBoss": 960,
+      "oreTierMax": 4,
+      "oreCount": 6,
+      "sparkTier": 2,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_alpha_t1": 1,
+        "spark_generic_t2": 1,
+        "spark_scout_t2": 1
+      },
+      "masterySparks": {
+        "spark_generic_t2": 1,
+        "spark_tech_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1
+      },
+      "masteryPrograms": {}
     },
     "4.1.5": {
-      "xpWin": 660,
-      "xpLoss": 220,
-      "xpBoss": 1056,
-      "oreTierMax": 5,
-      "oreCount": 10,
-      "sparkTier": 4,
-      "sparkCount": 3,
-      "bossBonusSpark": true
+      "xpWin": 625,
+      "xpLoss": 208,
+      "xpBoss": 1000,
+      "oreTierMax": 4,
+      "oreCount": 6,
+      "sparkTier": 2,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_demolitions_t2": 1,
+        "spark_generic_t2": 1
+      },
+      "masterySparks": {
+        "spark_brawler_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1
+      },
+      "masteryPrograms": {}
     },
     "4.1.6": {
-      "xpWin": 720,
-      "xpLoss": 240,
-      "xpBoss": 1152,
-      "oreTierMax": 5,
-      "oreCount": 10,
-      "sparkTier": 4,
-      "sparkCount": 3,
-      "bossBonusSpark": true
+      "xpWin": 650,
+      "xpLoss": 216,
+      "xpBoss": 1040,
+      "oreTierMax": 4,
+      "oreCount": 6,
+      "sparkTier": 2,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_alpha_t1": 1,
+        "spark_generic_t2": 1,
+        "spark_warrior_t2": 1
+      },
+      "masterySparks": {
+        "spark_alpha_t1": 2,
+        "spark_brawler_t2": 1,
+        "spark_demolitions_t2": 1,
+        "spark_generic_t2": 1,
+        "spark_scout_t2": 1,
+        "spark_tactician_t2": 2,
+        "spark_tech_t2": 1,
+        "spark_warrior_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1,
+        "crystal_3star_bot": 2,
+        "crystal_4star_bot": 1
+      },
+      "masteryCrystals": {
+        "crystal_4star_bot": 1
+      },
+      "firstPrograms": {
+        "generic_sig_3s": 2
+      },
+      "masteryPrograms": {}
     },
     "4.2.1": {
+      "xpWin": 605,
+      "xpLoss": 201,
+      "xpBoss": 968,
+      "oreTierMax": 4,
+      "oreCount": 6,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_generic_t2": 1,
+        "spark_tech_t2": 1
+      },
+      "masterySparks": {
+        "spark_scout_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1,
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "4.2.2": {
+      "xpWin": 630,
+      "xpLoss": 210,
+      "xpBoss": 1008,
+      "oreTierMax": 4,
+      "oreCount": 6,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_alpha_t1": 1,
+        "spark_brawler_t2": 1,
+        "spark_generic_t3": 1
+      },
+      "masterySparks": {
+        "spark_demolitions_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1,
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "4.2.3": {
+      "xpWin": 655,
+      "xpLoss": 218,
+      "xpBoss": 1048,
+      "oreTierMax": 4,
+      "oreCount": 6,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_generic_t2": 1,
+        "spark_tactician_t2": 1
+      },
+      "masterySparks": {
+        "spark_warrior_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1,
+        "crystal_3star_bot": 1,
+        "crystal_4star_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1,
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {
+        "generic_sig_3s": 4,
+        "generic_sig_4s": 5
+      }
+    },
+    "4.2.4": {
+      "xpWin": 680,
+      "xpLoss": 226,
+      "xpBoss": 1088,
+      "oreTierMax": 4,
+      "oreCount": 6,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_alpha_t1": 1,
+        "spark_generic_t3": 1,
+        "spark_scout_t2": 1
+      },
+      "masterySparks": {
+        "spark_tech_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1,
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "4.2.5": {
+      "xpWin": 705,
+      "xpLoss": 235,
+      "xpBoss": 1128,
+      "oreTierMax": 4,
+      "oreCount": 6,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_demolitions_t2": 1,
+        "spark_generic_t2": 1
+      },
+      "masterySparks": {
+        "spark_brawler_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1,
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "4.2.6": {
+      "xpWin": 730,
+      "xpLoss": 243,
+      "xpBoss": 1168,
+      "oreTierMax": 4,
+      "oreCount": 6,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 1,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_alpha_t1": 1,
+        "spark_generic_t3": 1,
+        "spark_warrior_t2": 1
+      },
+      "masterySparks": {
+        "spark_alpha_t1": 2,
+        "spark_brawler_t2": 1,
+        "spark_demolitions_t2": 1,
+        "spark_generic_t3": 2,
+        "spark_scout_t2": 1,
+        "spark_tactician_t2": 2,
+        "spark_tech_t2": 1,
+        "spark_warrior_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1,
+        "crystal_3star_bot": 2
+      },
+      "masteryCrystals": {
+        "crystal_4star_bot": 1
+      },
+      "firstPrograms": {
+        "generic_awaken_4s": 1,
+        "generic_sig_3s": 2,
+        "generic_sig_4s": 2
+      },
+      "masteryPrograms": {}
+    },
+    "4.3.1": {
+      "xpWin": 685,
+      "xpLoss": 228,
+      "xpBoss": 1096,
+      "oreTierMax": 4,
+      "oreCount": 6,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 2,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_generic_t2": 1,
+        "spark_tech_t2": 1
+      },
+      "masterySparks": {
+        "spark_scout_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1,
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "4.3.2": {
+      "xpWin": 710,
+      "xpLoss": 236,
+      "xpBoss": 1136,
+      "oreTierMax": 4,
+      "oreCount": 6,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 2,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_alpha_t1": 1,
+        "spark_brawler_t2": 1,
+        "spark_generic_t3": 1
+      },
+      "masterySparks": {
+        "spark_demolitions_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1,
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "4.3.3": {
+      "xpWin": 735,
+      "xpLoss": 245,
+      "xpBoss": 1176,
+      "oreTierMax": 4,
+      "oreCount": 6,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 2,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_generic_t2": 1,
+        "spark_tactician_t2": 1
+      },
+      "masterySparks": {
+        "spark_warrior_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1,
+        "crystal_3star_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1,
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {
+        "generic_sig_3s": 4,
+        "generic_sig_4s": 5
+      }
+    },
+    "4.3.4": {
       "xpWin": 760,
       "xpLoss": 253,
       "xpBoss": 1216,
-      "oreTierMax": 5,
-      "oreCount": 10,
-      "sparkTier": 4,
-      "sparkCount": 3,
-      "bossBonusSpark": true
+      "oreTierMax": 4,
+      "oreCount": 6,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 2,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_alpha_t1": 1,
+        "spark_generic_t3": 1,
+        "spark_scout_t2": 1
+      },
+      "masterySparks": {
+        "spark_tech_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1,
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
     },
-    "4.2.2": {
-      "xpWin": 800,
-      "xpLoss": 266,
-      "xpBoss": 1280,
-      "oreTierMax": 5,
-      "oreCount": 10,
-      "sparkTier": 4,
-      "sparkCount": 3,
-      "bossBonusSpark": true
+    "4.3.5": {
+      "xpWin": 785,
+      "xpLoss": 261,
+      "xpBoss": 1256,
+      "oreTierMax": 4,
+      "oreCount": 6,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 2,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_demolitions_t2": 1,
+        "spark_generic_t2": 1
+      },
+      "masterySparks": {
+        "spark_brawler_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_3s": 1,
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
     },
-    "4.2.3": {
-      "xpWin": 850,
-      "xpLoss": 283,
-      "xpBoss": 1360,
-      "oreTierMax": 5,
-      "oreCount": 10,
-      "sparkTier": 4,
-      "sparkCount": 4,
-      "bossBonusSpark": true
+    "4.3.6": {
+      "xpWin": 810,
+      "xpLoss": 270,
+      "xpBoss": 1296,
+      "oreTierMax": 4,
+      "oreCount": 6,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 3,
+      "teamRepairCount": 2,
+      "reviveCount": 1,
+      "firstSparks": {
+        "spark_alpha_t1": 1,
+        "spark_generic_t3": 1,
+        "spark_warrior_t2": 1
+      },
+      "masterySparks": {
+        "spark_alpha_t1": 2,
+        "spark_brawler_t2": 1,
+        "spark_demolitions_t2": 1,
+        "spark_generic_t3": 2,
+        "spark_scout_t2": 1,
+        "spark_tactician_t2": 2,
+        "spark_tech_t2": 1,
+        "spark_warrior_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1,
+        "crystal_3star_bot": 2,
+        "crystal_4star_bot": 1
+      },
+      "masteryCrystals": {
+        "crystal_4star_bot": 1
+      },
+      "firstPrograms": {
+        "generic_sig_3s": 2,
+        "generic_sig_4s": 2
+      },
+      "masteryPrograms": {}
     },
-    "4.2.4": {
-      "xpWin": 900,
-      "xpLoss": 300,
-      "xpBoss": 1440,
+    "4.4.1": {
+      "xpWin": 765,
+      "xpLoss": 255,
+      "xpBoss": 1224,
       "oreTierMax": 5,
-      "oreCount": 10,
-      "sparkTier": 4,
-      "sparkCount": 4,
-      "bossBonusSpark": true
+      "oreCount": 4,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 4,
+      "teamRepairCount": 2,
+      "reviveCount": 2,
+      "firstSparks": {
+        "spark_tech_t2": 1
+      },
+      "masterySparks": {
+        "spark_scout_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
     },
-    "4.2.5": {
+    "4.4.2": {
+      "xpWin": 790,
+      "xpLoss": 263,
+      "xpBoss": 1264,
+      "oreTierMax": 5,
+      "oreCount": 4,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 4,
+      "teamRepairCount": 2,
+      "reviveCount": 2,
+      "firstSparks": {
+        "spark_alpha_t2": 1,
+        "spark_brawler_t2": 1,
+        "spark_generic_t3": 1
+      },
+      "masterySparks": {
+        "spark_demolitions_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "4.4.3": {
+      "xpWin": 815,
+      "xpLoss": 271,
+      "xpBoss": 1304,
+      "oreTierMax": 5,
+      "oreCount": 4,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 4,
+      "teamRepairCount": 2,
+      "reviveCount": 2,
+      "firstSparks": {
+        "spark_alpha_t2": 1,
+        "spark_tactician_t2": 1
+      },
+      "masterySparks": {
+        "spark_warrior_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1,
+        "crystal_3star_bot": 1,
+        "crystal_4star_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {
+        "generic_sig_4s": 5
+      }
+    },
+    "4.4.4": {
+      "xpWin": 840,
+      "xpLoss": 280,
+      "xpBoss": 1344,
+      "oreTierMax": 5,
+      "oreCount": 4,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 4,
+      "teamRepairCount": 2,
+      "reviveCount": 2,
+      "firstSparks": {
+        "spark_generic_t3": 1,
+        "spark_scout_t2": 1
+      },
+      "masterySparks": {
+        "spark_tech_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "4.4.5": {
+      "xpWin": 865,
+      "xpLoss": 288,
+      "xpBoss": 1384,
+      "oreTierMax": 5,
+      "oreCount": 4,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 4,
+      "teamRepairCount": 2,
+      "reviveCount": 2,
+      "firstSparks": {
+        "spark_demolitions_t2": 1
+      },
+      "masterySparks": {
+        "spark_brawler_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "4.4.6": {
+      "xpWin": 890,
+      "xpLoss": 296,
+      "xpBoss": 1424,
+      "oreTierMax": 5,
+      "oreCount": 4,
+      "sparkTier": 3,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 4,
+      "teamRepairCount": 2,
+      "reviveCount": 2,
+      "firstSparks": {
+        "spark_alpha_t2": 1,
+        "spark_generic_t3": 1,
+        "spark_generic_t4": 1,
+        "spark_warrior_t2": 1
+      },
+      "masterySparks": {
+        "spark_alpha_t2": 1,
+        "spark_brawler_t2": 1,
+        "spark_demolitions_t2": 1,
+        "spark_generic_t3": 1,
+        "spark_scout_t2": 1,
+        "spark_tactician_t2": 2,
+        "spark_tech_t2": 1,
+        "spark_warrior_t2": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1,
+        "crystal_3star_bot": 2
+      },
+      "masteryCrystals": {
+        "crystal_4star_bot": 1
+      },
+      "firstPrograms": {
+        "generic_awaken_4s": 1,
+        "generic_sig_4s": 2
+      },
+      "masteryPrograms": {}
+    },
+    "4.5.1": {
+      "xpWin": 845,
+      "xpLoss": 281,
+      "xpBoss": 1352,
+      "oreTierMax": 5,
+      "oreCount": 4,
+      "sparkTier": 4,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 4,
+      "teamRepairCount": 2,
+      "reviveCount": 2,
+      "firstSparks": {
+        "spark_tech_t3": 1
+      },
+      "masterySparks": {
+        "spark_scout_t3": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "4.5.2": {
+      "xpWin": 870,
+      "xpLoss": 290,
+      "xpBoss": 1392,
+      "oreTierMax": 5,
+      "oreCount": 4,
+      "sparkTier": 4,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 4,
+      "teamRepairCount": 2,
+      "reviveCount": 2,
+      "firstSparks": {
+        "spark_alpha_t2": 1,
+        "spark_brawler_t3": 1
+      },
+      "masterySparks": {
+        "spark_demolitions_t3": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "4.5.3": {
+      "xpWin": 895,
+      "xpLoss": 298,
+      "xpBoss": 1432,
+      "oreTierMax": 5,
+      "oreCount": 4,
+      "sparkTier": 4,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 4,
+      "teamRepairCount": 2,
+      "reviveCount": 2,
+      "firstSparks": {
+        "spark_alpha_t2": 1,
+        "spark_generic_t3": 1,
+        "spark_generic_t4": 1,
+        "spark_tactician_t3": 1
+      },
+      "masterySparks": {
+        "spark_warrior_t3": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1,
+        "crystal_3star_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {
+        "generic_sig_4s": 5
+      }
+    },
+    "4.5.4": {
+      "xpWin": 920,
+      "xpLoss": 306,
+      "xpBoss": 1472,
+      "oreTierMax": 5,
+      "oreCount": 4,
+      "sparkTier": 4,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 4,
+      "teamRepairCount": 2,
+      "reviveCount": 2,
+      "firstSparks": {
+        "spark_scout_t3": 1
+      },
+      "masterySparks": {
+        "spark_tech_t3": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "4.5.5": {
+      "xpWin": 945,
+      "xpLoss": 315,
+      "xpBoss": 1512,
+      "oreTierMax": 5,
+      "oreCount": 4,
+      "sparkTier": 4,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 4,
+      "teamRepairCount": 2,
+      "reviveCount": 2,
+      "firstSparks": {
+        "spark_demolitions_t3": 1
+      },
+      "masterySparks": {
+        "spark_brawler_t3": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "4.5.6": {
+      "xpWin": 970,
+      "xpLoss": 323,
+      "xpBoss": 1552,
+      "oreTierMax": 5,
+      "oreCount": 4,
+      "sparkTier": 4,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 4,
+      "teamRepairCount": 2,
+      "reviveCount": 2,
+      "firstSparks": {
+        "spark_alpha_t2": 1,
+        "spark_generic_t4": 2,
+        "spark_warrior_t3": 1
+      },
+      "masterySparks": {
+        "spark_alpha_t2": 1,
+        "spark_brawler_t3": 1,
+        "spark_demolitions_t3": 1,
+        "spark_generic_t4": 1,
+        "spark_scout_t3": 1,
+        "spark_tactician_t3": 2,
+        "spark_tech_t3": 1,
+        "spark_warrior_t3": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1,
+        "crystal_3star_bot": 2,
+        "crystal_4star_bot": 1
+      },
+      "masteryCrystals": {
+        "crystal_4star_bot": 1
+      },
+      "firstPrograms": {
+        "generic_sig_4s": 2
+      },
+      "masteryPrograms": {}
+    },
+    "4.6.1": {
+      "xpWin": 925,
+      "xpLoss": 308,
+      "xpBoss": 1480,
+      "oreTierMax": 5,
+      "oreCount": 4,
+      "sparkTier": 4,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 4,
+      "teamRepairCount": 2,
+      "reviveCount": 2,
+      "firstSparks": {
+        "spark_tech_t3": 1
+      },
+      "masterySparks": {
+        "spark_scout_t3": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "4.6.2": {
       "xpWin": 950,
       "xpLoss": 316,
       "xpBoss": 1520,
       "oreTierMax": 5,
-      "oreCount": 10,
+      "oreCount": 4,
       "sparkTier": 4,
-      "sparkCount": 4,
-      "bossBonusSpark": true
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 4,
+      "teamRepairCount": 2,
+      "reviveCount": 2,
+      "firstSparks": {
+        "spark_alpha_t2": 1,
+        "spark_brawler_t3": 1
+      },
+      "masterySparks": {
+        "spark_demolitions_t3": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
     },
-    "4.2.6": {
+    "4.6.3": {
+      "xpWin": 975,
+      "xpLoss": 325,
+      "xpBoss": 1560,
+      "oreTierMax": 5,
+      "oreCount": 4,
+      "sparkTier": 4,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 4,
+      "teamRepairCount": 2,
+      "reviveCount": 2,
+      "firstSparks": {
+        "spark_generic_t3": 1,
+        "spark_generic_t4": 1,
+        "spark_tactician_t3": 1
+      },
+      "masterySparks": {
+        "spark_alpha_t3": 1,
+        "spark_warrior_t3": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1,
+        "crystal_3star_bot": 1,
+        "crystal_4star_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {
+        "generic_sig_4s": 5
+      }
+    },
+    "4.6.4": {
       "xpWin": 1000,
       "xpLoss": 333,
       "xpBoss": 1600,
       "oreTierMax": 5,
-      "oreCount": 10,
+      "oreCount": 4,
       "sparkTier": 4,
-      "sparkCount": 4,
-      "bossBonusSpark": true
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 4,
+      "teamRepairCount": 2,
+      "reviveCount": 2,
+      "firstSparks": {
+        "spark_alpha_t2": 1,
+        "spark_scout_t3": 1
+      },
+      "masterySparks": {
+        "spark_tech_t3": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "4.6.5": {
+      "xpWin": 1025,
+      "xpLoss": 341,
+      "xpBoss": 1640,
+      "oreTierMax": 5,
+      "oreCount": 4,
+      "sparkTier": 4,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 4,
+      "teamRepairCount": 2,
+      "reviveCount": 2,
+      "firstSparks": {
+        "spark_demolitions_t3": 1
+      },
+      "masterySparks": {
+        "spark_brawler_t3": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1
+      },
+      "masteryCrystals": {},
+      "firstPrograms": {
+        "generic_sig_4s": 1
+      },
+      "masteryPrograms": {}
+    },
+    "4.6.6": {
+      "xpWin": 1050,
+      "xpLoss": 350,
+      "xpBoss": 1680,
+      "oreTierMax": 5,
+      "oreCount": 4,
+      "sparkTier": 4,
+      "sparkCount": 1,
+      "bossBonusSpark": true,
+      "repairCount": 4,
+      "teamRepairCount": 2,
+      "reviveCount": 2,
+      "firstSparks": {
+        "spark_alpha_t2": 1,
+        "spark_generic_t4": 2,
+        "spark_warrior_t3": 1
+      },
+      "masterySparks": {
+        "spark_alpha_t3": 1,
+        "spark_brawler_t3": 1,
+        "spark_demolitions_t3": 1,
+        "spark_generic_t4": 1,
+        "spark_scout_t3": 1,
+        "spark_tactician_t3": 2,
+        "spark_tech_t3": 1,
+        "spark_warrior_t3": 1
+      },
+      "firstCrystals": {
+        "crystal_premium_bot": 1,
+        "crystal_3star_bot": 2,
+        "crystal_4star_bot": 1,
+        "crystal_5star_bot": 1
+      },
+      "masteryCrystals": {
+        "crystal_4star_bot": 1
+      },
+      "firstPrograms": {
+        "generic_awaken_4s": 1,
+        "generic_sig_4s": 2
+      },
+      "masteryPrograms": {}
     }
   }
 }

@@ -1,0 +1,749 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 5,
+  "chapterName": "第五章：五面怪的清算",
+  "mission": 5,
+  "qid": "4.5.5",
+  "friendlyName": "亡灵圣棺",
+  "description": "亡灵尊苏醒完全体形态，狂飙与雷震率领亡灵护卫誓死守卫圣棺。唯有净化圣棺才能切断震天尊的不死供能。",
+  "portraitImage": "necrotronus_gs_kabam",
+  "board": {
+    "dim": 8,
+    "theme": "primordial",
+    "todIndex": 5,
+    "arenaPool": [
+      "karnak",
+      "rust"
+    ],
+    "sceneryStyle": "auto",
+    "start": {
+      "x": 0,
+      "y": 3
+    }
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 3,
+      "type": "start",
+      "lab": "起点：骨墙长廊",
+      "links": [
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 1,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "type": "encounter",
+      "lab": "刀冢北廊·前哨：雷震",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": false,
+      "enemyLevel": 150,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_5_5_intro",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "type": "encounter",
+      "lab": "刀冢北廊·伏兵：狂飙",
+      "boss": "cyclonus_gs_uw06",
+      "isFinalBoss": false,
+      "enemyLevel": 152,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "type": "encounter",
+      "lab": "刀冢北廊·防线：音板",
+      "boss": "soundblaster_gs_mp13b",
+      "isFinalBoss": false,
+      "enemyLevel": 154,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_5_5_mid",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 4,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "type": "encounter",
+      "lab": "刀冢北廊·精锐：雷震",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": false,
+      "enemyLevel": 156,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "type": "encounter",
+      "lab": "刀冢北廊·死士：亡灵尊",
+      "boss": "necrotronus_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 158,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "type": "encounter",
+      "lab": "刀冢北廊·守将：狂飙",
+      "boss": "cyclonus_gs_uw06",
+      "isFinalBoss": false,
+      "enemyLevel": 160,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 0
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "魂火中道·前哨：亡灵尊",
+      "boss": "necrotronus_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 150,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "type": "encounter",
+      "lab": "魂火中道·伏兵：惊破天",
+      "boss": "galvatron_gs_voyager2016",
+      "isFinalBoss": false,
+      "enemyLevel": 152,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_5_5_lane",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "type": "encounter",
+      "lab": "魂火中道·防线：雷震",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": false,
+      "enemyLevel": 154,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 2
+        },
+        {
+          "x": 4,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "魂火中道·精锐：震荡波",
+      "boss": "shockwave_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 156,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 5,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "type": "encounter",
+      "lab": "魂火中道·死士：狂飙",
+      "boss": "cyclonus_gs_uw06",
+      "isFinalBoss": false,
+      "enemyLevel": 158,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "type": "encounter",
+      "lab": "魂火中道·守将：亡灵尊",
+      "boss": "necrotronus_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 160,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "type": "encounter",
+      "lab": "铁砧南廊·前哨：狂飙",
+      "boss": "cyclonus_gs_uw06",
+      "isFinalBoss": false,
+      "enemyLevel": 150,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "type": "encounter",
+      "lab": "铁砧南廊·伏兵：封锁",
+      "boss": "deadend_gs_deluxe2015",
+      "isFinalBoss": false,
+      "enemyLevel": 152,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "type": "encounter",
+      "lab": "铁砧南廊·防线：战士饿鲨",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 154,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "type": "encounter",
+      "lab": "铁砧南廊·精锐：雷震",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": false,
+      "enemyLevel": 156,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "type": "encounter",
+      "lab": "铁砧南廊·死士：铁头",
+      "boss": "tantrum_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 158,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "type": "encounter",
+      "lab": "铁砧南廊·守将：雷震",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": false,
+      "enemyLevel": 160,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "type": "encounter",
+      "lab": "亡灵暗室·前哨：电影威震天",
+      "boss": "megatron_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 150,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "type": "encounter",
+      "lab": "亡灵暗室·伏兵：碾碎器",
+      "boss": "grindor_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 152,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 3,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "type": "encounter",
+      "lab": "亡灵暗室·防线：碎骨魔",
+      "boss": "bonecrusher_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 154,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 6
+        },
+        {
+          "x": 4,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "type": "encounter",
+      "lab": "亡灵暗室·精锐：亡灵尊",
+      "boss": "necrotronus_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 156,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 6
+        },
+        {
+          "x": 5,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "type": "encounter",
+      "lab": "亡灵暗室·死士：雷震",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": false,
+      "enemyLevel": 158,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 6
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "type": "encounter",
+      "lab": "亡灵暗室·守将：惊破天",
+      "boss": "galvatron_gs_voyager2016",
+      "isFinalBoss": false,
+      "enemyLevel": 160,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 6
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "type": "encounter",
+      "lab": "圣棺核心：亡灵尊真身",
+      "boss": "necrotronus_gs_kabam",
+      "isFinalBoss": true,
+      "enemyLevel": 160,
+      "aiProfile": "Hardest",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_5_5_boss_pre",
+      "dialoguePE": "dlg_4_5_5_boss_post",
+      "links": [
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_5_5_intro": [
+      {
+        "inShadow": false,
+        "character": "necrotronus_gs_kabam",
+        "side": "right",
+        "style": "regular",
+        "line": "听见了吗？百万火种在圣棺里呼唤着终结……"
+      },
+      {
+        "inShadow": false,
+        "character": "rodimusprime_gs_mp09",
+        "side": "left",
+        "style": "shout",
+        "line": "我们不会让任何逝去的战士继续沦为你的傀儡！"
+      }
+    ],
+    "dlg_4_5_5_lane": [
+      {
+        "inShadow": false,
+        "character": "bludgeon_gs_rd20",
+        "side": "right",
+        "style": "regular",
+        "line": "金属狂风的剑锋，今日便为亡灵献祭！"
+      },
+      {
+        "inShadow": false,
+        "character": "drift_cin_aoe",
+        "side": "left",
+        "style": "regular",
+        "line": "你的邪术，正被真正的剑道所克制。"
+      }
+    ],
+    "dlg_4_5_5_mid": [
+      {
+        "inShadow": false,
+        "character": "cyclonus_gs_uw06",
+        "side": "right",
+        "style": "regular",
+        "line": "只要圣棺不毁，霸天虎的荣耀便永存！"
+      },
+      {
+        "inShadow": false,
+        "character": "ultramagnus_gs_leader",
+        "side": "left",
+        "style": "regular",
+        "line": "集中火力劈开圣棺锁链！"
+      }
+    ],
+    "dlg_4_5_5_boss_pre": [
+      {
+        "inShadow": false,
+        "character": "necrotronus_gs_kabam",
+        "side": "right",
+        "style": "shout",
+        "line": "死亡才是永恒的宁静。安息吧！"
+      },
+      {
+        "inShadow": false,
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "style": "shout",
+        "line": "火种的光芒，绝不会在黑暗中屈服！"
+      }
+    ],
+    "dlg_4_5_5_boss_post": [
+      {
+        "inShadow": true,
+        "character": "necrotronus_gs_kabam",
+        "side": "right",
+        "style": "regular",
+        "line": "圣棺……碎裂了……愿亡魂归于自由……"
+      },
+      {
+        "inShadow": false,
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "style": "regular",
+        "line": "亡灵潮消退了！前面只剩紫火堡垒中的惊破天！"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 12000,
+    "xpPerFight": 1510,
+    "oreTierMax": 5,
+    "sparkTier": 4,
+    "oreCount": 10,
+    "sparkCount": 4
+  }
+}

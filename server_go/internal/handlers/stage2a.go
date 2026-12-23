@@ -145,6 +145,9 @@ func (h *Stage1) HandleSellHero(w http.ResponseWriter, r *http.Request) {
 	var lastRes map[string]any
 	totalGained := 0
 	totalShards := 0
+	totalRefundGold := 0
+	refundOreCounts := map[string]int{}
+	shardByTok := map[string]int{}
 	deletedHeroes := make([]any, 0, len(bids))
 
 	for _, fodderBid := range bids {
@@ -179,18 +182,72 @@ func (h *Stage1) HandleSellHero(w http.ResponseWriter, r *http.Request) {
 				FodderRem:   fForge.Fxp,
 			})
 			lastRes = res
-			if g, ok := res["gained"].(int); ok {
+			if g, ok := res["gainedExp"].(int); ok {
 				totalGained += g
 			}
-			if sh, ok := res["shards"].(int); ok {
+			if sh, ok := res["shards"].(int); ok && sh > 0 {
 				totalShards += sh
+				tok := gamedata.ForgeShardToken(fStar)
+				if tok != "" {
+					shardByTok[tok] += sh
+				}
 			}
+		}
+		rg, rores := h.GD.ForgeRefund(fodderBid, fStar, fRank, fLevel, fProg.XP)
+		totalRefundGold += rg
+		for _, oid := range rores {
+			refundOreCounts[oid]++
 		}
 		deletedHeroes = append(deletedHeroes, map[string]any{"bid": fodderBid})
 	}
 
 	if len(bids) > 0 && !h.GD.IsMuseum {
 		h.Store.RemoveOwnedBots(h.GD.OwnedBots(h.Store), bids)
+	}
+
+	redeemers := make([]any, 0, len(shardByTok)+len(refundOreCounts)+1)
+	asyncExtras := []any{}
+	if !h.GD.IsMuseum {
+		if totalRefundGold > 0 {
+			newGold := h.Store.AddPlayerGold(false, totalRefundGold)
+			redeemers = append(redeemers, map[string]any{"t": "res", "n": "sc", "q": totalRefundGold})
+			asyncExtras = append(asyncExtras, map[string]any{
+				"component": "ResourcesManager",
+				"channel":   "",
+				"message":   "update",
+				"payload":   []any{map[string]any{"resource": "sc", "balance": newGold, "max": 999999999}},
+			})
+		}
+		if len(refundOreCounts) > 0 {
+			evos, wins := h.GD.CurrentEvoCounts(h.Store)
+			evoUpdates := map[string]any{}
+			for oid, q := range refundOreCounts {
+				evos[oid] += q
+				evoUpdates[oid] = evos[oid]
+				redeemers = append(redeemers, map[string]any{"t": "ebp", "n": oid, "q": q})
+			}
+			_ = h.Store.SaveEvoCounts(h.GD.EvoItemIDs, evos, wins)
+			asyncExtras = append(asyncExtras, map[string]any{
+				"component": "BCGManager",
+				"channel":   "",
+				"message":   "update",
+				"payload":   map[string]any{"updates": map[string]any{"evos": evoUpdates}},
+			})
+		}
+		if len(shardByTok) > 0 {
+			fragUpdates := []any{}
+			for tok, q := range shardByTok {
+				after := h.GD.AddFragmentCount(h.Store, tok, q)
+				redeemers = append(redeemers, map[string]any{"t": "gf", "n": tok, "q": q})
+				fragUpdates = append(fragUpdates, map[string]any{"token": tok, "count": after})
+			}
+			asyncExtras = append(asyncExtras, map[string]any{
+				"component": "GachaManager",
+				"channel":   "",
+				"message":   "update",
+				"payload":   map[string]any{"fragments": fragUpdates},
+			})
+		}
 	}
 
 	updatedHeroes := []any{}
@@ -218,11 +275,15 @@ func (h *Stage1) HandleSellHero(w http.ResponseWriter, r *http.Request) {
 			"payload":   updatePayload,
 		},
 	}
+	asyncMsgs = append(asyncMsgs, asyncExtras...)
 
 	result := map[string]any{
-		"redeemers": []any{},
-		"gained":    totalGained,
-		"shards":    totalShards,
+		"redeemers":      redeemers,
+		"gained":         totalGained,
+		"shards":         totalShards,
+		"shardBreakdown": shardByTok,
+		"refundGold":     totalRefundGold,
+		"refundOres":     refundOreCounts,
 		"updates": map[string]any{
 			"heroes": updatedHeroes,
 		},

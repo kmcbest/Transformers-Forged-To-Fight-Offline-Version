@@ -1,0 +1,749 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 4,
+  "chapterName": "第四章：原始狂澜",
+  "mission": 6,
+  "qid": "4.4.6",
+  "friendlyName": "钢铁兽王",
+  "description": "电影版威震天整合狂暴兽群与霸天虎重装亲卫，以终极钢铁暴君之姿拦在圣殿通道前。击败他即可夺得第三枚圣物信标！",
+  "portraitImage": "megatron_cin_rotf",
+  "board": {
+    "dim": 8,
+    "theme": "primordial",
+    "todIndex": 3,
+    "arenaPool": [
+      "karnak",
+      "chicago"
+    ],
+    "sceneryStyle": "auto",
+    "start": {
+      "x": 0,
+      "y": 3
+    }
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 3,
+      "type": "start",
+      "lab": "起点：铁王座谷口",
+      "links": [
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 1,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "type": "encounter",
+      "lab": "恐龙重装阵·前哨：钢锁",
+      "boss": "grimlock_gs_mp08",
+      "isFinalBoss": false,
+      "enemyLevel": 140,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_4_6_intro",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "type": "encounter",
+      "lab": "恐龙重装阵·伏兵：铁头",
+      "boss": "tantrum_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 142,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "type": "encounter",
+      "lab": "恐龙重装阵·防线：恐龙勇士",
+      "boss": "dinobot_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 144,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_4_6_mid",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 4,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "type": "encounter",
+      "lab": "恐龙重装阵·精锐：犀牛勇士",
+      "boss": "rhinox_gs_voyager2014",
+      "isFinalBoss": false,
+      "enemyLevel": 146,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "type": "encounter",
+      "lab": "恐龙重装阵·死士：擎天圣",
+      "boss": "optimusprimal_bw_mp32",
+      "isFinalBoss": false,
+      "enemyLevel": 148,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "type": "encounter",
+      "lab": "恐龙重装阵·守将：钢锁",
+      "boss": "grimlock_gs_mp08",
+      "isFinalBoss": false,
+      "enemyLevel": 150,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 0
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "原始兽潮·前哨：黄蜂勇士",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 140,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "type": "encounter",
+      "lab": "原始兽潮·伏兵：巨蝎勇士",
+      "boss": "scorponok_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 142,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_4_6_lane",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "type": "encounter",
+      "lab": "原始兽潮·防线：黄豹",
+      "boss": "cheetor_bw_transmetal",
+      "isFinalBoss": false,
+      "enemyLevel": 144,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 2
+        },
+        {
+          "x": 4,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "原始兽潮·精锐：反冲",
+      "boss": "kickback_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 146,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 5,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "type": "encounter",
+      "lab": "原始兽潮·死士：巨蝎勇士",
+      "boss": "scorponok_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 148,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "type": "encounter",
+      "lab": "原始兽潮·守将：黄蜂勇士",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 150,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "type": "encounter",
+      "lab": "特技死线·前哨：汽车大师",
+      "boss": "motormaster_gs_voyager2015",
+      "isFinalBoss": false,
+      "enemyLevel": 140,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "type": "encounter",
+      "lab": "特技死线·伏兵：封锁",
+      "boss": "deadend_gs_deluxe2015",
+      "isFinalBoss": false,
+      "enemyLevel": 142,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "type": "encounter",
+      "lab": "特技死线·防线：路障",
+      "boss": "barricade_cin_dotm",
+      "isFinalBoss": false,
+      "enemyLevel": 144,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "type": "encounter",
+      "lab": "特技死线·精锐：汽车大师",
+      "boss": "motormaster_gs_voyager2015",
+      "isFinalBoss": false,
+      "enemyLevel": 146,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "type": "encounter",
+      "lab": "特技死线·死士：封锁",
+      "boss": "deadend_gs_deluxe2015",
+      "isFinalBoss": false,
+      "enemyLevel": 148,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "type": "encounter",
+      "lab": "特技死线·守将：汽车大师",
+      "boss": "motormaster_gs_voyager2015",
+      "isFinalBoss": false,
+      "enemyLevel": 150,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "type": "encounter",
+      "lab": "黑雾暗径·前哨：碎骨魔",
+      "boss": "bonecrusher_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 140,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "type": "encounter",
+      "lab": "黑雾暗径·伏兵：路障",
+      "boss": "barricade_cin_dotm",
+      "isFinalBoss": false,
+      "enemyLevel": 142,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 3,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "type": "encounter",
+      "lab": "黑雾暗径·防线：碾碎器",
+      "boss": "grindor_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 144,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 6
+        },
+        {
+          "x": 4,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "type": "encounter",
+      "lab": "黑雾暗径·精锐：搅拌大师",
+      "boss": "mixmaster_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 146,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 6
+        },
+        {
+          "x": 5,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "type": "encounter",
+      "lab": "黑雾暗径·死士：雷震",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": false,
+      "enemyLevel": 148,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 6
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "type": "encounter",
+      "lab": "黑雾暗径·守将：碾碎器",
+      "boss": "grindor_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 150,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 6
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "type": "encounter",
+      "lab": "废铁王座：暴君威震天",
+      "boss": "megatron_cin_rotf",
+      "isFinalBoss": true,
+      "enemyLevel": 150,
+      "aiProfile": "Hardest",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_4_6_boss_pre",
+      "dialoguePE": "dlg_4_4_6_boss_post",
+      "links": [
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_4_6_intro": [
+      {
+        "inShadow": false,
+        "character": "megatron_cin_rotf",
+        "side": "right",
+        "style": "shout",
+        "line": "吸收了狂暴辐射后，我就是不可阻挡的暴君！"
+      },
+      {
+        "inShadow": false,
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "style": "shout",
+        "line": "你的野心早已把你拖入深渊，威震天！"
+      }
+    ],
+    "dlg_4_4_6_lane": [
+      {
+        "inShadow": false,
+        "character": "grindor_cin_rotf",
+        "side": "right",
+        "style": "regular",
+        "line": "别想靠近主人半步！"
+      },
+      {
+        "inShadow": false,
+        "character": "ironhide_cin_rotf",
+        "side": "left",
+        "style": "regular",
+        "line": "看好了，这次轮到我们把你们轰成渣！"
+      }
+    ],
+    "dlg_4_4_6_mid": [
+      {
+        "inShadow": false,
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "style": "regular",
+        "line": "兽潮已被压制，集中全部火力突破铁王座！"
+      },
+      {
+        "inShadow": false,
+        "character": "grimlock_gs_mp08",
+        "side": "left",
+        "style": "regular",
+        "line": "冲啊！"
+      }
+    ],
+    "dlg_4_4_6_boss_pre": [
+      {
+        "inShadow": false,
+        "character": "megatron_cin_rotf",
+        "side": "right",
+        "style": "shout",
+        "line": "今天，只有一个人能走出这座山谷——那就是我！"
+      },
+      {
+        "inShadow": false,
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "style": "shout",
+        "line": "为了地球与赛博坦，绝不退让！"
+      }
+    ],
+    "dlg_4_4_6_boss_post": [
+      {
+        "inShadow": true,
+        "character": "megatron_cin_rotf",
+        "side": "right",
+        "style": "regular",
+        "line": "不可能……等等，五面怪启动了最终清洗协议！"
+      },
+      {
+        "inShadow": false,
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "style": "regular",
+        "line": "第三枚信标到手！但五面怪的饿鲨骸骨舰正逼近防线！"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 10500,
+    "xpPerFight": 1360,
+    "oreTierMax": 5,
+    "sparkTier": 4,
+    "oreCount": 10,
+    "sparkCount": 4
+  }
+}

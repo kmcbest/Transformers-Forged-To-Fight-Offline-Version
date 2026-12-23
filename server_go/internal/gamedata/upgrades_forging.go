@@ -423,6 +423,55 @@ func forgeShards(isShark bool, star, rank, level, sig int) int {
 	return int(float64(tierMult)*inner + 0.5)
 }
 
+// ForgeInvestedTotals computes the total XP and Gold invested to bring a fodder bot
+// from R1 Lv1 up to (star, rank, level, xp) using the authoritative upgrade curves.
+func (e *Engine) ForgeInvestedTotals(star, rank, level, xp int) (totalXP int, totalGold int) {
+	s := clampInt(star, 1, 5)
+	rMax := clampInt(rank, 1, MaxRankForStar(s))
+	stKey := strconv.Itoa(s)
+	for r := 1; r <= rMax; r++ {
+		if r < rMax {
+			totalGold += e.RankUpGold(s, r)
+		}
+		arr := e.Curves.XP[stKey][strconv.Itoa(r)]
+		lim := 10 * r
+		if r == rMax {
+			lim = clampInt(level, 1, lim)
+		}
+		for lv := 1; lv < lim && lv < len(arr); lv++ {
+			totalXP += arr[lv]
+		}
+	}
+	totalXP += maxInt(0, xp)
+	// Generic ore feeding cost is ~1.053 gold per ISO.
+	totalGold += int(math.Round(float64(totalXP) * (20243.0 / 19225.0)))
+	return totalXP, totalGold
+}
+
+// ForgeRefund returns 1/3 of invested Gold and 1/3 of invested XP converted into
+// the fodder bot's class Ore-13 (minimum 1× T1 class ore). Sparks are never refunded.
+func (e *Engine) ForgeRefund(bid string, star, rank, level, xp int) (refundGold int, refundOres []string) {
+	totalXP, totalGold := e.ForgeInvestedTotals(star, rank, level, xp)
+	refundGold = maxInt(100, totalGold/3)
+	refundISO := totalXP / 3
+	klass := e.LookupRoster(bid).Klass
+	clsName := e.EvoClassName(klass)
+	for tier := 5; tier >= 1; tier-- {
+		val := oreISOValue(klass, tier)
+		if val <= 0 {
+			continue
+		}
+		for refundISO >= val && len(refundOres) < 20 {
+			refundOres = append(refundOres, "ore_"+clsName+"_t"+strconv.Itoa(tier))
+			refundISO -= val
+		}
+	}
+	if len(refundOres) == 0 {
+		refundOres = append(refundOres, "ore_"+clsName+"_t1")
+	}
+	return refundGold, refundOres
+}
+
 func (e *Engine) fodderInheritedExp(star, flvl, remain int) int {
 	if flvl <= 0 {
 		return maxInt(0, remain)

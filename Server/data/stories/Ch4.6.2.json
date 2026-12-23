@@ -1,0 +1,597 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 6,
+  "chapterName": "第六章：元祖终局·堕落之火",
+  "mission": 2,
+  "qid": "4.6.2",
+  "friendlyName": "领袖灯火",
+  "description": "补天士领衔第二重试炼，大黄蜂、阿尔茜与克劳莉娅协同考验联军的爆发与应变节奏。",
+  "portraitImage": "rodimusprime_gs_mp09",
+  "board": {
+    "dim": 8,
+    "theme": "quintessa",
+    "todIndex": 7,
+    "arenaPool": [
+      "hongkong",
+      "karnak"
+    ],
+    "sceneryStyle": "auto",
+    "start": {
+      "x": 0,
+      "y": 3
+    }
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 3,
+      "type": "start",
+      "lab": "起点：灯火石道",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "type": "encounter",
+      "lab": "疾风左路·前哨：G1大黄蜂",
+      "boss": "bumblebee_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 156,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_6_2_intro",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "疾风左路·伏兵：大黄蜂",
+      "boss": "bumblebee_cin_dotm",
+      "isFinalBoss": false,
+      "enemyLevel": 158,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "疾风左路·防线：热破",
+      "boss": "hotrod_cin_tlk",
+      "isFinalBoss": false,
+      "enemyLevel": 160,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_6_2_mid",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "type": "encounter",
+      "lab": "疾风左路·精锐：爵士",
+      "boss": "jazz_gs_twm05",
+      "isFinalBoss": false,
+      "enemyLevel": 162,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "疾风左路·死士：幻影",
+      "boss": "mirage_gs_deluxe2016",
+      "isFinalBoss": false,
+      "enemyLevel": 164,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "type": "encounter",
+      "lab": "疾风左路·守将：热破",
+      "boss": "hotrod_cin_tlk",
+      "isFinalBoss": false,
+      "enemyLevel": 166,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "type": "encounter",
+      "lab": "烈焰中路·前哨：补天士",
+      "boss": "rodimusprime_gs_mp09",
+      "isFinalBoss": false,
+      "enemyLevel": 156,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "烈焰中路·伏兵：跳崖者",
+      "boss": "cliffjumper_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 158,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_6_2_lane",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "烈焰中路·防线：录音机",
+      "boss": "blaster_gs_leader2016",
+      "isFinalBoss": false,
+      "enemyLevel": 160,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "type": "encounter",
+      "lab": "烈焰中路·精锐：横炮",
+      "boss": "sideswipe_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 162,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "type": "encounter",
+      "lab": "烈焰中路·死士：补天士",
+      "boss": "rodimusprime_gs_mp09",
+      "isFinalBoss": false,
+      "enemyLevel": 164,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "type": "encounter",
+      "lab": "烈焰中路·守将：热破",
+      "boss": "hotrod_cin_tlk",
+      "isFinalBoss": false,
+      "enemyLevel": 166,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "type": "encounter",
+      "lab": "精准右路·前哨：阿尔茜",
+      "boss": "arcee_gs_deluxe2014",
+      "isFinalBoss": false,
+      "enemyLevel": 156,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "type": "encounter",
+      "lab": "精准右路·伏兵：克劳莉娅",
+      "boss": "chromia_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 158,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "type": "encounter",
+      "lab": "精准右路·防线：救护车",
+      "boss": "ratchet_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 160,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "type": "encounter",
+      "lab": "精准右路·精锐：千斤顶",
+      "boss": "wheeljack_gs_mp20",
+      "isFinalBoss": false,
+      "enemyLevel": 162,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "type": "encounter",
+      "lab": "精准右路·死士：克劳莉娅",
+      "boss": "chromia_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 164,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "type": "encounter",
+      "lab": "精准右路·守将：阿尔茜",
+      "boss": "arcee_gs_deluxe2014",
+      "isFinalBoss": false,
+      "enemyLevel": 166,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "type": "encounter",
+      "lab": "圣火之台：补天士",
+      "boss": "rodimusprime_gs_mp09",
+      "isFinalBoss": true,
+      "enemyLevel": 166,
+      "aiProfile": "Hardest",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_6_2_boss_pre",
+      "dialoguePE": "dlg_4_6_2_boss_post",
+      "links": [
+        {
+          "x": 6,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_6_2_intro": [
+      {
+        "inShadow": false,
+        "character": "rodimusprime_gs_mp09",
+        "side": "right",
+        "style": "regular",
+        "line": "别光靠蛮力，领导模块需要勇气与冷静！"
+      },
+      {
+        "inShadow": false,
+        "character": "bumblebee_gs_kabam",
+        "side": "left",
+        "style": "regular",
+        "line": "那就看谁的能量节奏更精准吧！"
+      }
+    ],
+    "dlg_4_6_2_lane": [
+      {
+        "inShadow": false,
+        "character": "chromia_gs_kabam",
+        "side": "right",
+        "style": "regular",
+        "line": "未来的敌人可是堕落元祖，别留一丝破绽！"
+      },
+      {
+        "inShadow": false,
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "style": "regular",
+        "line": "有你们并肩，我们无所畏惧。"
+      }
+    ],
+    "dlg_4_6_2_mid": [
+      {
+        "inShadow": false,
+        "character": "arcee_gs_deluxe2014",
+        "side": "right",
+        "style": "regular",
+        "line": "闪避反击要干脆，再来一次！"
+      },
+      {
+        "inShadow": false,
+        "character": "drift_cin_aoe",
+        "side": "left",
+        "style": "regular",
+        "line": "领教了！"
+      }
+    ],
+    "dlg_4_6_2_boss_pre": [
+      {
+        "inShadow": false,
+        "character": "rodimusprime_gs_mp09",
+        "side": "right",
+        "style": "shout",
+        "line": "燃起全部火焰，接下这一战吧！"
+      },
+      {
+        "inShadow": false,
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "style": "shout",
+        "line": "来吧，年轻的领袖！"
+      }
+    ],
+    "dlg_4_6_2_boss_post": [
+      {
+        "inShadow": true,
+        "character": "rodimusprime_gs_mp09",
+        "side": "right",
+        "style": "regular",
+        "line": "漂亮！下一关便是苍穹与兽魂的联手考验。"
+      },
+      {
+        "inShadow": false,
+        "character": "jetfire_gs_leader2014",
+        "side": "left",
+        "style": "regular",
+        "line": "准备好了吗？我和擎天圣在圣坛风道等你们！"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 13200,
+    "xpPerFight": 1610,
+    "oreTierMax": 5,
+    "sparkTier": 4,
+    "oreCount": 10,
+    "sparkCount": 4
+  }
+}

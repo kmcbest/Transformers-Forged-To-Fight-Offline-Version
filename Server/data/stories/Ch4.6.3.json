@@ -1,0 +1,597 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 6,
+  "chapterName": "第六章：元祖终局·堕落之火",
+  "mission": 3,
+  "qid": "4.6.3",
+  "friendlyName": "苍穹与兽魂",
+  "description": "天火、风刃与巨无霸全员坐镇最后一重试炼。穿过羽翼与利爪的交织，联军正式踏入奇点敌阵！",
+  "portraitImage": "jetfire_gs_leader2014",
+  "board": {
+    "dim": 8,
+    "theme": "primordial",
+    "todIndex": 2,
+    "arenaPool": [
+      "hongkong",
+      "karnak"
+    ],
+    "sceneryStyle": "auto",
+    "start": {
+      "x": 0,
+      "y": 3
+    }
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 3,
+      "type": "start",
+      "lab": "起点：风道入口",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "type": "encounter",
+      "lab": "羽翼左路·前哨：天火",
+      "boss": "jetfire_gs_leader2014",
+      "isFinalBoss": false,
+      "enemyLevel": 158,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_6_3_intro",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "羽翼左路·伏兵：风刃",
+      "boss": "windblade_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 160,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "羽翼左路·防线：克劳莉娅",
+      "boss": "chromia_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 162,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_6_3_mid",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "type": "encounter",
+      "lab": "羽翼左路·精锐：阿尔茜",
+      "boss": "arcee_gs_deluxe2014",
+      "isFinalBoss": false,
+      "enemyLevel": 164,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "羽翼左路·死士：天火",
+      "boss": "jetfire_gs_leader2014",
+      "isFinalBoss": false,
+      "enemyLevel": 166,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "type": "encounter",
+      "lab": "羽翼左路·守将：风刃",
+      "boss": "windblade_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 168,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "type": "encounter",
+      "lab": "兽魂中路·前哨：擎天圣",
+      "boss": "optimusprimal_bw_mp32",
+      "isFinalBoss": false,
+      "enemyLevel": 158,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "兽魂中路·伏兵：犀牛勇士",
+      "boss": "rhinox_gs_voyager2014",
+      "isFinalBoss": false,
+      "enemyLevel": 160,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_6_3_lane",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "兽魂中路·防线：黄豹",
+      "boss": "cheetor_bw_transmetal",
+      "isFinalBoss": false,
+      "enemyLevel": 162,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "type": "encounter",
+      "lab": "兽魂中路·精锐：恐龙勇士",
+      "boss": "dinobot_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 164,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "type": "encounter",
+      "lab": "兽魂中路·死士：擎天圣",
+      "boss": "optimusprimal_bw_mp32",
+      "isFinalBoss": false,
+      "enemyLevel": 166,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "type": "encounter",
+      "lab": "兽魂中路·守将：犀牛勇士",
+      "boss": "rhinox_gs_voyager2014",
+      "isFinalBoss": false,
+      "enemyLevel": 168,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "type": "encounter",
+      "lab": "龙焰右路·前哨：钢锁",
+      "boss": "grimlock_gs_mp08",
+      "isFinalBoss": false,
+      "enemyLevel": 158,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "type": "encounter",
+      "lab": "龙焰右路·伏兵：恐龙勇士",
+      "boss": "dinobot_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 160,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "type": "encounter",
+      "lab": "龙焰右路·防线：漂移",
+      "boss": "drift_cin_aoe",
+      "isFinalBoss": false,
+      "enemyLevel": 162,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "type": "encounter",
+      "lab": "龙焰右路·精锐：G1铁皮",
+      "boss": "ironhide_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 164,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "type": "encounter",
+      "lab": "龙焰右路·死士：钢锁",
+      "boss": "grimlock_gs_mp08",
+      "isFinalBoss": false,
+      "enemyLevel": 166,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "type": "encounter",
+      "lab": "龙焰右路·守将：漂移",
+      "boss": "drift_cin_aoe",
+      "isFinalBoss": false,
+      "enemyLevel": 168,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "type": "encounter",
+      "lab": "苍穹圣台：天火",
+      "boss": "jetfire_gs_leader2014",
+      "isFinalBoss": true,
+      "enemyLevel": 168,
+      "aiProfile": "Hardest",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_6_3_boss_pre",
+      "dialoguePE": "dlg_4_6_3_boss_post",
+      "links": [
+        {
+          "x": 6,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_6_3_intro": [
+      {
+        "inShadow": false,
+        "character": "jetfire_gs_leader2014",
+        "side": "right",
+        "style": "regular",
+        "line": "空地协同是活下来的钥匙，让我们检验你们的配合！"
+      },
+      {
+        "inShadow": false,
+        "character": "optimusprimal_bw_mp32",
+        "side": "right",
+        "style": "regular",
+        "line": "全力上吧，别留后手！"
+      }
+    ],
+    "dlg_4_6_3_lane": [
+      {
+        "inShadow": false,
+        "character": "windblade_gs",
+        "side": "right",
+        "style": "regular",
+        "line": "读懂风的轨迹，才算学会了战斗的韵律。"
+      },
+      {
+        "inShadow": false,
+        "character": "prowl_gs_deluxe2016",
+        "side": "left",
+        "style": "regular",
+        "line": "明白，全队节奏已同步！"
+      }
+    ],
+    "dlg_4_6_3_mid": [
+      {
+        "inShadow": false,
+        "character": "grimlock_gs_mp08",
+        "side": "right",
+        "style": "regular",
+        "line": "钢锁只管打痛快，打赢就能去打坏蛋老大！"
+      },
+      {
+        "inShadow": false,
+        "character": "wheeljack_gs_mp20",
+        "side": "left",
+        "style": "regular",
+        "line": "说得好，大家加把劲！"
+      }
+    ],
+    "dlg_4_6_3_boss_pre": [
+      {
+        "inShadow": false,
+        "character": "jetfire_gs_leader2014",
+        "side": "right",
+        "style": "shout",
+        "line": "突破我的苍穹防线，去结束这场战争吧！"
+      },
+      {
+        "inShadow": false,
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "style": "shout",
+        "line": "多谢各位的试炼！"
+      }
+    ],
+    "dlg_4_6_3_boss_post": [
+      {
+        "inShadow": true,
+        "character": "jetfire_gs_leader2014",
+        "side": "right",
+        "style": "regular",
+        "line": "出色！往后便是真正毫无留情的死敌了。"
+      },
+      {
+        "inShadow": false,
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "style": "regular",
+        "line": "奇点前廊警报拉响——两位威震天已并肩拦在门前！"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 13600,
+    "xpPerFight": 1640,
+    "oreTierMax": 5,
+    "sparkTier": 4,
+    "oreCount": 10,
+    "sparkCount": 4
+  }
+}

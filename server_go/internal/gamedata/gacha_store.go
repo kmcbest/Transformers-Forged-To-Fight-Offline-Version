@@ -497,6 +497,14 @@ func dupeChips(star int) int {
 	}
 }
 
+// ForgeShardToken returns the higher-star crystal fragment token granted when forging a fodder bot.
+func ForgeShardToken(star int) string {
+	if star == 1 {
+		return "crystal_2star_bot"
+	}
+	return dupeShardToken(star)
+}
+
 func dupeShardToken(star int) string {
 	switch {
 	case star == 2:
@@ -803,6 +811,10 @@ func (e *Engine) GameStoreData() map[string]any {
 		{"n": "repair_kit", "t": "修复套件", "d": "为一名机器人恢复 30% 生命值。", "i": "redeemers/icon_Repair_T2", "r": []map[string]any{{"t": "hth", "q": 30}}, "use_pve": true},
 		{"n": "team_repair_kit", "t": "小队修复套件", "d": "为全队机器人恢复 20% 生命值。", "i": "redeemers/icon_RepairGroup_T2", "r": []map[string]any{{"t": "hth", "q": 20}}, "use_pve": true},
 		{"n": "revive_kit", "t": "复活套件", "d": "以 50% 生命值复活一名被击倒的机器人。", "i": "redeemers/icon_Revive_T2", "r": []map[string]any{{"t": "rvv", "q": 50}}, "use_pve": true},
+		{"n": "generic_awaken_3s", "t": "3星通用觉醒程序", "d": "使一名未觉醒的 3 星机器人觉醒并开启 1 级招牌能力。", "i": "redeemers/icon_awaken_generic", "r": []map[string]any{{"t": "awk", "q": 1}}},
+		{"n": "generic_awaken_4s", "t": "4星通用觉醒程序", "d": "使一名未觉醒的 4 星机器人觉醒并开启 1 级招牌能力。", "i": "redeemers/icon_awaken_generic", "r": []map[string]any{{"t": "awk", "q": 1}}},
+		{"n": "generic_sig_3s", "t": "3星通用招牌升级程序", "d": "使一名已觉醒的 3 星机器人招牌等级 +1。", "i": "redeemers/icon_signature_generic", "r": []map[string]any{{"t": "sig", "q": 1}}},
+		{"n": "generic_sig_4s", "t": "4星通用招牌升级程序", "d": "使一名已觉醒的 4 星机器人招牌等级 +1。", "i": "redeemers/icon_signature_generic", "r": []map[string]any{{"t": "sig", "q": 1}}},
 		{"n": "generic_bot_chip", "t": "机器人货币", "d": "开启重复机器人水晶获得，可用于兑换精选机器人。", "i": "redeemers/generic_bot_chip", "r": []map[string]any{{"t": "res", "n": "generic_bot_chip", "q": 1}}},
 	}
 	items := map[string]any{"consumable": cons}
@@ -840,6 +852,10 @@ func (e *Engine) InventoryJSON(st *store.Store) map[string]any {
 		"repair_kit":                    st.InventoryCount("repair_kit"),
 		"team_repair_kit":               st.InventoryCount("team_repair_kit"),
 		"revive_kit":                    st.InventoryCount("revive_kit"),
+		"generic_awaken_3s":             st.InventoryCount("generic_awaken_3s"),
+		"generic_awaken_4s":             st.InventoryCount("generic_awaken_4s"),
+		"generic_sig_3s":                st.InventoryCount("generic_sig_3s"),
+		"generic_sig_4s":                st.InventoryCount("generic_sig_4s"),
 		"generic_bot_chip":              st.PvPCur(e.IsMuseum),
 		"alliance_join_entitlement":     unlocked,
 		"alliance_creation_entitlement": unlocked,
@@ -924,10 +940,91 @@ func (e *Engine) QuestTeamDataEnvelope(st *store.Store, qid string) map[string]a
 	return out
 }
 
+func isProgramItem(name string) bool {
+	switch name {
+	case "generic_awaken_3s", "generic_awaken_4s", "generic_sig_3s", "generic_sig_4s":
+		return true
+	default:
+		return false
+	}
+}
+
+func (e *Engine) useHeroProgram(st *store.Store, item, bid string, qty int) map[string]any {
+	if bid == "" || qty <= 0 || !containsStr(e.OwnedBots(st), bid) {
+		return map[string]any{"error": "invalid", "result": nil}
+	}
+	if st.InventoryCount(item) < qty {
+		return map[string]any{"error": "nsf", "result": nil}
+	}
+	entry := e.LookupRoster(bid)
+	wantStar := 3
+	if strings.HasSuffix(item, "_4s") {
+		wantStar = 4
+	}
+	if entry.Star != wantStar {
+		return map[string]any{"error": "wrong_star", "result": nil}
+	}
+	allProg := st.LoadAllHeroProgress()
+	prog, ok := allProg[bid]
+	if !ok {
+		prog = store.HeroProgress{Rank: 1, Level: 1, XP: 0, SigLvl: 0}
+	}
+	eff := "awk"
+	used := qty
+	if strings.HasPrefix(item, "generic_awaken_") {
+		if prog.SigLvl > 0 || qty != 1 {
+			return map[string]any{"error": "already_awakened", "result": nil}
+		}
+		prog.SigLvl = 1
+		used = 1
+	} else {
+		eff = "sig"
+		if prog.SigLvl <= 0 || prog.SigLvl >= 100 {
+			return map[string]any{"error": "not_awakened_or_max", "result": nil}
+		}
+		room := 100 - prog.SigLvl
+		if used > room {
+			used = room
+		}
+		prog.SigLvl += used
+	}
+	_ = st.UpdateInventoryCount(item, -used)
+	_ = st.SaveHeroProgress(bid, prog.Rank, prog.Level, prog.XP, prog.SigLvl)
+	allProg = st.LoadAllHeroProgress()
+	uh := e.BuildHeroEntryWithForge(st, bid, allProg)
+	e.AttachUIProfile(uh)
+	return map[string]any{
+		"error": nil,
+		"result": map[string]any{
+			"redeemers": []map[string]any{{"t": eff, "q": used}},
+			"sig_lvl":   prog.SigLvl,
+			"updates":   map[string]any{"heroes": []map[string]any{uh}},
+		},
+		"async": []map[string]any{
+			{
+				"component": "InventoryManager",
+				"channel":   "",
+				"message":   "update",
+				"payload":   []map[string]any{{"item": item, "quantity": st.InventoryCount(item)}},
+			},
+			{
+				"component": "BCGManager",
+				"channel":   "",
+				"message":   "heroes-updated",
+				"payload":   map[string]any{"result": map[string]any{"updates": map[string]any{"heroes": []map[string]any{uh}}, "deletes": map[string]any{}}},
+			},
+		},
+	}
+}
+
 func (e *Engine) UseGameStore(st *store.Store, itemNames []string, bid string, questUse bool) map[string]any {
 	qty := len(itemNames)
 	if qty <= 0 || qty > 999 {
 		return map[string]any{"error": "invalid", "result": nil}
+	}
+	rawItem := strings.TrimSpace(itemNames[0])
+	if isProgramItem(rawItem) {
+		return e.useHeroProgram(st, rawItem, bid, qty)
 	}
 	item := normalizeConsumableName(itemNames[0])
 	if item == "" {

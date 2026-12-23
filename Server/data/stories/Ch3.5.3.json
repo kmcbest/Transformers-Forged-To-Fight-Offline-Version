@@ -1,0 +1,597 @@
+{
+  "act": 2,
+  "actName": "ACT 2",
+  "chapter": 5,
+  "chapterName": "第五章：天空霸权·寻觅者集结",
+  "mission": 3,
+  "qid": "3.5.3",
+  "friendlyName": "滑流的航道",
+  "description": "夺回高空航道的最后一战！新任寻觅者统帅滑流整合四天王摆下三路绝杀阵，唯有正面击败她才能打开通往空间门的海沟通道。",
+  "portraitImage": "slipstream_gs",
+  "board": {
+    "dim": 8,
+    "theme": "unicron",
+    "todIndex": 7,
+    "arenaPool": [
+      "hongkong",
+      "karnak"
+    ],
+    "sceneryStyle": "auto",
+    "start": {
+      "x": 0,
+      "y": 3
+    }
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 3,
+      "type": "start",
+      "lab": "起点：雾锁机库",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "type": "encounter",
+      "lab": "尖头伏击带·前哨：冲锋",
+      "boss": "ramjet_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 83,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "dlg_3_5_3_intro",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "尖头伏击带·伏兵：挽歌",
+      "boss": "dirge_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 85,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "尖头伏击带·防线：闹翻天",
+      "boss": "skywarp_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 87,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "dlg_3_5_3_mid",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "type": "encounter",
+      "lab": "尖头伏击带·精锐：惊天雷",
+      "boss": "thundercracker_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 89,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "尖头伏击带·死士：滑流",
+      "boss": "slipstream_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 91,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "type": "encounter",
+      "lab": "尖头伏击带·守将：挽歌",
+      "boss": "dirge_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 93,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "type": "encounter",
+      "lab": "主航道·前哨：挽歌",
+      "boss": "dirge_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 83,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "主航道·伏兵：闹翻天",
+      "boss": "skywarp_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 85,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "dlg_3_5_3_lane",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "主航道·防线：滑流",
+      "boss": "slipstream_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 87,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "type": "encounter",
+      "lab": "主航道·精锐：冲锋",
+      "boss": "ramjet_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 89,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "type": "encounter",
+      "lab": "主航道·死士：惊天雷",
+      "boss": "thundercracker_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 91,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "type": "encounter",
+      "lab": "主航道·守将：闹翻天",
+      "boss": "skywarp_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 93,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "type": "encounter",
+      "lab": "幽影侧翼·前哨：惊天雷",
+      "boss": "thundercracker_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 83,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "type": "encounter",
+      "lab": "幽影侧翼·伏兵：冲锋",
+      "boss": "ramjet_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 85,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "type": "encounter",
+      "lab": "幽影侧翼·防线：挽歌",
+      "boss": "dirge_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 87,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "type": "encounter",
+      "lab": "幽影侧翼·精锐：闹翻天",
+      "boss": "skywarp_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 89,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "type": "encounter",
+      "lab": "幽影侧翼·死士：滑流",
+      "boss": "slipstream_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 91,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "type": "encounter",
+      "lab": "幽影侧翼·守将：冲锋",
+      "boss": "ramjet_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 93,
+      "aiProfile": "Hard",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "type": "encounter",
+      "lab": "航道终点：寻觅者统帅滑流",
+      "boss": "slipstream_gs",
+      "isFinalBoss": true,
+      "enemyLevel": 93,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "dlg_3_5_3_boss_pre",
+      "dialoguePE": "dlg_3_5_3_boss_post",
+      "links": [
+        {
+          "x": 6,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_3_5_3_intro": [
+      {
+        "inShadow": false,
+        "character": "slipstream_gs",
+        "side": "right",
+        "style": "regular",
+        "line": "红蜘蛛蠢死了，但现在的寻觅者归我指挥。"
+      },
+      {
+        "inShadow": false,
+        "character": "windblade_gs",
+        "side": "left",
+        "style": "regular",
+        "line": "我们不是来争夺天空的，滑流，我们需要穿过空间门！"
+      }
+    ],
+    "dlg_3_5_3_lane": [
+      {
+        "inShadow": false,
+        "character": "skywarp_gs_leader2015",
+        "side": "right",
+        "style": "regular",
+        "line": "想过主航道？没门！"
+      },
+      {
+        "inShadow": false,
+        "character": "prowl_gs_deluxe2016",
+        "side": "left",
+        "style": "regular",
+        "line": "别被他的瞬移打乱节奏，稳步推进！"
+      }
+    ],
+    "dlg_3_5_3_mid": [
+      {
+        "inShadow": false,
+        "character": "slipstream_gs",
+        "side": "right",
+        "style": "regular",
+        "line": "能打到这里确实有两下子，可惜航道绝不让步！"
+      },
+      {
+        "inShadow": false,
+        "character": "jetfire_gs_leader2014",
+        "side": "left",
+        "style": "regular",
+        "line": "制空权必须拿下，全军突破！"
+      }
+    ],
+    "dlg_3_5_3_boss_pre": [
+      {
+        "inShadow": false,
+        "character": "slipstream_gs",
+        "side": "right",
+        "style": "shout",
+        "line": "让我亲自检验你们的成色吧！"
+      },
+      {
+        "inShadow": false,
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "style": "shout",
+        "line": "那就堂堂正正决一胜负！"
+      }
+    ],
+    "dlg_3_5_3_boss_post": [
+      {
+        "inShadow": true,
+        "character": "slipstream_gs",
+        "side": "right",
+        "style": "regular",
+        "line": "哼……航道归你们了。门前的饿鲨可不会讲规矩。"
+      },
+      {
+        "inShadow": false,
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "style": "regular",
+        "line": "天空航道清空！海沟里亮起了密密麻麻的鲨鱼眼！"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 5200,
+    "xpPerFight": 490,
+    "oreTierMax": 5,
+    "sparkTier": 3,
+    "oreCount": 6,
+    "sparkCount": 2
+  }
+}

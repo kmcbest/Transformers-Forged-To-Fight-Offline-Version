@@ -1,0 +1,749 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 5,
+  "chapterName": "第五章：五面怪的清算",
+  "mission": 4,
+  "qid": "4.5.4",
+  "friendlyName": "苍穹风暴",
+  "description": "滑流整合全员寻觅者精锐再次席卷天域。冲锋、挽歌、闹翻天与惊天雷四路合围，这将是苍穹之上的终极空战！",
+  "portraitImage": "slipstream_gs",
+  "board": {
+    "dim": 8,
+    "theme": "unicron",
+    "todIndex": 7,
+    "arenaPool": [
+      "hongkong",
+      "chicago"
+    ],
+    "sceneryStyle": "auto",
+    "start": {
+      "x": 0,
+      "y": 3
+    }
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 3,
+      "type": "start",
+      "lab": "起点：云海跳板",
+      "links": [
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 1,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "type": "encounter",
+      "lab": "冲锋重翼·前哨：冲锋",
+      "boss": "ramjet_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 148,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_5_4_intro",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "type": "encounter",
+      "lab": "冲锋重翼·伏兵：挽歌",
+      "boss": "dirge_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 150,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "type": "encounter",
+      "lab": "冲锋重翼·防线：闹翻天",
+      "boss": "skywarp_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 152,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_5_4_mid",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 4,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "type": "encounter",
+      "lab": "冲锋重翼·精锐：滑流",
+      "boss": "slipstream_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 154,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "type": "encounter",
+      "lab": "冲锋重翼·死士：冲锋",
+      "boss": "ramjet_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 156,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "type": "encounter",
+      "lab": "冲锋重翼·守将：惊天雷",
+      "boss": "thundercracker_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 158,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 0
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "雷暴中道·前哨：惊天雷",
+      "boss": "thundercracker_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 148,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "type": "encounter",
+      "lab": "雷暴中道·伏兵：滑流",
+      "boss": "slipstream_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 150,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_5_4_lane",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "type": "encounter",
+      "lab": "雷暴中道·防线：冲锋",
+      "boss": "ramjet_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 152,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 2
+        },
+        {
+          "x": 4,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "雷暴中道·精锐：惊天雷",
+      "boss": "thundercracker_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 154,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 5,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "type": "encounter",
+      "lab": "雷暴中道·死士：挽歌",
+      "boss": "dirge_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 156,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "type": "encounter",
+      "lab": "雷暴中道·守将：滑流",
+      "boss": "slipstream_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 158,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "type": "encounter",
+      "lab": "挽歌恐惧线·前哨：挽歌",
+      "boss": "dirge_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 148,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "type": "encounter",
+      "lab": "挽歌恐惧线·伏兵：冲锋",
+      "boss": "ramjet_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 150,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "type": "encounter",
+      "lab": "挽歌恐惧线·防线：挽歌",
+      "boss": "dirge_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 152,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "type": "encounter",
+      "lab": "挽歌恐惧线·精锐：闹翻天",
+      "boss": "skywarp_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 154,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "type": "encounter",
+      "lab": "挽歌恐惧线·死士：冲锋",
+      "boss": "ramjet_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 156,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "type": "encounter",
+      "lab": "挽歌恐惧线·守将：挽歌",
+      "boss": "dirge_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 158,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "type": "encounter",
+      "lab": "瞬移截击路·前哨：闹翻天",
+      "boss": "skywarp_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 148,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "type": "encounter",
+      "lab": "瞬移截击路·伏兵：滑流",
+      "boss": "slipstream_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 150,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 3,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "type": "encounter",
+      "lab": "瞬移截击路·防线：惊天雷",
+      "boss": "thundercracker_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 152,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 6
+        },
+        {
+          "x": 4,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "type": "encounter",
+      "lab": "瞬移截击路·精锐：闹翻天",
+      "boss": "skywarp_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 154,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 6
+        },
+        {
+          "x": 5,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "type": "encounter",
+      "lab": "瞬移截击路·死士：挽歌",
+      "boss": "dirge_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 156,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 6
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "type": "encounter",
+      "lab": "瞬移截击路·守将：闹翻天",
+      "boss": "skywarp_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 158,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 6
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "type": "encounter",
+      "lab": "穹顶之巅：巅峰滑流",
+      "boss": "slipstream_gs",
+      "isFinalBoss": true,
+      "enemyLevel": 158,
+      "aiProfile": "Hardest",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_5_4_boss_pre",
+      "dialoguePE": "dlg_4_5_4_boss_post",
+      "links": [
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_5_4_intro": [
+      {
+        "inShadow": false,
+        "character": "slipstream_gs",
+        "side": "right",
+        "style": "shout",
+        "line": "这次我绝不会再犯错！寻觅者，全军压制！"
+      },
+      {
+        "inShadow": false,
+        "character": "windblade_gs",
+        "side": "left",
+        "style": "shout",
+        "line": "那就彻底决出谁才是天空的主人！"
+      }
+    ],
+    "dlg_4_5_4_lane": [
+      {
+        "inShadow": false,
+        "character": "thundercracker_gs_leader2015",
+        "side": "right",
+        "style": "regular",
+        "line": "音爆墙已成形，飞不过来的！"
+      },
+      {
+        "inShadow": false,
+        "character": "jetfire_gs_leader2014",
+        "side": "left",
+        "style": "regular",
+        "line": "突破云层，把天空还给自由！"
+      }
+    ],
+    "dlg_4_5_4_mid": [
+      {
+        "inShadow": false,
+        "character": "skywarp_gs_leader2015",
+        "side": "right",
+        "style": "regular",
+        "line": "别盯着正面看，背后小心咯！"
+      },
+      {
+        "inShadow": false,
+        "character": "chromia_gs_kabam",
+        "side": "left",
+        "style": "regular",
+        "line": "保持规避节奏，趁散热间隙推进！"
+      }
+    ],
+    "dlg_4_5_4_boss_pre": [
+      {
+        "inShadow": false,
+        "character": "slipstream_gs",
+        "side": "right",
+        "style": "shout",
+        "line": "整片苍穹都将见证我的胜利！"
+      },
+      {
+        "inShadow": false,
+        "character": "windblade_gs",
+        "side": "left",
+        "style": "shout",
+        "line": "来吧滑流！"
+      }
+    ],
+    "dlg_4_5_4_boss_post": [
+      {
+        "inShadow": true,
+        "character": "slipstream_gs",
+        "side": "right",
+        "style": "regular",
+        "line": "……你们赢了。前面就是亡灵尊的骸骨圣棺。"
+      },
+      {
+        "inShadow": false,
+        "character": "arcee_gs_deluxe2014",
+        "side": "left",
+        "style": "regular",
+        "line": "高空清空，亡灵尊的暗紫火种正在前方翻涌！"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 11600,
+    "xpPerFight": 1480,
+    "oreTierMax": 5,
+    "sparkTier": 4,
+    "oreCount": 10,
+    "sparkCount": 4
+  }
+}

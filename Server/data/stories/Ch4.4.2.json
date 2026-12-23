@@ -1,0 +1,445 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 4,
+  "chapterName": "第四章：原始狂澜",
+  "mission": 2,
+  "qid": "4.4.2",
+  "friendlyName": "毒蝎猎场",
+  "description": "巨蝎勇士把峡谷改造成致命毒液陷阱，连黄豹与恐龙勇士也被辐射扰乱心智。唯有击倒巨蝎才能净化这片猎场。",
+  "portraitImage": "scorponok_bw_kabam",
+  "board": {
+    "dim": 8,
+    "theme": "quintessa",
+    "todIndex": 3,
+    "arenaPool": [
+      "mine",
+      "rust"
+    ],
+    "sceneryStyle": "auto",
+    "start": {
+      "x": 0,
+      "y": 3
+    }
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 3,
+      "type": "start",
+      "lab": "起点：峡谷隘口",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "type": "encounter",
+      "lab": "毒针左道·前哨：巨蝎勇士",
+      "boss": "scorponok_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 132,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_4_2_intro",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "毒针左道·伏兵：恐龙勇士",
+      "boss": "dinobot_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 134,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "毒针左道·防线：黄蜂勇士",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 136,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_4_2_mid",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "type": "encounter",
+      "lab": "毒针左道·精锐：黄豹",
+      "boss": "cheetor_bw_transmetal",
+      "isFinalBoss": false,
+      "enemyLevel": 138,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "毒针左道·死士：巨蝎勇士",
+      "boss": "scorponok_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 140,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "type": "encounter",
+      "lab": "毒针左道·守将：恐龙勇士",
+      "boss": "dinobot_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 142,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "type": "encounter",
+      "lab": "蝎尾右廊·前哨：黄豹",
+      "boss": "cheetor_bw_transmetal",
+      "isFinalBoss": false,
+      "enemyLevel": 132,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "type": "encounter",
+      "lab": "蝎尾右廊·伏兵：巨蝎勇士",
+      "boss": "scorponok_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 134,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_4_2_lane",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "type": "encounter",
+      "lab": "蝎尾右廊·防线：反冲",
+      "boss": "kickback_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 136,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "type": "encounter",
+      "lab": "蝎尾右廊·精锐：黄蜂勇士",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 138,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "type": "encounter",
+      "lab": "蝎尾右廊·死士：犀牛勇士",
+      "boss": "rhinox_gs_voyager2014",
+      "isFinalBoss": false,
+      "enemyLevel": 140,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "type": "encounter",
+      "lab": "蝎尾右廊·守将：巨蝎勇士",
+      "boss": "scorponok_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 142,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "type": "encounter",
+      "lab": "猎场核心：巨蝎勇士",
+      "boss": "scorponok_bw_kabam",
+      "isFinalBoss": true,
+      "enemyLevel": 142,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_4_2_boss_pre",
+      "dialoguePE": "dlg_4_4_2_boss_post",
+      "links": [
+        {
+          "x": 6,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_4_2_intro": [
+      {
+        "inShadow": false,
+        "character": "scorponok_bw_kabam",
+        "side": "right",
+        "style": "regular",
+        "line": "毒刺已上膛，让这些金属罐头尝尝我的狠辣！"
+      },
+      {
+        "inShadow": false,
+        "character": "rhinox_gs_voyager2014",
+        "side": "left",
+        "style": "regular",
+        "line": "注意躲避远程毒弹，别让中毒叠起来！"
+      }
+    ],
+    "dlg_4_4_2_lane": [
+      {
+        "inShadow": false,
+        "character": "dinobot_bw_kabam",
+        "side": "right",
+        "style": "regular",
+        "line": "荣耀不允许我退缩——拔刃吧！"
+      },
+      {
+        "inShadow": false,
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "style": "regular",
+        "line": "恐龙勇士被控制了，先制伏他再净化！"
+      }
+    ],
+    "dlg_4_4_2_mid": [
+      {
+        "inShadow": false,
+        "character": "cheetor_bw_transmetal",
+        "side": "left",
+        "style": "regular",
+        "line": "解毒脉冲准备好了，就等你们放倒巨蝎！"
+      },
+      {
+        "inShadow": false,
+        "character": "ratchet_gs_kabam",
+        "side": "left",
+        "style": "regular",
+        "line": "保持距离节奏，不要急着硬换血！"
+      }
+    ],
+    "dlg_4_4_2_boss_pre": [
+      {
+        "inShadow": false,
+        "character": "scorponok_bw_kabam",
+        "side": "right",
+        "style": "shout",
+        "line": "威震天大人会赏赐我拿下你们的人头！"
+      },
+      {
+        "inShadow": false,
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "style": "shout",
+        "line": "野兽战争的恩怨，由我们亲自了结！"
+      }
+    ],
+    "dlg_4_4_2_boss_post": [
+      {
+        "inShadow": true,
+        "character": "scorponok_bw_kabam",
+        "side": "right",
+        "style": "regular",
+        "line": "可恶……毒囊破了……"
+      },
+      {
+        "inShadow": false,
+        "character": "dinobot_bw_kabam",
+        "side": "left",
+        "style": "regular",
+        "line": "清醒过来了……不好，机器恐龙之王正在前方暴走！"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 9600,
+    "xpPerFight": 1230,
+    "oreTierMax": 5,
+    "sparkTier": 4,
+    "oreCount": 10,
+    "sparkCount": 4
+  }
+}

@@ -206,6 +206,105 @@
         ]
       }
     },
+    "3.4.1": {
+      "theme": "quintessa",
+      "todIndex": 2,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "rust",
+          "mine"
+        ]
+      }
+    },
+    "3.4.2": {
+      "theme": "ruinedcity",
+      "todIndex": 1,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "chicago",
+          "rust"
+        ]
+      }
+    },
+    "3.4.3": {
+      "theme": "primordial",
+      "todIndex": 4,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "chicago"
+        ]
+      }
+    },
+    "3.5.1": {
+      "theme": "unicron",
+      "todIndex": 2,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "hongkong",
+          "chicago"
+        ]
+      }
+    },
+    "3.5.2": {
+      "theme": "quintessa",
+      "todIndex": 6,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "hongkong",
+          "rust"
+        ]
+      }
+    },
+    "3.5.3": {
+      "theme": "unicron",
+      "todIndex": 7,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "hongkong",
+          "karnak"
+        ]
+      }
+    },
+    "3.6.1": {
+      "theme": "quintessa",
+      "todIndex": 4,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "mine",
+          "rust"
+        ]
+      }
+    },
+    "3.6.2": {
+      "theme": "ruinedcity",
+      "todIndex": 2,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "chicago",
+          "karnak"
+        ]
+      }
+    },
+    "3.6.3": {
+      "theme": "primordial",
+      "todIndex": 5,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "hongkong"
+        ]
+      }
+    },
     "4.1.1": {
       "theme": "ruinedcity",
       "todIndex": 1,
@@ -328,6 +427,270 @@
       }
     },
     "4.2.6": {
+      "theme": "primordial",
+      "todIndex": 3,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "hongkong"
+        ]
+      }
+    },
+    "4.3.1": {
+      "theme": "unicron",
+      "todIndex": 3,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "chicago",
+          "rust"
+        ]
+      }
+    },
+    "4.3.2": {
+      "theme": "ruinedcity",
+      "todIndex": 0,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "chicago",
+          "hongkong"
+        ]
+      }
+    },
+    "4.3.3": {
+      "theme": "quintessa",
+      "todIndex": 7,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "mine",
+          "hongkong"
+        ]
+      }
+    },
+    "4.3.4": {
+      "theme": "unicron",
+      "todIndex": 4,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "chicago"
+        ]
+      }
+    },
+    "4.3.5": {
+      "theme": "primordial",
+      "todIndex": 2,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "rust"
+        ]
+      }
+    },
+    "4.3.6": {
+      "theme": "unicron",
+      "todIndex": 6,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "hongkong"
+        ]
+      }
+    },
+    "4.4.1": {
+      "theme": "primordial",
+      "todIndex": 1,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "mine"
+        ]
+      }
+    },
+    "4.4.2": {
+      "theme": "quintessa",
+      "todIndex": 3,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "mine",
+          "rust"
+        ]
+      }
+    },
+    "4.4.3": {
+      "theme": "primordial",
+      "todIndex": 2,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "chicago"
+        ]
+      }
+    },
+    "4.4.4": {
+      "theme": "quintessa",
+      "todIndex": 5,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "rust",
+          "chicago"
+        ]
+      }
+    },
+    "4.4.5": {
+      "theme": "primordial",
+      "todIndex": 1,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "mine"
+        ]
+      }
+    },
+    "4.4.6": {
+      "theme": "primordial",
+      "todIndex": 3,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "chicago"
+        ]
+      }
+    },
+    "4.5.1": {
+      "theme": "ruinedcity",
+      "todIndex": 1,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "chicago",
+          "mine"
+        ]
+      }
+    },
+    "4.5.2": {
+      "theme": "quintessa",
+      "todIndex": 3,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "rust",
+          "mine"
+        ]
+      }
+    },
+    "4.5.3": {
+      "theme": "unicron",
+      "todIndex": 5,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "hongkong",
+          "mine"
+        ]
+      }
+    },
+    "4.5.4": {
+      "theme": "unicron",
+      "todIndex": 7,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "hongkong",
+          "chicago"
+        ]
+      }
+    },
+    "4.5.5": {
+      "theme": "primordial",
+      "todIndex": 5,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "rust"
+        ]
+      }
+    },
+    "4.5.6": {
+      "theme": "unicron",
+      "todIndex": 2,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "hongkong"
+        ]
+      }
+    },
+    "4.6.1": {
+      "theme": "primordial",
+      "todIndex": 0,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "chicago"
+        ]
+      }
+    },
+    "4.6.2": {
+      "theme": "quintessa",
+      "todIndex": 7,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "hongkong",
+          "karnak"
+        ]
+      }
+    },
+    "4.6.3": {
+      "theme": "primordial",
+      "todIndex": 2,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "hongkong",
+          "karnak"
+        ]
+      }
+    },
+    "4.6.4": {
+      "theme": "unicron",
+      "todIndex": 3,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "rust"
+        ]
+      }
+    },
+    "4.6.5": {
+      "theme": "primordial",
+      "todIndex": 5,
+      "arena": {
+        "vary": true,
+        "pool": [
+          "karnak",
+          "hongkong"
+        ]
+      }
+    },
+    "4.6.6": {
       "theme": "primordial",
       "todIndex": 3,
       "arena": {

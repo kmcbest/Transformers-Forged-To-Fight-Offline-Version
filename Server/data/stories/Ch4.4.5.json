@@ -1,0 +1,749 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 4,
+  "chapterName": "第四章：原始狂澜",
+  "mission": 5,
+  "qid": "4.4.5",
+  "friendlyName": "猩猩队长圣坛",
+  "description": "金盘残余辐射彻底灌注圣坛，黄豹、犀牛勇士与恐龙勇士四路护卫。联军必须再度唤醒巨无霸领袖擎天圣！",
+  "portraitImage": "optimusprimal_bw_mp32",
+  "board": {
+    "dim": 8,
+    "theme": "primordial",
+    "todIndex": 1,
+    "arenaPool": [
+      "karnak",
+      "mine"
+    ],
+    "sceneryStyle": "auto",
+    "start": {
+      "x": 0,
+      "y": 3
+    }
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 3,
+      "type": "start",
+      "lab": "起点：圣坛石阶",
+      "links": [
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 1,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "type": "encounter",
+      "lab": "毒雾北林·前哨：黄蜂勇士",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 138,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_4_5_intro",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "type": "encounter",
+      "lab": "毒雾北林·伏兵：巨蝎勇士",
+      "boss": "scorponok_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 140,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "type": "encounter",
+      "lab": "毒雾北林·防线：黄豹",
+      "boss": "cheetor_bw_transmetal",
+      "isFinalBoss": false,
+      "enemyLevel": 142,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_4_5_mid",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 4,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "type": "encounter",
+      "lab": "毒雾北林·精锐：黄蜂勇士",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 144,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "type": "encounter",
+      "lab": "毒雾北林·死士：巨蝎勇士",
+      "boss": "scorponok_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 146,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "type": "encounter",
+      "lab": "毒雾北林·守将：黄蜂勇士",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 148,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 0
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "铁甲东坡·前哨：犀牛勇士",
+      "boss": "rhinox_gs_voyager2014",
+      "isFinalBoss": false,
+      "enemyLevel": 138,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "type": "encounter",
+      "lab": "铁甲东坡·伏兵：恐龙勇士",
+      "boss": "dinobot_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 140,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_4_5_lane",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "type": "encounter",
+      "lab": "铁甲东坡·防线：钢锁",
+      "boss": "grimlock_gs_mp08",
+      "isFinalBoss": false,
+      "enemyLevel": 142,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 2
+        },
+        {
+          "x": 4,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "铁甲东坡·精锐：铁头",
+      "boss": "tantrum_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 144,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 5,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "type": "encounter",
+      "lab": "铁甲东坡·死士：犀牛勇士",
+      "boss": "rhinox_gs_voyager2014",
+      "isFinalBoss": false,
+      "enemyLevel": 146,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "type": "encounter",
+      "lab": "铁甲东坡·守将：钢锁",
+      "boss": "grimlock_gs_mp08",
+      "isFinalBoss": false,
+      "enemyLevel": 148,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "type": "encounter",
+      "lab": "利爪西谷·前哨：巨蝎勇士",
+      "boss": "scorponok_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 138,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "type": "encounter",
+      "lab": "利爪西谷·伏兵：斗士饿鲨",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 140,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "type": "encounter",
+      "lab": "利爪西谷·防线：恐龙勇士",
+      "boss": "dinobot_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 142,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "type": "encounter",
+      "lab": "利爪西谷·精锐：黄蜂勇士",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 144,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "type": "encounter",
+      "lab": "利爪西谷·死士：战士饿鲨",
+      "boss": "sharkticon_gs_warrior",
+      "isFinalBoss": false,
+      "enemyLevel": 146,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "type": "encounter",
+      "lab": "利爪西谷·守将：巨蝎勇士",
+      "boss": "scorponok_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 148,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "type": "encounter",
+      "lab": "圣石南道·前哨：黄豹",
+      "boss": "cheetor_bw_transmetal",
+      "isFinalBoss": false,
+      "enemyLevel": 138,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "type": "encounter",
+      "lab": "圣石南道·伏兵：钢锁",
+      "boss": "grimlock_gs_mp08",
+      "isFinalBoss": false,
+      "enemyLevel": 140,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 3,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "type": "encounter",
+      "lab": "圣石南道·防线：铁头",
+      "boss": "tantrum_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 142,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 6
+        },
+        {
+          "x": 4,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "type": "encounter",
+      "lab": "圣石南道·精锐：恐龙勇士",
+      "boss": "dinobot_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 144,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 6
+        },
+        {
+          "x": 5,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "type": "encounter",
+      "lab": "圣石南道·死士：擎天圣",
+      "boss": "optimusprimal_bw_mp32",
+      "isFinalBoss": false,
+      "enemyLevel": 146,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 6
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "type": "encounter",
+      "lab": "圣石南道·守将：犀牛勇士",
+      "boss": "rhinox_gs_voyager2014",
+      "isFinalBoss": false,
+      "enemyLevel": 148,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 6
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "type": "encounter",
+      "lab": "圣坛之顶：暴走擎天圣",
+      "boss": "optimusprimal_bw_mp32",
+      "isFinalBoss": true,
+      "enemyLevel": 148,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_4_5_boss_pre",
+      "dialoguePE": "dlg_4_4_5_boss_post",
+      "links": [
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_4_5_intro": [
+      {
+        "inShadow": false,
+        "character": "optimusprimal_bw_mp32",
+        "side": "right",
+        "style": "shout",
+        "line": "金盘……力量在撕裂我的理智……快阻止我！"
+      },
+      {
+        "inShadow": false,
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "style": "regular",
+        "line": "坚持住兄弟！我们马上粉碎辐射核心！"
+      }
+    ],
+    "dlg_4_4_5_lane": [
+      {
+        "inShadow": false,
+        "character": "scorponok_bw_kabam",
+        "side": "right",
+        "style": "regular",
+        "line": "趁他失控，把这些汽车人全撕碎！"
+      },
+      {
+        "inShadow": false,
+        "character": "cheetor_bw_transmetal",
+        "side": "left",
+        "style": "regular",
+        "line": "别挡路，我们要救队长！"
+      }
+    ],
+    "dlg_4_4_5_mid": [
+      {
+        "inShadow": false,
+        "character": "rhinox_gs_voyager2014",
+        "side": "left",
+        "style": "regular",
+        "line": "干扰频率快压住了，再攻破前面两道石阵！"
+      },
+      {
+        "inShadow": false,
+        "character": "grimlock_gs_mp08",
+        "side": "left",
+        "style": "regular",
+        "line": "钢锁来开路！"
+      }
+    ],
+    "dlg_4_4_5_boss_pre": [
+      {
+        "inShadow": false,
+        "character": "optimusprimal_bw_mp32",
+        "side": "right",
+        "style": "shout",
+        "line": "最大化……！别让我伤害你们！！"
+      },
+      {
+        "inShadow": false,
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "style": "shout",
+        "line": "现在就唤醒你，跨时代的盟友！"
+      }
+    ],
+    "dlg_4_4_5_boss_post": [
+      {
+        "inShadow": true,
+        "character": "optimusprimal_bw_mp32",
+        "side": "right",
+        "style": "regular",
+        "line": "呼……多谢了，擎天柱。幕后黑手就在前面的废铁王座上！"
+      },
+      {
+        "inShadow": false,
+        "character": "dinobot_bw_kabam",
+        "side": "left",
+        "style": "regular",
+        "line": "电影版威震天吸收了全部残余辐射，正朝我们走来。"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 10200,
+    "xpPerFight": 1320,
+    "oreTierMax": 5,
+    "sparkTier": 4,
+    "oreCount": 10,
+    "sparkCount": 4
+  }
+}

@@ -1,0 +1,597 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 3,
+  "chapterName": "第三章：铁堡试炼·心智拷问",
+  "mission": 4,
+  "qid": "4.3.4",
+  "friendlyName": "音爆残响",
+  "description": "失联的通信、无法援救的孤军——幻影、跳崖者与录音机的战意残响封锁长桥，通天晓的执念幻影镇守桥头，拷问联军是否能承受领袖之重。",
+  "portraitImage": "ultramagnus_gs_leader",
+  "board": {
+    "dim": 8,
+    "theme": "unicron",
+    "todIndex": 4,
+    "arenaPool": [
+      "karnak",
+      "chicago"
+    ],
+    "sceneryStyle": "auto",
+    "start": {
+      "x": 0,
+      "y": 3
+    }
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 3,
+      "type": "start",
+      "lab": "起点：断讯长桥",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "type": "encounter",
+      "lab": "幻影左翼·前哨：幻影",
+      "boss": "mirage_gs_deluxe2016",
+      "isFinalBoss": false,
+      "enemyLevel": 124,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_3_4_intro",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "幻影左翼·伏兵：跳崖者",
+      "boss": "cliffjumper_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 126,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "幻影左翼·防线：录音机",
+      "boss": "blaster_gs_leader2016",
+      "isFinalBoss": false,
+      "enemyLevel": 128,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_3_4_mid",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "type": "encounter",
+      "lab": "幻影左翼·精锐：警车",
+      "boss": "prowl_gs_deluxe2016",
+      "isFinalBoss": false,
+      "enemyLevel": 130,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "幻影左翼·死士：爵士",
+      "boss": "jazz_gs_twm05",
+      "isFinalBoss": false,
+      "enemyLevel": 132,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "type": "encounter",
+      "lab": "幻影左翼·守将：幻影",
+      "boss": "mirage_gs_deluxe2016",
+      "isFinalBoss": false,
+      "enemyLevel": 134,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "type": "encounter",
+      "lab": "铁甲中桥·前哨：通天晓",
+      "boss": "ultramagnus_gs_leader",
+      "isFinalBoss": false,
+      "enemyLevel": 124,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "铁甲中桥·伏兵：G1铁皮",
+      "boss": "ironhide_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 126,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_3_4_lane",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "铁甲中桥·防线：千斤顶",
+      "boss": "wheeljack_gs_mp20",
+      "isFinalBoss": false,
+      "enemyLevel": 128,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "type": "encounter",
+      "lab": "铁甲中桥·精锐：补天士",
+      "boss": "rodimusprime_gs_mp09",
+      "isFinalBoss": false,
+      "enemyLevel": 130,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "type": "encounter",
+      "lab": "铁甲中桥·死士：铁皮",
+      "boss": "ironhide_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 132,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "type": "encounter",
+      "lab": "铁甲中桥·守将：通天晓",
+      "boss": "ultramagnus_gs_leader",
+      "isFinalBoss": false,
+      "enemyLevel": 134,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "type": "encounter",
+      "lab": "音爆右翼·前哨：录音机",
+      "boss": "blaster_gs_leader2016",
+      "isFinalBoss": false,
+      "enemyLevel": 124,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "type": "encounter",
+      "lab": "音爆右翼·伏兵：G1大黄蜂",
+      "boss": "bumblebee_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 126,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "type": "encounter",
+      "lab": "音爆右翼·防线：阿尔茜",
+      "boss": "arcee_gs_deluxe2014",
+      "isFinalBoss": false,
+      "enemyLevel": 128,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "type": "encounter",
+      "lab": "音爆右翼·精锐：漂移",
+      "boss": "drift_cin_aoe",
+      "isFinalBoss": false,
+      "enemyLevel": 130,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "type": "encounter",
+      "lab": "音爆右翼·死士：跳崖者",
+      "boss": "cliffjumper_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 132,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "type": "encounter",
+      "lab": "音爆右翼·守将：录音机",
+      "boss": "blaster_gs_leader2016",
+      "isFinalBoss": false,
+      "enemyLevel": 134,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "type": "encounter",
+      "lab": "长桥尽头：通天晓的执念",
+      "boss": "ultramagnus_gs_leader",
+      "isFinalBoss": true,
+      "enemyLevel": 134,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_3_4_boss_pre",
+      "dialoguePE": "dlg_4_3_4_boss_post",
+      "links": [
+        {
+          "x": 6,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_3_4_intro": [
+      {
+        "inShadow": false,
+        "character": "ultramagnus_gs_leader",
+        "side": "right",
+        "style": "regular",
+        "line": "我只是个士兵……当重担落在我肩上时，我怕自己扛不住。"
+      },
+      {
+        "inShadow": false,
+        "character": "ultramagnus_gs_leader",
+        "side": "left",
+        "style": "regular",
+        "line": "但你从未放下过盾牌，这就是你值得信赖的原因！"
+      }
+    ],
+    "dlg_4_3_4_lane": [
+      {
+        "inShadow": false,
+        "character": "cliffjumper_gs_kabam",
+        "side": "right",
+        "style": "regular",
+        "line": "增援呢？再不来我们就撑不住了！"
+      },
+      {
+        "inShadow": false,
+        "character": "bumblebee_gs_kabam",
+        "side": "left",
+        "style": "regular",
+        "line": "我们来了！别再困在过去的电波里了！"
+      }
+    ],
+    "dlg_4_3_4_mid": [
+      {
+        "inShadow": false,
+        "character": "blaster_gs_leader2016",
+        "side": "right",
+        "style": "regular",
+        "line": "信号全断了，谁还能听见我？"
+      },
+      {
+        "inShadow": false,
+        "character": "mirage_gs_deluxe2016",
+        "side": "left",
+        "style": "regular",
+        "line": "用反相脉冲撕开噪音，通天晓就在桥头！"
+      }
+    ],
+    "dlg_4_3_4_boss_pre": [
+      {
+        "inShadow": false,
+        "character": "ultramagnus_gs_leader",
+        "side": "right",
+        "style": "shout",
+        "line": "若无法承受绝望，就别想踏进元祖的核心！"
+      },
+      {
+        "inShadow": false,
+        "character": "ultramagnus_gs_leader",
+        "side": "left",
+        "style": "shout",
+        "line": "就算肩负千钧，汽车人也绝不独自倒下！"
+      }
+    ],
+    "dlg_4_3_4_boss_post": [
+      {
+        "inShadow": true,
+        "character": "ultramagnus_gs_leader",
+        "side": "right",
+        "style": "regular",
+        "line": "很好……这份担当，足够托付未来了。"
+      },
+      {
+        "inShadow": false,
+        "character": "prowl_gs_deluxe2016",
+        "side": "left",
+        "style": "regular",
+        "line": "长桥已通。前方大殿中，是领导模块最炽热的试炼。"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 8400,
+    "xpPerFight": 1110,
+    "oreTierMax": 5,
+    "sparkTier": 4,
+    "oreCount": 10,
+    "sparkCount": 4
+  }
+}

@@ -1,0 +1,445 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 3,
+  "chapterName": "第三章：铁堡试炼·心智拷问",
+  "mission": 1,
+  "qid": "4.3.1",
+  "friendlyName": "往日余烬",
+  "description": "初醒的震天尊投影虽被击溃，圣殿却释放出新昆特莎的记忆回廊。昔日铁堡沦陷的火海再次重演，横炮与飞毛腿的战意幻影拦在回廊入口，考验联军能否直面过往伤痛。",
+  "portraitImage": "sideswipe_gs",
+  "board": {
+    "dim": 8,
+    "theme": "unicron",
+    "todIndex": 3,
+    "arenaPool": [
+      "chicago",
+      "rust"
+    ],
+    "sceneryStyle": "auto",
+    "start": {
+      "x": 0,
+      "y": 3
+    }
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 3,
+      "type": "start",
+      "lab": "起点：记忆回廊入口",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "type": "encounter",
+      "lab": "焦土北街·前哨：飞毛腿",
+      "boss": "sunstreaker_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 118,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_3_1_intro",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "焦土北街·伏兵：爵士",
+      "boss": "jazz_gs_twm05",
+      "isFinalBoss": false,
+      "enemyLevel": 120,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "焦土北街·防线：G1大黄蜂",
+      "boss": "bumblebee_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 122,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_3_1_mid",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "type": "encounter",
+      "lab": "焦土北街·精锐：热破",
+      "boss": "hotrod_cin_tlk",
+      "isFinalBoss": false,
+      "enemyLevel": 124,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "焦土北街·死士：横炮",
+      "boss": "sideswipe_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 126,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "type": "encounter",
+      "lab": "焦土北街·守将：飞毛腿",
+      "boss": "sunstreaker_gs_deluxe2008",
+      "isFinalBoss": false,
+      "enemyLevel": 128,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "type": "encounter",
+      "lab": "余烬南廊·前哨：G1大黄蜂",
+      "boss": "bumblebee_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 118,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "type": "encounter",
+      "lab": "余烬南廊·伏兵：跳崖者",
+      "boss": "cliffjumper_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 120,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_3_1_lane",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "type": "encounter",
+      "lab": "余烬南廊·防线：幻影",
+      "boss": "mirage_gs_deluxe2016",
+      "isFinalBoss": false,
+      "enemyLevel": 122,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "type": "encounter",
+      "lab": "余烬南廊·精锐：爵士",
+      "boss": "jazz_gs_twm05",
+      "isFinalBoss": false,
+      "enemyLevel": 124,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "type": "encounter",
+      "lab": "余烬南廊·死士：探长",
+      "boss": "hound_cin_tlk",
+      "isFinalBoss": false,
+      "enemyLevel": 126,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "type": "encounter",
+      "lab": "余烬南廊·守将：横炮",
+      "boss": "sideswipe_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 128,
+      "aiProfile": "Harder",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "type": "encounter",
+      "lab": "废墟广场：横炮的心魔幻影",
+      "boss": "sideswipe_gs",
+      "isFinalBoss": true,
+      "enemyLevel": 128,
+      "aiProfile": "Harder",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_3_1_boss_pre",
+      "dialoguePE": "dlg_4_3_1_boss_post",
+      "links": [
+        {
+          "x": 6,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_3_1_intro": [
+      {
+        "inShadow": false,
+        "character": "jazz_gs_twm05",
+        "side": "left",
+        "style": "regular",
+        "line": "奇怪，这里的街道分明是赛博坦沦陷前的旧城区……"
+      },
+      {
+        "inShadow": false,
+        "character": "sideswipe_gs",
+        "side": "right",
+        "style": "regular",
+        "line": "为什么当初没守住这里？这就是你们逃避不了的记忆！"
+      }
+    ],
+    "dlg_4_3_1_lane": [
+      {
+        "inShadow": false,
+        "character": "sunstreaker_gs_deluxe2008",
+        "side": "right",
+        "style": "regular",
+        "line": "我绝不会再让人划伤同伴的装甲，哪怕拼上一切！"
+      },
+      {
+        "inShadow": false,
+        "character": "jazz_gs_twm05",
+        "side": "left",
+        "style": "regular",
+        "line": "别急老兄，那是时空辐射制造出来的执念幻影。"
+      }
+    ],
+    "dlg_4_3_1_mid": [
+      {
+        "inShadow": false,
+        "character": "ultramagnus_gs_leader",
+        "side": "left",
+        "style": "regular",
+        "line": "震天尊在用我们的记忆消耗火种意志，大家保持清醒！"
+      },
+      {
+        "inShadow": false,
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "style": "regular",
+        "line": "直面过去，才能真正跨过去。先突破前廊！"
+      }
+    ],
+    "dlg_4_3_1_boss_pre": [
+      {
+        "inShadow": false,
+        "character": "sideswipe_gs",
+        "side": "right",
+        "style": "shout",
+        "line": "若连过去的失败都赢不了，又凭什么面对元祖！"
+      },
+      {
+        "inShadow": false,
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "style": "shout",
+        "line": "我们从未忘记伤痛，但也正因如此才绝不再退缩！"
+      }
+    ],
+    "dlg_4_3_1_boss_post": [
+      {
+        "inShadow": true,
+        "character": "sideswipe_gs",
+        "side": "right",
+        "style": "regular",
+        "line": "……原来如此，你们已经准备好了。"
+      },
+      {
+        "inShadow": false,
+        "character": "prowl_gs_deluxe2016",
+        "side": "left",
+        "style": "regular",
+        "line": "前方回廊显现出我曾指挥失误的那场防线残影。"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 7200,
+    "xpPerFight": 1020,
+    "oreTierMax": 5,
+    "sparkTier": 4,
+    "oreCount": 10,
+    "sparkCount": 4
+  }
+}

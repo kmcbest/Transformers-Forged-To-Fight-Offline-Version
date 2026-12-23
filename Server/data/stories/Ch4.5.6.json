@@ -1,0 +1,749 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 5,
+  "chapterName": "第五章：五面怪的清算",
+  "mission": 6,
+  "qid": "4.5.6",
+  "friendlyName": "紫火堡垒",
+  "description": "完全体惊破天坐镇紫火堡垒，狂飙、震荡波与碾碎器亲卫四路死守。击败他即可夺回第四枚圣物信标，开启奇点核心之门！",
+  "portraitImage": "galvatron_gs_voyager2016",
+  "board": {
+    "dim": 8,
+    "theme": "unicron",
+    "todIndex": 2,
+    "arenaPool": [
+      "karnak",
+      "hongkong"
+    ],
+    "sceneryStyle": "auto",
+    "start": {
+      "x": 0,
+      "y": 3
+    }
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 3,
+      "type": "start",
+      "lab": "起点：堡垒前阶",
+      "links": [
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 1,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "type": "encounter",
+      "lab": "狂飙西翼·前哨：惊破天",
+      "boss": "galvatron_gs_voyager2016",
+      "isFinalBoss": false,
+      "enemyLevel": 152,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_5_6_intro",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "type": "encounter",
+      "lab": "狂飙西翼·伏兵：狂飙",
+      "boss": "cyclonus_gs_uw06",
+      "isFinalBoss": false,
+      "enemyLevel": 154,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "type": "encounter",
+      "lab": "狂飙西翼·防线：震荡波",
+      "boss": "shockwave_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 156,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_5_6_mid",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 4,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "type": "encounter",
+      "lab": "狂飙西翼·精锐：惊破天",
+      "boss": "galvatron_gs_voyager2016",
+      "isFinalBoss": false,
+      "enemyLevel": 158,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "type": "encounter",
+      "lab": "狂飙西翼·死士：狂飙",
+      "boss": "cyclonus_gs_uw06",
+      "isFinalBoss": false,
+      "enemyLevel": 160,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "type": "encounter",
+      "lab": "狂飙西翼·守将：惊破天",
+      "boss": "galvatron_gs_voyager2016",
+      "isFinalBoss": false,
+      "enemyLevel": 162,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 0
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "type": "encounter",
+      "lab": "紫火中庭·前哨：狂飙",
+      "boss": "cyclonus_gs_uw06",
+      "isFinalBoss": false,
+      "enemyLevel": 152,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "type": "encounter",
+      "lab": "紫火中庭·伏兵：碾碎器",
+      "boss": "grindor_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 154,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_5_6_lane",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "type": "encounter",
+      "lab": "紫火中庭·防线：G1威震天",
+      "boss": "megatron_gs_leader2015",
+      "isFinalBoss": false,
+      "enemyLevel": 156,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 2
+        },
+        {
+          "x": 4,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "encounter",
+      "lab": "紫火中庭·精锐：惊破天",
+      "boss": "galvatron_gs_voyager2016",
+      "isFinalBoss": false,
+      "enemyLevel": 158,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 5,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "type": "encounter",
+      "lab": "紫火中庭·死士：震荡波",
+      "boss": "shockwave_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 160,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "type": "encounter",
+      "lab": "紫火中庭·守将：惊破天",
+      "boss": "galvatron_gs_voyager2016",
+      "isFinalBoss": false,
+      "enemyLevel": 162,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "type": "encounter",
+      "lab": "铁甲东阶·前哨：碾碎器",
+      "boss": "grindor_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 152,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "type": "encounter",
+      "lab": "铁甲东阶·伏兵：碎骨魔",
+      "boss": "bonecrusher_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 154,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "type": "encounter",
+      "lab": "铁甲东阶·防线：路障",
+      "boss": "barricade_cin_dotm",
+      "isFinalBoss": false,
+      "enemyLevel": 156,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "type": "encounter",
+      "lab": "铁甲东阶·精锐：汽车大师",
+      "boss": "motormaster_gs_voyager2015",
+      "isFinalBoss": false,
+      "enemyLevel": 158,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "type": "encounter",
+      "lab": "铁甲东阶·死士：碾碎器",
+      "boss": "grindor_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 160,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "type": "encounter",
+      "lab": "铁甲东阶·守将：雷震",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": false,
+      "enemyLevel": 162,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "type": "encounter",
+      "lab": "重装暗廊·前哨：反冲",
+      "boss": "kickback_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 152,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "type": "encounter",
+      "lab": "重装暗廊·伏兵：音板",
+      "boss": "soundblaster_gs_mp13b",
+      "isFinalBoss": false,
+      "enemyLevel": 154,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 3,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "type": "encounter",
+      "lab": "重装暗廊·防线：雷震",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": false,
+      "enemyLevel": 156,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 6
+        },
+        {
+          "x": 4,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "type": "encounter",
+      "lab": "重装暗廊·精锐：封锁",
+      "boss": "deadend_gs_deluxe2015",
+      "isFinalBoss": false,
+      "enemyLevel": 158,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 6
+        },
+        {
+          "x": 5,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "type": "encounter",
+      "lab": "重装暗廊·死士：声波",
+      "boss": "soundwave_gs",
+      "isFinalBoss": false,
+      "enemyLevel": 160,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 6
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "type": "encounter",
+      "lab": "重装暗廊·守将：汽车大师",
+      "boss": "motormaster_gs_voyager2015",
+      "isFinalBoss": false,
+      "enemyLevel": 162,
+      "aiProfile": "Harder",
+      "arena": "hongkong",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 6
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "type": "encounter",
+      "lab": "紫火王座：完全体惊破天",
+      "boss": "galvatron_gs_voyager2016",
+      "isFinalBoss": true,
+      "enemyLevel": 162,
+      "aiProfile": "Hardest",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_5_6_boss_pre",
+      "dialoguePE": "dlg_4_5_6_boss_post",
+      "links": [
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_5_6_intro": [
+      {
+        "inShadow": false,
+        "character": "galvatron_gs_voyager2016",
+        "side": "right",
+        "style": "shout",
+        "line": "紫火已燃尽理智！今日无人能活着离开堡垒！"
+      },
+      {
+        "inShadow": false,
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "style": "shout",
+        "line": "你的疯狂到此为止，惊破天！"
+      }
+    ],
+    "dlg_4_5_6_lane": [
+      {
+        "inShadow": false,
+        "character": "cyclonus_gs_uw06",
+        "side": "right",
+        "style": "regular",
+        "line": "誓死效忠惊破天大人！"
+      },
+      {
+        "inShadow": false,
+        "character": "ultramagnus_gs_leader",
+        "side": "left",
+        "style": "regular",
+        "line": "别让他积满能量释放全屏炮击！"
+      }
+    ],
+    "dlg_4_5_6_mid": [
+      {
+        "inShadow": false,
+        "character": "shockwave_gs",
+        "side": "right",
+        "style": "regular",
+        "line": "紫火增幅已达临界，胜算倒向我方。"
+      },
+      {
+        "inShadow": false,
+        "character": "blaster_gs_leader2016",
+        "side": "left",
+        "style": "regular",
+        "line": "干扰音域已破，全队集火堡垒核心！"
+      }
+    ],
+    "dlg_4_5_6_boss_pre": [
+      {
+        "inShadow": false,
+        "character": "galvatron_gs_voyager2016",
+        "side": "right",
+        "style": "shout",
+        "line": "臣服于紫火，或者化为尘埃！"
+      },
+      {
+        "inShadow": false,
+        "character": "rodimusprime_gs_mp09",
+        "side": "left",
+        "style": "shout",
+        "line": "这一次，我不会再犹豫了！"
+      }
+    ],
+    "dlg_4_5_6_boss_post": [
+      {
+        "inShadow": true,
+        "character": "galvatron_gs_voyager2016",
+        "side": "right",
+        "style": "regular",
+        "line": "可恶……震天尊……你自己收场吧……"
+      },
+      {
+        "inShadow": false,
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "style": "regular",
+        "line": "全部圣物信标集齐！奇点核心的大门正缓缓向我们敞开！"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 12400,
+    "xpPerFight": 1550,
+    "oreTierMax": 5,
+    "sparkTier": 4,
+    "oreCount": 10,
+    "sparkCount": 4
+  }
+}

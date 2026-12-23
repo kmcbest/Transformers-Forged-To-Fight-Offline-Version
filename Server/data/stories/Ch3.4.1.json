@@ -1,0 +1,356 @@
+{
+  "act": 2,
+  "actName": "ACT 2",
+  "chapter": 4,
+  "chapterName": "第四章：空间门封锁线",
+  "mission": 1,
+  "qid": "3.4.1",
+  "friendlyName": "封锁哨站",
+  "description": "电影威震天败退留下的暗紫空间门悬浮未稳，路障与汽车大师率领霸天虎残部抢先封锁了外围哨站，联军必须打开进入空间门的突破口。",
+  "portraitImage": "motormaster_gs_voyager2015",
+  "board": {
+    "dim": 6,
+    "theme": "quintessa",
+    "todIndex": 2,
+    "arenaPool": [
+      "rust",
+      "mine"
+    ],
+    "sceneryStyle": "auto",
+    "start": {
+      "x": 0,
+      "y": 2
+    }
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 2,
+      "type": "start",
+      "lab": "起点：空间门观测站",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "type": "encounter",
+      "lab": "北港暗渠·前哨：侦查饿鲨",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 68,
+      "aiProfile": "Hardish",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "dlg_3_4_1_intro",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "北港暗渠·伏兵：路障",
+      "boss": "barricade_cin_dotm",
+      "isFinalBoss": false,
+      "enemyLevel": 70,
+      "aiProfile": "Hardish",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "北港暗渠·防线：反冲",
+      "boss": "kickback_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 72,
+      "aiProfile": "Hardish",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "dlg_3_4_1_mid",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "type": "encounter",
+      "lab": "北港暗渠·精锐：搅拌大师",
+      "boss": "mixmaster_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 74,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "type": "encounter",
+      "lab": "南岸货栈·前哨：爆破饿鲨",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 68,
+      "aiProfile": "Hardish",
+      "arena": "rust",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "type": "encounter",
+      "lab": "南岸货栈·伏兵：碎骨魔",
+      "boss": "bonecrusher_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 70,
+      "aiProfile": "Hardish",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "dlg_3_4_1_lane",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "type": "encounter",
+      "lab": "南岸货栈·防线：路障",
+      "boss": "barricade_cin_dotm",
+      "isFinalBoss": false,
+      "enemyLevel": 72,
+      "aiProfile": "Hardish",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "type": "encounter",
+      "lab": "南岸货栈·精锐：封锁",
+      "boss": "deadend_gs_deluxe2015",
+      "isFinalBoss": false,
+      "enemyLevel": 74,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 2
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "type": "encounter",
+      "lab": "哨站闸门：公路之王",
+      "boss": "motormaster_gs_voyager2015",
+      "isFinalBoss": true,
+      "enemyLevel": 78,
+      "aiProfile": "Hard",
+      "arena": "rust",
+      "arenaTod": 2,
+      "dialogue": "dlg_3_4_1_boss_pre",
+      "dialoguePE": "dlg_3_4_1_boss_post",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_3_4_1_intro": [
+      {
+        "inShadow": false,
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "style": "shout",
+        "line": "警报！空间门没有闭合，反而在源源不断地渗出暗紫能量！"
+      },
+      {
+        "inShadow": false,
+        "character": "prowl_gs_deluxe2016",
+        "side": "left",
+        "style": "regular",
+        "line": "路障和汽车大师正在封锁闸门，他们想独占这座裂隙。"
+      },
+      {
+        "inShadow": false,
+        "character": "barricade_cin_dotm",
+        "side": "right",
+        "style": "regular",
+        "line": "未经许可靠近者，一律按叛军就地清除！"
+      }
+    ],
+    "dlg_3_4_1_lane": [
+      {
+        "inShadow": false,
+        "character": "bonecrusher_cin_rotf",
+        "side": "right",
+        "style": "shout",
+        "line": "我讨厌这扇门，也讨厌你们所有人！轰平这里！"
+      },
+      {
+        "inShadow": false,
+        "character": "ironhide_gs_kabam",
+        "side": "left",
+        "style": "regular",
+        "line": "脾气还是这么冲，正好拿他试试装甲硬度！"
+      }
+    ],
+    "dlg_3_4_1_mid": [
+      {
+        "inShadow": false,
+        "character": "wheeljack_gs_mp20",
+        "side": "left",
+        "style": "regular",
+        "line": "汽车大师就在前方闸门，先清掉侧翼的能量干扰器。"
+      },
+      {
+        "inShadow": false,
+        "character": "jazz_gs_twm05",
+        "side": "left",
+        "style": "regular",
+        "line": "放心吧老伙计，我们节奏快着呢！"
+      }
+    ],
+    "dlg_3_4_1_boss_pre": [
+      {
+        "inShadow": false,
+        "character": "motormaster_gs_voyager2015",
+        "side": "right",
+        "style": "shout",
+        "line": "擎天柱！上次没撞个粉碎，这次别想跨过这道门！"
+      },
+      {
+        "inShadow": false,
+        "character": "optimusprime_cin_tf",
+        "side": "left",
+        "style": "shout",
+        "line": "让开吧汽车大师，我们没有时间纠缠！"
+      }
+    ],
+    "dlg_3_4_1_boss_post": [
+      {
+        "inShadow": true,
+        "character": "motormaster_gs_voyager2015",
+        "side": "right",
+        "style": "regular",
+        "line": "呃……通知碾碎器，北港防线失守了！"
+      },
+      {
+        "inShadow": false,
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "style": "regular",
+        "line": "哨站已夺回，可更厚重的重装火网正在前方集结。"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 3200,
+    "xpPerFight": 390,
+    "oreTierMax": 4,
+    "sparkTier": 2,
+    "oreCount": 6,
+    "sparkCount": 2
+  }
+}

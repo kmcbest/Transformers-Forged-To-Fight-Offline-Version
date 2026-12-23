@@ -1,0 +1,525 @@
+{
+  "act": 2,
+  "actName": "ACT 2",
+  "chapter": 4,
+  "chapterName": "第四章：空间门封锁线",
+  "mission": 3,
+  "qid": "3.4.3",
+  "friendlyName": "暗紫锚点炉",
+  "description": "狂飙、封锁与铁头死守暗紫锚点炉外环，冷酷的剑术大师雷震亲自镇守炉心，企图强行引爆能量锚点拖住联军。",
+  "portraitImage": "bludgeon_gs_rd20",
+  "board": {
+    "dim": 7,
+    "theme": "primordial",
+    "todIndex": 4,
+    "arenaPool": [
+      "karnak",
+      "chicago"
+    ],
+    "sceneryStyle": "auto",
+    "start": {
+      "x": 0,
+      "y": 3
+    }
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 3,
+      "type": "start",
+      "lab": "起点：熔炉外环",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "type": "encounter",
+      "lab": "北侧赛道·前哨：封锁",
+      "boss": "deadend_gs_deluxe2015",
+      "isFinalBoss": false,
+      "enemyLevel": 74,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "dlg_3_4_3_intro",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "北侧赛道·伏兵：狂飙",
+      "boss": "cyclonus_gs_uw06",
+      "isFinalBoss": false,
+      "enemyLevel": 76,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "北侧赛道·防线：铁头",
+      "boss": "tantrum_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 78,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "dlg_3_4_3_mid",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "type": "encounter",
+      "lab": "北侧赛道·精锐：雷震",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": false,
+      "enemyLevel": 80,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "北侧赛道·死士：路障",
+      "boss": "barricade_cin_dotm",
+      "isFinalBoss": false,
+      "enemyLevel": 82,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "type": "encounter",
+      "lab": "主炉引桥·前哨：铁头",
+      "boss": "tantrum_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 74,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "encounter",
+      "lab": "主炉引桥·伏兵：封锁",
+      "boss": "deadend_gs_deluxe2015",
+      "isFinalBoss": false,
+      "enemyLevel": 76,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "dlg_3_4_3_lane",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "encounter",
+      "lab": "主炉引桥·防线：汽车大师",
+      "boss": "motormaster_gs_voyager2015",
+      "isFinalBoss": false,
+      "enemyLevel": 78,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "type": "encounter",
+      "lab": "主炉引桥·精锐：狂飙",
+      "boss": "cyclonus_gs_uw06",
+      "isFinalBoss": false,
+      "enemyLevel": 80,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "type": "encounter",
+      "lab": "主炉引桥·死士：雷震",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": false,
+      "enemyLevel": 82,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "type": "encounter",
+      "lab": "南侧管道·前哨：狂飙",
+      "boss": "cyclonus_gs_uw06",
+      "isFinalBoss": false,
+      "enemyLevel": 74,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "type": "encounter",
+      "lab": "南侧管道·伏兵：斗士饿鲨",
+      "boss": "sharkticon_gs_brawler",
+      "isFinalBoss": false,
+      "enemyLevel": 76,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "type": "encounter",
+      "lab": "南侧管道·防线：铁头",
+      "boss": "tantrum_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 78,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "type": "encounter",
+      "lab": "南侧管道·精锐：封锁",
+      "boss": "deadend_gs_deluxe2015",
+      "isFinalBoss": false,
+      "enemyLevel": 80,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "type": "encounter",
+      "lab": "南侧管道·死士：碾碎器",
+      "boss": "grindor_cin_rotf",
+      "isFinalBoss": false,
+      "enemyLevel": 82,
+      "aiProfile": "Hard",
+      "arena": "chicago",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "type": "encounter",
+      "lab": "锚点核心：雷震的剑阵",
+      "boss": "bludgeon_gs_rd20",
+      "isFinalBoss": true,
+      "enemyLevel": 84,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "dlg_3_4_3_boss_pre",
+      "dialoguePE": "dlg_3_4_3_boss_post",
+      "links": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_3_4_3_intro": [
+      {
+        "inShadow": false,
+        "character": "bludgeon_gs_rd20",
+        "side": "right",
+        "style": "regular",
+        "line": "再向前一步，便是我金属狂风的剑锋。"
+      },
+      {
+        "inShadow": false,
+        "character": "drift_cin_aoe",
+        "side": "left",
+        "style": "regular",
+        "line": "他的气息比上次更沉重，锚点能量正在增幅他的刀法。"
+      }
+    ],
+    "dlg_3_4_3_lane": [
+      {
+        "inShadow": false,
+        "character": "deadend_gs_deluxe2015",
+        "side": "right",
+        "style": "regular",
+        "line": "反正一切终将毁灭，早点结束也不错。"
+      },
+      {
+        "inShadow": false,
+        "character": "mirage_gs_deluxe2016",
+        "side": "left",
+        "style": "regular",
+        "line": "少说丧气话，拿下引桥再谈命运。"
+      }
+    ],
+    "dlg_3_4_3_mid": [
+      {
+        "inShadow": false,
+        "character": "cyclonus_gs_uw06",
+        "side": "right",
+        "style": "regular",
+        "line": "休想靠近炉心！"
+      },
+      {
+        "inShadow": false,
+        "character": "wheeljack_gs_mp20",
+        "side": "left",
+        "style": "regular",
+        "line": "稳住稳住！炉心不能炸，必须手动卸下过载棒！"
+      }
+    ],
+    "dlg_3_4_3_boss_pre": [
+      {
+        "inShadow": false,
+        "character": "bludgeon_gs_rd20",
+        "side": "right",
+        "style": "shout",
+        "line": "拔剑吧。败者将随这座锚点一同沉入裂隙！"
+      },
+      {
+        "inShadow": false,
+        "character": "drift_cin_aoe",
+        "side": "left",
+        "style": "shout",
+        "line": "今日便在此了结我们的恩怨！"
+      }
+    ],
+    "dlg_3_4_3_boss_post": [
+      {
+        "inShadow": true,
+        "character": "bludgeon_gs_rd20",
+        "side": "right",
+        "style": "regular",
+        "line": "好剑……炉心锁死了……"
+      },
+      {
+        "inShadow": false,
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "style": "regular",
+        "line": "锚点已稳定！但高空雷达捕捉到了大批寻觅者的航迹！"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 4000,
+    "xpPerFight": 430,
+    "oreTierMax": 4,
+    "sparkTier": 3,
+    "oreCount": 7,
+    "sparkCount": 2
+  }
+}

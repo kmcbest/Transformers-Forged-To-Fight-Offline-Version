@@ -1,0 +1,445 @@
+{
+  "act": 3,
+  "actName": "ACT 3",
+  "chapter": 4,
+  "chapterName": "第四章：原始狂澜",
+  "mission": 1,
+  "qid": "4.4.1",
+  "friendlyName": "毒刺密林",
+  "description": "金盘残片被震天尊余烬再度点燃，原始兽与昆虫派疯狂暴走。黄蜂勇士带着满天毒刺封锁密林入口。",
+  "portraitImage": "waspinator_gs_deluxe",
+  "board": {
+    "dim": 8,
+    "theme": "primordial",
+    "todIndex": 1,
+    "arenaPool": [
+      "karnak",
+      "mine"
+    ],
+    "sceneryStyle": "auto",
+    "start": {
+      "x": 0,
+      "y": 3
+    }
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 3,
+      "type": "start",
+      "lab": "起点：密林边缘",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "type": "encounter",
+      "lab": "毒雾西道·前哨：黄蜂勇士",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 130,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_4_1_intro",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "encounter",
+      "lab": "毒雾西道·伏兵：反冲",
+      "boss": "kickback_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 132,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "encounter",
+      "lab": "毒雾西道·防线：巨蝎勇士",
+      "boss": "scorponok_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 134,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "dlg_4_4_1_mid",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "type": "encounter",
+      "lab": "毒雾西道·精锐：侦查饿鲨",
+      "boss": "sharkticon_gs_scout",
+      "isFinalBoss": false,
+      "enemyLevel": 136,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "encounter",
+      "lab": "毒雾西道·死士：黄蜂勇士",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 138,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "type": "encounter",
+      "lab": "毒雾西道·守将：反冲",
+      "boss": "kickback_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 140,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "type": "encounter",
+      "lab": "虫巢东径·前哨：反冲",
+      "boss": "kickback_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 130,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "type": "encounter",
+      "lab": "虫巢东径·伏兵：黄蜂勇士",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 132,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 1,
+      "dialogue": "dlg_4_4_1_lane",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "type": "encounter",
+      "lab": "虫巢东径·防线：爆破饿鲨",
+      "boss": "sharkticon_gs_demolition",
+      "isFinalBoss": false,
+      "enemyLevel": 134,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "type": "encounter",
+      "lab": "虫巢东径·精锐：巨蝎勇士",
+      "boss": "scorponok_bw_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 136,
+      "aiProfile": "Hard",
+      "arena": "mine",
+      "arenaTod": 0,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "type": "encounter",
+      "lab": "虫巢东径·死士：反冲",
+      "boss": "kickback_gs_kabam",
+      "isFinalBoss": false,
+      "enemyLevel": 138,
+      "aiProfile": "Hard",
+      "arena": "karnak",
+      "arenaTod": 1,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "type": "encounter",
+      "lab": "虫巢东径·守将：黄蜂勇士",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": false,
+      "enemyLevel": 140,
+      "aiProfile": "Harder",
+      "arena": "mine",
+      "arenaTod": 2,
+      "dialogue": "",
+      "dialoguePE": "",
+      "links": [
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "type": "encounter",
+      "lab": "毒巢中心：黄蜂勇士",
+      "boss": "waspinator_gs_deluxe",
+      "isFinalBoss": true,
+      "enemyLevel": 140,
+      "aiProfile": "Harder",
+      "arena": "karnak",
+      "arenaTod": 2,
+      "dialogue": "dlg_4_4_1_boss_pre",
+      "dialoguePE": "dlg_4_4_1_boss_post",
+      "links": [
+        {
+          "x": 6,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    }
+  ],
+  "dialogueTable": {
+    "dlg_4_4_1_intro": [
+      {
+        "inShadow": false,
+        "character": "waspinator_gs_deluxe",
+        "side": "right",
+        "style": "shout",
+        "line": "嗡嗡嗡！为什么每次被炸飞的都是黄蜂勇士！"
+      },
+      {
+        "inShadow": false,
+        "character": "cheetor_bw_transmetal",
+        "side": "left",
+        "style": "regular",
+        "line": "快去帮犀牛和队长，金盘又开始腐蚀原始兽了！"
+      }
+    ],
+    "dlg_4_4_1_lane": [
+      {
+        "inShadow": false,
+        "character": "kickback_gs_kabam",
+        "side": "right",
+        "style": "regular",
+        "line": "别误会，我只是来趁乱捡便宜的！"
+      },
+      {
+        "inShadow": false,
+        "character": "bumblebee_gs_kabam",
+        "side": "left",
+        "style": "regular",
+        "line": "先拿下这些烦人的飞虫！"
+      }
+    ],
+    "dlg_4_4_1_mid": [
+      {
+        "inShadow": false,
+        "character": "dinobot_bw_kabam",
+        "side": "left",
+        "style": "regular",
+        "line": "金盘辐射正在林地深处汇聚，绝不能让巨蝎完成仪式。"
+      },
+      {
+        "inShadow": false,
+        "character": "optimusprimal_bw_mp32",
+        "side": "left",
+        "style": "regular",
+        "line": "保持冷静，速战速决！"
+      }
+    ],
+    "dlg_4_4_1_boss_pre": [
+      {
+        "inShadow": false,
+        "character": "waspinator_gs_deluxe",
+        "side": "right",
+        "style": "shout",
+        "line": "黄蜂勇士今天一定要赢一次！嗡嗡！"
+      },
+      {
+        "inShadow": false,
+        "character": "cheetor_bw_transmetal",
+        "side": "left",
+        "style": "regular",
+        "line": "抱歉老兄，你还是先冷静一下吧！"
+      }
+    ],
+    "dlg_4_4_1_boss_post": [
+      {
+        "inShadow": true,
+        "character": "waspinator_gs_deluxe",
+        "side": "right",
+        "style": "regular",
+        "line": "啊……又散架了……"
+      },
+      {
+        "inShadow": false,
+        "character": "fte_marissa_t1",
+        "side": "left",
+        "style": "regular",
+        "line": "密林外围清空，但前方毒液猎场的读数极度危险。"
+      }
+    ]
+  },
+  "rewardPlan": {
+    "recommendedPI": 9400,
+    "xpPerFight": 1200,
+    "oreTierMax": 5,
+    "sparkTier": 4,
+    "oreCount": 10,
+    "sparkCount": 4
+  }
+}

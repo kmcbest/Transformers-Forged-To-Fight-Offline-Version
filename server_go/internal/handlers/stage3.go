@@ -620,19 +620,37 @@ func (h *Stage1) HandleRaidClaim(w http.ResponseWriter, r *http.Request) {
 	h.writeEnvelope(w, r, start, gamedata.RaidClaimReply("", state))
 }
 
+func normalizeOutcome(value string) string {
+	switch strings.ToUpper(strings.TrimSpace(value)) {
+	case "WIN", "WON", "VICTORY":
+		return "WON"
+	case "LOSE", "LOST", "LOSS", "DEFEAT":
+		return "LOST"
+	case "DRAW", "TIE":
+		return "DRAW"
+	default:
+		return "UNKNOWN"
+	}
+}
+
 func resolvedOutcome(req map[string]any) string {
 	if nested, ok := req["results"].(map[string]any); ok {
 		if s, ok := nested["result"].(string); ok && s != "" {
-			return s
+			return normalizeOutcome(s)
+		}
+	}
+	if nested, ok := req["matchResults"].(map[string]any); ok {
+		if s, ok := nested["result"].(string); ok && s != "" {
+			return normalizeOutcome(s)
 		}
 	}
 	if s, ok := req["result"].(string); ok && s != "" {
-		return s
+		return normalizeOutcome(s)
 	}
 	if s, ok := req["outcome"].(string); ok && s != "" {
-		return s
+		return normalizeOutcome(s)
 	}
-	return ""
+	return "UNKNOWN"
 }
 
 func statHealth(stats map[string]any, fallback float64) float64 {
@@ -644,6 +662,16 @@ func statHealth(stats map[string]any, fallback float64) float64 {
 		return v
 	case int:
 		return float64(v)
+	case int64:
+		return float64(v)
+	case json.Number:
+		if f, err := v.Float64(); err == nil {
+			return f
+		}
+	case string:
+		if f, err := strconv.ParseFloat(strings.TrimSpace(v), 64); err == nil {
+			return f
+		}
 	}
 	return fallback
 }
