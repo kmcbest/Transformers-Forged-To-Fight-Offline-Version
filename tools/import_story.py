@@ -674,16 +674,21 @@ def main() -> None:
     terrain_quests = terrain_cfg.setdefault("quests", {})
     scenery_quests = scenery_cfg.setdefault("quests", {})
 
-    # Prune previously imported stories (keep built-ins) before rewriting
+    # Prune previously imported stories (keep built-ins and baked special/museum quests) before rewriting
+    preserve_qids = set(BUILTIN_STORY_META.keys()) | {"1.1.1", "1.1.2", "1.1.3", "1.1.4", "1.1.5", "1.1.6", "1.1.7", "9.1.1"}
     for old_qid in list(terrain_quests.keys()):
-        if old_qid not in BUILTIN_STORY_META and old_qid not in {"1.1.1", "1.1.2"}:
+        if old_qid not in preserve_qids and not old_qid.startswith(("1.1.", "9.1.")):
             del terrain_quests[old_qid]
     for old_qid in list(scenery_quests.keys()):
-        if old_qid not in BUILTIN_STORY_META and old_qid not in {"1.1.1", "1.1.2"}:
+        if old_qid not in preserve_qids and not old_qid.startswith(("1.1.", "9.1.")):
             del scenery_quests[old_qid]
 
     STORIES_COMPILED_DIR.mkdir(parents=True, exist_ok=True)
     for stale in STORIES_COMPILED_DIR.glob("*.json"):
+        parts = stale.name.split(".", 3)
+        base_qid = ".".join(parts[:3]) if len(parts) >= 4 else ""
+        if base_qid in preserve_qids or stale.name.startswith(("1.1.", "9.1.")):
+            continue
         stale.unlink()
 
     for st in imported_stories:
