@@ -1,5 +1,6 @@
-// Newly authored. Displays the active quest's localized title in the top-right area of QuestboardHud
-// (below the top currency bar, right-aligned). Compiled into Assembly-CSharp.
+// Newly authored. Displays the active quest's title, mission index, and exploration %
+// in the top-right area of QuestboardHud (below the top currency bar), matching the
+// original 9.2.0 left-to-right translucent black gradient panel. Compiled into Assembly-CSharp.
 using System;
 using UnityEngine;
 
@@ -7,13 +8,21 @@ public class TftfQuestTitleHud : MonoBehaviour
 {
     private GameObject _root;
     private UITexture _bg;
-    private UILabel _label;
-    private Texture2D _solidTex;
-    private string _pendingTitle;
+    private UILabel _nameLabel;
+    private UILabel _missionLabel;
+    private UILabel _pctLabel;
+    private UILabel _exploredLabel;
+    private Texture2D _gradTex;
+
+    private Quests.ActiveQuest _activeQuest;
+    private string _pendingName;
+    private string _pendingMission;
+    private string _pendingPct;
     private bool _visible;
     private bool _built;
     private int _lastW;
     private int _lastH;
+    private float _nextPctPoll;
 
     public static void Show(QuestboardHud hud, QuestboardHud.QuestboardConfig config)
     {
@@ -34,11 +43,13 @@ public class TftfQuestTitleHud : MonoBehaviour
     {
         if (config == null || config.activeQuest == null || config.activeQuest.data == null || config.activeQuest.isRaid)
         {
+            _activeQuest = null;
             SetVisible(false);
             return;
         }
 
-        Quests.Summary summary = config.activeQuest.data;
+        _activeQuest = config.activeQuest;
+        Quests.Summary summary = _activeQuest.data;
         string rawName = summary.friendlyName;
         if (string.IsNullOrEmpty(rawName))
         {
@@ -48,19 +59,44 @@ public class TftfQuestTitleHud : MonoBehaviour
 
         string title = TftfMuseumOverlay.LocalizeStoryTitle(rawName);
         if (string.IsNullOrEmpty(title)) title = rawName;
+        _pendingName = title;
 
-        if (summary.category == "Story" && summary.actIndex > 0 && summary.chapterIndex > 0 && summary.questIndex > 0)
+        if (summary.questIndex > 0)
         {
-            _pendingTitle = string.Format("第{0}幕 {1}-{2} · {3}", summary.actIndex, summary.chapterIndex, summary.questIndex, title);
+            _pendingMission = string.Format("任务{0}", summary.questIndex);
+        }
+        else if (summary.chapterIndex > 0)
+        {
+            _pendingMission = string.Format("任务{0}", summary.chapterIndex);
         }
         else
         {
-            _pendingTitle = title;
+            _pendingMission = "任务1";
         }
 
+        RefreshPercentText();
         _visible = true;
         if (!_built) TryBuild();
         ApplyState();
+    }
+
+    private void RefreshPercentText()
+    {
+        int pctInt = 0;
+        if (_activeQuest != null && _activeQuest.data != null)
+        {
+            float pct = _activeQuest.GetExplorationPercent();
+            int visWalk = _activeQuest.data.visibleWalkableCount;
+            Legacy.ActiveQuest leg = _activeQuest.GetLegacyActiveQuestDoNotUseInternalStuff();
+            if (_activeQuest.map != null && leg != null && leg.progression != null && leg.progression.previouslyCleared != null && visWalk > 0)
+            {
+                int prevCnt = _activeQuest.map.CalculateVisibleClearedCount(leg.progression.previouslyCleared);
+                float prevPct = (float)prevCnt / (float)visWalk;
+                if (prevPct > pct) pct = prevPct;
+            }
+            pctInt = Mathf.Clamp(Mathf.RoundToInt(pct * 100f), 0, 100);
+        }
+        _pendingPct = pctInt + "%";
     }
 
     private void SetVisible(bool show)
@@ -77,6 +113,15 @@ public class TftfQuestTitleHud : MonoBehaviour
         {
             Place();
         }
+        if (_activeQuest != null && Time.unscaledTime >= _nextPctPoll)
+        {
+            _nextPctPoll = Time.unscaledTime + 0.5f;
+            RefreshPercentText();
+            if (_pctLabel != null && _pctLabel.text != _pendingPct)
+            {
+                _pctLabel.text = _pendingPct;
+            }
+        }
     }
 
     private void OnDestroy()
@@ -86,10 +131,10 @@ public class TftfQuestTitleHud : MonoBehaviour
             Destroy(_root);
             _root = null;
         }
-        if (_solidTex != null)
+        if (_gradTex != null)
         {
-            Destroy(_solidTex);
-            _solidTex = null;
+            Destroy(_gradTex);
+            _gradTex = null;
         }
     }
 
@@ -109,6 +154,27 @@ public class TftfQuestTitleHud : MonoBehaviour
         return fallback;
     }
 
+    private UILabel MakeLine(string name, Font font, int fontSize, Color color, FontStyle style, int depth)
+    {
+        GameObject go = NGUITools.AddChild(_root);
+        go.name = name;
+        go.layer = gameObject.layer;
+        UILabel lbl = go.AddComponent<UILabel>();
+        lbl.trueTypeFont = font;
+        lbl.fontSize = fontSize;
+        lbl.fontStyle = style;
+        lbl.alignment = NGUIText.Alignment.Right;
+        lbl.overflowMethod = UILabel.Overflow.ShrinkContent;
+        lbl.width = 276;
+        lbl.height = fontSize + 8;
+        lbl.depth = depth;
+        lbl.color = color;
+        lbl.effectStyle = UILabel.Effect.Shadow;
+        lbl.effectColor = new Color(0f, 0f, 0f, 0.78f);
+        lbl.effectDistance = new Vector2(1.5f, 1.5f);
+        return lbl;
+    }
+
     private bool TryBuild()
     {
         Font font = FindFont();
@@ -121,9 +187,18 @@ public class TftfQuestTitleHud : MonoBehaviour
             if (panels[i] != null && panels[i].depth > maxDepth) maxDepth = panels[i].depth;
         }
 
-        _solidTex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
-        _solidTex.SetPixel(0, 0, Color.white);
-        _solidTex.Apply();
+        // Horizontal left-transparent to right-dark translucent gradient matching 9.2.0 native HUD.
+        const int gw = 64;
+        _gradTex = new Texture2D(gw, 1, TextureFormat.RGBA32, false);
+        _gradTex.wrapMode = TextureWrapMode.Clamp;
+        _gradTex.filterMode = FilterMode.Bilinear;
+        for (int i = 0; i < gw; i++)
+        {
+            float t = (float)i / (float)(gw - 1);
+            float alpha = Mathf.SmoothStep(0f, 0.72f, t);
+            _gradTex.SetPixel(i, 0, new Color(0f, 0f, 0f, alpha));
+        }
+        _gradTex.Apply();
 
         _root = NGUITools.AddChild(gameObject);
         _root.name = "TftfQuestTitleHud";
@@ -134,28 +209,22 @@ public class TftfQuestTitleHud : MonoBehaviour
         bgGo.name = "Bg";
         bgGo.layer = gameObject.layer;
         _bg = bgGo.AddComponent<UITexture>();
-        _bg.mainTexture = _solidTex;
-        Shader uiSh = Shader.Find("EBG/UI/BlendColored");
+        _bg.mainTexture = _gradTex;
+        Shader uiSh = ShaderFallback.Find("Unlit/Transparent Colored");
+        if (uiSh == null) uiSh = Shader.Find("Unlit/Transparent Colored");
         if (uiSh != null) _bg.shader = uiSh;
-        _bg.color = new Color(0.03f, 0.08f, 0.14f, 0.72f);
-        _bg.width = 440;
-        _bg.height = 46;
+        _bg.color = Color.white;
+        _bg.width = 310;
+        _bg.height = 148;
         _bg.depth = 1;
 
-        GameObject lblGo = NGUITools.AddChild(_root);
-        lblGo.name = "TitleLabel";
-        lblGo.layer = gameObject.layer;
-        _label = lblGo.AddComponent<UILabel>();
-        _label.trueTypeFont = font;
-        _label.fontSize = 24;
-        _label.alignment = NGUIText.Alignment.Right;
-        _label.overflowMethod = UILabel.Overflow.ShrinkContent;
-        _label.width = 412;
-        _label.height = 38;
-        _label.depth = 2;
-        _label.color = new Color(0.94f, 0.98f, 1f, 0.98f);
-        _label.effectStyle = UILabel.Effect.Outline;
-        _label.effectColor = new Color(0f, 0f, 0f, 0.85f);
+        Color textGray = new Color(0.84f, 0.86f, 0.89f, 0.96f);
+        Color subGray = new Color(0.76f, 0.79f, 0.83f, 0.92f);
+        _nameLabel = MakeLine("NameLabel", font, 23, textGray, FontStyle.Normal, 2);
+        _missionLabel = MakeLine("MissionLabel", font, 23, textGray, FontStyle.Normal, 2);
+        _pctLabel = MakeLine("PctLabel", font, 28, Color.white, FontStyle.Bold, 2);
+        _exploredLabel = MakeLine("ExploredLabel", font, 22, subGray, FontStyle.Normal, 2);
+        _exploredLabel.text = "已探索";
 
         _built = true;
         ApplyState();
@@ -167,10 +236,9 @@ public class TftfQuestTitleHud : MonoBehaviour
     {
         if (!_built || _root == null) return;
         _root.SetActive(_visible);
-        if (_label != null && _pendingTitle != null)
-        {
-            _label.text = _pendingTitle;
-        }
+        if (_nameLabel != null && _pendingName != null) _nameLabel.text = _pendingName;
+        if (_missionLabel != null && _pendingMission != null) _missionLabel.text = _pendingMission;
+        if (_pctLabel != null && _pendingPct != null) _pctLabel.text = _pendingPct;
     }
 
     private void Place()
@@ -184,9 +252,15 @@ public class TftfQuestTitleHud : MonoBehaviour
 
         Transform t = _root.transform;
         Vector3 tr = t.InverseTransformPoint(cam.ViewportToWorldPoint(new Vector3(1f, 1f, 0f)));
-        float x = tr.x - 24f - _bg.width * 0.5f;
-        float y = tr.y - 106f;
-        _bg.transform.localPosition = new Vector3(x, y, 0f);
-        _label.transform.localPosition = new Vector3(x - 4f, y, 0f);
+
+        float bgX = tr.x - _bg.width * 0.5f;
+        float bgY = tr.y - 166f;
+        _bg.transform.localPosition = new Vector3(bgX, bgY, 0f);
+
+        float textX = bgX - 10f;
+        _nameLabel.transform.localPosition = new Vector3(textX, bgY + 46f, 0f);
+        _missionLabel.transform.localPosition = new Vector3(textX, bgY + 16f, 0f);
+        _pctLabel.transform.localPosition = new Vector3(textX, bgY - 16f, 0f);
+        _exploredLabel.transform.localPosition = new Vector3(textX, bgY - 46f, 0f);
     }
 }

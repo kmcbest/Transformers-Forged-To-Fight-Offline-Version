@@ -143,10 +143,10 @@ namespace Tftf.Skills.Bots
             int ap = ctx.AttackerIndex;
             int tp = ctx.TargetIndex;
 
-            // 1. 救护车受击: 紧急修复 (单次伤害 > 对手攻击力 120% -> 60% 概率在 4 秒内修复该次伤害)
+            // 1. 救护车受击: 紧急修复 (觉醒招牌: 单次伤害 > 对手攻击力 120% -> 60% 概率在 4 秒内修复该次伤害)
             if (Matches(ctx.TargetBotId))
             {
-                if (!ctx.IsBlocked)
+                if (!ctx.IsBlocked && env.GetSigLevel(tp) > 0)
                 {
                     float oppAtk = env.GetAttack(ap);
                     if (oppAtk > 0f && ctx.ModifiedDamage > oppAtk * 1.20f && env.RandomFloat() < 0.60f)

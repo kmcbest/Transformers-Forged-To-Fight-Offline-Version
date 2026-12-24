@@ -726,7 +726,7 @@ func (e *Engine) BuildUserData(st *store.Store) map[string]any {
 		}
 		return map[string]any{
 			"aid":    aid,
-			"type":   "PvE",
+			"type":   "pve",
 			"modes":  []string{"PvE"},
 			"heroes": hMap,
 			"expire": 0,
@@ -754,7 +754,7 @@ func (e *Engine) BuildUserData(st *store.Store) map[string]any {
 		if stState.ActiveQID != "" {
 			inProgress := false
 			for _, pos := range stState.Positions {
-				if pos.QID == stState.ActiveQID && !pos.Completed {
+				if pos.QID == stState.ActiveQID && !e.IsQuestFinalBossCompleted(pos) {
 					inProgress = true
 					break
 				}

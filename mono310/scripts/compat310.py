@@ -2285,6 +2285,14 @@ def apply(assets: Path):
                "\t\tfloat num = BuffUtils.CalculateTickPercentage(buff, tickInterval);\n\t\tfloat damage = Mathf.Abs(buff.Amount * num);",
                "\t\tfloat num = BuffUtils.CalculateTickPercentage(buff, tickInterval);\n\t\tfloat damage = Mathf.Abs(buff.Amount * num);\n\t\tif (buff.ModSource == null && Mathf.Abs(buff.OriginalModifier) > 50f && buff.Applicant != null)\n\t\t{\n\t\t\tPlayerController applicantPlayer = buff.Applicant.GetComponent<PlayerController>();\n\t\t\tif (applicantPlayer != null && applicantPlayer.Attributes != null && applicantPlayer.Attributes.Attack > 0f && applicantPlayer.Attributes.Attack < 2200f)\n\t\t\t{\n\t\t\t\tdamage *= Mathf.Clamp(applicantPlayer.Attributes.Attack / 2500f, 0.02f, 1f);\n\t\t\t}\n\t\t}",
                "P_DOT_ATTACK_SCALE scale flat 5-star-calibrated DOT modifiers by attacker Attack in progression")
+    replace_in(main, "Heal_BuffEffect.cs",
+               "\t\tfloat num = BuffUtils.CalculateTickPercentage(buff, tickInterval);\n\t\tfloat num2 = Mathf.Abs(buff.Amount * num);",
+               "\t\tfloat num = BuffUtils.CalculateTickPercentage(buff, tickInterval);\n\t\tfloat num2 = Mathf.Abs(buff.Amount * num);\n\t\tif (buff.ModSource == null && Mathf.Abs(buff.OriginalModifier) > 50f && _player.Attributes != null && _player.Attributes.MaxHealth > 0f && _player.Attributes.MaxHealth < 30000f)\n\t\t{\n\t\t\tnum2 *= Mathf.Clamp(_player.Attributes.MaxHealth / 35000f, 0.02f, 1f);\n\t\t}",
+               "P_HEAL_HP_SCALE scale flat 5-star-calibrated Heal modifiers by target MaxHealth in progression")
+    replace_in(main, "HeroConsumablesPopupPresentation.cs",
+               "\t\t\t\t\tif (animateHealth)\n\t\t\t\t\t{\n\t\t\t\t\t\tnumAnimations++;\n\t\t\t\t\t\theroPortrait.GetOverlay<HealthBarWidget>().ShowHealth(activeTeam.GetHP(num));\n\t\t\t\t\t}",
+               "\t\t\t\t\tif (animateHealth)\n\t\t\t\t\t{\n\t\t\t\t\t\theroPortrait.GetOverlay<HealthBarWidget>().ShowHealth(activeTeam.GetHP(num));\n\t\t\t\t\t}",
+               "P_CONSUMABLE_POPUP_ANIM_FIX avoid leaked numAnimations counter on synchronous ShowHealth")
     replace_in(main, "EB/UI/Loading/TransformersLoadingPresentation.cs",
                "\t\t\tyield return base.Start();\n\t\t\tUIUtils.WaitForPresentation(this);",
                "\t\t\tyield return base.Start();\n\t\t\tif (_spinner != null)\n\t\t\t{\n\t\t\t\tUIAnchor anc = _spinner.GetComponent<UIAnchor>();\n\t\t\t\tif (anc == null)\n\t\t\t\t{\n\t\t\t\t\tanc = _spinner.AddComponent<UIAnchor>();\n\t\t\t\t}\n\t\t\t\tanc.side = UIAnchor.Side.BottomRight;\n\t\t\t\tanc.relativeOffset = Vector2.zero;\n\t\t\t\tanc.pixelOffset = new Vector2(-72f, 72f);\n\t\t\t\tanc.runOnlyOnce = false;\n\t\t\t\t_spinner.transform.localScale = new Vector3(0.65f, 0.65f, 1f);\n\t\t\t}\n\t\t\tUIUtils.WaitForPresentation(this);",

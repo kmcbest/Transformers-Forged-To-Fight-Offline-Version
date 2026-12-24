@@ -720,7 +720,7 @@ func (e *Engine) BuildActiveTeamMap(aid string, bids []string, st *store.Store) 
 	}
 	return map[string]any{
 		"aid":    aid,
-		"type":   "PvE",
+		"type":   "pve",
 		"modes":  []string{"PvE"},
 		"heroes": heroMap,
 		"expire": 0,
@@ -1094,6 +1094,21 @@ func (e *Engine) buildQuestTeamMap(bids []string, heroHPs map[string]float64) ma
 	return out
 }
 
+// IsQuestFinalBossCompleted reports whether pos is already on a completed final-boss tile.
+func (e *Engine) IsQuestFinalBossCompleted(pos store.Position) bool {
+	if !pos.Completed {
+		return false
+	}
+	cs, ok := e.StoryAt(pos.QID)
+	if !ok || cs == nil {
+		return false
+	}
+	if enc, exists := cs.Meta.Encounters[strconv.Itoa(pos.X)+","+strconv.Itoa(pos.Y)]; exists && enc.FinalBoss {
+		return true
+	}
+	return false
+}
+
 // BuildActivePvEQuestReply restores millisecond-fast in-progress PvE quest resume for compiled stories.
 // Returns (payload, handled). When handled is false, caller should fall back to Legible.
 func (e *Engine) BuildActivePvEQuestReply(st *store.Store) (map[string]any, bool) {
@@ -1133,19 +1148,53 @@ func (e *Engine) BuildActivePvEQuestReply(st *store.Store) (map[string]any, bool
 		return map[string]any{}, true
 	}
 	// If already completed on the final boss tile, quest is no longer active.
-	if pos.Completed {
-		if enc, exists := cs.Meta.Encounters[strconv.Itoa(pos.X)+","+strconv.Itoa(pos.Y)]; exists && enc.FinalBoss {
-			return map[string]any{}, true
-		}
+	if e.IsQuestFinalBossCompleted(*pos) {
+		return map[string]any{}, true
 	}
 
-	team := e.ResolveTeam(st.GetSavedQuestTeam())
+	team := e.EnforceQuestTeam(qid, e.ResolveTeam(st.GetSavedQuestTeam()))
 	heroHPs := st.LoadQuestHeroHPs()
 	enemyHPs := st.LoadQuestEnemyHPs()
 
 	qmap := e.BuildImportedStoryMap(qid, enemyHPs)
-	summary := e.BuildImportedStorySummary(qid, "custom_story_act1")
-	cleared := clearedPointsJSON(pos.Cleared)
+	setID := "custom_story_act1"
+	setHash := "custom-story-h1"
+	cat := "story"
+	if qid == "1.1.2" || qid == "1.1.3" || qid == "1.1.4" || qid == "1.1.5" || qid == "1.1.6" || qid == "1.1.7" {
+		setID = "special_karmasix"
+		setHash = "h_special_karmasix"
+		cat = "Event"
+	} else if qid == "1.1.1" || qid == "9.1.1" {
+		setHash = "h1"
+	}
+	summary := e.BuildImportedStorySummary(qid, setID)
+	startPt := strconv.Itoa(cs.Meta.StartX) + "," + strconv.Itoa(cs.Meta.StartY)
+	clearedPts := append([]string(nil), pos.Cleared...)
+	hasStart := false
+	for _, p := range clearedPts {
+		if p == startPt {
+			hasStart = true
+			break
+		}
+	}
+	if !hasStart {
+		clearedPts = append([]string{startPt}, clearedPts...)
+	}
+	cleared := clearedPointsJSON(clearedPts)
+	prevPts := append([]string(nil), state.Explored[qid]...)
+	if len(prevPts) > 0 {
+		hasPrevStart := false
+		for _, p := range prevPts {
+			if p == startPt {
+				hasPrevStart = true
+				break
+			}
+		}
+		if !hasPrevStart {
+			prevPts = append([]string{startPt}, prevPts...)
+		}
+	}
+	prevCleared := clearedPointsJSON(prevPts)
 	revealed := cs.Meta.Revealed
 	if revealed == nil {
 		revealed = []map[string]int{}
@@ -1155,31 +1204,81 @@ func (e *Engine) BuildActivePvEQuestReply(st *store.Store) (map[string]any, bool
 		strongest = team[0]
 	}
 	curPos := map[string]int{"x": pos.X, "y": pos.Y}
-	users := map[string]any{
-		"1000000000001": map[string]any{
-			"name":          "Commander",
-			"tag":           "",
-			"strongestHero": strongest,
-			"currentPos":    curPos,
-			"team":          e.buildQuestTeamMap(team, heroHPs),
-			"points":        0,
-		},
+	user := map[string]any{
+		"name":          "Commander",
+		"tag":           "",
+		"strongestHero": strongest,
+		"currentPos":    curPos,
+		"team":          e.buildQuestTeamMap(team, heroHPs),
+		"points":        0,
 	}
 	progression := map[string]any{
 		"version":           1,
 		"currentPos":        curPos,
 		"cleared":           cleared,
-		"previouslyCleared": []map[string]int{},
+		"previouslyCleared": prevCleared,
 		"revealed":          revealed,
-		"users":             users,
+		"users": map[string]any{
+			LocalUID: user,
+		},
 	}
+	if pos.Pending {
+		bx, by := pos.BattleCoords()
+		if enc, exists := cs.Meta.Encounters[strconv.Itoa(bx)+","+strconv.Itoa(by)]; exists && enc.Key != "" {
+			ehp := 1.0
+			if !e.IsMuseum {
+				if v, ok := enemyHPs[qid+"|"+strconv.Itoa(bx)+","+strconv.Itoa(by)]; ok {
+					ehp = v
+				}
+			}
+			battlePos := map[string]int{"x": bx, "y": by}
+			user["currentBattleId"] = enc.Key
+			user["currentBattlePos"] = battlePos
+			user["currentBattleState"] = "activated"
+			progression["currentBattleId"] = enc.Key
+			progression["currentBattlePos"] = battlePos
+			progression["currentBattleEnemy"] = map[string]any{"id": enc.Key}
+			progression["currentBattleEnemyHealth"] = ehp
+		}
+	}
+
+	progress := st.LoadAllHeroProgress()
+	heroes := make(map[string]any, len(team))
+	for _, bid := range team {
+		ent := e.BuildSavedHeroEntry(bid, progress)
+		if !e.IsMuseum {
+			if hp, ok := heroHPs[bid]; ok {
+				ent["hp"] = hp
+			} else {
+				ent["hp"] = 1.0
+			}
+		}
+		heroes[bid] = ent
+	}
+	teamDataEntry := map[string]any{
+		"aid":    qid + "-0",
+		"type":   "pve",
+		"modes":  []any{"PvE"},
+		"heroes": heroes,
+		"expire": 0,
+	}
+	teamData := map[string]any{
+		"aid":     qid + "-0",
+		"type":    "pve",
+		"modes":   []any{"PvE"},
+		"heroes":  heroes,
+		"expire":  0,
+		"updates": map[string]any{"activeTeams": []any{teamDataEntry}},
+	}
+
+	now := time.Now().Unix()
 	instance := map[string]any{
 		"id":                qid,
 		"qid":               qid,
 		"index":             0,
 		"instanceIndex":     0,
 		"phase":             0,
-		"startTime":         0,
+		"startTime":         now,
 		"expiryTime":        0,
 		"data":              summary,
 		"map":               qmap,
@@ -1187,23 +1286,32 @@ func (e *Engine) BuildActivePvEQuestReply(st *store.Store) (map[string]any, bool
 		"version":           1,
 		"currentPos":        curPos,
 		"cleared":           cleared,
-		"previouslyCleared": []map[string]int{},
+		"previouslyCleared": prevCleared,
 		"revealed":          revealed,
-		"users":             users,
+		"users":             progression["users"],
 	}
 	activeQuest := map[string]any{
-		"uniqueId":    qid,
-		"qid":         qid,
-		"id":          qid,
-		"category":    "PvE",
-		"mode":        "PvE",
-		"setId":       "custom_story_act1",
-		"hash":        "custom-story-h1",
-		"phase":       0,
-		"data":        summary,
-		"map":         qmap,
-		"progression": map[string]any{},
-		"instances":   []map[string]any{instance},
+		"_id":               qid,
+		"t":                 now,
+		"expiry":            0,
+		"uniqueId":          qid,
+		"id":                qid,
+		"qid":               qid,
+		"setId":             setID,
+		"hash":              setHash,
+		"phase":             0,
+		"category":          cat,
+		"data":              summary,
+		"map":               qmap,
+		"progression":       progression,
+		"instances":         []map[string]any{instance},
+		"teamData":          teamData,
+		"version":           1,
+		"currentPos":        curPos,
+		"cleared":           cleared,
+		"previouslyCleared": prevCleared,
+		"revealed":          revealed,
+		"users":             progression["users"],
 	}
 	return map[string]any{
 		"activeQuests": map[string]any{

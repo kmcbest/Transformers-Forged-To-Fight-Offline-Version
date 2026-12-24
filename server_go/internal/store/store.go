@@ -139,7 +139,7 @@ func (s *Store) LoadQuestEnemyHPs() map[string]float64 {
 	return out
 }
 
-// Position mirrors Q|qid|x|y|1|pending|completed|cleared... in .fakeserver-state.
+// Position mirrors Q|qid|x|y|1|pending|completed|cleared[|battleX|battleY] in .fakeserver-state.
 type Position struct {
 	QID       string
 	X         int
@@ -147,6 +147,17 @@ type Position struct {
 	Pending   bool
 	Completed bool
 	Cleared   []string
+	HasBattle bool
+	BattleX   int
+	BattleY   int
+}
+
+// BattleCoords returns the pending battle tile coordinates, falling back to (X, Y) for legacy saves.
+func (p Position) BattleCoords() (int, int) {
+	if p.HasBattle {
+		return p.BattleX, p.BattleY
+	}
+	return p.X, p.Y
 }
 
 // ServerState mirrors .fakeserver-state.
@@ -203,14 +214,20 @@ func (s *Store) LoadState() ServerState {
 				if len(f) > 7 && f[7] != "" {
 					cleared = strings.Split(f[7], ";")
 				}
-				st.Positions = append(st.Positions, Position{
+				pos := Position{
 					QID:       val,
 					X:         parseIntField(f, 2, 0),
 					Y:         parseIntField(f, 3, 1),
 					Pending:   len(f) > 5 && f[5] == "1",
 					Completed: len(f) > 6 && f[6] == "1",
 					Cleared:   cleared,
-				})
+				}
+				if len(f) > 9 && f[8] != "" && f[9] != "" {
+					pos.HasBattle = true
+					pos.BattleX = parseIntField(f, 8, pos.X)
+					pos.BattleY = parseIntField(f, 9, pos.Y)
+				}
+				st.Positions = append(st.Positions, pos)
 			}
 		}
 	}
@@ -246,7 +263,11 @@ func (s *Store) SaveState(st ServerState) error {
 		if pos.Completed {
 			cFlag = "1"
 		}
-		lines = append(lines, "Q|"+pos.QID+"|"+strconv.Itoa(pos.X)+"|"+strconv.Itoa(pos.Y)+"|1|"+pFlag+"|"+cFlag+"|"+strings.Join(pos.Cleared, ";"))
+		line := "Q|" + pos.QID + "|" + strconv.Itoa(pos.X) + "|" + strconv.Itoa(pos.Y) + "|1|" + pFlag + "|" + cFlag + "|" + strings.Join(pos.Cleared, ";")
+		if pos.HasBattle {
+			line += "|" + strconv.Itoa(pos.BattleX) + "|" + strconv.Itoa(pos.BattleY)
+		}
+		lines = append(lines, line)
 	}
 	return os.WriteFile(s.path(".fakeserver-state"), []byte(strings.Join(lines, "\n")), 0o644)
 }

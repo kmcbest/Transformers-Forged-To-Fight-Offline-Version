@@ -1169,7 +1169,7 @@ func (e *Engine) QuestTeamDataEnvelope(st *store.Store, qid string) map[string]a
 	}
 	healed := map[string]any{
 		"aid":    qid + "-0",
-		"type":   "PvE",
+		"type":   "pve",
 		"modes":  []string{"PvE"},
 		"heroes": hMap,
 		"expire": 0,

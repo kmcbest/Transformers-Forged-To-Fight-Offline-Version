@@ -785,7 +785,7 @@ func (e *Engine) RaidTeamData(st *store.Store, active map[string]any) map[string
 	}
 	base := map[string]any{
 		"aid":    qid,
-		"type":   "PvE",
+		"type":   "pve",
 		"modes":  []any{"PvE"},
 		"heroes": heroes,
 		"expire": 0,

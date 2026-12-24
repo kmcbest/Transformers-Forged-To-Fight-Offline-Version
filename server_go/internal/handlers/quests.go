@@ -172,6 +172,10 @@ func (h *Stage1) HandleQuestQuit(w http.ResponseWriter, r *http.Request) {
 	if h.GD.IsMuseum && qid == "1.1.1" {
 		_ = h.Store.SaveMuseumArrivalEnemies(nil)
 	}
+	if !h.GD.IsMuseum {
+		h.Store.ResetQuestHP()
+	}
+	clearActiveQuestHero(qid)
 	_ = h.Store.SaveState(st)
 	h.writeEnvelope(w, r, start, map[string]any{})
 }

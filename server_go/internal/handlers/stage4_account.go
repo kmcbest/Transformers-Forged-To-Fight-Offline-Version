@@ -482,6 +482,20 @@ func (h *Stage1) HandleSetSavedTeam(w http.ResponseWriter, r *http.Request) {
 	}
 	savedTeam := map[string]any{"sid": teamID, "heroes": heroEntries}
 
+	activeAID := ""
+	if !h.GD.IsMuseum {
+		stState := h.Store.LoadState()
+		if stState.ActiveQID != "" {
+			for _, pos := range stState.Positions {
+				if pos.QID == stState.ActiveQID && !h.GD.IsQuestFinalBossCompleted(pos) {
+					activeAID = stState.ActiveQID + "-0"
+					break
+				}
+			}
+		}
+	}
+	hps := h.Store.LoadQuestHeroHPs()
+
 	buildActive := func(aid string) map[string]any {
 		bids := resolved
 		if aid == "1.1.5-0" {
@@ -490,12 +504,16 @@ func (h *Stage1) HandleSetSavedTeam(w http.ResponseWriter, r *http.Request) {
 			bids = bids[:1]
 		}
 		heroMap := map[string]any{}
-		hps := h.Store.LoadQuestHeroHPs()
+		useSavedHP := !h.GD.IsMuseum && activeAID != "" && aid == activeAID
 		for _, bid := range bids {
 			ent := h.GD.BuildSavedHeroEntry(bid, progress)
 			if !h.GD.IsMuseum {
-				if hp, ok := hps[bid]; ok {
-					ent["hp"] = hp
+				if useSavedHP {
+					if hp, ok := hps[bid]; ok {
+						ent["hp"] = hp
+					} else {
+						ent["hp"] = 1.0
+					}
 				} else {
 					ent["hp"] = 1.0
 				}
@@ -504,7 +522,7 @@ func (h *Stage1) HandleSetSavedTeam(w http.ResponseWriter, r *http.Request) {
 		}
 		return map[string]any{
 			"aid":    aid,
-			"type":   "PvE",
+			"type":   "pve",
 			"modes":  []any{"PvE"},
 			"heroes": heroMap,
 			"expire": 0,

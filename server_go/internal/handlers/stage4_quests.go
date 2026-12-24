@@ -245,21 +245,23 @@ func (h *Stage1) buildStoryProgression(qid string, pos store.Position, team []st
 		},
 	}
 
-	tile := h.storyTileAt(qid, pos.X, pos.Y)
+	bx, by := pos.BattleCoords()
+	tile := h.storyTileAt(qid, bx, by)
 	if pos.Pending && tileHasEncounter(tile) {
 		bossKey, _ := tile["boss"].(string)
 		enemyHPs := h.Store.LoadQuestEnemyHPs()
 		ehp := 1.0
 		if !h.GD.IsMuseum {
-			if v, ok := enemyHPs[fmt.Sprintf("%s|%d,%d", qid, pos.X, pos.Y)]; ok {
+			if v, ok := enemyHPs[fmt.Sprintf("%s|%d,%d", qid, bx, by)]; ok {
 				ehp = v
 			}
 		}
+		battlePos := map[string]any{"x": bx, "y": by}
 		user["currentBattleId"] = bossKey
-		user["currentBattlePos"] = map[string]any{"x": pos.X, "y": pos.Y}
+		user["currentBattlePos"] = battlePos
 		user["currentBattleState"] = "activated"
 		prog["currentBattleId"] = bossKey
-		prog["currentBattlePos"] = map[string]any{"x": pos.X, "y": pos.Y}
+		prog["currentBattlePos"] = battlePos
 		prog["currentBattleEnemy"] = map[string]any{"id": bossKey}
 		prog["currentBattleEnemyHealth"] = ehp
 	}
@@ -284,7 +286,7 @@ func (h *Stage1) buildStoryTeamData(qid string, team []string) map[string]any {
 	}
 	base := map[string]any{
 		"aid":    qid + "-0",
-		"type":   "PvE",
+		"type":   "pve",
 		"modes":  []any{"PvE"},
 		"heroes": heroes,
 		"expire": 0,
@@ -354,7 +356,7 @@ func (h *Stage1) HandleQuestBegin(w http.ResponseWriter, r *http.Request) {
 
 	sx, sy := h.storyStartCoords(qid)
 	var begun store.Position
-	if preserve {
+	if preserve && (st.ActiveQID == "" || st.ActiveQID == qid) {
 		begun = store.Position{
 			QID:       qid,
 			X:         prev.X,
@@ -362,9 +364,32 @@ func (h *Stage1) HandleQuestBegin(w http.ResponseWriter, r *http.Request) {
 			Pending:   prev.Pending,
 			Completed: prev.Completed,
 			Cleared:   prev.Cleared,
+			HasBattle: prev.HasBattle,
+			BattleX:   prev.BattleX,
+			BattleY:   prev.BattleY,
+		}
+		// Auto-unbrick legacy saves where player was left standing on an undefeated encounter tile.
+		if begun.Pending && !begun.HasBattle && tileHasEncounter(h.storyTileAt(qid, begun.X, begun.Y)) {
+			for i := len(begun.Cleared) - 1; i >= 0; i-- {
+				parts := strings.Split(begun.Cleared[i], ",")
+				if len(parts) < 2 {
+					continue
+				}
+				cx, err1 := strconv.Atoi(strings.TrimSpace(parts[0]))
+				cy, err2 := strconv.Atoi(strings.TrimSpace(parts[1]))
+				if err1 == nil && err2 == nil && tileHasLink(h.storyTileAt(qid, cx, cy), begun.X, begun.Y) {
+					begun.BattleX = begun.X
+					begun.BattleY = begun.Y
+					begun.HasBattle = true
+					begun.X = cx
+					begun.Y = cy
+					break
+				}
+			}
 		}
 	} else {
 		h.Store.ResetQuestHP()
+		clearActiveQuestHero(qid)
 		begun = store.Position{QID: qid, X: sx, Y: sy, Pending: false, Completed: false, Cleared: []string{}}
 	}
 	upsertPosition(&st, begun)
@@ -456,29 +481,39 @@ func (h *Stage1) handleStoryMoveDir(w http.ResponseWriter, r *http.Request, qid 
 		pos.Cleared = append(pos.Cleared, startPt)
 	}
 
-	offX, offY := 0, 0
+	movedNonBattle := false
 	candX, candY := pos.X+dx, pos.Y+dy
-	if !pos.Pending && tileHasLink(curTile, candX, candY) {
+	if tileHasLink(curTile, candX, candY) {
 		candTile := h.storyTileAt(qid, candX, candY)
 		candPt := fmt.Sprintf("%d,%d", candX, candY)
 		revisiting := containsPoint(pos.Cleared, candPt)
 		hasEnc := tileHasEncounter(candTile)
-		pos.X = candX
-		pos.Y = candY
-		pos.Pending = hasEnc && !revisiting
-		pos.Completed = revisiting || !hasEnc
-		if !hasEnc {
+		if hasEnc && !revisiting {
+			// Keep player on previous tile until the encounter is actually won so losing
+			// never softlocks the player on a terminal Boss tile with empty visibleLinks.
+			pos.Pending = true
+			pos.HasBattle = true
+			pos.BattleX = candX
+			pos.BattleY = candY
+		} else {
+			pos.X = candX
+			pos.Y = candY
+			pos.Pending = false
+			pos.HasBattle = false
+			pos.Completed = true
 			if !containsPoint(pos.Cleared, candPt) {
 				pos.Cleared = append(pos.Cleared, candPt)
 			}
-			if st.Explored == nil {
-				st.Explored = map[string][]string{}
+			if !hasEnc {
+				if st.Explored == nil {
+					st.Explored = map[string][]string{}
+				}
+				if !containsPoint(st.Explored[qid], candPt) {
+					st.Explored[qid] = append(st.Explored[qid], candPt)
+				}
 			}
-			if !containsPoint(st.Explored[qid], candPt) {
-				st.Explored[qid] = append(st.Explored[qid], candPt)
-			}
+			movedNonBattle = true
 		}
-		offX, offY = dx, dy
 	}
 	upsertPosition(&st, pos)
 	_ = h.Store.SaveState(st)
@@ -490,14 +525,15 @@ func (h *Stage1) handleStoryMoveDir(w http.ResponseWriter, r *http.Request, qid 
 	team = h.GD.EnforceQuestTeam(qid, team)
 
 	actions := []any{}
-	if offX != 0 || offY != 0 {
+	if movedNonBattle {
 		actions = append(actions, map[string]any{
 			"action": map[string]any{
 				"moveto": map[string]any{"x": pos.X, "y": pos.Y},
 			},
 		})
 	}
-	destTile := h.storyTileAt(qid, pos.X, pos.Y)
+	bx, by := pos.BattleCoords()
+	destTile := h.storyTileAt(qid, bx, by)
 	if pos.Pending && tileHasEncounter(destTile) {
 		bossKey, _ := destTile["boss"].(string)
 		var battleEnemy any
@@ -510,8 +546,8 @@ func (h *Stage1) handleStoryMoveDir(w http.ResponseWriter, r *http.Request, qid 
 		actions = append(actions, map[string]any{
 			"action": map[string]any{
 				"battle": map[string]any{
-					"x":           pos.X,
-					"y":           pos.Y,
+					"x":           bx,
+					"y":           by,
 					"isFinalBoss": tileIsFinalBoss(destTile),
 					"battleEnemy": battleEnemy,
 				},
@@ -613,18 +649,33 @@ func recordActiveQuestHero(battleID, qid, hero string) {
 func lookupActiveQuestHero(battleID, qid string) string {
 	activeQuestHeroMu.Lock()
 	defer activeQuestHeroMu.Unlock()
+	nq := normalizeQID(qid)
 	if battleID != "" {
 		if h, ok := activeQuestHero["b:"+battleID]; ok && h != "" {
 			delete(activeQuestHero, "b:"+battleID)
+			if nq != "" {
+				delete(activeQuestHero, "q:"+nq)
+			}
 			return h
 		}
 	}
-	if nq := normalizeQID(qid); nq != "" {
+	if nq != "" {
 		if h, ok := activeQuestHero["q:"+nq]; ok && h != "" {
+			delete(activeQuestHero, "q:"+nq)
 			return h
 		}
 	}
 	return ""
+}
+
+func clearActiveQuestHero(qid string) {
+	nq := normalizeQID(qid)
+	if nq == "" {
+		return
+	}
+	activeQuestHeroMu.Lock()
+	defer activeQuestHeroMu.Unlock()
+	delete(activeQuestHero, "q:"+nq)
 }
 
 // HandleActivateQuestFight serves POST /matches/activate-match/quests_fight.
@@ -662,7 +713,8 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 	}
 
 	pos, _ := findPosition(st, qid)
-	tile := h.storyTileAt(qid, pos.X, pos.Y)
+	bx, by := pos.BattleCoords()
+	tile := h.storyTileAt(qid, bx, by)
 	isBoss := tileIsFinalBoss(tile)
 	wasCompleted := containsPoint(st.CompletedQuests, qid)
 	wasMastered := containsPoint(st.MasteredQuests, qid)
@@ -714,7 +766,7 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 		if !won {
 			enemyHP = math.Max(0.01, statHealth(theirs, 1.0))
 		}
-		h.Store.SetQuestEnemyHP(qid, pos.X, pos.Y, enemyHP)
+		h.Store.SetQuestEnemyHP(qid, bx, by, enemyHP)
 		log.Printf("[TFTF-HP] qid=%s outcome=%s bid=%s hp=%.4f enemy=%.4f", qid, outcome, myBID, myHP, enemyHP)
 	}
 
@@ -752,12 +804,15 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 		totalGold = alignedGold + bonus
 	}
 
-	// Update state on win (or museum loss).
+	// Update state on win (or museum loss); on progression loss, clear pending battle so player stays on previous tile and can retry.
 	nowMastered := wasMastered
 	if won || (h.GD.IsMuseum && outcome == "LOST") {
-		pt := fmt.Sprintf("%d,%d", pos.X, pos.Y)
-		if pos.Pending {
+		pt := fmt.Sprintf("%d,%d", bx, by)
+		if pos.Pending || pos.HasBattle {
+			pos.X = bx
+			pos.Y = by
 			pos.Pending = false
+			pos.HasBattle = false
 			pos.Completed = true
 			if !containsPoint(pos.Cleared, pt) {
 				pos.Cleared = append(pos.Cleared, pt)
@@ -782,6 +837,14 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 			}
 		}
 		_ = h.Store.SaveState(st)
+	} else {
+		// Progression defeat: player remains at (pos.X, pos.Y) before the enemy tile and can tap the enemy tile again to retry.
+		if pos.Pending || pos.HasBattle {
+			pos.Pending = false
+			pos.HasBattle = false
+			upsertPosition(&st, pos)
+			_ = h.Store.SaveState(st)
+		}
 	}
 
 	// Build redeemer list & actions.
@@ -882,12 +945,12 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 	if !won {
 		actions = append(actions, map[string]any{
 			"action": map[string]any{
-				"fightlost": map[string]any{"x": pos.X, "y": pos.Y, "isFinalBoss": isBoss},
+				"fightlost": map[string]any{"x": bx, "y": by, "isFinalBoss": isBoss},
 			},
 		})
 	} else {
 		actions = append(actions, map[string]any{
-			"action":  map[string]any{"battlecomplete": map[string]any{"x": pos.X, "y": pos.Y, "isFinalBoss": isBoss}},
+			"action":  map[string]any{"battlecomplete": map[string]any{"x": bx, "y": by, "isFinalBoss": isBoss}},
 			"redeems": redeems,
 		})
 		if isBoss {
@@ -903,7 +966,7 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 				primaryRedeems = firstRedeems
 			}
 			actions = append(actions, map[string]any{
-				"action":               map[string]any{"questcomplete": map[string]any{"x": pos.X, "y": pos.Y, "isFinalBoss": true}},
+				"action":               map[string]any{"questcomplete": map[string]any{"x": bx, "y": by, "isFinalBoss": true}},
 				"visibleClearedCount":  visCleared,
 				"walkableCount":        walkCnt,
 				"visibleWalkableCount": walkCnt,
@@ -925,12 +988,17 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 			"channel":   "",
 			"message":   "match-resolved",
 			"payload": map[string]any{
-				"qid":      wireQID,
-				"battleId": battleID,
-				"results":  actions,
-				"teamData": h.buildStoryTeamData(qid, team),
+				"qid":         wireQID,
+				"battleId":    battleID,
+				"results":     actions,
+				"progression": h.buildStoryProgression(qid, pos, team),
+				"teamData":    h.buildStoryTeamData(qid, team),
 			},
 		},
+	}
+	if won && isBoss && !h.GD.IsMuseum {
+		h.Store.ResetQuestHP()
+		clearActiveQuestHero(qid)
 	}
 
 	// Credit XP, Gold, Evo drops, consumables, and milestone crystals.
