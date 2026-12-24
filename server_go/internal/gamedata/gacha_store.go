@@ -31,6 +31,15 @@ func (e *Engine) CrystalBoxes() []CrystalBox {
 		CrystalBox{Token: "crystal_4star_bot", Label: "4星机器人水晶", Desc: "必定开出随机 4 星机器人。", Period: 0, Prizes: "bot_4star"},
 		CrystalBox{Token: "crystal_5star_bot", Label: "5星机器人水晶", Desc: "必定开出随机 5 星机器人。", Period: 0, Prizes: "bot_5star"},
 		CrystalBox{Token: "crystal_premium_bot", Label: "高等机器人水晶", Desc: "可开出 2 星 (73%)、3 星 (26%) 或 4 星 (1%) 机器人。", Period: 0, Prizes: "bot_premium"},
+		CrystalBox{Token: "crystal_class_brawler", Label: "斗士机器人水晶", Desc: "可开出 3 星 (80%) 或 4 星 (20%) 斗士职业机器人。", Period: 0, Prizes: "class_braw"},
+		CrystalBox{Token: "crystal_class_demolition", Label: "爆破机器人水晶", Desc: "可开出 3 星 (80%) 或 4 星 (20%) 爆破职业机器人。", Period: 0, Prizes: "class_demo"},
+		CrystalBox{Token: "crystal_class_scout", Label: "侦查机器人水晶", Desc: "可开出 3 星 (80%) 或 4 星 (20%) 侦查职业机器人。", Period: 0, Prizes: "class_scou"},
+		CrystalBox{Token: "crystal_class_tactician", Label: "战术机器人水晶", Desc: "可开出 3 星 (80%) 或 4 星 (20%) 战术职业机器人。", Period: 0, Prizes: "class_tact"},
+		CrystalBox{Token: "crystal_class_tech", Label: "科技机器人水晶", Desc: "可开出 3 星 (80%) 或 4 星 (20%) 科技职业机器人。", Period: 0, Prizes: "class_tech"},
+		CrystalBox{Token: "crystal_class_warrior", Label: "战士机器人水晶", Desc: "可开出 3 星 (80%) 或 4 星 (20%) 战士职业机器人。", Period: 0, Prizes: "class_warr"},
+		CrystalBox{Token: "crystal_era_beast_wars", Label: "猛兽侠水晶", Desc: "可开出 3 星 (80%) 或 4 星 (20%) 猛兽侠系列机器人。", Period: 0, Prizes: "era_bw"},
+		CrystalBox{Token: "crystal_era_generation", Label: "G1 世代水晶", Desc: "可开出 3 星 (80%) 或 4 星 (20%) G1 经典世代机器人。", Period: 0, Prizes: "era_gs"},
+		CrystalBox{Token: "crystal_era_cinematic", Label: "电影水晶", Desc: "可开出 3 星 (80%) 或 4 星 (20%) 电影系列机器人。", Period: 0, Prizes: "era_cin"},
 	)
 }
 
@@ -135,10 +144,57 @@ func (e *Engine) gachaBotPool() []string {
 	return out
 }
 
+func isBeastWarsBot(bid string) bool {
+	return strings.Contains(bid, "_bw_") || bid == "rhinox_gs_voyager2014" || bid == "waspinator_gs_deluxe"
+}
+
+func isCinematicBot(bid string) bool {
+	return strings.Contains(bid, "_cin_")
+}
+
+func (e *Engine) botPoolForKind(kind string) []string {
+	if strings.HasPrefix(kind, "class_") {
+		wantClass := strings.TrimPrefix(kind, "class_")
+		out := make([]string, 0, 12)
+		for _, r := range e.RosterList {
+			if r.BID != "fte_marissa_t1" && !strings.HasPrefix(r.BID, "sharkticon_") && r.Klass == wantClass {
+				out = append(out, r.BID)
+			}
+		}
+		if len(out) > 0 {
+			return out
+		}
+	}
+	if strings.HasPrefix(kind, "era_") {
+		era := strings.TrimPrefix(kind, "era_")
+		out := make([]string, 0, 16)
+		for _, bid := range e.gachaBotPool() {
+			switch era {
+			case "bw":
+				if isBeastWarsBot(bid) {
+					out = append(out, bid)
+				}
+			case "cin":
+				if isCinematicBot(bid) {
+					out = append(out, bid)
+				}
+			case "gs":
+				if !isBeastWarsBot(bid) && !isCinematicBot(bid) {
+					out = append(out, bid)
+				}
+			}
+		}
+		if len(out) > 0 {
+			return out
+		}
+	}
+	return e.gachaBotPool()
+}
+
 func (e *Engine) duplicateBots(st *store.Store) []string {
 	out := make([]string, 0)
 	for _, bid := range e.OwnedBots(st) {
-		if !strings.HasPrefix(bid, "fte_") && !strings.HasPrefix(bid, "sharkticon_") {
+		if bid != "fte_marissa_t1" && !strings.HasPrefix(bid, "sharkticon_") {
 			out = append(out, bid)
 		}
 	}
@@ -185,7 +241,8 @@ func sparkPrize(roll int) map[string]any {
 }
 
 func isTieredBotKind(kind string) bool {
-	return kind == "bot_3star" || kind == "bot_4star" || kind == "bot_5star" || kind == "bot_premium"
+	return kind == "bot_3star" || kind == "bot_4star" || kind == "bot_5star" || kind == "bot_premium" ||
+		strings.HasPrefix(kind, "class_") || strings.HasPrefix(kind, "era_")
 }
 
 func premiumStarForRoll(roll int) int {
@@ -199,21 +256,31 @@ func premiumStarForRoll(roll int) int {
 	return 2
 }
 
+func superiorStarForRoll(roll int) int {
+	r := ((roll % 100) + 100) % 100
+	if r < 20 {
+		return 4
+	}
+	return 3
+}
+
 func (e *Engine) tieredBotPick(kind string, roll int) string {
-	pool := e.gachaBotPool()
+	pool := e.botPoolForKind(kind)
 	base := "optimusprime_cin_tf"
 	if len(pool) > 0 {
 		idx := ((roll*7+13)%len(pool) + len(pool)) % len(pool)
 		base = pool[idx]
 	}
 	star := 2
-	switch kind {
-	case "bot_3star":
+	switch {
+	case kind == "bot_3star":
 		star = 3
-	case "bot_4star":
+	case kind == "bot_4star":
 		star = 4
-	case "bot_5star":
+	case kind == "bot_5star":
 		star = 5
+	case strings.HasPrefix(kind, "class_") || strings.HasPrefix(kind, "era_"):
+		star = superiorStarForRoll(roll)
 	default:
 		star = premiumStarForRoll(roll)
 	}
@@ -236,23 +303,56 @@ func (e *Engine) botPick(st *store.Store, roll int) string {
 func (e *Engine) boxTokenImage(prizes string) string {
 	switch prizes {
 	case "bot_3star":
-		return "gacha/crystals/crystal_reg_bot02"
+		return "gacha/crystals/crystal_spec_bot_standard"
 	case "bot_4star":
-		return "gacha/crystals/crystal_reg_generic03"
+		return "gacha/crystals/crystal_spec_loevent_bot"
 	case "bot_5star":
-		return "gacha/crystals/crystal_reg_generic04"
+		return "gacha/crystals/crystal_uber_bot_4star"
 	case "bot_premium":
-		return "gacha/crystals/crystal_reg_bot01"
+		return "gacha/crystals/crystal_spec_bot_premium"
+	case "class_braw":
+		return "gacha/crystals/crystal_spec_class_brawler"
+	case "class_demo":
+		return "gacha/crystals/crystal_spec_class_demolition"
+	case "class_scou":
+		return "gacha/crystals/crystal_spec_class_scout"
+	case "class_tact":
+		return "gacha/crystals/crystal_spec_class_tactician"
+	case "class_tech":
+		return "gacha/crystals/crystal_spec_class_tech"
+	case "class_warr":
+		return "gacha/crystals/crystal_spec_class_warrior"
+	case "era_bw":
+		return "gacha/crystals/crystal_beast_wars"
+	case "era_gs":
+		return "gacha/crystals/crystal_generation"
+	case "era_cin":
+		return "gacha/crystals/crystal_cinematic"
 	case "bot":
 		return "gacha/crystals/crystal_reg_daily"
 	case "spark":
-		return "gacha/crystals/crystal_reg_generic02"
+		return "gacha/crystals/crystal_reg_spark"
 	default:
 		return "gacha/crystals/crystal_reg_4hr"
 	}
 }
 
+func (e *Engine) boxBgImage(prizes string) string {
+	if prizes == "bot" {
+		return "gacha/banners/motdl_24hrcrystal"
+	}
+	return "gacha/banners/crystalgen_placeholder"
+}
+
 func (e *Engine) featuredPrize(st *store.Store, kind string) map[string]any {
+	if strings.HasPrefix(kind, "class_") || strings.HasPrefix(kind, "era_") {
+		pool := e.botPoolForKind(kind)
+		bid := "optimusprime_cin_tf"
+		if len(pool) > 0 {
+			bid = pool[0]
+		}
+		return prizeObj("hero", StarBID(bid, 4), 1)
+	}
 	switch kind {
 	case "bot_3star":
 		return prizeObj("hero", StarBID("optimusprime_cin_tf", 3), 1)
@@ -277,13 +377,21 @@ func (e *Engine) featuredPrize(st *store.Store, kind string) map[string]any {
 }
 
 func (e *Engine) categoryItems(st *store.Store, kind string) []map[string]any {
-	tiered := func(star int) []map[string]any {
-		pool := e.gachaBotPool()
+	tieredPool := func(pool []string, star int) []map[string]any {
 		out := make([]map[string]any, 0, len(pool))
 		for _, base := range pool {
 			out = append(out, prizeObj("hero", StarBID(base, star), 1))
 		}
 		return out
+	}
+	if strings.HasPrefix(kind, "class_") || strings.HasPrefix(kind, "era_") {
+		pool := e.botPoolForKind(kind)
+		out := tieredPool(pool, 4)
+		out = append(out, tieredPool(pool, 3)...)
+		return out
+	}
+	tiered := func(star int) []map[string]any {
+		return tieredPool(e.gachaBotPool(), star)
 	}
 	switch kind {
 	case "bot_3star":
@@ -333,6 +441,8 @@ func (e *Engine) GachaRefreshResult(st *store.Store, nowS int64) map[string]any 
 		gs := map[string]any{}
 		if box.Token == "crystal_3star_bot" || box.Token == "crystal_4star_bot" || box.Token == "crystal_5star_bot" {
 			gs["tab"] = "Shards"
+		} else if strings.HasPrefix(box.Prizes, "class_") || strings.HasPrefix(box.Prizes, "era_") {
+			gs["tab"] = "Special"
 		}
 		feat := e.featuredPrize(st, box.Prizes)
 		boxList = append(boxList, map[string]any{
@@ -347,6 +457,8 @@ func (e *Engine) GachaRefreshResult(st *store.Store, nowS int64) map[string]any 
 			"fragmentname": box.Label + " Shard",
 			"fragmentimg":  img,
 			"tokenimg":     img,
+			"closedimg":    img,
+			"bg":           e.boxBgImage(box.Prizes),
 			"free":         e.FreeTime(st, box.Token),
 			"end":          -1,
 			"tokenc":       map[string]any{"cost": 1, "sale": 0, "xp": 0},
@@ -366,7 +478,11 @@ func (e *Engine) GachaRefreshResult(st *store.Store, nowS int64) map[string]any 
 
 	kinds := []string{"ore", "bot", "spark"}
 	if !e.IsMuseum {
-		kinds = append(kinds, "bot_3star", "bot_4star", "bot_5star", "bot_premium")
+		kinds = append(kinds,
+			"bot_3star", "bot_4star", "bot_5star", "bot_premium",
+			"class_braw", "class_demo", "class_scou", "class_tact", "class_tech", "class_warr",
+			"era_bw", "era_gs", "era_cin",
+		)
 	}
 	cats := make(map[string]any, len(kinds))
 	for _, k := range kinds {
@@ -806,6 +922,80 @@ func gachaShardStoreItem(tok, label string) map[string]any {
 	}
 }
 
+type botShopOffering struct {
+	Token string
+	Price int
+}
+
+var allBotShopOfferings = []botShopOffering{
+	{Token: "crystal_class_brawler", Price: 3000},
+	{Token: "crystal_class_demolition", Price: 3000},
+	{Token: "crystal_class_scout", Price: 3000},
+	{Token: "crystal_class_tactician", Price: 3000},
+	{Token: "crystal_class_tech", Price: 3000},
+	{Token: "crystal_class_warrior", Price: 3000},
+	{Token: "crystal_era_beast_wars", Price: 3500},
+	{Token: "crystal_era_generation", Price: 2500},
+	{Token: "crystal_era_cinematic", Price: 3500},
+}
+
+func botShopPrice(tok string) (int, bool) {
+	for _, o := range allBotShopOfferings {
+		if o.Token == tok {
+			return o.Price, true
+		}
+	}
+	return 0, false
+}
+
+func rotatingBotShopOfferings(wd time.Weekday) []botShopOffering {
+	switch wd {
+	case time.Monday:
+		return []botShopOffering{{Token: "crystal_class_brawler", Price: 3000}, {Token: "crystal_era_beast_wars", Price: 3500}}
+	case time.Tuesday:
+		return []botShopOffering{{Token: "crystal_class_demolition", Price: 3000}, {Token: "crystal_era_generation", Price: 2500}}
+	case time.Wednesday:
+		return []botShopOffering{{Token: "crystal_class_scout", Price: 3000}, {Token: "crystal_era_cinematic", Price: 3500}}
+	case time.Thursday:
+		return []botShopOffering{{Token: "crystal_class_tactician", Price: 3000}, {Token: "crystal_era_beast_wars", Price: 3500}}
+	case time.Friday:
+		return []botShopOffering{{Token: "crystal_class_tech", Price: 3000}, {Token: "crystal_era_generation", Price: 2500}}
+	case time.Saturday:
+		return []botShopOffering{{Token: "crystal_class_warrior", Price: 3000}, {Token: "crystal_era_cinematic", Price: 3500}}
+	default: // Sunday: all 6 classes + all 3 eras open
+		return allBotShopOfferings
+	}
+}
+
+func (e *Engine) botShopStoreItems() []map[string]any {
+	offerings := rotatingBotShopOfferings(time.Now().Weekday())
+	out := make([]map[string]any, 0, len(offerings))
+	for _, off := range offerings {
+		box, ok := e.findBox(off.Token)
+		if !ok {
+			continue
+		}
+		img := e.boxTokenImage(box.Prizes)
+		out = append(out, map[string]any{
+			"n": box.Token,
+			"t": box.Label,
+			"d": box.Desc,
+			"i": img,
+			"r": []map[string]any{{"t": "gs", "n": box.Token, "q": 1}},
+			"p": []map[string]any{
+				{
+					"version_id": "offline-1",
+					"si":         "bot_shop",
+					"pi":         "botchip_" + box.Token,
+					"t":          []string{"shld"},
+					"b":          []map[string]any{{"t": "res", "n": "generic_bot_chip", "q": off.Price}},
+				},
+			},
+		})
+	}
+	return out
+}
+
 func (e *Engine) GameStoreData() map[string]any {
 	cons := []map[string]any{
 		{"n": "repair_kit", "t": "修复套件", "d": "为一名机器人恢复 30% 生命值。", "i": "redeemers/icon_Repair_T2", "r": []map[string]any{{"t": "hth", "q": 30}}, "use_pve": true},
@@ -815,20 +1005,24 @@ func (e *Engine) GameStoreData() map[string]any {
 		{"n": "generic_awaken_4s", "t": "4星通用觉醒程序", "d": "使一名未觉醒的 4 星机器人觉醒并开启 1 级招牌能力。", "i": "redeemers/icon_awaken_generic", "r": []map[string]any{{"t": "awk", "q": 1}}},
 		{"n": "generic_sig_3s", "t": "3星通用招牌升级程序", "d": "使一名已觉醒的 3 星机器人招牌等级 +1。", "i": "redeemers/icon_signature_generic", "r": []map[string]any{{"t": "sig", "q": 1}}},
 		{"n": "generic_sig_4s", "t": "4星通用招牌升级程序", "d": "使一名已觉醒的 4 星机器人招牌等级 +1。", "i": "redeemers/icon_signature_generic", "r": []map[string]any{{"t": "sig", "q": 1}}},
-		{"n": "generic_bot_chip", "t": "机器人货币", "d": "开启重复机器人水晶获得，可用于兑换精选机器人。", "i": "redeemers/generic_bot_chip", "r": []map[string]any{{"t": "res", "n": "generic_bot_chip", "q": 1}}},
+		{"n": "generic_bot_chip", "t": "机器人货币", "d": "开启重复机器人水晶或完成故事任务获得，可在商店“机器人”分页兑换每日轮换的 3~4 星定向水晶。", "i": "redeemers/generic_bot_chip", "r": []map[string]any{{"t": "res", "n": "generic_bot_chip", "q": 1}}},
 	}
 	items := map[string]any{"consumable": cons}
+	tags := []any{}
 	if !e.IsMuseum {
-		items["gacha"] = []map[string]any{
+		gachaItems := []map[string]any{
 			gachaShardStoreItem("crystal_3star_bot", "3星机器人水晶"),
 			gachaShardStoreItem("crystal_4star_bot", "4星机器人水晶"),
 			gachaShardStoreItem("crystal_5star_bot", "5星机器人水晶"),
 		}
+		gachaItems = append(gachaItems, e.botShopStoreItems()...)
+		items["gacha"] = gachaItems
+		tags = append(tags, map[string]any{"name": "shld", "desc": "机器人"})
 	}
 	return map[string]any{
 		"version_id": "offline-1",
 		"cdn":        "",
-		"tags":       []any{},
+		"tags":       tags,
 		"curves":     []any{},
 		"items":      items,
 		"setIdMap":   map[string]any{},
@@ -863,6 +1057,44 @@ func (e *Engine) InventoryJSON(st *store.Store) map[string]any {
 }
 
 func (e *Engine) BuyGameStore(st *store.Store, pricingID string, qty int) map[string]any {
+	if qty < 1 {
+		qty = 1
+	}
+	if strings.HasPrefix(pricingID, "botchip_") {
+		tok := strings.TrimPrefix(pricingID, "botchip_")
+		unitPrice, ok := botShopPrice(tok)
+		if !ok {
+			return map[string]any{"error": "invalid", "result": nil}
+		}
+		totalCost := unitPrice * qty
+		if st.PvPCur(e.IsMuseum) < totalCost {
+			return map[string]any{"error": "nsf", "result": nil}
+		}
+		_, afterChips := st.AddPvPCur(e.IsMuseum, -totalCost)
+		nextTok := e.TokenCount(st, tok) + qty
+		e.SetTokenCount(st, tok, nextTok)
+		return map[string]any{
+			"error": nil,
+			"result": map[string]any{
+				"redeemers": []map[string]any{{"t": "gs", "n": tok, "q": qty}},
+			},
+			"async": []map[string]any{
+				gachaAsync("token", []map[string]any{{"token": tok, "count": nextTok}}),
+				{
+					"component": "ResourcesManager",
+					"channel":   "",
+					"message":   "update",
+					"payload":   []map[string]any{{"resource": "generic_bot_chip", "balance": afterChips, "max": 999999999}},
+				},
+				{
+					"component": "InventoryManager",
+					"channel":   "",
+					"message":   "update",
+					"payload":   []map[string]any{{"item": "generic_bot_chip", "quantity": afterChips}},
+				},
+			},
+		}
+	}
 	var tok string
 	switch pricingID {
 	case "shard_crystal_3star_bot":
@@ -873,9 +1105,6 @@ func (e *Engine) BuyGameStore(st *store.Store, pricingID string, qty int) map[st
 		tok = "crystal_5star_bot"
 	default:
 		return map[string]any{"error": "invalid", "result": nil}
-	}
-	if qty < 1 {
-		qty = 1
 	}
 	cost := shardCostForToken(tok) * qty
 	if e.FragmentCount(st, tok) < cost {

@@ -230,8 +230,16 @@ func (h *Stage1) HandleSellHero(w http.ResponseWriter, r *http.Request) {
 			asyncExtras = append(asyncExtras, map[string]any{
 				"component": "BCGManager",
 				"channel":   "",
-				"message":   "update",
-				"payload":   map[string]any{"updates": map[string]any{"evos": evoUpdates}},
+				"message":   "heroes-updated",
+				"payload": map[string]any{
+					"result": map[string]any{
+						"updates": map[string]any{
+							"inventory": map[string]any{
+								"bp": evoUpdates,
+							},
+						},
+					},
+				},
 			})
 		}
 		if len(shardByTok) > 0 {

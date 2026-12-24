@@ -74,6 +74,7 @@ namespace Tftf.Skills.Bots
             if (playerIndex < 0 || playerIndex >= 2 || spLevel < 1 || spLevel > 3) return;
             if (entered)
             {
+                if (env.GetSigLevel(playerIndex) <= 0) return;
                 if (_oblitRolledThisSp[playerIndex] || _oblitUsed[playerIndex]) return;
                 _oblitRolledThisSp[playerIndex] = true;
                 if (env.RandomFloat() < 0.50f)

@@ -79,6 +79,7 @@ func New(cfg config.Config, fallback http.Handler, legibleReady func() bool) htt
 	mux.HandleFunc("/raid/claim/", s1.HandleRaidClaim)
 	mux.HandleFunc("/quests/quest-join/", s1.HandleQuestJoin)
 	mux.HandleFunc("/quests/quest-movedir/", s1.HandleQuestMoveDir)
+	mux.HandleFunc("/matches/activate-match/quests_fight", s1.HandleActivateQuestFight)
 	mux.HandleFunc("/matches/resolve-match/quests_fight", s1.HandleResolveQuestFight)
 
 	// Stage 4 standalone endpoints (eliminating Legible completely).

@@ -315,10 +315,7 @@ func (e *Engine) buildMuseumArrivalStory(enemies []string, baseMeta *StoryMeta) 
 				col[y] = map[string]any{"walkable": false, "hidden": true}
 				continue
 			}
-			links := make([]any, 0, 2)
-			if idx > 0 {
-				links = append(links, map[string]any{"x": museumArrivalNodes[idx-1][0], "y": museumArrivalNodes[idx-1][1]})
-			}
+			links := make([]any, 0, 1)
 			if idx < n-1 {
 				links = append(links, map[string]any{"x": museumArrivalNodes[idx+1][0], "y": museumArrivalNodes[idx+1][1]})
 			}
@@ -553,9 +550,14 @@ func (e *Engine) BuildQuestProgression(st *store.Store) map[string]any {
 		expPts := state.Explored[qid]
 		mastered := containsStr(state.MasteredQuests, qid)
 		walkCnt := e.WalkableCount(qid)
-		visCleared := len(expPts)
-		if mastered || visCleared > walkCnt {
+		visCleared := 0
+		if mastered {
 			visCleared = walkCnt
+		} else if len(expPts) > 0 {
+			visCleared = len(expPts) + 1
+			if visCleared > walkCnt {
+				visCleared = walkCnt
+			}
 		}
 		return map[string]any{
 			"unlocked":            unlocked,
@@ -884,10 +886,6 @@ func (e *Engine) BuildImportedStoryMap(qid string, enemyHPs map[string]float64) 
 		grid = padded
 	}
 
-	path := cs.Board.Path
-	if path == nil {
-		path = []map[string]int{}
-	}
 	return map[string]any{
 		"hash":                 "qm_" + qid,
 		"v":                    1,
@@ -896,9 +894,83 @@ func (e *Engine) BuildImportedStoryMap(qid string, enemyHPs map[string]float64) 
 		"grid":                 grid,
 		"walkableCount":        wcount,
 		"visibleWalkableCount": wcount,
-		"pathData":             []map[string]any{{"path": path}},
+		"pathData":             buildStoryPathData(cs),
 		"overrideZoom":         0,
 	}
+}
+
+func buildStoryPathData(cs *CompiledStory) []map[string]any {
+	if cs != nil && len(cs.Board.Grid) > 0 {
+		grid := cs.Board.Grid
+		sx, sy := cs.Meta.StartX, cs.Meta.StartY
+		foundStart := false
+		for x, row := range grid {
+			for y, tile := range row {
+				if st, _ := tile["start"].(bool); st {
+					sx, sy = x, y
+					foundStart = true
+					break
+				}
+			}
+			if foundStart {
+				break
+			}
+		}
+		if foundStart {
+			var allPaths []map[string]any
+			const maxPaths = 32
+			visited := map[string]bool{}
+			var dfs func(x, y int, cur []map[string]int)
+			dfs = func(x, y int, cur []map[string]int) {
+				if len(allPaths) >= maxPaths {
+					return
+				}
+				if x < 0 || x >= len(grid) || y < 0 || y >= len(grid[x]) {
+					return
+				}
+				key := strconv.Itoa(x) + "," + strconv.Itoa(y)
+				if visited[key] {
+					return
+				}
+				tile := grid[x][y]
+				if tile == nil {
+					return
+				}
+				nextCur := append(append([]map[string]int(nil), cur...), map[string]int{"x": x, "y": y})
+				links, _ := tile["links"].([]any)
+				var fwd [][2]int
+				for _, raw := range links {
+					if m, ok := raw.(map[string]any); ok {
+						lx, _ := m["x"].(float64)
+						ly, _ := m["y"].(float64)
+						lkKey := strconv.Itoa(int(lx)) + "," + strconv.Itoa(int(ly))
+						if !visited[lkKey] {
+							fwd = append(fwd, [2]int{int(lx), int(ly)})
+						}
+					}
+				}
+				isFinal, _ := tile["final"].(bool)
+				if isFinal || len(fwd) == 0 {
+					allPaths = append(allPaths, map[string]any{"path": nextCur})
+					return
+				}
+				visited[key] = true
+				for _, nb := range fwd {
+					dfs(nb[0], nb[1], nextCur)
+				}
+				delete(visited, key)
+			}
+			dfs(sx, sy, nil)
+			if len(allPaths) > 0 {
+				return allPaths
+			}
+		}
+	}
+	path := []map[string]int{}
+	if cs != nil && cs.Board.Path != nil {
+		path = cs.Board.Path
+	}
+	return []map[string]any{{"path": path}}
 }
 
 func (e *Engine) applyScenery(qid string, grid [][]map[string]any, n int) {

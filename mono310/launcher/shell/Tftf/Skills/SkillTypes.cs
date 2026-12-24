@@ -120,6 +120,7 @@ namespace Tftf.Skills
         string GetBotId(int playerIndex);
         int GetBotClass(int playerIndex);
         string GetBotFaction(int playerIndex);
+        int GetSigLevel(int playerIndex);
         float GetHp(int playerIndex);
         float GetMaxHp(int playerIndex);
         float GetHpRatio(int playerIndex);

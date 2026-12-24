@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"tftf-server/internal/gamedata"
@@ -109,6 +110,25 @@ func (h *Stage1) storyEncounterTarget(qid string) int {
 	return cnt
 }
 
+func (h *Stage1) storyExploredEncounterCount(qid string, pts []string) int {
+	cnt := 0
+	for _, pt := range pts {
+		parts := strings.Split(pt, ",")
+		if len(parts) < 2 {
+			continue
+		}
+		x, err1 := strconv.Atoi(strings.TrimSpace(parts[0]))
+		y, err2 := strconv.Atoi(strings.TrimSpace(parts[1]))
+		if err1 != nil || err2 != nil {
+			continue
+		}
+		if tileHasEncounter(h.storyTileAt(qid, x, y)) {
+			cnt++
+		}
+	}
+	return cnt
+}
+
 func (h *Stage1) storyRevealedTiles(qid string) []any {
 	cs, ok := h.GD.StoryAt(qid)
 	if !ok || cs == nil {
@@ -203,11 +223,22 @@ func (h *Stage1) buildStoryProgression(qid string, pos store.Position, team []st
 		"team":          teamMap,
 		"points":        0,
 	}
+	st := h.Store.LoadState()
+	sx, sy := h.storyStartCoords(qid)
+	startPt := fmt.Sprintf("%d,%d", sx, sy)
+	clearedPts := append([]string(nil), pos.Cleared...)
+	if !containsPoint(clearedPts, startPt) {
+		clearedPts = append([]string{startPt}, clearedPts...)
+	}
+	prevCleared := append([]string(nil), st.Explored[qid]...)
+	if len(prevCleared) > 0 && !containsPoint(prevCleared, startPt) {
+		prevCleared = append([]string{startPt}, prevCleared...)
+	}
 	prog := map[string]any{
 		"version":           1,
 		"currentPos":        map[string]any{"x": pos.X, "y": pos.Y},
-		"cleared":           clearedListToJSON(pos.Cleared),
-		"previouslyCleared": []any{},
+		"cleared":           clearedListToJSON(clearedPts),
+		"previouslyCleared": clearedListToJSON(prevCleared),
 		"revealed":          h.storyRevealedTiles(qid),
 		"users": map[string]any{
 			gamedata.LocalUID: user,
@@ -431,10 +462,22 @@ func (h *Stage1) handleStoryMoveDir(w http.ResponseWriter, r *http.Request, qid 
 		candTile := h.storyTileAt(qid, candX, candY)
 		candPt := fmt.Sprintf("%d,%d", candX, candY)
 		revisiting := containsPoint(pos.Cleared, candPt)
+		hasEnc := tileHasEncounter(candTile)
 		pos.X = candX
 		pos.Y = candY
-		pos.Pending = tileHasEncounter(candTile) && !revisiting
-		pos.Completed = revisiting
+		pos.Pending = hasEnc && !revisiting
+		pos.Completed = revisiting || !hasEnc
+		if !hasEnc {
+			if !containsPoint(pos.Cleared, candPt) {
+				pos.Cleared = append(pos.Cleared, candPt)
+			}
+			if st.Explored == nil {
+				st.Explored = map[string][]string{}
+			}
+			if !containsPoint(st.Explored[qid], candPt) {
+				st.Explored[qid] = append(st.Explored[qid], candPt)
+			}
+		}
 		offX, offY = dx, dy
 	}
 	upsertPosition(&st, pos)
@@ -548,6 +591,60 @@ func minInt(a, b int) int {
 	return b
 }
 
+var (
+	activeQuestHeroMu sync.Mutex
+	activeQuestHero   = map[string]string{}
+)
+
+func recordActiveQuestHero(battleID, qid, hero string) {
+	if hero == "" {
+		return
+	}
+	activeQuestHeroMu.Lock()
+	defer activeQuestHeroMu.Unlock()
+	if battleID != "" {
+		activeQuestHero["b:"+battleID] = hero
+	}
+	if nq := normalizeQID(qid); nq != "" {
+		activeQuestHero["q:"+nq] = hero
+	}
+}
+
+func lookupActiveQuestHero(battleID, qid string) string {
+	activeQuestHeroMu.Lock()
+	defer activeQuestHeroMu.Unlock()
+	if battleID != "" {
+		if h, ok := activeQuestHero["b:"+battleID]; ok && h != "" {
+			delete(activeQuestHero, "b:"+battleID)
+			return h
+		}
+	}
+	if nq := normalizeQID(qid); nq != "" {
+		if h, ok := activeQuestHero["q:"+nq]; ok && h != "" {
+			return h
+		}
+	}
+	return ""
+}
+
+// HandleActivateQuestFight serves POST /matches/activate-match/quests_fight.
+// Records the exact star-suffixed hero blueprint ID (e.g. ironhide_cin_rotf_3s) chosen for the fight
+// so handleStoryResolveFight credits HP/KO to the exact hero even when a team holds multiple star tiers of the same bot.
+func (h *Stage1) HandleActivateQuestFight(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	req := readJSONBody(r)
+	qid, _ := req["qid"].(string)
+	battleID, _ := req["battleId"].(string)
+	hero, _ := req["hero"].(string)
+	recordActiveQuestHero(battleID, qid, hero)
+	log.Printf("[TFTF-HP] activate-match qid=%s battleId=%s hero=%s", normalizeQID(qid), battleID, hero)
+	resp := map[string]any{}
+	if battleID != "" {
+		resp["id"] = battleID
+	}
+	h.writeEnvelope(w, r, start, resp)
+}
+
 // handleStoryResolveFight handles POST /matches/resolve-match/quests_fight for PvE story quests.
 func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request, req map[string]any) {
 	start := time.Now()
@@ -589,7 +686,14 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 		if theirs == nil {
 			theirs, _ = req["player_1_stats"].(map[string]any)
 		}
-		myBID, _ := mine["char"].(string)
+		battleIDForHero, _ := req["id"].(string)
+		if battleIDForHero == "" {
+			battleIDForHero, _ = req["battleId"].(string)
+		}
+		myBID := lookupActiveQuestHero(battleIDForHero, qid)
+		if myBID == "" {
+			myBID, _ = mine["char"].(string)
+		}
 		if myBID != "" && !containsPoint(team, myBID) {
 			base := gamedata.BaseBID(myBID)
 			for _, tb := range team {
@@ -670,7 +774,7 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 			if !containsPoint(st.CompletedQuests, qid) {
 				st.CompletedQuests = append(st.CompletedQuests, qid)
 			}
-			if len(st.Explored[qid]) >= h.storyEncounterTarget(qid) {
+			if h.storyExploredEncounterCount(qid, st.Explored[qid]) >= h.storyEncounterTarget(qid) {
 				nowMastered = true
 				if !containsPoint(st.MasteredQuests, qid) {
 					st.MasteredQuests = append(st.MasteredQuests, qid)
@@ -702,27 +806,56 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 	bonusEvos := map[string]int{}
 	bonusCrystals := map[string]int{}
 	bonusPrograms := map[string]int{}
-	firstRedeems := append([]any{}, redeems...)
-	mastRedeems := append([]any{}, redeems...)
-	if newlyCompleted && hasQuestCfg {
-		for k, q := range questCfg.FirstSparks {
-			if q > 0 {
-				bonusEvos[k] += q
-				firstRedeems = append(firstRedeems, map[string]any{"t": "hevl", "n": k, "q": q})
+	bonusChips := 0
+	firstChipAmt, mastChipAmt := questBotChipRewards(qid)
+	firstRedeems := []any{}
+	replayRedeems := []any{}
+	mastRedeems := []any{}
+	if newlyCompleted {
+		firstRedeems = append(firstRedeems, redeems...)
+		if !h.GD.IsMuseum && firstChipAmt > 0 {
+			bonusChips += firstChipAmt
+			firstRedeems = append(firstRedeems, map[string]any{"t": "res", "n": "generic_bot_chip", "q": firstChipAmt})
+		}
+		if hasQuestCfg {
+			for k, q := range questCfg.FirstSparks {
+				if q > 0 {
+					bonusEvos[k] += q
+					firstRedeems = append(firstRedeems, map[string]any{"t": "hevl", "n": k, "q": q})
+				}
+			}
+			for k, q := range questCfg.FirstCrystals {
+				if q > 0 {
+					bonusCrystals[k] += q
+					firstRedeems = append(firstRedeems, map[string]any{"t": "gs", "n": k, "q": q})
+				}
+			}
+			for k, q := range questCfg.FirstPrograms {
+				if q > 0 {
+					bonusPrograms[k] += q
+					firstRedeems = append(firstRedeems, map[string]any{"t": "itm", "n": k, "q": q})
+				}
+			}
+			if questCfg.RepairCount > 0 {
+				firstRedeems = append(firstRedeems, map[string]any{"t": "itm", "n": "repair_kit", "q": questCfg.RepairCount})
+			}
+			if questCfg.TeamRepairCount > 0 {
+				firstRedeems = append(firstRedeems, map[string]any{"t": "itm", "n": "team_repair_kit", "q": questCfg.TeamRepairCount})
+			}
+			if questCfg.ReviveCount > 0 {
+				firstRedeems = append(firstRedeems, map[string]any{"t": "itm", "n": "revive_kit", "q": questCfg.ReviveCount})
 			}
 		}
-		for k, q := range questCfg.FirstCrystals {
-			if q > 0 {
-				bonusCrystals[k] += q
-				firstRedeems = append(firstRedeems, map[string]any{"t": "gs", "n": k, "q": q})
-			}
+		if len(bonusCrystals) == 0 && !h.GD.IsMuseum {
+			bonusCrystals["crystal_premium_bot"] = 1
+			firstRedeems = append(firstRedeems, map[string]any{"t": "gs", "n": "crystal_premium_bot", "q": 1})
 		}
-		for k, q := range questCfg.FirstPrograms {
-			if q > 0 {
-				bonusPrograms[k] += q
-				firstRedeems = append(firstRedeems, map[string]any{"t": "itm", "n": k, "q": q})
-			}
-		}
+	} else if won && isBoss {
+		replayRedeems = append(replayRedeems, redeems...)
+	}
+	if newlyMastered && !h.GD.IsMuseum && mastChipAmt > 0 {
+		bonusChips += mastChipAmt
+		mastRedeems = append(mastRedeems, map[string]any{"t": "res", "n": "generic_bot_chip", "q": mastChipAmt})
 	}
 	if newlyMastered && hasQuestCfg {
 		for k, q := range questCfg.MasterySparks {
@@ -759,21 +892,27 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 		})
 		if isBoss {
 			walkCnt := h.GD.WalkableCount(qid)
-			visCleared := minInt(walkCnt, maxInt(1, len(st.Explored[qid])+1))
+			visCleared := 0
 			if nowMastered {
 				visCleared = walkCnt
+			} else if len(st.Explored[qid]) > 0 {
+				visCleared = minInt(walkCnt, len(st.Explored[qid])+1)
+			}
+			primaryRedeems := replayRedeems
+			if newlyCompleted {
+				primaryRedeems = firstRedeems
 			}
 			actions = append(actions, map[string]any{
 				"action":               map[string]any{"questcomplete": map[string]any{"x": pos.X, "y": pos.Y, "isFinalBoss": true}},
 				"visibleClearedCount":  visCleared,
 				"walkableCount":        walkCnt,
 				"visibleWalkableCount": walkCnt,
-				"newlyCompleted":       !wasCompleted,
-				"newlyMastered":        nowMastered && !wasMastered,
+				"newlyCompleted":       newlyCompleted,
+				"newlyMastered":        newlyMastered,
 				"previouslyMastered":   wasMastered,
-				"redeems":              firstRedeems,
+				"redeems":              primaryRedeems,
 				"firstResults":         firstRedeems,
-				"replayResults":        redeems,
+				"replayResults":        replayRedeems,
 				"masteryResults":       mastRedeems,
 			})
 		}
@@ -819,6 +958,20 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 			"payload":   []any{map[string]any{"resource": "sc", "balance": newSC, "max": 999999999}},
 		})
 	}
+	if bonusChips > 0 && !h.GD.IsMuseum {
+		_, afterChips := h.Store.AddPvPCur(false, bonusChips)
+		asyncItems = append(asyncItems, map[string]any{
+			"component": "ResourcesManager",
+			"channel":   "",
+			"message":   "update",
+			"payload":   []any{map[string]any{"resource": "generic_bot_chip", "balance": afterChips, "max": 999999999}},
+		}, map[string]any{
+			"component": "InventoryManager",
+			"channel":   "",
+			"message":   "update",
+			"payload":   []any{map[string]any{"item": "generic_bot_chip", "quantity": afterChips}},
+		})
+	}
 	if (len(drops) > 0 || len(bonusEvos) > 0) && !h.GD.IsMuseum {
 		evos, _ := h.GD.CurrentEvoCounts(h.Store)
 		evoUpdates := map[string]any{}
@@ -834,8 +987,16 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 		asyncItems = append(asyncItems, map[string]any{
 			"component": "BCGManager",
 			"channel":   "",
-			"message":   "update",
-			"payload":   map[string]any{"updates": map[string]any{"evos": evoUpdates}},
+			"message":   "heroes-updated",
+			"payload": map[string]any{
+				"result": map[string]any{
+					"updates": map[string]any{
+						"inventory": map[string]any{
+							"bp": evoUpdates,
+						},
+					},
+				},
+			},
 		})
 	}
 	if won && !h.GD.IsMuseum {
@@ -898,4 +1059,17 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 	}
 
 	h.writeEnvelopeAsync(w, r, start, map[string]any{}, asyncItems)
+}
+
+func questBotChipRewards(qid string) (firstChips, masteryChips int) {
+	switch {
+	case strings.HasPrefix(qid, "2."):
+		return 200, 300
+	case strings.HasPrefix(qid, "3."):
+		return 400, 600
+	case strings.HasPrefix(qid, "4."):
+		return 600, 900
+	default:
+		return 0, 0
+	}
 }

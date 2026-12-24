@@ -1005,9 +1005,26 @@ public sealed class UnitySkillBridge : ISkillBridge
             Debug.Log("[SKILL] Auto-registered " + added + " stat_mods for " + bid);
     }
 
+    public int GetSigLevel(int p)
+    {
+        if (p < 0 || p > 1 || !BattleArbiter.IsInitialized) return 0;
+        var fd = BattleArbiter.Instance.FightData;
+        if (fd != null && fd.Fighters != null && p < fd.Fighters.Length && fd.Fighters[p] != null)
+            return fd.Fighters[p].SigLevel;
+        return 0;
+    }
+
     public void ApplyBuff(int p, string modId, float duration = 0f)
     {
         if (string.IsNullOrEmpty(modId)) return;
+        // Global safety gate: unawakened bots (SigLevel <= 0) cannot self-apply signature buffs.
+        if (!IsDebuffModifier(modId) &&
+            (modId.IndexOf("_sig_", StringComparison.OrdinalIgnoreCase) >= 0 ||
+             modId.StartsWith("sig_", StringComparison.OrdinalIgnoreCase)) &&
+            GetSigLevel(p) <= 0)
+        {
+            return;
+        }
         var gateCtx = new SkillBuffGateContext
         {
             TargetPlayerIndex = p,

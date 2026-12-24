@@ -1091,6 +1091,18 @@ public class TftfBloom : MonoBehaviour
     replace_in(main, "EB/UI/Gacha/GachaPurchaseScreen.cs", "\t\tprivate bool _canRebuild;\n",
                "\t\tprivate bool _canRebuild;\n\n\t\tprotected override bool ForceDisableRecycling => true;\n",
                "P73 the crystal list screen is rebuilt on each visit")
+    # P73b: when returning from GachaRevealScreen to the still-alive GachaPurchaseScreen, DynamicScrollView.Initialize()
+    # runs HandleDataAssignment() -> Init() + isRendering=true on Frame 0 before Unity invokes Start() on the newly
+    # instantiated TFormGachaPurchaseItem cards. Guard Start() so it never hides already-configured cards, and ensure
+    # CacheReferences/SetupListeners have run before Setup() inside Init().
+    replace_in(main, "EB/UI/Gacha/TFormGachaPurchaseItem.cs",
+               r"(?P<ind>\t+)_config = config;\n(?P=ind)_storeItemsInitialized = false;\n(?P=ind)_initDoneCallback = doneCallback;\n(?P=ind)Setup\(\);",
+               r"\g<ind>_config = config;\n\g<ind>_storeItemsInitialized = false;\n\g<ind>_initDoneCallback = doneCallback;\n\g<ind>if (_claimButton == null && _openButton == null)\n\g<ind>{\n\g<ind>\tCacheReferences();\n\g<ind>\tSetupListeners();\n\g<ind>}\n\g<ind>Setup();",
+               "P73b_1 ensure TFormGachaPurchaseItem caches refs and listeners before Setup on frame-0 Init", regex=True)
+    replace_in(main, "EB/UI/Gacha/TFormGachaPurchaseItem.cs",
+               r"(?P<ind>\t+)if \(uIWidget != null\)\n(?P=ind)\{\n(?P=ind)\tuIWidget\.isRendering = false;\n",
+               r"\g<ind>if (uIWidget != null)\n\g<ind>{\n\g<ind>\tif (_config == null)\n\g<ind>\t{\n\g<ind>\t\tuIWidget.isRendering = false;\n\g<ind>\t}\n",
+               "P73b_2 do not hide already-configured TFormGachaPurchaseItem cards when Start runs after Init", regex=True)
     # P74: fight HUD closer to the live game: each health bar shows the remaining health as a percentage at its portrait
     # end (a copy of the HUD's rating label), bot names are in capitals, and the rarity stars are logged once per fight
     # ([TFTFHUD]) because they do not show.
@@ -2286,9 +2298,71 @@ def apply(assets: Path):
                "\t\t\tFighterData oppFighter = _fightData.Fighters[1 - i6];\n\t\t\thudFighterData[i6].Rating = GameUtil.CalculateModifiedHeroRating(_fightData.Fighters[i6].Blueprint, oppFighter.Blueprint, _fightData.Fighters[i6].Attributes, oppFighter.Attributes);\n\t\t\tif (_fightData.Fighters[i6].Blueprint != null && oppFighter.Blueprint != null)\n\t\t\t{\n\t\t\t\tif (_fightData.Fighters[i6].Blueprint.IsIdealContender(oppFighter.Blueprint.HeroClass))\n\t\t\t\t{\n\t\t\t\t\thudFighterData[i6].ClassAdvantage = 1;\n\t\t\t\t}\n\t\t\t\telse if (oppFighter.Blueprint.IsIdealContender(_fightData.Fighters[i6].Blueprint.HeroClass))\n\t\t\t\t{\n\t\t\t\t\thudFighterData[i6].ClassAdvantage = -1;\n\t\t\t\t}\n\t\t\t}",
                "P_HUD_CLASS_ADV_2 pass class-modified PI and ClassAdvantage to combat HUD")
     replace_in(main, "HudPlayerInfo.cs",
-               "\t\t\tif (uILabel5 != null)\n\t\t\t{\n\t\t\t\tuILabel5.text = Localizer.FormatInteger(fighterData.Rating);\n\t\t\t\tuILabel5.MarkAsChanged();\n\t\t\t}",
-               "\t\t\tif (uILabel5 != null)\n\t\t\t{\n\t\t\t\tstring ratingStr = Localizer.FormatInteger(fighterData.Rating);\n\t\t\t\tif (fighterData.ClassAdvantage > 0)\n\t\t\t\t{\n\t\t\t\t\tuILabel5.color = new Color(0.32f, 0.94f, 0.42f, 1f);\n\t\t\t\t\tratingStr = \"▲\" + ratingStr;\n\t\t\t\t}\n\t\t\t\telse if (fighterData.ClassAdvantage < 0)\n\t\t\t\t{\n\t\t\t\t\tuILabel5.color = new Color(1f, 0.36f, 0.36f, 1f);\n\t\t\t\t\tratingStr = \"▼\" + ratingStr;\n\t\t\t\t}\n\t\t\t\tuILabel5.text = ratingStr;\n\t\t\t\tuILabel5.MarkAsChanged();\n\t\t\t}",
-               "P_HUD_CLASS_ADV_3 display green/red class advantage arrow and PI color in combat HUD")
+               "\t\t\tUILabel uILabel6 = Util.FindComponent<UILabel>(alignUIElements.gameObject, \"ClassIcon\");\n"
+               "\t\t\tif (uILabel6 != null)\n"
+               "\t\t\t{\n"
+               "\t\t\t\tif (TuningClassColors.Instance != null)\n"
+               "\t\t\t\t{\n"
+               "\t\t\t\t\tTuningClassColors.ColorSet colorSet = TuningClassColors.Instance.Get(fighterData.Class);\n"
+               "\t\t\t\t\tif (colorSet != null)\n"
+               "\t\t\t\t\t{\n"
+               "\t\t\t\t\t\tuILabel6.color = colorSet.iconColor;\n"
+               "\t\t\t\t\t}\n"
+               "\t\t\t\t}\n"
+               "\t\t\t\tuILabel6.text = BCGHelper.GetHeroClassSpriteName(fighterData.Class);\n"
+               "\t\t\t\tuILabel6.MarkAsChanged();\n"
+               "\t\t\t}",
+               "\t\t\tUILabel uILabel6 = Util.FindComponent<UILabel>(alignUIElements.gameObject, \"ClassIcon\");\n"
+               "\t\t\tif (uILabel6 != null)\n"
+               "\t\t\t{\n"
+               "\t\t\t\tColor clsColor = Color.white;\n"
+               "\t\t\t\tif (TuningClassColors.Instance != null)\n"
+               "\t\t\t\t{\n"
+               "\t\t\t\t\tTuningClassColors.ColorSet colorSet = TuningClassColors.Instance.Get(fighterData.Class);\n"
+               "\t\t\t\t\tif (colorSet != null)\n"
+               "\t\t\t\t\t{\n"
+               "\t\t\t\t\t\tclsColor = colorSet.iconColor;\n"
+               "\t\t\t\t\t}\n"
+               "\t\t\t\t}\n"
+               "\t\t\t\tstring clsGlyph = BCGHelper.GetHeroClassSpriteName(fighterData.Class);\n"
+               "\t\t\t\tif (fighterData.ClassAdvantage != 0)\n"
+               "\t\t\t\t{\n"
+               "\t\t\t\t\tuILabel6.supportEncoding = true;\n"
+               "\t\t\t\t\tuILabel6.overflowMethod = UILabel.Overflow.ResizeFreely;\n"
+               "\t\t\t\t\tuILabel6.color = Color.white;\n"
+               "\t\t\t\t\tstring advHex = ((fighterData.ClassAdvantage > 0) ? \"28E838\" : \"F02828\");\n"
+               "\t\t\t\t\tstring advGlyph = ((fighterData.ClassAdvantage > 0) ? \"\\ue128\" : \"\\ue126\");\n"
+               "\t\t\t\t\tuILabel6.text = \"[\" + NGUIText.EncodeColor(clsColor) + \"]\" + clsGlyph + \"[-][\" + advHex + \"]\" + advGlyph + \"[-]\";\n"
+               "\t\t\t\t}\n"
+               "\t\t\t\telse\n"
+               "\t\t\t\t{\n"
+               "\t\t\t\t\tuILabel6.color = clsColor;\n"
+               "\t\t\t\t\tuILabel6.text = clsGlyph;\n"
+               "\t\t\t\t}\n"
+               "\t\t\t\tuILabel6.MarkAsChanged();\n"
+               "\t\t\t}",
+               "P_HUD_CLASS_ADV_3 keep PI white and render official green/red advantage arrow right of class icon")
+    replace_in(main, "Quests.Presentation/BossCard.cs",
+               r"(?P<ind>\t+)Color iconColor = TuningClassColors\.Instance\.Get\(blueprint\.HeroClass\)\.iconColor;\n(?P=ind)string text = empty;\n(?P=ind)empty = text \+ \"\[\" \+ NGUIText\.EncodeColor\(iconColor\) \+ \"\]\" \+ heroClassSpriteName;",
+               r'\g<ind>Color iconColor = TuningClassColors.Instance.Get(blueprint.HeroClass).iconColor;\n\g<ind>if (Application.platform == RuntimePlatform.Android)\n\g<ind>{\n\g<ind>\ticonColor = new Color(Mathf.GammaToLinearSpace(iconColor.r), Mathf.GammaToLinearSpace(iconColor.g), Mathf.GammaToLinearSpace(iconColor.b), iconColor.a);\n\g<ind>}\n\g<ind>string text = empty;\n\g<ind>empty = text + "[" + NGUIText.EncodeColor(iconColor) + "]" + heroClassSpriteName;',
+               "P_MAP_CLASS_COLOR_1 convert BossCard class icon vertex color to linear under Android EBPostFX", regex=True)
+    replace_in(main, "Quests.Presentation/QuestGateController.cs",
+               r"(?P<ind>\t+)Color iconColor = TuningClassColors\.Instance\.Get\(_class\)\.iconColor;\n(?P=ind)_classIcon\.text = \"\[\" \+ NGUIText\.EncodeColor\(iconColor\) \+ \"\]\" \+ heroClassSpriteName;",
+               r'\g<ind>Color iconColor = TuningClassColors.Instance.Get(_class).iconColor;\n\g<ind>if (Application.platform == RuntimePlatform.Android)\n\g<ind>{\n\g<ind>\ticonColor = new Color(Mathf.GammaToLinearSpace(iconColor.r), Mathf.GammaToLinearSpace(iconColor.g), Mathf.GammaToLinearSpace(iconColor.b), iconColor.a);\n\g<ind>}\n\g<ind>_classIcon.text = "[" + NGUIText.EncodeColor(iconColor) + "]" + heroClassSpriteName;',
+               "P_MAP_CLASS_COLOR_2 convert QuestGateController class icon vertex color to linear under Android EBPostFX", regex=True)
+    # P_BOT_SHOP: Repurpose the unused "shld" (Shields) store tab into the daily-rotating Bot Crystals shop ("机器人").
+    replace_in(main, "EB/UI/StoreScreen/ShieldTabData.cs",
+               r"(?P<ind>\t+)public override string ctaLabel => \"ID_UI_SHIELD_CTA_TITLE\";\n\n(?P=ind)public override string ctaButtonLabel => \"ID_UI_SHIELD_CTA_BUTTON\";\n\n(?P=ind)public override string emptyCategoryLabel => Localizer\.Format\(\"ID_UI_STORE_EMPTY_CATEGORY\", Localizer\.GetString\(\"ID_UI_SHLD_TITLE\"\)\);\n\n(?P=ind)public override bool isLocked => !PVPRaidFlow\.IsUnlocked\(\);",
+               r'\g<ind>public override string ctaLabel => string.Empty;\n\n\g<ind>public override string ctaButtonLabel => string.Empty;\n\n\g<ind>public override string emptyCategoryLabel => "暂无轮换商品";\n\n\g<ind>public override bool isLocked => false;',
+               "P_BOT_SHOP_1 unlock shld store tab for rotating bot crystals shop", regex=True)
+    replace_in(main, "EB/UI/StoreScreen/ShieldTabData.cs",
+               r"(?P<ind>\t+)public override void OnCTAClicked\(\)\n(?P=ind)\{\n(?P=ind)\tWindowManager\.WindowInitInfo windowInitInfo = new WindowManager\.WindowInitInfo\(\);\n(?P=ind)\tTransformersInventoryScreenPresentation\.InitParameters initParameters = new TransformersInventoryScreenPresentation\.InitParameters\(\);\n(?P=ind)\tinitParameters\.InitialTab = \"ITEMS\";\n(?P=ind)\twindowInitInfo\.data = initParameters;\n(?P=ind)\tWindowManager\.Instance\.Open\(FuseWindowLayer\.Screen, \"InventoryScreen\", windowInitInfo\);\n(?P=ind)\}",
+               r'\g<ind>public override void OnCTAClicked()\n\g<ind>{\n\g<ind>\tFlowManager.Instance.PushFlow(new GachaFlow("store"));\n\g<ind>}',
+               "P_BOT_SHOP_2 route shld tab CTA to Crystal Vault", regex=True)
+    replace_in(main, "CustomStoreScreenPresentation.cs",
+               "\t\tfor (int num = 0; num < _tformTabsContainer.Tabs.Length; num++)\n\t\t{\n",
+               "\t\tfor (int num = 0; num < _tformTabsContainer.Tabs.Length; num++)\n\t\t{\n\t\t\tif (_tformTabsContainer.Tabs[num].tabId == \"shld\")\n\t\t\t{\n\t\t\t\tUILabel[] shldLabels = _tformTabsContainer.Tabs[num].GetComponentsInChildren<UILabel>(includeInactive: true);\n\t\t\t\tfor (int sl = 0; sl < shldLabels.Length; sl++)\n\t\t\t\t{\n\t\t\t\t\tif (shldLabels[sl] != null && shldLabels[sl].gameObject.name.IndexOf(\"Badge\", System.StringComparison.OrdinalIgnoreCase) < 0 && shldLabels[sl].gameObject.name.IndexOf(\"Count\", System.StringComparison.OrdinalIgnoreCase) < 0)\n\t\t\t\t\t{\n\t\t\t\t\t\tshldLabels[sl].text = \"机器人\";\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n",
+               "P_BOT_SHOP_3 rename shld store tab label to 机器人")
     # P_SHOWCASE: Bot moveset showcase mode in CharacterDetailScreen (see docs/BOT_SHOWCASE_DESIGN.md)
     replace_in(main, "CharacterDetailScreen.cs",
                "\t\tSetupActiveBoostGrid();\n\t\tStartCoroutine(AlignWindowElements(",
@@ -2378,6 +2452,31 @@ def apply(assets: Path):
                "\t\t_flagForRecycle = false;\n\t}",
                "\t\t_flagForRecycle = false;\n\t\t_showcaseMode = false;\n\t\t_showcaseElapsed = 0f;\n\t}",
                "P_SHOWCASE_12f reset showcase state on Projectile.OnDisable")
+    # P_QUEST_MAP_TITLE: Show localized quest name in top-right of QuestboardHud
+    replace_in(main, "QuestboardHud.cs",
+               "\tprivate void Refresh()\n\t{\n",
+               "\tprivate void Refresh()\n\t{\n\t\tTftfQuestTitleHud.Show(this, _config);\n",
+               "P_QUEST_MAP_TITLE_1 display quest title on QuestboardHud.Refresh")
+    replace_in(main, "QuestboardHud.cs",
+               "\tpublic override void WindowExit()\n\t{\n",
+               "\tpublic override void WindowExit()\n\t{\n\t\tTftfQuestTitleHud.Hide(this);\n",
+               "P_QUEST_MAP_TITLE_2 hide quest title on QuestboardHud.WindowExit")
+    # P_PERFECT_VICTORY: Show golden "完美" / "PERFECT" on flawless win (HitsReceived == 0)
+    replace_in(main, "FightResultsPopupPresentation.cs",
+               "\t\tif (_model.FightResults.IsWin)\n\t\t{\n\t\t\tResultsMessage.text = Localizer.GetString(\"ID_UI_FIGHTRESULTS_WINMESSAGE\");\n\t\t\tResultsMessage.gradientBottom = WinTitleColor;\n\t\t}",
+               "\t\tif (_model.FightResults.IsWin)\n\t\t{\n\t\t\tif (_model.FightResults.HitsReceived == 0 && _model.FightResults.SuccessfulHits > 0)\n\t\t\t{\n\t\t\t\tstring lang = EB.Localizer.Current.ToString();\n\t\t\t\tResultsMessage.text = ((lang.IndexOf(\"Chinese\", System.StringComparison.OrdinalIgnoreCase) >= 0) ? \"完美\" : \"PERFECT\");\n\t\t\t\tResultsMessage.gradientBottom = new Color(1f, 0.82f, 0.16f);\n\t\t\t}\n\t\t\telse\n\t\t\t{\n\t\t\t\tResultsMessage.text = Localizer.GetString(\"ID_UI_FIGHTRESULTS_WINMESSAGE\");\n\t\t\t\tResultsMessage.gradientBottom = WinTitleColor;\n\t\t\t}\n\t\t}",
+               "P_PERFECT_VICTORY show golden PERFECT banner on flawless win")
+    # P_DIALOGUE_ALIAS + P_ODR_SYNC_EXTRACT: Fix nemesis_p/scorponok_bw dialogue bust aliases and
+    # synchronously extract small raw ODR images (<=4MB) atomically so Texture2D.LoadImage never reads
+    # a half-written PNG (which caused Unity's 8x8 red '?' error texture on first encounter).
+    replace_in(fp, "EB/Sparx/ODRManager.cs",
+               r"(?P<ind>\t+)string museumRaw = TftfMuseumOverlay\.TryResolveRawFile\(relativeFilePath\);",
+               r'\g<ind>if (!string.IsNullOrEmpty(relativeFilePath))\n\g<ind>{\n\g<ind>\tif (relativeFilePath.IndexOf("dialogue/nemesis_p", StringComparison.OrdinalIgnoreCase) >= 0) relativeFilePath = relativeFilePath.Replace("nemesis_p", "nemesis_gs");\n\g<ind>\telse if (relativeFilePath.IndexOf("dialogue/scorponok_bw", StringComparison.OrdinalIgnoreCase) >= 0) relativeFilePath = relativeFilePath.Replace("scorponok_bw", "scorpo_bw");\n\g<ind>}\n\g<ind>string museumRaw = TftfMuseumOverlay.TryResolveRawFile(relativeFilePath);',
+               "P_DIALOGUE_ALIAS map nemesis_p and scorponok_bw dialogue portraits to 9.2.0 WAD names", regex=True)
+    replace_in(fp, "EB/Sparx/ODRManager.cs",
+               r"(?P<ind>\t+)if \(!fileInfo\.Exists \|\| fileInfo\.Length != rawData\.Size\)\n(?P<ind2>\t+)\{\n(?P<body1>[^\n]*\n)(?P<ind3>\t+)(?:base\.)?StartCoroutine\((?:this\.)?OpenWad\((?P<wad>[A-Za-z_]\w*)\.DownloadedFile,",
+               r'\g<ind>if (!fileInfo.Exists || fileInfo.Length != rawData.Size)\n\g<ind2>{\n\g<ind2>\tbool syncOk = false;\n\g<ind2>\tif (rawData.Offset > 0 && rawData.Size > 0 && rawData.Size <= 4194304 && File.Exists(\g<wad>.DownloadedFile))\n\g<ind2>\t{\n\g<ind2>\t\ttry\n\g<ind2>\t\t{\n\g<ind2>\t\t\tstring dir = Path.GetDirectoryName(text);\n\g<ind2>\t\t\tif (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);\n\g<ind2>\t\t\tstring tmp = text + ".tmp";\n\g<ind2>\t\t\tbyte[] buf = new byte[rawData.Size];\n\g<ind2>\t\t\tusing (FileStream fs = new FileStream(\g<wad>.DownloadedFile, FileMode.Open, FileAccess.Read, FileShare.Read))\n\g<ind2>\t\t\t{\n\g<ind2>\t\t\t\tfs.Seek((long)rawData.Offset, SeekOrigin.Begin);\n\g<ind2>\t\t\t\tint got = 0;\n\g<ind2>\t\t\t\twhile (got < buf.Length) { int n = fs.Read(buf, got, buf.Length - got); if (n <= 0) break; got += n; }\n\g<ind2>\t\t\t\tif (got == buf.Length)\n\g<ind2>\t\t\t\t{\n\g<ind2>\t\t\t\t\tFile.WriteAllBytes(tmp, buf);\n\g<ind2>\t\t\t\t\tif (File.Exists(text)) File.Delete(text);\n\g<ind2>\t\t\t\t\tFile.Move(tmp, text);\n\g<ind2>\t\t\t\t\tsyncOk = true;\n\g<ind2>\t\t\t\t}\n\g<ind2>\t\t\t}\n\g<ind2>\t\t}\n\g<ind2>\t\tcatch { }\n\g<ind2>\t}\n\g<ind2>\tif (syncOk) { alreadyCached = true; return text; }\n\g<body1>\g<ind3>StartCoroutine(OpenWad(\g<wad>.DownloadedFile,',
+               "P_ODR_SYNC_EXTRACT atomically extract small raw ODR images before TexturePoolManager reads", regex=True)
     if os.environ.get("TFTF_VR") == "1":
         vr(fp, main)
     log_driven(assets.parent)

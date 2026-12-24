@@ -213,6 +213,14 @@ def sync_quest_list_metadata() -> None:
             continue
         for q in s.get("availableQuests") or []:
             qid = q.get("id")
+            if isinstance(qid, str):
+                meta_p = COMPILED_DIR / f"{qid}.meta.json"
+                if meta_p.is_file():
+                    meta_doc = json.loads(meta_p.read_text(encoding="utf-8"))
+                    wc = int(meta_doc.get("walkableCount") or 0)
+                    if wc > 0:
+                        q["walkableCount"] = wc
+                        q["visibleWalkableCount"] = wc
             if qid not in rewards:
                 continue
             cfg = rewards[qid]

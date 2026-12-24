@@ -30,6 +30,8 @@ sealed class MockSkillBridge : ISkillBridge
     public float[] StunSec = new float[2];
     public int[] BotClasses = new int[2] { BotClassMask.None, BotClassMask.None };
     public string[] BotFactions = new string[2] { "autobot", "decepticon" };
+    public int[] SigLevels = new int[2] { 100, 100 };
+    public int GetSigLevel(int p) { return (p >= 0 && p < 2) ? SigLevels[p] : 0; }
     public float[] TotalCritChance = new float[2] { 0.2f, 0.2f };
     public int[] CurrentAction = new int[2];
     public int[] ComboLightIdx = new int[2];
