@@ -1877,7 +1877,7 @@ def apply(assets: Path):
                "\tpublic static int GetBuffId(Buff buff)\n\t{\n\t\treturn (buff == null) ? (-1) : GetBuffId(buff.BuffType, buff.ModType, IsTowerBuff(buff));\n\t}",
                "\tpublic static int GetBuffId(Buff buff)\n\t{\n\t\tif (buff == null) return -1;\n\t\tstring k = ((buff.BuffType == \"passive\" || buff.BuffType == \"buff\" || buff.BuffType == \"debuff\") && !string.IsNullOrEmpty(buff.AppearanceID)) ? buff.AppearanceID : buff.BuffType;\n\t\treturn GetBuffId(k, buff.ModType, IsTowerBuff(buff));\n\t}",
                "P_SKILL6c HudUtil separate passive/buff/debuff icons by AppearanceID")
-    replace_in(firstpass, "EB/Sparx/Hub.cs",
+    replace_in(fp, "EB/Sparx/Hub.cs",
                "\t\t\t\t\tDebug.Log(\"[SparxHub] System {0} is not connected\", subsystem.Name);",
                "\t\t\t\t\t// Silenced per-frame boot logcat spam",
                "P_BOOT1 Hub.cs silence SubSystemConnecting log spam")
@@ -2289,6 +2289,95 @@ def apply(assets: Path):
                "\t\t\tif (uILabel5 != null)\n\t\t\t{\n\t\t\t\tuILabel5.text = Localizer.FormatInteger(fighterData.Rating);\n\t\t\t\tuILabel5.MarkAsChanged();\n\t\t\t}",
                "\t\t\tif (uILabel5 != null)\n\t\t\t{\n\t\t\t\tstring ratingStr = Localizer.FormatInteger(fighterData.Rating);\n\t\t\t\tif (fighterData.ClassAdvantage > 0)\n\t\t\t\t{\n\t\t\t\t\tuILabel5.color = new Color(0.32f, 0.94f, 0.42f, 1f);\n\t\t\t\t\tratingStr = \"▲\" + ratingStr;\n\t\t\t\t}\n\t\t\t\telse if (fighterData.ClassAdvantage < 0)\n\t\t\t\t{\n\t\t\t\t\tuILabel5.color = new Color(1f, 0.36f, 0.36f, 1f);\n\t\t\t\t\tratingStr = \"▼\" + ratingStr;\n\t\t\t\t}\n\t\t\t\tuILabel5.text = ratingStr;\n\t\t\t\tuILabel5.MarkAsChanged();\n\t\t\t}",
                "P_HUD_CLASS_ADV_3 display green/red class advantage arrow and PI color in combat HUD")
+    # P_SHOWCASE: Bot moveset showcase mode in CharacterDetailScreen (see docs/BOT_SHOWCASE_DESIGN.md)
+    replace_in(main, "CharacterDetailScreen.cs",
+               "\t\tSetupActiveBoostGrid();\n\t\tStartCoroutine(AlignWindowElements(",
+               "\t\tSetupActiveBoostGrid();\n\t\tTftfBotShowcase.OnWindowEnter(this, _heroData, _actorLoader, _loadingSpinner);\n\t\tStartCoroutine(AlignWindowElements(",
+               "P_SHOWCASE_1 attach TftfBotShowcase on CharacterDetailScreen.WindowEnter")
+    replace_in(main, "CharacterDetailScreen.cs",
+               "\tprivate void refreshData(HeroData newHero)\n\t{\n",
+               "\tprivate void refreshData(HeroData newHero)\n\t{\n\t\tTftfBotShowcase.OnCharacterSwitching(this);\n",
+               "P_SHOWCASE_2 release fight model when switching characters in showcase")
+    replace_in(main, "CharacterDetailScreen.cs",
+               "\t\t\t\t\t\t\tif (_swapingActor)\n\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t_swapingActor = false;\n\t\t\t\t\t\t\t\tStartCoroutine(TweenCamera(_actorLoader.relPosition.transform, GetNewCameraPosition()));\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\telse\n\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t_actorLoader.relPosition.transform.position = GetNewCameraPosition();\n\t\t\t\t\t\t\t}",
+               "\t\t\t\t\t\t\tVector3 showcaseCamPos = GetNewCameraPosition();\n\t\t\t\t\t\t\tif (_swapingActor)\n\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t_swapingActor = false;\n\t\t\t\t\t\t\t\tif (!TftfBotShowcase.IsActiveFor(this))\n\t\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t\tStartCoroutine(TweenCamera(_actorLoader.relPosition.transform, showcaseCamPos));\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\telse if (!TftfBotShowcase.IsActiveFor(this))\n\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t_actorLoader.relPosition.transform.position = showcaseCamPos;\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tTftfBotShowcase.OnCharacterLoaded(this, _heroData, _actorLoader, _character, _loadingSpinner, showcaseCamPos);",
+               "P_SHOWCASE_3 notify TftfBotShowcase when character loads")
+    replace_in(main, "CharacterDetailScreen.cs",
+               "\tpublic override void OnBackClicked()\n\t{\n",
+               "\tpublic override void OnBackClicked()\n\t{\n\t\tif (TftfBotShowcase.HandleBack(this))\n\t\t{\n\t\t\treturn;\n\t\t}\n",
+               "P_SHOWCASE_4 intercept back button to exit showcase mode first")
+    replace_in(main, "CharacterDetailScreen.cs",
+               "\tpublic override void WindowExit()\n\t{\n",
+               "\tpublic override void WindowExit()\n\t{\n\t\tTftfBotShowcase.Cleanup(this);\n",
+               "P_SHOWCASE_5 cleanup showcase fight model on WindowExit")
+    replace_in(main, "CharacterDetailScreen.cs",
+               "\tprivate void UnuseCharacter()\n\t{\n",
+               "\tprivate void UnuseCharacter()\n\t{\n\t\tTftfBotShowcase.Cleanup(this);\n",
+               "P_SHOWCASE_6 cleanup showcase fight model on UnuseCharacter")
+    replace_in(main, "CharacterDetailScreen.cs",
+               "\tprivate IEnumerator AutoRotateCharacter()\n\t{\n\t\twhile (_character != null)\n\t\t{\n",
+               "\tprivate IEnumerator AutoRotateCharacter()\n\t{\n\t\twhile (_character != null)\n\t\t{\n\t\t\tif (TftfBotShowcase.IsRotationLocked(this))\n\t\t\t{\n\t\t\t\tyield return 1;\n\t\t\t\tcontinue;\n\t\t\t}\n",
+               "P_SHOWCASE_7 pause auto-rotate while showcase mode is active")
+    replace_in(main, "CharacterDetailScreen.cs",
+               "\tprivate void OnDragCharacterRotator(GameObject go, Vector2 delta)\n\t{\n",
+               "\tprivate void OnDragCharacterRotator(GameObject go, Vector2 delta)\n\t{\n\t\tif (TftfBotShowcase.HandleDragRotate(this, delta, CharacterRotatorSpeedFactor))\n\t\t{\n\t\t\t_manualDraggingCharacter = true;\n\t\t\treturn;\n\t\t}\n",
+               "P_SHOWCASE_8 redirect drag rotation to showcase fight model")
+    replace_in(main, "EB/MoveEditor/MoveSequencer.cs",
+               r"(?m)^(?P<ind>\t+)public bool ShowDebug \{ get; set; \}$",
+               r'\g<ind>public bool ShowDebug { get; set; }\n\n\g<ind>public bool ShowcaseMode;\n\n\g<ind>private static bool IsShowcaseAllowedEvent(MoveEvent ev)\n\g<ind>{\n\g<ind>\tif (ev == null) return false;\n\g<ind>\tswitch (ev.GetType().Name)\n\g<ind>\t{\n\g<ind>\tcase "PropMoveEvent":\n\g<ind>\tcase "PropInstanceMoveEvent":\n\g<ind>\tcase "PropScaleMoveEvent":\n\g<ind>\tcase "PlayPropAnimatorStateMoveEvent":\n\g<ind>\tcase "PlayLegacyAnimationMoveEvent":\n\g<ind>\tcase "ResetPropsMoveEvent":\n\g<ind>\tcase "PlayerVisibilityMoveEvent":\n\g<ind>\tcase "FadeContactShadowMoveEvent":\n\g<ind>\tcase "ParticleMoveEvent":\n\g<ind>\tcase "RBParticleMoveEvent":\n\g<ind>\tcase "TrailMoveEvent":\n\g<ind>\tcase "LightMoveEvent":\n\g<ind>\tcase "PrefabMoveEvent":\n\g<ind>\tcase "CharacterAudioMoveEvent":\n\g<ind>\tcase "PlayAudioMoveEvent":\n\g<ind>\tcase "ProjectileAudioMoveEvent":\n\g<ind>\tcase "TransformMoveEvent":\n\g<ind>\tcase "ProjectileMoveEvent":\n\g<ind>\tcase "GrenadeMoveEvent":\n\g<ind>\t\treturn true;\n\g<ind>\tdefault:\n\g<ind>\t\treturn false;\n\g<ind>\t}\n\g<ind>}',
+               "P_SHOWCASE_9a add ShowcaseMode and visual/audio event whitelist to MoveSequencer", regex=True)
+    replace_in(main, "EB/MoveEditor/MoveSequencer.cs",
+               r"(?m)^(?P<ind>\t+)MoveEvent moveEvent = move\.Events\[i\];$",
+               r"\g<ind>MoveEvent moveEvent = move.Events[i];\n\g<ind>if (ShowcaseMode && !IsShowcaseAllowedEvent(moveEvent))\n\g<ind>{\n\g<ind>\tcontinue;\n\g<ind>}",
+               "P_SHOWCASE_9b skip non-showcase MoveEvents in MoveSequencer.EnterMove", regex=True)
+    replace_in(main, "EB/MoveEditor/MoveSequencer.cs",
+               r"(?m)^(?P<ind>\t+)MoveEvent moveEvent = value\.MoveEvent;\n(?P<ind2>\t+)switch \(ShouldStartEvent\(",
+               r"\g<ind>MoveEvent moveEvent = value.MoveEvent;\n\g<ind>if (ShowcaseMode && !IsShowcaseAllowedEvent(moveEvent))\n\g<ind>{\n\g<ind>\tkActiveMoveEventPool.Recycle(value);\n\g<ind>\tqueuedEvents.Remove(linkedListNode);\n\g<ind>\tlinkedListNode = next;\n\g<ind>\tcontinue;\n\g<ind>}\n\g<ind2>switch (ShouldStartEvent(",
+               "P_SHOWCASE_9c skip non-showcase MoveEvents in MoveSequencer.UpdateQueuedEvents", regex=True)
+    replace_in(main, "TransformMoveEvent.cs",
+               "\tprivate PlayerController _player;\n",
+               "\tprivate PlayerController _player;\n\n\tprivate PropsController _propsController;\n",
+               "P_SHOWCASE_10a add _propsController fallback field to TransformMoveEvent")
+    replace_in(main, "TransformMoveEvent.cs",
+               "\t\t\tif (_player == null)\n\t\t\t{\n\t\t\t\t_player = owner.transform.root.GetComponent<PlayerController>();\n\t\t\t}",
+               "\t\t\tif (_player == null)\n\t\t\t{\n\t\t\t\t_player = owner.transform.root.GetComponent<PlayerController>();\n\t\t\t}\n\t\t\t_propsController = owner.GetComponent<PropsController>();\n\t\t\tif (_propsController == null)\n\t\t\t{\n\t\t\t\t_propsController = owner.transform.root.GetComponent<PropsController>();\n\t\t\t}",
+               "P_SHOWCASE_10b cache PropsController in TransformMoveEvent.SetupOwner")
+    replace_in(main, "TransformMoveEvent.cs",
+               "\tpublic override void SetEnabled(bool enable, SequencerMode mode)\n\t{\n\t\tif (_player != null)\n\t\t{\n\t\t\t_player.Transform(enable, State);\n\t\t}\n\t}",
+               "\tpublic override void SetEnabled(bool enable, SequencerMode mode)\n\t{\n\t\tif (_player != null && _player.enabled)\n\t\t{\n\t\t\t_player.Transform(enable, State);\n\t\t}\n\t\telse if (_propsController != null)\n\t\t{\n\t\t\t_propsController.SetActive(\"transformed\", enable, this);\n\t\t\t_propsController.SetActive(\"character_model\", !enable, this);\n\t\t}\n\t}",
+               "P_SHOWCASE_10c fallback to PropsController vehicle swap in showcase mode")
+    replace_in(main, "ProjectileMoveEvent.cs",
+               "\t\tif (Player != null)\n\t\t{\n\t\t\tPlayer.AddIntStat(PlayerController.PlayerStatsConstants.HitEventsSkipped[HitData.AttackLevel]);\n\t\t}",
+               "\t\tif (Player != null && Player.enabled)\n\t\t{\n\t\t\tPlayer.AddIntStat(PlayerController.PlayerStatsConstants.HitEventsSkipped[HitData.AttackLevel]);\n\t\t}",
+               "P_SHOWCASE_11a guard disabled PlayerController in ProjectileMoveEvent.OnEnterMove")
+    replace_in(main, "ProjectileMoveEvent.cs",
+               "\t\t\tHitData hitData = HitData.Copy();\n\t\t\tFireProjectile(hitData, inputFrame, gameObject.transform.eulerAngles.x);\n\t\t\tif (Player != null)\n\t\t\t{\n\t\t\t\tPlayer.RemovePlayerFlag(PlayerController.PlayerFlags.AttackStartup);\n\t\t\t\tPlayer.UpdatePlayerFlagsForLastHit(hitData);\n\t\t\t\tPlayer.AddIntStat(PlayerController.PlayerStatsConstants.HitEventsSkipped[hitData.AttackLevel], -1);\n\t\t\t}",
+               "\t\t\tHitData hitData = HitData.Copy();\n\t\t\tbool isShowcaseFire = (target != null && target.ShowcaseMode) || Player == null || !Player.enabled;\n\t\t\tif (isShowcaseFire)\n\t\t\t{\n\t\t\t\tif (_projectile != null)\n\t\t\t\t{\n\t\t\t\t\t_projectile.Fire(ID, Speed, null, hitData, DetectionInfo, inputFrame, (!OverrideForwardVector) ? 0f : gameObject.transform.eulerAngles.x, OverrideFireMove, OverrideExplodeMove);\n\t\t\t\t\tif (Duration > 0f) { _instance = null; _projectile = null; }\n\t\t\t\t}\n\t\t\t}\n\t\t\telse\n\t\t\t{\n\t\t\t\tFireProjectile(hitData, inputFrame, gameObject.transform.eulerAngles.x);\n\t\t\t\tPlayer.RemovePlayerFlag(PlayerController.PlayerFlags.AttackStartup);\n\t\t\t\tPlayer.UpdatePlayerFlagsForLastHit(hitData);\n\t\t\t\tPlayer.AddIntStat(PlayerController.PlayerStatsConstants.HitEventsSkipped[hitData.AttackLevel], -1);\n\t\t\t}",
+               "P_SHOWCASE_11b fire ownerless showcase projectile without touching combat PlayerController")
+    replace_in(main, "Projectile.cs",
+               "\tprivate bool _flagForRecycle;\n",
+               "\tprivate bool _flagForRecycle;\n\n\tprivate bool _showcaseMode;\n\n\tprivate float _showcaseElapsed;\n\n\tprivate Vector3 _showcaseStartPos;\n",
+               "P_SHOWCASE_12a add showcase flight state fields to Projectile")
+    replace_in(main, "Projectile.cs",
+               "\t\t_pitch = pitch;\n\t\t_spawnTimeStamp = Simulation.Instance.Time;",
+               "\t\t_pitch = pitch;\n\t\t_showcaseMode = (owner == null);\n\t\t_showcaseElapsed = 0f;\n\t\t_showcaseStartPos = transform.position;\n\t\t_spawnTimeStamp = ((Simulation.Instance != null) ? Simulation.Instance.Time : UnityEngine.Time.time);",
+               "P_SHOWCASE_12b guard Simulation.Instance and init showcase flight in Projectile.Fire")
+    replace_in(main, "Projectile.cs",
+               "\t\tBattleArbiter.Instance.RegisterProjectile(_owner.Id, this);\n\t\tIgnorePlayer = false;",
+               "\t\tif (!_showcaseMode && _owner != null && BattleArbiter.Instance != null)\n\t\t{\n\t\t\tBattleArbiter.Instance.RegisterProjectile(_owner.Id, this);\n\t\t}\n\t\telse if (_showcaseMode && _moveSequencer != null)\n\t\t{\n\t\t\t_moveSequencer.ShowcaseMode = true;\n\t\t}\n\t\tIgnorePlayer = _showcaseMode;",
+               "P_SHOWCASE_12c skip BattleArbiter registration for showcase projectiles")
+    replace_in(main, "Projectile.cs",
+               "\t\tif (_owner != null)\n\t\t{\n\t\t\tBattleArbiter.Instance.DisarmProjectile(_owner.Id, this);\n\t\t}",
+               "\t\tif (_owner != null && BattleArbiter.Instance != null)\n\t\t{\n\t\t\tBattleArbiter.Instance.DisarmProjectile(_owner.Id, this);\n\t\t}",
+               "P_SHOWCASE_12d guard BattleArbiter.Instance in Projectile.Explode")
+    replace_in(main, "Projectile.cs",
+               r"\tprivate void Recycle\(\)\n\t\{\n\t\t_spawnTimeStamp = 0f;\n\t\tIgnorePlayer = true;\n\t\tBattleArbiter\.Instance\.UnregisterProjectile\(this\);\n\t\tObjectPool pool = ObjectPoolManager\.Instance\.GetPool\(_name\);\n\t\tpool\.Recycle\((?:base\.)?gameObject\);\n\t\t(?:base\.)?gameObject\.SetActive\(value: false\);\n\t\}",
+               "\tprivate void Recycle()\n\t{\n\t\t_spawnTimeStamp = 0f;\n\t\t_showcaseMode = false;\n\t\tIgnorePlayer = true;\n\t\tif (BattleArbiter.Instance != null)\n\t\t{\n\t\t\tBattleArbiter.Instance.UnregisterProjectile(this);\n\t\t}\n\t\tObjectPool pool = ((ObjectPoolManager.Instance != null) ? ObjectPoolManager.Instance.GetPool(_name) : null);\n\t\tif (pool != null)\n\t\t{\n\t\t\tpool.Recycle(gameObject);\n\t\t}\n\t\tgameObject.SetActive(value: false);\n\t}\n\n\tprivate void Update()\n\t{\n\t\tif (!_showcaseMode)\n\t\t{\n\t\t\treturn;\n\t\t}\n\t\tfloat dt = UnityEngine.Time.deltaTime * TftfBotShowcase.GlobalSpeedScale;\n\t\tif (dt <= 0f)\n\t\t{\n\t\t\treturn;\n\t\t}\n\t\t_showcaseElapsed += dt;\n\t\tif (_flagForRecycle)\n\t\t{\n\t\t\tif (_moveSequencer == null || !_moveSequencer.IsActive())\n\t\t\t{\n\t\t\t\tRecycle();\n\t\t\t}\n\t\t\treturn;\n\t\t}\n\t\tUpdatePosition(dt);\n\t\tif (_showcaseElapsed >= 1.35f || Vector3.SqrMagnitude(transform.position - _showcaseStartPos) >= 1225f)\n\t\t{\n\t\t\tExplode();\n\t\t}\n\t}",
+               "P_SHOWCASE_12e safe Recycle and straight-line showcase Update for Projectile", regex=True)
+    replace_in(main, "Projectile.cs",
+               "\t\t_flagForRecycle = false;\n\t}",
+               "\t\t_flagForRecycle = false;\n\t\t_showcaseMode = false;\n\t\t_showcaseElapsed = 0f;\n\t}",
+               "P_SHOWCASE_12f reset showcase state on Projectile.OnDisable")
     if os.environ.get("TFTF_VR") == "1":
         vr(fp, main)
     log_driven(assets.parent)
