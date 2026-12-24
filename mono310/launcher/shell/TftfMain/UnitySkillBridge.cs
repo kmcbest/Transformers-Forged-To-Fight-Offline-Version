@@ -1499,4 +1499,37 @@ public sealed class UnitySkillBridge : ISkillBridge
 
     public void Overlay(string message) { Debug.Log("[TFTFSKILL_HUD] " + message); }
     public void Log(string message) { Debug.Log("[TFTFSKILL] " + message); }
+
+    public static int ResolveAnimHash(PlayerController pc, int hash)
+    {
+        int idx = GetFighterIndex(pc);
+        if (idx < 0) return hash;
+        EnsureRegistered();
+        return TftfSkillDispatcher.Shared.ResolveAnimHash(idx, hash);
+    }
+
+    public static bool TryResolveHasRangedHeavy(PlayerController pc, out bool hasRangedHeavy)
+    {
+        hasRangedHeavy = false;
+        int idx = GetFighterIndex(pc);
+        if (idx < 0) return false;
+        EnsureRegistered();
+        return TftfSkillDispatcher.Shared.TryResolveHasRangedHeavy(idx, out hasRangedHeavy);
+    }
+
+    public static string ResolveEnterMoveName(EB.MoveEditor.MoveSequencer seq, string moveName)
+    {
+        if (seq == null || string.IsNullOrEmpty(moveName) || !BattleArbiter.IsInitialized) return null;
+        int idx = -1;
+        var f0 = BattleArbiter.Instance.GetFighter(0);
+        if (f0 != null && f0.MoveSequencer == seq) idx = 0;
+        else
+        {
+            var f1 = BattleArbiter.Instance.GetFighter(1);
+            if (f1 != null && f1.MoveSequencer == seq) idx = 1;
+        }
+        if (idx < 0) return null;
+        EnsureRegistered();
+        return TftfSkillDispatcher.Shared.ResolveMoveName(idx, moveName);
+    }
 }

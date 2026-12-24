@@ -75,6 +75,9 @@ namespace Tftf.Skills
             Register(new OptimusSgSkill());
             Register(new StrongarmSkill());
             Register(new SolusPrimeSkill());
+            Register(new StarSaberSkill());
+            Register(new NauticaSkill());
+            Register(new WildriderSkill());
             Register(new SharkticonBrawlerSkill());
             Register(new SharkticonDemolitionSkill());
             Register(new SharkticonScoutSkill());
@@ -423,6 +426,47 @@ namespace Tftf.Skills
                 if (_handlers[i].Matches(bid) && _handlers[i].OnInvulnerableCheck(targetIndex, out invulnerable, Bridge))
                     return true;
             return false;
+        }
+
+        public int ResolveAnimHash(int playerIndex, int hash)
+        {
+            if (Bridge == null || playerIndex < 0 || playerIndex > 1) return hash;
+            string bid = Bridge.GetBotId(playerIndex);
+            for (int i = 0; i < _handlers.Count; i++)
+            {
+                if (_handlers[i].Matches(bid))
+                {
+                    int next = _handlers[i].OnOverrideAnimHash(playerIndex, hash, Bridge);
+                    if (next != hash) return next;
+                }
+            }
+            return hash;
+        }
+
+        public bool TryResolveHasRangedHeavy(int playerIndex, out bool hasRangedHeavy)
+        {
+            hasRangedHeavy = false;
+            if (Bridge == null || playerIndex < 0 || playerIndex > 1) return false;
+            string bid = Bridge.GetBotId(playerIndex);
+            for (int i = 0; i < _handlers.Count; i++)
+                if (_handlers[i].Matches(bid) && _handlers[i].OnHasRangedHeavyOverride(playerIndex, out hasRangedHeavy, Bridge))
+                    return true;
+            return false;
+        }
+
+        public string ResolveMoveName(int playerIndex, string moveName)
+        {
+            if (Bridge == null || playerIndex < 0 || playerIndex > 1 || string.IsNullOrEmpty(moveName)) return null;
+            string bid = Bridge.GetBotId(playerIndex);
+            for (int i = 0; i < _handlers.Count; i++)
+            {
+                if (_handlers[i].Matches(bid))
+                {
+                    string swap = _handlers[i].OnOverrideMoveName(playerIndex, moveName, Bridge);
+                    if (!string.IsNullOrEmpty(swap) && swap != moveName) return swap;
+                }
+            }
+            return null;
         }
     }
 }

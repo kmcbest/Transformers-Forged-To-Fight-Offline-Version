@@ -251,5 +251,53 @@ namespace Tftf.Skills.Bots
             }
             return false;
         }
+
+        // Animator hashes matching nativehook/hook.c:
+        // HeavyAttack=2579208148u -> Misc01=732291567
+        // SpecialAttack01=1809527195 -> Misc02=2997661781u
+        // SpecialAttack02=4073873441u -> Misc03=3316351171u
+        private const int HashHeavyAttack = unchecked((int)2579208148u);
+        private const int HashMisc01 = 732291567;
+        private const int HashSpecial01 = 1809527195;
+        private const int HashMisc02 = unchecked((int)2997661781u);
+        private const int HashSpecial02 = unchecked((int)4073873441u);
+        private const int HashMisc03 = unchecked((int)3316351171u);
+
+        public override int OnOverrideAnimHash(int playerIndex, int hash, ISkillBridge env)
+        {
+            if (playerIndex < 0 || playerIndex > 1 || !_active[playerIndex]) return hash;
+            if (_mode[playerIndex] != 1) return hash; // Tank mode uses default states
+            if (hash == HashHeavyAttack) return HashMisc01;
+            if (hash == HashSpecial01) return HashMisc02;
+            if (hash == HashSpecial02) return HashMisc03;
+            return hash;
+        }
+
+        public override bool OnHasRangedHeavyOverride(int playerIndex, out bool hasRangedHeavy, ISkillBridge env)
+        {
+            hasRangedHeavy = false;
+            if (playerIndex < 0 || playerIndex > 1 || !_active[playerIndex]) return false;
+            hasRangedHeavy = (_mode[playerIndex] == 0); // Tank=ranged heavy, Jet=melee heavy
+            return true;
+        }
+
+        public override string OnOverrideMoveName(int playerIndex, string moveName, ISkillBridge env)
+        {
+            if (playerIndex < 0 || playerIndex > 1 || !_active[playerIndex] || string.IsNullOrEmpty(moveName)) return null;
+            int mode = _mode[playerIndex];
+            if (mode == 1)
+            {
+                if (moveName == "move_heavy_megatron_gs_shoot") return "move_heavy_ramjet_donut";
+                if (moveName == "move_blitzwing_tank_s1") return "move_blitzwing_jet_s1";
+                if (moveName == "move_blitzwing_tank_s2") return "move_blitzwing_jet_s2";
+            }
+            else
+            {
+                if (moveName == "move_heavy_ramjet_donut") return "move_heavy_megatron_gs_shoot";
+                if (moveName == "move_blitzwing_jet_s1") return "move_blitzwing_tank_s1";
+                if (moveName == "move_blitzwing_jet_s2") return "move_blitzwing_tank_s2";
+            }
+            return null;
+        }
     }
 }

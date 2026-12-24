@@ -3754,6 +3754,10 @@ static class Program
         TestStrongarmSkill();
         TestSolusPrimeSkill();
         TestSharkticonSkills();
+        TestBlitzwingModeHooks();
+        TestStarSaberSkill();
+        TestNauticaSkill();
+        TestWildriderSkill();
         Console.WriteLine(string.Format("\nSummary: {0} passed, {1} failed", _passed, _failed));
         Environment.Exit(_failed == 0 ? 0 : 1);
     }
@@ -4671,5 +4675,271 @@ static class Program
             disp.Tick(1500);
             Assert(env.CountBuffs(0, "shark_s1000_frenzy_armor") == 3 && env.CountBuffs(0, "shark_s1000_frenzy_fury") == 3, "SharkS1000: <=20% HP triggers Shark Frenzy once");
         }
+    }
+
+    static void TestBlitzwingModeHooks()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "blitzwing_gs";
+        env.BotIds[1] = "optimusprime_gs_t3";
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        const int hashHeavy = unchecked((int)2579208148u);
+        const int hashMisc01 = 732291567;
+        const int hashSp1 = 1809527195;
+        const int hashMisc02 = unchecked((int)2997661781u);
+        const int hashSp2 = unchecked((int)4073873441u);
+        const int hashMisc03 = unchecked((int)3316351171u);
+
+        bool rangedHeavy;
+        Assert(disp.TryResolveHasRangedHeavy(0, out rangedHeavy) && rangedHeavy, "BlitzwingHooks: Tank mode HasRangedHeavy=true");
+        Assert(disp.ResolveAnimHash(0, hashHeavy) == hashHeavy, "BlitzwingHooks: Tank mode keeps HeavyAttack hash");
+        Assert(disp.ResolveMoveName(0, "move_heavy_ramjet_donut") == "move_heavy_megatron_gs_shoot", "BlitzwingHooks: Tank mode swaps jet heavy to tank heavy");
+
+        // Hold block 1.0s to switch to Jet mode
+        disp.NotifyBlockState(0, true);
+        env.TimeMs += 1050;
+        env.Rng.Enqueue(0.90f);
+        disp.Tick(env.TimeMs);
+        Assert(disp.TryResolveHasRangedHeavy(0, out rangedHeavy) && !rangedHeavy, "BlitzwingHooks: Jet mode HasRangedHeavy=false");
+        Assert(disp.ResolveAnimHash(0, hashHeavy) == hashMisc01, "BlitzwingHooks: Jet mode redirects HeavyAttack -> Misc01");
+        Assert(disp.ResolveAnimHash(0, hashSp1) == hashMisc02, "BlitzwingHooks: Jet mode redirects SP1 -> Misc02");
+        Assert(disp.ResolveAnimHash(0, hashSp2) == hashMisc03, "BlitzwingHooks: Jet mode redirects SP2 -> Misc03");
+        Assert(disp.ResolveMoveName(0, "move_heavy_megatron_gs_shoot") == "move_heavy_ramjet_donut", "BlitzwingHooks: Jet mode swaps heavy move");
+        Assert(disp.ResolveMoveName(0, "move_blitzwing_tank_s1") == "move_blitzwing_jet_s1", "BlitzwingHooks: Jet mode swaps SP1 move");
+        Assert(disp.ResolveMoveName(0, "move_blitzwing_tank_s2") == "move_blitzwing_jet_s2", "BlitzwingHooks: Jet mode swaps SP2 move");
+    }
+
+    static void TestStarSaberSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "starsaber_gs_leader2014";
+        env.BotIds[1] = "megatron_gs_leader2015";
+        env.SigLevels[0] = 100;
+        env.OppDist = 12f; // ranged
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        // 1. Init burst missile + 10s star energy charging up to 6 stacks
+        disp.Tick(env.TimeMs);
+        Assert(env.HasBuff(0, "starsaber_mode_burst") && env.HasBuff(0, "starsaber_star_cd"), "StarSaber: starts in Burst Missile with Star Energy CD");
+        for (int i = 0; i < 6; i++)
+        {
+            env.TimeMs += 10050;
+            disp.Tick(env.TimeMs);
+        }
+        Assert(env.CountBuffs(0, "starsaber_star_energy") == 6 && !env.HasBuff(0, "starsaber_star_cd"), "StarSaber: caps at 6 Star Energy stacks and stops CD");
+
+        // 2. Melee dmg boost (+12.5% * 6 = +75%)
+        var mHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], ActionType = 1, HitIndex = 0, IsMelee = true, BaseDamage = 100f, ModifiedDamage = 100f };
+        env.Rng.Enqueue(0.10f); // sword armor break
+        disp.NotifyHitConnected(mHit);
+        Assert(Math.Abs(mHit.ModifiedDamage - 175f) < 0.1f && env.HasBuff(1, "starsaber_armor_break"), "StarSaber: 6 stacks boost melee +75% & sword hit applies Armor Break");
+
+        // 3. SP1 consumes MAX 4 stacks (leaves 2!), +40% dmg, 100% pierce, unblockable
+        disp.NotifySpecialState(0, 1, true);
+        Assert(env.CountBuffs(0, "starsaber_star_energy") == 2, "StarSaber: SP1 consumes max 4 stacks (6 -> 2)");
+        bool unblk;
+        Assert(disp.CheckUnblockable(0, out unblk) && unblk, "StarSaber: SP1 with 4 stacks is unblockable");
+        var sp1Hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, BaseDamage = 100f, ModifiedDamage = 100f };
+        disp.NotifyHitConnected(sp1Hit);
+        Assert(Math.Abs(sp1Hit.ModifiedDamage - 140f) < 0.1f && sp1Hit.ArmorPenetration >= 1.0f, "StarSaber: SP1 4 stacks = +40% dmg & 100% armor pierce");
+        disp.NotifySpecialState(0, 1, false);
+
+        // 4. Recharge back to 6 stacks -> SP2 consumes 6 stacks: +150% dmg, dispel all armor, last hit guaranteed crit
+        for (int i = 0; i < 4; i++) { env.TimeMs += 10050; disp.Tick(env.TimeMs); }
+        Assert(env.CountBuffs(0, "starsaber_star_energy") == 6, "StarSaber: recharged back to 6 stacks");
+        env.ApplyBuff(1, "test_armor_up", 10f);
+        disp.NotifySpecialState(0, 2, true);
+        Assert(disp.GetCritChanceBonus(0, 32, 2, true) >= 1.0f, "StarSaber: SP2 6 stacks guarantees last-hit crit");
+        var sp2Hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, IsLastHit = true, BaseDamage = 100f, ModifiedDamage = 100f };
+        disp.NotifyHitConnected(sp2Hit);
+        Assert(Math.Abs(sp2Hit.ModifiedDamage - 250f) < 0.1f && !env.HasBuff(1, "test_armor_up"), "StarSaber: SP2 6 stacks = +150% dmg & dispels all armor");
+        disp.NotifySpecialState(0, 2, false);
+
+        // 5. Burst missile heavy: guaranteed crit + burn; 2nd heavy adds extra burn stack
+        Assert(disp.GetCritChanceBonus(0, 4, 0, true) >= 1.0f, "StarSaber: Burst Missile guarantees Heavy crit");
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsHeavy = true, IsLastHit = true, IsCrit = true, BaseDamage = 100f, ModifiedDamage = 100f });
+        Assert(env.HasBuff(1, "starsaber_burst_burn") && !env.HasBuff(1, "starsaber_burst_burn_extra"), "StarSaber: 1st Burst Heavy applies primary burn");
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsHeavy = true, IsLastHit = true, IsCrit = true, BaseDamage = 100f, ModifiedDamage = 100f });
+        Assert(env.HasBuff(1, "starsaber_burst_burn_extra"), "StarSaber: 2nd Burst Heavy adds extra 40% burn");
+
+        // 6. Ranged hold block 0.6s -> switch to Psycho Missile (guaranteed non-crit, -20% atk & -20% crit)
+        disp.NotifyBlockState(0, true);
+        env.TimeMs += 650;
+        disp.Tick(env.TimeMs);
+        Assert(env.HasBuff(0, "starsaber_mode_psycho") && disp.GetCritChanceBonus(0, 4, 0, true) < -5.0f, "StarSaber: switched to Psycho Missile (guaranteed non-crit)");
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsHeavy = true, IsLastHit = true, BaseDamage = 100f, ModifiedDamage = 100f });
+        Assert(env.HasBuff(1, "starsaber_psycho_atk_debuff") && env.HasBuff(1, "starsaber_psycho_crit_debuff"), "StarSaber: Psycho Heavy applies -20% atk & -20% crit");
+        var oppHit = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f };
+        env.Rng.Enqueue(0.10f); // Star Saber struck armor up
+        disp.NotifyHitConnected(oppHit);
+        Assert(Math.Abs(oppHit.ModifiedDamage - 80f) < 0.1f && env.HasBuff(0, "starsaber_armor_up"), "StarSaber: Psycho atk debuff scales opp dmg 100 -> 80 & struck grants 40% armor");
+
+        // 7. SP3 purify + 6 stacks consumed -> +2 star stacks & +30% max power (0.90 bar)
+        for (int i = 0; i < 6; i++) { env.TimeMs += 10050; disp.Tick(env.TimeMs); }
+        env.ApplyBuff(0, "dmg_bleed", 5f);
+        env.Mana[0] = 0f;
+        disp.NotifySpecialState(0, 3, true);
+        Assert(!env.HasBuff(0, "dmg_bleed"), "StarSaber: SP3 purifies debuffs on enter");
+        disp.NotifySpecialState(0, 3, false);
+        Assert(env.CountBuffs(0, "starsaber_star_energy") == 2 && Math.Abs(env.Mana[0] - 0.90f) < 0.01f, "StarSaber: SP3 end grants +2 star stacks & +30% power (6 consumed)");
+
+        // 8. Signature: Heart of Justice (90% HP = 1 stack, 80% = 2 stacks, basic melee heals 4%, dispellable without auto-regrow)
+        env.Hp[0] = 800f;
+        env.TimeMs += 100;
+        disp.Tick(env.TimeMs);
+        Assert(env.CountBuffs(0, "starsaber_sig_lifesteal") == 2, "StarSaber: 80% HP grants 2 Heart of Justice stacks");
+        float beforeHp = env.Hp[0];
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], ActionType = 1, HitIndex = 0, IsMelee = true, BaseDamage = 200f, ModifiedDamage = 200f });
+        Assert(env.Hp[0] > beforeHp + 7.5f, "StarSaber: basic melee heals 2%*stacks of damage");
+        env.ConsumeBuff(0, "starsaber_sig_lifesteal", 1);
+        env.TimeMs += 100;
+        disp.Tick(env.TimeMs);
+        Assert(env.CountBuffs(0, "starsaber_sig_lifesteal") == 1, "StarSaber: dispelled Heart of Justice stack does not auto-regrow");
+    }
+
+    static void TestNauticaSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "nautica_gs";
+        env.BotIds[1] = "shockwave_gs";
+        env.SigLevels[0] = 100;
+        env.OppDist = 12f;
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        const int hashHeavy = unchecked((int)2579208148u);
+        const int hashMisc01 = 732291567;
+
+        // 1. Default Phase Ram mode (melee heavy)
+        disp.Tick(env.TimeMs);
+        bool rangedHeavy;
+        Assert(env.HasBuff(0, "nautica_mode_phase") && disp.TryResolveHasRangedHeavy(0, out rangedHeavy) && !rangedHeavy, "Nautica: defaults to Phase Ram (melee heavy)");
+        Assert(disp.ResolveAnimHash(0, hashHeavy) == hashHeavy, "Nautica: Phase Ram keeps default HeavyAttack hash");
+
+        // 2. Phase Heavy nullifies shield/power buff -> +50% ATK instant damage + +20% crit rate
+        env.ApplyBuff(1, "power_gain", 5f);
+        float oppHpBefore = env.Hp[1];
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsHeavy = true, IsLastHit = true, BaseDamage = 100f, ModifiedDamage = 100f });
+        Assert(!env.HasBuff(1, "power_gain") && env.Hp[1] < oppHpBefore && env.CountBuffs(0, "nautica_phase_crit_rate") == 1, "Nautica: Phase Heavy dispels buff, deals 50% ATK bonus dmg & gains crit rate");
+
+        // 3. Ranged hold block 0.6s -> switch to Quantum Cannon (ranged heavy + Misc01 + move swap + sig crit dmg stack)
+        disp.NotifyBlockState(0, true);
+        env.TimeMs += 650;
+        disp.Tick(env.TimeMs);
+        Assert(env.HasBuff(0, "nautica_mode_cannon") && disp.TryResolveHasRangedHeavy(0, out rangedHeavy) && rangedHeavy, "Nautica: switched to Quantum Cannon (ranged heavy)");
+        Assert(disp.ResolveAnimHash(0, hashHeavy) == hashMisc01 && disp.ResolveMoveName(0, "move_heavy_chromia_donut") == "move_heavy_nautica_shoot", "Nautica: Quantum Cannon redirects anim & move");
+        Assert(env.CountBuffs(0, "nautica_sig_crit_dmg") == 1 && Math.Abs(disp.GetCritDamageBonus(0, 1) - 0.30f) < 0.01f, "Nautica: mode switch grants Sig crit dmg (+30% at sig100)");
+
+        // 4. Quantum Shunt: heavy within 2s of switch purifies shock/power_lock and grants +5% power each
+        env.ApplyBuff(0, "dmg_shock", 5f);
+        env.ApplyBuff(0, "power_lock", 5f);
+        env.Mana[0] = 0f;
+        disp.NotifyAttackStart(0, 4);
+        Assert(!env.HasBuff(0, "dmg_shock") && !env.HasBuff(0, "power_lock") && Math.Abs(env.Mana[0] - 0.30f) < 0.01f, "Nautica: Quantum Shunt purifies 2 debuffs -> +10% max power");
+
+        // 5. Quantum Cannon Heavy: 80% shock + 100% power leak; Sig gives 80% crit armor pierce vs shocked target
+        env.Rng.Enqueue(0.10f);
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsHeavy = true, IsLastHit = true, BaseDamage = 100f, ModifiedDamage = 100f });
+        Assert(env.HasBuff(1, "nautica_cannon_shock") && env.HasBuff(1, "nautica_cannon_power_leak"), "Nautica: Cannon Heavy inflicts Shock & Power Leak");
+        var critVsShock = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsMelee = true, IsCrit = true, BaseDamage = 100f, ModifiedDamage = 100f };
+        disp.NotifyHitConnected(critVsShock);
+        Assert(Math.Abs(critVsShock.ArmorPenetration - 0.80f) < 0.01f, "Nautica: Sig grants 80% crit armor pierce vs shocked/leaked target");
+        env.MeleeAttacking[0] = true;
+        Assert(Math.Abs(disp.GetPowerGainRateMult(0, false) - 1.35f) < 0.01f, "Nautica: Sig grants +35% melee power rate vs shocked/leaked target");
+        env.MeleeAttacking[0] = false;
+
+        // 6. SP2: hit 2 guaranteed crit + 12% power burn; last hit shock & unblockable in Cannon mode
+        env.Mana[1] = 2.0f;
+        disp.NotifySpecialState(0, 2, true);
+        Assert(disp.GetCritChanceBonus(0, 32, 1, false) >= 1.0f, "Nautica: SP2 hit 2 +100% crit chance");
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, HitIndex = 1, BaseDamage = 100f, ModifiedDamage = 100f });
+        Assert(Math.Abs(env.Mana[1] - 1.64f) < 0.02f, "Nautica: SP2 hit 2 burns 12% max power");
+        env.CurrentHitIsLast = true;
+        bool unblk;
+        Assert(disp.CheckUnblockable(0, out unblk) && unblk, "Nautica: SP2 last hit unblockable in Cannon mode");
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, IsLastHit = true, BaseDamage = 100f, ModifiedDamage = 100f });
+        Assert(env.HasBuff(1, "nautica_sp2_shock"), "Nautica: SP2 last hit inflicts Shock");
+        disp.NotifySpecialState(0, 2, false);
+
+        // 7. SP3: hit 2 power lock, hit 3 shock, end -> 8s 35% melee evade with dual-branch truncation
+        disp.NotifySpecialState(0, 3, true);
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3, HitIndex = 1, BaseDamage = 100f, ModifiedDamage = 100f });
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3, HitIndex = 2, IsLastHit = true, BaseDamage = 100f, ModifiedDamage = 100f });
+        disp.NotifySpecialState(0, 3, false);
+        Assert(env.HasBuff(1, "nautica_sp3_power_lock") && env.HasBuff(1, "nautica_sp3_shock") && env.HasBuff(0, "nautica_sp3_melee_evade"), "Nautica: SP3 applies Power Lock, Shock & 8s Melee Evade");
+        bool ev;
+        env.Rng.Enqueue(0.90f); // miss roll -> must truncate with evade=false
+        Assert(disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = false }, out ev) && !ev, "Nautica: SP3 melee evade truncates miss branch");
+        env.Rng.Enqueue(0.10f); // pass roll
+        Assert(disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = false }, out ev) && ev, "Nautica: SP3 melee evade triggers on <=35% roll");
+        disp.NotifyEvadeTriggered(0, false);
+        Assert(env.HasBuff(0, "gp_evade_callout"), "Nautica: evade triggers green evade callout");
+
+        // 8. Nimble Footwork: extreme dodge grants +3% power & +15% crit rate
+        env.Mana[0] = 0f;
+        env.LastBackdashMs[0] = env.TimeMs;
+        disp.NotifyAttackEnded(new SkillAttackEndContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], AttackLevel = 1, IsMissed = true, Flags = HitResultFlagBits.Evaded });
+        Assert(env.HasBuff(0, "nautica_dodge_crit_rate") && env.Mana[0] >= 0.089f, "Nautica: Nimble Footwork grants crit rate & +3% power on extreme dodge");
+    }
+
+    static void TestWildriderSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "wildrider_gs_deluxe2016";
+        env.BotIds[1] = "optimusprime_gs_t3";
+        env.SigLevels[0] = 0; // unawakened first
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        // 1. Starts 7s Havoc Roulette CD
+        disp.Tick(env.TimeMs);
+        Assert(env.HasBuff(0, "wildrider_roulette_cd"), "Wildrider: starts 7s Havoc Roulette countdown");
+        env.TimeMs += 7050;
+        env.Rng.Enqueue(0.01f); // slot 0 = melee buff (45%, 7s)
+        disp.Tick(env.TimeMs);
+        Assert(!env.HasBuff(0, "wildrider_roulette_cd") && env.HasBuff(0, "wildrider_roulette_melee"), "Wildrider: draws roulette melee buff after 7s and stops CD");
+
+        // 2. All Attacks melee buff stacks independently with Roulette melee buff (1 + 0.45 + 0.35 = 1.80)
+        env.ApplyBuff(0, "wildrider_hit_melee_buff", 6.0f);
+        var mHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsMelee = true, BaseDamage = 100f, ModifiedDamage = 100f };
+        env.Rng.Enqueue(0.90f);
+        disp.NotifyHitConnected(mHit);
+        Assert(Math.Abs(mHit.ModifiedDamage - 180f) < 0.1f, "Wildrider: Roulette melee (+45%) and All Attacks melee (+35%) stack independently -> 180");
+
+        // 3. Dispel roulette buff -> restarts 7s CD on next tick
+        env.ConsumeBuff(0, "wildrider_roulette_melee", 99);
+        env.TimeMs += 100;
+        disp.Tick(env.TimeMs);
+        Assert(env.HasBuff(0, "wildrider_roulette_cd"), "Wildrider: restarts 7s CD when roulette buff expires/dispelled");
+
+        // 4. Awakened SP1 reroll draws 2 distinct buffs + 50% double duration
+        env.SigLevels[0] = 50;
+        env.Rng.Enqueue(0.10f); // < 0.50 -> 2x duration
+        env.Rng.Enqueue(0.01f); // first = 0 (melee, 7s*2=14s)
+        env.Rng.Enqueue(0.01f); // step = 1 -> second = 1 (ranged, 3s*2=6s)
+        disp.NotifySpecialState(0, 1, false);
+        Assert(env.HasBuff(0, "wildrider_roulette_melee") && env.HasBuff(0, "wildrider_roulette_ranged"), "Wildrider: awakened SP1 reroll draws 2 distinct buffs");
+        Assert(Math.Abs(env.GetBuffDuration(0, "wildrider_roulette_melee") - 14.0f) < 0.1f, "Wildrider: awakened 50% double duration works (7s -> 14s)");
+
+        // 5. Heavy attack: unstoppable, +40% crit, awakened purifies DOTs, heavy crit dispels + 20% armor break
+        env.ApplyBuff(0, "dmg_burn", 5f);
+        env.ApplyBuff(1, "test_armor_up", 6f);
+        disp.NotifyAttackStart(0, 4);
+        Assert(env.HasBuff(0, "wildrider_heavy_unstoppable") && !env.HasBuff(0, "dmg_burn"), "Wildrider: Heavy grants Unstoppable & awakened purifies DOTs");
+        Assert(Math.Abs(disp.GetCritChanceBonus(0, 4, 0, true) - 0.40f) < 0.01f, "Wildrider: Heavy gets +40% crit chance");
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsHeavy = true, IsCrit = true, BaseDamage = 100f, ModifiedDamage = 100f });
+        Assert(!env.HasBuff(1, "test_armor_up") && env.HasBuff(1, "wildrider_heavy_armor_break"), "Wildrider: Heavy crit dispels 1 buff & applies 20% Armor Break");
+
+        // 6. SP3 freezes roulette buff and stuns opponent 3s on exit
+        disp.NotifySpecialState(0, 3, true);
+        disp.NotifySpecialState(0, 3, false);
+        Assert(env.StunSec[1] >= 2.99f && env.HasBuff(0, "wildrider_roulette_melee"), "Wildrider: SP3 preserves roulette buff & stuns opponent 3s");
     }
 }

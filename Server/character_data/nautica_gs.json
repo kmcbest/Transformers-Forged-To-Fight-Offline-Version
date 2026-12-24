@@ -99,31 +99,46 @@
       "title_zh": "暴击率增益",
       "title_en": "Crit Rate Buff",
       "desc_zh": "临时增加攻击命中时触发暴击的几率。",
-      "pua_icon": "E40D"
+      "pua_icon": "E40D",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
     },
     {
       "title_zh": "暴击伤害增益",
       "title_en": "Crit Damage Buff",
       "desc_zh": "临时增加暴击命中时造成的伤害。",
-      "pua_icon": "E906"
+      "pua_icon": "E906",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
     },
     {
       "title_zh": "驱散",
       "title_en": "Nullify",
       "desc_zh": "消除对手身上的护盾或能量增益，使其立即失效。",
-      "pua_icon": "E950"
+      "pua_icon": "E950",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
     },
     {
       "title_zh": "震击",
       "title_en": "Shock",
       "desc_zh": "持续造成电磁能量伤害。",
-      "pua_icon": "E914"
+      "pua_icon": "E914",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
     },
     {
       "title_zh": "能量流失",
       "title_en": "Power Leak",
       "desc_zh": "随时间推移持续扣减对手一定比例的能量槽。",
-      "pua_icon": "E607"
+      "pua_icon": "E607",
+      "category": "basic",
+      "ui_trigger": "none",
+      "show_on_main_screen": true
     }
   ],
   "game_abilities": [
@@ -132,67 +147,45 @@
       "title_en": "Quantum Mode Switch",
       "desc_zh": "在远程距离按住格挡0.6秒，小淘气将在相位冲撞（默认）与量子炮击之间切换重击形态与对应强化。\n// 不可驱散、不可窃取、不可净化、非持续伤害；按住格挡显示白色倒计时图标，0.6秒后消失并弹出文字提示当前模态；持续按住仅切换一次，需松开防御后才能再次切换，对齐探长",
       "pua_icon": "E602",
-      "ui_trigger": "量子模态切换"
+      "category": "passive",
+      "ui_trigger": "量子模态切换",
+      "show_on_main_screen": false
     },
     {
-      "title_zh": "双形态重击",
-      "title_en": "Dual Heavy Attack",
-      "desc_zh": "相位冲撞重击（近战物理）：命中时100%概率驱散对手1个护盾、能量获取或能量功率增益，若成功驱散则额外造成攻击力50%的即时伤害；同时小淘气获得1层20%的暴击率增益，持续6秒，最多叠加2层。\n量子炮击重击（远程能量）：命中时80%概率施加震击，造成攻击力55%的伤害，持续5秒；同时命中时100%概率施加能量流失，在5秒内扣除对手最大能量槽的4%，最多叠加3层。",
+      "title_zh": "相位冲撞重击",
+      "title_en": "Phase Heavy",
+      "desc_zh": "命中时100%概率驱散对手1个护盾、能量获取或能量功率增益，若成功驱散则额外造成攻击力50%的即时伤害\n命中时获得1层20%的暴击率增益，持续6秒，最多叠加2层。",
       "pua_icon": "E950",
-      "ui_trigger": "双形态重击"
+      "category": "passive",
+      "ui_trigger": "双形态重击",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "量子炮击重击",
+      "title_en": "Quantum Cannon",
+      "desc_zh": "命中时80%概率施加震击，造成攻击力55%的伤害，持续5秒；同时命中时100%概率施加能量流失，在5秒内扣除对手最大能量槽的4%，最多叠加3层。",
+      "pua_icon": "E914",
+      "category": "passive",
+      "ui_trigger": "量子炮击重击",
+      "show_on_main_screen": false
     },
     {
       "title_zh": "量子分流",
       "title_en": "Quantum Shunt",
       "desc_zh": "切换量子模态后2秒内发起任意形态重击时，100%概率净化自身所有震击、能量锁定与能量功率减益；每净化1个减益，小淘气立即获得最大能量槽5%的能量获取。\n// 专门反制科技系的震击与控蓝",
       "pua_icon": "E602",
-      "ui_trigger": "量子分流"
+      "category": "passive",
+      "ui_trigger": "量子分流",
+      "show_on_main_screen": false
     },
     {
       "title_zh": "灵巧舞步",
       "title_en": "Nimble Footwork",
       "desc_zh": "极限闪避对手的前冲攻击、近战攻击或远程攻击时，100%概率在1秒内获得最大能量槽3%的能量获取，并获得1层15%的暴击率增益，持续6秒，最多叠加3层（可刷新）。\n// 极限闪避判定条件同横炮",
       "pua_icon": "E606",
-      "ui_trigger": "灵巧舞步"
-    }
-  ],
-  "synergies": [
-    {
-      "title_zh": "西梁丸姐妹",
-      "title_en": "Sisters of Caminus",
-      "desc_zh": "风刃、克劳莉娅与小淘气的暴击率提升8%~15%，闪避对手攻击后下一次攻击伤害提升10%~20%。",
-      "pua_icon": "",
-      "bonus_heroes": [
-        "windblade_gs",
-        "chromia_gs_kabam"
-      ]
-    },
-    {
-      "title_zh": "船员选拔",
-      "title_en": "Crew Selection",
-      "desc_zh": "小淘气、通天晓、漂移与救护车在战斗开始时获得10%~20%初始能量。",
-      "pua_icon": "",
-      "bonus_heroes": [
-        "ultramagnus_gs_leader",
-        "drift_cin_aoe",
-        "ratchet_gs_kabam"
-      ]
-    },
-    {
-      "title_zh": "工程学共鸣",
-      "title_en": "Engineering Resonance",
-      "desc_zh": "小淘气的震击伤害提升10%~20%；千斤顶护盾激活期间能量功率提升8%~15%。",
-      "pua_icon": "",
-      "bonus_heroes": [
-        "wheeljack_gs_mp20"
-      ]
-    },
-    {
-      "title_zh": "领袖威仪 (5星)",
-      "title_en": "Leadership (5 Star)",
-      "desc_zh": "团队所有低星级队员获得+10%暴击率。",
-      "pua_icon": "",
-      "bonus_heroes": []
+      "category": "passive",
+      "ui_trigger": "灵巧舞步",
+      "show_on_main_screen": false
     }
   ],
   "abilities": [
@@ -251,12 +244,21 @@
       "show_on_main_screen": false
     },
     {
-      "title_zh": "双形态重击",
-      "title_en": "Dual Heavy Attack",
-      "desc_zh": "相位冲撞重击（近战物理）：命中时100%概率驱散对手1个护盾、能量获取或能量功率增益，若成功驱散则额外造成攻击力50%的即时伤害；同时小淘气获得1层20%的暴击率增益，持续6秒，最多叠加2层。\n量子炮击重击（远程能量）：命中时80%概率施加震击，造成攻击力55%的伤害，持续5秒；同时命中时100%概率施加能量流失，在5秒内扣除对手最大能量槽的4%，最多叠加3层。",
+      "title_zh": "相位冲撞重击",
+      "title_en": "Phase Heavy",
+      "desc_zh": "命中时100%概率驱散对手1个护盾、能量获取或能量功率增益，若成功驱散则额外造成攻击力50%的即时伤害\n命中时获得1层20%的暴击率增益，持续6秒，最多叠加2层。",
       "pua_icon": "E950",
       "category": "passive",
       "ui_trigger": "双形态重击",
+      "show_on_main_screen": false
+    },
+    {
+      "title_zh": "量子炮击重击",
+      "title_en": "Quantum Cannon",
+      "desc_zh": "命中时80%概率施加震击，造成攻击力55%的伤害，持续5秒；同时命中时100%概率施加能量流失，在5秒内扣除对手最大能量槽的4%，最多叠加3层。",
+      "pua_icon": "E914",
+      "category": "passive",
+      "ui_trigger": "量子炮击重击",
       "show_on_main_screen": false
     },
     {
@@ -276,6 +278,45 @@
       "category": "passive",
       "ui_trigger": "灵巧舞步",
       "show_on_main_screen": false
+    }
+  ],
+  "synergies": [
+    {
+      "title_zh": "西梁丸姐妹",
+      "title_en": "Sisters of Caminus",
+      "desc_zh": "风刃、克劳莉娅与小淘气的暴击率提升8%~15%，闪避对手攻击后下一次攻击伤害提升10%~20%。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "windblade_gs",
+        "chromia_gs_kabam"
+      ]
+    },
+    {
+      "title_zh": "船员选拔",
+      "title_en": "Crew Selection",
+      "desc_zh": "小淘气、通天晓、漂移与救护车在战斗开始时获得10%~20%初始能量。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "ultramagnus_gs_leader",
+        "drift_cin_aoe",
+        "ratchet_gs_kabam"
+      ]
+    },
+    {
+      "title_zh": "工程学共鸣",
+      "title_en": "Engineering Resonance",
+      "desc_zh": "小淘气的震击伤害提升10%~20%；千斤顶护盾激活期间能量功率提升8%~15%。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "wheeljack_gs_mp20"
+      ]
+    },
+    {
+      "title_zh": "领袖威仪 (5星)",
+      "title_en": "Leadership (5 Star)",
+      "desc_zh": "团队所有低星级队员获得+10%暴击率。",
+      "pua_icon": "",
+      "bonus_heroes": []
     }
   ]
 }

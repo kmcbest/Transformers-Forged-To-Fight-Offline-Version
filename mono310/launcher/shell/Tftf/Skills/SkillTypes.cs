@@ -241,5 +241,8 @@ namespace Tftf.Skills
         public virtual bool OnRangedPierceCheck(int playerIndex, int atkLevel, ISkillBridge env) { return false; }
         public virtual float OnFilterDamage(int targetIndex, float finalDamage, ISkillBridge env) { return finalDamage; }
         public virtual bool OnInvulnerableCheck(int targetIndex, out bool invulnerable, ISkillBridge env) { invulnerable = false; return false; }
+        public virtual int OnOverrideAnimHash(int playerIndex, int hash, ISkillBridge env) { return hash; }
+        public virtual bool OnHasRangedHeavyOverride(int playerIndex, out bool hasRangedHeavy, ISkillBridge env) { hasRangedHeavy = false; return false; }
+        public virtual string OnOverrideMoveName(int playerIndex, string moveName, ISkillBridge env) { return null; }
     }
 }

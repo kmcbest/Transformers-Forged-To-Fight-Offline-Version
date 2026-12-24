@@ -2477,6 +2477,20 @@ def apply(assets: Path):
                r"(?P<ind>\t+)if \(!fileInfo\.Exists \|\| fileInfo\.Length != rawData\.Size\)\n(?P<ind2>\t+)\{\n(?P<body1>[^\n]*\n)(?P<ind3>\t+)(?:base\.)?StartCoroutine\((?:this\.)?OpenWad\((?P<wad>[A-Za-z_]\w*)\.DownloadedFile,",
                r'\g<ind>if (!fileInfo.Exists || fileInfo.Length != rawData.Size)\n\g<ind2>{\n\g<ind2>\tbool syncOk = false;\n\g<ind2>\tif (rawData.Offset > 0 && rawData.Size > 0 && rawData.Size <= 4194304 && File.Exists(\g<wad>.DownloadedFile))\n\g<ind2>\t{\n\g<ind2>\t\ttry\n\g<ind2>\t\t{\n\g<ind2>\t\t\tstring dir = Path.GetDirectoryName(text);\n\g<ind2>\t\t\tif (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);\n\g<ind2>\t\t\tstring tmp = text + ".tmp";\n\g<ind2>\t\t\tbyte[] buf = new byte[rawData.Size];\n\g<ind2>\t\t\tusing (FileStream fs = new FileStream(\g<wad>.DownloadedFile, FileMode.Open, FileAccess.Read, FileShare.Read))\n\g<ind2>\t\t\t{\n\g<ind2>\t\t\t\tfs.Seek((long)rawData.Offset, SeekOrigin.Begin);\n\g<ind2>\t\t\t\tint got = 0;\n\g<ind2>\t\t\t\twhile (got < buf.Length) { int n = fs.Read(buf, got, buf.Length - got); if (n <= 0) break; got += n; }\n\g<ind2>\t\t\t\tif (got == buf.Length)\n\g<ind2>\t\t\t\t{\n\g<ind2>\t\t\t\t\tFile.WriteAllBytes(tmp, buf);\n\g<ind2>\t\t\t\t\tif (File.Exists(text)) File.Delete(text);\n\g<ind2>\t\t\t\t\tFile.Move(tmp, text);\n\g<ind2>\t\t\t\t\tsyncOk = true;\n\g<ind2>\t\t\t\t}\n\g<ind2>\t\t\t}\n\g<ind2>\t\t}\n\g<ind2>\t\tcatch { }\n\g<ind2>\t}\n\g<ind2>\tif (syncOk) { alreadyCached = true; return text; }\n\g<body1>\g<ind3>StartCoroutine(OpenWad(\g<wad>.DownloadedFile,',
                "P_ODR_SYNC_EXTRACT atomically extract small raw ODR images before TexturePoolManager reads", regex=True)
+    # P_DUAL_MODE_HOOKS: Redirect animator state, HasRangedHeavy, and MoveSequencer.EnterMove for
+    # dual-mode bots (Blitzwing Tank/Jet, Nautica Phase Ram/Quantum Cannon).
+    replace_in(main, "PlayerController.cs",
+               r"(?P<ind>\t+)public void PlayAnimatorState\(int hash, float normalizedTime = -1f\)\n(?P<ind2>\t+)\{\n(?P<body1>[\s\S]*?)hash = TryGetOverrideAnimHash\(hash\);",
+               r"\g<ind>public void PlayAnimatorState(int hash, float normalizedTime = -1f)\n\g<ind2>{\n\g<body1>hash = TryGetOverrideAnimHash(hash);\n\g<ind2>\thash = UnitySkillBridge.ResolveAnimHash(this, hash);",
+               "P_DUAL_MODE_ANIM redirect PlayAnimatorState hash via UnitySkillBridge", regex=True)
+    replace_in(main, "GameplayUtils.cs",
+               r"(?P<ind>\t+)public static bool HasRangedHeavy\(PlayerController playerController\)\n(?P<ind2>\t+)\{\n",
+               r"\g<ind>public static bool HasRangedHeavy(PlayerController playerController)\n\g<ind2>{\n\g<ind2>\tif (UnitySkillBridge.TryResolveHasRangedHeavy(playerController, out var _hrhOverride))\n\g<ind2>\t{\n\g<ind2>\t\treturn _hrhOverride;\n\g<ind2>\t}\n",
+               "P_DUAL_MODE_RANGED_HEAVY allow skill-driven HasRangedHeavy override", regex=True)
+    replace_in(main, "EB/MoveEditor/MoveSequencer.cs",
+               r"(?P<ind>\t+)public void EnterMove\(MoveInfo move, float startTimeOffset = 0f, bool queueAllEvents = true\)\n(?P<ind2>\t+)\{\n(?P<ind3>\t+)if \(move == null\)\n(?P<ind4>\t+)\{\n(?P<ind5>\t+)Debug\.LogWarning\(\"MoveSequencer\.EnterMove\(\) - move is null\"\);\n(?P<ind6>\t+)return;\n(?P<ind7>\t+)\}\n",
+               r'\g<ind>public void EnterMove(MoveInfo move, float startTimeOffset = 0f, bool queueAllEvents = true)\n\g<ind2>{\n\g<ind3>if (move == null)\n\g<ind4>{\n\g<ind5>Debug.LogWarning("MoveSequencer.EnterMove() - move is null");\n\g<ind6>return;\n\g<ind7>}\n\g<ind3>string _swapMoveName = UnitySkillBridge.ResolveEnterMoveName(this, move._name);\n\g<ind3>if (!string.IsNullOrEmpty(_swapMoveName) && GetMoveFromMoveSet(_swapMoveName, out var _swapMove) && _swapMove != null)\n\g<ind3>{\n\g<ind3>\tmove = _swapMove;\n\g<ind3>}\n',
+               "P_DUAL_MODE_ENTER_MOVE swap MoveInfo on EnterMove via UnitySkillBridge", regex=True)
     if os.environ.get("TFTF_VR") == "1":
         vr(fp, main)
     log_driven(assets.parent)
