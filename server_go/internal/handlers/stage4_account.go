@@ -231,11 +231,13 @@ func (h *Stage1) HandleAccountData(w http.ResponseWriter, r *http.Request) {
 	info["xp"] = xpObj
 	info["sc"] = scObj
 	info["pvp-cur"] = pvpObj
+	info["generic_bot_chip"] = pvpObj
 	info["gold"] = baseGoldObj
 	res["user_info"] = info
 	res["xp"] = xpObj
 	res["sc"] = scObj
 	res["pvp-cur"] = pvpObj
+	res["generic_bot_chip"] = pvpObj
 	res["gold"] = baseGoldObj
 
 	result["res"] = res

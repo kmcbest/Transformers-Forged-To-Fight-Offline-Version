@@ -959,12 +959,15 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 		})
 	}
 	if bonusChips > 0 && !h.GD.IsMuseum {
-		_, afterChips := h.Store.AddPvPCur(false, bonusChips)
+		afterChips := h.Store.AddPvPCur(false, bonusChips)
 		asyncItems = append(asyncItems, map[string]any{
 			"component": "ResourcesManager",
 			"channel":   "",
 			"message":   "update",
-			"payload":   []any{map[string]any{"resource": "generic_bot_chip", "balance": afterChips, "max": 999999999}},
+			"payload": []any{
+				map[string]any{"resource": "generic_bot_chip", "balance": afterChips, "max": 999999999},
+				map[string]any{"resource": "pvp-cur", "balance": afterChips, "max": 999999999},
+			},
 		}, map[string]any{
 			"component": "InventoryManager",
 			"channel":   "",

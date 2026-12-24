@@ -296,6 +296,22 @@ public static class TftfResources
                 var ts = ShaderFallback.Find("TFTF/Text");
                 if (ts != null) { m.shader = ts; fixedCount++; }
             }
+            // Translucent visor/glass materials from Unity 5.4 bundles (e.g. nautica_visor_glass) use an embedded
+            // legacy Standard shader binary that fails to render in Unity 2020: route them to Sprites/Default.
+            if (m.name != null && (m.name.IndexOf("visor", StringComparison.OrdinalIgnoreCase) >= 0 || m.name.IndexOf("nautica_visor", StringComparison.OrdinalIgnoreCase) >= 0)
+                && (m.shader == null || m.shader.name != "Sprites/Default"))
+            {
+                var vs = Shader.Find("Sprites/Default");
+                if (vs != null)
+                {
+                    Color c = m.HasProperty("_Color") ? m.GetColor("_Color") : new Color(0.14f, 0.82f, 1.0f, 0.42f);
+                    if (c.a < 0.42f) c.a = 0.42f;
+                    m.shader = vs;
+                    m.SetColor("_Color", c);
+                    m.renderQueue = 3000;
+                    fixedCount++;
+                }
+            }
             foreach (var kw in m.shaderKeywords)
             {
                 if (!kw.StartsWith(ShaderKeywordPrefix, StringComparison.Ordinal)) continue;

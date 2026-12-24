@@ -1494,7 +1494,8 @@ public sealed class UnitySkillBridge : ISkillBridge
         return b.IndexOf("ironhide_cin") >= 0 || b.IndexOf("hound") >= 0 || b.IndexOf("mixmaster") >= 0 ||
                b.IndexOf("shockwave") >= 0 || b.IndexOf("megatron_cin") >= 0 || b.IndexOf("galvatron") >= 0 ||
                b.IndexOf("blaster") >= 0 || b.IndexOf("soundwave") >= 0 || b.IndexOf("soundblaster") >= 0 ||
-               b.IndexOf("waspinator") >= 0 || b.IndexOf("jetfire") >= 0 || b.IndexOf("ramjet") >= 0;
+               b.IndexOf("waspinator") >= 0 || b.IndexOf("jetfire") >= 0 || b.IndexOf("ramjet") >= 0 ||
+               b.IndexOf("starsaber") >= 0;
     }
 
     public void Overlay(string message) { Debug.Log("[TFTFSKILL_HUD] " + message); }
@@ -1531,5 +1532,83 @@ public sealed class UnitySkillBridge : ISkillBridge
         if (idx < 0) return null;
         EnsureRegistered();
         return TftfSkillDispatcher.Shared.ResolveMoveName(idx, moveName);
+    }
+
+    private static int GetBlitzwingModeForProps(PropsController props, object client)
+    {
+        if (props == null || !BattleArbiter.IsInitialized) return -1;
+        int idx = -1;
+        for (int i = 0; i < 2; i++)
+        {
+            var pc = BattleArbiter.Instance.GetFighter(i);
+            if (pc == null) continue;
+            if ((client != null && object.ReferenceEquals(client, pc)) || pc.PropsController == props)
+            {
+                idx = i;
+                break;
+            }
+        }
+        if (idx < 0) return -1;
+        return Tftf.Skills.Bots.BlitzwingSkill.GetCurrentMode(idx);
+    }
+
+    [System.ThreadStatic]
+    private static bool _inPropsHook;
+
+    public static bool HandlePropsSetActive(PropsController props, string propName, bool active, object client)
+    {
+        if (_inPropsHook || propName != "transformed") return false;
+        int mode = GetBlitzwingModeForProps(props, client);
+        if (mode < 0) return false;
+        _inPropsHook = true;
+        try
+        {
+            if (active)
+            {
+                if (mode == 1)
+                {
+                    props.SetActive("transformed", false, client);
+                    props.SetActive("transformed_2", true, client);
+                }
+                else
+                {
+                    props.SetActive("transformed_2", false, client);
+                    props.SetActive("transformed", true, client);
+                }
+            }
+            else
+            {
+                props.SetActive("transformed", false, client);
+                props.SetActive("transformed_2", false, client);
+            }
+            return true;
+        }
+        finally
+        {
+            _inPropsHook = false;
+        }
+    }
+
+    public static string ResolvePropsAnimPropName(PropsController props, string propName)
+    {
+        if (propName != "transformed") return propName;
+        int mode = GetBlitzwingModeForProps(props, null);
+        return (mode == 1) ? "transformed_2" : propName;
+    }
+
+    public static void HandlePropsSetScale(PropsController props, string propName, float factor)
+    {
+        if (_inPropsHook || propName != "transformed") return;
+        int mode = GetBlitzwingModeForProps(props, null);
+        if (mode < 0) return;
+        _inPropsHook = true;
+        try
+        {
+            props.SetScale("transformed_2", factor);
+        }
+        finally
+        {
+            _inPropsHook = false;
+        }
     }
 }

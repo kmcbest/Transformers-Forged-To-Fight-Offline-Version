@@ -59,7 +59,7 @@ public class TftfBotShowcase : MonoBehaviour
     private struct ButtonSlot
     {
         public string Key;
-        public UITexture Bg;
+        public UIWidget Bg;
         public UILabel Label;
         public bool Accent;
     }
@@ -101,6 +101,9 @@ public class TftfBotShowcase : MonoBehaviour
     private GameObject _leftColumn;
     private GameObject _rightColumn;
     private UILabel _speedButtonLabel;
+    private UIAtlas _btnAtlas;
+    private string _btnSpriteName;
+    private UIBasicSprite.Type _btnSpriteType = UIBasicSprite.Type.Sliced;
     private Texture2D _solidTex;
     private bool _uiBuilt;
     private int _lastScreenW;
@@ -198,7 +201,26 @@ public class TftfBotShowcase : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!_active || _fightSequencer == null) return;
+        if (!_active) return;
+
+        // Clamp RootMotion travel so heavy/SP dashes stay comfortably inside frame.
+        if (_fightGo != null && _fightAnimator != null && _fightAnimator.applyRootMotion)
+        {
+            Vector3 p = _fightGo.transform.position;
+            Vector3 horiz = new Vector3(p.x - _spawnPos.x, 0f, p.z - _spawnPos.z);
+            const float maxHoriz = 11f;
+            if (horiz.sqrMagnitude > maxHoriz * maxHoriz)
+            {
+                horiz = horiz.normalized * maxHoriz;
+                p.x = _spawnPos.x + horiz.x;
+                p.z = _spawnPos.z + horiz.z;
+            }
+            if (p.y < _spawnPos.y - 1.5f) p.y = _spawnPos.y - 1.5f;
+            if (p.y > _spawnPos.y + 8.0f) p.y = _spawnPos.y + 8.0f;
+            _fightGo.transform.position = p;
+        }
+
+        if (_fightSequencer == null) return;
         if (MoveManager.IsInitialized() && MoveManager.Instance.UpdateMode != MoveManager.RuntimeUpdateMode.Automatic)
         {
             float dt = UnityEngine.Time.deltaTime;
@@ -599,6 +621,15 @@ public class TftfBotShowcase : MonoBehaviour
 
     private IEnumerator RunMoveSequence(int[] stateHashes, float chainThreshold, bool isWideMove)
     {
+        if (_fightAnimator != null)
+        {
+            // Keep AttackWindow=true during attack playback so animator_char_fight
+            // does not immediately exit SpecialAttack01/02 back to Idle after 1-2 frames.
+            _fightAnimator.SetBool(PlayerController.AttackWindowAnimatorFlag, true);
+            // Enable RootMotion for heavy & special attacks so flying/dashing heavy moves travel naturally.
+            _fightAnimator.applyRootMotion = isWideMove;
+        }
+
         for (int i = 0; i < stateHashes.Length; i++)
         {
             if (_fightAnimator == null || _fightGo == null) yield break;
@@ -625,7 +656,7 @@ public class TftfBotShowcase : MonoBehaviour
             yield return null;
 
             float elapsed = 0f;
-            float maxWait = 6.0f;
+            float maxWait = isWideMove ? 8.0f : 5.0f;
             while (_fightAnimator != null && _fightGo != null && elapsed < maxWait)
             {
                 AnimatorStateInfo cur = _fightAnimator.GetCurrentAnimatorStateInfo(0);
@@ -637,7 +668,7 @@ public class TftfBotShowcase : MonoBehaviour
                 {
                     break;
                 }
-                if (!inTarget && !transitioningToTarget && elapsed > 0.25f)
+                if (!inTarget && !transitioningToTarget && elapsed > 0.35f)
                 {
                     // State already transitioned back to Idle on its own.
                     break;
@@ -653,6 +684,11 @@ public class TftfBotShowcase : MonoBehaviour
         }
 
         // Return cleanly to Idle and restore origin/normal camera.
+        if (_fightAnimator != null)
+        {
+            _fightAnimator.SetBool(PlayerController.AttackWindowAnimatorFlag, false);
+            _fightAnimator.applyRootMotion = false;
+        }
         ResetActiveEffects();
         PlayIdleSafe(0.12f);
         StartPositionTween(_spawnPos, ReturnPosDuration);
@@ -669,6 +705,11 @@ public class TftfBotShowcase : MonoBehaviour
 
     private void ResetActiveEffects()
     {
+        if (_fightAnimator != null)
+        {
+            _fightAnimator.SetBool(PlayerController.AttackWindowAnimatorFlag, false);
+            _fightAnimator.applyRootMotion = false;
+        }
         if (_fightSequencer != null)
         {
             _fightSequencer.StopAll();
@@ -906,13 +947,7 @@ public class TftfBotShowcase : MonoBehaviour
             || low.Contains("prevcharacter")
             || low.Contains("previouscharacter")
             || low.Contains("next_button")
-            || low.Contains("prev_button")
-            || low.Contains("backbutton")
-            || low.Contains("back_button")
-            || low == "back"
-            || low.Contains("header")
-            || low.Contains("topbar")
-            || low.Contains("navigation");
+            || low.Contains("prev_button");
     }
 
     private bool ContainsProtectedNode(Transform parent)
@@ -988,10 +1023,44 @@ public class TftfBotShowcase : MonoBehaviour
         return fallback;
     }
 
+    private void FindButtonSpriteTemplate()
+    {
+        if (_btnAtlas != null) return;
+        UISprite[] sprites = GetComponentsInChildren<UISprite>(true);
+        UISprite best = null;
+        int bestScore = -1;
+        for (int i = 0; i < sprites.Length; i++)
+        {
+            UISprite s = sprites[i];
+            if (s == null || s.atlas == null || string.IsNullOrEmpty(s.spriteName)) continue;
+            string sn = s.spriteName.ToLowerInvariant();
+            string gn = s.gameObject.name.ToLowerInvariant();
+            string pn = (s.transform.parent != null) ? s.transform.parent.name.ToLowerInvariant() : string.Empty;
+            int score = -1;
+            if (sn.Contains("btn") && (sn.Contains("green") || sn.Contains("1st") || sn.Contains("pri") || sn.Contains("cta"))) score = 100;
+            else if ((gn.Contains("forge") || pn.Contains("forge") || gn.Contains("upgrade") || pn.Contains("upgrade")) && (sn.Contains("btn") || sn.Contains("button"))) score = 95;
+            else if (sn.Contains("btn") || sn.Contains("button")) score = 80;
+            else if (s.type == UIBasicSprite.Type.Sliced && (sn.Contains("frame") || sn.Contains("bg") || sn.Contains("box") || sn.Contains("panel"))) score = 40;
+            if (score > bestScore)
+            {
+                bestScore = score;
+                best = s;
+            }
+        }
+        if (best != null)
+        {
+            _btnAtlas = best.atlas;
+            _btnSpriteName = best.spriteName;
+            _btnSpriteType = best.type;
+        }
+    }
+
     private bool TryBuildUI()
     {
         Font font = FindScreenFont();
         if (font == null) return false;
+
+        FindButtonSpriteTemplate();
 
         int maxDepth = 0;
         UIPanel[] panels = GetComponentsInChildren<UIPanel>(true);
@@ -1008,7 +1077,7 @@ public class TftfBotShowcase : MonoBehaviour
         _uiRoot.name = "TftfBotShowcaseUI";
         _uiRoot.layer = gameObject.layer;
         UIPanel uiPanel = _uiRoot.AddComponent<UIPanel>();
-        uiPanel.depth = maxDepth + 20;
+        uiPanel.depth = maxDepth + 40;
 
         bool zh = IsChineseUI();
 
@@ -1065,14 +1134,14 @@ public class TftfBotShowcase : MonoBehaviour
 
     private UILabel AddColumnButton(GameObject parent, int index, string key, string text, Font font, bool accent, System.Action onClick)
     {
-        const int btnW = 128;
-        const int btnH = 50;
-        const int gap = 10;
+        const int btnW = 132;
+        const int btnH = 44;
+        const int gap = 8;
 
         UILabel lbl;
-        GameObject go = CreateButton(parent, key, text, font, btnW, btnH, 22, accent, onClick, out lbl);
+        GameObject go = CreateButton(parent, key, text, font, btnW, btnH, 21, accent, onClick, out lbl);
         go.transform.localPosition = new Vector3(0f, -index * (btnH + gap), 0f);
-        UITexture bg = go.GetComponent<UITexture>();
+        UIWidget bg = go.GetComponent<UIWidget>();
         _buttons.Add(new ButtonSlot { Key = key, Bg = bg, Label = lbl, Accent = accent });
         return lbl;
     }
@@ -1083,14 +1152,28 @@ public class TftfBotShowcase : MonoBehaviour
         go.name = "Btn_" + key;
         go.layer = gameObject.layer;
 
-        UITexture bg = go.AddComponent<UITexture>();
-        bg.mainTexture = _solidTex;
-        Shader uiSh = Shader.Find("EBG/UI/BlendColored");
-        if (uiSh != null) bg.shader = uiSh;
-        bg.width = width;
-        bg.height = height;
-        bg.depth = 5;
-        bg.color = GetButtonNormalColor(accent);
+        if (_btnAtlas != null && !string.IsNullOrEmpty(_btnSpriteName))
+        {
+            UISprite bg = go.AddComponent<UISprite>();
+            bg.atlas = _btnAtlas;
+            bg.spriteName = _btnSpriteName;
+            bg.type = _btnSpriteType;
+            bg.width = width;
+            bg.height = height;
+            bg.depth = 5;
+            bg.color = GetButtonNormalColor(accent);
+        }
+        else
+        {
+            UITexture bg = go.AddComponent<UITexture>();
+            bg.mainTexture = _solidTex;
+            Shader uiSh = ShaderFallback.Find("EBG/UI/BlendColored");
+            if (uiSh != null) bg.shader = uiSh;
+            bg.width = width;
+            bg.height = height;
+            bg.depth = 5;
+            bg.color = GetButtonNormalColor(accent);
+        }
 
         BoxCollider col = go.AddComponent<BoxCollider>();
         col.size = new Vector3(width, height, 1f);
@@ -1112,7 +1195,7 @@ public class TftfBotShowcase : MonoBehaviour
         lbl.depth = 6;
         lbl.color = Color.white;
         lbl.effectStyle = UILabel.Effect.Outline;
-        lbl.effectColor = new Color(0f, 0f, 0f, 0.75f);
+        lbl.effectColor = new Color(0f, 0f, 0f, 0.85f);
 
         labelOut = lbl;
         return go;
@@ -1121,13 +1204,13 @@ public class TftfBotShowcase : MonoBehaviour
     private static Color GetButtonNormalColor(bool accent)
     {
         return accent
-            ? new Color(0.08f, 0.34f, 0.56f, 0.86f)
-            : new Color(0.06f, 0.11f, 0.19f, 0.80f);
+            ? new Color(0.16f, 0.72f, 0.30f, 0.96f)
+            : new Color(0.11f, 0.54f, 0.24f, 0.90f);
     }
 
     private static Color GetButtonActiveColor()
     {
-        return new Color(0.14f, 0.62f, 0.88f, 0.95f);
+        return new Color(0.32f, 0.95f, 0.48f, 1.0f);
     }
 
     private void HighlightButton(string activeKey)
@@ -1172,18 +1255,18 @@ public class TftfBotShowcase : MonoBehaviour
             _entryButtonGo.transform.localPosition = new Vector3(br.x - 134f, br.y + 62f, 0f);
         }
 
-        // Left melee bar (8 buttons, total height ~470): vertically centered slightly below top back button.
+        // Left melee bar (8 buttons, total height ~408): comfortably below top back button.
         if (_leftColumn != null)
         {
-            float leftTopY = Mathf.Lerp(bl.y, tl.y, 0.78f);
-            _leftColumn.transform.localPosition = new Vector3(bl.x + 86f, leftTopY, 0f);
+            float leftTopY = Mathf.Lerp(bl.y, tl.y, 0.82f);
+            _leftColumn.transform.localPosition = new Vector3(bl.x + 90f, leftTopY, 0f);
         }
 
-        // Right special/playback bar (5 buttons, total height ~290): centered on right edge.
+        // Right special/playback bar (5 buttons, total height ~252): centered on right edge.
         if (_rightColumn != null)
         {
-            float rightTopY = Mathf.Lerp(br.y, tr.y, 0.68f);
-            _rightColumn.transform.localPosition = new Vector3(br.x - 86f, rightTopY, 0f);
+            float rightTopY = Mathf.Lerp(br.y, tr.y, 0.70f);
+            _rightColumn.transform.localPosition = new Vector3(br.x - 90f, rightTopY, 0f);
         }
     }
 

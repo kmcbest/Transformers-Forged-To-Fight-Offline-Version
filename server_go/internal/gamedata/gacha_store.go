@@ -268,7 +268,13 @@ func (e *Engine) tieredBotPick(kind string, roll int) string {
 	pool := e.botPoolForKind(kind)
 	base := "optimusprime_cin_tf"
 	if len(pool) > 0 {
-		idx := ((roll*7+13)%len(pool) + len(pool)) % len(pool)
+		botSeed := roll / 100
+		var idx int
+		if botSeed > 0 {
+			idx = ((botSeed % len(pool)) + len(pool)) % len(pool)
+		} else {
+			idx = ((roll*7+13)%len(pool) + len(pool)) % len(pool)
+		}
 		base = pool[idx]
 	}
 	star := 2
@@ -692,7 +698,8 @@ func (e *Engine) GachaPick(st *store.Store, token, payment string, spins int, ro
 		rng := rand.New(rand.NewSource(time.Now().UnixNano()))
 		rolls = make([]int, spins)
 		for i := range rolls {
-			rolls[i] = rng.Intn(100)
+			// Lower two digits (0..99) roll star tier; upper digits independently roll bot index.
+			rolls[i] = (rng.Intn(10000)+1)*100 + rng.Intn(100)
 		}
 	}
 
@@ -852,7 +859,10 @@ func (e *Engine) GachaPick(st *store.Store, token, payment string, spins int, ro
 	}
 	if chipsGain > 0 {
 		afterC := st.AddPvPCur(e.IsMuseum, chipsGain)
-		resPayload = append(resPayload, map[string]any{"resource": "generic_bot_chip", "balance": afterC, "max": 999999999})
+		resPayload = append(resPayload,
+			map[string]any{"resource": "generic_bot_chip", "balance": afterC, "max": 999999999},
+			map[string]any{"resource": "pvp-cur", "balance": afterC, "max": 999999999},
+		)
 		async = append(async, map[string]any{
 			"component": "InventoryManager",
 			"channel":   "",
@@ -1070,7 +1080,7 @@ func (e *Engine) BuyGameStore(st *store.Store, pricingID string, qty int) map[st
 		if st.PvPCur(e.IsMuseum) < totalCost {
 			return map[string]any{"error": "nsf", "result": nil}
 		}
-		_, afterChips := st.AddPvPCur(e.IsMuseum, -totalCost)
+		afterChips := st.AddPvPCur(e.IsMuseum, -totalCost)
 		nextTok := e.TokenCount(st, tok) + qty
 		e.SetTokenCount(st, tok, nextTok)
 		return map[string]any{
@@ -1084,7 +1094,10 @@ func (e *Engine) BuyGameStore(st *store.Store, pricingID string, qty int) map[st
 					"component": "ResourcesManager",
 					"channel":   "",
 					"message":   "update",
-					"payload":   []map[string]any{{"resource": "generic_bot_chip", "balance": afterChips, "max": 999999999}},
+					"payload": []map[string]any{
+						{"resource": "generic_bot_chip", "balance": afterChips, "max": 999999999},
+						{"resource": "pvp-cur", "balance": afterChips, "max": 999999999},
+					},
 				},
 				{
 					"component": "InventoryManager",

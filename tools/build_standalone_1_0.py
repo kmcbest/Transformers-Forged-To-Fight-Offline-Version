@@ -391,10 +391,24 @@ def build_apk(new_dex: Path):
         embedded_overlay_names = set()
         embedded_portrait_names = set()
 
-        # 5a. Priority read-only embed Solus Prime & updated moves.assetbundle from TFTF-blender/assets_redeco
+        # 5a0. Priority embed local build/overlay_overrides/*.assetbundle (e.g. patched starsaber heavy)
+        local_override_src = REPO / "build" / "overlay_overrides"
+        if local_override_src.is_dir():
+            local_cnt = 0
+            for bp in sorted(local_override_src.glob("*.assetbundle")):
+                if not bp.is_file() or bp.name.lower() in embedded_overlay_names:
+                    continue
+                zout.write(bp, f"assets/tftf_payload/tftf/museum_overlay/{bp.name}", compress_type=zipfile.ZIP_STORED)
+                embedded_overlay_names.add(bp.name.lower())
+                local_cnt += 1
+                count += 1
+            if local_cnt:
+                print(f"Embedded {local_cnt} local override bundles from {local_override_src}")
+
+        # 5a. Priority read-only embed Solus Prime, Nautica & updated moves.assetbundle from TFTF-blender/assets_redeco
         if blender_overlay_src.is_dir():
             blender_bundles = 0
-            for bname in ("solus_gs.assetbundle", "moves.assetbundle"):
+            for bname in ("solus_gs.assetbundle", "nautica_gs.assetbundle", "moves.assetbundle"):
                 bp = blender_overlay_src / bname
                 if bp.is_file():
                     zout.write(bp, f"assets/tftf_payload/tftf/museum_overlay/{bp.name}", compress_type=zipfile.ZIP_STORED)
@@ -402,7 +416,8 @@ def build_apk(new_dex: Path):
                     blender_bundles += 1
                     count += 1
             blender_portraits = 0
-            for pat in ("portrait_solus*.png", "portrait_solus*.jpg", "solus*.png"):
+            for pat in ("portrait_solus*.png", "portrait_solus*.jpg", "solus*.png",
+                        "portrait_nautica*.png", "portrait_nautica*.jpg", "nautica*.png"):
                 for p in sorted(blender_overlay_src.glob(pat)):
                     if not p.is_file() or p.name.lower() in embedded_portrait_names:
                         continue
@@ -410,7 +425,7 @@ def build_apk(new_dex: Path):
                     embedded_portrait_names.add(p.name.lower())
                     blender_portraits += 1
                     count += 1
-            print(f"Embedded {blender_bundles} priority blender bundles + {blender_portraits} Solus portraits (read-only from {blender_overlay_src})")
+            print(f"Embedded {blender_bundles} priority blender bundles + {blender_portraits} Solus/Nautica portraits (read-only from {blender_overlay_src})")
 
         if overlay_src.is_dir():
             overlay_count = 0

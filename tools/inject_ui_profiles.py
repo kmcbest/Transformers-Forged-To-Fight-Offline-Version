@@ -23,9 +23,217 @@ import character_profiles  # type: ignore
 
 character_profiles._init_profiles()
 
-all_profile_mods = character_profiles.get_profile_stat_modifiers()
-all_appears = character_profiles.get_profile_stat_mod_appears()
+all_profile_mods = dict(character_profiles.get_profile_stat_modifiers())
+all_appears = dict(character_profiles.get_profile_stat_mod_appears())
 all_synergies = character_profiles.build_all_synergy_bonuses(lang="zh")
+local_sig_ids: dict[str, str] = {}
+local_ui_mod_ids: dict[str, list[str]] = {}
+
+TRIGGER_SUBTITLE_ZH = {
+    "none": "被动",
+    "always": "被动",
+    "onstart": "战斗开始",
+    "onhit": "命中时",
+    "onplayerstateenter": "状态触发",
+    "onspecial1activate": "特殊攻击1",
+    "onspecial1hit": "特殊攻击1",
+    "onspecial2activate": "特殊攻击2",
+    "onspecial2hit": "特殊攻击2",
+    "onspecial3activate": "特殊攻击3",
+    "onspecial3hit": "特殊攻击3",
+    "onheavyhit": "重击",
+    "oncrit": "暴击时",
+    "ondash": "冲刺",
+    "onblock": "格挡",
+}
+
+
+def _clean_desc(text: str) -> str:
+    if not text:
+        return ""
+    kept = []
+    for line in str(text).splitlines():
+        s = line.strip()
+        if s.startswith("//"):
+            continue
+        kept.append(line)
+    return "\n".join(kept).strip()
+
+
+def _pua_glyph(hex_str: str) -> str:
+    s = (hex_str or "").strip()
+    if not s:
+        return ""
+    try:
+        return chr(int(s, 16))
+    except Exception:
+        return ""
+
+
+def _map_ui_trigger(raw: str) -> str:
+    t = (raw or "").strip()
+    if not t:
+        return "被动"
+    return TRIGGER_SUBTITLE_ZH.get(t.lower(), t)
+
+
+def build_local_character_data_fallbacks() -> None:
+    """Fill UI profiles from local Server/character_data/*.json for bots missing in external character_profiles."""
+    char_dir = REPO / "Server" / "character_data"
+    if not char_dir.is_dir():
+        return
+    added_bots = []
+    for jp in sorted(char_dir.glob("*.json")):
+        try:
+            doc = json.loads(jp.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        bid = str(doc.get("bot_id") or doc.get("bid") or jp.stem).strip()
+        if not bid:
+            continue
+        has_sig = bool(character_profiles.get_bot_sig_mod_id(bid))
+        has_ui = bool(character_profiles._BOT_UI_MOD_IDS.get(bid))
+        if has_sig and has_ui:
+            continue
+
+        # 1. Signature
+        if not has_sig:
+            sig = doc.get("signature")
+            if isinstance(sig, dict) and (sig.get("title_zh") or sig.get("desc_zh")):
+                sig_id = f"sig_{bid}"
+                ap_id = f"appr_{sig_id}"
+                title = str(sig.get("title_zh") or sig.get("title_en") or "招牌能力").strip()
+                desc = _clean_desc(sig.get("desc_zh") or sig.get("desc_en") or "")
+                uit = _map_ui_trigger(sig.get("ui_trigger") or "none")
+                all_profile_mods[sig_id] = {
+                    "id": sig_id,
+                    "AppearanceID": ap_id,
+                    "Type": "combat",
+                    "t": "combat",
+                    "d": 0.0,
+                    "m": 0.0,
+                    "p": 1.0,
+                    "tr": ["always"],
+                    "uit": [uit],
+                    "a": [ap_id],
+                    "au": [],
+                    "rh": 0.0,
+                    "ra": 0.0,
+                }
+                all_appears[ap_id] = {
+                    "id": ap_id,
+                    "a": title,
+                    "s": title,
+                    "ss": desc,
+                    "l": desc,
+                    "t": _pua_glyph(sig.get("pua_icon") or "E503"),
+                    "tc": "F59E0B",
+                    "gt": "F59E0B",
+                    "gb": "B45309",
+                }
+                local_sig_ids[bid] = sig_id
+
+        # 2. Special attack UI cards + Abilities
+        if not has_ui:
+            ui_list: list[str] = []
+            sp_map = doc.get("special_attacks") or {}
+            for sp_idx, spk in enumerate(("sp1", "sp2", "sp3"), start=1):
+                sp = sp_map.get(spk)
+                if not isinstance(sp, dict):
+                    continue
+                effects = sp.get("effects")
+                if not isinstance(effects, list) or not effects:
+                    if sp.get("desc_zh") or sp.get("name_zh"):
+                        effects = [{"title_zh": sp.get("name_zh", ""), "desc_zh": sp.get("desc_zh", ""), "pua_icon": sp.get("pua_icon", "")}]
+                    else:
+                        effects = []
+                default_trig = f"特殊攻击{sp_idx}"
+                for ef_idx, ef in enumerate(effects):
+                    if not isinstance(ef, dict):
+                        continue
+                    mid = f"sp_ui_{bid}_{sp_idx}_{ef_idx}"
+                    ap_id = f"appr_{mid}"
+                    title = str(ef.get("title_zh") or ef.get("title_en") or default_trig).strip()
+                    desc = _clean_desc(ef.get("desc_zh") or ef.get("desc_en") or "")
+                    all_profile_mods[mid] = {
+                        "id": mid,
+                        "AppearanceID": ap_id,
+                        "Type": "combat",
+                        "t": "combat",
+                        "d": 0.0,
+                        "m": 0.0,
+                        "p": 1.0,
+                        "tr": [f"onSpecial{sp_idx}Hit"],
+                        "uit": [default_trig],
+                        "a": [ap_id],
+                        "au": [],
+                        "rh": 0.0,
+                        "ra": 0.0,
+                    }
+                    all_appears[ap_id] = {
+                        "id": ap_id,
+                        "a": title,
+                        "s": "",
+                        "ss": "",
+                        "l": desc,
+                        "t": _pua_glyph(ef.get("pua_icon") or sp.get("pua_icon") or ""),
+                        "tc": "38BDF8",
+                        "gt": "38BDF8",
+                        "gb": "0284C7",
+                    }
+                    ui_list.append(mid)
+
+            abilities = doc.get("abilities") or []
+            for ab_idx, ab in enumerate(abilities):
+                if not isinstance(ab, dict):
+                    continue
+                mid = f"ability_{bid}_{ab_idx}"
+                ap_id = f"appr_{mid}"
+                title = str(ab.get("title_zh") or ab.get("title_en") or "").strip()
+                desc = _clean_desc(ab.get("desc_zh") or ab.get("desc_en") or "")
+                if not title and not desc:
+                    continue
+                show_main = bool(ab.get("show_on_main_screen", ab.get("category") == "basic"))
+                uit = "none" if show_main else _map_ui_trigger(ab.get("ui_trigger") or title or "none")
+                all_profile_mods[mid] = {
+                    "id": mid,
+                    "AppearanceID": ap_id,
+                    "Type": "combat",
+                    "t": "combat",
+                    "d": 0.0,
+                    "m": 0.0,
+                    "p": 1.0,
+                    "tr": [] if show_main else [uit],
+                    "uit": [uit],
+                    "a": [ap_id],
+                    "au": [],
+                    "rh": 0.0,
+                    "ra": 0.0,
+                }
+                all_appears[ap_id] = {
+                    "id": ap_id,
+                    "a": title,
+                    "s": title if show_main else "",
+                    "ss": desc if show_main else "",
+                    "l": "" if show_main else desc,
+                    "t": _pua_glyph(ab.get("pua_icon") or ""),
+                    "tc": "38BDF8",
+                    "gt": "38BDF8",
+                    "gb": "0284C7",
+                }
+                ui_list.append(mid)
+
+            if ui_list:
+                local_ui_mod_ids[bid] = ui_list
+
+        if bid in local_sig_ids or bid in local_ui_mod_ids:
+            added_bots.append(bid)
+
+    if added_bots:
+        print(f"[OK] Built local character_data fallback profiles for {len(added_bots)} bots: {', '.join(added_bots)}")
+
+
+build_local_character_data_fallbacks()
 
 
 def base_bid(bid: str) -> str:
@@ -70,8 +278,8 @@ def inject_login_json(path: Path) -> None:
         if not isinstance(ranks, dict):
             continue
         cbid = base_bid(bid)
-        sig_id = character_profiles.get_bot_sig_mod_id(cbid)
-        ui_ids = character_profiles._BOT_UI_MOD_IDS.get(cbid, [])
+        sig_id = character_profiles.get_bot_sig_mod_id(cbid) or local_sig_ids.get(cbid)
+        ui_ids = character_profiles._BOT_UI_MOD_IDS.get(cbid) or local_ui_mod_ids.get(cbid, [])
         for _r, rec in ranks.items():
             if not isinstance(rec, dict):
                 continue
@@ -99,13 +307,13 @@ def export_ui_profiles() -> None:
     profiles = {}
     all_bids = set(character_profiles._SIG_MODS.keys()) | set(character_profiles._BOT_UI_MOD_IDS.keys())
     # Keys in _SIG_MODS are "sig_<bid>"; collect from both
-    canon_bids = set(character_profiles._BOT_UI_MOD_IDS.keys())
+    canon_bids = set(character_profiles._BOT_UI_MOD_IDS.keys()) | set(local_ui_mod_ids.keys()) | set(local_sig_ids.keys())
     for k in character_profiles._SIG_MODS.keys():
         if k.startswith("sig_"):
             canon_bids.add(k[4:])
     for cbid in sorted(canon_bids):
-        sig_id = character_profiles.get_bot_sig_mod_id(cbid)
-        ui_ids = character_profiles._BOT_UI_MOD_IDS.get(cbid, [])
+        sig_id = character_profiles.get_bot_sig_mod_id(cbid) or local_sig_ids.get(cbid)
+        ui_ids = character_profiles._BOT_UI_MOD_IDS.get(cbid) or local_ui_mod_ids.get(cbid, [])
         if sig_id or ui_ids:
             profiles[cbid] = {
                 "sig": [sig_id] if sig_id else [],
@@ -176,6 +384,10 @@ def export_custom_strings() -> None:
                     kv[f"ID_SPECIAL_ATTACK_DESCRIPTION_{short_stem}_{i}"] = flavor
                     kv[f"ID_SPECIAL_ATTACK_DESCRIPTION_{full_stem}_{i}"] = flavor
                     flavor_applied += 1
+
+    # Localize all ASCII trigger subtitle keys so detail popups never show NONE / ONSPECIAL2HIT etc.
+    for trig_key, zh_label in TRIGGER_SUBTITLE_ZH.items():
+        kv[f"ID_UI_STAT_ATTRIBUTE_TRIGGER_SUBTITLE_{trig_key.upper()}"] = zh_label
 
     lines = [f"{k}\t{kv[k]}" for k in sorted(kv.keys())]
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")

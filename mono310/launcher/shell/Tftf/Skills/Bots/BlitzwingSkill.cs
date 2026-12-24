@@ -16,8 +16,18 @@ namespace Tftf.Skills.Bots
         private readonly long[] _lastDebuffBlockedMs = new long[2];
         private readonly int[] _openingArmorPending = new int[2];
 
+        private static BlitzwingSkill _latestInstance;
+
+        public static int GetCurrentMode(int playerIndex)
+        {
+            if (_latestInstance == null || playerIndex < 0 || playerIndex > 1 || !_latestInstance._active[playerIndex])
+                return -1;
+            return _latestInstance._mode[playerIndex];
+        }
+
         public override void OnFightReset(int playerIndex, ISkillBridge env)
         {
+            _latestInstance = this;
             if (playerIndex < 0 || playerIndex >= 2) return;
             _mode[playerIndex] = 0;
             _blockStartMs[playerIndex] = 0;

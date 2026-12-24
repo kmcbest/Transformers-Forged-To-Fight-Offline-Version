@@ -426,5 +426,21 @@ namespace Tftf.Skills.Bots
                 ApplyMissilePayload(ap, tp, env);
             }
         }
+
+        // 重击恢复为天火（Jetfire）的远程导弹重击（原资产包动画即 Jetfire_gs_attackHeavy，仅 MoveSet 需重定向）
+        public override bool OnHasRangedHeavyOverride(int playerIndex, out bool hasRangedHeavy, ISkillBridge env)
+        {
+            hasRangedHeavy = false;
+            if (playerIndex < 0 || playerIndex > 1 || !_active[playerIndex]) return false;
+            hasRangedHeavy = true;
+            return true;
+        }
+
+        public override string OnOverrideMoveName(int playerIndex, string moveName, ISkillBridge env)
+        {
+            if (playerIndex < 0 || playerIndex > 1 || !_active[playerIndex] || string.IsNullOrEmpty(moveName)) return null;
+            if (moveName == "move_heavy_plane_donut") return "move_heavy_jetfire_shoot";
+            return null;
+        }
     }
 }
