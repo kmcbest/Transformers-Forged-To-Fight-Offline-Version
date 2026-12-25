@@ -118,6 +118,9 @@ type Engine struct {
 	BaseDefaultPlacements map[string]any
 	BaseSockets           map[string]BaseSocket
 	BaseRelics            map[string]BaseRelicInfo
+
+	// Masteries catalog (Server/data/masteries_catalog.json)
+	Masteries *MasteryCatalog
 }
 
 func Load(workDir, edition string) *Engine {
@@ -163,6 +166,7 @@ func Load(workDir, edition string) *Engine {
 	e.loadQuestData(serverDir, dataDir)
 	e.loadForgeData(dataDir)
 	e.loadBaseData()
+	e.loadMasteryData(dataDir)
 	return e
 }
 

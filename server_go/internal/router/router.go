@@ -64,6 +64,13 @@ func New(cfg config.Config, fallback http.Handler, legibleReady func() bool) htt
 	mux.HandleFunc("/gamestore/use", s1.HandleGameStoreUse)
 	mux.HandleFunc("/quests/use/", s1.HandleQuestUse)
 
+	// Masteries (SkillTrees) endpoints.
+	mux.HandleFunc("/skilltrees/skilltrees-list", s1.HandleSkillTreesList)
+	mux.HandleFunc("/skilltrees/unlock-node-level/", s1.HandleSkillTreesUnlock)
+	mux.HandleFunc("/skilltrees/activate-node-level/", s1.HandleSkillTreesActivate)
+	mux.HandleFunc("/skilltrees/activate-multiple-nodes", s1.HandleSkillTreesActivateMultiple)
+	mux.HandleFunc("/skilltrees/reset-tree-progress/", s1.HandleSkillTreesReset)
+
 	// Stage 3 migrated base (with 10x gold generation/collection) & raid endpoints.
 	mux.HandleFunc("/base/active", s1.HandleBaseActive)
 	mux.HandleFunc("/base/place/", s1.HandleBaseEdit)

@@ -2569,6 +2569,11 @@ def apply(assets: Path):
                "\tpublic void DeInit()\n\t{\n",
                "\tpublic void DeInit()\n\t{\n\t\t_tripleShowcaseToggle = 0;\n",
                "P_TRIPLE_SHOWCASE_2 reset triple showcase toggle on DeInit")
+    # P_MASTERY_POINTS_SPENT_FIX: 3.1.0 MasteryUtil.GetTreePointsSpent computed `num` but returned hardcoded 0
+    replace_in(main, "MasteryUtil.cs",
+               r"(?P<ind>\t+)public static int GetTreePointsSpent\(SkillTree st\)\n(?P<body1>[\s\S]*?num \+= item\.Quantity;\n[\s\S]*?)return 0;",
+               r"\g<ind>public static int GetTreePointsSpent(SkillTree st)\n\g<body1>return num;",
+               "P_MASTERY_POINTS_SPENT_FIX return accumulated SP in MasteryUtil.GetTreePointsSpent", regex=True)
     if os.environ.get("TFTF_VR") == "1":
         vr(fp, main)
     log_driven(assets.parent)

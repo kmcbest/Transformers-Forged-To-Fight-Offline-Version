@@ -788,6 +788,9 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 		} else {
 			xpAward = 120
 		}
+		if mult := h.GD.ActiveXPBoostMultiplier(h.Store, time.Now().Unix()); mult > 1.0 {
+			xpAward = int(math.Round(float64(xpAward) * mult))
+		}
 		feedGold := 0
 		for _, d := range drops {
 			feedGold += storyOreFeedGold(d)
@@ -913,6 +916,12 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 			bonusCrystals["crystal_premium_bot"] = 1
 			firstRedeems = append(firstRedeems, map[string]any{"t": "gs", "n": "crystal_premium_bot", "q": 1})
 		}
+		if !h.GD.IsMuseum {
+			if fb, _ := gamedata.StoryXPBoostRewards(qid); fb != "" {
+				bonusPrograms[fb]++
+				firstRedeems = append(firstRedeems, map[string]any{"t": "itm", "n": fb, "q": 1})
+			}
+		}
 	} else if won && isBoss {
 		replayRedeems = append(replayRedeems, redeems...)
 	}
@@ -938,6 +947,12 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 				bonusPrograms[k] += q
 				mastRedeems = append(mastRedeems, map[string]any{"t": "itm", "n": k, "q": q})
 			}
+		}
+	}
+	if newlyMastered && !h.GD.IsMuseum {
+		if _, mb := gamedata.StoryXPBoostRewards(qid); mb != "" {
+			bonusPrograms[mb]++
+			mastRedeems = append(mastRedeems, map[string]any{"t": "itm", "n": mb, "q": 1})
 		}
 	}
 
@@ -1010,12 +1025,21 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 		"payload":   []any{map[string]any{"resource": "xp", "balance": afterXP, "max": 999999999}},
 	})
 	if levelForXP(afterXP) > levelForXP(beforeXP) {
-		asyncItems = append(asyncItems, map[string]any{
-			"component": "LevelRewardsManager",
-			"channel":   "",
-			"message":   "level-up",
-			"payload":   map[string]any{"levelrewards": levelRewardsJSON(afterXP)},
-		})
+		newLvl := levelForXP(afterXP)
+		asyncItems = append(asyncItems,
+			map[string]any{
+				"component": "LevelRewardsManager",
+				"channel":   "",
+				"message":   "level-up",
+				"payload":   map[string]any{"levelrewards": levelRewardsJSON(afterXP)},
+			},
+			map[string]any{
+				"component": "ResourcesManager",
+				"channel":   "",
+				"message":   "update",
+				"payload":   []any{map[string]any{"resource": "sp", "balance": h.GD.MasteryPointsRemaining(h.Store, newLvl), "max": 999}},
+			},
+		)
 	}
 	if totalGold > 0 {
 		newSC := h.Store.AddPlayerGold(h.GD.IsMuseum, totalGold)

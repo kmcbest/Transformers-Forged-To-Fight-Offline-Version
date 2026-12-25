@@ -206,6 +206,8 @@ func (h *Stage1) HandleAccountData(w http.ResponseWriter, r *http.Request) {
 	}
 	xpObj := map[string]any{"v": xp, "max": 999999999}
 	scObj := map[string]any{"v": h.Store.PlayerGold(h.GD.IsMuseum), "max": 999999999}
+	hcObj := map[string]any{"v": h.Store.PlayerHC(h.GD.IsMuseum), "max": 999999999}
+	spObj := map[string]any{"v": h.GD.MasteryPointsRemaining(h.Store, lvl), "max": 999}
 	pvpObj := map[string]any{"v": h.Store.PvPCur(h.GD.IsMuseum), "max": 999999999}
 
 	// Register live 10x base gold generator resource on login so ResourcesManager immediately recognizes "gold".
@@ -230,17 +232,25 @@ func (h *Stage1) HandleAccountData(w http.ResponseWriter, r *http.Request) {
 	}
 	info["xp"] = xpObj
 	info["sc"] = scObj
+	info["hc"] = hcObj
+	info["sp"] = spObj
 	info["pvp-cur"] = pvpObj
 	info["generic_bot_chip"] = pvpObj
 	info["gold"] = baseGoldObj
 	res["user_info"] = info
 	res["xp"] = xpObj
 	res["sc"] = scObj
+	res["hc"] = hcObj
+	res["sp"] = spObj
 	res["pvp-cur"] = pvpObj
 	res["generic_bot_chip"] = pvpObj
 	res["gold"] = baseGoldObj
 
 	result["res"] = res
+	result["st_status"] = "Enabled"
+	result["buffs_config"] = h.GD.BuffsConfigPayload()
+	result["buffs_set"] = h.GD.BuffsSetPayload()
+	result["buffs"] = map[string]any{"activeBuffs": h.GD.ActiveBuffsPayload(h.Store, time.Now().Unix())}
 	result["levelrewards"] = levelRewardsJSON(xp)
 	result["ent"] = h.entitlementsJSON(lvl)
 	result["levelrewards_milestones"] = h.levelMilestonesJSON()
@@ -263,11 +273,20 @@ func (h *Stage1) buildInventoryPayload() map[string]any {
 		unlocked = 1
 	}
 	return map[string]any{
-		"repair_kit":                   h.Store.InventoryCount("repair_kit"),
-		"team_repair_kit":              h.Store.InventoryCount("team_repair_kit"),
-		"revive_kit":                   h.Store.InventoryCount("revive_kit"),
-		"generic_bot_chip":             h.Store.PvPCur(h.GD.IsMuseum),
-		"alliance_join_entitlement":    unlocked,
+		"repair_kit":                    h.Store.InventoryCount("repair_kit"),
+		"team_repair_kit":               h.Store.InventoryCount("team_repair_kit"),
+		"revive_kit":                    h.Store.InventoryCount("revive_kit"),
+		"generic_awaken_3s":             h.Store.InventoryCount("generic_awaken_3s"),
+		"generic_awaken_4s":             h.Store.InventoryCount("generic_awaken_4s"),
+		"generic_sig_3s":                h.Store.InventoryCount("generic_sig_3s"),
+		"generic_sig_4s":                h.Store.InventoryCount("generic_sig_4s"),
+		"mastery_core_tier1":            h.Store.InventoryCount("mastery_core_tier1"),
+		"mastery_core_tier2":            h.Store.InventoryCount("mastery_core_tier2"),
+		"xp_boost_t1":                   h.Store.InventoryCount("xp_boost_t1"),
+		"xp_boost_t2":                   h.Store.InventoryCount("xp_boost_t2"),
+		"xp_boost_t3":                   h.Store.InventoryCount("xp_boost_t3"),
+		"generic_bot_chip":              h.Store.PvPCur(h.GD.IsMuseum),
+		"alliance_join_entitlement":     unlocked,
 		"alliance_creation_entitlement": unlocked,
 	}
 }

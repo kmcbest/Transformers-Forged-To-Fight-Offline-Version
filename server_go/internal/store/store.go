@@ -3,6 +3,7 @@ package store
 import (
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -641,31 +642,44 @@ func (s *Store) InventoryCount(name string) int {
 }
 
 func (s *Store) UpdateInventoryCount(name string, delta int) error {
-	repair := s.InventoryCount("repair_kit")
-	team := s.InventoryCount("team_repair_kit")
-	revive := s.InventoryCount("revive_kit")
-	switch name {
-	case "repair_kit":
-		repair += delta
-	case "team_repair_kit":
-		team += delta
-	case "revive_kit":
-		revive += delta
+	if name == "" {
+		return nil
 	}
-	if repair < 0 {
-		repair = 0
+	counts := map[string]int{
+		"repair_kit":      initialInventoryCount("repair_kit"),
+		"team_repair_kit": initialInventoryCount("team_repair_kit"),
+		"revive_kit":      initialInventoryCount("revive_kit"),
 	}
-	if team < 0 {
-		team = 0
+	if lines, ok := s.readLines(".fakeserver-inventory"); ok {
+		counts = map[string]int{}
+		for _, line := range lines {
+			f := strings.Split(line, "|")
+			if len(f) >= 2 && f[0] != "" {
+				counts[f[0]] = parseIntField(f, 1, 0)
+			}
+		}
 	}
-	if revive < 0 {
-		revive = 0
+	next := counts[name] + delta
+	if next < 0 {
+		next = 0
 	}
+	counts[name] = next
 	if err := os.MkdirAll(s.Dir, 0o755); err != nil {
 		return err
 	}
-	body := "repair_kit|" + strconv.Itoa(repair) + "\nteam_repair_kit|" + strconv.Itoa(team) + "\nrevive_kit|" + strconv.Itoa(revive) + "\n"
-	return os.WriteFile(s.path(".fakeserver-inventory"), []byte(body), 0o644)
+	keys := make([]string, 0, len(counts))
+	for k := range counts {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	var sb strings.Builder
+	for _, k := range keys {
+		sb.WriteString(k)
+		sb.WriteByte('|')
+		sb.WriteString(strconv.Itoa(counts[k]))
+		sb.WriteByte('\n')
+	}
+	return os.WriteFile(s.path(".fakeserver-inventory"), []byte(sb.String()), 0o644)
 }
 
 // --- Player XP (.fakeserver-xp) ---

@@ -1016,6 +1016,19 @@ func (e *Engine) GameStoreData() map[string]any {
 		{"n": "generic_sig_3s", "t": "3星通用招牌升级程序", "d": "使一名已觉醒的 3 星机器人招牌等级 +1。", "i": "redeemers/icon_signature_generic", "r": []map[string]any{{"t": "sig", "q": 1}}},
 		{"n": "generic_sig_4s", "t": "4星通用招牌升级程序", "d": "使一名已觉醒的 4 星机器人招牌等级 +1。", "i": "redeemers/icon_signature_generic", "r": []map[string]any{{"t": "sig", "q": 1}}},
 		{"n": "generic_bot_chip", "t": "机器人货币", "d": "开启重复机器人水晶或完成故事任务获得，可在商店“机器人”分页兑换每日轮换的 3~4 星定向水晶。", "i": "redeemers/generic_bot_chip", "r": []map[string]any{{"t": "res", "n": "generic_bot_chip", "q": 1}}},
+		{"n": "xp_boost_t1", "t": "1阶经验值强化", "d": "60 分钟内战斗获得的指挥官经验 +40%。", "i": "redeemers/icon_xpb1", "r": []map[string]any{{"t": "buff", "n": "buff_xp_boost_t1", "q": 1}}, "use_pve": true},
+		{"n": "xp_boost_t2", "t": "2阶经验值强化", "d": "60 分钟内战斗获得的指挥官经验 +50%。", "i": "redeemers/icon_xpb2", "r": []map[string]any{{"t": "buff", "n": "buff_xp_boost_t2", "q": 1}}, "use_pve": true},
+		{"n": "xp_boost_t3", "t": "3阶经验值强化", "d": "60 分钟内战斗获得的指挥官经验 +100%。", "i": "redeemers/icon_xpb3", "r": []map[string]any{{"t": "buff", "n": "buff_xp_boost_t3", "q": 1}}, "use_pve": true},
+		{
+			"n": "mastery_core_tier1", "t": "1阶精通核心", "d": "用于解锁或升级 1 阶精通天赋技能。", "i": "redeemers/mastery_core_tier1",
+			"r": []map[string]any{{"t": "itm", "n": "mastery_core_tier1", "q": 1}},
+			"p": []map[string]any{{"version_id": "offline-1", "si": "mastery", "pi": "mastery_core_tier1", "b": []map[string]any{{"t": "res", "n": "hc", "q": 75}}}},
+		},
+		{
+			"n": "mastery_core_tier2", "t": "2阶精通核心", "d": "用于解锁或升级 2 阶精通天赋技能。", "i": "redeemers/mastery_core_tier2",
+			"r": []map[string]any{{"t": "itm", "n": "mastery_core_tier2", "q": 1}},
+			"p": []map[string]any{{"version_id": "offline-1", "si": "mastery", "pi": "mastery_core_tier2", "b": []map[string]any{{"t": "res", "n": "hc", "q": 350}}}},
+		},
 	}
 	items := map[string]any{"consumable": cons}
 	tags := []any{}
@@ -1060,6 +1073,11 @@ func (e *Engine) InventoryJSON(st *store.Store) map[string]any {
 		"generic_awaken_4s":             st.InventoryCount("generic_awaken_4s"),
 		"generic_sig_3s":                st.InventoryCount("generic_sig_3s"),
 		"generic_sig_4s":                st.InventoryCount("generic_sig_4s"),
+		"mastery_core_tier1":            st.InventoryCount("mastery_core_tier1"),
+		"mastery_core_tier2":            st.InventoryCount("mastery_core_tier2"),
+		"xp_boost_t1":                   st.InventoryCount("xp_boost_t1"),
+		"xp_boost_t2":                   st.InventoryCount("xp_boost_t2"),
+		"xp_boost_t3":                   st.InventoryCount("xp_boost_t3"),
 		"generic_bot_chip":              st.PvPCur(e.IsMuseum),
 		"alliance_join_entitlement":     unlocked,
 		"alliance_creation_entitlement": unlocked,
@@ -1069,6 +1087,38 @@ func (e *Engine) InventoryJSON(st *store.Store) map[string]any {
 func (e *Engine) BuyGameStore(st *store.Store, pricingID string, qty int) map[string]any {
 	if qty < 1 {
 		qty = 1
+	}
+	if pricingID == "mastery_core_tier1" || pricingID == "mastery_core_tier2" {
+		unitHC := 75
+		if pricingID == "mastery_core_tier2" {
+			unitHC = 350
+		}
+		totalHC := unitHC * qty
+		if !e.IsMuseum && st.PlayerHC(false) < totalHC {
+			return map[string]any{"error": "nsf", "result": nil}
+		}
+		afterHC := st.AddPlayerHC(e.IsMuseum, -totalHC)
+		_ = st.UpdateInventoryCount(pricingID, qty)
+		return map[string]any{
+			"error": nil,
+			"result": map[string]any{
+				"redeemers": []map[string]any{{"t": "itm", "n": pricingID, "q": qty}},
+			},
+			"async": []map[string]any{
+				{
+					"component": "ResourcesManager",
+					"channel":   "",
+					"message":   "update",
+					"payload":   []map[string]any{{"resource": "hc", "balance": afterHC, "max": 999999999}},
+				},
+				{
+					"component": "InventoryManager",
+					"channel":   "",
+					"message":   "update",
+					"payload":   []map[string]any{{"item": pricingID, "quantity": st.InventoryCount(pricingID)}},
+				},
+			},
+		}
 	}
 	if strings.HasPrefix(pricingID, "botchip_") {
 		tok := strings.TrimPrefix(pricingID, "botchip_")
@@ -1265,6 +1315,9 @@ func (e *Engine) UseGameStore(st *store.Store, itemNames []string, bid string, q
 		return map[string]any{"error": "invalid", "result": nil}
 	}
 	rawItem := strings.TrimSpace(itemNames[0])
+	if _, ok := XPBoostSpecs[rawItem]; ok {
+		return e.UseXPBoost(st, rawItem)
+	}
 	if isProgramItem(rawItem) {
 		return e.useHeroProgram(st, rawItem, bid, qty)
 	}
