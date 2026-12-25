@@ -200,7 +200,14 @@ public static class TftfLanguages
     /// <summary>Translates a line of the project's story as it arrives from the server; any other text passes through.</summary>
     public static string Story(string text)
     {
+        if (string.IsNullOrEmpty(text)) return text;
         string t;
-        return _story != null && text != null && _story.TryGetValue(text, out t) ? t : text;
+        if (_story != null && _story.TryGetValue(text, out t)) return t;
+        if (!TftfMuseumOverlay.IsChinese())
+        {
+            string en = TftfMuseumOverlay.TryLocalize(text);
+            if (!string.IsNullOrEmpty(en)) return en;
+        }
+        return text;
     }
 }

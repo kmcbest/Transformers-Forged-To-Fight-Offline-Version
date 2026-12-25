@@ -57,21 +57,24 @@ public class TftfQuestTitleHud : MonoBehaviour
             return;
         }
 
-        string title = TftfMuseumOverlay.LocalizeStoryTitle(rawName);
+        string title = TftfMuseumOverlay.IsChinese()
+            ? TftfMuseumOverlay.LocalizeStoryTitle(rawName)
+            : (TftfMuseumOverlay.TryLocalize(rawName) ?? rawName);
         if (string.IsNullOrEmpty(title)) title = rawName;
         _pendingName = title;
 
+        bool zh = TftfMuseumOverlay.IsChinese();
         if (summary.questIndex > 0)
         {
-            _pendingMission = string.Format("任务{0}", summary.questIndex);
+            _pendingMission = zh ? string.Format("任务{0}", summary.questIndex) : string.Format("MISSION {0}", summary.questIndex);
         }
         else if (summary.chapterIndex > 0)
         {
-            _pendingMission = string.Format("任务{0}", summary.chapterIndex);
+            _pendingMission = zh ? string.Format("任务{0}", summary.chapterIndex) : string.Format("MISSION {0}", summary.chapterIndex);
         }
         else
         {
-            _pendingMission = "任务1";
+            _pendingMission = zh ? "任务1" : "MISSION 1";
         }
 
         RefreshPercentText();
@@ -224,7 +227,7 @@ public class TftfQuestTitleHud : MonoBehaviour
         _missionLabel = MakeLine("MissionLabel", font, 23, textGray, FontStyle.Normal, 2);
         _pctLabel = MakeLine("PctLabel", font, 28, Color.white, FontStyle.Bold, 2);
         _exploredLabel = MakeLine("ExploredLabel", font, 22, subGray, FontStyle.Normal, 2);
-        _exploredLabel.text = "已探索";
+        _exploredLabel.text = TftfMuseumOverlay.IsChinese() ? "已探索" : "EXPLORED";
 
         _built = true;
         ApplyState();

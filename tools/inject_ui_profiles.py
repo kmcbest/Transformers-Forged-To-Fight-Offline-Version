@@ -56,7 +56,10 @@ def _clean_desc(text: str) -> str:
         s = line.strip()
         if s.startswith("//"):
             continue
-        kept.append(line)
+        if "//" in line:
+            line = line.split("//", 1)[0].rstrip()
+        if line.strip():
+            kept.append(line)
     return "\n".join(kept).strip()
 
 
@@ -77,6 +80,9 @@ def _map_ui_trigger(raw: str) -> str:
     return TRIGGER_SUBTITLE_ZH.get(t.lower(), t)
 
 
+LOCAL_AUTHORITATIVE_BOTS = {"starsaber_gs_leader2014"}
+
+
 def build_local_character_data_fallbacks() -> None:
     """Fill UI profiles from local Server/character_data/*.json for bots missing in external character_profiles."""
     char_dir = REPO / "Server" / "character_data"
@@ -91,8 +97,9 @@ def build_local_character_data_fallbacks() -> None:
         bid = str(doc.get("bot_id") or doc.get("bid") or jp.stem).strip()
         if not bid:
             continue
-        has_sig = bool(character_profiles.get_bot_sig_mod_id(bid))
-        has_ui = bool(character_profiles._BOT_UI_MOD_IDS.get(bid))
+        force_local = bid in LOCAL_AUTHORITATIVE_BOTS
+        has_sig = (not force_local) and bool(character_profiles.get_bot_sig_mod_id(bid))
+        has_ui = (not force_local) and bool(character_profiles._BOT_UI_MOD_IDS.get(bid))
         if has_sig and has_ui:
             continue
 
@@ -278,8 +285,8 @@ def inject_login_json(path: Path) -> None:
         if not isinstance(ranks, dict):
             continue
         cbid = base_bid(bid)
-        sig_id = character_profiles.get_bot_sig_mod_id(cbid) or local_sig_ids.get(cbid)
-        ui_ids = character_profiles._BOT_UI_MOD_IDS.get(cbid) or local_ui_mod_ids.get(cbid, [])
+        sig_id = local_sig_ids.get(cbid) if cbid in LOCAL_AUTHORITATIVE_BOTS else (character_profiles.get_bot_sig_mod_id(cbid) or local_sig_ids.get(cbid))
+        ui_ids = local_ui_mod_ids.get(cbid, []) if cbid in LOCAL_AUTHORITATIVE_BOTS else (character_profiles._BOT_UI_MOD_IDS.get(cbid) or local_ui_mod_ids.get(cbid, []))
         for _r, rec in ranks.items():
             if not isinstance(rec, dict):
                 continue
@@ -312,8 +319,8 @@ def export_ui_profiles() -> None:
         if k.startswith("sig_"):
             canon_bids.add(k[4:])
     for cbid in sorted(canon_bids):
-        sig_id = character_profiles.get_bot_sig_mod_id(cbid) or local_sig_ids.get(cbid)
-        ui_ids = character_profiles._BOT_UI_MOD_IDS.get(cbid) or local_ui_mod_ids.get(cbid, [])
+        sig_id = local_sig_ids.get(cbid) if cbid in LOCAL_AUTHORITATIVE_BOTS else (character_profiles.get_bot_sig_mod_id(cbid) or local_sig_ids.get(cbid))
+        ui_ids = local_ui_mod_ids.get(cbid, []) if cbid in LOCAL_AUTHORITATIVE_BOTS else (character_profiles._BOT_UI_MOD_IDS.get(cbid) or local_ui_mod_ids.get(cbid, []))
         if sig_id or ui_ids:
             profiles[cbid] = {
                 "sig": [sig_id] if sig_id else [],

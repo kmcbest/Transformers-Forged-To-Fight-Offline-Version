@@ -1,0 +1,1211 @@
++10% 能量功率	+10% Power Rate
+-40% 攻击力	-40% Attack
+100%几率施加一个攻击减益，可降低敌人10%的攻击评分，持续20秒。录音机身上的每个放大充能额外施加1层攻击减益。	100% chance to inflict an Attack Debuff reducing the opponent's Attack Rating by 10% for 20 seconds, plus an additional Attack Debuff per Amp Charge on Blaster.
+100%几率造成燃烧，施加攻击力150%的伤害，持续7秒。	100% chance to inflict Burn, dealing 150% Attack over 7 seconds.
+100%的概率得到一层近战增益，增加近战伤害12%，持续5秒。	100% chance to gain a 12% Melee Buff for 5 seconds.
+100%的概率得到一层近战增益，增加近战伤害18%，持续5秒。	100% chance to gain an 18% Melee Buff for 5 seconds.
+100%的概率得到一层近战增益，增加近战伤害30%，持续5秒。	100% chance to gain a 30% Melee Buff for 5 seconds.
+2秒内获得最大能量的3%	Gains 3% of Max Power over 2 seconds
+3. 鲨鱼袭击 - 这些鲨鱼在陆地上同样致命。	Shark Attack - These Sharkticons are just as deadly on land.
+5秒内修复最大生命值的3%	Repairs 3% of Max Health over 5 seconds
+60%概率获得30%能量功率增益持续6秒，消耗10层泰坦充能	60% chance to gain +30% Power Rate for 6 seconds. Consumes 10 Titan Charges.
+65%概率获得20%暴击几率增益持续12秒，消耗15层泰坦充能	65% chance to gain +20% Crit Rate for 12 seconds. Consumes 15 Titan Charges.
+8秒内获得35%几率规避近战普通与特殊攻击	35% chance to Evade Basic and Special Melee Attacks for 8 seconds
+<s>{{var_25}}</s> {{var_26}} 最后一击修复 {{var_27}} 格挡的机会。对手身上的每个减益有 +{{var_28}} 机会。	{{var_26}} chance for the final hit to Repair Block {{var_27}}. +{{var_28}} chance per Debuff on the opponent.
+Blaster 获得最多 3 个额外的 Amp Charges。	Blaster gains up to 3 additional Amp Charges.
+M2命中后暴击率提高10%，持续6秒	Medium 2 grants +10% Crit Rate for 6 seconds
+M2命中得到一个10%的暴击几率增益，持续6秒	Medium 2 grants a 10% Crit Rate Buff for 6 seconds
+SP1 100% 护甲穿透	SP1: 100% Armor Piercing
+SP2 最后一击不可防御	SP2 final hit is Unblockable
+SP3 100% 护甲穿透	SP3: 100% Armor Piercing
+不可阻挡充能	Unstoppable Charge
+不可驱散恐惧	Unstoppable Fear
+仅在受到远程暴击或特殊技暴击时重置连击数	Combo meter only resets when struck by a Ranged or Special Critical Hit
+传送攻击暴击率+27%，不可防御，附带能量锁定与净化	Teleport Attack: +27% Crit Rate, Unblockable, Power Lock & Purify
+使用剑刃攻击时暴击率增加25%（包括所有近战攻击、SP1与SP2）	Blade attacks (all Melee, SP1, and SP2) gain +25% Crit Rate
+依据损失血量动态获取最大能量槽的28.8%	Generates up to 28.8% of Max Power based on missing Health
+充满能量时激活回溯，倒计时结束时修复期间受到的伤害	Activates Undo upon filling a Power Bar, Repairing damage taken when the timer ends
+免疫能量流失与能量燃烧技能，无法被对手扣减能量	Immune to Power Leak and Power Burn; Power cannot be drained
+决心生效中：随敌方残血动态提升暴击率	Resolution Active: Crit Rate scales with opponent's missing Health
+冷酷嘲讽	Grim Mockery
+冷酷嘲讽生效中	Grim Mockery Active
+净化1个减益	Purifies 1 Debuff
+净化流血转能量	Purifies Bleed into Power
+净化生效	Purify Active
+净化负面状态	Purifies Debuffs
+净化！	PURIFY!
+减少目标10%特殊攻击伤害，可叠加	Reduces target's Special Attack damage by 10% (stackable)
+击中混乱状态下的对手时，每1击有20%的概率眩晕对手，持续3秒。	Each hit against a Confused opponent has a 20% chance to Stun for 3 seconds.
+切换弹药	Ammo Swap
+切换模式	Mode Switch
+切换模式生效中	Mode Switch Active
+削减目标护甲持续6秒。	Reduces target's Armor for 6 seconds.
+前冲或重击期间规避对手基础远程与远程重击	Evades Basic Ranged and Ranged Heavy attacks during Dash or Heavy Attacks
+剑刃专注	Blade Focus
+剑刃攻击暴击率提升25%	Blade attacks gain +25% Crit Rate
+势不可挡	Overwhelming Power
+发动任意特殊技时，获得1层放大充能，最多叠加10层。\n每层放大充能增加6%的远程伤害，包括普通远程，重击和特殊技中的远程攻击	Each time Blaster uses a Special Attack, gains 1 Amp Charge (max: 10).\nEach Amp Charge increases Ranged Damage by 6%.
+发动特殊技时瞬间承受爵士攻击力100%的震击伤害，且无法被移除	Takes 100% of Jazz's Attack as instant Shock damage on activating a Special (cannot be removed)
+受到伤害电荷影响	Affected by Impair Charge
+受到伤害电荷影响，强化威震天重击与特殊技3	Empowers Megatron's Heavy Attacks and Special 3
+受到攻击减益，降低 4.75% 攻击力	Attack Debuff: -4.75% Attack Rating
+受到攻击时，有14%的概率得到一层近战增益，增加近战伤害16%，持续5秒，可叠加。\n使用重击和特殊技时全程	When Attacked: 14% chance to gain a 16% Melee Buff for 5 seconds (stackable). Unstoppable during Heavy and Specials.
+受到普通攻击蓄能，达到7次时激活近战规避	Builds charge on Basic hits; activates Melee Evade at 7 hits
+受到未格挡近战击中时反射75%攻击力	Reflects 75% Attack on unblocked Melee hits
+变形齿轮被破坏，能量获取功率降低30%，释放重击将失败并被眩晕2秒	T-Cog disrupted: -30% Power Rate; Heavy Attack fails and Stuns for 2 seconds
+吸收修复	Absorption Repair
+吸收修复生效中	Absorption Repair Active
+吸收减免	Absorption Mitigation
+吸收减免生效中	Absorption Mitigation Active
+唤醒这只 Sharkticon 可以利用新昆塔萨上一些最强大的机器人的能力来增强它。\n\n该机器人只有在其招牌能力被唤醒后才能解锁能力。提高该机器人的签名级别以提高其能力。\n\n（只有当鲨鱼提克觉醒了这个招牌能力时，他们才能使用他们的能力，这是其他同类机器人中最强大的能力和特殊技能力。）	Awakening this Sharkticon empowers it with abilities borrowed from some of the fiercest bots on New Quintessa.\n\nThis bot's abilities only unlock once its Signature Ability is awakened. Increase its Signature Level to improve them.
+因躲避挽歌追杀而陷入慌乱，攻击力大幅降低40%。	Rattled by Dirge's pursuit: Attack reduced by 40%.
+在严重命中时，修复方块会持续 {{var_29}}。	On Critical Hit, Repair Block lasts {{var_29}}.
+在对手攻击你之前发起攻击。	Attack before the opponent can attack you.
+坚守防御蓄力获得不可阻挡	Holding Block charges Unstoppable
+基础远程攻击100%概率驱散对手一个护盾类增益	Basic Ranged Attacks have a 100% chance to Nullify 1 Shield Buff
+基础远程攻击60%无法命中，特技远程100%无法命中	Basic Ranged Attacks have a 60% chance to miss; Special Ranged Attacks 100% miss
+基础远程攻击60%无法命中，特技远程100%无法命中(持续26秒)	Basic Ranged Attacks 60% miss; Special Ranged Attacks 100% miss (26s)
+基础远程攻击有30%的概率得到20%的攻击增益，持续5秒	Basic Ranged Attacks have a 30% chance to gain a 20% Attack Buff for 5 seconds
+声波的普通近战和普通远程攻击不产生能量\n重击命中后获得能量涌动增益，每秒产生最大能量的5.7%，直到充满2格能量或者释放特殊技	Soundwave generates no Power from basic attacks.\nHeavy hits grant Power Flow: 5.7% Max Power/sec until reaching 2 Power Bars or using a Special.
+失能模式已激活	Incapacitation Mode Active
+失能模式：近战攻击施加攻击减益并眩晕对手	Incapacitation Mode: Melee hits inflict Attack Debuffs and Stun
+如果技能发动时补天士生命低于5%，则在3秒内修复最大生命值的5%	If below 5% Health on activation, Repairs 5% Max Health over 3 seconds.
+如果能量窃取之后对方能量减为0，则得到一个永久能量涌动增益，提升能量功率15%，只能叠加一层。	If Power Steal drains the opponent to 0 Power, gains a permanent +15% Power Rate Buff (max: 1).
+守卫者残暴	Guardian's Ferocity
+守卫者残暴生效中	Guardian's Ferocity Active
+对手使用特殊技时，受到逆火反噬震击伤害	Takes Backfire Shock damage when activating a Special Attack
+对手处于流血状态时，漂移获得近战攻击规避能力。	Drift gains Melee Evade while the opponent is Bleeding.
+对手处于混乱状态时，爵士每次成功闪避对手的任何攻击，都会立即扣除对方最大能量的6%，如果对方因此失去一格能量，则会眩晕1秒。	While the opponent is Confused, each time Jazz Dodges an attack, drains 6% Max Power. If the opponent drops a Power Bar, Stuns them for 1 second.
+对手处于能量流失状态时，近战攻击能量获取效率提升50%	+50% Melee Power Rate against Power Leaking opponents
+对手暴击抗性降低20%，受暴击率提升，持续8秒	-20% Crit Resistance for 8 seconds
+对手瓦斯层数达到10层以上，最后一击无法格挡	At 10+ Glass Gas stacks, the final hit is Unblockable
+对手能量多于自身时，能量获取功率降低30% (红色图标)	-30% enemy Power Rate while they have more Power
+对手能量获取功率降低30%，持续8秒	-30% Power Rate for 8 seconds
+对手能量越少造成额外伤害越高，最大造成100%额外伤害	Deals up to +100% bonus damage based on opponent's missing Power
+对手释放特殊技时30%概率获得0.95秒不可阻挡	30% chance to gain Unstoppable for 0.95s on opponent Special
+对手释放特殊技时将遭受能量逆火反噬伤害，持续8秒	Inflicts Backfire for 8 seconds when opponent activates a Special
+对方使用特殊技时承受路障攻击力100%的瞬时伤害	Takes 100% of Barricade's Attack as instant damage on activating a Special
+封锁对手能量槽，使其无法获得能量，持续10秒	Locks the opponent's Power Bar for 10 seconds
+引擎全速超频！开局12秒内持续获得最大能量的50%	Engines overclocked! Gains 50% Max Power over the first 12 seconds
+强化近战与车辆防御能力	Enhances Melee and vehicle defense
+强酸	Strong Acid
+强酸生效中	Strong Acid Active
+当单次攻击造成大量伤害时，棘轮会激活紧急修复。\n\n受到攻击时：当对手单次攻击造成的攻击量超过 {{var_10}} 时，棘轮有 {{var_9}} 几率激活紧急修复，修复受到的伤害超过 {{var_11}}。\n\n每级 +{{var_12}}	When struck for more than {{var_10}} in a single hit, Ratchet has a {{var_9}} chance to activate Emergency Repairs, restoring the damage over {{var_11}}.\n\n+{{var_12}} per level
+当救护车血量低于50%时，完成重击动作时会激活自我诊断，修复10%的生命值，并获得最大能量槽20%的能量，持续10秒	Below 50% Health, completing a Heavy Attack activates Self-Diagnosis: Repairs 10% Health and gains 20% Max Power over 10 seconds.
+必杀暴击	Lethal Crit
+必杀暴击生效中	Lethal Crit Active
+恐惧中	Feared
+恐惧加剧倒计时，周期结束将造成大额流血伤害。	Fear intensifies—inflicts heavy Bleed when the timer ends.
+恐惧阴影笼罩	Fear Influence
+恐惧驱散后的余波，敌人格挡、后闪或侧闪累计3次将再次重陷恐惧。	After Fear is Nullified, Blocking, Dodging, or Sidestepping 3 times reapplies Fear.
+成功招架获得1层能量充能(上限10层)，每层提升能量功率5%	Successful Parry grants 1 Energy Charge (max: 10), +5% Power Rate per stack
+我要将你撕成碎片！	Obliteration!
+我要将你撕成碎片！生效中	Obliteration Active
+战地修复	Field Repair
+战地修复生效中	Field Repair Active
+所有攻击无视对方100%的护甲值，持续6秒	All attacks ignore 100% Armor for 6 seconds
+技能完成后禁用对方所有生命回复能力持续11秒	Applies Heal Block for 11 seconds after the attack ends
+技能期间获得100%护甲穿透	100% Armor Piercing during this Special Attack
+抗性	Resistance
+抗性削减	Resistance Down
+抗性削减生效中	Resistance Down Active
+护甲移除	Armor Removed
+护甲移除生效中	Armor Removed Active
+护甲穿透生效中：所有攻击无视100%护甲	Armor Piercing Active: All attacks ignore 100% Armor
+护盾全消耗后进入8秒充能倒计时，结束后重新获得6个护盾	After all Shields break, recharges for 8 seconds then restores 6 Shields
+护盾生效期间对远程攻击拥有不可阻挡状态	Unstoppable against Ranged Attacks while Shielded
+护盾破碎	Shield Break
+护盾破碎生效中	Shield Break Active
+持续回能20%	20% Power Gain over time
+按住格挡切换弹药	Hold Block to swap Ammo
+损血动态回能	Missing HP Power Gain
+提升对能量攻击35%的抗性，并有90%的概率反射远程攻击造成140%伤害	+35% Energy Resistance and 90% chance to Reflect Ranged Attacks for 140% damage
+攻击削弱	Attack Down
+攻击削弱生效中	Attack Down Active
+攻击力降低	Attack Reduced
+攻击力降低16%，无法规避攻击，能量获取减慢且更倾向释放特殊技；使用特殊技后结束	-16% Attack, cannot Evade, reduced Power Rate, prefers Specials (ends on Special)
+攻击强化	Attack Boost
+攻击评级降低	Attack Rating Down
+敌人处于恐惧状态下，攻击力与心理遭受极大压制，并暴露多重战术破绽。	Feared enemies suffer suppressed Attack and expose tactical openings.
+敏捷攻击	Agility Attack
+敏捷攻击生效中	Agility Attack Active
+敏捷模式已激活	Agility Mode Active
+敏捷模式：极限闪避获得 15% 永久攻击增益	Agility Mode: Dodging grants permanent +15% Attack
+施加强力焚尽减益，完全移除敌方护甲并造成持续烈焰伤害。	Inflicts Incinerate, stripping enemy Armor and dealing Burn damage over time.
+施加的减益强度降低10%	Debuff potency reduced by 10%
+无伤害减益状态下特殊技伤害提升20%	+20% Special Damage while free of DoT Debuffs
+无处可逃！30秒内恐惧绝对不可驱散，流血伤害强度翻倍！	No Escape! Fear cannot be removed for 30 seconds; Bleed damage doubled!
+无法规避且能量功率降低37.5%/层	Cannot Evade; -37.5% Power Rate per stack
+易伤削弱	Crit Resistance Down
+普通远程攻击命中或被防时，有80%概率施加干扰减益，降低对手远程攻击20%的伤害，50%的射速，持续10秒。	Basic Ranged hits (or Blocked hits): 80% chance to inflict Interference (-20% Ranged Damage, -50% Projectile Speed) for 10 seconds.
+普通远程攻击命中时有20%的概率施加1层特殊伤害减益，减少10%的特殊伤害，持续5秒\n远程重击命中时有50%的概率施加1层特殊伤害减益，减少10%的特殊伤害，持续9秒	Basic Ranged hits (20%) and Ranged Heavy hits (50%) inflict a -10% Special Damage Debuff for 5s / 9s.
+暴伤强化	Crit Damage Up
+暴伤强化生效中	Crit Damage Up Active
+暴击专精	Crit Precision
+暴击几率降低100%	-100% Crit Rate
+暴击命中时，60%的概率施加背刺，对方每多一格能量，背刺概率增加12%。\n背刺图标在0.5秒内随机变为以下三个减益之一：\n1. 20%的暴击抗性减益，持续8秒\n2. 30%的能量功率减益，持续8秒\n3. 逆火减益，持续8秒，对手释放特殊技时，受到滑流攻击力100%的即时伤害，并移除逆火减益\n（三个减益都最大只能叠1层。如果已有某个减益，则随机在另两个中间选，如果已有两个，则必然变成第三个，如果三个都有，则刷新随机到的那个）	Critical Hits: 60% chance (+12% per enemy Power Bar) to Backstab.\nAfter 0.5s, applies one of three 8-second Debuffs (max 1 each):\n1. -20% Crit Resistance\n2. -30% Power Rate\n3. Backfire (100% Attack instant damage on Special)
+暴击强化	Crit Boost
+暴击提升	Crit Up
+暴击提升生效中	Crit Up Active
+暴击率与格挡精通降低	Crit Rate & Block Proficiency Down
+暴击获得3.8%暴击率增益，可叠加；被击倒时失去5层	Crits grant +3.8% Crit Rate (stackable); loses 5 stacks on knockdown
+暴击触发背刺，0.5秒后随机转化为暴抗削弱、能量消耗或逆火减益	Crits trigger Backstab, converting after 0.5s into Crit Resist Down, Power Rate Down, or Backfire
+暴烈燃烧	Intense Burn
+暴烈燃烧生效中	Intense Burn Active
+最后一击命中后每秒产生最大能量的6.7%，直到充满3格或释放特殊技	Final hit generates 6.7% Max Power/sec until reaching 3 Power Bars or using a Special
+最后一击命中时施加震击，造成攻击力60%的能量伤害，持续6秒，并同步触发每秒扣除对手最大能量0.87%的能量流失。	Final hit inflicts Shock (60% Attack over 6s) and Power Leak (0.87% Max Power/sec).
+最后一击命中，85%的概率造成能量流失，在4秒内扣除对方1格能量的90%	Final hit: 85% chance to inflict Power Leak, draining 90% of 1 Power Bar over 4 seconds.
+最后一击有80%概率造成眩晕，持续3.5秒。	Final hit: 80% chance to Stun for 3.5 seconds.
+最接近状态格挡激活护盾，100%反弹远程攻击与重击；近战完全免伤并眩晕对手1秒	Well-timed Block activates a Shield that reflects 100% of Ranged/Heavy attacks and negates Melee hits while Stunning for 1s
+机器恐龙科技核心超频运转，重击喷吐烈火引燃目标，并在特殊技施放期间提升自身暴击率与力场能量流转。	Dinobot tech core overclocks: Heavy breathes fire to ignite targets, boosting Crit Rate and Power Flow during Specials.
+核爆重击	Nuclear Heavy
+核爆重击生效中	Nuclear Heavy Active
+根据损失的生命值，最多获取最大能量槽的28.8%。	Generates up to 28.8% of Max Power based on missing Health.
+格挡1.5秒净化减益	Hold Block 1.5s to Purify
+格挡远程能量攻击或激活特殊技获得能量充能，提升防御并为震击充能	Blocking Energy Ranged Attacks or using Specials grants Energy Charges for defense and Shock
+每5秒积蓄1层特殊伤害或暴击伤害增益	Builds 1 Special or Crit Damage Buff every 5 seconds
+每5秒获得1层特殊伤害增益，提升特殊技伤害27%(上限6层)	Gains +27% Special Damage Buff every 5 seconds (max: 6)
+每8秒或成功闪避特殊技时获得1层传送充能，最多3层	Gains 1 Teleport Charge every 8s or on Dodging a Special (max: 3)
+每一击有60%的概率施加燃烧，造成攻击力35%的伤害，持续6秒。	Each hit has a 60% chance to inflict Burn, dealing 35% Attack over 6 seconds.
+每充满一格能量获得一层毒液充能，每层提升20%攻击力	Gains 1 Venom Charge per Power Bar filled (+20% Attack each)
+每充满一格能量：声波得到音波护盾，持续9秒，提升对能量攻击35%的抗性，并有90%的概率反射远程攻击（包括远程重击），造成140%的原始伤害。	When filling a Power Bar: Soundwave gains a Sonic Shield for 9 seconds (+35% Energy Resistance, 90% chance to Reflect Ranged Attacks for 140% damage).
+每层放大充能提升6%远程伤害(最高10层)	+6% Ranged Damage per Amp Charge (max: 10)
+每层流血提升碎骨魔30%能量功率	+30% Power Rate per Bleed stack
+每层流血降低16%攻击力	-16% Attack per Bleed stack
+每层流血降低25%规避概率	-25% Evade chance per Bleed stack
+每层流血降低30%能量功率	-30% Power Rate per Bleed stack
+每次完美格挡对手近战攻击，必定发动“破剑反击”，打断对手攻击链并造成硬直与流血。	Well-timed Blocks against Melee Attacks trigger a counter slash, interrupting combos and inflicting Bleed.
+每次攻击命中获得1层充能，每层提升1.5%攻击力 (浅紫色图标)	Each hit grants 1 Titan Charge (+1.5% Attack each)
+永久提升能量获取功率15%	Permanent +15% Power Rate
+永久瓦斯	Permanent Glass Gas
+永久降低对手格挡精通5%，并永久提升飞过山特殊技伤害5%	Permanently lowers enemy Block Proficiency by 5% and boosts Special Damage by 5%
+汲取对手失血的能量流动，攻击获得的能量功率提升10%。	Siphons energy from Bleeding foes: +10% Power Rate.
+泰坦充能上限提升为40；势不可挡激活时暴击伤害增加80.3%	Titan Charge cap increased to 40; +80.3% Crit Damage during Overwhelming Power
+泰坦充能达到20层激活，受到近战伤害放大30% (红色图标)	Active at 20 Titan Charges: takes +30% Melee damage
+流血倒计时	Bleed Countdown
+流血倒计时中	Bleed Countdown Active
+流血减益过期后修复5%最大生命值	Repairs 5% Max Health when a Bleed expires
+流血过期修复生效中	Bleed Expiry Repair Active
+消耗所有伤害电荷	Consumes all Impair Charges
+混乱结束前无法使用特殊技3	Special 3 locked until Confused ends
+激活近战规避，38%几率规避普通攻击与特殊技中的近战打击，持续4秒	Melee Evade active: 38% chance to Evade Basic and Special Melee hits for 4s
+焚尽	Incinerate
+爆头	Headshot
+爆头生效中	Headshot Active
+特技射击生效中	Trick Shot Active
+特殊削弱	Special Down
+特殊技 1	Special 1
+特殊技全程不可被规避	Special Attacks cannot be Evaded
+特殊技凝聚正义极光，伤害无视对手一切护甲与力场，并使自身获得最高司令官护盾，吸收 {{var_2}} 伤害。	Specials ignore all Armor and Shields and grant a Supreme Commander Shield absorbing {{var_2}} damage.
+特殊技瞄准锁定目标，提升能量获取功率120%，持续7秒	Locks onto target during Specials: +120% Power Rate for 7 seconds
+特殊技被锁定	Special Locked
+电荷爆发	Charge Burst
+瞬间燃烧扣除对手3%最大能量	Instantly burns 3% Max Power
+瞬间窃取对手最大能量的50%	Instantly steals 50% Max Power
+破坏模式已激活	Disruption Mode Active
+破坏模式：远程攻击命中或被防扣除对手最大能量的9%	Disruption Mode: Ranged hits drain 9% Max Power
+禁用对手所有生命回复能力，直到流血状态解除	Heal Blocks the opponent until Bleed expires
+禁用对方所有生命回复能力持续6.5秒	Heal Blocks the opponent for 6.5 seconds
+禁疗	Heal Block
+立即修复受到伤害的17%。	Immediately Repairs 17% of damage taken.
+立即盗取对手当前储存能量的36%并转移给路障	Immediately steals 36% of the opponent's stored Power
+终极恐惧	No Escape
+绝对恐惧中	Absolute Fear
+缩短对手 50% 的增益有效时间，持续 45 秒	Reduces enemy Buff duration by 50% for 45 seconds
+能量中断	Power Cut
+能量中断生效中	Power Cut Active
+能量充沛	Power Surging
+能量冷却	Power Cooldown
+能量功率+120%	+120% Power Rate
+能量功率提升中	Power Rate Up
+能量功率降低中	Power Rate Down
+能量压制	Power Suppress
+能量损耗	Power Drain
+能量涌动冷却中	Power Flow Cooldown
+能量涌动冷却中，15秒后恢复	Power Flow on cooldown (15s)
+能量涌动：能量获取功率提升 30%	Power Flow: +30% Power Rate
+能量获取功率降低	Power Rate Down
+能量获取量增加50%，持续12秒	+50% Power Rate for 12 seconds
+能量虹吸	Power Siphon
+能量虹吸生效中	Power Siphon Active
+能量被扣除	Power Drained
+自我诊断回能	Self-Diagnosis Power
+自我诊断激活期间持续获取最大能量槽的20%	Generates 20% Max Power while Self-Diagnosis is active
+自我诊断能量获取中	Self-Diagnosis Power Active
+获得 50% 护甲穿透	Gains 50% Armor Piercing
+获得 75% 护甲穿透	Gains 75% Armor Piercing
+获得30%暴击率增益，持续8秒	Gains +30% Crit Rate for 8 seconds
+获得35%几率规避近战攻击	35% chance to Evade Melee Attacks
+获得4秒野生突击：暴击率增加40%，无视护甲，对手无法规避或触发技能，自身25%规避近战	4s Feral Strike: +40% Crit Rate, ignores Armor/Evade/abilities, 25% Melee Evade
+获得5%能量	+5% Power
+获得70%暴击几率并净化与免疫伤害减益持续6秒	+70% Crit Rate, Purifies and resists DoT Debuffs for 6s
+获得9秒能量燃烧状态，远程命中或被防扣除对手最大能量的8%	9s Power Burn: Ranged hits drain 8% Max Power
+蓄力中	Charging
+蓄能	Charging
+被击倒时，有85%的概率获得3秒的远程规避，可规避基础近战和SP1/SP2中的远程攻击	When Knocked Down: 85% chance to Evade Basic and Special Ranged Attacks for 3 seconds.
+被暴击几率提升	Crit Chance Taken Up
+规避蓄能	Evade Charge
+训诫1 蓄能计数	Discipline 1 Counter
+训诫1：降低受到伤害 28%	Discipline 1: -28% Damage Taken
+训诫2 蓄能计数	Discipline 2 Counter
+训诫3 蓄能计数	Discipline 3 Counter
+赛天骄施加的所有符文属于专属印记，不受阻止减益效果（如顺从遗迹）和强度削弱的影响，不可被净化或驱散。\n生命值降至25%以下且对手身上存在任意一种符文时，赛天骄受到的所有持续伤害效果（DOT）转为生命修复，持续到对手身上所有符文被解除为止；若赛天骄处于修复阻止状态，则无法触发修复。	All Runes applied by Solus Prime are exclusive marks unaffected by Debuff blocking or potency reduction, and cannot be Purified or Nullified.\nBelow 25% Health while any Rune is active on the opponent, DoT effects on Solus Prime convert into Healing until all Runes expire (blocked by Heal Block).
+赛高修复	Primal Repair
+跌倒并再次崛起	Fall and Rise Again
+踢击命中时增加30%暴击率	Kicking attacks gain +30% Crit Rate
+身先士卒增益将在10秒后恢复	First to Fight recovers in 10 seconds
+轻击与远程有50%~70%概率刷新对手最快过期的减益	Light and Ranged hits have a 50%~70% chance to refresh the opponent's expiring Debuff
+近战反射	Melee Reflect
+近战攻击具有护甲穿透效果，无视对手部分装甲减伤。	Melee Attacks pierce enemy Armor.
+近战攻击无法被格挡	Melee Attacks are Unblockable
+近战攻击落空激起毁灭渴望，下一次暴击命中获得 +250% 暴击伤害。	Missing a Melee Attack triggers Metallikato: +250% Crit Damage on next Crit.
+近战校准切换	Melee Calibration Switch
+近战校准切换中	Melee Calibration Switching
+近战组合的最后一击（M2或者L2）命中时：\n50%的概率驱散对方一个近战增益\n50%的概率驱散对方一个护甲增益	Last hit of a Melee Combo:\n50% chance to Nullify a Melee Buff\n50% chance to Nullify an Armor Buff
+近战距离时激活能量涌动，每秒获得4%最大剩余能量	Activates Power Flow at melee range: +4% missing Power per second
+进入失能模式，该模式下近战攻击每一击能施加1层攻击减益，降低对方4.75%的攻击力，持续20秒，最多叠加15层\n\n每施加7层攻击减益，眩晕对手1.5秒。	Enters Incapacitation Mode: Melee hits inflict -4.75% Attack Debuffs for 20s (max: 15). Stuns for 1.5s every 7 stacks.
+进入防御姿态时得到一个护盾，护盾生效时使受到的伤害降低15%，松开防御后0.5秒后护盾消失，每个放大充能延长倒计时0.25秒。	Blocking activates a Shield reducing damage by 15%, lasting 0.5s after release (+0.25s per Amp Charge).
+远程+50%暴击/不可规避/驱散护盾	Ranged +50% Crit / Un-evadable / Nullifies Shields
+远程攻击+20%的暴击率，如果出暴击，将施加攻击力75%的震击伤害，持续6.5秒	Ranged Attacks gain +20% Crit Rate; Crits inflict Shock dealing 75% Attack over 6.5 seconds.
+远程攻击触发，基础攻击力提升20%，持续5秒	Ranged hits grant +20% Attack for 5 seconds
+远程暴击燃烧并刷新DOT	Ranged Crits Burn & Refresh DoTs
+远程校准切换	Ranged Calibration Switch
+远程校准切换中	Ranged Calibration Switching
+远程穿透	Ranged Phase
+远程穿透生效中	Ranged Phase Active
+连击完成时获得2.5%最大能量	Completing a combo grants 2.5% Max Power
+连击数每增加5，得到1层6%的暴击几率增益，直到被对手击中。	Every 5 combo hits grants a +6% Crit Rate Buff until struck.
+连击数达到10次后进入中度集中，保留全部集中收益并额外提升45%暴击伤害。	At 10 combo hits, gains +45% Crit Damage on top of Focus bonuses.
+连击数达到15次后进入高度集中，新施加的流血时长增加150%。	At 15 combo hits, newly applied Bleeds last 150% longer.
+连击数达到5次后进入集中，暴击几率提高35%，降低对手85%规避几率。	At 5 combo hits, enters Focus: +35% Crit Rate, -85% enemy Evade chance.
+连续命中M1-L1-L2-M2后施加：禁止对手回血、修复、不朽遗迹与复活。持续生效，直到赛天骄被特殊技击中为止。	M1-L1-L2-M2 combo blocks enemy Healing, Repair, Relic of Immortality, and Revival until Solus Prime is struck by a Special.
+连续命中三次远程攻击（R1-R2-R3）后施加：对手生命值低于10%时被赛天骄任意特殊技命中则立即触发秒杀。	R1-R2-R3 combo executes the opponent with any Special Attack while below 10% Health.
+连续命中累计集中层数，达到5层后正式进入集中状态。	Consecutive hits build Focus; activates at 5 hits.
+重击全程不会被远程普通攻击和远程重击击中	Heavy Attacks pass through incoming Basic Ranged and Ranged Heavy attacks
+重击命中100%的概率施加震击，造成攻击30%的伤害，持续5秒。\n每层放大充能增加20%的震击伤害	Heavy hits: 100% chance to inflict Shock (30% Attack over 5s). +20% Shock damage per Amp Charge.
+重击命中后暴击伤害提高15%，持续7秒	Heavy hits grant +15% Crit Damage for 7 seconds
+重击命中后每秒产生最大能量的5.7%，直到充满2格或释放特殊技	Heavy hits generate 5.7% Max Power/sec until reaching 2 Power Bars or using a Special
+重击命中时有70%几率造成燃烧，施加攻击力50%的伤害，持续2秒。	Heavy hits: 70% chance to inflict Burn, dealing 50% Attack over 2 seconds.
+重击命中时每个泰坦充能增加1%暴击几率	Heavy hits gain +1% Crit Rate per Titan Charge
+重击命中获得一个15%的暴击伤害增益，持续7秒	Heavy hits grant a +15% Crit Damage Buff for 7 seconds
+重击暴击	Heavy Crit
+重击蓄力中：远程攻击穿透免疫	Heavy Charging: Ranged Phase Immune
+重击过程中35%概率穿透远程攻击，否则100%触发闪避规避	Heavy: 35% Ranged Phase; otherwise 100% Evade
+重击过程中不受远程攻击伤害与硬直	Invulnerable to Ranged Attacks during Heavy Attacks
+钢锁在受到伤害减益后1秒净化该减益，并有30%的概率得到一层近战增益，增加近战伤害30%，持续5秒，可叠加。	Purifies Damaging Debuffs after 1 second; 30% chance to gain a 30% Melee Buff for 5 seconds (stackable).
+闪避前冲攻击触发，暴击伤害提升108%，持续6秒	Dodging a Dash Attack grants +108% Crit Damage for 6 seconds
+闪避远程攻击获得13%最大能量	Dodging a Ranged Attack grants 13% Max Power
+阻止对方所有回血能力持续12秒	Heal Blocks the opponent for 12 seconds
+阻止目标所有回血与自我修复能力	Blocks all enemy Healing and Self-Repair
+附着顶光区定时炸弹，5秒倒计时结束引爆造成100%攻击力直接伤害并眩晕2.5秒	Attaches Acrolight Bomb: detonates after 5s for 100% Attack and Stuns for 2.5s
+降低受到对应属性伤害 2.5%/层（最多10层）	Reduces matching damage by 2.5% per stack (max: 10)
+降低受到对应属性伤害 3.5%/层（最多10层）	Reduces matching damage by 3.5% per stack (max: 10)
+降低对手20%攻击力持续32秒	Reduces opponent's Attack by 20% for 32 seconds
+降低对手20%远程攻击伤害与50%射速，持续10秒	Reduces enemy Ranged Damage by 20% and Projectile Speed by 50% for 10s
+降低对手格挡精通5%，并提升飞过山特殊技伤害5%，持续8秒	-5% enemy Block Proficiency, +5% Cliffjumper Special Damage for 8s
+降低攻击力 30%，持续 10 秒	-30% Attack for 10 seconds
+降低敌人触发增益效果的几率 10%（可刷新，不叠加）	Reduces enemy Buff trigger chance by 10% (refreshable)
+降低能量获取功率10%，且期间目标无法触发规避(持续23.6秒)	-10% Power Rate; cannot Evade (23.6s)
+降低能量获取功率10%，且期间目标无法触发规避(持续3.2秒)	-10% Power Rate; cannot Evade (3.2s)
+降低能量获取功率10%，且期间目标无法触发规避(持续9秒)	-10% Power Rate; cannot Evade (9s)
+陷入恐惧	Feared
+集中蓄势	Focus Charging
+震击反制	Shock Counter
+震击反制生效中	Shock Counter Active
+面对格斗系 (Brawler) 或具有霸体/狂暴效果的敌人时，史达洞察其动作，无视对手的不可阻挡 (Unstoppable) 特性并直接将其打断！	Against Brawlers or Unstoppable foes, Star Saber ignores Unstoppable and interrupts them!
+顶光区炸弹	Acrolight Bomb
+驱散对手所有能量增益，并施加2066点即时伤害	Nullifies all enemy Power Buffs and deals 2066 instant damage
+驱散对手防护力场与护盾增益	Nullifies enemy Force Field and Shield Buffs
+驱散护盾	Nullify Shield
+驱散目标能量增益	Nullifies target's Power Buffs
+受到攻击时：如果闹天有传送冲锋，{{var_14}} 几率闪避特殊技 1 或特殊技 2 的最后一击。这会消耗传送冲锋。	When Attacked: If Skywarp has a Teleport Charge, {{var_14}} chance to dodge the last hit of Special 1 or Special 2. This expends a Teleport Charge.
+受到攻击时：如果闹天有传送冲锋，{{var_14}} 几率闪避特殊技 1 或特殊技 2 的最后一击。这会消耗传送冲锋。\n\n+{{var_15}} 每级	When Attacked: If Skywarp has a Teleport Charge, {{var_14}} chance to dodge the last hit of Special 1 or Special 2. This expends a Teleport Charge.\n\n+{{var_15}} per level
+黑暗场脉冲造成的黑暗燃烧即时伤害	Instant Dark Burn damage from Dark Field pulse
+100%概率施加30%抗性减益，持续15秒；同时100%概率施加高能燃烧，在6秒内造成攻击力110%的热能伤害。	100% chance to inflict a 30% Resistance Debuff for 15 seconds and Burn dealing 110% Attack over 6 seconds.
+[[一个物理爆发令对手付出代价。]]\n100%概率触发-16%~-40%暴击几率减益。	100% chance to inflict a -16%~-40% Crit Rate Debuff.
+[[一次通过科技和伪装来维持新鲜的外观的秘密行动。]]\n第二击不可格挡。	The 2nd hit is Unblockable.
+[[一次针对敌人核心车库制造爆炸的简短热身。]]\n100%概率吸取（能量消耗）对手一格能量的30%~70%。	100% chance to drain 30%~70% of 1 Power Bar.
+[[一起进食以达团结。]]\n100%概率触发25%~40%远程（投射物）加成增益并提升投射物飞行速度，持续6秒。	100% chance to gain a 25%~40% Ranged Buff and increased Projectile Speed for 6 seconds.
+[[乱拳打死老师傅。]]	Overwhelms the opponent with a frantic flurry of strikes.
+[[乱拳打死老师傅。]]\n100%概率触发13%~25%暴击几率增益，持续4秒。\n40%概率触发眩晕，持续1.5秒。	100% chance to gain a 13%~25% Crit Rate Buff for 4 seconds. 40% chance to Stun for 1.5 seconds.
+[[他爱显摆他的鳍大炮。]]\n75%概率触发眩晕，持续2.5秒。	75% chance to Stun for 2.5 seconds.
+[[在锐利的能量斩击面前说再见吧。]]\n每次命中60%~85%概率触发28%~35%破甲减益，持续6秒。	Each hit has a 60%~85% chance to inflict a 28%~35% Armor Break for 6 seconds.
+[[来自这个斗士系饿鲨不可阻挡的连击。]]\n100%概率进入不可阻挡状态，持续3~5秒。	100% chance to become Unstoppable for 3~5 seconds.
+[[浮游如蝶舞，撕咬似狂鲨。]]\n40%~80%概率获得20%攻击力提升增益。	40%~80% chance to gain a 20% Attack Buff.
+[[起舞弄剑影。]]\n100%破甲（无视护甲）。\n100%概率触发流血，在5秒内造成攻击力50%~80%的伤害。	100% Armor Piercing. 100% chance to inflict Bleed dealing 50%~80% Attack over 5 seconds.
+[[这些鲨鱼在陆地上同样致命。]]	These Sharkticons are just as deadly on land.
+[[锁定，上膛，他发动了一次快速射击。小心！]]	Locks, loads, and unleashes a rapid shot. Watch out!
+[[锁定，上膛，他发动了一次快速射击。小心！]]\n具备穿甲效果。\n100%概率触发29%~45%远程（投射物）加成增益，持续6秒。	Armor Piercing. 100% chance to gain a 29%~45% Ranged Buff for 6 seconds.
+[[饿鲨从蛰伏的位置大弧度跃起，露出隐藏的利刃。]]\n100%概率触发流血，在4秒内造成攻击力40%~60%的伤害。	100% chance to inflict Bleed dealing 40%~60% Attack over 4 seconds.
+传感器盲区	Sensor Blindspot
+前冲攻击（M1）命中有65%概率、重击命中有100%概率在对手身上贴附1枚热核引信，持续12秒，最多叠加3枚（重复贴附刷新全部引信倒计时）。\n每枚热核引信降低对手10%伤害抗性（满3枚降低30%），并使火翼星对目标的特殊攻击伤害提升8%（满3枚提升24%）。\n满层重击：若对手身上已满3枚热核引信，重击命中时刷新全部引信倒计时并立即触发1次溢出引爆，造成攻击力45%的即时热能伤害（触发觉醒技效果）。	Dash Attacks (M1) have a 65% chance and Heavy hits have a 100% chance to attach 1 Thermonuclear Fuse for 12s (max: 3, refreshable).\nEach Fuse reduces enemy Damage Resistance by 10% and increases Novastar's Special Damage by 8%.\nHeavy hits at 3 Fuses refresh all timers and trigger an Overflow Detonation for 45% Attack as instant Heat damage.
+双形态重击	Dual Heavy Attack
+基础远程攻击暴击命中带有热核引信的对手时，有60%概率施加燃烧，在4秒内造成攻击力35%的热能伤害，并延长对手身上热核引信的持续时间2秒（每3秒最多触发一次续时）。	Critical Basic Ranged hits against Fused opponents have a 60% chance to inflict Burn (35% Attack over 4s) and extend active Fuse timers by 2s (3s cooldown).
+定向引爆	Targeted Detonation
+引信布设与燃烧	Fuse Plant & Burn
+技能结束前将对手身上的热核引信补满至3枚并立即全部引爆，每枚造成攻击力50%的即时热能伤害（同步触发觉醒技效果）。	Before ending, fills opponent's Thermonuclear Fuses to 3 and detonates all of them for 50% Attack instant Heat damage each.
+抗性减益与燃烧	Resistance Debuff & Burn
+持续造成高热能量伤害。	Deals intense Heat Energy Damage over time.
+攻击无法被格挡。	Attacks cannot be Blocked.
+最后一击命中后引爆并清空对手身上全部热核引信：每引爆1枚造成攻击力60%的即时热能伤害，并施加1层燃烧，在4秒内造成攻击力40%的热能伤害（可叠加）。	Final hit detonates and clears all Thermonuclear Fuses: each deals 60% Attack instant Heat damage and inflicts Burn (40% Attack over 4s, stackable).
+最后一击命中时立即在对手身上贴附2枚热核引信，并有100%概率施加燃烧，在5秒内造成攻击力50%的热能伤害。	Final hit attaches 2 Thermonuclear Fuses and has a 100% chance to inflict Burn (50% Attack over 5s).
+极限闪避对手的远程攻击或前冲攻击时，火翼星的下一次前冲攻击（M1）或重击获得25%暴击率提升，且命中时100%额外贴附1枚热核引信，效果持续4秒（不可叠加）。	Dodging an enemy Ranged or Dash Attack grants +25% Crit Rate and guarantees 1 extra Thermonuclear Fuse on the next M1 or Heavy hit for 4 seconds.
+溢出引爆与震慑	Overflow Detonation & Stagger
+满载引爆	Full Detonation
+热核引信	Thermonuclear Fuse
+热能压制	Thermal Suppression
+相位冲撞重击（近战物理）：命中时100%概率驱散对手1个护盾、能量获取或能量功率增益，若成功驱散则额外造成攻击力50%的即时伤害；同时小淘气获得1层20%的暴击率增益，持续6秒，最多叠加2层。\n量子炮击重击（远程能量）：命中时80%概率施加震击，造成攻击力55%的伤害，持续5秒；同时命中时100%概率施加能量流失，在5秒内扣除对手最大能量槽的4%，最多叠加3层。	Phase Ram Heavy (Melee Physical): 100% chance to Nullify 1 Shield, Power Gain, or Power Rate Buff; deals 50% Attack instant bonus damage if successful. Grants a +20% Crit Rate Buff for 6s (max: 2).\nQuantum Cannon Heavy (Ranged Energy): 80% chance to inflict Shock (55% Attack over 5s) and 100% chance to inflict Power Leak (4% Max Power over 5s, max: 3).
+空降先手：每场战斗中，火翼星首次对对手贴附热核引信时，额外附加1枚热核引信。\n定点拆甲：每当火翼星引爆热核引信时，引爆伤害提升15%~45%，且每引爆1枚引信有60%~100%概率驱散对手身上1个护甲增益或抗性增益（不驱散护盾类增益）。	Hot Drop: The first time Novastar attaches a Thermonuclear Fuse each fight, attaches 1 extra Fuse.\nPrecision Breaching: Detonating Fuses deals +15%~45% damage, with a 60%~100% chance per Fuse to Nullify 1 Armor or Resistance Buff (ignores Shields).
+若对手身上至少存在2枚热核引信，本技能最后一击不可防御。	If the opponent has at least 2 Thermonuclear Fuses, the final hit is Unblockable.
+被动：受击时12%~20%概率触发16%~40%装甲增益。\n特殊攻击1：有概率施加暴击几率减益。\n特殊攻击2：有概率进入不可阻挡状态。	Passive: When Attacked, 12%~20% chance to gain a 16%~40% Armor Buff.\nSP1: Chance to inflict Crit Rate Debuff.\nSP2: Chance to become Unstoppable.
+被动：暴击命中时施加流血。\n特殊攻击1：有概率施加流血。\n特殊攻击2：具备穿甲（破甲）效果，并有概率施加流血。	Passive: Critical Hits inflict Bleed.\nSP1: Chance to inflict Bleed.\nSP2: Armor Piercing with a chance to inflict Bleed.
+被动：饿鲨开局获得6层护盾增益，每层护盾将单次受到的伤害上限限制为饿鲨总生命值的8%。	Passive: Starts the fight with 6 Shield Buffs, each capping a single incoming hit to 8% of Max Health.
+贴附于对手身上的定向爆破接收器，降低对手伤害抗性并可被引爆。	A shaped-charge receiver attached to the opponent that lowers Damage Resistance and can be detonated.
+贴附时超出3枚上限的每1枚热核引信立即原地引爆，每枚造成攻击力45%的即时热能伤害（触发觉醒技效果且保留对手身上满层引信）；只要触发了溢出引爆，最后一击额外有75%概率造成2秒眩晕。	Each Thermonuclear Fuse past 3 immediately detonates for 45% Attack instant Heat damage while keeping 3 stacks active. If triggered, the final hit has a 75% chance to Stun for 2 seconds.
+过载接收器	Overload Receiver
+降低对手的伤害抗性，提升对手受到的所有伤害。	Lowers the opponent's Damage Resistance, increasing all damage taken.
+G1威震天与电影威震天联手镇守奇点前廊，震荡波、声波与碾碎器亲卫四路压境，这是霸天虎暴政最猛烈的绝响！	G1 Megatron and Movie Megatron guard the Singularity gallery, flanked by Shockwave, Soundwave, and Grindor's elite in Decepticon tyranny's fiercest stand!
+一支从未登记过的电影宇宙霸天虎部队强袭联军据点。碎骨魔与碾碎器开路，路障与雷震层层压阵，钢铁暴君威震天亲自现身，而他的落败，竟以一道暗紫空间门的降临收场。	An unregistered Movie-verse Decepticon force assaults the coalition outpost. Bonecrusher and Grindor lead the charge, backed by Barricade, Bludgeon, and Megatron himself—whose defeat tears open a dark-purple portal.
+不甘失败的汽车大师纠集受紫光蛊惑的救护车、天火与黄蜂勇士反扑营地，企图抢回红蜘蛛装置的加密芯片！守住防线，揭开新昆塔莎矿坑的秘密。	Defiant, Motormaster rallies purple-tainted Ratchet, Jetfire, and Waspinator to counterattack the camp for Starscream's encrypted chip! Hold the line and uncover the secrets of New Quintessa's mines.
+为了追查扭曲心智的紫光来源，警车与千斤顶架设了频率扫描仪，却发现先遣侦查员小黄蜂与幻影同样陷入了异常信号干扰。	Tracking the mind-warping purple glow, Prowl and Wheeljack deploy frequency scanners—only to find scouts Bumblebee and Mirage caught in the same anomalous signal.
+争夺领导模块的巅峰之战。	The ultimate battle for the Matrix of Leadership.
+五面怪骸骨母舰破浪而至，六系饿鲨以死士编制层层护卫，完全体饿鲨-1000再度现身舰桥，企图吞噬所有入侵者。	The Quintesson bone flagship breaches the waves, guarded by all six Sharkticon classes and the fully evolved S-1000 on the bridge, ready to devour all intruders.
+亡灵圣棺	Necro Sarkophagus
+亡灵尊苏醒完全体形态，狂飙与雷震率领亡灵护卫誓死守卫圣棺。唯有净化圣棺才能切断震天尊的不死供能。	Necrotronus awakens at full power, defended to the death by Cyclonus and Bludgeon. Purify the sarcophagus to sever Megatronus's immortal feed.
+亡灵的低语	Whispers of the Undead
+全部圣物信标化作光束撕开奇点屏障，四大护法倾力拦路。王座尽头，燃烧着创世余烬的完全体震天尊缓缓起身——这将是新昆塔莎最宏大的终局决战！	All Relic beacons lance through the Singularity barrier past four elite guardians. At the throne's end, full-power Megatronus rises ablaze with creation's embers—New Quintessa's grand finale!
+公路暴君的反扑	King of the Road's Counterstrike
+六道轮回	Six-Path Gauntlet
+内殿的墙壁里封存着无数还在低语的火种，被空间门拖走的战俘都成了墙的一部分。雷震与音板把守刀冢，被夺舍的威震天傀儡挡在深炉之前，五面怪的终极造物亡灵尊正在苏醒。	Countless whispering sparks are sealed within the inner sanctum walls—captives dragged through the portal. Bludgeon and Soundblaster guard the tomb, a possessed Megatron puppet blocks the deep furnace, and Necrotronus awakens.
+创世之砧	Anvil of Creation
+初醒的震天尊投影虽被击溃，圣殿却释放出新昆塔莎的记忆回廊。昔日铁堡沦陷的火海再次重演，横炮与飞毛腿的战意幻影拦在回廊入口，考验联军能否直面过往伤痛。	Though Megatronus's projection falls, the temple unleashes New Quintessa's Memory Gallery. Iacon's fall replays in flames as phantom Sideswipe and Sunstreaker guard the entrance.
+原始密林伏击	Primal Jungle Ambush
+双星暴君	Twin-Star Tyrants
+双线突围	Two-Front Breakout
+圣殿前的终局传送阵轰然运转，被紫火重铸的惊破天率狂飙与震荡波死守阵眼。击败他的一刻，元祖圣殿的大门缓缓开启，门后的低语预告着真正的收割才刚要开始。	The final portal roars to life before the temple, guarded by purple-forged Galvatron, Cyclonus, and Shockwave. Defeating him opens the Prime's sanctum—where whispers foretell the true harvest.
+圣殿深处的幻象殿宇亮起金光，领导模块的试炼在此开启。幻影、警车、探长与爵士的幻象逐一登场，通天晓镇守最后一关，唯有真正配得上领袖之名的人，才能从补天士的幻象拳下走过。	Golden light fills the Hall of Visions as the Matrix trial begins. Illusions of Mirage, Prowl, Hound, Jazz, and Ultra Magnus stand before Rodimus Prime's final test.
+坠落新昆塔莎	Fall into New Quintessa
+堕落圣物卫队	Fallen Relic Guard
+塞伯坦挑战	Cybertronian Challenge
+声波与音板联手接管了闸门前的监听哨所，路障与反冲在暗处设伏。录音机带队强行破解干扰矩阵，直逼冷酷的情报官。	Soundwave and Soundblaster seize the listening post before the gate while Barricade and Kickback lie in ambush. Blaster leads the breach through the jamming matrix.
+声波与音板联手架起静默力场，彻底压制了联军通信。穿过三重声波共振环，冷酷的科学家震荡波正用终极能量阵静候来敌。	Soundwave and Soundblaster erect a silence field jamming all coalition comms. Beyond three sonic resonance rings waits Shockwave's ultimate energy array.
+天火、风刃与巨无霸全员坐镇最后一重试炼。穿过羽翼与利爪的交织，联军正式踏入奇点敌阵！	Jetfire, Windblade, and the Maximals preside over the final trial. Beyond wings and claws lies the heart of the Singularity!
+失控的频率	Runaway Frequency
+失联的通信、无法援救的孤军——幻影、跳崖者与录音机的战意残响封锁长桥，通天晓的执念幻影镇守桥头，拷问联军是否能承受领袖之重。	Lost comms, stranded allies—echoes of Mirage, Cliffjumper, and Blaster block the bridge while phantom Ultra Magnus asks if the coalition can bear leadership's weight.
+夺回高空航道的最后一战！新任寻觅者统帅滑流整合四天王摆下三路绝杀阵，唯有正面击败她才能打开通往空间门的海沟通道。	The final fight to reclaim the skies! Seeker commander Slipstream unites her aces in a three-lane kill zone guarding the trench to the portal.
+奇点核心前的最后死关。暗天陨、惊破天与亡灵尊倾尽全力镇守绝壁，四路精锐汇聚全宇宙最凶悍的战将。	The last gauntlet before the Singularity core. Nemesis Prime, Galvatron, and Necrotronus hold the cliffside with the universe's fiercest warriors.
+威震天退守锈海燃料枢纽，汽车人联手突袭补给线。清掉浮桥哨卡与飞虎队的封锁线后，冷酷的狂飙在泵站深处亮剑，誓要为霸天虎守住最后一滴燃料。	Megatron falls back to the Sea of Rust fuel hub as Autobots raid the supply line. Past the pontoon checkpoints and Stunticons waits Cyclonus, sworn to guard the last drop of fuel.
+完全体惊破天坐镇紫火堡垒，狂飙、震荡波与碾碎器亲卫四路死守。击败他即可夺回第四枚圣物信标，开启奇点核心之门！	Full-power Galvatron holds the Purple Fire Citadel behind Cyclonus, Shockwave, and Grindor's elite. Defeat him to claim the fourth Relic beacon!
+宿命的初战。	The first battle of destiny.
+宿命降临	Fated Arrival
+寂灭音域	Zone of Silence
+寻觅者中队在圣殿上空织出一张无死角火网。喷气机先撞、闹翻天瞬移偷袭、惊天雷死守航道，统帅滑流坐镇最高空域。天火与风刃带队穿云破阵，直取这位新任寻觅者统帅。	The Seeker squadron weaves a deadly flak net above the temple—Ramjet, Skywarp, and Thundercracker under Slipstream. Jetfire and Windblade pierce the clouds to strike her down.
+寻觅者风暴	Seeker Storm
+封锁哨站	Blockade Outpost
+巨无霸的觉醒	Awakening of the Maximals
+巨蝎勇士把峡谷改造成致命毒液陷阱，连黄豹与恐龙勇士也被辐射扰乱心智。唯有击倒巨蝎才能净化这片猎场。	Scorponok turns the canyon into a venom trap, scrambling Cheetor's and Dinobot's minds. Bring him down to cleanse the hunting ground.
+巾帼不让须眉的女子军团挑战。	A fierce challenge led by the Fembots.
+巾帼之力	Fembot Force
+往日余烬	Embers of the Past
+恐龙勇士与犀牛被暗紫能量压迫，钢锁在古老石窟前再度狂暴失控。三路原始防线坚如磐石，必须以智取胜。	Oppressed by dark-purple energy, Dinobot and Rhinox hold fast while Grimlock rages before the ancient cavern. Outsmart the primal wall.
+恐龙铁壁	Iron Wall of Dinobots
+救出被困的巨无霸先遣队后，擎天柱带队深入原始林地。黄蜂勇士与巨蝎勇士早已把这里改造成毒液猎场，中伏的恐龙勇士连自己的逻辑回路都被嘶鸣淹没。	After rescuing the trapped Maximal scouts, Optimus Prime pushes into the primal jungle—already rigged as a venom trap by Waspinator and Scorponok.
+新昆塔莎启动最终清洗协议，封锁、路障与搅拌者率领死士沿街清洗。联军必须强行突破外围封锁网。	New Quintessa triggers its final purge protocol as Dead End, Barricade, and Mixmaster sweep the streets. Punch through the outer cordon.
+时空裂隙的哨声	Whistle of the Rift
+暗影双尊	Twin Shadows
+暗影镜像	Dark Mirror
+暗紫锚点炉	Dark-Purple Anchor Forge
+模块之战	Battle for the Matrix
+毒刺密林	Venomous Canopy
+毒蝎猎场	Scorponok's Hunting Ground
+深渊矿坑的共振	Abyssal Mine Resonance
+混沌双翼	Wings of Chaos
+滑流整合全员寻觅者精锐再次席卷天域。喷气机、挽歌、闹翻天与惊天雷四路合围，这将是苍穹之上的终极空战！	Slipstream rallies every Seeker ace to sweep the skies—Ramjet, Dirge, Skywarp, and Thundercracker in the ultimate aerial showdown!
+滑流的航道	Slipstream's Airspace
+狂兽野牛纠集碎骨魔与汽车大师，在峡谷尽头发起无止境的狂暴冲锋。唯有稳住阵脚耗尽他的怒火才能撕开突破口。	Tantrum rallies Bonecrusher and Motormaster in an endless stampede at canyon's end. Hold the line until his fury burns out.
+狂牛冲阵	Rampaging Stampede
+狂野猎场	Wild Hunting Ground
+狂飙、封锁与野牛死守暗紫锚点炉外环，冷酷的剑术大师雷震亲自镇守炉心，企图强行引爆能量锚点拖住联军。	Cyclonus, Dead End, and Tantrum guard the anchor forge ring while master swordsman Bludgeon prepares to detonate the core.
+猎场地底升起一座由高频声波编织的迷宫，声波与音板联手坐镇中枢。录音机与幻影搭档潜入，用反相声波一道道拆解陷阱，迷宫最深处的主控台上，情报官冷静地等待来客。	A sonic labyrinth rises beneath the hunting ground under Soundwave and Soundblaster. Blaster and Mirage infiltrate to dismantle it room by room.
+猩猩队长圣坛	Optimus Primal's Shrine
+王座上的身影站起，元祖震天尊终于降临。狂飙最后一次出剑，雷震甘当铁砧，倒戈的声波献出最终协议的情报。两代领袖与全部联军一起，直面这位自宇宙诞生之初燃烧至今的堕落元祖。	The figure on the throne rises—Megatronus arrives at last. With Soundwave's intel, two generations of leaders face the Fallen Prime burning since creation.
+王座前只剩最后一道屏障，元祖苏醒的倒计时在墙上跳动。震荡波的能量桥与惊破天的紫火雷先后压阵，碾碎器以混沌双翼收尾，死死拖住联军的脚步，直到倒计时归零。	One last barrier stands before the throne as the awakening countdown ticks. Shockwave, Galvatron, and Grindor fight to stall the coalition until zero.
+电影威震天败退留下的暗紫空间门悬浮未稳，路障与汽车大师率领霸天虎残部抢先封锁了外围哨站，联军必须打开进入空间门的突破口。	Movie Megatron's unstable purple portal hangs open while Barricade and Motormaster blockade the outpost. Break through into the rift.
+电影版威震天整合狂暴兽群与霸天虎重装亲卫，以终极钢铁暴君之姿拦在圣殿通道前。击败他即可夺得第三枚圣物信标！	Movie Megatron commands feral beasts and heavy Decepticon guards before the sanctum passage. Defeat him for the third Relic beacon!
+畸变增幅炉	Distortion Amplifier Forge
+盖世擎天柱	Supreme Optimus
+盖世擎天柱特殊挑战。	Supreme Optimus Prime special challenge.
+瞬移雷区	Teleport Minefield
+破门之战	Breach the Gate
+碎铁火线	Scrap-Iron Crossfire
+空间门前的最终堡垒全线启动。震荡波、声波、狂飙与碾碎器亲卫四路合围，G1威震天亲自坐镇闸门，击溃他即可踏入赛博坦裂隙！	The final fortress before the portal awakens. Shockwave, Soundwave, Cyclonus, and Grindor flank G1 Megatron at the gate to Cybertron's rift!
+空间门前的海沟被六系饿鲨全面封锁。侦查、科技、爆破、战术、斗士与战士六路狂暴配合，金色统帅饿鲨-1000潜伏在海峡深处。	All six Sharkticon classes blockade the trench before the portal while golden commander S-1000 lurks in the depths.
+穿过暗紫空间门，眼前是裂隙撕碎的赛博坦城区残骸。狂暴的碎骨魔与路障先锋群盘踞裂隙边缘，联军的先头部队刚一落地就被推土机铲刀与狂怒的咆哮包围。	Beyond the portal lie Cybertron's shattered ruins. Bonecrusher and Barricade's vanguard surround the coalition vanguard upon landing.
+突破哨站后，碎骨魔、搅拌者与碾碎器在废墟大道布下交叉火力网。唯有拆解三路防线才能逼近暗紫锚点。	Past the outpost, Bonecrusher, Mixmaster, and Grindor weave a crossfire across the ruined avenue guarding the purple anchor.
+第一章：心智畸变	Chapter 1: Mind Distortion
+第一章：赛博坦裂隙	Chapter 1: Cybertron Rift
+第三章：铁堡试炼·心智拷问	Chapter 3: Trials of Iacon
+第三章：霸天虎铁幕	Chapter 3: Decepticon Iron Curtain
+第二章：元祖觉醒·震天尊	Chapter 2: Rise of Megatronus
+第二章：金盘与霸王	Chapter 2: Golden Disk & Tyrants
+第五章：五面怪的清算	Chapter 5: Quintesson Reckoning
+第五章：天空霸权·寻觅者集结	Chapter 5: Sky Supremacy
+第六章：元祖终局·堕落之火	Chapter 6: The Fallen's Fire
+第六章：深渊闸门·星海远征	Chapter 6: Abyssal Gate
+第四章：原始狂澜	Chapter 4: Primal Surge
+第四章：空间门封锁线	Chapter 4: Portal Blockade
+紫火堡垒	Purple Fire Citadel
+红蜘蛛的装置	Starscream's Device
+组合金刚飞天虎特殊挑战。	Combiner Menasor special challenge.
+终局：震天尊	Finale: Megatronus
+终极终局：燃烧的堕落元祖	Final Finale: The Fallen Aflame
+绝望医疗舱	Desperate Medbay
+腐化街区	Corrupted Quarter
+苍穹与兽魂	Skies and Beast Sparks
+苍穹截击战	Sky Interception
+苍穹风暴	Sky Storm
+补天士领衔第二重试炼，大黄蜂、阿尔茜与克劳莉娅协同考验联军的爆发与应变节奏。	Rodimus Prime leads the second trial alongside Bumblebee, Arcee, and Chromia.
+补给线断裂后，威震天的指挥中枢升空而去。寻觅者中队在都市高空布下封锁网，喷气机、闹翻天与挽歌层层设卡，天火与风刃带队穿楼越隙，直取中队长惊天雷的旗舰航路。	With supply lines cut, Megatron's command lifts off. Seekers lock down the skies as Jetfire and Windblade race toward Thundercracker's flagship lane.
+裂隙守门人	Rift Gatekeeper
+裂隙深处藏着一座原始竞技场，巨狰狞与失控的机器恐龙在其中混战取乐。联军闯入猎场抢夺导航信标，却在祭坛前撞上被狂性彻底点燃的猛虎狰狞。	Deep in the rift lies a primal arena of feral beasts and rogue Dinobots. The coalition storms in for the nav beacon—and meets Tantrum ignited by pure rage.
+裂隙边缘的先锋	Vanguard of the Rift
+警车与千斤顶破解了红蜘蛛装置的信号来源，带队深入五面怪与震荡波掌控的古老矿坑。突破狂暴的霸天虎与机器恐龙防线，新昆塔莎扭曲跨宇宙战士心智的真相即将揭晓。	Prowl and Wheeljack trace Starscream's signal into ancient mines ruled by Quintessons and Shockwave—where the truth behind New Quintessa's mind-warping awaits.
+警车与千斤顶顶着沙尘暴直捣信号源，突破路障、野牛与汽车大师的层层阻截，誓要摧毁红蜘蛛用来放大紫光的增幅装置。	Prowl and Wheeljack brave the sandstorm through Barricade, Tantrum, and Motormaster to destroy Starscream's purple-glow amplifier.
+记忆回廊凝聚历代汽车人精锐的战斗意志。铁皮、天火与风刃四路镇守，年轻的热破在成长为补天士前最后的迷茫化作强敌拦路。	The Memory Gallery manifests Autobot legends' battle wills—Ironhide, Jetfire, Windblade, and young Hot Rod before becoming Rodimus Prime.
+记忆回廊将警车最痛悔的一次战术牺牲重现眼前。热破、探长与漂移的往日残影层层施压，警车必须亲手击碎“绝对无情计算”的心魔。	The Memory Gallery replays Prowl's bitterest tactical sacrifice. Faced with echoes of Hot Rod, Hound, and Drift, he must shatter his cold-calculus guilt.
+跨入元祖圣殿的外殿，被收割文明的残骸在两侧陈列成廊。圣物能量将守卫的火种重新点燃，封锁、反冲与汽车大师残部死守祭坛，绝不让联军再向王座推进一步。	Relics of harvested worlds line the Prime's outer sanctum. Dead End, Kickback, and Motormaster's remnants guard the altar with rekindled sparks.
+跨宇宙传送意外将汽车人抛向未知星球“新昆塔莎”。刚一落地便遭霸天虎武士雷震与红蜘蛛伏击，失散的战友电影铁皮也双目泛紫、陷入失控！	A cross-dimensional jump strands the Autobots on New Quintessa. Ambushed by Bludgeon and Starscream, they find Movie Ironhide's optics glowing purple and out of control!
+踏入奇点核心前，通天晓率领老兵铁皮、千斤顶与警车摆下正统战阵，检验联军是否有资格直面完全体震天尊。	Before the Singularity core, Ultra Magnus rallies Ironhide, Wheeljack, and Prowl to test if the coalition is worthy of facing Megatronus.
+辐射将救护车内心“没能救下每一位战友”的愧疚具象成无尽医护廊。阿尔茜、克劳莉娅与千斤顶的虚影挡在手术室前，唯有放下自责才能继续前行。	Radiation manifests Ratchet's guilt into an endless medbay lined with illusions of Arcee, Chromia, and Wheeljack. Let go of regret to move forward.
+迷雾信号塔	Misty Signal Tower
+追踪震荡波逃离后的加密信号，擎天柱带队闯入废墟都市并截获了巨无霸的求救波。面对野兽战争阵营的试炼与声波的监听封锁，企图夺取金盘的霸天虎之王终于现身。	Following Shockwave's encrypted signal, Optimus Prime enters the ruined city and intercepts a Maximal distress call—leading straight to the tyrant hunting the Golden Disk.
+通往红蜘蛛藏身处的峡谷分裂成两条险路。受干扰的爵士与霸天虎精锐碾碎器、雷震在此设卡，汽车人必须择路突破封锁。	The canyon to Starscream's hideout splits in two. Jammed Jazz alongside Grindor and Bludgeon guard the passes—choose your lane and break through.
+通讯塔的守军能量签名竟是汽车人制式。塔下布防的是被时空镜像复制的同伴：镜像横炮、镜像警车、镜像漂移层层火力网，塔顶之上，一双熟悉又陌生的铁皮双管炮对准了来者。	The relay tower's defenders read as Autobot signatures—mirror copies of Sideswipe, Prowl, and Drift beneath a familiar pair of Ironhide's cannons.
+重生	Rebirth
+野餐	Picnic
+金盘残余辐射彻底灌注圣坛，黄豹、犀牛与恐龙勇士四路护卫。联军必须再度唤醒巨无霸领袖擎天圣！	Residual Golden Disk radiation floods the shrine behind Cheetor, Rhinox, and Dinobot. Awaken Optimus Primal once more!
+金盘残片被震天尊余烬再度点燃，原始兽与昆虫派疯狂暴走。黄蜂勇士带着满天毒刺封锁密林入口。	Golden Disk shards reignite under Megatronus's embers, driving Predacons and Insecticons berserk behind Waspinator's stinging blockade.
+金盘碎片注入林脉后，猩猩队长擎天圣的火种被辐射彻底点燃。黄豹与原始兽残部在林间发狂，汽车人与犀牛一路突进圣坛，只为把这位跨时空的盟友从金盘的谎言里唤醒。	Golden Disk shards ignite Optimus Primal's spark. Autobots and Rhinox push through frenzied beasts to free their ally from the disk's lies.
+钢铁兽王	Iron Beast King
+钢铁暴君的怒火	Wrath of the Iron Tyrant
+钢铁防线失守	Iron Line Fallen
+铁律与自由	Iron Law and Freedom
+锈海燃料港	Sea of Rust Fuel Hub
+锈海骸骨舰	Bone Ship of the Rust Sea
+锈红天光下横着一面巨大的力场镜廊，暗黑擎天柱率腐化汽车人镜像层层阻击。穿过跳崖者与漂移的黑影，镜廊尽头，擎天柱终于与另一个漆黑的自己迎面相对。	Beneath rust-red skies lies a vast mirror corridor defended by Nemesis Prime and corrupted Autobot echoes. At its end, Optimus Prime confronts his dark self.
+锚点稳定后，寻觅者中队卷土重来封锁高空航道。喷气机、闹翻天与挽歌布下恐惧雷云，风刃与天火带队迎战。	Once the anchor stabilizes, Seekers return to blockade the airspace beneath fear-charged thunderclouds as Windblade and Jetfire intercept.
+闹翻天利用暗紫辐射强化了瞬移跃迁，带领喷气机与惊天雷在平流层穿梭偷袭。必须摸清折跃规律才能夺下制空权。	Skywarp supercharges his teleportation with purple radiation, ambushing the stratosphere with Ramjet and Thundercracker. Read his jumps to claim the skies.
+雷云封锁带	Thundercloud Blockade
+震天尊利用记忆回廊的终极辐射凝结出黑暗复制体——暗天陨！四路执念精锐倾力护驾，击溃他即可夺回第二枚圣物信标并彻底打破心智囚笼！	Megatronus condenses the Memory Gallery's radiation into a dark duplicate—Nemesis Prime! Defeat him to claim the second Relic beacon and shatter the mind prison!
+震荡波撤退前激活了矿坑外围的中继塔，浓雾与假指令一起笼罩了整片采矿区。大黄蜂与爵士循着杂音摸向塔底，发现塔顶播放假命令的正是声波的克隆体音板。	Before retreating, Shockwave triggers a relay tower blanketing the mines in fog and fake orders—broadcast by Soundwave's clone, Soundblaster.
+霸天虎寻光者军团正在聚会！警告：只有远程攻击能对其造成伤害！	The Decepticon Seekers are having a picnic! Warning: only Ranged Attacks can damage them!
+静默哨所	Silent Outpost
+音爆残响	Sonic Echoes
+音爆迷宫	Sonic Labyrinth
+顺着音板残响里的坐标，警车与千斤顶攻入矿坑主熔炉。被紫光强化到癫狂的搅拌者率饿鲨重装卫队死守炉心，只要拔掉共振杆，整条矿脉的心智畸变增幅就会失效。	Following Soundblaster's coordinates, Prowl and Wheeljack storm the main mine furnace. Pull the resonance rod guarded by frenzied Mixmaster and Sharkticons to kill the distortion!
+领袖之重	Weight of Leadership
+领袖灯火	Light of Leadership
+领袖的试炼	Trial of the Primes
+飞天虎	Menasor
+高难轮盘挑战：全职业六芒星轮盘战，敌人血量统一10倍！	High-difficulty hexagram roulette gauntlet: all enemy classes with 10x Health!
+鲨潮海峡	Sharkticon Strait
+黑暗阴影	Dark Shadow
+指挥官，你终于恢复连线了。我们被一股未知时空风暴卷到了这颗名为“新昆塔莎”的星球。	Commander, you're back online at last. An unknown space-time storm swept us onto a world called New Quintessa.
+前方检测到霸天虎武士雷震的火种信号！指挥官，先通过实战热身——注意侧滑闪避远程火力，抓住破绽反击。	Decepticon warrior Bludgeon's spark signature detected ahead! Warm up in real combat, Commander—Sidestep ranged fire and punish the opening.
+哼，刚坠落就敢踏入我的领地？让我试试你们这些跨宇宙汽车人的刀锋！	Hmph. Barely crash-landed and already trespassing? Let's test the steel of you interdimensional Autobots!
+有点本事……但高空的猎手已经盯上你们了。	You have some skill... but the hunter in the skies already has his sights on you.
+击退雷震只是开始，继续向前推进，尽快找到失散的战友。	Driving back Bludgeon is only the beginning. Push forward and find our missing allies.
+哈哈哈！擎天柱，欢迎来到我的新舞台！这颗星球上的怪异紫光，很快就会让所有汽车人俯首称臣！	Hahaha! Welcome to my new stage, Optimus Prime! This planet's eerie purple glow will soon bring every Autobot to their knees!
+红蜘蛛正带着某种未知频段的干扰器，别让他拖延时间，直接击溃他！	Starscream is carrying some kind of anomalous frequency jammer. Don't let him stall—take him down!
+可恶！先撤一步——前面有份“老朋友”的大礼等着你们呢！	Curse you! I'm falling back—wait until you see the gift I left with an "old friend" up ahead!
+等等……前方传来的火种读数，竟然是电影铁皮！	Wait... that spark reading ahead—it's Ironhide!
+谁敢靠近……全部轰成废铁！	Anyone who comes close... gets blown to scrap!
+他的光学镜泛着诡异紫光，心智被某种频率扭曲了！必须正面压制他，帮他摆脱干扰！	His optics are glowing purple—some frequency is warping his mind! We have to subdue him to break the interference!
+呃……我的头……擎天柱？刚才那股紫光究竟是什么鬼东西？	Ugh... my head... Optimus? What in Cybertron was that purple glow?
+欢迎归队，老伙计。这颗星球藏着扭曲战士心智的暗流——千斤顶，立刻准备扫描周围的异常频率。	Welcome back, old friend. Something on this world is twisting warriors' minds—Wheeljack, scan for anomalous frequencies right away.
+扫描仪刚一开机就爆表了！异常紫光正顺着地面矿脉扩散，附近的小黄蜂已经失去联络。	My scanners maxed out the second I flipped the switch! That purple glow is spreading along the ore veins, and Bumblebee's gone dark nearby.
+指挥官，编队时留意不同职业间的克制关系——利用克制优势能大幅提升伤害并降低战损。	Commander, watch class matchups when building your squad—exploiting class advantage boosts damage and cuts down losses.
+嗡滋——检测到入侵者，立即拦截！	Bzzzt—intruders detected. Intercepting immediately!
+太好了！战斗余波帮我录下了一段完整的紫光谐波样本，前面还有更强的信号源！	Jackpot! The battle shockwaves gave me a full harmonic sample—and there's an even stronger signal ahead!
+能看穿我的光学迷彩吗？紫光让我听见了从未有过的命令……	Can you see through my optical camo? The purple glow feeds me orders I've never heard before...
+是幻影！小心他的远程火力与规避，稳住节奏别贪刀！	It's Mirage! Watch his ranged fire and Evades—keep your rhythm and don't overextend!
+呼……多谢打醒我。紫光信号是从前方峡谷的增幅塔传来的。	Whew... thanks for knocking some sense into me. That signal's coming from an amplifier tower in the canyon ahead.
+滋滋——增幅核心不容触碰！全速迎击！	Bzzzt—do not touch the amplifier core! Full-speed intercept!
+信号峰值就在他身后的共振节点上！击退他，我就能锁定红蜘蛛藏身的位置！	The signal spike is right behind him on that resonance node! Stop him and I can lock onto Starscream's hideout!
+唔……指挥官，我清醒过来了！红蜘蛛刚才就在峡谷对面调试一台奇怪的装置！	Ugh... Commander, my head's clear! Starscream was just across the canyon tuning some weird device!
+波形比对完成！紫光确实被红蜘蛛的增幅装置放大了——我们马上追过去！	Waveform match confirmed! Starscream's amplifier is boosting the purple glow—let's move!
+前方地形出现左右两条分支路线。指挥官，单次通关任意一条线即可完成任务，日后重玩补齐另一条线即可达成 100% 探索奖励。	The terrain splits into left and right paths ahead. Clear either lane to finish the mission, then replay the other for 100% Exploration rewards.
+嘿伙计们，这股怪噪音震得我音箱发烫——先陪我过两招醒醒脑！	Hey, gang—this weird noise is frying my speakers! Spar a couple rounds to clear my head!
+痛快，杂音散了不少！左路有霸天虎的碾碎器把守，右路还有残留紫光干扰，你们挑条顺手的杀过去！	Whoa, that cleared the static! Grindor's guarding the left lane and purple static clogs the right—pick your groove and punch through!
+旋翼全开！所有汽车人都将被碾成废渣！	Rotors at full spin! Every Autobot gets shredded to scrap!
+紫光又在共鸣了……指挥官，别留手，把我打醒！	That purple glow's resonating again... don't hold back, Commander—knock me awake!
+又见面了。这次我不会再给你们靠近红蜘蛛装置的机会！	We meet again. This time I won't let you anywhere near Starscream's device!
+雷震，你的剑术值得尊敬，但我们绝不能任由心智扭曲信号继续扩散！	I respect your blade, Bludgeon—but we cannot allow this mind-warping signal to spread!
+哼……即便过了我这一关，沙暴里的增幅装置也已启动。	Hmph... even past me, the amplifier in the sandstorm is already active.
+我们从雷震的通讯模块截获了导航频段——红蜘蛛的装置就在前方沙暴中心！	We pulled navigation data off Bludgeon's comm unit—Starscream's device is dead center in the sandstorm ahead!
+穿过这片沙尘暴就能看到红蜘蛛的增幅塔了。小心，霸天虎的追兵已经围了上来！	Push through this sandstorm and we'll reach Starscream's tower. Stay sharp—Decepticon pursuers are closing in!
+想动红蜘蛛的宝贝？先问过我的警棍和护盾！	Want a piece of Starscream's toy? Go through my baton and shield first!
+吼——谁挡路我就撞碎谁！	Raaagh—anyone in my way gets smashed!
+是狂暴的野牛！留意他的不可阻挡状态，别硬拼，拉开身位等霸体结束再反打！	It's Tantrum! Don't trade into his Unstoppable—back off and punish once it wears off!
+这条路归我汽车大师管！红蜘蛛许诺的力量，今天谁也别想抢走！	This road belongs to Motormaster! Nobody steals the power Starscream promised me!
+来得正好！紫光增幅装置已经满载，好好品尝凌驾于众生之上的力量吧！	Right on time! The purple amplifier is at full charge—taste the power to rule them all!
+装置还没完全锁频！击倒红蜘蛛，我们就能直接切断并回收核心数据！	It hasn't locked frequency yet! Take down Starscream and we can pull the plug and salvage the core data!
+不！我的装置……可恶的汽车人，你们根本不知道这股信号背后是谁在操控！	No! My device... Curse you, Autobots! You have no idea who's really behind this signal!
+红蜘蛛逃走了，但装置炸毁前我抢出了加密信标芯片！给我一点时间，我能反推出真正的信号源头！	Starscream bolted, but I yanked the encrypted beacon chip before it blew! Give me a minute and I'll trace the real source!
+全员立刻回防营地，霸天虎绝不会甘心让芯片落到我们手里。	Everyone back to camp—now. The Decepticons won't let us keep that chip without a fight.
+警报！汽车大师带着残留的紫光信标反扑营地，企图夺回千斤顶正在破解的芯片！	Alert! Motormaster's hitting the camp with a residual purple beacon to steal the chip Wheeljack is decoding!
+呃……这股杂音……别靠近医疗舱！	Ngh... this static... stay away from the medbay!
+救护车也被残留紫光波及了！速战速决帮他恢复神智，绝不能让汽车大师冲进指挥室！	Ratchet got caught in the residual pulse too! Snap him out of it fast—Motormaster must not breach command!
+航道锁死……任何未经授权的单位一律击落！	Airspace locked... all unauthorized units will be shot down!
+嗡嗡嗡——黄蜂勇士这次一定要把汽车人蜇个够！	Bzzzt—Wazzpinator is going to sting every Autobot this time!
+把芯片交出来！只要献给矿坑里的真正主宰，整颗新昆塔莎都将臣服于霸天虎！	Hand over the chip! Offer it to the true master in the mines and all of New Quintessa kneels to the Decepticons!
+汽车大师，你的野心到此为止了！汽车人，全军出击！	Your ambition ends here, Motormaster! Autobots, roll out!
+呃啊……别得意太早……震荡波和五面怪已经在深渊矿坑等着埋葬你们了……	Gah... don't celebrate yet... Shockwave and the Quintessons are waiting to bury you in the abyssal mines...
+芯片破解完成了！红蜘蛛装置放大的一切紫光，源头都指向星区深处的一座古老矿坑——而且检测到震荡波与五面怪的高能反应！	Chip decoded! Every trace of that purple glow leads to an ancient mine deep in this sector—with Shockwave and Quintesson energy spikes!
+第 1 幕防线已稳固。指挥官，做好准备——我们的下一站，直奔深渊矿坑！	Act 1 perimeter secured. Gear up, Commander—next stop, the abyssal mines!
+我破解了红蜘蛛那台增幅装置的加密频段，源头就在这座古老矿坑深处。	I cracked the encrypted frequency from Starscream's amplifier—the source is deep inside this ancient mine.
+逻辑推演显示五面怪一直在秘密开采这里的能量矿，小心，哨兵发现了我们！	Logic indicates the Quintessons have been secretly mining energon here. Watch out—sentries spotted us!
+非法闯入主人的能量矿脉！立刻启动清除协议，把他们拆成废铁！	Trespassers in the master's energon vein! Initiate purge protocol—scrap them!
+威震天算什么东西！矿坑里的低语让我变得更强，挡我者统统碾碎！	What's Megatron to me? The whispers in this mine make me stronger—I'll crush anyone in my way!
+连霸天虎都叛变发疯了？扫描显示他的火种正被高频能量波剧烈干扰！	Even Decepticons are going berserk? Scanners show his spark's getting hammered by high-frequency waves!
+俺钢锁才是新昆塔莎之王！所有弱小的汽车人都不配踏进这里一步！	Me Grimlock king of New Quintessa! Weak little Autobots don't belong here!
+钢锁的光学镜呈现出异常紫光，他的心智和大黄蜂、铁皮一样被扭曲了。	Grimlock's optics are glowing purple—his mind's warped just like Bumblebee's and Ironhide's.
+先想办法制伏这个大家伙！等切断矿坑核心的发射源，他才能恢复清醒！	Subdue the big guy first! Once we cut the emitter in the mine core, he'll snap out of it!
+你们竟能突破饿鲨防线与失控的机器恐龙，这份变量倒是很合乎逻辑。	You broke through both Sharkticon lines and a rampaging Dinobot. A logical variable, if unexpected.
+震荡波！红蜘蛛的改造装置果然源自你手，你和五面怪在矿坑里密谋什么？	Shockwave! So Starscream's device came from you—what are you plotting with the Quintessons?
+红蜘蛛只是窃取了残次品。这座星球的奇点矿脉天然会侵蚀跨维度火种。	Starscream stole a flawed prototype. This planet's singularity ore veins naturally corrode interdimensional sparks.
+我与五面怪只是将这种心智畸变放大成了武器，而你们将是下一批实验品！	The Quintessons and I merely weaponized that distortion. You are the next test subjects.
+核心阵列受损……撤退才是最优解。但星球的侵蚀早已蔓延，你们拦不住它。	Core array damaged... retreat is the optimal choice. Still, the corrosion has spread—you cannot stop it.
+他带着核心数据逃走了，不过我们总算证实了队友倒戈与发狂的真正原因。	He escaped with the core data, but at least we know what's driving our allies mad.
+总部收到回传数据了！新昆塔莎的时空辐射正在放大跨宇宙战士的极端情绪。	HQ received your telemetry! New Quintessa's dimensional radiation amplifies extreme emotions in off-world warriors.
+钢锁已经脱离失控状态。可如果连五面怪都在借力布局，真正的黑手还没现身。	Grimlock's stabilized. If even the Quintessons are exploiting this, the real mastermind hasn't shown themselves yet.
+震荡波撤退前把外围中继塔全激活了，浓雾里到处都是干扰脉冲，频道只剩杂音。	Shockwave activated every outer relay before retreating—the fog is thick with jamming pulses.
+塔顶那台东西在循环播放假命令，队伍再被灌进去一次就要自己人打自己人了。	That rig atop the tower is looping fake orders. One more broadcast and our own squads will fight each other.
+主人的信号塔不许靠近！浓雾里每一块石头都长着眼睛，你们跑不掉！	Stay away from the master's signal tower! Every rock in this fog has eyes—you can't escape!
+迷雾是我的主场，汽车人。你们连我的车灯都看不清，还想摸到塔顶去？	This fog is my turf, Autobot. You can't even see my headlights—how do you expect to reach the tower?
+路障！你在芝加哥欠下的账还没算完，今天别想再从雾里悄悄溜走！	Barricade! We haven't settled Chicago yet—you're not slipping back into the fog today!
+别跟他硬碰，他的装甲在锈海里泡过，绕到侧后打尾翼更划算。	Don't trade blows head-on—his plating's cured in the Sea of Rust. Flank his rear spoiler instead.
+阵列已经覆盖整片矿区，你们听到的每一句命令，都是主人替你们编好的。	The array blankets the whole mining sector. Every order you hear was written by the master.
+难怪刚才频道里有人在喊撤退，原来是假的。大黄蜂，按老规矩拆硬件！	No wonder someone shouted retreat over comms—it was fake. Bumblebee, let's scrap the hardware!
+收到！我把发声器整个拔下来，看它还怎么模仿我们的声音骗人！	Copy! I'll rip out its transmitter and see how it mimics our voices then!
+声波大人留下的频段由我音板继承，你们的声音，从今天起归我收藏。	I inherit the frequencies of Lord Soundwave. From today on, your voices belong in my collection.
+原来是声波的克隆体藏在塔里，难怪指令怎么清都清不干净！	Soundwave's clone was hiding in the tower! No wonder we couldn't scrub the fake orders!
+低劣的机械生命体，连自己的声音都守不住，还想守住这颗星球？	Inferior machines—you can't even keep your own voices, let alone hold this world.
+他靠音波吃饭，那我们就让他听不见。大黄蜂，一起把这塔震塌！	He lives on soundwaves, so let's deafen him. Bumblebee—bring this tower down!
+干扰矩阵崩了……可声波大人早已收到矿脉坐标，你们的胜利毫无意义。	Jamming matrix offline... yet Lord Soundwave already has the ore coordinates. Your victory means nothing.
+塔塌了，杂音也散了，各小队终于能重新对上同一个指挥频道。	Tower's down, static's gone. Every squad's finally back on the same command channel.
+录音机接上频道了！这段残响里还藏着一段被抹掉的坐标，我给你们放出来。	Blaster's patched in! There's a wiped set of coordinates hidden in this echo—playing it back now.
+总部解析完了，坐标指向矿坑主熔炉，那边正在被紫光持续加热。	HQ decoded it. The coordinates point to the main mine furnace—heated nonstop by the purple glow.
+坐标就指在这座主熔炉，炉温读数已经超过设计极限三倍，还在往上涨。	Coordinates point straight to this main furnace. Core temperature's three times over limit and climbing.
+门口那队饿鲨带的是浓缩矿渣炸弹，看来他们准备把整层矿道一起炸塌。	Those Sharkticons by the door are packing concentrated slag bombs. They mean to bury the whole shaft.
+主人吩咐过，熔炉重地不留活口！先把这几个废物扔进炉口里去！	Master's orders—no survivors in the furnace! Toss this scrap straight into the smelter!
+炸药已经埋好了！只要我按下去，你们和这条矿道一起变成矿渣！	Charges are planted! One press and you'll melt into slag with the rest of this tunnel!
+他要炸断支撑柱，先打断引爆器！整条矿道塌下来谁也走不了！	He's going for the support pillars—stop the detonator! Nobody walks out if this shaft collapses!
+增幅炉的紫光是主人的恩赐，站进去的战士都会变得无比强大！	The furnace's purple light is the master's blessing—step inside and become invincible!
+那不是恩赐，是高剂量辐射。他们的火种读数已经乱了，救不回来了。	That's no blessing, it's lethal radiation. Their spark readings are scrambled beyond recovery.
+别停手！只要把炉心的共振杆拔出来，整条矿脉的增幅就会失效！	Keep moving! Pull the resonance rod in the core and the whole vein's amplification shuts down!
+新配方出炉了！矿石粉加紫光，再加一点点汽车人的火花，完美！	Fresh batch ready! Ore dust, purple light, and a pinch of Autobot spark—perfection!
+搅拌者？他本该埋在赛博坦的废墟里，怎么会被五面怪捞出来用？	Mixmaster? He should be buried in Cybertron's ruins—how'd the Quintessons dig him up?
+配方不重要，重要的是搅拌！你们这几块料，正好倒进炉子里试试！	Recipes don't matter—only mixing does! You scrap-heaps will test the crucible nicely!
+全员散开，别让他把整座炉子当成搅拌桶！千斤顶，去拔共振杆！	Spread out! Don't let him turn the whole furnace into a mixer! Wheeljack, pull the rod!
+炉心漏了，配方失败。可五面怪大人还有别的配方，还有别的熔炉。	Core's leaking... batch ruined. Still, the Quintessons have more recipes—and more furnaces.
+共振杆拔出来了，矿脉增幅在衰减，被强化的战车会慢慢清醒过来。	Resonance rod's out! The vein's fading—affected bots should come around slowly.
+别高兴太早，这层紫光不是天然形成的，炉底刻着五面怪的采集阵列。	Don't celebrate yet. That purple glow isn't natural—the furnace floor is etched with a Quintesson harvester.
+警车，卫星刚捕捉到一段跨维度求救波，来源是巨无霸的频道！	Prowl, satellites just picked up an interdimensional distress wave—it's on a Maximal channel!
+震荡波逃离后的加密信号指向这片废墟都市，同时还截获了一段陌生的巨无霸求救波。	Shockwave's encrypted trail points to this ruined city—alongside an unfamiliar Maximal distress call.
+不管来自哪个时代，只要是爱好和平的盟友，汽车人都必须驰援。全员戒备！	No matter the era, any ally of peace gets Autobot support. Stay sharp!
+巨无霸的援军？正好！把你们连同那块金盘残片一起献给新的霸天虎统帅！	Maximal reinforcements? Perfect! I'll offer you and that Golden Disk shard to the new Decepticon commander!
+站住！我不管你们自称什么汽车人，想靠近猩猩队长的藏身处，先过我这把旋转剑！	Halt! I care not if you call yourselves Autobots—to reach Optimus Primal, face my rotary blade first!
+冷静，战士。我们并非敌人，是循着求救信号来阻止霸天虎窃取你们的圣物。	Easy, warrior. We're not enemies—we followed the distress signal to stop the Decepticons from taking your relic.
+空口无凭！让我用战斗检验你的荣耀，若你配得上领袖之名，我便替你指路！	Words mean nothing! Prove your honor in battle—if you're worthy of a Prime, I'll lead the way!
+真不敢相信……你就是传说中的先祖擎天柱！我是巨无霸队长擎天圣，金盘已被声波抢走。	I can't believe it... the legendary Optimus Prime! I'm Optimus Primal—Soundwave stole the Golden Disk!
+跨时空的战友，很荣幸并肩作战。声波，交出金盘，说说你和震荡波的交易！	Honor to fight beside you across time, Primal. Soundwave—hand over the disk and explain your deal with Shockwave!
+声波超群，汽车人低劣。震荡波的心智数据已与金盘星图同步，禁止任何干扰。	Soundwave superior, Autobots inferior. Shockwave's neural data has synced with the Golden Disk star map. Do not interfere.
+绝不能让他把金盘里记载的新昆塔莎坐标交出去！极速突破他的音波防线！	We can't let him hand over New Quintessa's coordinates! Break through his sonic defenses—fast!
+声波办事向来令我满意。红蜘蛛和五面怪的把戏已经结束了，现在由我接管这颗星球。	Soundwave delivers as always. Starscream and the Quintessons' games are over—I take command of this world now.
+威震天！你竟然跨越维度来到了这里，新昆塔莎的时空辐射随时会失控！	Megatron! You crossed dimensions to come here? New Quintessa's radiation could tear apart at any moment!
+失控？不，金盘指引我找到了沉睡于此的远古神力！今天就用你的火种开启新时代！	Unstable? No—the disk led me to an ancient power sleeping beneath us! Your spark opens a new era today!
+哼，算你们走运！不过金盘的解密已经完成，苏醒的黑暗风暴会吞噬我们所有人！	Hmph—lucky fools! Decryption is already complete. The awakening dark storm will swallow us all!
+不好！金盘投影出了一股超越宇宙大帝残骸的古老暗黑能量，它正在反向入侵通讯频道！	No! The disk is projecting ancient dark energy beyond even Unicron's remains—it's hijacking comms!
+五面怪的玩偶与僭越的晚辈们……谢谢你们打破封印，震天尊将重塑这片多元熔炉。	Puppets of the Quintessons and upstart descendants... thank you for breaking the seal. Megatronus will reforge this crucible.
+全星球能量读数爆表！擎天柱、擎天圣，那股黑影正在撕裂新的时空裂隙，快撤回基地！	Planet-wide energy spikes off the charts! Optimus, Primal—that shadow is tearing a new rift! Fall back to base!
+求救波是从这片林子传出的，可植物正在吸收金盘逸散的辐射，别碰那些孢子。	The distress signal came from these woods, but the flora's drinking disk radiation. Watch the spores.
+我是巨无霸的犀牛，先遣队被毒刺困在西侧，整片林地都被原始兽改成了猎场。	I'm Rhinox of the Maximals. Our vanguard's pinned down west—Predacons turned the whole jungle into a hunting ground.
+黄蜂勇士早就等在这里了！嗡嗡嗡，汽车人踩进陷阱的样子真好看！	Wazzpinator was waiting right here! Bzzzt—Autobots look funny stepping into traps!
+别动！你们脚下全是丝，动一下就会被倒吊起来，慢慢喂给幼虫。	Hold still! You're standing on silk—one twitch and you're strung up as grub food!
+又是虫丝！这回换我自己点火，谁也别想再把我倒吊到树上去了！	Bug silk again! This time I light the match—nobody hangs me from a tree twice!
+他的虫丝很易燃，先点燃外围，再从中间把整座幼虫巢一起清掉。	His silk burns fast—ignite the perimeter and clear the whole nest from the center out.
+别过来！我的逻辑回路里全是毒液在嘶鸣，我不确定自己会砍向谁！	Stay back! Venom's hissing through my logic circuits—I don't know who I'll slash next!
+恐龙勇士，你曾被荣誉约束，现在也一样。让战斗替你压住那阵嘶鸣。	Honor bound you before, Dinobot—it binds you now. Let battle drown out the hiss.
+好，那就堂堂正正地打。若我倒下，请替我看住猩猩队长，他被金盘盯上了。	Then let us fight honorably. If I fall, watch over Primal—the disk has its eyes on him.
+蠢货，毒液只是开胃菜。我的尾刺里装的是金盘碎片的浓缩萃取液！	Fools! Venom's just the appetizer. My stinger holds concentrated Golden Disk distillate!
+萃取液，难怪整片林子都在发光，他想把这里变成第二座增幅炉！	Distillate—no wonder the whole jungle's glowing! He's turning it into a second amplifier furnace!
+五面怪许诺过，只要献上巨无霸的火种，我就能成为新昆塔莎的霸主！	The Quintessons promised me mastery of New Quintessa for Maximal sparks!
+为一己野心出卖整个宇宙，这样的霸主永远站不稳。全员进攻！	A tyrant who sells out the cosmos never stands for long. Full assault!
+尾刺断了……可碎片已经渗进林脉深处，你们来不及净化整片土地。	Stinger's snapped... yet the shard's bled deep into the roots. You'll never cleanse it in time.
+毒液的嘶鸣退下去了。我欠你们一次，这份债我会在战场上还清。	The venom's hiss is fading. I owe you one—and I repay debts on the battlefield.
+擎天柱！金盘碎片把我脑子烧得一片空白，我差点带族人攻击你们！	Optimus! The disk shard burned my mind blank—I nearly turned my own crew on you!
+猩猩队长的火种读数还在飙升，需要立刻净化，否则他会彻底失控。	Primal's spark readings are still spiking. Cleanse him fast before he loses control completely.
+别靠近队长！金盘的光还在他脑袋里烧，谁敢靠近谁就是敌人！	Stay away from Boss Monkey! The disk's light is still burning in his head—anyone closer is an enemy!
+黄豹也被辐射带偏了，他现在分不清敌我，先按住他，别伤他火种。	Cheetor's skewed by radiation too—he can't tell friend from foe. Pin him gently, don't damage his spark.
+少骗我！你们这些只会走路的两脚机器，全都是来抢金盘碎片的！	Save the lies! You two-legged tin cans just want the disk shard for yourselves!
+紫光让我更强了！这一次我要把整座圣坛连同你们一起撞成碎片！	The purple light makes me stronger! I'll smash this whole shrine—and you with it!
+他的装甲在紫光下硬化了，正面挡不住，先从侧面卸掉他的前肢。	His armor's hardened in the glow—don't block it head-on, flank his forelimbs first.
+黄蜂勇士又回来了！被打散多少次都要回来，这次一定要赢一次！	Wazzpinator is back! Blow him up a hundred times—this time he wins once!
+这家伙真是打不死，不过每次回来都比上次更急躁，正好引他撞石柱。	Guy refuses to stay scrapped—good thing he gets sloppy every comeback. Bait him into the pillars.
+金盘说只有我能带领所有变形金刚。擎天柱，你的时代已经结束了！	The disk says only I can lead all Transformers. Your era is over, Optimus!
+擎天圣，那不是预言，是五面怪借金盘塞进你火种的谎言。醒过来！	That's no prophecy, Primal—it's a Quintesson lie buried in your spark! Wake up!
+队长，我是犀牛！你救过我的命，现在换我把你从那段光里拽出来！	Boss Monkey, it's Rhinox! You saved my life—now let me drag you out of that light!
+闭嘴！谁敢再提我的名字，我就把谁的装甲连火种一起撕下来！	Shut up! Say my name again and I'll rip your spark right through your armor!
+我看见了。那段光一直在重复同一句谎话，而我居然真的信了它。	I see it now... the light kept repeating the same lie—and I almost believed it.
+金盘的辐射终于压下去了，队长，你的火种读数依旧是干净的。	Disk radiation's finally suppressed. Your spark's clean again, Boss.
+两代领袖并肩，才挡得住五面怪的收割。擎天圣，我们正式结盟。	Only two generations of leaders together can stop the Quintesson harvest. Welcome to the alliance, Primal.
+结盟信号已经发回总部，接下来该查清五面怪到底在收集什么了。	Alliance signal sent to HQ. Now let's find out what the Quintessons are really harvesting.
+侦察机回报，威震天把整条燃料补给线搬进了这片锈海，泵站油压高得吓人。	Recon reports Megatron moved his entire fuel line into the Sea of Rust—pump pressure's sky-high.
+我的火种在上次紫光里清醒过来，这笔账正好找霸天虎当面算清楚。	My spark's clear after that last purple flash. Time to settle the score with the Decepticons face-to-face.
+燃料重地禁止通行！凡是靠近泵站的废铁，一律给我沉进锈海里！	Fuel zone restricted! Any scrap metal near the pumps gets sunk in the Sea of Rust!
+锈海就是我的公路，我的规矩是超载者死！汽车人，来当我的刹车片吧！	The Rust Sea's my highway—and overloaders die! Step up and be my brake pads, Autobots!
+汽车大师！你的飞虎队在芝加哥欠下的修理费，今天连本带利一起还！	Motormaster! Your Stunticons owe Chicago a repair bill—and I'm collecting with interest!
+他整车都是撞击加固件，正面别硬顶，专打他的转向节最省事。	He's reinforced head-to-bumper for ramming. Aim for his steering knuckles instead of head-on!
+何必呢，你们赢不了狂飙，我们也迟早沉进锈海，挣扎毫无意义。	Why bother? You can't beat Cyclonus—we'll all sink in the Rust Sea sooner or later.
+挽歌又开始念丧气经了。伙计，悲观可挡不住爵士的即兴发挥！	Dead End's preaching doom again. Sorry, pal—gloom can't stop Jazz's groove!
+威震天不在时，由我代理锈海防务。你们的多管闲事，到此为止。	I command Rust Sea defenses in Megatron's absence. Your meddling ends here.
+狂飙！替威震天看守燃料港能换回什么？你的一腔忠诚一文不值！	Cyclonus! What does guarding Megatron's fuel hub buy you? Blind loyalty isn't worth a shard!
+忠诚从不需要回报来衡量。我效忠的是霸天虎的理想，仅此而已。	Loyalty isn't weighed by reward. I serve the Decepticon ideal—nothing more.
+新昆塔莎的紫光照不进我的火种，狂飙的剑也绝不后退半步！	New Quintessa's purple glow can't touch my spark, and my blade never steps back!
+燃料港的火势已经失控，撤退。让威震天大人来收拾这残局吧。	Fuel fires are out of control... falling back. Lord Megatron will handle the wreckage.
+补给线烧断了。可狂飙临走前提到，威震天早已升空去了别处。	Supply line's torched—yet Cyclonus said Megatron took off into the skies elsewhere.
+雷达有动静，一大片霸天虎机群正朝着都市高空的方向集结。	Radar's lighting up! A massive Decepticon wing is forming high over the city.
+总部确认了，那是寻觅者中队的航线，都市上空正在被全面封锁。	HQ confirms it's a Seeker squadron. City airspace is entering total lockdown.
+都市上空全是霸天虎的航道封锁网，我的传感器从没见过这么密的编队。	The entire sky's a Seeker blockade—my scanners have never seen a formation this dense.
+高楼之间的气流最乱，他们偏要在这里拦截，真正的目标恐怕在地面。	Turbulence between the towers is brutal. Intercepting us here means their real target's on the ground.
+喷气机编队奉命清空天空！挡在航道上的汽车人，全部撞成零件！	Ramjet squadron clearing the skies! Every Autobot in this lane gets slammed into spare parts!
+猜猜这回我在你背后还是正头顶？空间传送才是最优雅的恶作剧！	Guess whether I'm behind you or right overhead! Teleportation is the classiest prank!
+他的传送有落点规律。剑气跟着我走，下一秒他就会自己撞上刀锋。	His jumps follow a pattern. Follow my blade—he'll warp straight into the edge.
+听见我引擎里的哭嚎了吗？那是你们每一个火种熄灭前的预告。	Hear that wail in my engines? It's the prelude before every one of your sparks goes dark.
+挽歌的恐惧波会动摇意志，盯住仪表盘，别被他引擎的杂音带偏。	Dirge's fear wave rattles morale—watch your instruments and tune out his whine.
+惊天雷奉威震天之命封锁这片天空，滑流与挽歌都已经就位。	Thundercracker locks down this airspace on Megatron's orders. Slipstream and Dirge are in position.
+威震天早被我们赶出锈海，你们寻觅者还在为谁封锁这片航道？	We drove Megatron out of the Rust Sea—who are you Seekers still holding this lane for?
+命令来自一位我们从未见过的统帅。作为军人，我只负责执行。	Orders came from a commander we've never seen. As a soldier, I simply execute them.
+从未见过的统帅？给我说清楚，到底是谁在替威震天下达命令！	A commander you've never seen? Talk—who's giving orders in Megatron's name?
+编队折损过半，撤离航道。临走前警告你们，天上来的命令不止一条。	Half the wing's down—disengaging. Warning: more than one order is coming from the sky.
+他说命令来自陌生的统帅，这段加密波形的坐标指向我们的地面据点。	He spoke of an unknown commander. This encrypted waveform points straight back to our ground base.
+高空刚撕开一道口子，一支陌生编制的霸天虎部队就直扑地面而去。	The second we cracked the airspace, an unregistered Decepticon force dove straight for the ground!
+警报！据点外围出现了重装推土机和旋翼机的轮廓，全员回防！	Alert! Heavy dozer and chopper silhouettes spotted outside the outpost—all hands fall back!
+据点警报是路障触发的，这支霸天虎部队的装甲制式我们从未登记过。	Barricade tripped the perimeter alarm. We've never logged this Decepticon armor spec before.
+我以猩猩队长的名义担保，这批家伙的火种里只剩征服两个字。	I swear on my name as Primal—nothing burns in their sparks except conquest.
+你们的新据点软得像纸！统帅下令，天亮之前把这里犁成平地！	Your new outpost's soft as paper! Commander's orders: flatten it before sunrise!
+我恨道路，我恨高墙，我更恨一切还立着的东西，统统给我拆碎！	I hate roads, I hate walls, I hate anything still standing—smash it all!
+碎骨魔！公路上那笔旧账轮到今天来算了，你的铲子我借定了！	Bonecrusher! Our highway score's overdue—I'm borrowing that plow blade today!
+统帅的指令很简单，任何反击的火力，都会被我的旋翼绞成废屑。	Orders are simple: any return fire gets chewed into confetti by my rotors.
+全体散开去抢他的下方盲区！这种巨无霸旋翼机最怕贴身缠斗！	Spread out under his blind spot! Giant choppers like him hate close-quarters fights!
+人类与金属虫子筑起的巢穴，也配称为据点？我即这星球的秩序。	A nest built by humans and tin bugs dares call itself an outpost? I am order on this world.
+你究竟是谁？赛博坦的威震天绝没有这种眼神，你来自哪条时间线？	Who are you? Cybertron's Megatron never had eyes like that—what timeline are you from?
+名字只是一个代号，我的火种只为征服燃烧。跪下，或者被踏平。	Names are labels. My spark burns only for conquest. Kneel—or be crushed.
+擎天柱，两代领袖并肩的时刻到了，别让这暴君踏进据点半步！	Time for two Primes to stand shoulder-to-shoulder—don't let this tyrant take a single step inside!
+胜负未分！休想放开我的手，这道暗紫色的门，我绝不接受收编！	This isn't over! Let go—I'll never bow to a dark-purple portal!
+试验体回收完毕。小小的威震天，你不过是五面怪锻造的钥匙之一。	Test subject recovered. Little Megatron—you were merely one of the keys the Quintessons forged.
+暗紫色的空间门，和金盘投影里那道黑影同源，目标并非只有我们。	That purple portal matches the shadow from the Golden Disk. We aren't its only target.
+全星球的空间门能量都在飙升，做好出发准备，新的篇章从这扇门开始！	Portal energy's spiking planet-wide! Gear up—the next chapter starts through that gate!
+警报！空间门没有闭合，反而在源源不断地渗出暗紫能量！	Alert! The portal didn't seal—it's bleeding dark-purple energy nonstop!
+路障和汽车大师正在封锁闸门，他们想独占这座裂隙。	Barricade and Motormaster are locking down the gate—they want the rift for themselves.
+未经许可靠近者，一律按叛军就地清除！	Unauthorized approachers will be terminated as traitors!
+我讨厌这扇门，也讨厌你们所有人！轰平这里！	I hate this door—and I hate all of you! Level the whole place!
+脾气还是这么冲，正好拿他试试装甲硬度！	Still got that temper. Good—let's test how hard that armor really is!
+汽车大师就在前方闸门，先清掉侧翼的能量干扰器。	Motormaster's right at the gate. Clear the flanking jammers first!
+放心吧老伙计，我们节奏快着呢！	Relax, old timer—we're running ahead of the beat!
+擎天柱！上次没撞个粉碎，这次别想跨过这道门！	Optimus! Last time I didn't finish the wreck—you're not crossing this gate!
+让开吧汽车大师，我们没有时间纠缠！	Stand aside, Motormaster! We don't have time to waste!
+呃……通知碾碎器，北港防线失守了！	Gah... tell Grindor the north gate's fallen!
+哨站已夺回，可更厚重的重装火网正在前方集结。	Outpost secured—yet a heavier crossfire's massing just ahead.
+重火力已覆盖整条大道，没有谁能活着走过去！	Heavy fire covers the whole avenue. Nobody walks through alive!
+空中压制交给我，地面部队趁机分散推进！	Air suppression's on me—ground team, split up and advance!
+尝尝我新调配的强酸混合剂吧！	Taste my freshly brewed super-acid blend!
+注意避开地面腐蚀弹坑，别硬吃持续伤害！	Watch the corrosive craters—don't stand in the DoT!
+哈，你们的补给线真好截胡！	Hah, your supply lines are way too easy to hijack!
+有本事正面打一架，别躲在后面放冷枪！	Come fight face-to-face instead of sniping from cover!
+暗紫锚点不容触碰！接受风暴洗礼吧！	Don't touch the purple anchor! Brace for the storm!
+全队集中火力，突破他的重甲防线！	Focus fire and crack his heavy armor line!
+锚点……交给雷震了……	The anchor... is yours now, Bludgeon...
+三路火控全部哑火，前方的暗紫锚点炉终于暴露了。	All three fire zones are dark—the anchor forge is finally exposed.
+再向前一步，便是我金属狂风的剑锋。	One more step meets the edge of my Metallikato.
+他的气息比上次更沉重，锚点能量正在增幅他的刀法。	His presence is heavier than last time—the anchor's amplifying his blade.
+反正一切终将毁灭，早点结束也不错。	Everything rots in the end anyway. Might as well finish fast.
+少说丧气话，拿下引桥再谈命运。	Quit the gloom—take the bridge first, argue fate later.
+休想靠近炉心！	You will not touch the core!
+稳住稳住！炉心不能炸，必须手动卸下过载棒！	Steady, steady! Don't blow the core—pull the overload rods manually!
+拔剑吧。败者将随这座锚点一同沉入裂隙！	Draw your blade. The loser sinks into the rift with this anchor!
+今日便在此了结我们的恩怨！	Today we settle our grudge for good!
+好剑……炉心锁死了……	Fine blade... the core is locked...
+锚点已稳定！但高空雷达捕捉到了大批寻觅者的航迹！	Anchor stabilized! High-altitude radar just lit up with a Seeker swarm!
+听见那阵啸声了吗？恐惧会把你们的机翼折断。	Hear that scream? Fear will snap your wings clean off.
+气流里全是高频干扰波，大家保持编队推进！	The currents are jammed with high-frequency static—hold formation!
+闪开闪开！头槌撞击来了！	Move it, move it! Ramming speed!
+想撞散我们？先尝尝反相音爆！	Try to break our wing? Eat reverse-phase sonic boom first!
+挽歌的共鸣器在云眼深处，必须立刻摧毁。	Dirge's resonator is deep in the storm eye—destroy it now!
+我负责牵制外翼，你们直插云眼！	I'll pin the outer wing—punch straight into the eye!
+寻觅者掌控着天空！坠落吧！	Seekers rule the sky! Fall!
+拔刀！顺着他的气流死角切入！	Blades out! Cut straight into his slipstream blind spot!
+云层破开了……闹翻天不会放过你们的！	The clouds are breaking... Skywarp won't let you walk away!
+前方出现高频空间折跃波动，是闹翻天！	High-frequency warp ripples ahead—it's Skywarp!
+猜猜看，我这次会从哪一侧闪出来？嘿嘿！	Guess which side I'm popping out from this time? Heheh!
+他的能量轨迹会先在空气里留紫光，盯紧闪光！	His wake leaves purple trails in the air—watch for the flash!
+音爆齐射！别想轻易飞过平流层！	Sonic salvo! Nobody crosses the stratosphere for free!
+贴近压制，别给他拉开距离蓄能！	Stay close and keep pressure—don't let him pull back to charge!
+折跃信标就在穹顶上方，马上就能锁定他！	The warp beacon's right above the dome—almost locked on!
+注意防空火力，准备合围！	Watch the flak and close the net!
+抓住我再说吧，笨重的汽车人！	Catch me first, clunky Autobots!
+这次你无处可逃！	Nowhere to jump this time!
+喂喂……滑流队长，他们真的追上来了！	Whoa, whoa—Commander Slipstream, they actually caught up!
+闹翻天撤退了。前面就是寻觅者统帅滑流的旗舰航道。	Skywarp's pulled back. Ahead lies Seeker commander Slipstream's flagship lane.
+红蜘蛛蠢死了，但现在的寻觅者归我指挥。	Starscream was a fool. The Seekers answer to me now.
+我们不是来争夺天空的，滑流，我们需要穿过空间门！	We aren't fighting for the sky, Slipstream—we need through that portal!
+想过主航道？没门！	Through the main lane? Not a chance!
+别被他的瞬移打乱节奏，稳步推进！	Don't let his warps break your rhythm—push steady!
+能打到这里确实有两下子，可惜航道绝不让步！	Tough enough to make it here—too bad this lane stays closed!
+制空权必须拿下，全军突破！	We have to take air superiority—all units break through!
+让我亲自检验你们的成色吧！	Let me inspect your mettle personally!
+那就堂堂正正决一胜负！	Then let's settle it honorably!
+哼……航道归你们了。门前的饿鲨可不会讲规矩。	Hmph... the sky is yours. The Sharkticons at the gate won't play fair.
+天空航道清空！海沟里亮起了密密麻麻的鲨鱼眼！	Airspace clear! The trench below is crawling with Sharkticon eyes!
+六系齐聚，狂暴无双！血肉与钢板，统统献给新昆塔莎！	All six classes united—unmatched fury! Flesh and steel belong to New Quintessa!
+钢锁不怕小鱼！大铁锤砸扁它们！	Grimlock not scared of little fish! Smash 'em flat!
+力场护盾上线！你的攻击伤不到我！	Force shields online! Your attacks can't scratch me!
+先破掉科技饿鲨的护盾，再防备饿鲨-1000复制增益！	Crack the Tech Sharkticon's shields first—and watch S-1000 copy Buffs!
+每天训练十五小时，就是为了斩开你们的装甲！	Fifteen hours a day of blade drills—all to carve open your armor!
+剑意不错，可惜心智已被五面怪扭曲。	Clean swordsmanship—pity the Quintessons twisted your mind.
+你们的力量不错，马上就归我复制了！	Nice Buffs you've got there—soon they're mine to copy!
+注意控制自身增益节奏，别让它借力反制！	Watch your Buff timing—don't let him turn it against you!
+狂暴协议……失灵……	Frenzy protocol... offline...
+饿鲨群溃散了！但前方哨所突然切断了全部无线频段……	Sharkticons routed! Yet the outpost ahead just cut every wireless channel...
+入侵者已确认。静默协议启动，效率最优。	Intruders confirmed. Silence protocol engaged—optimal efficiency.
+想切断我的电台？没那么容易，声波！	Trying to kill my station? Not that easy, Soundwave!
+克隆频段叠加，你们听不清彼此的指令了吧？	Overlapping clone frequencies—can't hear each other's orders now, can you?
+靠眼睛和直觉也能打穿防线！	Eyes and instinct are plenty to punch through!
+封锁中枢大门，绝不放过一人！	Lock down the main gate—let no one pass!
+声波的护盾极厚，抓住能量衰减空隙集火！	Soundwave's shield is thick—focus fire during power dips!
+逻辑判定：你们尚未做好穿越裂隙的准备。	Logical conclusion: you are not ready to cross the rift.
+准备是否充分，由我们的战斗来证明！	Our battle proves whether we're ready!
+……观测完毕。威震天已在闸门前等候。	...Observation complete. Megatron awaits at the gate.
+声波竟然主动退开了？前方就是第二幕的最后防线！	Soundwave actually stepped aside? Ahead is the last line of Act 2!
+擎天柱！能打穿整片新昆塔莎到这里，倒没让我失望！	Optimus! Punching all the way across New Quintessa—you didn't disappoint!
+让开吧威震天，门后的危机连你的帝国也无法幸免！	Stand aside, Megatron! The crisis beyond this gate spares no empire—not even yours!
+逻辑推演：联军穿越空间门的胜率低于百分之二。	Logical projection: coalition survival probability through the portal is below two percent.
+那就让老杰克把那百分之二变成百分百！	Then old Wheeljack will turn two percent into a hundred!
+监控显示：圣殿内部正在苏醒。所有单元死守闸门。	Monitors indicate the sanctum interior is awakening. All units hold the gate.
+门锁就要破解了，大家再顶一把！	Almost cracked the gate lock—hold out a little longer!
+融合炮已充能！胜者才有资格踏入元祖的圣殿！	Fusion Cannon charged! Only the victor steps into the Prime's sanctum!
+全军突击！第二幕的终点，就是我们反攻的起点！	Full assault! The end of Act 2 is where our counterattack begins!
+咳……既然你们这么急着送死……就去见识真正的元祖吧。	Gah... so eager to die... then go meet a true Prime.
+空间门完全展开！全队注意——赛博坦裂隙，出发！	Portal fully open! All squads—to the Cybertron Rift, move out!
+我们果然穿过了那道暗紫色的门，这片城区的每一块残骸都来自赛博坦。	We really made it through that purple portal—every shard of rubble here came from Cybertron.
+导航全部失灵，信号只能靠一步一探。前面的哨兵已经发现落点了。	Navigation's completely dead. We probe one step at a time. Sentries ahead already spotted our landing zone.
+跨维度侵入体已确认！先锋集群全面启动围猎，一个活口都不许放走！	Interdimensional intruders confirmed! Vanguard cluster, begin the hunt—no survivors!
+又是你们！追到天边也要管闲事？这片裂隙城区早就是先锋军的地盘了！	You again! Still meddling at the edge of the universe? This ruined sector belongs to the vanguard now!
+路障，又是第三次了！每次你都喊得最响，倒下也总是最快的那一个。	Barricade—round three! Loudest bark, fastest drop—every single time!
+统帅有令，凡从紫色门里出来的东西，一律绞碎后送回矿脉回炉。	Commander's orders: anything stepping out of the purple gate gets shredded and fed back to the ore veins.
+他提到矿脉回炉！小心，他们要把我们当成锻造的原料来处理！	He said fed back to the veins! Careful—they treat us like raw forging stock!
+你们这些门外的异类垃圾！我恨异类，我恨空间门，全部拆成碎块！	Outsider trash from beyond the gate! I hate outsiders, I hate gates—smash it all!
+他的狂怒不是伪装。是门后的什么东西把他的火种烧成了这样。	His rage isn't an act. Something behind that gate burned his spark down to this.
+碎骨魔不解释，碎骨魔只负责碾碎！把你们的旗帜连同骨头一起碾碎！	Bonecrusher doesn't explain—Bonecrusher crushes! Banners, bones, all flat!
+和疯子没法谈判。全体按预案分散包抄，先卸掉他的铲臂关节！	No talking to a maniac. Split up and flank—rip out his plow-arm joints first!
+碾不动了……先锋集群的坐标已经上报，后面的防线你们根本撕不开。	Can't crush... vanguard coordinates sent. You'll never tear through the next line.
+他的记忆是残缺的，只记得命令。这些敌人也许和我们一样是受害者。	His memory's fractured—only orders left. These enemies might be victims too.
+城心方向有高频通讯脉冲，那座通讯塔还站着，信号正是从塔顶发出。	High-frequency comms pulsing from the city center—that relay tower's still standing.
+总部勉强解析了回波，塔上守军的能量签名居然是汽车人的制式。	HQ barely parsed the echo. Energy signatures on that tower read as... Autobot standard.
+确认了，塔下的守军全是我们的镜像复制体，动作一样，能量签名也一样。	Confirmed. Those defenders are mirror clones of us—same moves, same signatures.
+那就更得速战速决。看着另一张自己的脸开火，谁都不会好受。	Then make it quick. Nobody likes firing on their own face.
+镜像横炮在此！塔是主人的禁区，你们的进攻路线已被完全预判！	Mirror Sideswipe here! This tower is off-limits—every route you pick is already mapped!
+声纹核对完毕，你们是原型体。按照协议，原型体必须被抹除替换。	Voiceprint verified: originals. Per protocol, originals must be erased and replaced.
+他连大黄蜂的善良都复制不出半分，只剩一具会开火的空壳！	Couldn't copy a shred of Bumblebee's heart—just an empty shell that shoots.
+别犹豫，克劳莉娅压住左翼火力，阿尔茜带人撕开塔梯，动作要快。	No hesitating. Pin the left wing while Arcee breaches the tower stairs—move!
+逻辑悖论检测：原型体试图拯救复制体。判定结果，全部格式化。	Logic paradox detected: originals attempting to rescue copies. Verdict: format all.
+警车的逻辑没有错，错的是把他写成这样的那只手。打倒他，救他。	Prowl's logic isn't wrong—the hand that rewrote him is. Stop him and save him.
+臭虫们爬满了我的塔！让我看看，是哪个不要命的敢直视铁皮的双炮！	Bugs crawling all over my tower! Which fool dares stare down Ironhide's cannons?
+你不是铁皮！真正的铁皮每一炮都是为了守护同伴，你只会守塔！	You're not Ironhide! The real one fires to protect friends—not a tower!
+情感模块已被彻底移除，守塔即是我存在的全部意义。双管炮，装填。	Emotion module purged. Guarding this tower is my entire purpose. Twin cannons, loading.
+全体拉开散兵线！他复制了火力却丢了灵魂，我们就打他拿不稳的枪！	Spread out! He copied the firepower and lost the soul—break his grip!
+这座塔……真的守住了吗？有一瞬间，我好像想起了真正想守的东西。	This tower... did I truly hold it? For a second, I remembered what I really wanted to guard.
+塔顶的镜像阵列已经全部停摆。残余的复制体正在原地陆续失去动力。	Mirror array at the summit's offline. Remaining copies are powering down.
+通讯日志破译出来了：镜像的母版坐标，指向裂隙深处的原始猎场。	Comms log decoded: the mirror master template sits inside a primal hunting ground deep in the rift.
+母版信号仍在刷新，复制流水线没有停。下一站，导航信标就在猎场。	Template signal's still refreshing—the assembly line hasn't stopped. Next stop: the nav beacon.
+这座猎场的围栏是以巨无霸的囚笼工艺改建的，信标就锁在中央祭坛。	These fences were reworked from Maximal cages. The beacon's locked on the central altar.
+导航信标能标出金盘其余碎片的落点，它必须回到我们手里。	That beacon maps the remaining Golden Disk shards. We have to get it back.
+黄蜂勇士成为猎场守卫啦！嗡嗡嗡，今天的猎物居然自己送上门！	Wazzpinator is hunting-ground guard now! Bzzzt—today's prey walked right in!
+看台上坐满了幼虫，表演开始吧！你们的残骸会是它们最好的晚餐！	Stands are packed with grubs—showtime! Your wreckage makes dinner!
+看台承重柱在我的射程里。塌一座看台，虫群自然先顾着逃命。	Load-bearing pillars are in range. Drop a grandstand and the bugs scramble first.
+俺钢锁！又打了一遍！为什么一醒过来就在笼子里跟野兽打架！	Me Grimlock! Again! Why wake up inside a cage fighting beasts every time?
+钢锁又被操控了！他现在完全认不出我们，只能先将他打停再说。	Grimlock's under control again! He doesn't recognize us—stop him first!
+竟敢闯进我的祭坛？！我是巨狰狞，这座猎场里所有咆哮都归我管辖！	Trespassing on my altar?! I'm Tantrum—every roar in this arena belongs to me!
+他的狂性不是天生的。祭坛在给他持续灌入裂隙深处的黑暗能量。	His frenzy isn't natural. The altar's pumping dark energy from deep in the rift.
+黑暗让爪子更利，让咆哮更响！弱者才需要清醒，强者只需要狂怒！	Darkness sharpens claws and deepens roars! The weak need clarity—the strong need fury!
+那就让你看看清醒的拳头！切断了祭坛的能量管，他就只是一头困兽！	Then meet a clear-headed fist! Cut the altar's conduits and he's just a cornered beast!
+咆哮……终于停了。祭坛拿走了我的愤怒，也拿走了我全部的记忆。	The roar... finally stopped. That altar stole my rage—and every memory I had.
+俺钢锁终于清醒了！这一次没有人骗俺，俺是自己走出来的，说话算话！	Me Grimlock finally awake! Nobody tricked me this time—walked out myself!
+信标拿到了。扫描显示它最近一次解锁记录，来自声波的访问密钥。	Got the beacon. Last unlock log points straight to Soundwave's access key.
+声波的坐标刚刚激活，猎场地底正在生成一座高频声波的迷宫！	Soundwave's coordinates just went live—a sonic labyrinth is rising under the hunting ground!
+整座迷宫都是声波用高频陷阱编出来的，强攻等于往耳朵里灌炮弹。	Soundwave wove the whole maze out of high-frequency traps. Charging in eats shells straight to the audio sensors.
+交给我和录音机。隐形开路，反相声波抵消，一条通道一条通道拆。	Leave it to Mirage and me. Cloak ahead, reverse-phase cancel—dismantle it hallway by hallway.
+声闸已识别入侵者！迷宫全面上电，让他们在音墙里晕到报废！	Acoustic gates tripped! Full power to the maze—rattle them till they drop!
+回音阵已就位！你们射出的每一发炮弹，都会被加倍弹回自己身上！	Echo array online! Every shot you fire bounces back twice as hard!
+回音阵最怕相位对冲。幻影贴上去，我给你唱一个完美的反调。	Echo arrays hate phase cancellation. Move in close, Mirage—I'll sing the counter-tune.
+上一座信号塔的那笔账，今天由我在主控台前向你们当面清算。	We settle the signal-tower score right here at the main console.
+可惜这里没有塔给你爬。你的音板阵列，我已经摸清了三处死角。	Shame there's no tower to climb here. I've already mapped three blind spots in your array.
+录下来吧音板！今天这段旋律的名字，就叫汽车人的胜利进行曲！	Record this, Soundblaster! Today's track is called the Autobot Victory March!
+声波超群，汽车人低劣。你们拆掉的一百零七道音墙，数据已全部归档。	Soundwave superior, Autobots inferior. Data from the 107 walls you broke has been archived.
+声波！你替五面怪看守这片裂隙这么些年，到底换来了什么回报？	Soundwave! After all these years guarding this rift for the Quintessons, what did it buy you?
+协议内容无需披露。结论：忠诚回报为零。但我仍在此，因为协议未终结。	Protocol details withheld. Conclusion: loyalty return equals zero. I remain because protocol has not ended.
+连他自己都被协议算计了。录音机，别留手，打醒他比说服他更快。	Even he got played by protocol. Don't hold back, Blaster—waking him hits faster than arguing.
+主控台功率缓缓归零……备注：协议的另一方，从未打算兑现任何承诺。	Console power dropping to zero... Note: the other party never intended to honor any promise.
+他的记忆库我碰到了。五面怪的最终协议名单上，第一个就是声波自己。	I tapped his memory bank. First name on the Quintessons' final purge list? Soundwave himself.
+迷宫顶部裂开一道缝，锈红色的天光下有一支黑色的车队正在集结。	Roof of the maze just cracked open—a black convoy is forming under the rust-red sky.
+那是暗黑擎天柱的镜像军团！他们劫走了声波的档案，朝圣殿方向去了！	It's Nemesis Prime's mirror legion! They seized Soundwave's archives and headed for the sanctum!
+镜廊的另一头有我的能量签名，一种被涂成漆黑的、扭曲的版本。	My own energy signature waits at the end of the mirror hall—painted pitch-black and twisted.
+腐化镜像的火种都锁着枷锁，打碎枷锁他们就自由了，别下死手。	Every corrupted mirror has shackles on its spark. Break the shackles, don't strike to kill.
+主人教导说，正义是弱者的谎言！跳崖者只信胜利，不信什么自由！	Master taught us justice is a lie for the weak! Cliffjumper trusts victory—not freedom!
+诊断结论：你们的火种已经病得不轻。治疗方案，全部拆解回炉。	Diagnosis: your sparks are rotting. Prescription: full disassembly and smelting.
+连救护车都被改成了破坏者！枷锁在后颈第三节，瞄准那里打！	Even Ratchet's been turned into a wrecker! The shackle's on the third neck joint—aim there!
+刀刃不问对错，只问主人的命令。出刀吧，让我看看原型的成色。	A blade asks no moral questions—only the master's command. Draw, and show me the original's steel.
+他的刀法还是漂移的刀法，只是眼神空了。打碎枷锁，把他还给自己。	Still Drift's swordplay—just empty optics. Shatter the shackle and give him back to himself.
+欢迎你，擎天柱。我即是你亲手舍弃的一切：犹豫、怜悯，还有软弱。	Welcome, Optimus. I am everything you cast aside: hesitation, mercy, weakness.
+怜悯不是软弱！你由我的阴影铸成，却永远不懂阴影为何存在！	Mercy is not weakness! You were forged from my shadow, yet never understood why shadows exist!
+那就不必懂！五面怪给了我重生的使命，抹平一切混乱，只留秩序！	I have no need to understand! The Quintessons gave me purpose: erase chaos, leave only order!
+你颈后的枷锁和其他镜像一样。今天我不是来消灭你，是来斩断它。	You wear the same shackle behind your neck. Today I'm not here to destroy you—I'm here to sever it.
+枷锁碎了……黑暗退去。原来我一直替制造我的人，看守着他的恐惧。	The shackle broke... darkness retreats. I stood guard over my creator's fear all along.
+镜廊塌了一半，圣殿的轮廓在雾后显形。五面怪最怕的就在那扇门后。	Half the mirror hall collapsed, revealing the sanctum behind the mist. What the Quintessons fear most waits inside.
+脱枷的镜像们自发列队了，他们把圣殿的兵力布防图交了出来。	The freed mirrors are forming up on their own—they handed over the sanctum's deployment map.
+布防图确认：终局传送阵由惊破天亲自坐镇，狂飙与震荡波分守两翼！	Map confirmed: Galvatron commands the final portal array, flanked by Cyclonus and Shockwave!
+传送阵的震动传递到每一块装甲。撕开这道防线，圣殿就在眼前。	The portal's tremor rattles every plate. Tear through this line and the sanctum's right ahead.
+两代领袖同进同退。猩猩队长请战打头阵，把阵眼留给擎天柱。	Two Primes march as one. Primal takes point—leave the array core to Optimus.
+圣殿禁地，凡人止步！守门人在阵眼等着，你们的终点就在这里！	Forbidden sanctum—mortals halt! The gatekeeper awaits at the core. Your road ends here!
+你们能走到这里，概率仅有百分之三。接下来的概率，已趋近于零。	Probability of reaching this point was three percent. From here, it approaches zero.
+那剩下百分之九十七里，每一次都是我们掀了你的算式，震荡波！	And every time we lived in the other ninety-seven, we flipped your math upside down, Shockwave!
+主人重铸之后，忠诚是我仅剩的东西。想碰阵眼，先跨过我的剑。	Since my master's reforging, loyalty is all I have left. Step over my blade to touch the core.
+你效忠的早已不是霸天虎的理想，而是把他重铸成这样的那只手。	You no longer serve the Decepticon ideal—only the hand that twisted him into this.
+颤抖吧！威震天这个名字已在紫火里熔尽，我是神铸的惊破天！	Tremble! The name Megatron burned to ash in purple fire. I am Galvatron, divine-forged!
+被那道门拖走的是威震天，站在这里的却只是一具更疯狂的躯壳！	Megatron was dragged through that gate—what stands here is only a madder shell!
+疯狂？这是升华！五面怪许诺我收割者的权杖，你们不过是祭品！	Madness? Ascension! The Quintessons promised me the harvester's scepter. You are mere tribute!
+擎天柱，他的炮充能比威震天快三成，等他炮口抬升的间隙再进身！	Optimus—his cannon charges thirty percent faster than Megatron's. Close in as the barrel rises!
+权杖……不存在的，只是锁链。圣殿的门开了，而钥匙不是戒指，是我。	The scepter... never existed. Only chains. The sanctum opens—and I am the key.
+传送阵熄灭了。圣殿大门后传来的低语，说的居然是收割的开始。	The portal's gone quiet. Whispers behind the sanctum doors speak of the harvest beginning.
+门已开，幕未落。元祖的圣殿属于第一代锻造者，欢迎来到终局。	The door opens, yet the curtain hasn't fallen. The Prime's sanctum belongs to the First Forger. Welcome to the finale.
+全员整备！圣殿就在门后，最后的战场，等我们亲手把它画上句号！	All units ready! The sanctum waits beyond—time to write the final period ourselves!
+跨过元祖圣殿的门槛才明白，外殿两侧陈列的全是被收割文明的残骸。	Stepping inside makes it clear: these outer walls display the wrecks of harvested worlds.
+圣物能量把守卫们的熄灭火种重新点燃了，他们的眼睛全都在发光。	Relic energy rekindled the guardians' dead sparks—every single optic is lit!
+圣物在上，胆大的侵入者止步！守卫队的镰刀已经很多年没有开荤了！	By the relics, bold intruders halt! The guards' scythes haven't tasted oil in ages!
+又是你们这群公路上的垃圾！在圣物的加持下，我的每一根排气管都写满力量！	Road trash again! Blessed by the relics, every exhaust pipe of mine roars with power!
+汽车大师的残部也投靠了五面怪？看来飞虎队的车队彻底散架了！	Motormaster's remnants joined the Quintessons too? The Stunticons truly fell apart!
+圣物已经说过了，只要吞下你们的火种，幼虫们就能长出金属翅膀！	The relics promised: feast on your sparks and the grubs sprout steel wings!
+上次密林里结下的仇还没报，这次连幼虫巢带圣物祭坛一起端掉！	Still owe you for that jungle ambush—today we clear both the nest and the altar!
+何必挣扎呢？收割名单上早就写好了你们的名字，悲观一点，认命吧。	Why fight it? Your names are already on the harvest list. Be pessimistic and accept it.
+封锁又开始念他的那套丧气经了。伙计，这份名单今天就要作废咯！	Dead End's singing doom again. Sorry, pal—that list gets shredded today!
+被圣物强化的封锁不会再悲观了！现在我只负责乐观地消灭你们！	Empowered by the relics, no more gloom! Now I cheerfully wipe you out!
+圣物的光熄灭了……原来悲观的我才是对的，这里真不是什么好地方。	The relic's light died... guess pessimistic me was right. This really is a rotten place.
+外殿的圣物阵列停转了。可内层的引擎轰鸣越来越响，那是寻觅者的编队。	Outer relic array stopped spinning. Deeper inside, engines roar—it's a Seeker wing.
+卫星看到大批锥头机升空了，整个圣殿上空正在被编织成一张火网！	Satellites spotted a wave of Coneheads launching—they're weaving a flak net overhead!
+寻觅者把整片圣殿上空锁成了死区，每一道气流里都埋着锥头机的伏击。	Seekers locked the whole sanctum sky into a kill zone—Coneheads lurk in every draft.
+高空风这么乱，他们的编队却整齐得像机器。真正的指挥在最上面那一层。	Wild crosswinds, yet their wing flies like clockwork. Their true lead sits at the top.
+喷气机编队先把你们全都撞散！统帅说了，撞下来的每块碎片都算军功！	Ramjets ram you apart first! Commander says every shard dropped earns commendation!
+猜猜看这回我从哪个方向出现？瞬移加音爆，这才是恶作剧的艺术！	Guess which way I blink in this time! Warp plus sonic boom—pure prank artistry!
+他的瞬移之间有冷却的间隙，贴着降落点的残影出刀，一击就足够了。	His warps have a cooldown window—slash through his afterimage. One strike is enough.
+圣殿的命令来自空中的那位新统帅。作为军人，惊天雷只负责封锁天空。	Sanctum orders come from the new commander upstairs. As a soldier, Thundercracker holds the sky.
+他上次在高空也说过同样的话，这次把答案换一换，问一问他的良心。	Same answer he gave last time. Change the script—ask his conscience instead.
+五面怪许诺了我寻觅者统帅之位。滑流的编队，从不放走任何猎物。	The Quintessons promised me command of the Seekers. Slipstream's wing never drops prey.
+你也不过是他们豢养的又一把刀而已！工具是没有资格谈论猎物的！	You're just another blade in their rack! Tools don't get to talk about prey!
+那就用战斗来证明谁才是猎物！全编队听令，无死角齐射，覆盖空域！	Then prove in battle who the prey is! Full wing—no blind spots, open fire!
+我的编队全灭了……记住这句话，圣殿深处有一场试炼，只认可真正的领袖。	My wing's gone... remember this: deep in the sanctum waits a trial that answers only true leaders.
+高空防线撕开了。圣殿本体泛起金色的光，那应该就是她说的试炼。	Air defenses torn open. Golden light glows from the sanctum—that must be the trial.
+读数显示那里面没有敌人能量，只有一个个熟悉又陌生的友军信号。	Readings show zero hostile signatures inside—only familiar, yet strange, ally echoes.
+圣殿把我们记忆里的战友做成了幻象。领导模块的试炼要跟假的伙伴交手。	The sanctum forged illusions from our memories. The Matrix trial demands we fight false friends.
+幻影的幻象奉命试炼来客！请你们记住，我们只是镜像，出手不必留情！	Mirage's phantom greets you! Remember—we're only reflections. Don't hold back!
+推理试炼现在开始：面对与我方完全相同的战术，你们有几分胜算？	Deduction trial begins: facing your exact tactics, what are your odds?
+跟自己的军师面对面交手最难受，打赢他，才能证明我们比昨天更强。	Worst fight is against your own strategist—beat him to prove we're stronger than yesterday.
+探长的幻象申请做你们的对手！圣殿说了，诚实的人也要能挨得住拳头。	Phantom Hound volunteering as target! Sanctum says honest bots take punches too.
+连探长的口头禅都复刻了！那就用他自己教的近身缠斗，请他吃满全套！	Even copied Hound's catchphrases! Give him the full close-quarters routine he taught us!
+通天晓的幻象镇守在最后一道关口，领导模块只认可配得上它的人。	Ultra Magnus's phantom holds the last gate. The Matrix recognizes only the worthy.
+补天士的幻象在此！前任领袖认可新的领袖，但拳头必须先于名字！	Rodimus Prime's phantom stands here! Past leaders honor the next—fists speak before names!
+那就让幻象们看看，两代领袖再加一位巨无霸队长，拳头够不够分量！	Let's show these phantoms what two Primes and a Maximal bring to the table!
+试炼通过。领导模块的光已为你们点亮，去内殿，别理会墙里的低语。	Trial passed. The Matrix lights your path. Enter the inner sanctum—ignore the whispers in the walls.
+墙缝里有细细碎碎的声音，像是很多被拆掉火种的机器在同时呻吟。	Tiny scratching voices leak between the stones—like shattered sparks groaning at once.
+前庭的幻象光幕已经全部熄灭，内殿的大门正在向你们缓缓打开。	The illusion screens have dimmed. The inner sanctum doors swing open slowly.
+内殿的墙壁里全是低语，我拆开一块墙板，里面竟然封着一颗还在闪的火种。	These walls are whispering. I pried a panel loose—there's a live spark sealed inside!
+五面怪把拖进来的战俘都封进了墙里。这座内殿本身就是一座活着的监狱。	The Quintessons bricked captives straight into the stonework. This sanctum is a living prison.
+墙在说话了！亡灵们的意志醒了，把他们的低语听成最后一次警告！	The walls speak! The spirits awaken—take their whispers as your final warning!
+钢铁之神的刀冢里没有俘虏。雷震奉命把你们也钉进这面会呼吸的墙。	No prisoners lie in the Iron God's tomb. Bludgeon seals you into this breathing wall too.
+他的刀法里混着亡灵的步频，只要打塌他脚下的墙板，节奏就断了。	His footwork rides the spirits' cadence—shatter the slab beneath him to break his rhythm.
+主人已经不需要情报官了。这面墙给我留了个位置，我提前住进来了。	The master has no more need for a comms officer. The wall saved me a spot—I moved in early.
+音板老哥你怎么这就投降了？这面墙收留的从来不是住客，全是柴火啊！	Why give up, Soundblaster? That wall doesn't house guests—it burns firewood!
+墙在呼唤……王座的钥匙……你们看见了吗，这面墙里封着的全是我的士兵……	The wall calls... the throne's key... look, Optimus—all my soldiers are sealed inside...
+威震天！他们把你的残躯做成了傀儡！坚持住，我们这就斩断那些管子！	Megatron! They wired your shell into a puppet! Hang on—we'll sever the cables!
+亡灵尊苏醒！这具傀儡连同你们的火种，都将充入第一炉收割燃料！	Necrotronus awakens! This puppet and your sparks fuel the first harvest furnace!
+收割之炉熄了……主人啊，下一炉的柴火，你们要自己想办法去准备了……	Harvest furnace snuffed... master, find your own firewood for the next batch...
+管子断了……我清醒了片刻。都听着，擎天柱，那王座还没等到它真正的主人。	Conduits cut... clarity returns for a moment. Listen, Optimus—that throne hasn't found its true master.
+墙里的呻吟停了，被封的火种一颗颗飘出来。王座的方向亮起了紫光。	The groaning stopped. Sealed sparks drift free—and purple light flares near the throne.
+王座前只剩最后一道屏障。碾碎器的旋翼声里，我听见了震荡波的引擎。	One final barrier before the throne. Inside Grindor's rotors, I hear Shockwave's engine.
+计数器显示元祖苏醒只剩最后的倒计时！必须在归零前拆掉这道屏障！	Countdown shows mere moments before the Prime awakens! Break this barrier before zero!
+最后屏障的卫士已经上膛！跨过这道线的人，会被磨成王座的铺路石！	Guards of the final barrier are locked and loaded! Cross this line and become paving stone!
+倒计时还剩七百二十秒。你们突破此处的最优解仍不存在，逻辑如此。	Seven hundred twenty seconds remain. Optimal solution for breaching here still does not exist.
+又来这套！上次是百分之三，再上次是矿坑！他的逻辑总是输给拳头！	Again! Three percent last time, the mines before that—his logic always loses to fists!
+惊破天在此再战一场！紫火重铸的躯壳可以碎，王座的倒计时绝不能停！	Galvatron fights once more! A purple-forged shell may crack—the throne's countdown never stops!
+威震天还在你躯壳的深处！惊破天，想想紫火重铸之前你到底是谁！	Megatron's still buried inside you! Remember who you were before the purple fire!
+最后屏障由我收尾。统帅快苏醒了，我的旋翼会替他清点所有祭品。	I close out the final barrier. The master wakes soon—my rotors count the tribute.
+碾碎器的旋翼就是他的盾！贴地飞，钻进他的下洗流，那里是他的盲区！	Grindor's rotors act as his shield! Fly low into his downwash—that's his blind spot!
+混沌双翼，输出全功率！把这片天和这群虫子，一起卷进王座的引力里！	Wings of Chaos, full output! Drag this sky and these bugs into the throne's gravity!
+屏障破了……倒计时也已经归零了。元祖的苏醒程序，此刻谁也拦不住了……	Barrier shattered... countdown hit zero. Nobody stops the awakening sequence now...
+倒计时……终于归零了……擎天柱啊，替我看好赛博坦，我自己的账就由我自己去结……	Zero at last... Optimus, watch over Cybertron. I settle my own ledger.
+王座后的黑雾散开了！一个燃烧的身影正在站起来，能量读数超出仪表上限！	Black fog behind the throne clears! A burning silhouette rises—readings off the charts!
+王座上的身影站起来了。所有裂隙的门、所有镜像与亡灵，都源于他的火种。	The figure on the throne stands. Every rift, mirror, and ghost began in his spark.
+巨无霸的传说里他叫震天尊，堕落的元祖。今天，传说要在我们手里收尾。	Maximal legend calls him Megatronus—the Fallen Prime. Today we finish the legend.
+狂飙最后一次出剑！不为五面怪，只为我心中真正认定的主人复仇！	Cyclonus draws his blade one last time—not for Quintessons, for the master I chose!
+吾神震天尊的加冕之路由钢铁铺成。雷震愿为最后一块垫脚的铁砧。	My lord's coronation road is paved in steel. Bludgeon gladly serves as the last anvil.
+又是你这块不开窍的老铁！行，今天就成全你，把你炼成最亮的铁砧！	Still the same stubborn scrap! Fine—today we forge you into the brightest anvil alive!
+录音机。最终协议的全文在我这。他的火种核心在左胸第二层装甲之下。	Blaster. Full text of the final protocol, transmitted. His spark core sits beneath the second left chest plate.
+兄弟啊，你终于想通了！全体都听清声波的情报，目标他的火种核心！	Brother, you finally woke up! Everyone lock onto Soundwave's intel—target his spark core!
+晚辈们吵够了吗？震天尊的怒火自宇宙诞生之初燃烧，你们的抵抗只是余烬。	Done chattering, descendants? Megatronus's fury burned before the stars—you are mere embers.
+余烬也能燎原！两代领袖、汽车人与巨无霸，今天一起为所有宇宙而战！	Even embers ignite prairies! Two Primes, Autobots, and Maximals—for every universe!
+收割……失败了？不，多元熔炉的裂隙仍在敞开。等着吧，火种不会永远明亮……	Harvest... failed? No—the crucible rift stays open. Wait well; sparks never shine forever...
+他的火种沉回裂隙深处了。裂隙没有闭合，但圣殿的锁链已经全部崩断。	His spark sinks back into the rift. The gate stays ajar, yet the sanctum's chains are broken.
+所有被收割的火种都自由了。汽车人与巨无霸的联军，守住了全部的宇宙。	Every harvested spark is free. Autobots and Maximals held the entire cosmos.
+终端检测到大量新的爬塔入口与自由探索航路已经解锁！指挥官，尽情出发吧！	Terminals show new tower portals and free-roam lanes unlocked! Roll out, Commander!
+奇怪，这里的街道分明是赛博坦沦陷前的旧城区……	Weird—these streets look just like Cybertron's old quarter before the fall...
+为什么当初没守住这里？这就是你们逃避不了的记忆！	Why couldn't we hold it? That's the memory you can never outrun!
+我绝不会再让人划伤同伴的装甲，哪怕拼上一切！	I won't let anyone scratch an ally's plating again—whatever it costs!
+别急老兄，那是时空辐射制造出来的执念幻影。	Easy, pal—those are obsession echoes spun by dimensional radiation.
+震天尊在用我们的记忆消耗火种意志，大家保持清醒！	Megatronus is draining our wills with memory. Stay sharp!
+直面过去，才能真正跨过去。先突破前廊！	Face the past to step beyond it. Clear the outer gallery!
+若连过去的失败都赢不了，又凭什么面对元祖！	If you can't beat past failures, how dare you face a Prime?
+我们从未忘记伤痛，但也正因如此才绝不再退缩！	We never forget the scars—that's why we never retreat!
+……原来如此，你们已经准备好了。	...So be it. You are ready.
+前方回廊显现出我曾指挥失误的那场防线残影。	Ahead lies the phantom echo of the line I lost to a bad call.
+计算显示：只要放弃掩护侧翼，整体存活率能提升百分之十二。	Calculation: abandoning the flank raises total survival by twelve percent.
+那不是我真正的选择！放弃同伴永远不算胜利！	That was never my real choice! Leaving allies behind is never victory!
+过去的迟疑让战友付出代价，你还不悔悟吗？	Past hesitation cost comrades dearly—still unrepentant?
+振作起来，这是辐射放大的自责幻象！	Snap out of it—that's guilt amplified by radiation!
+弹药快见底了，这里真的守得住吗？	Ammo's running dry... can we really hold this line?
+只要兄弟们站在一起，没有守不住的阵地！	Long as brothers stand together, no line breaks!
+感情只会拖累最优解，交出指挥权吧！	Emotion only drags down the optimal solution. Relinquish command!
+正因为珍视每一个人，我才会找到你算不到的胜算！	Caring for every single one of them is how I find odds you can't compute!
+……或许，信念本身就是最关键的变量。	...Perhaps faith itself is the critical variable.
+前面传来急救警报……那是战火中最惨烈的一间野战医护舱。	Emergency alarms ahead... the grimest field medbay of the war.
+能源又不够了……我到底该先救哪一个？为什么永远救不完！	Energon's short again... who do I save first? Why does it never end?
+别再苛责自己了，我们只是战士与医生，不是神明！	Stop tearing yourself apart—we're soldiers and medics, not gods!
+备用导管已经撑不住了，防线正在崩解！	Backup conduits are failing—the line is buckling!
+集中破除辐射发生器，让幻影消散！	Focus fire on the radiation emitter—shatter the illusion!
+要是当初的修复矩阵再完善一点就好了……	If only my repair matrix had been ready sooner...
+嘿，老伙计，别沉溺在遗憾里，活着的人还等着咱们呢！	Hey old pal, quit drowning in regret—the living still need us!
+留下来修补这些永远修不好的伤痛吧！	Stay here and mend wounds that can never heal!
+我们要带着希望继续往前走，而不是困在过去！	We walk forward with hope—not trapped in yesterday!
+呼……谢了，各位。前方的长桥回响着战时的失联警报。	Whew... thanks, team. Ahead, the long bridge echoes with lost-comms alarms.
+急救廊散开了，接下来是通天晓承担重压的记忆残章。	The medbay cleared. Next is the memory of the burden Ultra Magnus carried.
+我只是个士兵……当重担落在我肩上时，我怕自己扛不住。	I'm just a soldier... when that weight hit my shoulders, I feared I'd break.
+但你从未放下过盾牌，这就是你值得信赖的原因！	Yet you never dropped your shield—that's why we trust you!
+增援呢？再不来我们就撑不住了！	Where are reinforcements?! We can't hold much longer!
+我们来了！别再困在过去的电波里了！	We're here! Stop living inside yesterday's static!
+信号全断了，谁还能听见我？	All comms dead... can anyone still hear me?
+用反相脉冲撕开噪音，通天晓就在桥头！	Tear the static with reverse-phase pulse—Magnus is at the bridgehead!
+若无法承受绝望，就别想踏进元祖的核心！	If you can't bear despair, stay out of the Prime's core!
+就算肩负千钧，汽车人也绝不独自倒下！	Even under a thousand tons, an Autobot never falls alone!
+很好……这份担当，足够托付未来了。	Good... that resolve is worthy of the future.
+长桥已通。前方大殿中，是领导模块最炽热的试炼。	Bridge cleared. Ahead in the great hall waits the Matrix's hottest trial.
+我永远比不上擎天柱……这束火焰真的该由我来接吗？	I'll never measure up to Optimus... should this flame really pass to me?
+不必成为别人，只要成为最勇敢的自己就够了！	Don't try to be someone else—just be the bravest you!
+未来如此沉重，你们真能飞越这场风暴？	The future weighs so much—can you really fly through this storm?
+只要并肩同行，再高的风暴也能穿透！	Together, no storm stands tall enough to block us!
+打碎最后的迷茫，暗天陨就潜伏在记忆回廊的最深处！	Shatter the last doubt—Nemesis Prime lurks deep in the Memory Gallery!
+明白，全军加速推进！	Understood—all squads accelerate!
+证明给我看，这份希望真的值得继续燃烧！	Prove to me this hope still deserves to burn!
+看着吧——这就是新一代领袖的答案！	Watch closely—this is the next generation's answer!
+谢谢……我不会再怀疑自己了。	Thank you... I won't doubt myself again.
+回廊尽头的大门敞开了，最后的阴影是擎天柱的黑暗复制体——暗天陨。	The gallery doors stand wide. The final shadow is Optimus's dark twin—Nemesis Prime.
+我就是你压抑在火种最深处的愤怒与冷酷，擎天柱！	I am every ounce of rage and ruthlessness you locked deep inside your spark, Optimus!
+即便黑暗源于自身，我也会亲手将它驱散！	Even darkness born of myself—I dispel it with my own hands!
+绝望才是最锋利的武器！	Despair is the sharpest weapon!
+呸，我们老兵靠的从来都是不肯倒下的脊梁！	Bah! Veterans run on spines that refuse to break!
+第二枚圣物信标就在暗影王座后方！顶住这波反扑！	The second Relic beacon sits behind the Shadow Throne! Hold this counterattack!
+空中火力全开，掩护主力突击！	Full air support—cover the main push!
+接纳你的黑暗面吧！否则便在这里化为灰烬！	Embrace your dark side—or turn to ash here!
+光明因选择而存在——我永远站在自由这一边！	Light exists because we choose it—and I choose freedom every time!
+荒谬……信念竟然真的斩断了辐射凝成的阴影……	Absurd... faith truly severed a shadow forged from radiation...
+记忆回廊消散了！但逃逸的金盘残片正引爆原始林地的兽潮！	Memory Gallery faded! Escaping disk shards just triggered a beast surge in the jungle!
+嗡嗡嗡！为什么每次被炸飞的都是黄蜂勇士！	Bzzzt! Why is it always Wazzpinator who gets blown up?!
+快去帮犀牛和队长，金盘又开始腐蚀原始兽了！	Hurry, help Rhinox and Boss Monkey—the disk's corrupting Predacons again!
+别误会，我只是来趁乱捡便宜的！	Don't get me wrong—I'm just here to loot the chaos!
+先拿下这些烦人的飞虫！	Take out the annoying bugs first!
+金盘辐射正在林地深处汇聚，绝不能让巨蝎完成仪式。	Disk radiation gathers deep in the woods—Scorponok cannot finish that ritual.
+保持冷静，速战速决！	Stay calm and finish fast!
+黄蜂勇士今天一定要赢一次！嗡嗡！	Wazzpinator wins once today! Bzzzt!
+抱歉老兄，你还是先冷静一下吧！	Sorry, pal—cool off for a second!
+啊……又散架了……	Ow... blown apart again...
+密林外围清空，但前方毒液猎场的读数极度危险。	Jungle perimeter cleared, yet venom-ground readings spike off the scale.
+毒刺已上膛，让这些金属罐头尝尝我的狠辣！	Stinger's primed—let these tin cans taste my sting!
+注意躲避远程毒弹，别让中毒叠起来！	Dodge the ranged venom—don't let Poison stack!
+荣耀不允许我退缩——拔刃吧！	Honor forbids retreat—draw your blade!
+恐龙勇士被控制了，先制伏他再净化！	Dinobot's controlled—subdue him first, cleanse second!
+解毒脉冲准备好了，就等你们放倒巨蝎！	Antidote pulse is armed—just drop Scorponok!
+保持距离节奏，不要急着硬换血！	Keep spacing—don't trade health recklessly!
+威震天大人会赏赐我拿下你们的人头！	Megatron will reward me nicely for your heads!
+野兽战争的恩怨，由我们亲自了结！	We settle Beast Wars grudges ourselves!
+可恶……毒囊破了……	Curse it... venom sac ruptured...
+清醒过来了……不好，机器恐龙之王正在前方暴走！	Mind's clear again... wait, the Dinobot king is rampaging up ahead!
+吼！钢锁是国王！谁敢挡路统统踩扁！	Roar! Grimlock is king! Smash anyone in the way!
+糟糕，紫光让这家伙的火种彻底沸腾了！	Bad news—that purple glow boiled his spark over!
+滚开！别打扰石窟共鸣！	Get out! Don't interrupt the cavern resonance!
+犀牛皮糙肉厚，抓他收招空隙打破甲！	Rhinox's plating is thick—punish his recovery with Armor Break!
+别伤害钢锁，打断他身上的辐射增幅器就行！	Don't hurt Grimlock—just break the radiation amp on his back!
+交给我们！	On it!
+钢锁要撕碎一切！	Grimlock tear everything apart!
+冷静下来吧老友，让我们带你回家！	Easy, old friend—let's bring you home!
+唔……头不疼了……钢锁好像闯祸了……	Ugh... headache gone... did Grimlock break stuff?
+钢锁恢复理智了！但狂牛野牛正带着霸天虎重装冲过来！	Grimlock's back—now Tantrum's charging in with heavy Decepticons!
+吼！！踩碎一切挡路的废铁！！	Raaagh! Trample every scrap of metal in the road!
+稳住阵线，千万别在他不可阻挡时硬拼！	Hold the line—never trade into his Unstoppable!
+谁能拦住我们的钢铁洪流？	Who can stop our tide of steel?
+躲开正面，侧面斩断他们的冲势！	Sidestep the front—cut their charge from the flanks!
+碎骨魔要拆掉你们所有人！	Bonecrusher tears you all apart!
+来吧大块头，看谁先散架！	Bring it, big guy—let's see who cracks first!
+愤怒让我无敌！！谁敢靠近？！	Rage makes me invincible! Who dares step closer?!
+用冷静与配合化解他的狂暴！	Break his frenzy with calm teamwork!
+吼……头好晕……	Urgh... head's spinning...
+不好！金盘核心能量涌进了圣坛——猩猩队长失控了！	No! Golden Disk energy flooded the shrine—Primal's losing control!
+金盘……力量在撕裂我的理智……快阻止我！	The disk... tearing my mind apart... stop me!
+坚持住兄弟！我们马上粉碎辐射核心！	Hold on, brother—we're smashing the radiation core now!
+趁他失控，把这些汽车人全撕碎！	Strike while he's broken—shred those Autobots!
+别挡路，我们要救队长！	Move aside—we're saving our captain!
+干扰频率快压住了，再攻破前面两道石阵！	Almost got the jamming frequency pinned—break two more stone rings!
+钢锁来开路！	Grimlock clears the road!
+最大化……！别让我伤害你们！！	Maximize...! Don't let me hurt you!
+现在就唤醒你，跨时代的盟友！	Waking you up right now, ally from across time!
+呼……多谢了，擎天柱。幕后黑手就在前面的废铁王座上！	Whew... thanks, Optimus. The mastermind waits atop the scrap throne ahead!
+电影版威震天吸收了全部残余辐射，正朝我们走来。	Movie Megatron absorbed every ounce of leftover radiation—he's coming straight at us.
+吸收了狂暴辐射后，我就是不可阻挡的暴君！	Drunk on feral radiation, I am an unstoppable tyrant!
+你的野心早已把你拖入深渊，威震天！	Your ambition dragged you into this abyss long ago, Megatron!
+别想靠近主人半步！	Stay away from the master!
+看好了，这次轮到我们把你们轰成渣！	Watch closely—our turn to blast you to slag!
+兽潮已被压制，集中全部火力突破铁王座！	Beast tide suppressed—focus every gun on the Iron Throne!
+冲啊！	Charge!
+今天，只有一个人能走出这座山谷——那就是我！	Only one walks out of this canyon today—and it's me!
+为了地球与赛博坦，绝不退让！	For Earth and Cybertron—no retreat!
+不可能……等等，五面怪启动了最终清洗协议！	Impossible... wait—the Quintessons triggered the final purge protocol!
+第三枚信标到手！但五面怪的饿鲨骸骨舰正逼近防线！	Third beacon secured! The Quintesson Sharkticon bone ship closes in!
+清洗开始。早点结束对大家都好。	The purge begins. Ending fast saves everyone trouble.
+五面怪抛弃了伪装，整片城区都在沦陷！	The Quintessons dropped the disguise—the whole quarter's falling!
+黑吃黑最有趣了，把你们的情报交出来吧！	Double-crosses are the best—hand over your intel!
+想碰我？先分清哪个是真的再说！	Wanna touch me? Figure out which one's real first!
+强酸雨淋下来的时候可别哭鼻子！	Don't cry when the acid rain hits!
+快破闸门，别在街区里耗时间！	Breach the gate fast—don't stall in the streets!
+反抗毫无意义，一切终将归零。	Resistance is pointless—everything resets to zero.
+只要希望还在，我们就绝不归零！	Long as hope lives, we never reset to zero!
+随便吧……海上的骸骨舰马上碾过来。	Whatever... the bone ship's rolling right over you.
+海面浮起了一艘巨舰，甲板上全是升级版饿鲨军团。	Massive warship surfacing offshore—deck packed with upgraded Sharkticons!
+强化完成！你们的每一个增益，都将成为我的利齿！	Upgrades complete! Every Buff you cast becomes my fangs!
+上次没把你砸扁，这次不会放过你！	Missed crushing you last time—not missing today!
+和平、暴政、还有开饭时间到！	Peace, tyranny—and dinnertime!
+躲开它的远程炮弹，贴身压制！	Dodge its ranged shells and pressure up close!
+别轻敌，我们的护甲会越打越硬！	Don't get cocky—our armor hardens every hit!
+切换物理与能量攻击节奏，别让它叠满抗性！	Alternate Physical and Energy hits so it can't cap Resistance!
+全体饿鲨，为了新昆塔莎——吞噬他们！	All Sharkticons—for New Quintessa, devour them!
+终结五面怪的狂暴军团！	End the Quintessons' berserk legion!
+母舰……沉没……	Flagship... sinking...
+骸骨舰报废了，但前方星域突然陷入死寂——是声波和震荡波。	Bone ship scrapped, yet dead silence drops ahead—Soundwave and Shockwave.
+经过两百次战斗采集，我已推演出战胜你们的唯一公式。	After two hundred battles sampled, I derived the lone formula to defeat you.
+科学可不是用来算计同胞的，震荡波！	Science isn't meant to scheme against our own, Shockwave!
+信号已完全劫持，听听你们绝望的心跳吧。	Signal completely hijacked—listen to your desperate heartbeats.
+休想！反相声波全开，破掉他们的静默罩！	Not a chance! Reverse-phase full blast—shatter their silence field!
+冷静……震荡波的核心一旦失衡，便是协议漏洞。	Easy... once Shockwave's core destabilizes, protocol opens a flaw.
+声波在暗中提示我们，集中火力击破主炉！	Soundwave's quietly feeding us a clue—focus fire on the main reactor!
+情感是瑕疵，逻辑是永恒。接受终极演算吧！	Emotion is flaw; logic is eternal. Accept final computation!
+你永远算不到牺牲与信任的力量！	You can never calculate sacrifice and trust!
+演算误差……超出阈值……	Calculation error... exceeding threshold...
+静默罩散去，头顶已被滑流与寻觅者终曲编队占满了！	Silence field cleared—Slipstream's final Seeker wing fills the sky!
+这次我绝不会再犯错！寻觅者，全军压制！	No more mistakes this time! Seekers, suppress them all!
+那就彻底决出谁才是天空的主人！	Then settle once and for all who rules the sky!
+音爆墙已成形，飞不过来的！	Sonic wall formed—nobody flies through!
+突破云层，把天空还给自由！	Break the clouds—give the sky back to freedom!
+别盯着正面看，背后小心咯！	Quit staring forward—watch your back!
+保持规避节奏，趁散热间隙推进！	Keep your Evade rhythm—push during cooling gaps!
+整片苍穹都将见证我的胜利！	The entire sky bears witness to my victory!
+来吧滑流！	Bring it, Slipstream!
+……你们赢了。前面就是亡灵尊的骸骨圣棺。	...You win. Ahead lies Necrotronus's bone sarcophagus.
+高空清空，亡灵尊的暗紫火种正在前方翻涌！	Skies clear—Necrotronus's dark-purple spark churns ahead!
+听见了吗？百万火种在圣棺里呼唤着终结……	Hear them? A million sparks inside the sarcophagus call for the end...
+我们不会让任何逝去的战士继续沦为你的傀儡！	We won't leave a single fallen warrior as your puppet!
+金属狂风的剑锋，今日便为亡灵献祭！	Metallikato's edge serves the dead today!
+你的邪术，正被真正的剑道所克制。	Your dark art bows before true swordsmanship.
+只要圣棺不毁，霸天虎的荣耀便永存！	Long as the sarcophagus stands, Decepticon glory endures!
+集中火力劈开圣棺锁链！	Focus fire—cleave the sarcophagus chains!
+死亡才是永恒的宁静。安息吧！	Death is eternal peace. Rest!
+火种的光芒，绝不会在黑暗中屈服！	A spark's light never bows to darkness!
+圣棺……碎裂了……愿亡魂归于自由……	Sarcophagus... shattered... may the fallen go free...
+亡灵潮消退了！前面只剩紫火堡垒中的惊破天！	Undead tide recedes! Only Galvatron remains inside the Purple Fire Citadel!
+紫火已燃尽理智！今日无人能活着离开堡垒！	Purple fire burned sanity to ash! Nobody leaves this citadel alive!
+你的疯狂到此为止，惊破天！	Your madness ends here, Galvatron!
+誓死效忠惊破天大人！	Undying loyalty to Lord Galvatron!
+别让他积满能量释放全屏炮击！	Don't let him fill Power for a full-screen barrage!
+紫火增幅已达临界，胜算倒向我方。	Purple-fire amplification critical—odds favor us.
+干扰音域已破，全队集火堡垒核心！	Jamming zone broken—focus fire on the citadel core!
+臣服于紫火，或者化为尘埃！	Kneel to the purple fire, or turn to dust!
+这一次，我不会再犹豫了！	This time, I will not hesitate!
+可恶……震天尊……你自己收场吧……	Curse you... Megatronus... finish it yourself...
+全部圣物信标集齐！奇点核心的大门正缓缓向我们敞开！	All Relic beacons collected! The Singularity core gates slowly open!
+想要挑战完全体震天尊，先突破我的铁甲防线！	To face full-power Megatronus, break my iron line first!
+请赐教，盟友！我们会证明自己的觉悟！	Test us well, ally—we'll prove our resolve!
+战术与耐心是终局决战的关键，来吧！	Tactics and patience win the final battle—let's go!
+好啊，那就真刀真枪过两招！	Alright, let's spar with real steel!
+顺便帮我测试下新护盾的极限承压！	Mind helping stress-test my new shield too?
+收到！我们已准备好迎接最终考验！	Copy! Ready for the final test!
+稳住呼吸，让我看看你们的极限！	Steady your breathing—show me your limit!
+全力以赴！	Give it everything!
+很好！你们完全配得上站在奇点核心之前。	Well done! You've earned your place before the Singularity core.
+下一重试炼在高光圣殿——补天士正等着我们。	Next trial awaits in the High Sanctum—Rodimus Prime is waiting.
+别光靠蛮力，领导模块需要勇气与冷静！	Brute force isn't enough—the Matrix asks courage and calm!
+那就看谁的能量节奏更精准吧！	Then let's see whose Power rhythm runs sharper!
+未来的敌人可是堕落元祖，别留一丝破绽！	The Fallen Prime awaits—leave zero openings!
+有你们并肩，我们无所畏惧。	With all of you beside us, we fear nothing.
+闪避反击要干脆，再来一次！	Keep Dodges and counters crisp—again!
+领教了！	Honored!
+燃起全部火焰，接下这一战吧！	Light every flame—face this trial!
+来吧，年轻的领袖！	Come on, young Prime!
+漂亮！下一关便是苍穹与兽魂的联手考验。	Clean work! Next is the joint trial of Sky and Beast!
+准备好了吗？我和擎天圣在圣坛风道等你们！	Ready? Primal and I wait in the shrine's wind tunnel!
+空地协同是活下来的钥匙，让我们检验你们的配合！	Air-ground synergy keeps you alive—show us your teamwork!
+全力上吧，别留后手！	No holding back!
+读懂风的轨迹，才算学会了战斗的韵律。	Read the wind's path to learn the rhythm of combat.
+明白，全队节奏已同步！	Copy—whole squad synced!
+钢锁只管打痛快，打赢就能去打坏蛋老大！	Grimlock just hits hard—win and go smash the big bad!
+说得好，大家加把劲！	Well said—keep pushing!
+突破我的苍穹防线，去结束这场战争吧！	Break through my sky line and end this war!
+多谢各位的试炼！	Thanks for the trial, everyone!
+出色！往后便是真正毫无留情的死敌了。	Splendid! Beyond here wait foes without mercy.
+奇点前廊警报拉响——两位威震天已并肩拦在门前！	Singularity gallery alarm—two Megatrons stand side-by-side at the door!
+奇点之火点燃了我的融合炮！今天你们休想再向前一步！	Singularity fire ignites my Fusion Cannon! Not one step further!
+让这些汽车人见识真正的暴君威严！	Show these Autobots true tyrant majesty!
+即便胜算渺茫，我仍选择执行元祖指令。	Slim odds or not, I execute the Prime's directive.
+那就看谁的坚持更硬气吧！	Let's see whose resolve cuts harder!
+双星共鸣已达峰值，务必压制融合炮节奏。	Twin-star resonance peaked—suppress the Fusion Cannon rhythm.
+无论哪个宇宙的威震天，都拦不住黎明！	No Megatron from any universe blocks the dawn!
+臣服于我，或者化为尘埃！	Kneel to me, or turn to dust!
+来吧老宿敌，做个彻底了断！	Come, old rival—end this once and for all!
+咳……震天尊就在门后……祝你们好运。	Gah... Megatronus waits beyond... good luck.
+双星暴君落败！只剩震天尊最后的两大护法了！	Twin tyrants down! Only Megatronus's final two guardians remain!
+最后的护门之战。用你们的火种，点燃元祖的真身吧！	The final gate battle. Fuel the Prime's true form with your sparks!
+没人能带着希望穿过这扇门。	Nobody carries hope through this door.
+紫火烧穿一切！滚开！	Purple fire burns all! Get out!
+顶住这波爆发，核心之门就在眼前！	Weather this burst—the core door is right ahead!
+寻觅者奉命封锁最后一段绝壁！	Seekers lock down the final cliffside!
+全员集中精神，绝不放缓脚步！	Stay focused—never slow the pace!
+跨越这一关，直面自创世燃烧至今的堕落元祖吧！	Cross this line and face the Fallen Prime burning since creation!
+我们准备好了！汽车人，全军突击！	We are ready! Autobots—full assault!
+门开了……去面对你们的宿命吧。	The door opens... go meet your destiny.
+奇点核心全开！能量读数破表——完全体震天尊就在王座之上！	Singularity core wide open! Readings off the charts—full-power Megatronus sits upon the throne!
+蝼蚁们竟然一路杀穿了诸界。很好，我赐予你们面对真身的荣耀！	Insects clawed all the way across worlds. Good—I grant you the honor of facing my true form!
+两代领袖、全宇宙联军——今日必将终结你的燃烧暴政！	Two Primes, one united cosmos—today ends your burning tyranny!
+能在终局之战前护驾，紫火无憾！	Proud to guard the throne before the end—no regrets!
+绝不能让护法拖住脚步，强行突破！	Don't let the guardians stall us—punch straight through!
+最终协议漏洞已发送。领袖，抓住震天尊的遗迹间隙！	Final protocol exploit transmitted. Prime—exploit the gaps between his Relics!
+收到声波！全员随我冲上终极王座！	Got it, Soundwave! Everyone on me—storm the final throne!
+我是最初的破坏者，是吞噬星辰的堕落元祖！来吧！！	I am the First Destroyer—the Fallen Prime who devours stars! Come!
+直到万众一心——汽车人，终极一击！	Till All Are One—Autobots, final strike!
+难以置信……凡人的火种，竟然真的熄灭了元祖之火……	Impossible... mortal sparks truly snuffed the Prime's flame...
+奇点恢复平静了……新昆塔莎的扭曲辐射终于散去！	The Singularity grows calm... New Quintessa's warping radiation fades at last!
+全频段收到胜利信号！跨宇宙的战士们，欢迎回家！	Victory signal on every band! Warriors from across worlds—welcome home!
+故事暂告段落，但守护和平的誓言永不落幕。	This chapter closes for now—yet our oath to guard peace never ends.

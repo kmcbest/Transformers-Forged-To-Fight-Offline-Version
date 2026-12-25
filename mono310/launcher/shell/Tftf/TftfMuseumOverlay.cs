@@ -16,6 +16,8 @@ public static class TftfMuseumOverlay
     static readonly Dictionary<string, string> _files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, string> _rawFiles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, string> _customStrings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    static readonly Dictionary<string, string> _customStringsEn = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    static readonly Dictionary<string, string> _zhToEn = new Dictionary<string, string>(StringComparer.Ordinal);
     static readonly Dictionary<string, AssetBundle> _loaded = new Dictionary<string, AssetBundle>(StringComparer.OrdinalIgnoreCase);
 
     static readonly HashSet<string> _sharedArenaBundles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -28,7 +30,11 @@ public static class TftfMuseumOverlay
         _files.Clear();
         _rawFiles.Clear();
         _customStrings.Clear();
-        LoadCustomStrings(Path.Combine(tftfRoot, "Server/data/museum_custom_strings.txt"));
+        _customStringsEn.Clear();
+        _zhToEn.Clear();
+        LoadCustomStrings(Path.Combine(tftfRoot, "Server/data/museum_custom_strings.txt"), _customStrings, false);
+        LoadCustomStrings(Path.Combine(tftfRoot, "Server/data/museum_custom_strings_en.txt"), _customStringsEn, false);
+        LoadCustomStrings(Path.Combine(tftfRoot, "Server/data/i18n_zh_to_en.tsv"), _zhToEn, true);
         IsActive = string.Equals(edition, TftfProfileManager.EditionMuseum, StringComparison.OrdinalIgnoreCase);
         string dir = Path.Combine(tftfRoot, "museum_overlay");
         if (!Directory.Exists(dir))
@@ -79,7 +85,7 @@ public static class TftfMuseumOverlay
         }
     }
 
-    static void LoadCustomStrings(string path)
+    static void LoadCustomStrings(string path, Dictionary<string, string> target, bool unescapeNewlines)
     {
         if (!File.Exists(path)) return;
         try
@@ -90,11 +96,29 @@ public static class TftfMuseumOverlay
                 if (tab <= 0 || tab >= raw.Length - 1) continue;
                 string k = raw.Substring(0, tab).Trim();
                 string v = raw.Substring(tab + 1).Trim();
-                if (k.Length > 0 && v.Length > 0) _customStrings[k] = v;
+                if (unescapeNewlines)
+                {
+                    k = k.Replace("\\n", "\n");
+                    v = v.Replace("\\n", "\n");
+                }
+                if (k.Length > 0 && v.Length > 0) target[k] = v;
             }
-            Debug.Log("[TFTF] loaded custom localization strings: " + _customStrings.Count);
+            Debug.Log("[TFTF] loaded loc table " + Path.GetFileName(path) + ": " + target.Count);
         }
-        catch (Exception e) { Debug.LogWarning("[TFTF] custom strings load failed: " + e.Message); }
+        catch (Exception e) { Debug.LogWarning("[TFTF] custom strings load failed (" + Path.GetFileName(path) + "): " + e.Message); }
+    }
+
+    public static bool IsChinese()
+    {
+        try
+        {
+            string lang = EB.Localizer.Current.ToString();
+            return !string.IsNullOrEmpty(lang) && lang.IndexOf("Chinese", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+        catch
+        {
+            return true;
+        }
     }
 
     const string TriggerSubtitlePrefix = "ID_UI_STAT_ATTRIBUTE_TRIGGER_SUBTITLE_";
@@ -102,9 +126,11 @@ public static class TftfMuseumOverlay
     public static string TryLocalize(string id)
     {
         if (string.IsNullOrEmpty(id)) return null;
+        bool isZh = IsChinese();
+        Dictionary<string, string> table = isZh ? _customStrings : _customStringsEn;
         string val;
-        if (_customStrings.Count > 0 && _customStrings.TryGetValue(id, out val)) return val;
-        if (_customStrings.Count > 0 && id.StartsWith("ID_SPECIAL_ATTACK_", StringComparison.OrdinalIgnoreCase))
+        if (table.Count > 0 && table.TryGetValue(id, out val)) return val;
+        if (table.Count > 0 && id.StartsWith("ID_SPECIAL_ATTACK_", StringComparison.OrdinalIgnoreCase))
         {
             int lastUs = id.LastIndexOf('_');
             if (lastUs > 18)
@@ -112,7 +138,7 @@ public static class TftfMuseumOverlay
                 string tail = id.Substring(lastUs);
                 string stem = id.Substring(0, lastUs);
                 int prevUs = stem.LastIndexOf('_');
-                if (prevUs > 18 && _customStrings.TryGetValue(stem.Substring(0, prevUs) + tail, out val))
+                if (prevUs > 18 && table.TryGetValue(stem.Substring(0, prevUs) + tail, out val))
                     return val;
             }
         }
@@ -123,8 +149,21 @@ public static class TftfMuseumOverlay
         }
         if (!id.StartsWith("ID_", StringComparison.Ordinal))
         {
+            bool hasNonAscii = false;
             for (int i = 0; i < id.Length; i++)
-                if (id[i] > 127) return id;
+            {
+                if (id[i] > 127) { hasNonAscii = true; break; }
+            }
+            if (hasNonAscii)
+            {
+                if (!isZh && _zhToEn.Count > 0)
+                {
+                    if (_zhToEn.TryGetValue(id, out val)) return val;
+                    string trimmed = id.Trim();
+                    if (trimmed.Length != id.Length && _zhToEn.TryGetValue(trimmed, out val)) return val;
+                }
+                return id;
+            }
         }
         return null;
     }
