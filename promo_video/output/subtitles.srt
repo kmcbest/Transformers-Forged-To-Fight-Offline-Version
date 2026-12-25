@@ -1,0 +1,175 @@
+1
+00:00:00,100 --> 00:00:01,300
+Hello everyone.
+
+2
+00:00:01,250 --> 00:00:11,625
+Today I want to introduce the Public Beta of Transformers: Forged to Fight Offline Revival — a two-in-one standalone build combining both Museum Edition and Progression Edition.
+
+3
+00:00:11,625 --> 00:00:24,750
+This project is forked from Darabat's open-source repository, and the core preservation work — including game data, mechanics research, ideas, and hands-on testing — has been powered largely by players from the Chinese community.
+
+4
+00:00:24,750 --> 00:00:30,275
+With full English localization now complete, we are excited to share it with the wider global community.
+
+5
+00:00:31,188 --> 00:00:37,376
+This build is designed to play right out of the box — just install one app, launch it, and pick how you want to play.
+
+6
+00:00:37,326 --> 00:00:42,763
+When revisiting a live-service game offline, players naturally want two very different things.
+
+7
+00:00:42,763 --> 00:00:46,763
+Some want instant action with every bot unlocked and zero grind.
+
+8
+00:00:46,763 --> 00:00:52,138
+Others want the full progression loop — starting fresh, opening crystals, and building their team.
+
+9
+00:00:52,138 --> 00:00:58,688
+So we put both Museum Edition and Progression Edition into a single app with completely separate save slots.
+
+10
+00:00:59,588 --> 00:01:01,950
+Let's look closely at Museum Edition.
+
+11
+00:01:01,900 --> 00:01:07,238
+Every bot is unlocked at maximum power with zero grind, so you can jump straight into combat.
+
+12
+00:01:07,238 --> 00:01:19,138
+Instead of making you slog through long campaigns, Museum Edition focuses on a curated selection of testing maps, challenge stages, and fun encounters, alongside a customizable arena where you pick your opponent.
+
+13
+00:01:19,138 --> 00:01:23,476
+Everything is built so you can get into a fight fast and battle whoever you want.
+
+14
+00:01:23,476 --> 00:01:29,176
+Even better, Museum Edition acts as the proving ground for brand-new bots, keeping the game feeling fresh.
+
+15
+00:01:30,076 --> 00:01:32,638
+Progression Edition takes a different approach.
+
+16
+00:01:32,588 --> 00:01:42,164
+Rather than copying the old pay-to-win live-service grind, we crafted a dedicated story questline and matching economy designed around a fair, low-grind offline pace.
+
+17
+00:01:42,164 --> 00:01:50,014
+At the same time, the underlying stat and upgrade curves faithfully preserve the original game, so every rank-up and forge feels authentic.
+
+18
+00:01:50,014 --> 00:02:00,014
+Right now, the available quests and resources are tuned to carry you all the way to earning your very first five-star bot, with more chapters and content planned in future updates.
+
+19
+00:02:00,924 --> 00:02:05,449
+Now let's walk through five brand-new features we added on top of the original game.
+
+20
+00:02:05,399 --> 00:02:08,411
+First up is the Interactive Bot Moveset Showcase.
+
+21
+00:02:08,411 --> 00:02:24,162
+Right from the Character Detail screen, you can load any bot in full combat form and trigger five-hit combos, heavy attacks, ranged volleys, special moves, and triple-changer transformations — complete with half-speed slow motion and three-hundred-sixty-degree camera control.
+
+22
+00:02:25,076 --> 00:02:27,026
+Second is the Custom Arena.
+
+23
+00:02:26,976 --> 00:02:31,901
+You pick your own fighter, pick the exact opponent you want to face, and jump straight into battle.
+
+24
+00:02:31,901 --> 00:02:39,514
+Whether you want to test a specific matchup, practice timing your dodges, or recreate an iconic rivalry, you are in the fight within seconds.
+
+25
+00:02:40,420 --> 00:02:43,182
+Third is the ability to Raid Your Own Base.
+
+26
+00:02:43,132 --> 00:02:50,532
+You can arrange your own defenders and then challenge your base directly — essentially building a custom mini-quest map for yourself in seconds.
+
+27
+00:02:50,532 --> 00:02:55,758
+It is a fun way to test defensive setups or create quick, repeatable combat gauntlets.
+
+28
+00:02:56,676 --> 00:03:02,138
+Fourth is a small quality-of-life feature that visual fans love: a toggleable combat HUD.
+
+29
+00:03:02,088 --> 00:03:10,401
+You can hide the health bars and on-screen interface right during a fight, making it effortless to capture clean screenshots and cinematic gameplay footage.
+
+30
+00:03:11,300 --> 00:03:16,125
+Fifth is pure eye candy — small visual touches that make the world feel alive again.
+
+31
+00:03:16,075 --> 00:03:26,638
+You will spot seasonal snow drifting across the base and mission maps, striking new skill effects like Solus Prime's glowing runes, and towering Combiners spectating from the edge of the battle arena.
+
+32
+00:03:27,556 --> 00:03:32,843
+Finally, one of the most exciting parts of this revival is a growing wave of brand-new bots.
+
+33
+00:03:32,794 --> 00:03:42,581
+Through classic recolors like Shattered Glass Optimus and the Seekers, third-party models adapted from other games, and even AI-generated models, the roster keeps expanding.
+
+34
+00:03:42,581 --> 00:03:50,206
+Paired with original, creative ability kits and true Triple-Changers, these additions bring a genuinely refreshing new touch to the game's meta.
+
+35
+00:03:51,108 --> 00:03:53,545
+This build is currently in Public Beta.
+
+36
+00:03:53,496 --> 00:04:06,295
+Both Museum Edition and Progression Edition are playable right now — with full English localization, the new Moveset Showcase, Custom Arena, Raid Your Own Base, Hideable HUD, and a growing roster of new bots ready to try.
+
+37
+00:04:06,295 --> 00:04:11,333
+Progression content beyond your first five-star bot and further polish are on the way.
+
+38
+00:04:11,333 --> 00:04:14,020
+Check the links in the description to give it a spin.
+
+39
+00:04:14,924 --> 00:04:17,412
+Before we wrap up, two important notes.
+
+40
+00:04:17,361 --> 00:04:29,462
+First, even though a great deal of effort has gone into this build — and it stands on the shoulders of generous contributions from the open-source community — there are still plenty of bugs and rough edges that need to be refined step by step.
+
+41
+00:04:29,462 --> 00:04:34,162
+If you run into issues or have suggestions, please share them in the comments section below.
+
+42
+00:04:34,162 --> 00:04:40,899
+Second, a clear copyright notice: this project is strictly a non-commercial, fan-driven effort for game preservation.
+
+43
+00:04:40,899 --> 00:04:49,136
+Transformers, Forged to Fight, and all original characters, trademarks, and assets belong entirely to their respective copyright holders.
+
+44
+00:04:49,136 --> 00:04:53,236
+Thank you for watching, and thank you to everyone keeping this game's memory alive.

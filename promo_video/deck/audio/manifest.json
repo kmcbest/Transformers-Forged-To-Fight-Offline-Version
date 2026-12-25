@@ -1,0 +1,324 @@
+{
+  "voice": "en-US-BrianNeural",
+  "rate": "+0%",
+  "pause_sec": 0.8,
+  "slides": {
+    "01_intro": {
+      "audio_file": "01_intro.mp3",
+      "audio_duration_sec": 30.288,
+      "duration_sec": 31.088,
+      "cache_key": "f5830442088a2daa",
+      "cues": [
+        {
+          "start": 0.1,
+          "end": 1.3,
+          "text": "Hello everyone."
+        },
+        {
+          "start": 1.25,
+          "end": 11.625,
+          "text": "Today I want to introduce the Public Beta of Transformers: Forged to Fight Offline Revival — a two-in-one standalone build combining both Museum Edition and Progression Edition."
+        },
+        {
+          "start": 11.625,
+          "end": 24.75,
+          "text": "This project is forked from Darabat's open-source repository, and the core preservation work — including game data, mechanics research, ideas, and hands-on testing — has been powered largely by players from the Chinese community."
+        },
+        {
+          "start": 24.75,
+          "end": 30.275,
+          "text": "With full English localization now complete, we are excited to share it with the wider global community."
+        }
+      ]
+    },
+    "02_why_two_editions": {
+      "audio_file": "02_why_two_editions.mp3",
+      "audio_duration_sec": 27.6,
+      "duration_sec": 28.4,
+      "cache_key": "0a88d0de46522796",
+      "cues": [
+        {
+          "start": 0.1,
+          "end": 6.2875,
+          "text": "This build is designed to play right out of the box — just install one app, launch it, and pick how you want to play."
+        },
+        {
+          "start": 6.2375,
+          "end": 11.675,
+          "text": "When revisiting a live-service game offline, players naturally want two very different things."
+        },
+        {
+          "start": 11.675,
+          "end": 15.675,
+          "text": "Some want instant action with every bot unlocked and zero grind."
+        },
+        {
+          "start": 15.675,
+          "end": 21.05,
+          "text": "Others want the full progression loop — starting fresh, opening crystals, and building their team."
+        },
+        {
+          "start": 21.05,
+          "end": 27.6,
+          "text": "So we put both Museum Edition and Progression Edition into a single app with completely separate save slots."
+        }
+      ]
+    },
+    "03_museum_edition": {
+      "audio_file": "03_museum_edition.mp3",
+      "audio_duration_sec": 29.688,
+      "duration_sec": 30.488,
+      "cache_key": "292ed7e7d4d4ed8e",
+      "cues": [
+        {
+          "start": 0.1,
+          "end": 2.4625,
+          "text": "Let's look closely at Museum Edition."
+        },
+        {
+          "start": 2.4125,
+          "end": 7.75,
+          "text": "Every bot is unlocked at maximum power with zero grind, so you can jump straight into combat."
+        },
+        {
+          "start": 7.75,
+          "end": 19.65,
+          "text": "Instead of making you slog through long campaigns, Museum Edition focuses on a curated selection of testing maps, challenge stages, and fun encounters, alongside a customizable arena where you pick your opponent."
+        },
+        {
+          "start": 19.65,
+          "end": 23.987499999999997,
+          "text": "Everything is built so you can get into a fight fast and battle whoever you want."
+        },
+        {
+          "start": 23.9875,
+          "end": 29.6875,
+          "text": "Even better, Museum Edition acts as the proving ground for brand-new bots, keeping the game feeling fresh."
+        }
+      ]
+    },
+    "04_progression_edition": {
+      "audio_file": "04_progression_edition.mp3",
+      "audio_duration_sec": 30.048,
+      "duration_sec": 30.848,
+      "cache_key": "9fbab6c291513a79",
+      "cues": [
+        {
+          "start": 0.1,
+          "end": 2.6625,
+          "text": "Progression Edition takes a different approach."
+        },
+        {
+          "start": 2.6125,
+          "end": 12.1875,
+          "text": "Rather than copying the old pay-to-win live-service grind, we crafted a dedicated story questline and matching economy designed around a fair, low-grind offline pace."
+        },
+        {
+          "start": 12.1875,
+          "end": 20.0375,
+          "text": "At the same time, the underlying stat and upgrade curves faithfully preserve the original game, so every rank-up and forge feels authentic."
+        },
+        {
+          "start": 20.0375,
+          "end": 30.0375,
+          "text": "Right now, the available quests and resources are tuned to carry you all the way to earning your very first five-star bot, with more chapters and content planned in future updates."
+        }
+      ]
+    },
+    "05_feat_showcase": {
+      "audio_file": "05_feat_showcase.mp3",
+      "audio_duration_sec": 23.352,
+      "duration_sec": 24.152,
+      "cache_key": "f8b8fb7c0ff21f17",
+      "cues": [
+        {
+          "start": 0.1,
+          "end": 4.625,
+          "text": "Now let's walk through five brand-new features we added on top of the original game."
+        },
+        {
+          "start": 4.575,
+          "end": 7.5875,
+          "text": "First up is the Interactive Bot Moveset Showcase."
+        },
+        {
+          "start": 7.5875,
+          "end": 23.3375,
+          "text": "Right from the Character Detail screen, you can load any bot in full combat form and trigger five-hit combos, heavy attacks, ranged volleys, special moves, and triple-changer transformations — complete with half-speed slow motion and three-hundred-sixty-degree camera control."
+        }
+      ]
+    },
+    "06_feat_custom_arena": {
+      "audio_file": "06_feat_custom_arena.mp3",
+      "audio_duration_sec": 14.544,
+      "duration_sec": 15.344,
+      "cache_key": "5117c733dcd128fb",
+      "cues": [
+        {
+          "start": 0.1,
+          "end": 2.05,
+          "text": "Second is the Custom Arena."
+        },
+        {
+          "start": 2.0,
+          "end": 6.925,
+          "text": "You pick your own fighter, pick the exact opponent you want to face, and jump straight into battle."
+        },
+        {
+          "start": 6.925,
+          "end": 14.5375,
+          "text": "Whether you want to test a specific matchup, practice timing your dodges, or recreate an iconic rivalry, you are in the fight within seconds."
+        }
+      ]
+    },
+    "07_feat_raid_own_base": {
+      "audio_file": "07_feat_raid_own_base.mp3",
+      "audio_duration_sec": 15.456,
+      "duration_sec": 16.256,
+      "cache_key": "c201726ff1512848",
+      "cues": [
+        {
+          "start": 0.1,
+          "end": 2.8625000000000003,
+          "text": "Third is the ability to Raid Your Own Base."
+        },
+        {
+          "start": 2.8125,
+          "end": 10.2125,
+          "text": "You can arrange your own defenders and then challenge your base directly — essentially building a custom mini-quest map for yourself in seconds."
+        },
+        {
+          "start": 10.2125,
+          "end": 15.4375,
+          "text": "It is a fun way to test defensive setups or create quick, repeatable combat gauntlets."
+        }
+      ]
+    },
+    "08_feat_hide_hud": {
+      "audio_file": "08_feat_hide_hud.mp3",
+      "audio_duration_sec": 13.824,
+      "duration_sec": 14.624,
+      "cache_key": "d6032de5b8c9b11f",
+      "cues": [
+        {
+          "start": 0.1,
+          "end": 5.5625,
+          "text": "Fourth is a small quality-of-life feature that visual fans love: a toggleable combat HUD."
+        },
+        {
+          "start": 5.5125,
+          "end": 13.825,
+          "text": "You can hide the health bars and on-screen interface right during a fight, making it effortless to capture clean screenshots and cinematic gameplay footage."
+        }
+      ]
+    },
+    "09_feat_eye_candy": {
+      "audio_file": "09_feat_eye_candy.mp3",
+      "audio_duration_sec": 15.456,
+      "duration_sec": 16.256,
+      "cache_key": "6149e0002d3ce148",
+      "cues": [
+        {
+          "start": 0.1,
+          "end": 4.925,
+          "text": "Fifth is pure eye candy — small visual touches that make the world feel alive again."
+        },
+        {
+          "start": 4.875,
+          "end": 15.4375,
+          "text": "You will spot seasonal snow drifting across the base and mission maps, striking new skill effects like Solus Prime's glowing runes, and towering Combiners spectating from the edge of the battle arena."
+        }
+      ]
+    },
+    "10_new_bots_meta": {
+      "audio_file": "10_new_bots_meta.mp3",
+      "audio_duration_sec": 22.752,
+      "duration_sec": 23.552,
+      "cache_key": "410edc10caba18f9",
+      "cues": [
+        {
+          "start": 0.1,
+          "end": 5.387499999999999,
+          "text": "Finally, one of the most exciting parts of this revival is a growing wave of brand-new bots."
+        },
+        {
+          "start": 5.3375,
+          "end": 15.125,
+          "text": "Through classic recolors like Shattered Glass Optimus and the Seekers, third-party models adapted from other games, and even AI-generated models, the roster keeps expanding."
+        },
+        {
+          "start": 15.125,
+          "end": 22.75,
+          "text": "Paired with original, creative ability kits and true Triple-Changers, these additions bring a genuinely refreshing new touch to the game's meta."
+        }
+      ]
+    },
+    "11_beta_cta": {
+      "audio_file": "11_beta_cta.mp3",
+      "audio_duration_sec": 23.016,
+      "duration_sec": 23.816,
+      "cache_key": "806c4f8aff7e5370",
+      "cues": [
+        {
+          "start": 0.1,
+          "end": 2.5375,
+          "text": "This build is currently in Public Beta."
+        },
+        {
+          "start": 2.4875,
+          "end": 15.287500000000001,
+          "text": "Both Museum Edition and Progression Edition are playable right now — with full English localization, the new Moveset Showcase, Custom Arena, Raid Your Own Base, Hideable HUD, and a growing roster of new bots ready to try."
+        },
+        {
+          "start": 15.2875,
+          "end": 20.325,
+          "text": "Progression content beyond your first five-star bot and further polish are on the way."
+        },
+        {
+          "start": 20.325,
+          "end": 23.0125,
+          "text": "Check the links in the description to give it a spin."
+        }
+      ]
+    },
+    "12_disclaimer_feedback": {
+      "audio_file": "12_disclaimer_feedback.mp3",
+      "audio_duration_sec": 38.424,
+      "duration_sec": 39.224,
+      "cache_key": "88b9db1172fbf0c1",
+      "cues": [
+        {
+          "start": 0.1,
+          "end": 2.5875,
+          "text": "Before we wrap up, two important notes."
+        },
+        {
+          "start": 2.5375,
+          "end": 14.6375,
+          "text": "First, even though a great deal of effort has gone into this build — and it stands on the shoulders of generous contributions from the open-source community — there are still plenty of bugs and rough edges that need to be refined step by step."
+        },
+        {
+          "start": 14.6375,
+          "end": 19.3375,
+          "text": "If you run into issues or have suggestions, please share them in the comments section below."
+        },
+        {
+          "start": 19.3375,
+          "end": 26.075,
+          "text": "Second, a clear copyright notice: this project is strictly a non-commercial, fan-driven effort for game preservation."
+        },
+        {
+          "start": 26.075,
+          "end": 34.3125,
+          "text": "Transformers, Forged to Fight, and all original characters, trademarks, and assets belong entirely to their respective copyright holders."
+        },
+        {
+          "start": 34.3125,
+          "end": 38.4125,
+          "text": "Thank you for watching, and thank you to everyone keeping this game's memory alive."
+        }
+      ]
+    }
+  },
+  "total_duration_sec": 294.048
+}

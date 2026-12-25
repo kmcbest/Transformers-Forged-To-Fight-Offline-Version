@@ -1,0 +1,12 @@
+# Keep local gameplay captures and rendered MP4 videos out of Git
+media_slots/*.mp4
+media_slots/*.mov
+media_slots/*.webm
+media_slots/*.png
+media_slots/*.jpg
+media_slots/*.jpeg
+media_slots/*.webp
+
+output/*.mp4
+output/_tmp_render/
+__pycache__/

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TFTF Offline Revival — YouTube Slideshow Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="stage-wrapper">
+      <div id="stage-grid"></div>
+      <div id="stage-glow"></div>
+      <main id="slide-canvas"></main>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill" style="width: 10%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Director Studio Controls (auto-hidden when ?render=1) -->
+  <div id="director-hud">
+    <button class="hud-btn" id="btn-prev" title="Previous Slide (Left Arrow)">◀ Prev</button>
+    <span class="hud-counter" id="slide-counter">1 / 10</span>
+    <button class="hud-btn" id="btn-next" title="Next Slide (Right Arrow / Space)">Next ▶</button>
+    <button class="hud-btn" id="btn-play-narration" title="Play generated TTS for this slide">🔊 Play Slide TTS</button>
+    <button class="hud-btn active" id="btn-toggle-script">📝 Script (EN/ZH)</button>
+    <button class="hud-btn" id="btn-toggle-voices">🎙️ Edge-TTS Voices</button>
+  </div>
+
+  <!-- Narration Script Drawer -->
+  <aside id="script-drawer" class="drawer-panel open">
+    <div class="drawer-title">
+      <span>Narration Script — <span id="drawer-slide-id">01_intro</span></span>
+      <span id="drawer-duration" style="font-family: var(--font-mono); font-size: 12px; color: #fbbf24;"></span>
+    </div>
+    <div id="drawer-en" class="script-block"></div>
+    <div id="drawer-zh" class="script-block zh"></div>
+    <div id="drawer-media-note" class="script-block zh" style="border-style: dashed; border-color: rgba(251,191,36,0.4);"></div>
+    <audio id="slide-audio-player" controls style="width: 100%; height: 34px; display: none;"></audio>
+  </aside>
+
+  <!-- Edge-TTS Voice Audition Drawer -->
+  <aside id="voice-drawer" class="drawer-panel">
+    <div class="drawer-title">
+      <span>🎙️ Edge-TTS English Voice Audition</span>
+    </div>
+    <p style="font-size: 12.5px; color: #94a3b8; line-height: 1.5;">
+      点击下方播放器直接对比 4 款免费微软神经网络英文音色。选定后运行
+      <code style="color:#38bdf8;">python scripts/generate_tts.py --voice &lt;ID&gt;</code>
+      即可生成全片配音与字幕。
+    </p>
+    <div id="voice-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+  </aside>
+
+  <script src="slides_data.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const isRenderMode = params.get("render") === "1";
+    const initialSlide = Math.max(0, Math.min((window.SLIDES_DATA.length - 1), parseInt(params.get("slide") || "0", 10) || 0));
+
+    if (isRenderMode) {
+      document.body.classList.add("render-mode");
+    }
+
+    let currentIndex = initialSlide;
+    let audioManifest = null;
+
+    // Fit 1920x1080 stage cleanly inside any browser window without shrinking or clipping
+    function resizeStage() {
+      const wrapper = document.getElementById("stage-wrapper");
+      if (isRenderMode) {
+        wrapper.style.top = "50%";
+        wrapper.style.transform = "translate(-50%, -50%) scale(1)";
+        return;
+      }
+      const hudClearance = 76;
+      const availW = Math.max(320, window.innerWidth - 32);
+      const availH = Math.max(180, window.innerHeight - hudClearance - 24);
+      const scale = Math.min(availW / 1920, availH / 1080, 1);
+      wrapper.style.top = `calc(50% - ${hudClearance / 2}px)`;
+      wrapper.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    }
+    window.addEventListener("resize", resizeStage);
+    resizeStage();
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildMediaSlotHtml(slot) {
+      if (!slot) return "";
+      const playlist = Array.isArray(slot.playlist) && slot.playlist.length > 0 ? slot.playlist : null;
+      const pathPrimary = `../media_slots/${slot.file}`;
+      const pathFallback = slot.fallbackImage ? `../media_slots/${slot.fallbackImage}` : "";
+      const displayLabel = playlist ? playlist.join(" → ") : `media_slots/${slot.file}`;
+      const mediaTag = slot.kind === "video"
+        ? `<video id="slot-video" ${playlist ? "" : `src="${pathPrimary}" loop`} autoplay muted playsinline style="display:none;"></video>
+           ${pathFallback ? `<img id="slot-fallback-img" src="${pathFallback}" style="display:none;" alt="Capture" />` : ""}`
+        : `<img id="slot-img" src="${pathPrimary}" style="display:none;" alt="Capture" />`;
+
+      return `
+        <div class="media-frame" data-slot-file="${escapeHtml(slot.file)}">
+          ${mediaTag}
+          <div class="media-placeholder" id="slot-placeholder">
+            <div class="placeholder-tag">MEDIA CAPTURE SLOT (${playlist ? "VIDEO PLAYLIST" : slot.kind.toUpperCase()})</div>
+            <div class="placeholder-file">${escapeHtml(displayLabel)}</div>
+            <div class="placeholder-hint">${escapeHtml(slot.captureHint)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function wireMediaSlotAutoDetect(slot) {
+      if (!slot) return;
+      const placeholder = document.getElementById("slot-placeholder");
+      const video = document.getElementById("slot-video");
+      const fallbackImg = document.getElementById("slot-fallback-img");
+      const img = document.getElementById("slot-img");
+
+      const playlist = Array.isArray(slot.playlist) && slot.playlist.length > 0 ? slot.playlist : null;
+      if (video && playlist) {
+        const available = [];
+        for (const fname of playlist) {
+          const url = `../media_slots/${fname}`;
+          try {
+            const resp = await fetch(url, { method: "HEAD" });
+            if (resp.ok) available.push(url);
+          } catch (_) {}
+        }
+        if (available.length > 0) {
+          let clipIdx = 0;
+          video.loop = available.length === 1;
+          video.src = available[0];
+          video.addEventListener("loadeddata", () => {
+            video.style.display = "block";
+            if (placeholder) placeholder.style.display = "none";
+            video.play().catch(() => {});
+          }, { once: true });
+          if (available.length > 1) {
+            video.addEventListener("ended", () => {
+              clipIdx = (clipIdx + 1) % available.length;
+              video.src = available[clipIdx];
+              video.play().catch(() => {});
+            });
+          }
+          return;
+        }
+        if (fallbackImg) {
+          fallbackImg.addEventListener("load", () => {
+            fallbackImg.style.display = "block";
+            if (placeholder) placeholder.style.display = "none";
+          });
+        }
+        return;
+      }
+
+      if (video) {
+        video.addEventListener("loadeddata", () => {
+          video.style.display = "block";
+          if (placeholder) placeholder.style.display = "none";
+          video.play().catch(() => {});
+        });
+        video.addEventListener("error", () => {
+          if (fallbackImg) {
+            fallbackImg.addEventListener("load", () => {
+              fallbackImg.style.display = "block";
+              if (placeholder) placeholder.style.display = "none";
+            });
+          }
+        });
+      }
+      if (img) {
+        img.addEventListener("load", () => {
+          img.style.display = "block";
+          if (placeholder) placeholder.style.display = "none";
+        });
+      }
+    }
+
+    function renderSlide(idx) {
+      currentIndex = Math.max(0, Math.min(window.SLIDES_DATA.length - 1, idx));
+      const slide = window.SLIDES_DATA[currentIndex];
+      const canvas = document.getElementById("slide-canvas");
+      const accentClass = slide.accent === "amber" ? "amber" : "";
+
+      let bodyHtml = "";
+
+      if (slide.layout === "hero" || slide.layout === "feature_media") {
+        const tagsHtml = slide.tags
+          ? `<div class="tag-row">${slide.tags.map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join("")}</div>`
+          : "";
+        bodyHtml = `
+          <div class="col-text">
+            ${tagsHtml}
+            <ul class="bullet-list ${accentClass}">
+              ${slide.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join("")}
+            </ul>
+          </div>
+          <div class="col-media">${buildMediaSlotHtml(slide.mediaSlot)}</div>
+        `;
+      } else if (slide.layout === "comparison") {
+        bodyHtml = `
+          <div class="col-text" style="flex: 1.2;">
+            <div class="cards-row">
+              <div class="info-card ${slide.leftCard.accent}">
+                <div class="card-label">${escapeHtml(slide.leftCard.label)}</div>
+                <div class="card-heading">${escapeHtml(slide.leftCard.heading)}</div>
+                <ul class="card-points">
+                  ${slide.leftCard.points.map(p => `<li>${escapeHtml(p)}</li>`).join("")}
+                </ul>
+              </div>
+              <div class="info-card ${slide.rightCard.accent}">
+                <div class="card-label">${escapeHtml(slide.rightCard.label)}</div>
+                <div class="card-heading">${escapeHtml(slide.rightCard.heading)}</div>
+                <ul class="card-points">
+                  ${slide.rightCard.points.map(p => `<li>${escapeHtml(p)}</li>`).join("")}
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="col-media" style="flex: 0.8;">${buildMediaSlotHtml(slide.mediaSlot)}</div>
+        `;
+      } else if (slide.layout === "split_cards") {
+        const hasMedia = Boolean(slide.mediaSlot);
+        bodyHtml = `
+          <div class="col-text" style="flex: ${hasMedia ? "1.1" : "1"};">
+            <div class="${hasMedia ? "cards-stack" : "cards-row"}" style="height: 100%; align-items: stretch;">
+              ${slide.cards.map(c => `
+                <div class="info-card ${c.accent}" style="justify-content: center;">
+                  <div class="card-label">${escapeHtml(c.tag)}</div>
+                  <div class="card-heading">${escapeHtml(c.heading)}</div>
+                  <div class="card-desc">${escapeHtml(c.desc)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+          ${hasMedia ? `<div class="col-media" style="flex: 0.9;">${buildMediaSlotHtml(slide.mediaSlot)}</div>` : ""}
+        `;
+      } else if (slide.layout === "grid_4") {
+        bodyHtml = `
+          <div class="col-text" style="flex: 1.15;">
+            <div class="grid-2x2">
+              ${slide.items.map(it => `
+                <div class="grid-tile">
+                  <h3>${escapeHtml(it.title)}</h3>
+                  <p>${escapeHtml(it.desc)}</p>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+          <div class="col-media" style="flex: 0.85;">${buildMediaSlotHtml(slide.mediaSlot)}</div>
+        `;
+      } else if (slide.layout === "architecture") {
+        bodyHtml = `
+          <div class="arch-flow">
+            ${slide.nodes.map(n => `
+              <div class="arch-node">
+                <div class="arch-step">${escapeHtml(n.step)}</div>
+                <h3>${escapeHtml(n.title)}</h3>
+                <p>${escapeHtml(n.detail)}</p>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else if (slide.layout === "closing") {
+        bodyHtml = `
+          <div class="col-text" style="flex: 1.1;">
+            <div class="cards-stack">
+              <div class="info-card cyan">
+                <div class="card-label">READY TODAY</div>
+                <ul class="card-points">
+                  ${slide.readyItems.map(p => `<li>${escapeHtml(p)}</li>`).join("")}
+                </ul>
+              </div>
+              <div class="info-card amber">
+                <div class="card-label">IN PROGRESS</div>
+                <ul class="card-points">
+                  ${slide.nextItems.map(p => `<li>${escapeHtml(p)}</li>`).join("")}
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="col-media" style="flex: 0.9;">${buildMediaSlotHtml(slide.mediaSlot)}</div>
+        `;
+      }
+
+      // Re-trigger fade animation cleanly
+      canvas.style.animation = "none";
+      canvas.offsetHeight;
+      canvas.style.animation = "";
+
+      canvas.innerHTML = `
+        <header class="slide-header">
+          <div class="slide-badge-row">
+            <span class="slide-badge ${accentClass}">${escapeHtml(slide.badge)}</span>
+            <span class="brand-mark">TFTF OFFLINE REVIVAL · PUBLIC BETA</span>
+          </div>
+          <h1 class="slide-title">${escapeHtml(slide.title)}</h1>
+          <p class="slide-subtitle">${escapeHtml(slide.subtitle)}</p>
+        </header>
+        <section class="slide-body">${bodyHtml}</section>
+        <footer class="slide-footer">
+          <span class="footer-note">${escapeHtml(slide.footerNote || "Transformers: Forged to Fight — 2-in-1 Standalone Offline Revival")}</span>
+          <span style="font-family: var(--font-mono);">${String(currentIndex + 1).padStart(2, "0")} / ${String(window.SLIDES_DATA.length).padStart(2, "0")}</span>
+        </footer>
+      `;
+
+      document.getElementById("progress-fill").style.width = `${((currentIndex + 1) / window.SLIDES_DATA.length) * 100}%`;
+      document.getElementById("slide-counter").textContent = `${currentIndex + 1} / ${window.SLIDES_DATA.length}`;
+
+      // Update Director Script Drawer
+      document.getElementById("drawer-slide-id").textContent = slide.id;
+      document.getElementById("drawer-en").textContent = slide.narrationEn;
+      document.getElementById("drawer-zh").textContent = "中文大意：" + slide.narrationZh;
+      const mediaNote = document.getElementById("drawer-media-note");
+      if (slide.mediaSlot) {
+        mediaNote.style.display = "block";
+        mediaNote.textContent = `素材槽位 [media_slots/${slide.mediaSlot.file}]：${slide.mediaSlot.captureHint}`;
+      } else {
+        mediaNote.style.display = "none";
+      }
+
+      // Update slide audio player if generated
+      const player = document.getElementById("slide-audio-player");
+      const durEl = document.getElementById("drawer-duration");
+      if (audioManifest && audioManifest.slides && audioManifest.slides[slide.id]) {
+        const info = audioManifest.slides[slide.id];
+        player.src = `audio/${info.audio_file}`;
+        player.style.display = "block";
+        durEl.textContent = `${info.duration_sec.toFixed(1)}s`;
+      } else {
+        const approxSec = Math.round(slide.narrationEn.split(/\s+/).length / 2.45);
+        player.style.display = "none";
+        durEl.textContent = `~${approxSec}s (est.)`;
+      }
+
+      wireMediaSlotAutoDetect(slide.mediaSlot);
+    }
+
+    function buildVoiceAuditionList() {
+      const container = document.getElementById("voice-list");
+      container.innerHTML = window.DECK_CONFIG.voiceSamples.map(v => `
+        <div class="voice-card">
+          <strong>${escapeHtml(v.label)}</strong>
+          <small>${escapeHtml(v.note)} · <code>${escapeHtml(v.id)}</code></small>
+          <audio controls preload="none" src="${escapeHtml(v.file)}"></audio>
+        </div>
+      `).join("");
+    }
+
+    // Try loading generated audio manifest if present
+    fetch("audio/manifest.json")
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (data) {
+          audioManifest = data;
+          renderSlide(currentIndex);
+        }
+      })
+      .catch(() => {});
+
+    // Controls
+    document.getElementById("btn-prev").addEventListener("click", () => renderSlide(currentIndex - 1));
+    document.getElementById("btn-next").addEventListener("click", () => renderSlide(currentIndex + 1));
+    document.getElementById("btn-play-narration").addEventListener("click", () => {
+      const player = document.getElementById("slide-audio-player");
+      if (player.style.display === "none") {
+        alert("尚未生成全片配音。请先选定音色后运行：python scripts/generate_tts.py --voice <音色ID>");
+        return;
+      }
+      player.currentTime = 0;
+      player.play();
+    });
+
+    const scriptDrawer = document.getElementById("script-drawer");
+    const voiceDrawer = document.getElementById("voice-drawer");
+    const btnScript = document.getElementById("btn-toggle-script");
+    const btnVoices = document.getElementById("btn-toggle-voices");
+
+    btnScript.addEventListener("click", () => {
+      const open = scriptDrawer.classList.toggle("open");
+      btnScript.classList.toggle("active", open);
+      if (open) { voiceDrawer.classList.remove("open"); btnVoices.classList.remove("active"); }
+    });
+
+    btnVoices.addEventListener("click", () => {
+      const open = voiceDrawer.classList.toggle("open");
+      btnVoices.classList.toggle("active", open);
+      if (open) { scriptDrawer.classList.remove("open"); btnScript.classList.remove("active"); }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (isRenderMode) return;
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+        e.preventDefault();
+        renderSlide(currentIndex + 1);
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
+        renderSlide(currentIndex - 1);
+      }
+    });
+
+    buildVoiceAuditionList();
+    renderSlide(currentIndex);
+  </script>
+</body>
+</html>
