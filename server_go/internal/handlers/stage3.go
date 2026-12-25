@@ -355,6 +355,11 @@ func (h *Stage1) raidPostedTeam(req map[string]any) []string {
 // HandleRaidFindMatch serves POST /matches/find-match/raid.
 func (h *Stage1) HandleRaidFindMatch(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
+	// Raid is currently Museum-only; Progression Edition keeps raids disabled until PvP is ready.
+	if !h.GD.IsMuseum {
+		h.writeErrorEnvelope(w, r, start, "notavailable")
+		return
+	}
 	req := readJSONBody(r)
 	state := h.loadRaidNow()
 	now := time.Now().Unix()
@@ -403,7 +408,30 @@ func (h *Stage1) HandleRaidFindMatch(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	} else {
-		offers = h.GD.RaidNetworkOffers(network, now)
+		fallbackOffers := h.GD.RaidNetworkOffers(network, now)
+		fallbackAt := func(slot int) map[string]any {
+			if slot < len(fallbackOffers) {
+				return fallbackOffers[slot]
+			}
+			return map[string]any{"npc": slot}
+		}
+		// 3-slot offline raid lineup mirroring the reverse-engineered edition:
+		//   Slot 0: [塞伯坦之魂]龙欣 (7 Sharkticons)
+		//   Slot 1: [重生]我的基地 (player's own base defenders)
+		//   Slot 2: [塞伯坦联盟]十三元祖随机 (7 random unique bots)
+		slot0 := h.GD.BuildLongxinBaseSnapshot(now)
+		if slot0 == nil {
+			slot0 = fallbackAt(0)
+		}
+		slot1 := h.GD.BuildSelfBaseSnapshot(h.Store, now)
+		if slot1 == nil {
+			slot1 = fallbackAt(1)
+		}
+		slot2 := h.GD.BuildThirteenPrimesSnapshot(now)
+		if slot2 == nil {
+			slot2 = fallbackAt(2)
+		}
+		offers = []map[string]any{slot0, slot1, slot2}
 	}
 
 	if len(offers) == 0 {
@@ -451,6 +479,10 @@ func intFieldFromReq(req map[string]any, key string, fallback int) int {
 // HandleRaidActivateMatch serves POST /matches/activate-match/raid.
 func (h *Stage1) HandleRaidActivateMatch(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
+	if !h.GD.IsMuseum {
+		h.writeErrorEnvelope(w, r, start, "notavailable")
+		return
+	}
 	req := readJSONBody(r)
 	index := intFieldFromReq(req, "midx", 0)
 	if index < 0 || index >= 3 {
@@ -478,16 +510,21 @@ func (h *Stage1) HandleRaidActivateMatch(w http.ResponseWriter, r *http.Request)
 	state := h.loadRaidNow()
 
 	if _, hasNPC := offer["npc"]; !hasNPC {
+		isPreset := h.GD.RaidIsPresetSnapshot(offer)
+		isSelfBase := h.GD.RaidIsSelfBaseSnapshot(offer)
 		network := h.Store.ReadRaidSub("network")
 		ownUID, _ := network["uid"].(string)
-		if !h.GD.RaidValidSnapshot(offer, ownUID, now) {
+		if !isPreset && !h.GD.RaidValidSnapshot(offer, ownUID, now) {
 			h.writeEnvelope(w, r, start, map[string]any{})
 			return
 		}
 		started := h.GD.RaidStartSnapshot(state, offer, team, now)
 		_ = h.Store.SaveRaidState(started)
-		network["shield"] = 0
-		_ = h.Store.WriteRaidSub("network", network)
+		// Practicing against one's own base should not drop the player's active base shield.
+		if !isSelfBase {
+			network["shield"] = 0
+			_ = h.Store.WriteRaidSub("network", network)
+		}
 		h.writeEnvelope(w, r, start, h.GD.RaidActivationResult(h.Store, started, now))
 		return
 	}

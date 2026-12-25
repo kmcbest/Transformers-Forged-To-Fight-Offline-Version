@@ -2302,6 +2302,48 @@ def apply(assets: Path):
                "\t\tpublic CharacterMetaData.Class ModClass;\n\t}",
                "\t\tpublic CharacterMetaData.Class ModClass;\n\n\t\tpublic int ClassAdvantage;\n\t}",
                "P_HUD_CLASS_ADV_1 add ClassAdvantage field to HudScreen.FighterInitData")
+    # P_HUD_DOUBLE_TAP_HIDE: Double-tap top-left player portrait in combat to toggle clean-screenshot HUD mode.
+    # Keeps touch controls and player's own special meter visible while hiding health bars/portraits/timers/buffs,
+    # and automatically hides the special meter during any SP1/SP2/SP3 (restoring it right after the special ends).
+    replace_in(main, "HudScreen.cs",
+               r"(?P<ind>\t+)private HudTimer _debugTimer;\n",
+               r'\g<ind>private HudTimer _debugTimer;\n\n\g<ind>private bool _tftfHudHidden;\n\n\g<ind>private bool _tftfSpecialMeterHidden;\n\n\g<ind>private float _tftfLastPortraitTapTime = -10f;\n\n\g<ind>private float _tftfLastTouchFrameTime = -10f;\n\n\g<ind>private static bool IsTopLeftPortraitArea(Vector3 pos)\n\g<ind>{\n\g<ind>\tint sw = Screen.width;\n\g<ind>\tint sh = Screen.height;\n\g<ind>\tif (sw <= 0 || sh <= 0) return false;\n\g<ind>\tfloat nx = pos.x / (float)sw;\n\g<ind>\tfloat ny = pos.y / (float)sh;\n\g<ind>\treturn nx <= 0.30f && ny >= 0.65f;\n\g<ind>}\n\n\g<ind>private static bool IsAnyFighterInSpecial()\n\g<ind>{\n\g<ind>\tif (!BattleArbiter.IsInitialized || BattleArbiter.Instance == null) return false;\n\g<ind>\tfor (int i = 0; i < 2; i++)\n\g<ind>\t{\n\g<ind>\t\tPlayerController f = BattleArbiter.Instance.GetFighter(i);\n\g<ind>\t\tif (f != null && f.IsSpecialAttacking) return true;\n\g<ind>\t}\n\g<ind>\treturn false;\n\g<ind>}\n\n\g<ind>private void ApplyTftfHudVisibility(bool hide, bool hidePlayerSpecial)\n\g<ind>{\n\g<ind>\tbool show = !hide;\n\g<ind>\tif (_pauseButton != null) _pauseButton.gameObject.SetActive(show);\n\g<ind>\tif (_timer != null) _timer.gameObject.SetActive(show && _settings != null && _settings.Time > 0);\n\g<ind>\tif (_autoFightButton != null) _autoFightButton.gameObject.SetActive(show && _settings != null && _settings.EnableAutoFightButton);\n\g<ind>\tif (_announcer != null) _announcer.gameObject.SetActive(show);\n\g<ind>\tif (_floatingTextController != null) _floatingTextController.gameObject.SetActive(show);\n\g<ind>\tif (BuffWidgetsContainer != null) BuffWidgetsContainer.SetActive(show);\n\g<ind>\tif (_enemyModInfo != null) _enemyModInfo.gameObject.SetActive(show && _settings != null && _settings.EnemyModData.Class != CharacterMetaData.Class.none);\n\g<ind>\tfor (int i = 0; i < 2; i++)\n\g<ind>\t{\n\g<ind>\t\tif (_playerInfo != null && i < _playerInfo.Length && _playerInfo[i] != null) _playerInfo[i].gameObject.SetActive(show);\n\g<ind>\t\tif (_healthBars != null && i < _healthBars.Length && _healthBars[i] != null) _healthBars[i].gameObject.SetActive(show);\n\g<ind>\t\tif (_streakCounters != null && i < _streakCounters.Length && _streakCounters[i] != null) _streakCounters[i].gameObject.SetActive(show);\n\g<ind>\t\tif (_buffGrids != null && i < _buffGrids.Length && _buffGrids[i] != null) _buffGrids[i].gameObject.SetActive(show);\n\g<ind>\t\tif (_calloutControllers != null && i < _calloutControllers.Length && _calloutControllers[i] != null) _calloutControllers[i].gameObject.SetActive(show);\n\g<ind>\t\tif (_specialMeters != null && i < _specialMeters.Length && _specialMeters[i] != null)\n\g<ind>\t\t{\n\g<ind>\t\t\tbool showMeter = (i == 0) ? (!hide || !hidePlayerSpecial) : show;\n\g<ind>\t\t\t_specialMeters[i].gameObject.SetActive(showMeter);\n\g<ind>\t\t}\n\g<ind>\t}\n\g<ind>}\n\n\g<ind>private void Update()\n\g<ind>{\n\g<ind>\tif (_settings == null) return;\n\g<ind>\tif (_tftfHudHidden)\n\g<ind>\t{\n\g<ind>\t\tbool inSpecial = IsAnyFighterInSpecial();\n\g<ind>\t\tif (inSpecial != _tftfSpecialMeterHidden)\n\g<ind>\t\t{\n\g<ind>\t\t\t_tftfSpecialMeterHidden = inSpecial;\n\g<ind>\t\t\tif (_specialMeters != null && _specialMeters.Length > 0 && _specialMeters[0] != null)\n\g<ind>\t\t\t{\n\g<ind>\t\t\t\t_specialMeters[0].gameObject.SetActive(!inSpecial);\n\g<ind>\t\t\t}\n\g<ind>\t\t}\n\g<ind>\t\tif (_streakCounters != null)\n\g<ind>\t\t{\n\g<ind>\t\t\tfor (int i = 0; i < _streakCounters.Length; i++)\n\g<ind>\t\t\t{\n\g<ind>\t\t\t\tif (_streakCounters[i] != null && _streakCounters[i].gameObject.activeSelf) _streakCounters[i].gameObject.SetActive(false);\n\g<ind>\t\t\t}\n\g<ind>\t\t}\n\g<ind>\t}\n\g<ind>\tif (!Input.GetMouseButtonDown(0)) return;\n\g<ind>\tif (!IsTopLeftPortraitArea(Input.mousePosition)) return;\n\g<ind>\tfloat now = Time.realtimeSinceStartup;\n\g<ind>\tif (now - _tftfLastTouchFrameTime < 0.05f) return;\n\g<ind>\t_tftfLastTouchFrameTime = now;\n\g<ind>\tfloat delta = now - _tftfLastPortraitTapTime;\n\g<ind>\tif (_tftfLastPortraitTapTime > 0f && delta >= 0.08f && delta <= 0.75f)\n\g<ind>\t{\n\g<ind>\t\t_tftfHudHidden = !_tftfHudHidden;\n\g<ind>\t\t_tftfLastPortraitTapTime = -10f;\n\g<ind>\t\t_tftfSpecialMeterHidden = _tftfHudHidden && IsAnyFighterInSpecial();\n\g<ind>\t\tApplyTftfHudVisibility(_tftfHudHidden, _tftfSpecialMeterHidden);\n\g<ind>\t}\n\g<ind>\telse\n\g<ind>\t{\n\g<ind>\t\t_tftfLastPortraitTapTime = now;\n\g<ind>\t}\n\g<ind>}\n',
+               "P_HUD_DOUBLE_TAP_HIDE_1 add Update polling for top-left portrait double-tap HUD toggle", regex=True)
+    replace_in(main, "HudScreen.cs",
+               r"(?P<ind>\t+)SetVisible\(show: true\);\n",
+               r'\g<ind>_tftfHudHidden = false;\n\g<ind>_tftfSpecialMeterHidden = false;\n\g<ind>_tftfLastPortraitTapTime = -10f;\n\g<ind>_tftfLastTouchFrameTime = -10f;\n\g<ind>ApplyTftfHudVisibility(false, false);\n\g<ind>SetVisible(show: true);\n',
+               "P_HUD_DOUBLE_TAP_HIDE_2 reset HUD hidden state on WindowEnter", regex=True)
+    replace_in(main, "HudScreen.cs",
+               r"(?P<ind>\t+)private void FullScreenPressDownLeft\(\)\n(?P<ind2>\t+)\{\n",
+               r'\g<ind>private void FullScreenPressDownLeft()\n\g<ind2>{\n\g<ind2>\tif (IsTopLeftPortraitArea(Input.mousePosition)) return;\n',
+               "P_HUD_DOUBLE_TAP_HIDE_3 absorb top-left portrait tap so it does not trigger block", regex=True)
+    # P_RAID_MUSEUM_ONLY: Keep Raid mode locked/hidden in Progression Edition until PvP is ready.
+    replace_in(main, "PVPRaidFlow.cs",
+               r"(?P<ind>\t+)public static bool IsUnlocked\(bool checkTutorial = true\)\n(?P<ind2>\t+)\{\n",
+               r'\g<ind>public static bool IsUnlocked(bool checkTutorial = true)\n\g<ind2>{\n\g<ind2>\tif (!TftfMuseumOverlay.IsActive) return false;\n',
+               "P_RAID_MUSEUM_ONLY disable raid entry points in Progression Edition", regex=True)
+    # P_MUSEUM_TOWERS_UNLOCK: Unlock TOWERS (Modules) and RELICS tabs in Museum Edition regardless of player level.
+    replace_in(main, "HeroesScreen.cs",
+               r"(?P<ind>\t+)private bool IsStillLocked\(\)\n(?P<ind2>\t+)\{\n",
+               r'\g<ind>private bool IsStillLocked()\n\g<ind2>{\n\g<ind2>\tif (TftfMuseumOverlay.IsActive) return false;\n',
+               "P_MUSEUM_TOWERS_UNLOCK unlock Modules and Relics tabs in Museum Edition", regex=True)
+    # P_AUTO_FIGHT_ENABLE: Enable Auto-Fight button in both Museum and Progression editions without online AI config gates.
+    replace_in(main, "AutoFightManager.cs",
+               r"(?P<ind>\t+)public static bool HasLevelRequirement\(\)\n(?P<ind2>\t+)\{\n(?P<ind3>\t+)return [^\n]+;\n(?P<ind4>\t+)\}",
+               r'\g<ind>public static bool HasLevelRequirement()\n\g<ind2>{\n\g<ind3>return true;\n\g<ind4>}',
+               "P_AUTO_FIGHT_ENABLE_1 bypass AutoFightManager level requirement", regex=True)
+    replace_in(main, "AutoFightManager.cs",
+               r"(?P<ind>\t+)public static bool AutoFightIsEnabled\(\)\n(?P<ind2>\t+)\{\n(?P<ind3>\t+)return [^\n]+;\n(?P<ind4>\t+)\}",
+               r'\g<ind>public static bool AutoFightIsEnabled()\n\g<ind2>{\n\g<ind3>return true;\n\g<ind4>}',
+               "P_AUTO_FIGHT_ENABLE_2 enable AutoFightManager globally", regex=True)
+    replace_in(main, "AutoFightManager.cs",
+               r"(?P<ind>\t+)public static bool AutoFightIsEnabledForModes\(List<string> modes\)\n(?P<ind2>\t+)\{\n(?P<ind3>\t+)return [^\n]+;\n(?P<ind4>\t+)\}",
+               r'\g<ind>public static bool AutoFightIsEnabledForModes(List<string> modes)\n\g<ind2>{\n\g<ind3>return true;\n\g<ind4>}',
+               "P_AUTO_FIGHT_ENABLE_3 enable AutoFightManager for all quest and raid modes", regex=True)
+    replace_in(main, "FightFlow.cs",
+               r"(?P<ind>\t+)private bool EnableAutoFight\(\)\n(?P<ind2>\t+)\{\n",
+               r'\g<ind>private bool EnableAutoFight()\n\g<ind2>{\n\g<ind2>\treturn true;\n',
+               "P_AUTO_FIGHT_ENABLE_4 enable auto-fight button in all FightFlow combat types", regex=True)
     replace_in(main, "BattleArbiterInitState.cs",
                "\t\t\thudFighterData[i6].Rating = _fightData.Fighters[i6].Attributes.HeroRating;",
                "\t\t\tFighterData oppFighter = _fightData.Fighters[1 - i6];\n\t\t\thudFighterData[i6].Rating = GameUtil.CalculateModifiedHeroRating(_fightData.Fighters[i6].Blueprint, oppFighter.Blueprint, _fightData.Fighters[i6].Attributes, oppFighter.Attributes);\n\t\t\tif (_fightData.Fighters[i6].Blueprint != null && oppFighter.Blueprint != null)\n\t\t\t{\n\t\t\t\tif (_fightData.Fighters[i6].Blueprint.IsIdealContender(oppFighter.Blueprint.HeroClass))\n\t\t\t\t{\n\t\t\t\t\thudFighterData[i6].ClassAdvantage = 1;\n\t\t\t\t}\n\t\t\t\telse if (oppFighter.Blueprint.IsIdealContender(_fightData.Fighters[i6].Blueprint.HeroClass))\n\t\t\t\t{\n\t\t\t\t\thudFighterData[i6].ClassAdvantage = -1;\n\t\t\t\t}\n\t\t\t}",

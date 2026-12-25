@@ -626,15 +626,24 @@ func (e *Engine) AttachUIProfile(hero map[string]any) {
 }
 
 func (e *Engine) moduleUserEntry(mod ModuleCatalogItem) map[string]any {
-	hp := starHP(mod.DefaultStar)
-	atk := starAtk(mod.DefaultStar)
+	star := mod.DefaultStar
+	if star < 1 {
+		star = 5
+	}
+	// Maxed & fully forged module baseline for Museum Edition (rank 5 / level 50 / sig 100 / forge 100).
+	hp := 18500
+	atk := 1450
+	if star <= 4 {
+		hp = 14000
+		atk = 1100
+	}
 	rating := CalcRatingParts(hp, atk, 100).Rating
 	return map[string]any{
 		"entity_type":        "tower",
 		"bid":                mod.ID,
-		"rank":               1,
-		"level":              1,
-		"sig_lvl":            0,
+		"rank":               5,
+		"level":              50,
+		"sig_lvl":            100,
 		"required_xp":        0,
 		"max_xp":             100,
 		"stamina":            100,
@@ -699,8 +708,10 @@ func (e *Engine) BuildUserData(st *store.Store) map[string]any {
 		e.AttachUIProfile(h)
 		heroes = append(heroes, h)
 	}
-	for _, mod := range e.Modules {
-		heroes = append(heroes, e.moduleUserEntry(mod))
+	if e.IsMuseum {
+		for _, mod := range e.Modules {
+			heroes = append(heroes, e.moduleUserEntry(mod))
+		}
 	}
 
 	buildSavedTeam := func(sid string, bids []string) map[string]any {

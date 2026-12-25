@@ -2,9 +2,12 @@ package gamedata
 
 import (
 	"fmt"
+	"math/rand"
 	"os"
+	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"tftf-server/internal/store"
 )
@@ -16,11 +19,17 @@ type RaidDefender struct {
 	Level int
 }
 
+type RaidRelic struct {
+	Key     string
+	ModelID string
+}
+
 type RaidNPC struct {
 	UID       int
 	Name      string
 	Power     int
 	Defenders []RaidDefender
+	Relics    []RaidRelic
 }
 
 func RaidNPCs() []RaidNPC {
@@ -294,11 +303,28 @@ func (e *Engine) RaidSnapshotOpponent(snapshot map[string]any) RaidNPC {
 		power += e.BotRating(key, lvl)
 	}
 	uid, _ := strconv.Atoi(rtext(snapshot, "uid", "0"))
+	relicItems := rlist(snapshot, "relics")
+	relics := make([]RaidRelic, 0, len(relicItems))
+	for _, raw := range relicItems {
+		m, ok := raw.(map[string]any)
+		if !ok {
+			continue
+		}
+		rk := rtext(m, "key", "")
+		rm := rtext(m, "modelId", "")
+		if rk != "" {
+			if rm == "" {
+				rm = rk
+			}
+			relics = append(relics, RaidRelic{Key: rk, ModelID: rm})
+		}
+	}
 	return RaidNPC{
 		UID:       uid,
 		Name:      rtext(snapshot, "name", "Commander"),
 		Power:     power,
 		Defenders: defenders,
+		Relics:    relics,
 	}
 }
 
@@ -362,14 +388,55 @@ func (e *Engine) raidDefenderTile(npc RaidNPC, row int) map[string]any {
 	}
 }
 
+func raidRelicTile(rel RaidRelic, row, col int) map[string]any {
+	sockID := fmt.Sprintf("sock_relic_%d_%d", row, col)
+	return map[string]any{
+		"walkable": false,
+		"hidden":   false,
+		"lab":      "Relic",
+		"sockets": map[string]any{
+			sockID: map[string]any{"entityType": "relic", "locked": false},
+		},
+		"entities": map[string]any{
+			rel.Key: map[string]any{
+				"entityType":       "relic",
+				"parentEntityType": "building",
+				"id":               rel.Key,
+				"key":              rel.Key,
+				"modelId":          rel.ModelID,
+				"name":             "Relic",
+				"rank":             5,
+				"level":            50,
+			},
+		},
+	}
+}
+
 func (e *Engine) raidGrid(npc RaidNPC) []any {
 	count := len(npc.Defenders)
 	dim := count + 1
+	if len(npc.Relics) > 0 && dim < 4 {
+		dim = 4
+	}
+	// Place up to 4 base relics flanking the main corridor (col 0 and col 2).
+	relicSlots := [][2]int{{1, 0}, {3, 0}, {1, 2}, {3, 2}}
+	relicAt := map[[2]int]RaidRelic{}
+	for i, rel := range npc.Relics {
+		if i >= len(relicSlots) {
+			break
+		}
+		pt := relicSlots[i]
+		if pt[0] < dim && pt[1] < dim {
+			relicAt[pt] = rel
+		}
+	}
 	grid := make([]any, dim)
 	for row := 0; row < dim; row++ {
 		tiles := make([]any, dim)
 		for col := 0; col < dim; col++ {
-			if col != 1 {
+			if rel, ok := relicAt[[2]int{row, col}]; ok {
+				tiles[col] = raidRelicTile(rel, row, col)
+			} else if col != 1 {
 				tiles[col] = map[string]any{"walkable": false, "hidden": true}
 			} else if row == 0 {
 				links := raidLinks(row, count)
@@ -515,6 +582,193 @@ func (e *Engine) RaidFindResult(state map[string]any, nowS int64) map[string]any
 		"matchID": fmt.Sprintf("raid-find-%d", rint(state, "seq", 0)),
 		"expiry":  nowS + 3600,
 	}
+}
+
+// Dedicated synthetic opponent UIDs for the 3-slot offline raid lineup:
+//   Slot 0 (midx=0): [塞伯坦之魂]龙欣 (7 Sharkticons led by Sharkticon S-1000)
+//   Slot 1 (midx=1): [重生]我的基地 (player's own placed base defenders)
+//   Slot 2 (midx=2): [塞伯坦联盟]十三元祖随机 (7 random unique bots from roster)
+const (
+	LongxinBaseUID    = "-101"
+	SelfBaseUID       = "-102"
+	ThirteenPrimesUID = "-103"
+)
+
+var longxinSharkticonLineup = []string{
+	"sharkticon_gs_kabam",      // 饿鲨1000守底
+	"sharkticon_gs_tactician",  // 战术饿鲨
+	"sharkticon_gs_tech",       // 科技饿鲨
+	"sharkticon_gs_demolition", // 爆破饿鲨
+	"sharkticon_gs_brawler",    // 斗士饿鲨
+	"sharkticon_gs_scout",      // 侦查饿鲨
+	"sharkticon_gs_warrior",    // 战士饿鲨
+}
+
+// BuildLongxinBaseSnapshot builds slot 0 ([塞伯坦之魂]龙欣) with the 7-Sharkticon lineup
+// and 4 Golden Hound relics (relic_hound / rlc38d — classic community meme).
+func (e *Engine) BuildLongxinBaseSnapshot(now int64) map[string]any {
+	defsAny := make([]any, 0, len(longxinSharkticonLineup))
+	for _, bid := range longxinSharkticonLineup {
+		if e.RosterHasBID(bid) {
+			defsAny = append(defsAny, map[string]any{"key": bid, "level": 50})
+		}
+	}
+	if len(defsAny) == 0 {
+		return nil
+	}
+	relicsAny := []any{
+		map[string]any{"key": "relic_hound", "modelId": "rlc38d"},
+		map[string]any{"key": "relic_hound", "modelId": "rlc38d"},
+		map[string]any{"key": "relic_hound", "modelId": "rlc38d"},
+		map[string]any{"key": "relic_hound", "modelId": "rlc38d"},
+	}
+	return map[string]any{
+		"uid":         LongxinBaseUID,
+		"name":        "[塞伯坦之魂]龙欣",
+		"content":     "tftf-310-raid-v1",
+		"version":     now,
+		"shield":      int64(0),
+		"defenders":   defsAny,
+		"relics":      relicsAny,
+		"preset_base": true,
+	}
+}
+
+// BuildSelfBaseSnapshot builds slot 1 ([重生]我的基地) from the player's current base placements.
+// Returns nil if the player has no valid boss defenders placed.
+func (e *Engine) BuildSelfBaseSnapshot(st *store.Store, now int64) map[string]any {
+	if st == nil {
+		return nil
+	}
+	placements, _ := e.BasePlacements(st)
+	defenders := e.BaseDefenders(placements)
+	if len(defenders) == 0 {
+		return nil
+	}
+	defsAny := make([]any, len(defenders))
+	for i, d := range defenders {
+		defsAny[i] = d
+	}
+	// Also carry over any relics placed on the player's own base.
+	pKeys := make([]string, 0, len(placements))
+	for k := range placements {
+		pKeys = append(pKeys, k)
+	}
+	sort.Strings(pKeys)
+	relicsAny := make([]any, 0, 4)
+	for _, id := range pKeys {
+		if len(relicsAny) >= 4 {
+			break
+		}
+		ent, ok := placements[id].(map[string]any)
+		if !ok {
+			continue
+		}
+		et, _ := ent["entityType"].(string)
+		if et != "relic" && et != "building" {
+			continue
+		}
+		rk, _ := ent["key"].(string)
+		if rk == "" {
+			continue
+		}
+		rm, _ := ent["modelId"].(string)
+		if rm == "" {
+			if info, ok := e.BaseRelics[rk]; ok && info.ModelID != "" {
+				rm = info.ModelID
+			} else {
+				rm = rk
+			}
+		}
+		relicsAny = append(relicsAny, map[string]any{"key": rk, "modelId": rm})
+	}
+	return map[string]any{
+		"uid":         SelfBaseUID,
+		"name":        "[重生]我的基地",
+		"content":     "tftf-310-raid-v1",
+		"version":     now,
+		"shield":      int64(0),
+		"defenders":   defsAny,
+		"relics":      relicsAny,
+		"preset_base": true,
+		"self_base":   true,
+	}
+}
+
+// BuildThirteenPrimesSnapshot builds slot 2 ([塞伯坦联盟]十三元祖随机) with 7 random unique bots
+// and 4 random relics.
+func (e *Engine) BuildThirteenPrimesSnapshot(now int64) map[string]any {
+	pool := make([]string, 0, len(e.RosterMap))
+	for bid := range e.RosterMap {
+		if bid == "" || strings.HasPrefix(bid, "fte_") {
+			continue
+		}
+		pool = append(pool, bid)
+	}
+	if len(pool) == 0 {
+		return nil
+	}
+	sort.Strings(pool)
+	rng := rand.New(rand.NewSource(time.Now().UnixNano() ^ now))
+	rng.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
+	limit := 7
+	if len(pool) < limit {
+		limit = len(pool)
+	}
+	defsAny := make([]any, limit)
+	for i := 0; i < limit; i++ {
+		defsAny[i] = map[string]any{"key": pool[i], "level": 50}
+	}
+	relicsAny := make([]any, 0, 4)
+	if len(e.BaseRelics) > 0 {
+		rKeys := make([]string, 0, len(e.BaseRelics))
+		for k := range e.BaseRelics {
+			rKeys = append(rKeys, k)
+		}
+		sort.Strings(rKeys)
+		for i := 0; i < 4; i++ {
+			rk := rKeys[rng.Intn(len(rKeys))]
+			rm := e.BaseRelics[rk].ModelID
+			if rm == "" {
+				rm = rk
+			}
+			relicsAny = append(relicsAny, map[string]any{"key": rk, "modelId": rm})
+		}
+	}
+	return map[string]any{
+		"uid":         ThirteenPrimesUID,
+		"name":        "[塞伯坦联盟]十三元祖随机",
+		"content":     "tftf-310-raid-v1",
+		"version":     now,
+		"shield":      int64(0),
+		"defenders":   defsAny,
+		"relics":      relicsAny,
+		"preset_base": true,
+	}
+}
+
+// RaidIsPresetSnapshot reports whether a match offer is one of the 3 local preset raid bases
+// (Longxin, Self Base, or Thirteen Primes Random).
+func (e *Engine) RaidIsPresetSnapshot(snapshot map[string]any) bool {
+	if snapshot == nil || len(rlist(snapshot, "defenders")) == 0 {
+		return false
+	}
+	if b, ok := snapshot["preset_base"].(bool); ok && b {
+		return true
+	}
+	uid := rtext(snapshot, "uid", "")
+	return uid == LongxinBaseUID || uid == SelfBaseUID || uid == ThirteenPrimesUID
+}
+
+// RaidIsSelfBaseSnapshot reports whether a match offer represents the player's own base.
+func (e *Engine) RaidIsSelfBaseSnapshot(snapshot map[string]any) bool {
+	if snapshot == nil || len(rlist(snapshot, "defenders")) == 0 {
+		return false
+	}
+	if b, ok := snapshot["self_base"].(bool); ok && b {
+		return true
+	}
+	return rtext(snapshot, "uid", "") == SelfBaseUID
 }
 
 func (e *Engine) RaidValidSnapshot(snapshot map[string]any, own string, now int64) bool {
