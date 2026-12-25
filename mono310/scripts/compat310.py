@@ -2033,12 +2033,13 @@ def apply(assets: Path):
                "\t\t\t\tif (!mKeyboard.done && mKeyboard.active && (!string.IsNullOrEmpty(text2) || mTextEmpty))",
                "\t\t\t\tif (!mKeyboard.wasCanceled && (mKeyboard.active || mKeyboard.done) && (!string.IsNullOrEmpty(text2) || mTextEmpty))",
                "P_IME1b UIInput commit TouchScreenKeyboard on Done")
-    # Resolve 9.2.0 / Netflix 3.0.1 projectile fire/explode alias moves via owner prefab name + proj_movemap.txt.
-    # Anchored on the LoadMove signature only; the resolve runs first in the body, before the game's own code.
+    # Resolve 9.2.0 / Netflix 3.0.1 projectile fire/explode alias moves via owner prefab name + proj_movemap.txt,
+    # and also heal renamed MoveSet entries whose stale 3.1.0 PathID still points to an old TextAsset
+    # (e.g. Star Saber Heavy renamed to move_heavy_jetfire_shoot while keeping move_heavy_plane_donut's PathID).
     replace_in(main, "EB/MoveEditor/MoveSet.cs",
-               r"(\tpublic void LoadMove\(MoveInfo moveInfo\)\n\t\t\{\n)",
-               "\\1\t\t\tif (moveInfo != null && moveInfo._asset == null && !string.IsNullOrEmpty(moveInfo._name))\n\t\t\t{\n\t\t\t\tmoveInfo._asset = TftfResources.ResolveDonorMove(base.gameObject.name, moveInfo._name);\n\t\t\t}\n",
-               "P_PROJ1 MoveSet resolve donor projectile alias moves", regex=True)
+               r"(?P<ind>\t+)public void LoadMove\(MoveInfo moveInfo\)\n(?P<ind2>\t+)\{\n",
+               r'\g<ind>public void LoadMove(MoveInfo moveInfo)\n\g<ind2>{\n\g<ind2>\tif (moveInfo != null && !string.IsNullOrEmpty(moveInfo._name))\n\g<ind2>\t{\n\g<ind2>\t\tif (moveInfo._asset == null)\n\g<ind2>\t\t{\n\g<ind2>\t\t\tmoveInfo._asset = TftfResources.ResolveDonorMove(base.gameObject.name, moveInfo._name);\n\g<ind2>\t\t}\n\g<ind2>\t\telse if (moveInfo._name.StartsWith("move_", System.StringComparison.OrdinalIgnoreCase) && !string.Equals(moveInfo._asset.name, moveInfo._name, System.StringComparison.OrdinalIgnoreCase))\n\g<ind2>\t\t{\n\g<ind2>\t\t\tUnityEngine.TextAsset _exactDonor = TftfResources.ResolveDonorMove(base.gameObject.name, moveInfo._name);\n\g<ind2>\t\t\tif (_exactDonor != null && string.Equals(_exactDonor.name, moveInfo._name, System.StringComparison.OrdinalIgnoreCase))\n\g<ind2>\t\t\t{\n\g<ind2>\t\t\t\tmoveInfo._asset = _exactDonor;\n\g<ind2>\t\t\t}\n\g<ind2>\t\t}\n\g<ind2>\t}\n',
+               "P_PROJ1 MoveSet resolve donor projectile alias and renamed moves", regex=True)
     # Museum Edition read-only AssetBundle overlay hooks (no-op in Progression Edition).
     replace_in(fp, "EB/Localizer.cs",
                "\t\tpublic static string GetString(string id)\n\t\t{\n\t\t\tGetString(id, out var value);\n\t\t\treturn value;\n\t\t}",
