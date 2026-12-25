@@ -1,0 +1,487 @@
+{
+  "backup_note": "克劳莉娅（Chromia）修改版/纪念版备份（还原 Fandom 原版前保存）",
+  "backed_up_at": "2026-12-25 14:57:15",
+  "custom_only_additions": [
+    {
+      "category": "signature",
+      "title_zh": "顶光区的炸弹",
+      "title_en": "Acrolight Bomb"
+    },
+    {
+      "category": "sp1",
+      "title_zh": "引爆",
+      "title_en": "Detonation"
+    },
+    {
+      "category": "sp3",
+      "title_zh": "流血",
+      "title_en": "Bleed (200% ATK / 25s)"
+    },
+    {
+      "category": "passive",
+      "title_zh": "感应电荷",
+      "title_en": "Sensor Charge"
+    },
+    {
+      "category": "basic",
+      "title_zh": "顶光区的炸弹",
+      "title_en": "Acrolight Bomb"
+    },
+    {
+      "category": "basic",
+      "title_zh": "感应电荷",
+      "title_en": "Sensor Charge"
+    }
+  ],
+  "character_row": {
+    "bot_id": "chromia_gs_kabam",
+    "name_zh": "克劳莉娅",
+    "name_en": "Chromia",
+    "faction": "autobot",
+    "class": "warr",
+    "star_default": 5,
+    "source": "Netflix",
+    "health_mult": 1.0,
+    "attack_mult": 1.0,
+    "crit_chance": null,
+    "crit_damage": null,
+    "crit_chance_ranged": null,
+    "crit_chance_melee": null,
+    "block_proficiency": 0.5,
+    "mana_gain_mult": 1.0,
+    "origin": "Generation 1",
+    "desc_zh": "",
+    "desc_en": "",
+    "note": "经典G1 勇士系",
+    "pua_faction_icon": "E132",
+    "pua_class_icon": "",
+    "updated_at": "2026-11-05 01:22:41",
+    "hp": 39343,
+    "attack": 3184,
+    "rating": 7125,
+    "sp1_name_zh": "执行任务",
+    "sp1_name_en": "Bot on a Mission",
+    "sp2_name_zh": "善恶斩",
+    "sp2_name_en": "Good Chop. Bad Chop",
+    "sp3_name_zh": "暴力斧",
+    "sp3_name_en": "Axe of Violence",
+    "sp1_desc_zh": "待补全技能风味描述",
+    "sp1_desc_en": "",
+    "sp2_desc_zh": "待补全技能风味描述",
+    "sp2_desc_en": "",
+    "sp3_desc_zh": "待补全技能风味描述",
+    "sp3_desc_en": ""
+  },
+  "db_abilities": [
+    {
+      "id": 1793029719072,
+      "bot_id": "chromia_gs_kabam",
+      "category": "passive",
+      "title_zh": "减速",
+      "title_en": "Deceleration",
+      "desc_zh": "远程攻击命中或被防御时，有60%的概率施加减速，持续3.2秒，可叠加\n每层减速降低对手能量功率10%\n减速中的对手绝对不触发规避",
+      "desc_en": "Ranged Attacks",
+      "pua_icon": "E952",
+      "raw_data_json": "",
+      "sort_order": 7,
+      "synergy_bots": "[]",
+      "status": "priority"
+    },
+    {
+      "id": 1793029719074,
+      "bot_id": "chromia_gs_kabam",
+      "category": "sp2",
+      "title_zh": "流血",
+      "title_en": "Bleed",
+      "desc_zh": "100%几率触发流血，造成攻击力100%的伤害，持续4秒。",
+      "desc_en": "Heavy Attacks: 70% chance to inflict Bleed, dealing 45% Attack over 5.6 seconds.",
+      "pua_icon": "0xe401",
+      "raw_data_json": "",
+      "sort_order": 7,
+      "synergy_bots": "[]",
+      "status": "priority"
+    },
+    {
+      "id": 1793029719073,
+      "bot_id": "chromia_gs_kabam",
+      "category": "sp1",
+      "title_zh": "流血",
+      "title_en": "Bleed",
+      "desc_zh": "100%几率触发流血，造成攻击力69.3%的伤害，持续4秒。",
+      "desc_en": "Heavy Attacks: 70% chance to inflict Bleed, dealing 45% Attack over 5.6 seconds.",
+      "pua_icon": "0xe401",
+      "raw_data_json": "",
+      "sort_order": 8,
+      "synergy_bots": "[]",
+      "status": "priority"
+    },
+    {
+      "id": 1793029719075,
+      "bot_id": "chromia_gs_kabam",
+      "category": "sp2",
+      "title_zh": "减速",
+      "title_en": "Deceleration",
+      "desc_zh": "施加减速，持续9秒，可叠加\n每层减速降低对手能量功率10%\n减速中的对手绝对不触发规避",
+      "desc_en": "Ranged Attacks",
+      "pua_icon": "E952",
+      "raw_data_json": "",
+      "sort_order": 8,
+      "synergy_bots": "[]",
+      "status": "priority"
+    },
+    {
+      "id": 1793029719076,
+      "bot_id": "chromia_gs_kabam",
+      "category": "sp3",
+      "title_zh": "减速",
+      "title_en": "Deceleration",
+      "desc_zh": "施加减速，持续23.6秒，可叠加\n每层减速降低对手能量功率10%\n减速中的对手绝对不触发规避",
+      "desc_en": "Ranged Attacks",
+      "pua_icon": "E952",
+      "raw_data_json": "",
+      "sort_order": 9,
+      "synergy_bots": "[]",
+      "status": "priority"
+    },
+    {
+      "id": 1793029719077,
+      "bot_id": "chromia_gs_kabam",
+      "category": "sp3",
+      "title_zh": "流血",
+      "title_en": "Bleed",
+      "desc_zh": "100%几率触发流血，造成攻击力200%的伤害，持续25秒。",
+      "desc_en": "Heavy Attacks: 70% chance to inflict Bleed, dealing 45% Attack over 5.6 seconds.",
+      "pua_icon": "0xe401",
+      "raw_data_json": "",
+      "sort_order": 9,
+      "synergy_bots": "[]",
+      "status": "priority"
+    },
+    {
+      "id": 1793029719071,
+      "bot_id": "chromia_gs_kabam",
+      "category": "signature",
+      "title_zh": "瞄准目标",
+      "title_en": "Eyes on Target",
+      "desc_zh": "所有特殊技最后一击：得到能量涌动增益，提升能量获得功率120%，持续7秒。",
+      "desc_en": "Eyes on Target\nSpecial Attacks: Chromia focuses on taking down her target, increasing her Power Flow on attacks by {{var_7}} for {{var_8}}. Additionally, while Eyes on Target is active, Chromia has a {{var_9}} chance to Evade Ranged Attacks.    +{{var_10}} per level",
+      "pua_icon": "E608",
+      "raw_data_json": "",
+      "sort_order": 10,
+      "synergy_bots": "[]",
+      "status": "priority"
+    },
+    {
+      "id": 1793029719078,
+      "bot_id": "chromia_gs_kabam",
+      "category": "signature",
+      "title_zh": "规避",
+      "title_en": "Evade",
+      "desc_zh": "所有特殊技最后一击：获得规避增益，30%的概率规避敌人远程攻击，持续7秒",
+      "desc_en": "Evade - Evades incoming Ranged Attacks.",
+      "pua_icon": "0xe518",
+      "raw_data_json": "",
+      "sort_order": 10,
+      "synergy_bots": "[]",
+      "status": "priority"
+    },
+    {
+      "id": 1793029719079,
+      "bot_id": "chromia_gs_kabam",
+      "category": "signature",
+      "title_zh": "顶光区的炸弹",
+      "title_en": "Acrolight Bomb",
+      "desc_zh": "所有特殊技：技能命中后最后一击有30%概率施加炸弹减益，持续5秒  // 灰色图标\n5秒内未被对手击中，炸弹造成攻击力100%的即时伤害，并眩晕2.5秒",
+      "desc_en": "All Special Attacks: The final hit has a 30% chance to attach an Acrolight Bomb for 5 seconds. If Chromia is not struck within 5 seconds, the bomb detonates for 100% Attack as instant damage and Stuns for 2.5 seconds.",
+      "pua_icon": "E40E",
+      "raw_data_json": "",
+      "sort_order": 11,
+      "synergy_bots": "[]",
+      "status": "priority"
+    },
+    {
+      "id": 1793029719080,
+      "bot_id": "chromia_gs_kabam",
+      "category": "sp1",
+      "title_zh": "引爆",
+      "title_en": "Detonation",
+      "desc_zh": "如果目标身上有电荷，则引爆电荷，施加攻击力80%的瞬时伤害，并眩晕1.5秒",
+      "desc_en": "If the opponent has a Sensor Charge, detonates it for 80% Attack as instant damage and Stuns for 1.5 seconds.",
+      "pua_icon": "E908",
+      "raw_data_json": "",
+      "sort_order": 12,
+      "synergy_bots": "[]",
+      "status": "priority"
+    },
+    {
+      "id": 1793029719082,
+      "bot_id": "chromia_gs_kabam",
+      "category": "basic",
+      "title_zh": "流血",
+      "title_en": "Bleed",
+      "desc_zh": "流失的能量晶体会持续造成直接伤害。",
+      "desc_en": "Bleeding energon causes direct damage over time.",
+      "pua_icon": "E401",
+      "raw_data_json": "",
+      "sort_order": 12,
+      "synergy_bots": "[]",
+      "status": "unimplemented"
+    },
+    {
+      "id": 1793029719081,
+      "bot_id": "chromia_gs_kabam",
+      "category": "passive",
+      "title_zh": "感应电荷",
+      "title_en": "Sensor Charge",
+      "desc_zh": "远程普通攻击命中或被格挡时，70%的概率施加1层感应电荷，持续6秒  //灰图标，最大1层，可刷新\n感应电荷降低对手60%的规避概率\n电荷过期时立即扣除对方1.5%的最大能量",
+      "desc_en": "Basic Ranged hits (or Blocked hits) have a 70% chance to apply 1 Sensor Charge for 6 seconds (max 1 stack, refreshable). Reduces enemy Evade chance by 60% and drains 1.5% Max Power when it expires.",
+      "pua_icon": "E806",
+      "raw_data_json": "",
+      "sort_order": 13,
+      "synergy_bots": "[]",
+      "status": "priority"
+    },
+    {
+      "id": 1793029719083,
+      "bot_id": "chromia_gs_kabam",
+      "category": "basic",
+      "title_zh": "减速",
+      "title_en": "Decelerate",
+      "desc_zh": "阻止对手躲避攻击，并减少对手行动时的能量流速。",
+      "desc_en": "Prevents the opponent from dodging and slows their power flow.",
+      "pua_icon": "E952",
+      "raw_data_json": "",
+      "sort_order": 13,
+      "synergy_bots": "[]",
+      "status": "unimplemented"
+    },
+    {
+      "id": 1793029719084,
+      "bot_id": "chromia_gs_kabam",
+      "category": "basic",
+      "title_zh": "顶光区的炸弹",
+      "title_en": "Acrolight Bomb",
+      "desc_zh": "持续造成酸性伤害。",
+      "desc_en": "Deals corrosive acid damage over time.",
+      "pua_icon": "E40E",
+      "raw_data_json": "",
+      "sort_order": 14,
+      "synergy_bots": "[]",
+      "status": "unimplemented"
+    },
+    {
+      "id": 1793029719085,
+      "bot_id": "chromia_gs_kabam",
+      "category": "basic",
+      "title_zh": "感应电荷",
+      "title_en": "Sensor Charge",
+      "desc_zh": "爆头导致瞬间的能量晶体流失伤害并持续造成直接伤害，对手回避时额外承受伤害。",
+      "desc_en": "Headshots cause instant damage and bleeding damage over time, dealing extra damage if the opponent evades.",
+      "pua_icon": "E806",
+      "raw_data_json": "",
+      "sort_order": 15,
+      "synergy_bots": "[]",
+      "status": "unimplemented"
+    }
+  ],
+  "character_json": {
+    "bot_id": "chromia_gs_kabam",
+    "name_zh": "克劳莉娅",
+    "name_en": "Chromia",
+    "faction": "autobot",
+    "class": "warr",
+    "signature": {
+      "title_zh": "瞄准目标",
+      "title_en": "Eyes on Target",
+      "desc_zh": "所有特殊技最后一击：得到能量涌动增益，提升能量获得功率120%，持续7秒。",
+      "pua_icon": "E608",
+      "ui_trigger": "none"
+    },
+    "special_attacks": {
+      "sp1": {
+        "name_zh": "执行任务",
+        "name_en": "Bot on a Mission",
+        "desc_zh": "100%几率触发流血，造成攻击力69.3%的伤害，持续4秒。",
+        "pua_icon": "0xe401",
+        "ui_trigger": "onSpecial1Hit",
+        "effects": [
+          {
+            "title_zh": "流血",
+            "title_en": "Bleed",
+            "desc_zh": "100%几率触发流血，造成攻击力69.3%的伤害，持续4秒。",
+            "pua_icon": "0xe401"
+          },
+          {
+            "title_zh": "引爆",
+            "title_en": "Detonation",
+            "desc_zh": "如果目标身上有电荷，则引爆电荷，施加攻击力80%的瞬时伤害，并眩晕1.5秒",
+            "pua_icon": "E908"
+          }
+        ],
+        "flavor_zh": "待补全技能风味描述",
+        "flavor_en": ""
+      },
+      "sp2": {
+        "name_zh": "善恶斩",
+        "name_en": "Good Chop. Bad Chop",
+        "desc_zh": "100%几率触发流血，造成攻击力100%的伤害，持续4秒。",
+        "pua_icon": "0xe401",
+        "ui_trigger": "onSpecial2Hit",
+        "effects": [
+          {
+            "title_zh": "流血",
+            "title_en": "Bleed",
+            "desc_zh": "100%几率触发流血，造成攻击力100%的伤害，持续4秒。",
+            "pua_icon": "0xe401"
+          },
+          {
+            "title_zh": "减速",
+            "title_en": "Deceleration",
+            "desc_zh": "施加减速，持续9秒，可叠加\n每层减速降低对手能量功率10%\n减速中的对手绝对不触发规避",
+            "pua_icon": "E952"
+          }
+        ],
+        "flavor_zh": "待补全技能风味描述",
+        "flavor_en": ""
+      },
+      "sp3": {
+        "name_zh": "暴力斧",
+        "name_en": "Axe of Violence",
+        "desc_zh": "施加减速，持续23.6秒，可叠加\n每层减速降低对手能量功率10%\n减速中的对手绝对不触发规避",
+        "pua_icon": "E952",
+        "ui_trigger": "onSpecial3Hit",
+        "effects": [
+          {
+            "title_zh": "减速",
+            "title_en": "Deceleration",
+            "desc_zh": "施加减速，持续23.6秒，可叠加\n每层减速降低对手能量功率10%\n减速中的对手绝对不触发规避",
+            "pua_icon": "E952"
+          },
+          {
+            "title_zh": "流血",
+            "title_en": "Bleed",
+            "desc_zh": "100%几率触发流血，造成攻击力200%的伤害，持续25秒。",
+            "pua_icon": "0xe401"
+          }
+        ],
+        "flavor_zh": "待补全技能风味描述",
+        "flavor_en": ""
+      }
+    },
+    "basic_abilities": [
+      {
+        "title_zh": "流血",
+        "title_en": "Bleed",
+        "desc_zh": "流失的能量晶体会持续造成直接伤害。",
+        "pua_icon": "E401",
+        "category": "basic",
+        "ui_trigger": "none",
+        "show_on_main_screen": true
+      },
+      {
+        "title_zh": "减速",
+        "title_en": "Decelerate",
+        "desc_zh": "阻止对手躲避攻击，并减少对手行动时的能量流速。",
+        "pua_icon": "E952",
+        "category": "basic",
+        "ui_trigger": "none",
+        "show_on_main_screen": true
+      },
+      {
+        "title_zh": "顶光区的炸弹",
+        "title_en": "Acrolight Bomb",
+        "desc_zh": "持续造成酸性伤害。",
+        "pua_icon": "E40E",
+        "category": "basic",
+        "ui_trigger": "none",
+        "show_on_main_screen": true
+      },
+      {
+        "title_zh": "感应电荷",
+        "title_en": "Sensor Charge",
+        "desc_zh": "爆头导致瞬间的能量晶体流失伤害并持续造成直接伤害，对手回避时额外承受伤害。",
+        "pua_icon": "E806",
+        "category": "basic",
+        "ui_trigger": "none",
+        "show_on_main_screen": true
+      }
+    ],
+    "game_abilities": [
+      {
+        "title_zh": "减速",
+        "title_en": "Deceleration",
+        "desc_zh": "远程攻击命中或被防御时，有60%的概率施加减速，持续3.2秒，可叠加\n每层减速降低对手能量功率10%\n减速中的对手绝对不触发规避",
+        "pua_icon": "E952",
+        "category": "passive",
+        "ui_trigger": "减速",
+        "show_on_main_screen": false
+      },
+      {
+        "title_zh": "感应电荷",
+        "title_en": "Sensor Charge",
+        "desc_zh": "远程普通攻击命中或被格挡时，70%的概率施加1层感应电荷，持续6秒\n感应电荷降低对手60%的规避概率\n电荷过期时立即扣除对方1.5%的最大能量",
+        "pua_icon": "E806",
+        "category": "passive",
+        "ui_trigger": "感应电荷",
+        "show_on_main_screen": false
+      }
+    ],
+    "abilities": [
+      {
+        "title_zh": "流血",
+        "title_en": "Bleed",
+        "desc_zh": "流失的能量晶体会持续造成直接伤害。",
+        "pua_icon": "E401",
+        "category": "basic",
+        "ui_trigger": "none",
+        "show_on_main_screen": true
+      },
+      {
+        "title_zh": "减速",
+        "title_en": "Decelerate",
+        "desc_zh": "阻止对手躲避攻击，并减少对手行动时的能量流速。",
+        "pua_icon": "E952",
+        "category": "basic",
+        "ui_trigger": "none",
+        "show_on_main_screen": true
+      },
+      {
+        "title_zh": "顶光区的炸弹",
+        "title_en": "Acrolight Bomb",
+        "desc_zh": "持续造成酸性伤害。",
+        "pua_icon": "E40E",
+        "category": "basic",
+        "ui_trigger": "none",
+        "show_on_main_screen": true
+      },
+      {
+        "title_zh": "感应电荷",
+        "title_en": "Sensor Charge",
+        "desc_zh": "爆头导致瞬间的能量晶体流失伤害并持续造成直接伤害，对手回避时额外承受伤害。",
+        "pua_icon": "E806",
+        "category": "basic",
+        "ui_trigger": "none",
+        "show_on_main_screen": true
+      },
+      {
+        "title_zh": "减速",
+        "title_en": "Deceleration",
+        "desc_zh": "远程攻击命中或被防御时，有60%的概率施加减速，持续3.2秒，可叠加\n每层减速降低对手能量功率10%\n减速中的对手绝对不触发规避",
+        "pua_icon": "E952",
+        "category": "passive",
+        "ui_trigger": "减速",
+        "show_on_main_screen": false
+      },
+      {
+        "title_zh": "感应电荷",
+        "title_en": "Sensor Charge",
+        "desc_zh": "远程普通攻击命中或被格挡时，70%的概率施加1层感应电荷，持续6秒\n感应电荷降低对手60%的规避概率\n电荷过期时立即扣除对方1.5%的最大能量",
+        "pua_icon": "E806",
+        "category": "passive",
+        "ui_trigger": "感应电荷",
+        "show_on_main_screen": false
+      }
+    ],
+    "synergies": []
+  }
+}
