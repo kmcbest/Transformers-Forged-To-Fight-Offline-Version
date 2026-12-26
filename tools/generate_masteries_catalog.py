@@ -831,12 +831,20 @@ def main():
             "levels": levels,
         })
 
+    out_trees = []
+    for t in src["trees"]:
+        tc = dict(t)
+        # Clear raw loc-key name so MasteriesScreenPresentation uses Localizer.Format("ID_UI_MASTERIES_*_FORMAT", pts)
+        if str(tc.get("name", "")).startswith("ID_UI_MASTERIES_"):
+            tc["name"] = ""
+        out_trees.append(tc)
+
     catalog = {
         "version": 1,
         "unlockLevel": 5,
         "maxPoints": 56,
         "treeClasses": src["treeClasses"],
-        "trees": src["trees"],
+        "trees": out_trees,
         "nodes": out_nodes,
         "buffDefs": buff_defs,
     }

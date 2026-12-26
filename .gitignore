@@ -67,4 +67,8 @@ __pycache__/
 
 /unity_build_project/
 
+# Local custom character bundles & portraits (highest priority Museum overlay)
+/assets_custom/bundles/
+/assets_custom/portraits/
+
 .dory/

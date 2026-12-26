@@ -73,6 +73,28 @@ func TestMasteryProgressionFlowAndResetPreservesUnlock(t *testing.T) {
 	if res["st_status"] != "Enabled" {
 		t.Fatalf("expected st_status=Enabled, got %v", res["st_status"])
 	}
+	// Verify STNodeLevelRef wire contract: reqNodes must use "level" (not "nodeLevel")
+	if nodes, ok := res["nodes"].([]any); ok {
+		checked := 0
+		for _, rn := range nodes {
+			nm, _ := rn.(map[string]any)
+			lvls, _ := nm["levels"].([]any)
+			for _, rl := range lvls {
+				lm, _ := rl.(map[string]any)
+				reqs, _ := lm["reqNodes"].([]any)
+				for _, rr := range reqs {
+					rm, _ := rr.(map[string]any)
+					if lv, ok := rm["level"].(float64); !ok || lv < 1 {
+						t.Fatalf("reqNode missing valid 'level' key for STNodeLevelRef: %v", rm)
+					}
+					checked++
+				}
+			}
+		}
+		if checked == 0 {
+			t.Fatalf("expected non-zero reqNodes in skilltrees-list")
+		}
+	}
 
 	// 2. Activate node_off_root L1 (tier 0, free unlock, 50 gold + 1 SP)
 	act1 := doJSONReq(t, h.HandleSkillTreesActivate, http.MethodPost, "/skilltrees/activate-node-level/st_offense/node_off_root/1", nil)

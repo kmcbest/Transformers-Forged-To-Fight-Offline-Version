@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Package Darabat Launcher 1.0 ARM64 APK + pre-converted offline assets into a standalone all-in-one APK."""
+import argparse
 import io
 import os
 import shutil
@@ -38,6 +39,10 @@ BASE_APK = _first_existing(
 OUT_APK = Path(os.environ["TFTF_OUT_APK"]) if os.environ.get("TFTF_OUT_APK") else (REPO / "build" / "tftf-revival-1.0-standalone-arm64.apk")
 OLD_PKG = "unicronslair.bigrobot"
 NEW_PKG = "com.tftf.revival"
+BETA_PKG = "com.tftf.revival.beta"
+DEFAULT_APP_LABEL = "Transformers Forged to Fight Revival"
+APP_LABEL = ""
+ICON_OVERRIDE: Path = None
 
 
 def _first_existing_sdk(*candidates) -> Path:
@@ -256,6 +261,92 @@ def patch_arsc_package(data: bytes, old_pkg: str, new_pkg: str) -> bytes:
     return data.replace(old_b, new_b)
 
 
+def patch_arsc_app_label(data: bytes, old_label: str, new_label: str) -> bytes:
+    """Safely replace app_name string inside resources.arsc global string pool."""
+    tbl_type, tbl_hdr, tbl_size, pkg_cnt = struct.unpack_from("<HHII", data, 0)
+    if tbl_type != 0x0002:
+        raise ValueError(f"Not binary ARSC (type=0x{tbl_type:04x})")
+    sp_off = tbl_hdr
+    sp_type, sp_hdr, sp_size = struct.unpack_from("<HHI", data, sp_off)
+    if sp_type != 0x0001:
+        raise ValueError(f"Expected ARSC string pool chunk (type=0x{sp_type:04x})")
+    string_count, style_count, flags, strings_start, styles_start = struct.unpack_from("<IIIII", data, sp_off + 8)
+    is_utf8 = bool(flags & 0x100)
+    offsets_base = sp_off + sp_hdr
+    offsets = list(struct.unpack_from(f"<{string_count}I", data, offsets_base))
+    style_offsets_bytes = data[offsets_base + string_count * 4 : sp_off + strings_start]
+    str_data_base = sp_off + strings_start
+    styles_data_bytes = data[sp_off + styles_start : sp_off + sp_size] if styles_start != 0 else b""
+    rest_of_arsc = data[sp_off + sp_size :]
+
+    new_offsets = []
+    new_str_blob = bytearray()
+    replaced = 0
+    for off in offsets:
+        pos = str_data_base + off
+        if is_utf8:
+            _char_len, pos = _read_utf8_len(data, pos)
+            byte_len, pos = _read_utf8_len(data, pos)
+            s = data[pos : pos + byte_len].decode("utf-8")
+        else:
+            char_len, pos = _read_utf16_len(data, pos)
+            s = data[pos : pos + char_len * 2].decode("utf-16-le")
+        if s == old_label:
+            s = new_label
+            replaced += 1
+        new_offsets.append(len(new_str_blob))
+        if is_utf8:
+            utf8_b = s.encode("utf-8")
+            new_str_blob += _encode_utf8_len(len(s))
+            new_str_blob += _encode_utf8_len(len(utf8_b))
+            new_str_blob += utf8_b + b"\x00"
+        else:
+            utf16_b = s.encode("utf-16-le")
+            new_str_blob += _encode_utf16_len(len(utf16_b) // 2)
+            new_str_blob += utf16_b + b"\x00\x00"
+
+    while len(new_str_blob) % 4 != 0:
+        new_str_blob.append(0)
+    new_styles_start = (strings_start + len(new_str_blob)) if styles_start != 0 else 0
+    new_sp_size = strings_start + len(new_str_blob) + len(styles_data_bytes)
+    delta = new_sp_size - sp_size
+    new_tbl_size = tbl_size + delta
+
+    out = bytearray()
+    out += struct.pack("<HHII", tbl_type, tbl_hdr, new_tbl_size, pkg_cnt)
+    out += struct.pack("<HHI", sp_type, sp_hdr, new_sp_size)
+    out += struct.pack("<IIIII", string_count, style_count, flags, strings_start, new_styles_start)
+    out += data[sp_off + 28 : offsets_base]
+    out += struct.pack(f"<{string_count}I", *new_offsets)
+    out += style_offsets_bytes
+    out += new_str_blob
+    out += styles_data_bytes
+    out += rest_of_arsc
+    if replaced == 0:
+        print(f"WARN: app label '{old_label}' not found in resources.arsc")
+    else:
+        print(f"Patched resources.arsc app_name: '{old_label}' -> '{new_label}' ({replaced} entries, delta={delta:+d})")
+    return bytes(out)
+
+
+def render_override_icon(orig_png: bytes, icon_path: Path) -> bytes:
+    """Resize custom icon PNG to match the target mipmap slot size on a dark cyber backdrop."""
+    from PIL import Image
+    with Image.open(io.BytesIO(orig_png)) as orig:
+        w, h = orig.size
+    with Image.open(icon_path).convert("RGBA") as src:
+        canvas = Image.new("RGBA", (w, h), (18, 16, 36, 255))
+        pad = max(2, int(min(w, h) * 0.08))
+        avail = max(1, min(w, h) - pad * 2)
+        src.thumbnail((avail, avail), Image.LANCZOS)
+        ox = (w - src.width) // 2
+        oy = (h - src.height) // 2
+        canvas.alpha_composite(src, (ox, oy))
+        buf = io.BytesIO()
+        canvas.save(buf, format="PNG")
+        return buf.getvalue()
+
+
 def patch_il2cpp_120fps(data: bytes) -> bytes:
     """Patch UnityEngine.Application.set_targetFrameRate(int) tail-call arg to 120 FPS.
 
@@ -340,6 +431,10 @@ def build_apk(new_dex: Path):
                 data = patch_axml_package(data, OLD_PKG, NEW_PKG)
             elif name == "resources.arsc":
                 data = patch_arsc_package(data, OLD_PKG, NEW_PKG)
+                if APP_LABEL:
+                    data = patch_arsc_app_label(data, DEFAULT_APP_LABEL, APP_LABEL)
+            elif ICON_OVERRIDE and ICON_OVERRIDE.is_file() and name.startswith("res/mipmap-") and name.endswith("/app_icon.png"):
+                data = render_override_icon(data, ICON_OVERRIDE)
             elif name == "lib/arm64-v8a/libil2cpp.so":
                 data = patch_il2cpp_120fps(data)
             elif name == "assets/tftf_server.zip":
@@ -391,6 +486,32 @@ def build_apk(new_dex: Path):
         embedded_overlay_names = set()
         embedded_portrait_names = set()
 
+        # 5a00. Highest-priority local assets_custom/ (bundles + portraits)
+        custom_bundles_src = REPO / "assets_custom" / "bundles"
+        custom_portraits_src = REPO / "assets_custom" / "portraits"
+        if custom_bundles_src.is_dir() or custom_portraits_src.is_dir():
+            cb_cnt = 0
+            cp_cnt = 0
+            if custom_bundles_src.is_dir():
+                for bp in sorted(custom_bundles_src.glob("*.assetbundle")):
+                    if not bp.is_file() or bp.name.lower() in embedded_overlay_names:
+                        continue
+                    zout.write(bp, f"assets/tftf_payload/tftf/museum_overlay/{bp.name}", compress_type=zipfile.ZIP_STORED)
+                    embedded_overlay_names.add(bp.name.lower())
+                    cb_cnt += 1
+                    count += 1
+            if custom_portraits_src.is_dir():
+                for pat in ("*.png", "*.jpg"):
+                    for p in sorted(custom_portraits_src.glob(pat)):
+                        if not p.is_file() or p.name.lower() in embedded_portrait_names:
+                            continue
+                        zout.write(p, f"assets/tftf_payload/tftf/museum_overlay/portraits/{p.name}", compress_type=zipfile.ZIP_STORED)
+                        embedded_portrait_names.add(p.name.lower())
+                        cp_cnt += 1
+                        count += 1
+            if cb_cnt or cp_cnt:
+                print(f"Embedded {cb_cnt} custom bundles + {cp_cnt} custom portraits from {REPO / 'assets_custom'}")
+
         # 5a0. Priority embed local build/overlay_overrides/*.assetbundle (e.g. patched starsaber heavy)
         local_override_src = REPO / "build" / "overlay_overrides"
         if local_override_src.is_dir():
@@ -410,7 +531,7 @@ def build_apk(new_dex: Path):
             blender_bundles = 0
             for bname in ("solus_gs.assetbundle", "nautica_gs.assetbundle", "moves.assetbundle"):
                 bp = blender_overlay_src / bname
-                if bp.is_file():
+                if bp.is_file() and bp.name.lower() not in embedded_overlay_names:
                     zout.write(bp, f"assets/tftf_payload/tftf/museum_overlay/{bp.name}", compress_type=zipfile.ZIP_STORED)
                     embedded_overlay_names.add(bp.name.lower())
                     blender_bundles += 1
@@ -524,6 +645,39 @@ def build_apk(new_dex: Path):
 
 
 def main():
+    global NEW_PKG, OUT_APK, APP_LABEL, ICON_OVERRIDE
+    parser = argparse.ArgumentParser(description="Package TFTF standalone ARM64 APK.")
+    parser.add_argument("--apk-only", action="store_true", help="Repack APK using existing payload (default behavior).")
+    parser.add_argument("--beta", action="store_true", help="Build beta side-by-side package (com.tftf.revival.beta).")
+    parser.add_argument("--package-id", default="", help="Override Android applicationId/package name.")
+    parser.add_argument("--app-label", default="", help="Override launcher app display name.")
+    parser.add_argument("--icon", default="", help="Override launcher icon PNG path.")
+    parser.add_argument("--out", default="", help="Override output APK path.")
+    args = parser.parse_args()
+
+    if args.package_id:
+        NEW_PKG = args.package_id.strip()
+    elif args.beta:
+        NEW_PKG = BETA_PKG
+
+    if args.app_label:
+        APP_LABEL = args.app_label.strip()
+    elif args.beta:
+        APP_LABEL = "TFTFBETA"
+
+    if args.icon:
+        ICON_OVERRIDE = Path(args.icon)
+    elif args.beta:
+        default_beta_icon = REPO / "tools" / "standalone" / "beta_icon.png"
+        if default_beta_icon.is_file():
+            ICON_OVERRIDE = default_beta_icon
+
+    if args.out:
+        OUT_APK = Path(args.out)
+    elif args.beta and not os.environ.get("TFTF_OUT_APK"):
+        OUT_APK = REPO / "build" / "tftf-revival-1.0-standalone-arm64-beta.apk"
+
+    print(f"Target package: {NEW_PKG} (label={APP_LABEL or DEFAULT_APP_LABEL}, icon={ICON_OVERRIDE or 'default'}) -> {OUT_APK}")
     new_dex = compile_dex()
     build_apk(new_dex)
 

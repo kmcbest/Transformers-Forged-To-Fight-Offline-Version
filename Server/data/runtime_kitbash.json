@@ -1,0 +1,20 @@
+{
+  "hotlink_gs_leader2015": {
+    "donors": [
+      "tantrum_gs_kabam"
+    ],
+    "prefab_swaps": {
+      "projectile_ramjet_bullet": "projectile_tantrum_bullet",
+      "fx_p_purple_muzzle_flash": "fx_p_tantrum_muzzle_flame"
+    },
+    "move_swaps": [
+      {
+        "target_move": "move_thundercracker_special_01",
+        "donor": "tantrum_gs_kabam",
+        "donor_move": "move_tantrum_special_01",
+        "anim_state": "Base.SpecialAttack01",
+        "anim_key_match": "Special_01"
+      }
+    ]
+  }
+}

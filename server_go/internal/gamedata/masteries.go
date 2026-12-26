@@ -288,7 +288,7 @@ func (e *Engine) formatNodeForWire(n *MasteryNodeDef) map[string]any {
 		}
 		reqNodes := make([]any, 0, len(ld.ReqNodes))
 		for _, r := range ld.ReqNodes {
-			reqNodes = append(reqNodes, map[string]any{"nodeId": r.NodeID, "nodeLevel": r.NodeLevel})
+			reqNodes = append(reqNodes, map[string]any{"nodeId": r.NodeID, "level": r.NodeLevel})
 		}
 		reqClass := make([]any, 0, len(ld.ReqClassSpend))
 		for _, r := range ld.ReqClassSpend {

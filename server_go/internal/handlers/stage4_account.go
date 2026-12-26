@@ -350,6 +350,8 @@ func (h *Stage1) HandleUserProfile(w http.ResponseWriter, r *http.Request) {
 		if len(team) > 0 {
 			lead = team[0]
 		}
+		xp := h.Store.PlayerXP(h.GD.IsMuseum)
+		spAvail := h.GD.MasteryPointsRemaining(h.Store, lvl)
 		return map[string]any{
 			"uid":           uidInt,
 			"name":          name,
@@ -358,7 +360,13 @@ func (h *Stage1) HandleUserProfile(w http.ResponseWriter, r *http.Request) {
 			"tag":           "OFF",
 			"strongestHero": lead,
 			"lastLogin":     now,
-			"stats":         map[string]any{},
+			"time_last":     now,
+			"levelrewards":  levelRewardsJSON(xp),
+			"res": map[string]any{
+				"xp": map[string]any{"v": xp, "max": 999999999},
+				"sp": map[string]any{"v": spAvail, "max": 999},
+			},
+			"stats": map[string]any{},
 		}
 	}
 
@@ -383,7 +391,13 @@ func (h *Stage1) HandleUserProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	uid, _ := req["uid"].(string)
+	uid := ""
+	switch v := req["uid"].(type) {
+	case string:
+		uid = v
+	case float64:
+		uid = strconv.FormatInt(int64(v), 10)
+	}
 	if uid == "" {
 		uid = sess.UID
 	}

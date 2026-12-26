@@ -26,7 +26,7 @@
     {
       "id": "st_offense",
       "classId": "offense",
-      "name": "ID_UI_MASTERIES_OFFENSE_FORMAT",
+      "name": "",
       "description": "ID_UI_MASTERIES_OFFENSE_BOOST",
       "layoutData": {
         "gridDimensions": {
@@ -727,7 +727,7 @@
     {
       "id": "st_defense",
       "classId": "defense",
-      "name": "ID_UI_MASTERIES_DEFENSE_FORMAT",
+      "name": "",
       "description": "ID_UI_MASTERIES_DEFENSE_BOOST",
       "layoutData": {
         "gridDimensions": {
@@ -1355,7 +1355,7 @@
     {
       "id": "st_utility",
       "classId": "utility",
-      "name": "ID_UI_MASTERIES_UTILITY_FORMAT",
+      "name": "",
       "description": "ID_UI_MASTERIES_UTILITY_BOOST",
       "layoutData": {
         "gridDimensions": {

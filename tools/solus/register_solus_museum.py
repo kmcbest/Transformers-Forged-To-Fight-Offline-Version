@@ -110,7 +110,7 @@ def update_stat_modifiers_and_appears():
         ("solus_heavy_range_immune", "evade_ranged", "buff", 1.5, 1.0, 1, "self", "solus_heavy_range_immune", "重击远程穿透", "E518", "F59E0B", "FACC15", "D97706", True),
         ("solus_ranged_crit_shock", "dmg_shock", "debuff", 5.0, 1393.0, 10, "opponent", "shock_debuff", "震击", "E914", "EF4444", "EF4444", "B91C1C", True),
         ("solus_sp1_shock", "dmg_shock", "debuff", 6.0, 1858.0, 10, "opponent", "shock_debuff", "震击", "E914", "EF4444", "EF4444", "B91C1C", True),
-        ("solus_sp1_purify", "combat", "buff", 0.5, 1.0, 1, "self", "", "净化", "E602", "4ADE80", "4ADE80", "16A34A", False),
+        ("solus_sp1_purify", "combat", "buff", 0.5, 1.0, 1, "self", "", "净化", "E602", "10B981", "10B981", "059669", False),
         ("solus_sp2_power_lock", "power_lock", "debuff", 6.0, 1.0, 1, "opponent", "power_lock_debuff", "能量锁定", "E523", "EF4444", "EF4444", "B91C1C", True),
         ("solus_sig_dot_heal", "heal", "buff", 0.8, 0.0, 1, "self", "", "天元印记", "E503", "F59E0B", "F59E0B", "B45309", False),
         ("solus_nightingale_execute", "combat", "debuff", 0.8, 1.0, 1, "opponent", "", "归源裁决", "E901", "22D3EE", "22D3EE", "0891B2", False),

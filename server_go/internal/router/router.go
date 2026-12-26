@@ -96,6 +96,7 @@ func New(cfg config.Config, fallback http.Handler, legibleReady func() bool) htt
 	mux.HandleFunc("/account/name", s1.HandleAccountName)
 	mux.HandleFunc("/gameentitlements/refresh", s1.HandleEntitlementsRefresh)
 	mux.HandleFunc("/userprofile", s1.HandleUserProfile)
+	mux.HandleFunc("/userprofile/", s1.HandleUserProfile)
 	mux.HandleFunc("/userprofile/bulk", s1.HandleUserProfile)
 	mux.HandleFunc("/tutorial/", s1.HandleTutorialAction)
 	mux.HandleFunc("/bcg/getBaseHeroData", s1.HandleGetBaseHeroData)

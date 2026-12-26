@@ -896,8 +896,8 @@ public class CyberLauncherView extends FrameLayout {
 
         // 右侧署名信息
         TextView tvCredits = makeText(ctx,
-                isZh ? "Mod开发: kmc  |  画质指导: Neil  |  策划: RinRin  |  创意指导: 风压、康刻尔"
-                        : "Mod Dev: kmc  |  Visuals: Neil  |  Design: RinRin  |  Advisors: 風壓, 康刻尔",
+                isZh ? "Mod开发: kmc | 内容策划: RinRin | 测试: Kiko | 创意: 风压  康刻尔"
+                        : "Mod Dev: kmc | Design: RinRin | QA: Kiko | Creative: 風壓  康刻尔",
                 10, COL_TEXT_SUB, false);
         tvCredits.setGravity(Gravity.END);
         LinearLayout.LayoutParams creditLp = new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.0f);

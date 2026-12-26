@@ -101,7 +101,22 @@ public class TftfBotShowcase : MonoBehaviour
     private GameObject _leftColumn;
     private GameObject _rightColumn;
     private UILabel _speedButtonLabel;
+    private UILabel _dummyButtonLabel;
+    private GameObject _sp3ExitButtonGo;
     private UIAtlas _btnAtlas;
+
+    // SP3 Showcase preview state
+    private static readonly string[] Sp3DummyModelIds = new string[] { "bumblebee_gs_kabam", "grimlock_gs_mp08" };
+    private static readonly string[] Sp3DummyNamesZh = new string[] { "木桩:蜂", "木桩:钢" };
+    private static readonly string[] Sp3DummyNamesEn = new string[] { "VS:BEE", "VS:GRIM" };
+    private int _sp3DummyIndex;
+    private bool _sp3Playing;
+    private Coroutine _sp3Routine;
+    private TFormMatineeStage _sp3Stage;
+    private GameObject _sp3DummyGo;
+    private string _sp3DummyLoadedId;
+    private Camera _sp3PrevCam;
+    private bool _sp3PrevCamWasEnabled;
     private string _btnSpriteName;
     private UIBasicSprite.Type _btnSpriteType = UIBasicSprite.Type.Sliced;
     private Texture2D _solidTex;
@@ -161,6 +176,11 @@ public class TftfBotShowcase : MonoBehaviour
         TftfBotShowcase comp = screen.GetComponent<TftfBotShowcase>();
         if (comp != null && comp._active)
         {
+            if (comp._sp3Playing)
+            {
+                comp.StopSp3Preview();
+                return true;
+            }
             comp.ExitShowcase(restoreCamera: true);
             return true;
         }
@@ -333,6 +353,7 @@ public class TftfBotShowcase : MonoBehaviour
     private void ExitShowcase(bool restoreCamera)
     {
         if (!_active) return;
+        StopSp3Preview();
         _active = false;
         _loadToken++;
         _isLoadingFightModel = false;
@@ -369,6 +390,7 @@ public class TftfBotShowcase : MonoBehaviour
 
     private void FullCleanup()
     {
+        StopSp3Preview();
         _loadToken++;
         _isLoadingFightModel = false;
         GlobalSpeedScale = 1f;
@@ -489,6 +511,24 @@ public class TftfBotShowcase : MonoBehaviour
             moveSet.LoadMoves();
         }
 
+        if (TftfRuntimeKitbash.HasConfig(modelId))
+        {
+            StartCoroutine(ApplyKitbashAndFinishShowcaseLoad(token, modelId, go));
+            return;
+        }
+
+        FinishFightModelSetup(go);
+    }
+
+    private IEnumerator ApplyKitbashAndFinishShowcaseLoad(int token, string modelId, GameObject go)
+    {
+        yield return StartCoroutine(TftfRuntimeKitbash.ApplyCoroutine(go, modelId));
+        if (token != _loadToken || !_active || go == null || go != _fightGo) yield break;
+        FinishFightModelSetup(go);
+    }
+
+    private void FinishFightModelSetup(GameObject go)
+    {
         _fightProps = go.GetComponent<PropsController>();
         if (_fightProps != null)
         {
@@ -1119,12 +1159,29 @@ public class TftfBotShowcase : MonoBehaviour
         AddColumnButton(_leftColumn, 6, "m2", "M2", font, false, delegate { PlaySingleMove("m2", HashMedium[1], false); });
         AddColumnButton(_leftColumn, 7, "heavy", zh ? "重击" : "HEAVY", font, true, delegate { PlaySingleMove("heavy", HashHeavy, true); });
 
-        // Right column: R×3, SP1, SP2, 慢放, 复位
+        // Right column: R×3, SP1, SP2, SP3, 木桩, 慢放, 复位
         AddColumnButton(_rightColumn, 0, "r3", "R×3", font, false, delegate { PlayRangedBurst(); });
         AddColumnButton(_rightColumn, 1, "sp1", "SP1", font, true, delegate { PlaySingleMove("sp1", HashSpecial[0], true); });
         AddColumnButton(_rightColumn, 2, "sp2", "SP2", font, true, delegate { PlaySingleMove("sp2", HashSpecial[1], true); });
-        _speedButtonLabel = AddColumnButton(_rightColumn, 3, "speed", zh ? "慢放 1×" : "1×", font, false, delegate { CycleSpeed(); });
-        AddColumnButton(_rightColumn, 4, "reset", zh ? "复位" : "RESET", font, false, delegate { ResetView(); });
+        AddColumnButton(_rightColumn, 3, "sp3", "SP3", font, true, delegate { StartSp3Preview(); });
+        _dummyButtonLabel = AddColumnButton(_rightColumn, 4, "dummy", zh ? Sp3DummyNamesZh[0] : Sp3DummyNamesEn[0], font, false, delegate { CycleSp3Dummy(); });
+        _speedButtonLabel = AddColumnButton(_rightColumn, 5, "speed", zh ? "慢放 1×" : "1×", font, false, delegate { CycleSpeed(); });
+        AddColumnButton(_rightColumn, 6, "reset", zh ? "复位" : "RESET", font, false, delegate { ResetView(); });
+
+        // Top-right exit button visible only during SP3 preview
+        UILabel sp3ExitLbl;
+        _sp3ExitButtonGo = CreateButton(
+            _uiRoot,
+            "sp3_exit",
+            zh ? "退出 SP3" : "EXIT SP3",
+            font,
+            150,
+            48,
+            22,
+            true,
+            delegate { StopSp3Preview(); },
+            out sp3ExitLbl);
+        _sp3ExitButtonGo.SetActive(false);
 
         _uiBuilt = true;
         PlaceUI();
@@ -1262,11 +1319,16 @@ public class TftfBotShowcase : MonoBehaviour
             _leftColumn.transform.localPosition = new Vector3(bl.x + 90f, leftTopY, 0f);
         }
 
-        // Right special/playback bar (5 buttons, total height ~252): centered on right edge.
+        // Right special/playback bar (7 buttons, total height ~356): centered on right edge.
         if (_rightColumn != null)
         {
-            float rightTopY = Mathf.Lerp(br.y, tr.y, 0.70f);
+            float rightTopY = Mathf.Lerp(br.y, tr.y, 0.78f);
             _rightColumn.transform.localPosition = new Vector3(br.x - 90f, rightTopY, 0f);
+        }
+
+        if (_sp3ExitButtonGo != null)
+        {
+            _sp3ExitButtonGo.transform.localPosition = new Vector3(tr.x - 110f, tr.y - 54f, 0f);
         }
     }
 
@@ -1280,7 +1342,211 @@ public class TftfBotShowcase : MonoBehaviour
         }
         if (_controlsRoot != null)
         {
-            _controlsRoot.SetActive(isBot && _active);
+            _controlsRoot.SetActive(isBot && _active && !_sp3Playing);
         }
+        if (_sp3ExitButtonGo != null)
+        {
+            _sp3ExitButtonGo.SetActive(isBot && _active && _sp3Playing);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // SP3 Director Preview (supports vanilla SP3 & hot-reloaded sp3_scripts/*.json)
+    // -------------------------------------------------------------------------
+
+    private void CycleSp3Dummy()
+    {
+        _sp3DummyIndex = (_sp3DummyIndex + 1) % Sp3DummyModelIds.Length;
+        if (_dummyButtonLabel != null)
+        {
+            bool zh = IsChineseUI();
+            _dummyButtonLabel.text = zh ? Sp3DummyNamesZh[_sp3DummyIndex] : Sp3DummyNamesEn[_sp3DummyIndex];
+        }
+    }
+
+    private void StartSp3Preview()
+    {
+        if (!_active || _sp3Playing || _fightGo == null) return;
+        PlayerReferences refs = _fightGo.GetComponent<PlayerReferences>();
+        if (refs == null || refs.SpecialStagePrefab == null)
+        {
+            EB.Debug.LogWarning("[TftfBotShowcase] No SpecialStagePrefab on " + _loadedModelId);
+            return;
+        }
+        StopActiveMoveAndCoroutines();
+        _sp3Playing = true;
+        RefreshUIVisibility();
+        _sp3Routine = StartCoroutine(PlaySp3PreviewCoroutine(refs.SpecialStagePrefab));
+    }
+
+    private IEnumerator PlaySp3PreviewCoroutine(GameObject stagePrefab)
+    {
+        string dummyId = Sp3DummyModelIds[_sp3DummyIndex];
+        bool dummyDone = false;
+        GameObject dummyGo = null;
+        TFormAssetManager.Instance.LoadAndUse(
+            dummyId,
+            TFormAssetManager.eASSET_TYPE.Character,
+            _spawnPos + Vector3.right * 6f,
+            Quaternion.Euler(0f, -90f, 0f),
+            _actorLoader != null && _actorLoader.world != null ? _actorLoader.world.transform : null,
+            delegate (GameObject go)
+            {
+                dummyGo = go;
+                dummyDone = true;
+            });
+
+        float waited = 0f;
+        while (!dummyDone && waited < 10f)
+        {
+            waited += UnityEngine.Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        if (!_sp3Playing || !_active || _fightGo == null || dummyGo == null)
+        {
+            if (dummyGo != null && TFormAssetManager.Instance != null)
+            {
+                TFormAssetManager.Instance.Unuse(dummyId, dummyGo, TFormAssetManager.eASSET_TYPE.Character);
+            }
+            StopSp3Preview();
+            yield break;
+        }
+
+        _sp3DummyGo = dummyGo;
+        _sp3DummyLoadedId = dummyId;
+        PlayerController dpc = dummyGo.GetComponent<PlayerController>();
+        if (dpc != null) dpc.enabled = false;
+        CharacterDamage ddmg = dummyGo.GetComponent<CharacterDamage>();
+        if (ddmg != null) ddmg.enabled = false;
+        PrefabLib dlib = dummyGo.GetComponent<PrefabLib>();
+        if (dlib != null) dlib.RegisterAll(string.Empty);
+        MoveSet dms = dummyGo.GetComponent<MoveSet>();
+        if (dms != null) dms.LoadMoves();
+
+        GameObject stageGo = Instantiate(stagePrefab);
+        stageGo.transform.position = _spawnPos;
+        stageGo.transform.rotation = Quaternion.identity;
+        stageGo.SetActive(true);
+        TFormMatineeStage stage = stageGo.GetComponent<TFormMatineeStage>();
+        if (stage == null)
+        {
+            Destroy(stageGo);
+            StopSp3Preview();
+            yield break;
+        }
+        _sp3Stage = stage;
+        stage.position = _spawnPos;
+        stage.rotation = Quaternion.identity;
+
+        // Hot-reload SP3 director script (if Server/data/sp3_scripts/<bot>.json exists)
+        yield return StartCoroutine(TftfSp3RuntimeCompiler.ApplyCoroutine(stage, _loadedModelId));
+        if (!_sp3Playing || stage == null || _fightGo == null)
+        {
+            StopSp3Preview();
+            yield break;
+        }
+
+        _sp3PrevCam = (_actorLoader != null && _actorLoader.Camera != null) ? _actorLoader.Camera : Camera.main;
+        _sp3PrevCamWasEnabled = _sp3PrevCam != null && _sp3PrevCam.enabled;
+
+        stage.AssignActor(0, _fightGo);
+        stage.AssignActor(1, _sp3DummyGo);
+        stage._resetActorsOnStop = true;
+        stage._resetCurvesOnStop = true;
+
+        stage.onStartCameraSwitchCallback = delegate
+        {
+            if (_sp3PrevCam != null) _sp3PrevCam.enabled = false;
+            if (_sp3Stage != null && _sp3Stage.StageCamera != null)
+            {
+                Camera sc = _sp3Stage.StageCamera.GetComponent<Camera>();
+                if (sc != null)
+                {
+                    if (_sp3PrevCam != null)
+                    {
+                        sc.depth = _sp3PrevCam.depth;
+                        sc.clearFlags = _sp3PrevCam.clearFlags;
+                        sc.backgroundColor = _sp3PrevCam.backgroundColor;
+                    }
+                    sc.enabled = true;
+                }
+            }
+        };
+        stage.onStageStartCallback = delegate
+        {
+            if (_sp3Stage != null) _sp3Stage.transform.position = _spawnPos;
+        };
+        stage.onStageFinishedCallback = delegate
+        {
+            StopSp3Preview();
+        };
+
+        stage.Play(mirror: false, destroyStageOnCompletion: true);
+        _sp3Routine = null;
+    }
+
+    private void StopSp3Preview()
+    {
+        if (_sp3Routine != null)
+        {
+            StopCoroutine(_sp3Routine);
+            _sp3Routine = null;
+        }
+        bool wasPlaying = _sp3Playing;
+        _sp3Playing = false;
+
+        if (_sp3Stage != null)
+        {
+            TFormMatineeStage st = _sp3Stage;
+            _sp3Stage = null;
+            st.onStageFinishedCallback = null;
+            st.onStartCameraSwitchCallback = null;
+            st.onStageStartCallback = null;
+            try
+            {
+                if (st.IsPlaying) st.Stop();
+            }
+            catch { }
+            if (st != null && st.gameObject != null)
+            {
+                Destroy(st.gameObject);
+            }
+        }
+
+        if (_sp3DummyGo != null)
+        {
+            if (!string.IsNullOrEmpty(_sp3DummyLoadedId) && TFormAssetManager.Instance != null)
+            {
+                TFormAssetManager.Instance.Unuse(_sp3DummyLoadedId, _sp3DummyGo, TFormAssetManager.eASSET_TYPE.Character);
+            }
+            else
+            {
+                Destroy(_sp3DummyGo);
+            }
+            _sp3DummyGo = null;
+            _sp3DummyLoadedId = null;
+        }
+
+        if (_sp3PrevCam != null)
+        {
+            _sp3PrevCam.enabled = _sp3PrevCamWasEnabled;
+            _sp3PrevCam = null;
+        }
+
+        if (wasPlaying && _fightGo != null && _actorLoader != null && _actorLoader.world != null)
+        {
+            _fightGo.transform.SetParent(_actorLoader.world.transform, true);
+            _fightGo.transform.position = _spawnPos;
+            _fightGo.transform.rotation = StandardRightRotation;
+            if (_fightAnimator != null)
+            {
+                _fightAnimator.applyRootMotion = false;
+            }
+            ResetActiveEffects();
+            PlayIdleSafe(0f);
+        }
+
+        RefreshUIVisibility();
     }
 }
