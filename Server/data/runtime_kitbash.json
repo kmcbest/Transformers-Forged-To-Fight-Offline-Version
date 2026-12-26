@@ -353,5 +353,166 @@
         "donor_anim_match": "Ranged_03"
       }
     ]
+  },
+  "shadowstriker_gs": {
+    "donors": [
+      "optimusprimal_bw_mp32",
+      "cheetor_bw_transmetal",
+      "barricade_cin_dotm",
+      "jazz_gs_twm05",
+      "arcee_gs_deluxe2014",
+      "motormaster_gs_voyager2015",
+      "optimusprime_cin_tf",
+      "kickback_gs_kabam",
+      "galvatron_gs_voyager2016"
+    ],
+    "prefab_clones": [
+      {
+        "name": "projectile_shadowstriker_blade",
+        "source": "projectile_drift_shuriken",
+        "amount": 3
+      }
+    ],
+    "prefab_swaps": {
+      "projectile_drift_shuriken": "projectile_shadowstriker_blade"
+    },
+    "move_swaps": [
+      {
+        "donor": "arcee_gs_deluxe2014",
+        "target_anim_match": "char_idle",
+        "donor_anim_match": "char_idle"
+      },
+      {
+        "donor": "optimusprimal_bw_mp32",
+        "target_anim_match": "Medium_01",
+        "donor_anim_match": "Medium_01"
+      },
+      {
+        "donor": "cheetor_bw_transmetal",
+        "target_anim_match": "Light_01",
+        "donor_anim_match": "Light_01"
+      },
+      {
+        "donor": "barricade_cin_dotm",
+        "target_anim_match": "Light_02",
+        "donor_anim_match": "Light_02"
+      },
+      {
+        "donor": "barricade_cin_dotm",
+        "target_anim_match": "Light_03",
+        "donor_anim_match": "Light_01"
+      },
+      {
+        "donor": "cheetor_bw_transmetal",
+        "target_anim_match": "Light_04",
+        "donor_anim_match": "Light_04"
+      },
+      {
+        "donor": "jazz_gs_twm05",
+        "target_anim_match": "Medium_02",
+        "donor_anim_match": "Light_04"
+      }
+    ],
+    "stitched_moves": [
+      {
+        "anim_state": "Base.SpecialAttack01",
+        "target_anim_match": "Special_01",
+        "base_donor": "jazz_gs_twm05",
+        "base_donor_anim_match": "Special_03",
+        "move_name": "move_shadowstriker_stitched_sp1",
+        "attack_level": 16,
+        "blend_frames": 4,
+        "segments": [
+          {
+            "donor": "motormaster_gs_voyager2015",
+            "donor_anim_match": "Special_02",
+            "donor_move": "move_motormaster_special_02",
+            "start_frame": 38,
+            "end_frame": 58,
+            "non_knockdown": true,
+            "hit_stun": 55,
+            "knockback": 3,
+            "slide_to_target": true,
+            "hit_radius": 12,
+            "hit_angle": 120
+          },
+          {
+            "donor": "optimusprime_cin_tf",
+            "donor_anim_match": "Special_01",
+            "donor_move": "move_optimus_special_01",
+            "start_frame": 2,
+            "end_frame": 44,
+            "slide_to_target": true,
+            "hit_radius": 12,
+            "hit_angle": 120,
+            "prop_renames": {
+              "rightSword": "rightdagger",
+              "leftSword": "leftdagger"
+            }
+          }
+        ]
+      },
+      {
+        "anim_state": "Base.SpecialAttack02",
+        "target_anim_match": "Special_02",
+        "base_donor": "jazz_gs_twm05",
+        "base_donor_anim_match": "Special_03",
+        "move_name": "move_shadowstriker_stitched_sp2",
+        "attack_level": 32,
+        "blend_frames": 4,
+        "segments": [
+          {
+            "donor": "kickback_gs_kabam",
+            "donor_anim_match": "Special_02",
+            "donor_move": "move_kickback_special_02",
+            "start_frame": 0,
+            "end_frame": 28,
+            "non_knockdown": true,
+            "hit_stun": 55,
+            "knockback": 3,
+            "slide_to_target": true,
+            "hit_radius": 12,
+            "hit_angle": 120
+          },
+          {
+            "donor": "galvatron_gs_voyager2016",
+            "donor_anim_match": "Special_01",
+            "donor_move": "move_galvatron_special_01",
+            "start_frame": 2,
+            "end_frame": 23,
+            "non_knockdown": true,
+            "hit_stun": 55,
+            "knockback": 2,
+            "hit_radius": 14,
+            "hit_angle": 120,
+            "exclude_prefabs": [
+              "fx_p_galvatron_mini_blast",
+              "fx_p_galvatron_takeoff_blast",
+              "fx_p_galvatron_canon_streaks",
+              "fx_l_hit_small_galvatron_blast_perceptual"
+            ]
+          },
+          {
+            "donor": "optimusprimal_bw_mp32",
+            "donor_anim_match": "Special_01",
+            "donor_move": "move_primal_special_01",
+            "start_frame": 33,
+            "end_frame": 73,
+            "slide_to_target": true,
+            "slide_extend_before": 5,
+            "hit_radius": 14,
+            "hit_angle": 180,
+            "prop_renames": {
+              "rightsword": "rightdagger",
+              "leftsword": "leftdagger"
+            },
+            "exclude_prefabs": [
+              "fx_p_primal_jetfire_leg",
+              "fx_p_jetpack_ground_wash"
+            ]
+          }
+        ]
+      }
+    ]
   }
 }

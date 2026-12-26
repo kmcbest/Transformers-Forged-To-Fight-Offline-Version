@@ -28,6 +28,7 @@ public sealed class TftfSocialGlue : MonoBehaviour
         try {
             if (Time.unscaledTime < nextCheck) return;
             nextCheck = Time.unscaledTime + 2f;
+            if (!TftfMesh.Running) return;
             if (TftfRaidNet.Uid.Length == 0) return;
             string root=Path.Combine(Application.persistentDataPath, "tftf");
             TftfChatMesh.Start(root); TftfAllianceMesh.Start(root); TftfAveMesh.Start(root);
