@@ -1171,6 +1171,7 @@ public static class TftfHudExtras
 
 	public static void LogStars(int rarity, UILabel stars)
 	{
+		TftfUiPolish.ApplyHealthBarRarityFrameFromPlayerInfo(stars, rarity);
 		if (stars == null) { Debug.Log("[TFTFHUD] stars label missing, rarity=" + rarity); return; }
 		Object font = stars.ambigiousFont;
 		Debug.Log("[TFTFHUD] stars rarity=" + rarity + " len=" + (stars.text == null ? -1 : stars.text.Length) + " active=" + stars.gameObject.activeInHierarchy +
@@ -1210,6 +1211,9 @@ public class TftfPercentPlacer : MonoBehaviour
     replace_in(main, "HudPlayerInfo.cs", "\t\t\tuILabel7.MarkAsChanged();\n",
                "\t\t\tuILabel7.MarkAsChanged();\n\t\t\tTftfHudExtras.LogStars(fighterData.Rarity, uILabel7);\n",
                "P74 HUD rarity stars logged")
+    replace_in(main, "PauseMenuPopup.cs", "\t\tbase.SetupWindow();\n",
+               "\t\tTftfUiPolish.StylePauseMenuButtons(base.gameObject);\n\t\tbase.SetupWindow();\n",
+               "P74b PauseMenuPopup glossy emerald buttons")
     # P64 (shell only): PVPRaidFlow rebuilds its board after combat, unlike QuestFlow's ResumeBoard path.
     # Process the queued battlecomplete/fightlost/battle actions once the HUD is ready, including a retry after a loss.
     if os.environ.get("TFTF_SHELL") == "1":

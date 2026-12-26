@@ -48,7 +48,7 @@ public class TftfBotShowcase : MonoBehaviour
     private const float FaceRightDuration = 0.12f;
     private const float ReturnPosDuration = 0.22f;
 
-    private static readonly float[] SpeedSteps = new float[3] { 1f, 0.5f, 0f };
+    private static readonly float[] SpeedSteps = new float[3] { 1f, 0.5f, 0.2f };
 
     private struct SavedGoState
     {
@@ -89,7 +89,10 @@ public class TftfBotShowcase : MonoBehaviour
     private Coroutine _posRoutine;
     private bool _userDraggedDuringMove;
     private int _speedIndex;
+    private bool _paused;
     private string _activeButtonKey;
+
+    private float EffectiveSpeed { get { return _paused ? 0f : SpeedSteps[_speedIndex]; } }
 
     private readonly List<SavedGoState> _hiddenPanels = new List<SavedGoState>();
     private readonly List<ButtonSlot> _buttons = new List<ButtonSlot>();
@@ -101,6 +104,7 @@ public class TftfBotShowcase : MonoBehaviour
     private GameObject _leftColumn;
     private GameObject _rightColumn;
     private UILabel _speedButtonLabel;
+    private UILabel _pauseButtonLabel;
     private UILabel _dummyButtonLabel;
     private GameObject _sp3ExitButtonGo;
     private UIAtlas _btnAtlas;
@@ -333,8 +337,11 @@ public class TftfBotShowcase : MonoBehaviour
 
         _active = true;
         _speedIndex = 0;
+        _paused = false;
         GlobalSpeedScale = 1f;
         _activeButtonKey = null;
+        UpdateSpeedLabel();
+        UpdatePauseLabel();
 
         if (_screen != null)
         {
@@ -358,6 +365,7 @@ public class TftfBotShowcase : MonoBehaviour
         _loadToken++;
         _isLoadingFightModel = false;
         _speedIndex = 0;
+        _paused = false;
         GlobalSpeedScale = 1f;
         _activeButtonKey = null;
 
@@ -555,7 +563,7 @@ public class TftfBotShowcase : MonoBehaviour
             _fightSequencer.Init(_fightAnimator, SequencerMode.Runtime, PreAllocationOptions.Normal);
         }
 
-        ApplyPlaybackSpeed(SpeedSteps[_speedIndex]);
+        ApplyPlaybackSpeed(EffectiveSpeed);
         PlayIdleSafe(0f);
 
         if (_hasBaseCamPos)
@@ -628,12 +636,12 @@ public class TftfBotShowcase : MonoBehaviour
             return;
         }
 
-        // If user clicks a move while paused, resume to 1x so the move visibly plays.
-        if (SpeedSteps[_speedIndex] <= 0f)
+        // If user clicks a move while paused, automatically resume so the move visibly plays.
+        if (_paused)
         {
-            _speedIndex = 0;
-            ApplyPlaybackSpeed(1f);
-            UpdateSpeedLabel();
+            _paused = false;
+            ApplyPlaybackSpeed(EffectiveSpeed);
+            UpdatePauseLabel();
         }
 
         StopMoveRoutineOnly();
@@ -714,7 +722,7 @@ public class TftfBotShowcase : MonoBehaviour
                     break;
                 }
 
-                float speed = SpeedSteps[_speedIndex];
+                float speed = EffectiveSpeed;
                 if (speed > 0f)
                 {
                     elapsed += UnityEngine.Time.deltaTime * speed;
@@ -778,8 +786,15 @@ public class TftfBotShowcase : MonoBehaviour
     private void CycleSpeed()
     {
         _speedIndex = (_speedIndex + 1) % SpeedSteps.Length;
-        ApplyPlaybackSpeed(SpeedSteps[_speedIndex]);
+        ApplyPlaybackSpeed(EffectiveSpeed);
         UpdateSpeedLabel();
+    }
+
+    private void TogglePause()
+    {
+        _paused = !_paused;
+        ApplyPlaybackSpeed(EffectiveSpeed);
+        UpdatePauseLabel();
     }
 
     private void ApplyPlaybackSpeed(float speed)
@@ -1159,14 +1174,15 @@ public class TftfBotShowcase : MonoBehaviour
         AddColumnButton(_leftColumn, 6, "m2", "M2", font, false, delegate { PlaySingleMove("m2", HashMedium[1], false); });
         AddColumnButton(_leftColumn, 7, "heavy", zh ? "重击" : "HEAVY", font, true, delegate { PlaySingleMove("heavy", HashHeavy, true); });
 
-        // Right column: R×3, SP1, SP2, SP3, 木桩, 慢放, 复位
+        // Right column: R×3, SP1, SP2, SP3, 木桩, 慢放, 暂停, 复位 (8 buttons, symmetric with left)
         AddColumnButton(_rightColumn, 0, "r3", "R×3", font, false, delegate { PlayRangedBurst(); });
         AddColumnButton(_rightColumn, 1, "sp1", "SP1", font, true, delegate { PlaySingleMove("sp1", HashSpecial[0], true); });
         AddColumnButton(_rightColumn, 2, "sp2", "SP2", font, true, delegate { PlaySingleMove("sp2", HashSpecial[1], true); });
         AddColumnButton(_rightColumn, 3, "sp3", "SP3", font, true, delegate { StartSp3Preview(); });
         _dummyButtonLabel = AddColumnButton(_rightColumn, 4, "dummy", zh ? Sp3DummyNamesZh[0] : Sp3DummyNamesEn[0], font, false, delegate { CycleSp3Dummy(); });
         _speedButtonLabel = AddColumnButton(_rightColumn, 5, "speed", zh ? "慢放 1×" : "1×", font, false, delegate { CycleSpeed(); });
-        AddColumnButton(_rightColumn, 6, "reset", zh ? "复位" : "RESET", font, false, delegate { ResetView(); });
+        _pauseButtonLabel = AddColumnButton(_rightColumn, 6, "pause", zh ? "暂停" : "PAUSE", font, false, delegate { TogglePause(); });
+        AddColumnButton(_rightColumn, 7, "reset", zh ? "复位" : "RESET", font, false, delegate { ResetView(); });
 
         // Top-right exit button visible only during SP3 preview
         UILabel sp3ExitLbl;
@@ -1276,7 +1292,7 @@ public class TftfBotShowcase : MonoBehaviour
         {
             ButtonSlot b = _buttons[i];
             if (b.Bg == null) continue;
-            bool selected = !string.IsNullOrEmpty(activeKey) && b.Key == activeKey;
+            bool selected = (!string.IsNullOrEmpty(activeKey) && b.Key == activeKey) || (b.Key == "pause" && _paused);
             b.Bg.color = selected ? GetButtonActiveColor() : GetButtonNormalColor(b.Accent);
         }
     }
@@ -1287,8 +1303,18 @@ public class TftfBotShowcase : MonoBehaviour
         bool zh = IsChineseUI();
         float s = SpeedSteps[_speedIndex];
         if (s >= 0.99f) _speedButtonLabel.text = zh ? "慢放 1×" : "1×";
-        else if (s > 0.01f) _speedButtonLabel.text = zh ? "慢放 0.5×" : "0.5×";
-        else _speedButtonLabel.text = zh ? "暂停" : "PAUSE";
+        else if (s >= 0.45f) _speedButtonLabel.text = zh ? "慢放 0.5×" : "0.5×";
+        else _speedButtonLabel.text = zh ? "慢放 0.2×" : "0.2×";
+    }
+
+    private void UpdatePauseLabel()
+    {
+        if (_pauseButtonLabel != null)
+        {
+            bool zh = IsChineseUI();
+            _pauseButtonLabel.text = _paused ? (zh ? "继续" : "RESUME") : (zh ? "暂停" : "PAUSE");
+        }
+        HighlightButton(_activeButtonKey);
     }
 
     private void PlaceUI()
@@ -1319,10 +1345,10 @@ public class TftfBotShowcase : MonoBehaviour
             _leftColumn.transform.localPosition = new Vector3(bl.x + 90f, leftTopY, 0f);
         }
 
-        // Right special/playback bar (7 buttons, total height ~356): centered on right edge.
+        // Right special/playback bar (8 buttons, symmetric with left): aligned at 0.82f.
         if (_rightColumn != null)
         {
-            float rightTopY = Mathf.Lerp(br.y, tr.y, 0.78f);
+            float rightTopY = Mathf.Lerp(br.y, tr.y, 0.82f);
             _rightColumn.transform.localPosition = new Vector3(br.x - 90f, rightTopY, 0f);
         }
 

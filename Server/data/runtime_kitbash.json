@@ -16,5 +16,245 @@
         "anim_key_match": "Special_01"
       }
     ]
+  },
+  "novastar_gs": {
+    "donors": [
+      "windblade_gs",
+      "bumblebee_cin_dotm",
+      "hotrod_cin_tlk",
+      "necrotronus_gs_kabam",
+      "optimusprime_cin_tf",
+      "optimusprimal_bw_mp32",
+      "cyclonus_gs_uw06",
+      "ramjet_gs_deluxe2008",
+      "ironhide_gs_kabam",
+      "jazz_gs_twm05",
+      "starscream_gs"
+    ],
+    "prefab_clones": [
+      {
+        "name": "fx_p_novastar_bullet_fire",
+        "source": "fx_p_noise_wave_projectile",
+        "tint": "#FF4400",
+        "emissive_boost": 2.6,
+        "amount": 3
+      },
+      {
+        "name": "fx_p_novastar_bullet_impact",
+        "source": "fx_p_blue_projectile_impact",
+        "tint": "#FF6600",
+        "emissive_boost": 2.2,
+        "amount": 3
+      },
+      {
+        "name": "fx_l_novastar_hit_yellow",
+        "source": "fx_l_hit_small_blue_perceptual",
+        "tint": "#FFEE22",
+        "amount": 3
+      },
+      {
+        "name": "fx_p_novastar_muzzle",
+        "source": "fx_p_muzzle_windblade",
+        "tint": "#FFEE22",
+        "emissive_boost": 1.6,
+        "amount": 3
+      },
+      {
+        "name": "projectile_novastar_bullet",
+        "source": "projectile_windblade_bullet",
+        "tint": "#FFEE22",
+        "emissive_boost": 1.6,
+        "amount": 3,
+        "sub_prefab_swaps": {
+          "fx_p_noise_wave_projectile": "fx_p_novastar_bullet_fire",
+          "fx_p_blue_projectile_impact": "fx_p_novastar_bullet_impact",
+          "fx_l_hit_small_blue_perceptual": "fx_l_novastar_hit_yellow"
+        }
+      },
+      {
+        "name": "fx_p_novastar_sp1_blast",
+        "source": "fx_p_jazz_blast",
+        "tint": "#FFEE22",
+        "emissive_boost": 1.6,
+        "amount": 4
+      },
+      {
+        "name": "fx_p_novastar_sp1_impact",
+        "source": "fx_p_jazz_wave_hit",
+        "tint": "#FFEE22",
+        "emissive_boost": 1.6,
+        "amount": 4
+      },
+      {
+        "name": "projectile_novastar_sp1_bullet",
+        "source": "projectile_jazz_sp2_bullet",
+        "tint": "#FFEE22",
+        "emissive_boost": 1.6,
+        "amount": 4,
+        "sub_prefab_swaps": {
+          "fx_p_jazz_blast": "fx_p_novastar_sp1_blast",
+          "fx_p_jazz_wave_hit": "fx_p_novastar_sp1_impact",
+          "fx_l_hit_small_rewind_perceptual_orange": "fx_l_novastar_hit_yellow"
+        }
+      }
+    ],
+    "prefab_swaps": {
+      "projectile_chromia_bullet": "projectile_novastar_bullet",
+      "fx_p_aqua_muzzle_flash": "fx_p_novastar_muzzle"
+    },
+    "event_overrides": [
+      {
+        "move_match": "move_attackRanged_Chromia_handGun_left_small_",
+        "prefab_match": "projectile_novastar_bullet",
+        "ref_type": "Custom",
+        "ref_path": "character_model/Reference/Hips/Spine/Spine1/LeftShoulder/LeftArm/LeftArmRoll/LeftForeArm/LeftForeArmRoll/LeftHand",
+        "pos_space": "Local",
+        "pos_offset": [-2.72, -0.14, 0.84],
+        "rot_space": "Root",
+        "rot_offset": [0, 0, 0]
+      },
+      {
+        "move_match": "move_attackRanged_Chromia_handGun_left_small_",
+        "prefab_match": "fx_p_novastar_muzzle",
+        "ref_type": "Custom",
+        "ref_path": "character_model/Reference/Hips/Spine/Spine1/LeftShoulder/LeftArm/LeftArmRoll/LeftForeArm/LeftForeArmRoll/LeftHand",
+        "pos_space": "Local",
+        "pos_offset": [-2.72, -0.14, 0.84]
+      },
+      {
+        "move_match": "move_novastar_stitched_sp1",
+        "prefab_match": "projectile_novastar_sp1_bullet",
+        "ref_type": "Root",
+        "ref_path": "",
+        "pos_space": "Root",
+        "pos_offset": [0.0, 6.2, -2.5],
+        "rot_space": "Root",
+        "rot_offset": [0, 0, 0]
+      },
+      {
+        "move_match": "move_novastar_stitched_sp1",
+        "prefab_match": "fx_p_novastar_muzzle",
+        "ref_type": "Custom",
+        "ref_path": "character_model/Reference/Hips/Spine/Spine1/RightShoulder/RightArm/RightArmRoll/RightForeArm/RightForeArmRoll/RightHand",
+        "pos_space": "Local",
+        "pos_offset": [-2.72, 0.14, 0.84]
+      }
+    ],
+    "move_swaps": [
+      {
+        "donor": "bumblebee_cin_dotm",
+        "target_anim_match": "Medium_01",
+        "donor_anim_match": "Light_04"
+      },
+      {
+        "donor": "hotrod_cin_tlk",
+        "target_anim_match": "Light_01",
+        "donor_anim_match": "Light_02"
+      },
+      {
+        "donor": "necrotronus_gs_kabam",
+        "target_anim_match": "Light_02",
+        "donor_anim_match": "Light_01"
+      },
+      {
+        "donor": "optimusprime_cin_tf",
+        "target_anim_match": "Light_03",
+        "donor_anim_match": "Medium_02"
+      },
+      {
+        "donor": "optimusprimal_bw_mp32",
+        "target_anim_match": "Light_04",
+        "donor_anim_match": "Light_04"
+      },
+      {
+        "donor": "cyclonus_gs_uw06",
+        "target_anim_match": "Medium_02",
+        "donor_anim_match": "Medium_02"
+      }
+    ],
+    "stitched_moves": [
+      {
+        "anim_state": "Base.SpecialAttack01",
+        "target_anim_match": "Special_01",
+        "base_donor": "jazz_gs_twm05",
+        "base_donor_anim_match": "Special_03",
+        "move_name": "move_novastar_stitched_sp1",
+        "attack_level": 16,
+        "blend_frames": 4,
+        "segments": [
+          {
+            "donor": "ramjet_gs_deluxe2008",
+            "donor_anim_match": "Special_02",
+            "donor_move": "move_ramjet_special_02",
+            "start_frame": 0,
+            "end_frame": 26,
+            "non_knockdown": true,
+            "hit_stun": 50,
+            "knockback": 6,
+            "exclude_prefabs": [
+              "fx_p_ramjet_jetfire_leg_sm",
+              "fx_p_ramjet_jetfire_burst",
+              "fx_p_ramjet_flameburst",
+              "fx_p_flare",
+              "fx_p_damaged_fire"
+            ]
+          },
+          {
+            "donor": "ironhide_gs_kabam",
+            "donor_anim_match": "Special_02",
+            "donor_move": "move_ironhide_gs_special_02",
+            "start_frame": 48,
+            "end_frame": 90,
+            "prop_renames": {
+              "gun": "rightPistol"
+            },
+            "prefab_swaps": {
+              "projectile_red_megatron_bullet": "projectile_novastar_sp1_bullet",
+              "fx_p_aqua_muzzle_flash": "fx_p_novastar_muzzle",
+              "fx_l_hit_large_perceptual": "fx_l_novastar_hit_yellow"
+            }
+          }
+        ]
+      },
+      {
+        "anim_state": "Base.SpecialAttack02",
+        "target_anim_match": "Special_02",
+        "base_donor": "jazz_gs_twm05",
+        "base_donor_anim_match": "Special_03",
+        "move_name": "move_novastar_stitched_sp2",
+        "attack_level": 32,
+        "blend_frames": 4,
+        "segments": [
+          {
+            "donor": "jazz_gs_twm05",
+            "donor_anim_match": "Special_01",
+            "donor_move": "move_jazz_special_01",
+            "start_frame": 0,
+            "end_frame": 36,
+            "non_knockdown": true,
+            "hit_stun": 50,
+            "knockback": 3,
+            "slide_to_target": true,
+            "hit_radius": 12,
+            "hit_angle": 120
+          },
+          {
+            "donor": "starscream_gs",
+            "donor_anim_match": "Special_02",
+            "donor_move": "move_starscream_special_02",
+            "start_frame": 4,
+            "end_frame": 59,
+            "slide_to_target": true,
+            "slide_extend_before": 5,
+            "non_finisher_kb": 0,
+            "hit_radius": 15,
+            "hit_angle": 160,
+            "exclude_prefabs": [
+              "fx_p_starscream_distortion"
+            ]
+          }
+        ]
+      }
+    ]
   }
 }

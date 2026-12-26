@@ -62,37 +62,25 @@ description: Forward-engineered (Unity 3.1.0 + Go Stage 4) custom/original chara
    - 添加角色显示名与简介（`ID_BOT_NAME_<UPPER>`、`ID_BOT_BIO_<UPPER>` 等）以及必杀技风味描述。
 5. **（可选）展示界面三变支持**：若为三变金刚（如弹簧 `springer_gs`），检查 `mono310/launcher/shell/Tftf/` 中的展示切换逻辑是否已包含该 `bot_id`。
 
-### 阶段 C：免改包运行时换弹 / 借招 (`TftfRuntimeKitbash`)
-正向工程已实现**身体模型与招式/投射物解耦**，凡涉及**换子弹、换枪口/命中特效、跨角色借整招（SP1/SP2/重击）**，**无需拆改任何 `.assetbundle`，也无需重编 Unity**，直接编辑 `Server/data/runtime_kitbash.json` 并重新打包 APK 即可同时在**实战**与**技能展示界面**生效：
+### 阶段 C：免改包运行时换弹 / 克隆染色 / 跨槽借拳脚 / 多段特殊技缝合 (`TftfRuntimeKitbash`)
+正向工程已实现**身体模型与招式/投射物彻底解耦**，凡涉及**换子弹并独立染色、枪口挂载点校准、跨槽位重编普攻拳脚、跨角色多段特殊技缝合（SP1/SP2）**，**无需拆改任何 `.assetbundle`，也无需重编 Unity**，直接编辑 `Server/data/runtime_kitbash.json` 并重新打包 APK（~30s）即可同时在**实战**与**技能展示界面**生效：
 
-- 核心实现：`mono310/launcher/shell/TftfMain/TftfRuntimeKitbash.cs`（已接入 `BattleArbiterInitState.cs` 与 `TftfBotShowcase.cs`）。
-- 工作原理：
-  1. 通过 `TFormAssetManager.Instance.Load` 仅加载供体角色 Prefab 原型（不实例化多余 3D 模型），调用其 `PrefabLib.RegisterAll()` 自动注册供体子弹/火焰/爆炸对象池；
-  2. 克隆独立 `AnimatorOverrideController` 替换目标招式 `AnimationClip`（绝不污染共享骨架的其他角色）；
-  3. 替换 `MoveSet` 中的 `MoveInfo` 与 `PrefabMoveEvent.PrefabName` 并重建事件池。
-- 配置范例（已实机验收：热链接借野牛火焰弹 + 野牛 SP1）：
-  ```json
-  {
-    "hotlink_gs_leader2015": {
-      "donors": ["tantrum_gs_kabam"],
-      "prefab_swaps": {
-        "projectile_ramjet_bullet": "projectile_tantrum_bullet",
-        "fx_p_purple_muzzle_flash": "fx_p_tantrum_muzzle_flame"
-      },
-      "move_swaps": [
-        {
-          "target_move": "move_thundercracker_special_01",
-          "donor": "tantrum_gs_kabam",
-          "donor_move": "move_tantrum_special_01",
-          "anim_state": "Base.SpecialAttack01",
-          "anim_key_match": "Special_01"
-        }
-      ]
-    }
-  }
-  ```
+- 核心实现：
+  - `mono310/launcher/shell/TftfMain/TftfRuntimeKitbash.cs`（已接入 `BattleArbiterInitState.cs` 与 `TftfBotShowcase.cs`）
+  - `mono310/launcher/shell/TftfMain/TftfStitchedMovePlayer.cs`（基于 Unity `PlayableGraph` + `AnimationMixerPlayable` 的运行时多段动画缝合器，自动跟随展厅慢放与暂停）
+- **完整架构、JSON Schema 与九大血泪踩坑铁律（必读）**：
+  - 详见 [docs/character_pipeline/RUNTIME_KITBASH_AND_STITCHED_SP_GUIDE.md](../../docs/character_pipeline/RUNTIME_KITBASH_AND_STITCHED_SP_GUIDE.md)
+- 已实机验收标杆：
+  - **热链接 (`hotlink_gs_leader2015`)**：借野牛火焰弹 + 野牛 SP1；
+  - **火翼星 (`novastar_gs`)**：风刃波纹弹暖橙补偿染亮黄 + `LeftHand` 枪口对齐 + 6 供体跨槽位普攻重编（`M1←大黄蜂L4`、`L1←热破L2`、`L2←亡灵天尊L1`、`L3←斗擎M2`、`L4←猩猩L4`、`M2←狂飙M2`）+ 2 段缝合 SP1（喷气机 S2 飞踩 + 铁皮 S2 举右枪发射亮黄爵士 S2 冲击波）+ 5 段缝合 SP2（爵士 S1 倒立旋风腿 3 击真连 + 红蜘蛛 S2 肩撞空落踩 2 击）。
+- 关键速查铁律：
+  1. 供体名必须填**真实模型资源名**（如 `starscream_gs`，而非图鉴 BID `fte_stars_gs_t3`）；
+  2. 青/蓝底贴图（如风刃波纹）染亮黄需用暖橙补偿色（`#FF4400` + `emissive_boost: 2.6`）防变绿；
+  3. 特殊技投射物若自带前伸 `CollisionPointOffset.z`（如爵士 S2 `+4.0`），必须锚定 `Root` 中轴面并设负 `Z` 偏移（`-2.5`）防贴脸第 0 帧判空；
+  4. 普攻跨槽位换动作省略 `donor_move` 仅换剪辑以保住轻/重击等级与连段窗口；
+  5. 多段缝合 `stitched_moves` 的 `base_donor` 一律用超长基底（`jazz_gs_twm05:Special_03`），并在前段用 `non_knockdown: true` + `knockback: 3` + `slide_to_target: true` 保证真连。
 - 适用边界：
-  - 标准人形骨架之间（共享 `Pelvis/Spine/Chest/L_Arm/R_Arm/RightHand/LeftHand` 等标准挂点）可直接免改包互借；
+  - 标准人形骨架之间（共享 `Pelvis/Spine/Chest/L_Arm/R_Arm/RightHand/LeftHand` 等标准挂点）可直接免改包互借与缝合；
   - 跨特殊体型（如翼龙翅膀、蝎子尾巴专属骨骼）或需要新建全新 3D 武器网格时，仍需在 Blender 中制作。
 
 ### 阶段 D：技能与视觉实现

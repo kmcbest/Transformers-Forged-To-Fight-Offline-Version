@@ -150,6 +150,7 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
                 boolean deleted = extracted.delete();
                 Log.i(TAG, "APK updated (" + current + " -> " + apkStamp + "), deleted .extracted=" + deleted);
             }
+            refreshUiAtlasesFromApk(base);
             File parent = revFile.getParentFile();
             if (parent != null && !parent.exists()) parent.mkdirs();
             try (FileOutputStream out = new FileOutputStream(revFile))
@@ -157,6 +158,39 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
                 out.write(apkStamp.getBytes(StandardCharsets.UTF_8));
             }
             catch (Exception ignored) {}
+        }
+    }
+
+    private void refreshUiAtlasesFromApk(File base)
+    {
+        String atlasPrefix = PAYLOAD_PREFIX + "tftf/base/assets/ui/bundles/uitextures/fte/atlases/";
+        try (ZipFile zip = new ZipFile(getApplicationInfo().sourceDir))
+        {
+            Enumeration<? extends ZipEntry> entries = zip.entries();
+            byte[] buf = new byte[65536];
+            int count = 0;
+            while (entries.hasMoreElements())
+            {
+                ZipEntry e = entries.nextElement();
+                String name = e.getName();
+                if (e.isDirectory() || !name.startsWith(atlasPrefix) || !name.endsWith(".png")) continue;
+                String rel = name.substring(PAYLOAD_PREFIX.length());
+                File outFile = new File(base, rel);
+                File p = outFile.getParentFile();
+                if (p != null && !p.exists()) p.mkdirs();
+                try (InputStream in = zip.getInputStream(e);
+                     FileOutputStream out = new FileOutputStream(outFile))
+                {
+                    int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                }
+                count++;
+            }
+            Log.i(TAG, "Refreshed " + count + " UI atlas PNGs from APK");
+        }
+        catch (Exception ex)
+        {
+            Log.w(TAG, "refreshUiAtlasesFromApk failed: " + ex);
         }
     }
 
