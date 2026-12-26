@@ -256,5 +256,57 @@
         ]
       }
     ]
+  },
+  "sideswipe_cin_rotf": {
+    "donors": [
+      "megatron_cin_rotf",
+      "optimusprime_gs_v",
+      "sharkticon_gs_tech"
+    ],
+    "victory_stage_donor": "megatron_cin_rotf",
+    "prop_clones": [
+      {
+        "target_prop": "gun",
+        "disable": true
+      },
+      {
+        "target_prop": "rightgun",
+        "donor": "sharkticon_gs_tech",
+        "donor_prop": "rightgun",
+        "attach_bone": "RightProp"
+      },
+      {
+        "target_prop": "leftgun",
+        "donor": "sharkticon_gs_tech",
+        "donor_prop": "rightgun",
+        "attach_bone": "LeftProp"
+      }
+    ],
+    "move_swaps": [
+      {
+        "target_move": "move_attackRanged_handGun_right_01",
+        "donor": "optimusprime_gs_v",
+        "donor_move": "move_attackRanged_dual_optimus_01",
+        "anim_state": "Base.RangedAttack01",
+        "target_anim_match": "Ranged_01",
+        "donor_anim_match": "Ranged_01"
+      },
+      {
+        "target_move": "move_attackRanged_handGun_right_02",
+        "donor": "optimusprime_gs_v",
+        "donor_move": "move_attackRanged_dual_optimus_02",
+        "anim_state": "Base.RangedAttack02",
+        "target_anim_match": "Ranged_02",
+        "donor_anim_match": "Ranged_02"
+      },
+      {
+        "target_move": "move_attackRanged_handGun_right_03",
+        "donor": "optimusprime_gs_v",
+        "donor_move": "move_attackRanged_dual_optimus_03",
+        "anim_state": "Base.RangedAttack03",
+        "target_anim_match": "Ranged_03",
+        "donor_anim_match": "Ranged_03"
+      }
+    ]
   }
 }

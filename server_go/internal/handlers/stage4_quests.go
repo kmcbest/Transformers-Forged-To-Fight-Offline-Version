@@ -57,6 +57,21 @@ func tileIsFinalBoss(tile map[string]any) bool {
 	return b
 }
 
+func anyToInt(v any) (int, bool) {
+	switch n := v.(type) {
+	case float64:
+		return int(n), true
+	case int:
+		return n, true
+	case int64:
+		return int(n), true
+	case float32:
+		return int(n), true
+	default:
+		return 0, false
+	}
+}
+
 func tileHasLink(tile map[string]any, tx, ty int) bool {
 	if tile == nil {
 		return false
@@ -67,9 +82,9 @@ func tileHasLink(tile map[string]any, tx, ty int) bool {
 	}
 	for _, raw := range links {
 		if m, ok := raw.(map[string]any); ok {
-			lx, _ := m["x"].(float64)
-			ly, _ := m["y"].(float64)
-			if int(lx) == tx && int(ly) == ty {
+			lx, okX := anyToInt(m["x"])
+			ly, okY := anyToInt(m["y"])
+			if okX && okY && lx == tx && ly == ty {
 				return true
 			}
 		}

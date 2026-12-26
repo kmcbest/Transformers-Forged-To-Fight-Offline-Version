@@ -252,3 +252,38 @@ func (s *Store) LoadAvE() map[string]any {
 func (s *Store) SaveAvE(obj map[string]any) error {
 	return writeJSONObjectWithBak(s.path(".fakeserver-ave.json"), obj)
 }
+
+func (s *Store) LoadCompletedTutorials() []string {
+	lines, ok := s.readLines(".fakeserver-tutorials")
+	if !ok {
+		return nil
+	}
+	out := make([]string, 0, len(lines))
+	seen := map[string]bool{}
+	for _, ln := range lines {
+		t := strings.TrimSpace(ln)
+		if t == "" || seen[t] {
+			continue
+		}
+		seen[t] = true
+		out = append(out, t)
+	}
+	return out
+}
+
+func (s *Store) MarkTutorialCompleted(tid string) {
+	tid = strings.TrimSpace(tid)
+	if tid == "" {
+		return
+	}
+	existing := s.LoadCompletedTutorials()
+	for _, x := range existing {
+		if x == tid {
+			return
+		}
+	}
+	existing = append(existing, tid)
+	p := s.path(".fakeserver-tutorials")
+	_ = os.MkdirAll(filepath.Dir(p), 0o755)
+	_ = os.WriteFile(p, []byte(strings.Join(existing, "\n")+"\n"), 0o644)
+}

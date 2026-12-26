@@ -2,6 +2,7 @@
 """Package Darabat Launcher 1.0 ARM64 APK + pre-converted offline assets into a standalone all-in-one APK."""
 import argparse
 import io
+import json
 import os
 import shutil
 import struct
@@ -40,6 +41,8 @@ OUT_APK = Path(os.environ["TFTF_OUT_APK"]) if os.environ.get("TFTF_OUT_APK") els
 OLD_PKG = "unicronslair.bigrobot"
 NEW_PKG = "com.tftf.revival"
 BETA_PKG = "com.tftf.revival.beta"
+IS_BETA = False
+BETA_ONLY_BOTS = ("novastar_gs", "springer_gs", "shadowstriker_gs")
 DEFAULT_APP_LABEL = "Transformers Forged to Fight Revival"
 APP_LABEL = ""
 ICON_OVERRIDE: Path = None
@@ -365,6 +368,47 @@ def patch_il2cpp_120fps(data: bytes) -> bytes:
     return bytes(buf)
 
 
+def _is_beta_only_name(name: str) -> bool:
+    low = name.lower()
+    return any(b in low for b in BETA_ONLY_BOTS)
+
+
+def _filter_release_server_json(rel: str, raw: bytes) -> bytes:
+    """In non-beta release builds, strip BETA_ONLY_BOTS from museum login & kitbash JSON in-memory."""
+    if IS_BETA:
+        return raw
+    if rel == "responses/GET__bcg_getLoginData_museum.json":
+        data = json.loads(raw.decode("utf-8"))
+        res = data.get("result", data)
+        removed = 0
+        for sec in ("blueprints", "characters", "bot_roster", "heroes"):
+            d = res.get(sec)
+            if isinstance(d, dict):
+                for k in [k for k in list(d.keys()) if _is_beta_only_name(k)]:
+                    del d[k]
+                    removed += 1
+            elif isinstance(d, list):
+                before = len(d)
+                res[sec] = [
+                    item for item in d
+                    if not (isinstance(item, dict) and _is_beta_only_name(str(item.get("id") or item.get("bid") or item.get("m") or "")))
+                ]
+                removed += before - len(res[sec])
+        print(f"Release filter: stripped {removed} beta-only bot entries from {rel}")
+        return json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    if rel in ("data/runtime_kitbash.json", "data/bot_stats.json", "data/bot_names.json", "data/ui_profiles.json"):
+        data = json.loads(raw.decode("utf-8"))
+        if isinstance(data, dict):
+            removed = 0
+            for k in [k for k in list(data.keys()) if _is_beta_only_name(k)]:
+                del data[k]
+                removed += 1
+            if removed:
+                print(f"Release filter: stripped {removed} beta-only entries from {rel}")
+        return json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
+    return raw
+
+
 def build_fresh_server_zip() -> bytes:
     """Build a fresh tftf_server.zip from REPO/Server so server edits never go stale."""
     server_dir = REPO / "Server"
@@ -383,7 +427,17 @@ def build_fresh_server_zip() -> bytes:
                     continue
             elif top not in ("data", "responses", "fixtures"):
                 continue
-            zf.write(p, f"Server/{rel}", compress_type=zipfile.ZIP_DEFLATED)
+            if not IS_BETA and rel in (
+                "responses/GET__bcg_getLoginData_museum.json",
+                "data/runtime_kitbash.json",
+                "data/bot_stats.json",
+                "data/bot_names.json",
+                "data/ui_profiles.json",
+            ):
+                filtered = _filter_release_server_json(rel, p.read_bytes())
+                zf.writestr(f"Server/{rel}", filtered, compress_type=zipfile.ZIP_DEFLATED)
+            else:
+                zf.write(p, f"Server/{rel}", compress_type=zipfile.ZIP_DEFLATED)
             n += 1
     data = buf.getvalue()
     print(f"Built fresh assets/tftf_server.zip from REPO/Server ({n} files, {len(data) / 1024:.1f} KB)")
@@ -496,6 +550,9 @@ def build_apk(new_dex: Path):
                 for bp in sorted(custom_bundles_src.glob("*.assetbundle")):
                     if not bp.is_file() or bp.name.lower() in embedded_overlay_names:
                         continue
+                    if not IS_BETA and _is_beta_only_name(bp.name):
+                        print(f"Release filter: skipping beta-only bundle {bp.name}")
+                        continue
                     zout.write(bp, f"assets/tftf_payload/tftf/museum_overlay/{bp.name}", compress_type=zipfile.ZIP_STORED)
                     embedded_overlay_names.add(bp.name.lower())
                     cb_cnt += 1
@@ -504,6 +561,8 @@ def build_apk(new_dex: Path):
                 for pat in ("*.png", "*.jpg"):
                     for p in sorted(custom_portraits_src.glob(pat)):
                         if not p.is_file() or p.name.lower() in embedded_portrait_names:
+                            continue
+                        if not IS_BETA and _is_beta_only_name(p.name):
                             continue
                         zout.write(p, f"assets/tftf_payload/tftf/museum_overlay/portraits/{p.name}", compress_type=zipfile.ZIP_STORED)
                         embedded_portrait_names.add(p.name.lower())
@@ -645,7 +704,7 @@ def build_apk(new_dex: Path):
 
 
 def main():
-    global NEW_PKG, OUT_APK, APP_LABEL, ICON_OVERRIDE
+    global NEW_PKG, OUT_APK, APP_LABEL, ICON_OVERRIDE, IS_BETA
     parser = argparse.ArgumentParser(description="Package TFTF standalone ARM64 APK.")
     parser.add_argument("--apk-only", action="store_true", help="Repack APK using existing payload (default behavior).")
     parser.add_argument("--beta", action="store_true", help="Build beta side-by-side package (com.tftf.revival.beta).")
@@ -654,6 +713,7 @@ def main():
     parser.add_argument("--icon", default="", help="Override launcher icon PNG path.")
     parser.add_argument("--out", default="", help="Override output APK path.")
     args = parser.parse_args()
+    IS_BETA = bool(args.beta)
 
     if args.package_id:
         NEW_PKG = args.package_id.strip()

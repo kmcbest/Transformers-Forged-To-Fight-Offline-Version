@@ -426,6 +426,11 @@ func (h *Stage1) HandleTutorialLogin(w http.ResponseWriter, r *http.Request) {
 		"BotDupedTutorial":     done(),
 		"ForgeModTutorial":     done(),
 	}
+	for _, tid := range h.Store.LoadCompletedTutorials() {
+		if tid != "" && tid != "FTE" {
+			res[tid] = done()
+		}
+	}
 	h.writeEnvelope(w, r, start, res)
 }
 
@@ -446,6 +451,9 @@ func (h *Stage1) HandleTutorialAction(w http.ResponseWriter, r *http.Request) {
 	state := "completed"
 	if tid == "FTE" && !strings.HasSuffix(r.URL.Path, "/tutorial/complete-tutorial") {
 		state = "started"
+	} else if tid != "FTE" {
+		// Persist any shown/completed tutorial so it never pops up again on future app launches.
+		h.Store.MarkTutorialCompleted(tid)
 	}
 	branches := map[string]any{}
 	if bid != "" {

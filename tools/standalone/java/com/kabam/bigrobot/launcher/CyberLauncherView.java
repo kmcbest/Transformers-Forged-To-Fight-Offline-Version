@@ -1101,6 +1101,7 @@ public class CyberLauncherView extends FrameLayout {
                     @Override
                     public void onSelect(int index) {
                         config.enemyManaGain = (index == 0) ? 1.0 : (index == 1 ? 0.5 : 0.2);
+                        config.playerManaGain = (index == 0) ? 1.0 : 3.0;
                     }
                 }));
 
@@ -2580,7 +2581,7 @@ public class CyberLauncherView extends FrameLayout {
         int aiDifficulty = 0;
         double challengeHpMultiplier = 10.0;
         double enemyManaGain = 0.5;
-        double playerManaGain = 1.0;
+        double playerManaGain = 3.0;
 
         boolean enableGraphicsPresets = true;
         int fxSparkTier = 1;
@@ -2614,7 +2615,7 @@ public class CyberLauncherView extends FrameLayout {
             aiDifficulty = 0;
             challengeHpMultiplier = 10.0;
             enemyManaGain = 0.5;
-            playerManaGain = 1.0;
+            playerManaGain = 3.0;
             enableGraphicsPresets = true;
             applyPreset("apple_cool");
             logLevel = 0;

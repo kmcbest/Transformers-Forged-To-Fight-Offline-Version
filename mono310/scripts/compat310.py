@@ -1214,6 +1214,9 @@ public class TftfPercentPlacer : MonoBehaviour
     replace_in(main, "PauseMenuPopup.cs", "\t\tbase.SetupWindow();\n",
                "\t\tTftfUiPolish.StylePauseMenuButtons(base.gameObject);\n\t\tbase.SetupWindow();\n",
                "P74b PauseMenuPopup glossy emerald buttons")
+    replace_in(main, "RBParticleMoveEvent.cs", "\tprivate void Emit(MoveSequencer target)\n\t{\n\t\tVector3 vector = Vector3.zero;",
+               "\tprivate void Emit(MoveSequencer target)\n\t{\n\t\tif (!TftfSparkFx.AllowNativeRbParticleEmit(this))\n\t\t{\n\t\t\treturn;\n\t\t}\n\t\tVector3 vector = Vector3.zero;",
+               "P74c RBParticleMoveEvent respects fx_spark_tier")
     # P64 (shell only): PVPRaidFlow rebuilds its board after combat, unlike QuestFlow's ResumeBoard path.
     # Process the queued battlecomplete/fightlost/battle actions once the HUD is ready, including a retry after a loss.
     if os.environ.get("TFTF_SHELL") == "1":

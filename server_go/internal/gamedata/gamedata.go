@@ -135,14 +135,29 @@ func Load(workDir, edition string) *Engine {
 		UIProfiles: make(map[string]UIProfile),
 	}
 
-	e.RosterList = buildRoster(isMuseum)
-	for _, r := range e.RosterList {
+	serverDir := filepath.Join(workDir, "Server")
+	dataDir := filepath.Join(serverDir, "data")
+
+	// Filter hard-coded roster by Server/data/bot_stats.json when present so release builds
+	// that strip beta-only bots (e.g. novastar_gs / springer_gs / shadowstriker_gs) from JSON
+	// never emit orphan userHero entries without matching loginData blueprints.
+	var allowedBots map[string]json.RawMessage
+	if err := readJSONFile(filepath.Join(dataDir, "bot_stats.json"), &allowedBots); err != nil {
+		allowedBots = nil
+	}
+
+	rawRoster := buildRoster(isMuseum)
+	e.RosterList = make([]RosterEntry, 0, len(rawRoster))
+	for _, r := range rawRoster {
+		if len(allowedBots) > 0 {
+			if _, ok := allowedBots[r.BID]; !ok {
+				continue
+			}
+		}
+		e.RosterList = append(e.RosterList, r)
 		e.RosterMap[r.BID] = r
 	}
 	e.EvoItemIDs = buildEvoItemIDs()
-
-	serverDir := filepath.Join(workDir, "Server")
-	dataDir := filepath.Join(serverDir, "data")
 
 	_ = readJSONFile(filepath.Join(dataDir, "upgrade_curves.json"), &e.Curves)
 	_ = readJSONFile(filepath.Join(dataDir, "ui_profiles.json"), &e.UIProfiles)

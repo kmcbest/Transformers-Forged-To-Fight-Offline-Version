@@ -47,7 +47,7 @@ DESATURATE = {"EBG/UI/BlendDesaturate", "EBG/UI/BlendDesaturateColored", "EBG/UI
 MASKED = {"EBG/UI/BlendColoredMask", "EBG/UI/BlendColoredMask (SoftClip)", "Hidden/EBG/UI/BlendColoredMask (SoftClip)"}
 MULTIPASS = 8  # Hidden/EB/* effects index passes up to ~6 (Blur/DepthBlur/FXAA...)
 OPAQUE = {"EBG/UI/Opaque", "EBG/UI/OpaqueColored", "EBG/UI/OpaqueColoredDepth", "EBG/UI/OpaqueTint", "EBG/UI/OpaqueFlat", "Diffuse"}
-ADDITIVE = {"Hidden/Light/Flare", "Hidden/EB/LensFlare",
+ADDITIVE = {"Hidden/Light/Flare", "Hidden/EB/LensFlare", "Particles/Additive",
             "EBG/UI/Additive", "EBG/UI/Additive (SoftClip)", "Hidden/EBG/UI/Additive (SoftClip)",
             "EBG/UI/AdditiveColored", "EBG/UI/AdditiveColored (AlphaClip)", "EBG/UI/AdditiveColored (SoftClip)", "Hidden/EBG/UI/AdditiveColored (SoftClip)",
             "EBG/UI/AdditiveMultColoredAlpha8", "EBG/UI/AdditiveMultColoredAlpha8 (AlphaClip)", "EBG/UI/AdditiveMultColoredAlpha8 (SoftClip)", "Hidden/EBG/UI/AdditiveMultColoredAlpha8 (SoftClip)",
@@ -457,6 +457,59 @@ FX = r"""Shader "TFTF/AddFx"
 }
 """
 (out / "TFTF_AddFx.shader").write_text(FX)
+
+SPARK = r"""Shader "TFTF/SparkFx"
+{
+    // Incandescent metallic hit-spark shader: pure additive (Blend One One) with analytic white-hot core + saturated halo.
+    // Outputs half4 overbright values (>1.0) and luminance glow mask in alpha for TftfBloom, staying crisp in both night and daylight arenas.
+    Properties
+    {
+        _MainTex ("Texture", 2D) = "white" {}
+        _Color ("Tint", Color) = (1,1,1,1)
+        _CoreBoost ("Core Overbright", Float) = 2.8
+        _HaloGain ("Halo Intensity", Float) = 1.25
+    }
+    SubShader
+    {
+        Tags { "Queue"="Transparent+50" "IgnoreProjector"="True" "RenderType"="Transparent" }
+        Cull Off Lighting Off ZWrite Off Blend One One
+        Pass
+        {
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "UnityCG.cginc"
+            struct appdata_t { float4 vertex : POSITION; float2 texcoord : TEXCOORD0; half4 color : COLOR; };
+            struct v2f { float4 vertex : SV_POSITION; float2 uv : TEXCOORD0; half4 vc : COLOR; };
+            half4 _Color; half _CoreBoost, _HaloGain;
+            v2f vert(appdata_t i)
+            {
+                v2f o;
+                o.vertex = UnityObjectToClipPos(i.vertex);
+                o.uv = i.texcoord;
+                o.vc = i.color * _Color;
+                return o;
+            }
+            half4 frag(v2f i) : SV_Target
+            {
+                float2 p = i.uv * 2.0 - 1.0;
+                float r = length(p);
+                float mask = saturate(1.0 - r);
+                // Razor-sharp molten-gold filament core + high-saturation lava-orange outer halo (V10 LDR-safe, never washes out to white)
+                half core = pow(mask, 7.0);
+                half halo = pow(mask, 1.55);
+                half3 coreTint = lerp(i.vc.rgb, half3(1.0, 0.78, 0.26), 0.55);
+                half3 col = (i.vc.rgb * halo * _HaloGain + coreTint * core * _CoreBoost) * i.vc.a;
+                half glow = saturate(dot(col, half3(0.35, 0.45, 0.20)) * 0.90);
+                return half4(col, glow);
+            }
+            ENDCG
+        }
+    }
+    Fallback Off
+}
+"""
+(out / "TFTF_SparkFx.shader").write_text(SPARK)
 
 BLOOM = r"""Shader "TFTF/Bloom"
 {

@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using EB;
 using EB.MoveEditor;
 using UnityEngine;
@@ -785,6 +786,18 @@ public static class TftfRuntimeKitbash
                 if (!string.IsNullOrEmpty(d)) donorIds.Add(d);
             }
         }
+        string victoryDonor = cfg["victory_stage_donor"] as string;
+        if (!string.IsNullOrEmpty(victoryDonor)) donorIds.Add(victoryDonor);
+        ArrayList propClones = cfg["prop_clones"] as ArrayList;
+        if (propClones != null)
+        {
+            for (int i = 0; i < propClones.Count; i++)
+            {
+                Hashtable pc = propClones[i] as Hashtable;
+                string d = pc != null ? pc["donor"] as string : null;
+                if (!string.IsNullOrEmpty(d)) donorIds.Add(d);
+            }
+        }
         ArrayList moveSwaps = cfg["move_swaps"] as ArrayList;
         if (moveSwaps != null)
         {
@@ -860,6 +873,27 @@ public static class TftfRuntimeKitbash
 
         // 2.5 Process prefab_clones (tinted / remapped copies registered in isolated ObjectPool slots)
         ProcessPrefabClones(cfg["prefab_clones"] as ArrayList, donorPrefabs, targetGo);
+
+        // 2.6 Process prop_clones (clone donor weapon/prop meshes onto target bones & PropsController)
+        ProcessPropClones(propClones, donorPrefabs, targetGo);
+
+        // 2.7 Optional victory_stage_donor (swap PlayerReferences.VictoryStagePrefab for full Matinee outro)
+        if (!string.IsNullOrEmpty(victoryDonor))
+        {
+            GameObject vDonorPrefab;
+            if (donorPrefabs.TryGetValue(victoryDonor, out vDonorPrefab) && vDonorPrefab != null)
+            {
+                PlayerReferences tRef = targetGo.GetComponent<PlayerReferences>();
+                if (tRef == null) tRef = targetGo.GetComponentInChildren<PlayerReferences>(true);
+                PlayerReferences dRef = vDonorPrefab.GetComponent<PlayerReferences>();
+                if (dRef == null) dRef = vDonorPrefab.GetComponentInChildren<PlayerReferences>(true);
+                if (tRef != null && dRef != null && dRef.VictoryStagePrefab != null)
+                {
+                    tRef.VictoryStagePrefab = dRef.VictoryStagePrefab;
+                    EB.Debug.Log("[TftfKitbash] Swapped VictoryStagePrefab -> " + victoryDonor + " (" + dRef.VictoryStagePrefab.name + ")");
+                }
+            }
+        }
 
         MoveSet moveSet = targetGo.GetComponent<MoveSet>();
         Animator targetAnim = targetGo.GetComponent<Animator>();
@@ -1191,6 +1225,143 @@ public static class TftfRuntimeKitbash
                 }
             }
             EB.Debug.Log("[TftfKitbash] Completed kitbash for " + modelId + " (prefabSwaps=" + totalSwapped + ", eventOverrides=" + totalOverridden + ", moveSetDirty=" + moveSetDirty + ")");
+        }
+    }
+
+    private static Transform FindTransformByNameRecursive(Transform root, string exactName)
+    {
+        if (root == null || string.IsNullOrEmpty(exactName)) return null;
+        if (string.Equals(root.name, exactName, StringComparison.OrdinalIgnoreCase)) return root;
+        for (int i = 0; i < root.childCount; i++)
+        {
+            Transform found = FindTransformByNameRecursive(root.GetChild(i), exactName);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    private static void ProcessPropClones(ArrayList propClones, Dictionary<string, GameObject> donorPrefabs, GameObject targetGo)
+    {
+        if (propClones == null || propClones.Count == 0 || targetGo == null) return;
+        PropsController targetProps = targetGo.GetComponent<PropsController>();
+        if (targetProps == null) targetProps = targetGo.GetComponentInChildren<PropsController>(true);
+        if (targetProps == null) return;
+
+        FieldInfo propsField = typeof(PropsController).GetField("_props", BindingFlags.Instance | BindingFlags.NonPublic);
+        if (propsField == null) return;
+        PropDict targetDict = propsField.GetValue(targetProps) as PropDict;
+        if (targetDict == null) return;
+
+        FieldInfo fInstance = typeof(PropData).GetField("_instance", BindingFlags.Instance | BindingFlags.NonPublic);
+        FieldInfo fAnimator = typeof(PropData).GetField("_animator", BindingFlags.Instance | BindingFlags.NonPublic);
+        FieldInfo fRenderers = typeof(PropData).GetField("_renderers", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        for (int i = 0; i < propClones.Count; i++)
+        {
+            Hashtable pc = propClones[i] as Hashtable;
+            if (pc == null) continue;
+            string targetPropName = pc["target_prop"] as string;
+            if (string.IsNullOrEmpty(targetPropName)) continue;
+
+            // Optional: silence an existing prop slot (e.g. prevent old "gun" from overlapping new dual guns)
+            if (pc["disable"] is bool && (bool)pc["disable"])
+            {
+                PropData oldPd;
+                if (targetDict.TryGetValue(targetPropName, out oldPd) && oldPd != null)
+                {
+                    if (oldPd.Instance != null)
+                    {
+                        Renderer[] rs = oldPd.Instance.GetComponentsInChildren<Renderer>(true);
+                        for (int r = 0; r < rs.Length; r++) if (rs[r] != null) rs[r].enabled = false;
+                    }
+                    if (fRenderers != null) fRenderers.SetValue(oldPd, new Renderer[0]);
+                    EB.Debug.Log("[TftfKitbash] Disabled legacy prop slot: " + targetPropName);
+                }
+                continue;
+            }
+
+            string donorId = pc["donor"] as string;
+            string donorPropName = pc["donor_prop"] as string;
+            string attachBone = pc["attach_bone"] as string;
+            bool mirrorX = (pc["mirror_x"] is bool) && (bool)pc["mirror_x"];
+
+            GameObject donorPrefab;
+            if (string.IsNullOrEmpty(donorId) || string.IsNullOrEmpty(donorPropName) || !donorPrefabs.TryGetValue(donorId, out donorPrefab) || donorPrefab == null)
+            {
+                EB.Debug.LogWarning("[TftfKitbash] prop_clone skipped (donor missing): " + donorId + ":" + donorPropName);
+                continue;
+            }
+
+            PropsController donorProps = donorPrefab.GetComponent<PropsController>();
+            if (donorProps == null) donorProps = donorPrefab.GetComponentInChildren<PropsController>(true);
+            PropDict donorDict = donorProps != null ? propsField.GetValue(donorProps) as PropDict : null;
+            PropData donorPd = null;
+            if (donorDict != null) donorDict.TryGetValue(donorPropName, out donorPd);
+            if (donorPd == null || donorPd.Instance == null)
+            {
+                EB.Debug.LogWarning("[TftfKitbash] prop_clone skipped (donor prop instance missing): " + donorId + ":" + donorPropName);
+                continue;
+            }
+
+            Transform attachTf = FindTransformByNameRecursive(targetGo.transform, attachBone);
+            if (attachTf == null && !string.IsNullOrEmpty(attachBone))
+            {
+                string fallback = attachBone.IndexOf("Left", StringComparison.OrdinalIgnoreCase) >= 0 ? "LeftHand" : "RightHand";
+                attachTf = FindTransformByNameRecursive(targetGo.transform, fallback);
+            }
+            if (attachTf == null) attachTf = targetGo.transform;
+
+            GameObject cloned = UnityEngine.Object.Instantiate(donorPd.Instance);
+            cloned.name = "kitbash_prop_" + targetPropName;
+            cloned.transform.SetParent(attachTf, false);
+
+            Vector3 pos = donorPd.PositionOffset;
+            Vector3 rot = donorPd.RotationOffset;
+            Vector3 scl = donorPd.Scale;
+            if (scl.sqrMagnitude < 0.0001f) scl = Vector3.one;
+
+            Vector3 vTmp;
+            if (pc.ContainsKey("pos_offset") && TryParseVec3(pc["pos_offset"], out vTmp)) pos += vTmp;
+            if (pc.ContainsKey("rot_offset") && TryParseVec3(pc["rot_offset"], out vTmp)) rot += vTmp;
+            if (pc.ContainsKey("scale") && TryParseVec3(pc["scale"], out vTmp)) scl = Vector3.Scale(scl, vTmp);
+
+            if (mirrorX)
+            {
+                pos.x = -pos.x;
+                scl.x = -Mathf.Abs(scl.x);
+            }
+
+            cloned.transform.localPosition = pos;
+            cloned.transform.localRotation = Quaternion.Euler(rot);
+            cloned.transform.localScale = scl;
+
+            Renderer[] clonedRenderers = cloned.GetComponentsInChildren<Renderer>(true);
+            for (int r = 0; r < clonedRenderers.Length; r++)
+            {
+                if (clonedRenderers[r] != null) clonedRenderers[r].enabled = false;
+            }
+
+            PropData newPd = new PropData();
+            newPd.Name = targetPropName;
+            newPd.PropType = donorPd.PropType;
+            newPd.InitFlags = (PropInitFlags)0;
+            newPd.PositionOffset = pos;
+            newPd.RotationOffset = rot;
+            newPd.Scale = scl;
+            if (fInstance != null) fInstance.SetValue(newPd, cloned);
+            if (fAnimator != null) fAnimator.SetValue(newPd, cloned.GetComponentInChildren<Animator>(true));
+            if (fRenderers != null) fRenderers.SetValue(newPd, clonedRenderers);
+
+            // Disable previous instance if target slot already existed
+            PropData existingPd;
+            if (targetDict.TryGetValue(targetPropName, out existingPd) && existingPd != null && existingPd.Instance != null)
+            {
+                Renderer[] oldRs = existingPd.Instance.GetComponentsInChildren<Renderer>(true);
+                for (int r = 0; r < oldRs.Length; r++) if (oldRs[r] != null) oldRs[r].enabled = false;
+            }
+
+            targetDict[targetPropName] = newPd;
+            EB.Debug.Log("[TftfKitbash] Cloned prop " + donorId + ":" + donorPropName + " -> " + targetPropName + " on bone " + attachTf.name + " (renderers=" + clonedRenderers.Length + ", mirrorX=" + mirrorX + ")");
         }
     }
 }
