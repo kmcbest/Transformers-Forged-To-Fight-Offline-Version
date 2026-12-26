@@ -22,6 +22,13 @@ public static class TftfRuntimeKitbash
     private static Hashtable _configRoot;
     private static readonly Dictionary<string, GameObject> _clonedPrefabs = new Dictionary<string, GameObject>(StringComparer.OrdinalIgnoreCase);
 
+    public static GameObject GetClonedPrefab(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return null;
+        GameObject go;
+        return _clonedPrefabs.TryGetValue(name, out go) ? go : null;
+    }
+
     private static Hashtable GetBotConfig(string modelId)
     {
         if (string.IsNullOrEmpty(modelId)) return null;
@@ -798,6 +805,16 @@ public static class TftfRuntimeKitbash
                 if (!string.IsNullOrEmpty(d)) donorIds.Add(d);
             }
         }
+        ArrayList audioSwaps = cfg["audio_swaps"] as ArrayList;
+        if (audioSwaps != null)
+        {
+            for (int i = 0; i < audioSwaps.Count; i++)
+            {
+                Hashtable aSwap = audioSwaps[i] as Hashtable;
+                string d = aSwap != null ? aSwap["donor"] as string : null;
+                if (!string.IsNullOrEmpty(d)) donorIds.Add(d);
+            }
+        }
         ArrayList moveSwaps = cfg["move_swaps"] as ArrayList;
         if (moveSwaps != null)
         {
@@ -876,6 +893,12 @@ public static class TftfRuntimeKitbash
 
         // 2.6 Process prop_clones (clone donor weapon/prop meshes onto target bones & PropsController)
         ProcessPropClones(propClones, donorPrefabs, targetGo);
+
+        // 2.65 Process hide_submesh_on_props (hide specific mesh submesh while watched weapon props are active)
+        ProcessHideSubmeshOnProps(cfg["hide_submesh_on_props"] as ArrayList, targetGo);
+
+        // 2.68 Process audio_swaps (swap specific CharacterAudio special events from donor Fabric components)
+        ProcessAudioSwaps(audioSwaps, donorPrefabs, targetGo);
 
         // 2.7 Optional victory_stage_donor (swap PlayerReferences.VictoryStagePrefab for full Matinee outro)
         if (!string.IsNullOrEmpty(victoryDonor))
@@ -1362,6 +1385,208 @@ public static class TftfRuntimeKitbash
 
             targetDict[targetPropName] = newPd;
             EB.Debug.Log("[TftfKitbash] Cloned prop " + donorId + ":" + donorPropName + " -> " + targetPropName + " on bone " + attachTf.name + " (renderers=" + clonedRenderers.Length + ", mirrorX=" + mirrorX + ")");
+        }
+    }
+
+    private static void ProcessHideSubmeshOnProps(ArrayList rules, GameObject targetGo)
+    {
+        if (rules == null || rules.Count == 0 || targetGo == null) return;
+        PropsController targetProps = targetGo.GetComponent<PropsController>();
+        if (targetProps == null) targetProps = targetGo.GetComponentInChildren<PropsController>(true);
+        if (targetProps == null) return;
+
+        FieldInfo propsField = typeof(PropsController).GetField("_props", BindingFlags.Instance | BindingFlags.NonPublic);
+        PropDict targetDict = propsField != null ? propsField.GetValue(targetProps) as PropDict : null;
+        if (targetDict == null) return;
+
+        SkinnedMeshRenderer[] smrs = targetGo.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        for (int i = 0; i < rules.Count; i++)
+        {
+            Hashtable rule = rules[i] as Hashtable;
+            if (rule == null) continue;
+            string meshMatch = rule["mesh_match"] as string;
+            if (string.IsNullOrEmpty(meshMatch) || !rule.ContainsKey("submesh_index")) continue;
+            int submeshIdx = Convert.ToInt32(rule["submesh_index"]);
+            ArrayList propNames = rule["when_props_visible"] as ArrayList;
+            if (propNames == null || propNames.Count == 0) continue;
+
+            List<Renderer> watched = new List<Renderer>();
+            for (int p = 0; p < propNames.Count; p++)
+            {
+                string pn = propNames[p] as string;
+                if (string.IsNullOrEmpty(pn)) continue;
+                PropData pd;
+                if (targetDict.TryGetValue(pn, out pd) && pd != null && pd.Instance != null)
+                {
+                    Renderer[] rs = pd.Instance.GetComponentsInChildren<Renderer>(true);
+                    for (int r = 0; r < rs.Length; r++)
+                    {
+                        if (rs[r] != null) watched.Add(rs[r]);
+                    }
+                }
+            }
+            if (watched.Count == 0) continue;
+
+            int attached = 0;
+            for (int s = 0; s < smrs.Length; s++)
+            {
+                SkinnedMeshRenderer smr = smrs[s];
+                if (smr == null || smr.sharedMesh == null) continue;
+                if (smr.sharedMesh.name.IndexOf(meshMatch, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if (submeshIdx < 0 || submeshIdx >= smr.sharedMesh.subMeshCount) continue;
+
+                TftfSubmeshHider hider = targetGo.AddComponent<TftfSubmeshHider>();
+                hider.Init(smr, submeshIdx, watched.ToArray());
+                attached++;
+            }
+            EB.Debug.Log("[TftfKitbash] Attached TftfSubmeshHider mesh=" + meshMatch + " submesh=" + submeshIdx + " watchedRenderers=" + watched.Count + " smrs=" + attached);
+        }
+    }
+
+    private static void ProcessAudioSwaps(ArrayList audioSwaps, Dictionary<string, GameObject> donorPrefabs, GameObject targetGo)
+    {
+        if (audioSwaps == null || audioSwaps.Count == 0 || targetGo == null) return;
+        CharacterAudio targetAudio = targetGo.GetComponent<CharacterAudio>();
+        if (targetAudio == null) targetAudio = targetGo.GetComponentInChildren<CharacterAudio>(true);
+        if (targetAudio == null) return;
+
+        FieldInfo fTranslator = typeof(CharacterAudio).GetField("_audioEventTranslator", BindingFlags.Instance | BindingFlags.NonPublic);
+        Dictionary<string, string[]> translator = fTranslator != null ? fTranslator.GetValue(targetAudio) as Dictionary<string, string[]> : null;
+
+        for (int i = 0; i < audioSwaps.Count; i++)
+        {
+            Hashtable sw = audioSwaps[i] as Hashtable;
+            if (sw == null) continue;
+            string genEvent = sw["gen_event"] as string;
+            string donorId = sw["donor"] as string;
+            string donorEvent = (sw["donor_event"] as string) ?? genEvent;
+            if (string.IsNullOrEmpty(genEvent) || string.IsNullOrEmpty(donorId)) continue;
+
+            GameObject donorPrefab;
+            if (!donorPrefabs.TryGetValue(donorId, out donorPrefab) || donorPrefab == null) continue;
+            CharacterAudio donorAudio = donorPrefab.GetComponent<CharacterAudio>();
+            if (donorAudio == null) donorAudio = donorPrefab.GetComponentInChildren<CharacterAudio>(true);
+            if (donorAudio == null || donorAudio._events == null) continue;
+
+            string donorOverride = null;
+            for (int e = 0; e < donorAudio._events.Length; e++)
+            {
+                if (donorAudio._events[e] != null && string.Equals(donorAudio._events[e]._genEvent, donorEvent, StringComparison.OrdinalIgnoreCase))
+                {
+                    donorOverride = donorAudio._events[e]._override;
+                    break;
+                }
+            }
+            if (string.IsNullOrEmpty(donorOverride)) continue;
+
+            // Find matching Fabric.Component in donor's _specialCharacterAudio and register it
+            Fabric.Component donorSpec = null;
+            if (donorAudio._specialCharacterAudio != null)
+            {
+                for (int s = 0; s < donorAudio._specialCharacterAudio.Count; s++)
+                {
+                    Fabric.Component fc = donorAudio._specialCharacterAudio[s];
+                    if (fc != null && string.Equals(fc.name, donorOverride, StringComparison.OrdinalIgnoreCase))
+                    {
+                        donorSpec = fc;
+                        break;
+                    }
+                }
+            }
+            if (donorSpec != null && donorSpec.gameObject != null)
+            {
+                if (targetAudio.SpecAudioLoaded && FabricControl.FabricManagerInstance != null)
+                {
+                    FabricControl.EnsureCharAudioHierarchy();
+                    GameObject comp = FabricControl.CreateFabricComponent(donorSpec.gameObject);
+                    FabricControl.FabricManagerInstance.LoadAsset(comp, "Fabric_GroupSFX_Characters_Spec");
+                }
+                else if (targetAudio._specialCharacterAudio != null && !targetAudio._specialCharacterAudio.Contains(donorSpec))
+                {
+                    targetAudio._specialCharacterAudio.Add(donorSpec);
+                }
+            }
+
+            if (targetAudio._events != null)
+            {
+                for (int e = 0; e < targetAudio._events.Length; e++)
+                {
+                    if (targetAudio._events[e] != null && string.Equals(targetAudio._events[e]._genEvent, genEvent, StringComparison.OrdinalIgnoreCase))
+                    {
+                        targetAudio._events[e]._override = donorOverride;
+                        break;
+                    }
+                }
+            }
+            if (translator != null)
+            {
+                translator[genEvent] = new string[] { donorOverride };
+            }
+            EB.Debug.Log("[TftfKitbash] Swapped CharacterAudio " + genEvent + " -> " + donorId + ":" + donorOverride + " (specFound=" + (donorSpec != null) + ", specLoaded=" + targetAudio.SpecAudioLoaded + ")");
+        }
+    }
+}
+
+/// <summary>
+/// Dynamically hides a specific submesh (e.g. ROTF Sideswipe arm blades) whenever any watched weapon prop renderer is enabled.
+/// Uses zero-GC SetTriangles on an instanced runtime Mesh copy, transitioning only when prop visibility changes.
+/// </summary>
+public class TftfSubmeshHider : MonoBehaviour
+{
+    private static readonly int[] EmptyTris = new int[0];
+
+    private SkinnedMeshRenderer _smr;
+    private Mesh _runtimeMesh;
+    private int _submeshIndex;
+    private int[] _savedTris;
+    private Renderer[] _watched;
+    private bool _isHidden;
+    private bool _ready;
+
+    public void Init(SkinnedMeshRenderer smr, int submeshIndex, Renderer[] watchedRenderers)
+    {
+        _smr = smr;
+        _submeshIndex = submeshIndex;
+        _watched = watchedRenderers;
+        if (_smr == null || _smr.sharedMesh == null || _watched == null || _watched.Length == 0) return;
+        if (!_smr.sharedMesh.isReadable)
+        {
+            EB.Debug.LogWarning("[TftfSubmeshHider] Mesh is not readable: " + _smr.sharedMesh.name);
+            return;
+        }
+        _runtimeMesh = UnityEngine.Object.Instantiate(_smr.sharedMesh);
+        _runtimeMesh.name = _smr.sharedMesh.name + "_kitbash_rt";
+        _savedTris = _runtimeMesh.GetTriangles(_submeshIndex);
+        _smr.sharedMesh = _runtimeMesh;
+        _ready = true;
+    }
+
+    private void LateUpdate()
+    {
+        if (!_ready || _runtimeMesh == null || _watched == null) return;
+        bool shouldHide = false;
+        for (int i = 0; i < _watched.Length; i++)
+        {
+            Renderer r = _watched[i];
+            if (r != null && r.enabled && r.gameObject.activeInHierarchy)
+            {
+                shouldHide = true;
+                break;
+            }
+        }
+        if (shouldHide != _isHidden)
+        {
+            _isHidden = shouldHide;
+            _runtimeMesh.SetTriangles(_isHidden ? EmptyTris : _savedTris, _submeshIndex, false);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (_runtimeMesh != null)
+        {
+            UnityEngine.Object.Destroy(_runtimeMesh);
+            _runtimeMesh = null;
         }
     }
 }

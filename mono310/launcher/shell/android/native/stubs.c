@@ -129,6 +129,9 @@ typedef size_t (*il2cpp_field_get_offset_fn)(void* field);
 typedef void* (*il2cpp_string_new_fn)(const char* str);
 typedef uint16_t* (*il2cpp_string_chars_fn)(void*);
 typedef int32_t (*il2cpp_string_length_fn)(void*);
+typedef uint32_t (*il2cpp_gchandle_new_weakref_fn)(void* obj, bool track_resurrection);
+typedef void* (*il2cpp_gchandle_get_target_fn)(uint32_t gchandle);
+typedef void (*il2cpp_gchandle_free_fn)(uint32_t gchandle);
 
 static il2cpp_domain_get_fn p_il2cpp_domain_get = NULL;
 static il2cpp_domain_assembly_open_fn p_il2cpp_domain_assembly_open = NULL;
@@ -140,6 +143,9 @@ static il2cpp_field_get_offset_fn p_il2cpp_field_get_offset = NULL;
 static il2cpp_string_new_fn p_il2cpp_string_new = NULL;
 static il2cpp_string_chars_fn p_il2cpp_string_chars = NULL;
 static il2cpp_string_length_fn p_il2cpp_string_length = NULL;
+static il2cpp_gchandle_new_weakref_fn p_il2cpp_gchandle_new_weakref = NULL;
+static il2cpp_gchandle_get_target_fn p_il2cpp_gchandle_get_target = NULL;
+static il2cpp_gchandle_free_fn p_il2cpp_gchandle_free = NULL;
 
 /* UnityEngine Engine APIs */
 typedef void* (*fn_get_transform)(void* go, void* method);
@@ -158,10 +164,20 @@ static fn_set_name p_set_name = NULL;
 
 static fn8 orig_FixupEntity = NULL;
 static size_t off_entityFullId = 0x28;
+static size_t off_cachedPtr = 0x10;
 
 static bool obj_ok(void* p) {
     uintptr_t u = (uintptr_t)p;
     return u >= 0x10000 && (u & 7) == 0 && u < 0x800000000000ULL;
+}
+
+/* Verify that a UnityEngine.Object has not been destroyed (m_CachedPtr != NULL) before calling
+ * any engine API from pure C; calling into UnityEngine.Object on a destroyed object throws a C++
+ * Il2CppExceptionWrapper (MissingReferenceException) across a C frame and aborts via libc++abi. */
+static bool unity_obj_alive(void* p) {
+    if (!obj_ok(p)) return false;
+    void* cached = *(void**)((char*)p + off_cachedPtr);
+    return cached != NULL && (uintptr_t)cached >= 0x10000;
 }
 
 static int read_il2cpp_str(void* str_obj, char* out, size_t out_sz) {
@@ -288,39 +304,75 @@ static void remap_track_for_redeco(void* track, const char* fullId, const char* 
     }
 }
 
-static void* s_saved_actor0_obj = NULL;
+static uint32_t s_saved_actor0_handle = 0;
+static void* s_saved_actor0_raw = NULL;
 static char s_saved_actor0_name[64] = {0};
-static void* s_saved_actor1_obj = NULL;
+static uint32_t s_saved_actor1_handle = 0;
+static void* s_saved_actor1_raw = NULL;
 static char s_saved_actor1_name[64] = {0};
+
+static void set_saved_actor(int actor_idx, void* actor, const char* name) {
+    uint32_t* h_ptr = (actor_idx == 0) ? &s_saved_actor0_handle : &s_saved_actor1_handle;
+    void** raw_ptr = (actor_idx == 0) ? &s_saved_actor0_raw : &s_saved_actor1_raw;
+    char* name_buf = (actor_idx == 0) ? s_saved_actor0_name : s_saved_actor1_name;
+
+    if (*h_ptr && p_il2cpp_gchandle_free) {
+        p_il2cpp_gchandle_free(*h_ptr);
+        *h_ptr = 0;
+    }
+    *raw_ptr = NULL;
+    if (actor && unity_obj_alive(actor)) {
+        if (p_il2cpp_gchandle_new_weakref) {
+            *h_ptr = p_il2cpp_gchandle_new_weakref(actor, false);
+        } else {
+            *raw_ptr = actor;
+        }
+        strncpy(name_buf, name ? name : "", 63);
+        name_buf[63] = '\0';
+    } else {
+        name_buf[0] = '\0';
+    }
+}
+
+static void* get_saved_actor(int actor_idx) {
+    uint32_t* h_ptr = (actor_idx == 0) ? &s_saved_actor0_handle : &s_saved_actor1_handle;
+    void** raw_ptr = (actor_idx == 0) ? &s_saved_actor0_raw : &s_saved_actor1_raw;
+    void* obj = NULL;
+    if (*h_ptr && p_il2cpp_gchandle_get_target) {
+        obj = p_il2cpp_gchandle_get_target(*h_ptr);
+    } else {
+        obj = *raw_ptr;
+    }
+    if (!unity_obj_alive(obj)) {
+        if (*h_ptr && p_il2cpp_gchandle_free) {
+            p_il2cpp_gchandle_free(*h_ptr);
+            *h_ptr = 0;
+        }
+        *raw_ptr = NULL;
+        return NULL;
+    }
+    return obj;
+}
 
 /* Capture the actor GameObject directly from the locator GameObject's child 0 */
 static void capture_actor_from_locator(void* locator_go, int actor_idx) {
-    if (!locator_go || !obj_ok(locator_go) || !p_go_get_transform || !p_tf_get_childCount ||
+    if (!unity_obj_alive(locator_go) || !p_go_get_transform || !p_tf_get_childCount ||
         !p_tf_GetChild || !p_comp_get_gameObject || !p_get_name) return;
 
     void* tf = p_go_get_transform(locator_go, NULL);
-    if (!tf || !obj_ok(tf)) return;
+    if (!unity_obj_alive(tf)) return;
 
     int cc = p_tf_get_childCount(tf, NULL);
     if (cc > 0) {
         void* child_tf = p_tf_GetChild(tf, 0, NULL);
-        if (child_tf && obj_ok(child_tf)) {
+        if (unity_obj_alive(child_tf)) {
             void* actor = p_comp_get_gameObject(child_tf, NULL);
-            if (actor && obj_ok(actor)) {
+            if (unity_obj_alive(actor)) {
                 void* n_str = p_get_name(actor, NULL);
                 char cur_name[64] = {0};
                 if (n_str && obj_ok(n_str)) read_il2cpp_str(n_str, cur_name, sizeof(cur_name));
-                if (actor_idx == 0) {
-                    s_saved_actor0_obj = actor;
-                    strncpy(s_saved_actor0_name, cur_name, sizeof(s_saved_actor0_name) - 1);
-                    s_saved_actor0_name[sizeof(s_saved_actor0_name) - 1] = '\0';
-                    LOGI("CAPTURED actor0 from locator: obj=%p name='%s'", s_saved_actor0_obj, s_saved_actor0_name);
-                } else {
-                    s_saved_actor1_obj = actor;
-                    strncpy(s_saved_actor1_name, cur_name, sizeof(s_saved_actor1_name) - 1);
-                    s_saved_actor1_name[sizeof(s_saved_actor1_name) - 1] = '\0';
-                    LOGI("CAPTURED actor1 from locator: obj=%p name='%s'", s_saved_actor1_obj, s_saved_actor1_name);
-                }
+                set_saved_actor(actor_idx, actor, cur_name);
+                LOGI("CAPTURED actor%d from locator: obj=%p name='%s'", actor_idx, actor, cur_name);
             }
         }
     }
@@ -334,36 +386,46 @@ static void sync_actor_name_for_track(void* track) {
     if (!read_il2cpp_str(f_str, fullId, sizeof(fullId)) || !fullId[0]) return;
 
     // Check Actor 0 (Player)
-    if (strstr(fullId, "|Actor0_locator") && s_saved_actor0_obj && obj_ok(s_saved_actor0_obj)) {
-        remap_track_for_redeco(track, fullId, s_saved_actor0_name);
+    if (strstr(fullId, "|Actor0_locator")) {
+        void* actor0 = get_saved_actor(0);
+        if (actor0) {
+            remap_track_for_redeco(track, fullId, s_saved_actor0_name);
 
-        f_str = *(void**)((char*)track + off_entityFullId);
-        if (f_str && obj_ok(f_str)) read_il2cpp_str(f_str, fullId, sizeof(fullId));
+            f_str = *(void**)((char*)track + off_entityFullId);
+            if (f_str && obj_ok(f_str)) read_il2cpp_str(f_str, fullId, sizeof(fullId));
 
-        char exp_name[64] = {0};
-        if (extract_actor_expected_name(fullId, "|Actor0_locator", exp_name, sizeof(exp_name))) {
-            void* cur_n_str = p_get_name(s_saved_actor0_obj, NULL);
-            char cur_name[64] = {0};
-            if (cur_n_str && obj_ok(cur_n_str)) read_il2cpp_str(cur_n_str, cur_name, sizeof(cur_name));
-            if (strcmp(cur_name, exp_name) != 0) {
-                void* new_name_str = p_il2cpp_string_new(exp_name);
-                p_set_name(s_saved_actor0_obj, new_name_str, NULL);
-                LOGI("MATINEE_ALIAS actor0: '%s' -> '%s' (orig '%s')", cur_name, exp_name, s_saved_actor0_name);
+            char exp_name[64] = {0};
+            if (extract_actor_expected_name(fullId, "|Actor0_locator", exp_name, sizeof(exp_name))) {
+                void* cur_n_str = p_get_name(actor0, NULL);
+                char cur_name[64] = {0};
+                if (cur_n_str && obj_ok(cur_n_str)) read_il2cpp_str(cur_n_str, cur_name, sizeof(cur_name));
+                if (strcmp(cur_name, exp_name) != 0) {
+                    void* new_name_str = p_il2cpp_string_new(exp_name);
+                    if (new_name_str && obj_ok(new_name_str)) {
+                        p_set_name(actor0, new_name_str, NULL);
+                        LOGI("MATINEE_ALIAS actor0: '%s' -> '%s' (orig '%s')", cur_name, exp_name, s_saved_actor0_name);
+                    }
+                }
             }
         }
     }
 
     // Check Actor 1 (Enemy)
-    if (strstr(fullId, "|Actor1_locator") && s_saved_actor1_obj && obj_ok(s_saved_actor1_obj)) {
-        char exp_name[64] = {0};
-        if (extract_actor_expected_name(fullId, "|Actor1_locator", exp_name, sizeof(exp_name))) {
-            void* cur_n_str = p_get_name(s_saved_actor1_obj, NULL);
-            char cur_name[64] = {0};
-            if (cur_n_str && obj_ok(cur_n_str)) read_il2cpp_str(cur_n_str, cur_name, sizeof(cur_name));
-            if (strcmp(cur_name, exp_name) != 0) {
-                void* new_name_str = p_il2cpp_string_new(exp_name);
-                p_set_name(s_saved_actor1_obj, new_name_str, NULL);
-                LOGI("MATINEE_ALIAS actor1: '%s' -> '%s' (orig '%s')", cur_name, exp_name, s_saved_actor1_name);
+    if (strstr(fullId, "|Actor1_locator")) {
+        void* actor1 = get_saved_actor(1);
+        if (actor1) {
+            char exp_name[64] = {0};
+            if (extract_actor_expected_name(fullId, "|Actor1_locator", exp_name, sizeof(exp_name))) {
+                void* cur_n_str = p_get_name(actor1, NULL);
+                char cur_name[64] = {0};
+                if (cur_n_str && obj_ok(cur_n_str)) read_il2cpp_str(cur_n_str, cur_name, sizeof(cur_name));
+                if (strcmp(cur_name, exp_name) != 0) {
+                    void* new_name_str = p_il2cpp_string_new(exp_name);
+                    if (new_name_str && obj_ok(new_name_str)) {
+                        p_set_name(actor1, new_name_str, NULL);
+                        LOGI("MATINEE_ALIAS actor1: '%s' -> '%s' (orig '%s')", cur_name, exp_name, s_saved_actor1_name);
+                    }
+                }
             }
         }
     }
@@ -416,6 +478,9 @@ static void* init_thread(void* arg) {
     p_il2cpp_string_new = (il2cpp_string_new_fn)dlsym(handle, "il2cpp_string_new");
     p_il2cpp_string_chars = (il2cpp_string_chars_fn)dlsym(handle, "il2cpp_string_chars");
     p_il2cpp_string_length = (il2cpp_string_length_fn)dlsym(handle, "il2cpp_string_length");
+    p_il2cpp_gchandle_new_weakref = (il2cpp_gchandle_new_weakref_fn)dlsym(handle, "il2cpp_gchandle_new_weakref");
+    p_il2cpp_gchandle_get_target = (il2cpp_gchandle_get_target_fn)dlsym(handle, "il2cpp_gchandle_get_target");
+    p_il2cpp_gchandle_free = (il2cpp_gchandle_free_fn)dlsym(handle, "il2cpp_gchandle_free");
 
     if (!p_il2cpp_domain_get || !p_il2cpp_class_from_name || !p_il2cpp_class_get_method_from_name) {
         return NULL;
@@ -457,6 +522,10 @@ static void* init_thread(void* arg) {
 
         void* klass_obj = p_il2cpp_class_from_name(img_core, "UnityEngine", "Object");
         if (klass_obj) {
+            if (p_il2cpp_class_get_field_from_name && p_il2cpp_field_get_offset) {
+                void* fld_cp = p_il2cpp_class_get_field_from_name(klass_obj, "m_CachedPtr");
+                if (fld_cp) off_cachedPtr = p_il2cpp_field_get_offset(fld_cp);
+            }
             void* m_get = p_il2cpp_class_get_method_from_name(klass_obj, "get_name", 0);
             void* m_set = p_il2cpp_class_get_method_from_name(klass_obj, "set_name", 1);
             if (m_get) p_get_name = *(fn_get_name*)m_get;

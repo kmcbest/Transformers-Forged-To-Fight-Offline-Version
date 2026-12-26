@@ -4250,11 +4250,26 @@ static class Program
         Assert(env.CountBuffs(0, "blackout_combo_crit_rate") == 1, "Blackout: every 5 combo hits grants crit rate stack");
 
         disp.Tick(env.TimeMs);
-        Assert(env.HasBuff(0, "blackout_emp_cooldown"), "Blackout: starts 20s EMP cooldown");
-        env.TimeMs += 20100;
+        Assert(env.HasBuff(0, "blackout_emp_cooldown"), "Blackout: starts 15s EMP cooldown");
+        env.TimeMs += 15100;
         disp.Tick(env.TimeMs);
-        Assert(env.HasBuff(0, "blackout_emp_charge") && env.HasBuff(1, "blackout_emp_daze"),
-            "Blackout: EMP charge ready after 20s unhit and dazes opponent");
+        Assert(env.HasBuff(0, "blackout_emp_charge") && !env.HasBuff(0, "blackout_emp_cooldown"),
+            "Blackout: EMP charge turns blue after 15s unhit");
+
+        // Hit before release resets EMP back to 15s cooldown
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], IsRanged = true });
+        Assert(!env.HasBuff(0, "blackout_emp_charge") && env.HasBuff(0, "blackout_emp_cooldown"),
+            "Blackout: taking hit before release resets EMP back to cooldown");
+
+        // Recharge 15s, then L4 hit releases EMP: 60% ATK shock + 3s stun + restarts cooldown
+        env.TimeMs += 15100;
+        disp.Tick(env.TimeMs);
+        Assert(env.HasBuff(0, "blackout_emp_charge"), "Blackout: EMP recharged after 15s");
+        float hpBefore = env.Hp[1];
+        env.Atk[0] = 3000f;
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], ActionType = 1, HitIndex = 3 });
+        Assert(Math.Abs((hpBefore - env.Hp[1]) - 1800f) < 0.1f && env.HasBuff(1, "blackout_emp_stun") && env.HasBuff(0, "blackout_emp_cooldown") && !env.HasBuff(0, "blackout_emp_charge"),
+            "Blackout: L4 releases EMP dealing 60% ATK shock, 3s stun, and restarts cooldown");
     }
 
     static void TestWaspinatorSkill()

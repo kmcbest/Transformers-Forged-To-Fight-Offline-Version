@@ -22,7 +22,6 @@ namespace Tftf.Skills.Bots
         private readonly bool[] _empInited = new bool[2];
         private readonly int[] _empState = new int[2];
         private readonly long[] _empCdEndMs = new long[2];
-        private readonly long[] _empNextStunMs = new long[2];
         private readonly long[] _empLastResetMs = new long[2];
         private long _lastFurySyncMs;
 
@@ -47,16 +46,12 @@ namespace Tftf.Skills.Bots
         private void ActivateEmpCharge(int p, long nowMs, ISkillBridge env)
         {
             if (p < 0 || p >= 2 || !Matches(env.GetBotId(p))) return;
-            int opp = 1 - p;
             _empInited[p] = true;
             _empState[p] = EmpReady;
             _empCdEndMs[p] = 0;
-            _empNextStunMs[p] = nowMs + 10000;
             env.ConsumeBuff(p, "blackout_emp_cooldown", 99);
             if (!env.HasBuff(p, "blackout_emp_charge"))
                 env.ApplyBuff(p, "blackout_emp_charge", -1.0f);
-            if (!env.HasBuff(opp, "blackout_emp_daze"))
-                env.ApplyBuff(opp, "blackout_emp_daze", -1.0f);
         }
 
         private void ResetEmpToCooldown(int p, long nowMs, bool isInit, ISkillBridge env)
@@ -64,16 +59,28 @@ namespace Tftf.Skills.Bots
             if (p < 0 || p >= 2 || !Matches(env.GetBotId(p))) return;
             if (!isInit && _empLastResetMs[p] > 0 && nowMs - _empLastResetMs[p] < 80) return;
 
-            int opp = 1 - p;
             _empLastResetMs[p] = nowMs;
             _empInited[p] = true;
             _empState[p] = EmpCooldown;
-            _empCdEndMs[p] = nowMs + 20000;
-            _empNextStunMs[p] = 0;
+            _empCdEndMs[p] = nowMs + 15000;
             env.ConsumeBuff(p, "blackout_emp_charge", 99);
             env.ConsumeBuff(p, "blackout_emp_cooldown", 99);
-            env.ConsumeBuff(opp, "blackout_emp_daze", 99);
-            env.ApplyBuff(p, "blackout_emp_cooldown", 20.0f);
+            env.ApplyBuff(p, "blackout_emp_cooldown", 15.0f);
+        }
+
+        private void ReleaseEmpPulse(int ap, int tp, ISkillBridge env)
+        {
+            if (ap < 0 || ap >= 2 || tp < 0 || tp >= 2) return;
+            float atk = env.GetAttack(ap);
+            if (atk <= 0f) atk = 3400f;
+            float shockDmg = atk * 0.60f;
+            env.DealDamage(tp, shockDmg);
+            env.ApplyBuff(tp, "blackout_emp_shock_callout", 0.5f);
+            env.ApplyBuff(tp, "blackout_emp_stun", 3.0f);
+            env.StunPlayer(tp, 3.0f);
+            env.PlayBotMove(ap, "blackout_emp_pulse");
+            env.Log("BLACKOUT_EMP_PULSE: P" + ap + " -> P" + tp + " shockDmg=" + shockDmg.ToString("0.0") + " stun=3.0s");
+            ResetEmpToCooldown(ap, env.NowMs(), true, env);
         }
 
         private void SyncInfiniteFury(int p, ISkillBridge env)
@@ -109,14 +116,12 @@ namespace Tftf.Skills.Bots
             _empInited[playerIndex] = false;
             _empState[playerIndex] = EmpNone;
             _empCdEndMs[playerIndex] = 0;
-            _empNextStunMs[playerIndex] = 0;
             _empLastResetMs[playerIndex] = 0;
             _lastFurySyncMs = 0;
             env.ConsumeBuff(playerIndex, "blackout_sp1_special_damage", 99);
             env.ConsumeBuff(playerIndex, "blackout_sp1_crit_damage", 99);
             env.ConsumeBuff(playerIndex, "blackout_emp_cooldown", 99);
             env.ConsumeBuff(playerIndex, "blackout_emp_charge", 99);
-            env.ConsumeBuff(opp, "blackout_emp_daze", 99);
         }
 
         public override void OnBuffApplied(int targetPlayerIndex, string modId, ISkillBridge env)
@@ -174,25 +179,6 @@ namespace Tftf.Skills.Bots
             return false;
         }
 
-        public override bool OnEvadeCheck(SkillEvadeContext ctx, out bool evade, ISkillBridge env)
-        {
-            evade = false;
-            if (ctx == null || !Matches(ctx.BotId)) return false;
-            int p = ctx.PlayerIndex;
-            if (ctx.IsRanged && _empState[p] == EmpReady)
-            {
-                evade = env.RandomFloat() < 0.40f;
-                return true;
-            }
-            return false;
-        }
-
-        public override void OnEvadeTriggered(int evaderIndex, bool isRanged, ISkillBridge env)
-        {
-            if (evaderIndex < 0 || evaderIndex >= 2 || !Matches(env.GetBotId(evaderIndex))) return;
-            env.ApplyBuff(evaderIndex, "gp_evade_callout", 1.0f);
-        }
-
         public override void OnHitConnected(SkillHitContext ctx, ISkillBridge env)
         {
             if (ctx == null) return;
@@ -209,6 +195,14 @@ namespace Tftf.Skills.Bots
                     _combo[ap]++;
                     if (_combo[ap] % 5 == 0 && _combo[ap] / 5 <= 99)
                         env.ApplyBuff(ap, "blackout_combo_crit_rate", -1.0f);
+
+                    if (_empState[ap] == EmpReady)
+                    {
+                        bool isL4 = ctx.SpecialIndex == 0 && !ctx.IsRanged && ctx.ActionType == 1 && (env.GetComboLightIndex(ap) >= 4 || ctx.HitIndex == 3);
+                        bool isM2 = ctx.SpecialIndex == 0 && !ctx.IsRanged && ctx.ActionType == 2 && (env.GetComboMediumIndex(ap) >= 2 || ctx.HitIndex == 1);
+                        if (isL4 || isM2)
+                            ReleaseEmpPulse(ap, tp, env);
+                    }
                 }
 
                 if (ctx.IsHeavy && ctx.IsCrit && !ctx.IsBlocked)
@@ -223,7 +217,7 @@ namespace Tftf.Skills.Bots
                 SyncInfiniteFury(ap, env);
             }
 
-            if (Matches(ctx.TargetBotId) && !ctx.IsBlocked && !ctx.IsRanged && ctx.SpecialIndex == 0)
+            if (Matches(ctx.TargetBotId) && !ctx.IsBlocked)
                 ResetEmpToCooldown(tp, env.NowMs(), false, env);
         }
 
@@ -315,15 +309,6 @@ namespace Tftf.Skills.Bots
                 if (_empState[p] == EmpCooldown && _empCdEndMs[p] > 0 && nowMs >= _empCdEndMs[p])
                 {
                     ActivateEmpCharge(p, nowMs, env);
-                }
-                else if (_empState[p] == EmpReady && _empNextStunMs[p] > 0 && nowMs >= _empNextStunMs[p])
-                {
-                    _empNextStunMs[p] = nowMs + 10000;
-                    if (env.RandomFloat() < 0.80f)
-                    {
-                        env.ApplyBuff(1 - p, "blackout_emp_stun", 2.0f);
-                        env.StunPlayer(1 - p, 2.0f);
-                    }
                 }
             }
 

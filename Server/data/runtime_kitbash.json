@@ -1,4 +1,18 @@
 {
+  "blackout_cin_tf": {
+    "donors": [
+      "cyclonus_gs_uw06"
+    ],
+    "prefab_clones": [
+      {
+        "name": "fx_p_blackout_emp_pulse",
+        "source": "fx_p_cyclonus_black_hole",
+        "tint": "#29EBF4",
+        "emissive_boost": 2.2,
+        "amount": 2
+      }
+    ]
+  },
   "hotlink_gs_leader2015": {
     "donors": [
       "tantrum_gs_kabam"
@@ -261,7 +275,10 @@
     "donors": [
       "megatron_cin_rotf",
       "optimusprime_gs_v",
-      "sharkticon_gs_tech"
+      "grimlock_gs_mp08",
+      "sharkticon_gs_scout",
+      "tantrum_gs_kabam",
+      "drift_cin_aoe"
     ],
     "victory_stage_donor": "megatron_cin_rotf",
     "prop_clones": [
@@ -271,18 +288,46 @@
       },
       {
         "target_prop": "rightgun",
-        "donor": "sharkticon_gs_tech",
-        "donor_prop": "rightgun",
-        "attach_bone": "RightProp"
+        "donor": "grimlock_gs_mp08",
+        "donor_prop": "gun",
+        "attach_bone": "RightHand",
+        "pos_offset": [1.35, 0.0, -0.15],
+        "scale": [0.8, 0.8, 0.8]
       },
       {
         "target_prop": "leftgun",
-        "donor": "sharkticon_gs_tech",
-        "donor_prop": "rightgun",
-        "attach_bone": "LeftProp"
+        "donor": "grimlock_gs_mp08",
+        "donor_prop": "gun",
+        "attach_bone": "LeftHand",
+        "pos_offset": [1.35, 0.0, -0.15],
+        "scale": [0.8, 0.8, 0.8]
+      }
+    ],
+    "hide_submesh_on_props": [
+      {
+        "mesh_match": "cha_sideswipe_cin_rotf_00",
+        "submesh_index": 2,
+        "when_props_visible": ["rightgun", "leftgun"]
+      }
+    ],
+    "audio_swaps": [
+      {
+        "gen_event": "gen_attack_heavy",
+        "donor": "drift_cin_aoe",
+        "donor_event": "gen_attack_heavy"
       }
     ],
     "move_swaps": [
+      {
+        "donor": "sharkticon_gs_scout",
+        "target_anim_match": "char_idle",
+        "donor_anim_match": "char_idle"
+      },
+      {
+        "donor": "tantrum_gs_kabam",
+        "target_anim_match": "char_block",
+        "donor_anim_match": "char_block"
+      },
       {
         "target_move": "move_attackRanged_handGun_right_01",
         "donor": "optimusprime_gs_v",

@@ -606,7 +606,7 @@ public sealed class UnitySkillBridge : ISkillBridge
                 Instance._comboLightIdx[idx] = (pc.LightAttackIndex == 0) ? 4 : pc.LightAttackIndex;
             else if (actionType == 2)
             {
-                if (dashing || (pc != null && !Instance.IsInCombo(idx) && pc.MediumAttackIndex == 0))
+                if (dashing)
                 {
                     Instance._comboLightIdx[idx] = 0;
                     Instance._comboMediumIdx[idx] = 1;
@@ -614,7 +614,7 @@ public sealed class UnitySkillBridge : ISkillBridge
                 }
                 else
                 {
-                    Instance._comboMediumIdx[idx] = (pc.MediumAttackIndex == 0) ? 2 : pc.MediumAttackIndex;
+                    Instance._comboMediumIdx[idx] = (pc != null && pc.MediumAttackIndex == 0) ? 2 : (pc != null ? pc.MediumAttackIndex : 1);
                 }
             }
             if (actionType == 1 || actionType == 2 || actionType == 4) Instance._lastMeleeMs[idx] = now;
@@ -1407,7 +1407,91 @@ public sealed class UnitySkillBridge : ISkillBridge
     public void InterruptSpecial(int targetIndex) { Log("InterruptSpecial P" + targetIndex); }
     public void TriggerKnockdownHitReact(int targetIndex) { Log("TriggerKnockdownHitReact P" + targetIndex); }
     public void SetTimeScale(float scale, long durationMs) { }
-    public void PlayBotMove(int playerIndex, string moveName) { }
+    public void PlayBotMove(int playerIndex, string moveName)
+    {
+        if (string.Equals(moveName, "blackout_emp_pulse", StringComparison.OrdinalIgnoreCase))
+        {
+            SpawnBlackoutEmpPulseFx(playerIndex);
+        }
+    }
+
+    private static void SpawnBlackoutEmpPulseFx(int playerIndex)
+    {
+        try
+        {
+            var f = GetFighter(playerIndex);
+            if (f == null) return;
+            GameObject proto = TftfRuntimeKitbash.GetClonedPrefab("fx_p_blackout_emp_pulse");
+            if (proto == null)
+            {
+                Debug.LogWarning("[EMP_FX] fx_p_blackout_emp_pulse prototype not ready");
+                return;
+            }
+            Transform anchor = f.transform;
+            Transform[] children = f.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < children.Length; i++)
+            {
+                if (children[i] != null && string.Equals(children[i].name, "Hips", StringComparison.Ordinal))
+                {
+                    anchor = children[i];
+                    break;
+                }
+            }
+            Vector3 pos = anchor != f.transform ? anchor.position : (f.transform.position + Vector3.up * 4.5f);
+            Camera cam = Camera.main;
+            Quaternion baseRot = cam != null ? cam.transform.rotation : Quaternion.Euler(0f, 90f, 0f);
+            Quaternion rot = baseRot * Quaternion.Euler(90f, 0f, 0f);
+            GameObject fx = UnityEngine.Object.Instantiate(proto, pos, rot);
+            fx.name = "fx_p_blackout_emp_pulse_inst";
+            fx.SetActive(true);
+            ParticleSystem[] psList = fx.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < psList.Length; i++)
+            {
+                if (psList[i] != null)
+                {
+                    var main = psList[i].main;
+                    main.simulationSpeed = 0.55f;
+                    main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+                    psList[i].Clear(true);
+                    psList[i].Play(true);
+                }
+            }
+            TftfExpandingPulseFx expander = fx.AddComponent<TftfExpandingPulseFx>();
+            expander.Init(0.6f, 8.5f, 0.75f);
+            UnityEngine.Object.Destroy(fx, 1.8f);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[EMP_FX] SpawnBlackoutEmpPulseFx failed: " + ex.Message);
+        }
+    }
+
+    private sealed class TftfExpandingPulseFx : MonoBehaviour
+    {
+        private float _startScale = 0.6f;
+        private float _endScale = 8.5f;
+        private float _duration = 0.75f;
+        private float _elapsed;
+
+        public void Init(float startScale, float endScale, float duration)
+        {
+            _startScale = startScale;
+            _endScale = endScale;
+            _duration = duration > 0.05f ? duration : 0.75f;
+            _elapsed = 0f;
+            transform.localScale = Vector3.one * _startScale;
+        }
+
+        private void Update()
+        {
+            _elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(_elapsed / _duration);
+            // Smooth out-quad expansion so the ring bursts outward and sweeps past screen edges
+            float ease = 1f - (1f - t) * (1f - t);
+            float s = Mathf.Lerp(_startScale, _endScale, ease);
+            transform.localScale = Vector3.one * s;
+        }
+    }
     public void StopBotMove(int playerIndex, string moveName) { }
 
     public int ModifyActiveDots(int targetIndex, float dmgMult, float remDurMult)
