@@ -101,3 +101,17 @@ python tools/test_stage4_standalone.py
 12. **特殊攻击一句话风味描述独立字段规范**：
    - 特殊攻击（`sp1`/`sp2`/`sp3`）弹窗招式名下方的一句话风味描述**独立存放在数据库 `characters` 表的 `sp1_desc_zh` / `sp1_desc_en`、`sp2_desc_zh` / `sp2_desc_en`、`sp3_desc_zh` / `sp3_desc_en` 字段**（以及 `character_data/*.json` 的 `special_attacks.sp{1,2,3}.flavor_{zh,en}`），与 `character_abilities` 下的具体效果条目完全解耦。
    - 严禁再把风味描述用 `[[...]]` 塞进第 1 条效果里，也严禁把概率/持续时间等参数行写进 `sp{1,2,3}_desc_{zh,en}`。
+
+---
+
+## 5. 功能开发端到端闭环验证规范（交付前自验铁律）
+
+任何新功能或改动在交给用户实机验收前，**必须完成对应维度的闭环自验**，严禁把低级协议缺字段、倒计时过期、语言键名错配、空态卡死等问题留给用户实机肉测（尤其涉及长倒计时/跨界面流程的功能）：
+
+| 功能类型 | 必做闭环验证手段 | 常见漏网坑（必须显式断言） |
+| :--- | :--- | :--- |
+| **Go 服务端 + 客户端协议类**<br>（外派任务、商店、水晶、剧情、突袭、精通） | 1. **字段级契约单测（Go `*_test.go`）**：对照客户端反编译 C# 解析代码（`Dot.UInteger`/`Dot.Loc`/`IsValid`）逐字段断言，不能只测 `error == nil`。<br>2. **时间快进 / 终态直测（Time-Skip / Exit-State）**：凡含倒计时/冷却（如 5 分钟~2 小时外派、基地产金、免费水晶、Buff 到期），严禁让用户实机干等；必须在单测中回拨时间戳（如 `ts = now - 10`）或注入测试时钟，跑完 `未开始 -> 进行中 -> 到期可领 -> 领奖结算 -> 过期边界 -> 取消回滚` 全状态闭环。<br>3. **登录包 + 热刷新一致性**：同时校验 `/account/data` 初始包与 `/autorefresh/*`、`grouprefresh` 刷新包结构一致。<br>4. 必跑 `python tools/build_go_server.py --test` 与 `python tools/test_stage4_standalone.py`。 | • `expiry: 0` 导致倒计时一结束即判“已过期”<br>• `missionsconfig` 漏了 `configsHash`/`configs` 外壳或未同步覆盖 `/account/data`<br>• `setIdMap` 缺键导致 `DID NOT FIND SET ID`<br>• `upcoming` 为空导致客户端 `IsValid == false` |
+| **多语言 / 静态数据 / 图标资源类**<br>（汉化、译名、剧情、遗迹、商店图标） | 1. **先查客户端真实读取路径再改数据**：例如 `Dot.Loc` 优先查 `*_loc["zh-CN"]`（而非 `zh-Hans` 或裸 `name`），`UITextureRef` 走 `TexturePoolManager`。<br>2. **全量扫描断言**：改完后用脚本或搜索验证客户端真正读取的目标字段 100% 命中，无残留英文/错别字。 | • 只改了 `name` 没改 `name_loc["zh-CN"]`<br>• `Scout` 写成“侦察”或 `Optimus Primal` 写成“擎天圣” |
+| **客户端 UI / 状态机类**<br>（页签切换、弹窗、遮罩锁） | 1. **边界态走查**：必测空列表、最后一个条目消耗归零后重进界面、空页签与非空页签来回切换。<br>2. **输入锁成对审计**：核对 `BusyBlockerManager.AddBlocker` 必须在所有可能同步回调 `RemoveBlocker` 的路径之前调用，防止永久卡死。 | • `HideTab` 在 `Init` 内触发 `OnTabClicked`<br>• `AddBlocker` 写在同步 `action.SafeInvoke()` 之后导致锁泄漏 |
+| **战斗技能 / 3D 动作 / 特效类** | 1. **无头单测**：必跑 C# 无头技能单测（`tools/test_skills_csharp.cs`）。<br>2. **靶场自动验证**：按 `docs/SOLUS_AND_AUTOTEST_LESSONS.md` 编写剧本跑自动测试。<br>3. **零报错日志门禁**：实机/模拟器拉取 logcat 确认无 `Exception`、`NullReferenceException`、`DID NOT FIND`。 | • 60fps 与 200fps 时序差异、特效朝向错位、抗性双重叠乘 |
+

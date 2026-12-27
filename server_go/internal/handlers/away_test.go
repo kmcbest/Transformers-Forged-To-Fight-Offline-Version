@@ -63,6 +63,28 @@ func TestAwayMissionFullLifecycle(t *testing.T) {
 	if actDoc["error"] != nil {
 		t.Fatalf("activate failed: %v", actDoc["error"])
 	}
+	// Verify wire contract for active mission: ts > now and reward expiry = ts + 3 days.
+	refAfterAct := doJSONReq(t, h.HandleObjectivesRefresh, http.MethodPost, "/objectives/refresh", map[string]any{"type": "away"})
+	refAfterRes, _ := refAfterAct["result"].(map[string]any)
+	awayAfter, _ := refAfterRes["away"].(map[string]any)
+	curAfter, _ := awayAfter["current"].(map[string]any)
+	objsAfter, _ := curAfter["objectives"].([]any)
+	foundActiveWire := false
+	for _, rawObj := range objsAfter {
+		om, _ := rawObj.(map[string]any)
+		if om["id"] == m0.ID {
+			tsVal, _ := om["ts"].(float64)
+			expVal, _ := om["expiry"].(float64)
+			if tsVal <= 0 || expVal < tsVal+2*86400 {
+				t.Fatalf("expected active mission reward expiry >= ts+2d, got ts=%v expiry=%v", tsVal, expVal)
+			}
+			foundActiveWire = true
+			break
+		}
+	}
+	if !foundActiveWire {
+		t.Fatalf("expected active mission %s in /objectives/refresh payload", m0.ID)
+	}
 	ud := h.GD.BuildUserData(h.Store)
 	upd, _ := ud["updates"].(map[string]any)
 	activeTeams, _ := upd["activeTeams"].([]map[string]any)

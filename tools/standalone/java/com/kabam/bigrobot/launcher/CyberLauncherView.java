@@ -1884,8 +1884,8 @@ public class CyberLauncherView extends FrameLayout {
         } else {
             tvCountdownMain.setTextColor(COL_CYAN_BRIGHT);
             tvCountdownMain.setText(isZh
-                    ? "[ ⏳ " + countdownSeconds + "s 后自动进入方舟 | 点击暂停 ]"
-                    : "[ ⏳ AUTO-LAUNCHING IN " + countdownSeconds + "s | TAP TO PAUSE ]");
+                    ? "[ ⏳ " + countdownSeconds + "s 后自动进入方舟 | 轻触屏幕暂停 ]"
+                    : "[ ⏳ AUTO-LAUNCHING IN " + countdownSeconds + "s | TAP ANYWHERE TO PAUSE ]");
         }
         tvCountdownSub.setText(isZh
                 ? "请选择版本或账号进入方舟"
@@ -1911,6 +1911,26 @@ public class CyberLauncherView extends FrameLayout {
             } catch (Exception ignored) {
             }
         }
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        if (ev != null && ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN && !isCountdownPaused) {
+            boolean hitCountdownChip = false;
+            if (tvCountdownMain != null && tvCountdownMain.getParent() instanceof View) {
+                View chip = (View) tvCountdownMain.getParent();
+                int[] loc = new int[2];
+                chip.getLocationOnScreen(loc);
+                float rx = ev.getRawX();
+                float ry = ev.getRawY();
+                hitCountdownChip = (rx >= loc[0] && rx <= loc[0] + chip.getWidth()
+                        && ry >= loc[1] && ry <= loc[1] + chip.getHeight());
+            }
+            if (!hitCountdownChip) {
+                pauseIfRunning();
+            }
+        }
+        return super.dispatchTouchEvent(ev);
     }
 
     private void pauseIfRunning() {

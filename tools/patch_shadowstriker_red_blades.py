@@ -118,9 +118,14 @@ def main():
         mobj.save_typetree(mtt)
         print(f"  [BindPose] Aligned {mtt['m_Name']} ({mpid}) blade axis -> +Z_bone")
 
-    # 2. Ground & center vehicle (cha_shadowstriker_gs_01):
-    #    Mesh is already min_y=0, center_z=0 (unlike Drift's min_y=-1.80, center_z=-2.78),
-    #    so shift transformed/Reference by (0, -1.79, -2.77) and zero cha_shadowstriker_gs_01 localPos.
+    # 2. Ground & center vehicle (cha_shadowstriker_gs_01) AND rebind from Drift's
+    #    chop1_torso_chest_center chest-flap bone to the rigid COG chassis bone!
+    #    Why: all 26,260 vertices of cha_shadowstriker_gs_01 were skinned to bone[0]
+    #    (chop1_torso_chest_center), which pitches +131.8 deg nose-down at heavy start
+    #    and flips (-167.7, -24.5, +50.5) upside-down at heavy end — causing both the
+    #    heavy-attack nose-dive/flip AND leaving a residual upside-down/tilted pose in SP3!
+    #    COG is CONST pos=(0,0,0), rot=(0,0,0) across all vehicle clips; with BindPose[0]=I
+    #    and Reference=(0,0,0), the car sits cleanly at ground Y=0, centered at Z=0, never flips.
     tf_to_go, go_to_tf, tf_parent, tf_name = {}, {}, {}, {}
     for o in env.objects:
         if o.type.name == "GameObject":
@@ -141,18 +146,53 @@ def main():
             cur = tf_parent.get(cur, 0)
         return "/".join(reversed(parts))
 
+    cog_by_prefix = {}
     for o in env.objects:
         if o.type.name == "Transform":
             t = o.read_typetree()
             p = get_path(t["m_GameObject"]["m_PathID"])
             if p.endswith("Hips/transformed/Reference"):
-                t["m_LocalPosition"] = {"x": 0.0, "y": -1.79, "z": -2.77}
+                t["m_LocalPosition"] = {"x": 0.0, "y": 0.0, "z": 0.0}
                 o.save_typetree(t)
-                print(f"  [Vehicle] Shifted {p} -> (0.0, -1.79, -2.77)")
+                print(f"  [Vehicle] Zeroed {p} -> (0.0, 0.0, 0.0)")
             elif p.endswith("Hips/transformed/cha_shadowstriker_gs_01"):
                 t["m_LocalPosition"] = {"x": 0.0, "y": 0.0, "z": 0.0}
                 o.save_typetree(t)
                 print(f"  [Vehicle] Zeroed {p} -> (0.0, 0.0, 0.0)")
+            elif p.endswith("Hips/transformed/Reference/COG"):
+                prefix = p.rsplit("/Reference/COG", 1)[0]
+                cog_by_prefix[prefix] = o.path_id
+
+    veh_mesh_pids = set()
+    for o in env.objects:
+        if o.type.name == "SkinnedMeshRenderer":
+            t = o.read_typetree()
+            p = get_path(t["m_GameObject"]["m_PathID"])
+            if p.endswith("Hips/transformed/cha_shadowstriker_gs_01"):
+                prefix = p.rsplit("/cha_shadowstriker_gs_01", 1)[0]
+                cog_pid = cog_by_prefix.get(prefix)
+                assert cog_pid, f"Missing COG transform for {p}"
+                t["m_RootBone"] = {"m_FileID": 0, "m_PathID": cog_pid}
+                t["m_Bones"][0] = {"m_FileID": 0, "m_PathID": cog_pid}
+                t["m_UpdateWhenOffscreen"] = True
+                t["m_AABB"] = {
+                    "m_Center": {"x": 0.0, "y": 1.25, "z": 0.0},
+                    "m_Extent": {"x": 5.0, "y": 5.0, "z": 5.0},
+                }
+                o.save_typetree(t)
+                veh_mesh_pids.add(t["m_Mesh"]["m_PathID"])
+                print(f"  [Vehicle] Rebound {p} bones[0] & rootBone -> COG ({cog_pid})")
+
+    for mpid in veh_mesh_pids:
+        mobj = obj_map[mpid]
+        mtt = mobj.read_typetree()
+        bp0 = mtt["m_BindPose"][0]
+        bp0["e00"], bp0["e01"], bp0["e02"], bp0["e03"] = 1.0, 0.0, 0.0, 0.0
+        bp0["e10"], bp0["e11"], bp0["e12"], bp0["e13"] = 0.0, 1.0, 0.0, 0.0
+        bp0["e20"], bp0["e21"], bp0["e22"], bp0["e23"] = 0.0, 0.0, 1.0, 0.0
+        bp0["e30"], bp0["e31"], bp0["e32"], bp0["e33"] = 0.0, 0.0, 0.0, 1.0
+        mobj.save_typetree(mtt)
+        print(f"  [Vehicle] Set {mtt['m_Name']} ({mpid}) m_BindPose[0] -> Identity")
 
     # 3. Update weapon SMRs
     generous_aabb = {

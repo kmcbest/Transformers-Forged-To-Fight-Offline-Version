@@ -409,13 +409,17 @@ func awayMissionToWire(m store.AwayMissionRecord) map[string]any {
 	if botsReq < 1 {
 		botsReq = 1
 	}
+	var rewardExpiry int64
+	if m.CompletionTime > 0 {
+		rewardExpiry = m.CompletionTime + 3*86400
+	}
 	return map[string]any{
 		"id":      m.ID,
 		"n":       m.Name,
 		"rar":     m.Rarity,
 		"t":       m.DurationSec,
 		"ts":      m.CompletionTime,
-		"expiry":  0,
+		"expiry":  rewardExpiry,
 		"status":  m.Status,
 		"min_pi":  m.MinPI,
 		"max_pi":  m.MaxPI,
