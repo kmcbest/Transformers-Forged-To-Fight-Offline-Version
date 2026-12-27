@@ -3,14 +3,14 @@
     {
       "donor": "motormaster_gs_voyager2015",
       "start_t": 3.55,
-      "end_t": 5.60,
+      "end_t": 5.25,
       "repeat": 1,
       "show_vehicle": true,
       "veh_start_t": 4.45,
-      "veh_end_t": 5.60,
+      "veh_end_t": 5.25,
       "veh_mode": "car",
       "veh_pos_offset": [0.0, 0.0, 0.0],
-      "veh_rot_offset": [180.0, 0.0, 0.0]
+      "veh_rot_offset": [0.0, 0.0, 0.0]
     },
     {
       "donor": "megatron_gs_leader2015",
@@ -20,9 +20,9 @@
       "show_vehicle": true,
       "veh_start_t": 3.55,
       "veh_end_t": 5.10,
-      "veh_mode": "car",
-      "veh_pos_offset": [0.0, 0.45, 0.0],
-      "veh_rot_offset": [-90.0, 0.0, 90.0]
+      "veh_mode": "tank",
+      "veh_pos_offset": [0.0, 0.45, 8.5],
+      "veh_rot_offset": [0.0, 180.0, 0.0]
     },
     {
       "donor": "optimusprimal_bw_mp32",
