@@ -20,7 +20,7 @@
 
 ---
 
-## 版本 A：原大小脉冲版（备份，无额外放大组件）
+## 版本 A：原大小脉冲版（当前线上启用）
 
 特点：与原版狂飙黑暗场 `fx_p_cyclonus_black_hole` 尺寸、播放速度 1:1 一致，仅在眩晕自身 `Hips` 周围炸开一圈紧致冰蓝脉冲后原地消散。
 
@@ -74,8 +74,52 @@
 
 ---
 
-## 版本 B：全屏扩散版（当前线上启用）
+## 版本 B：全屏扩散版（备份）
 
 特点：保留平行屏幕正圆朝向，增加 `TftfExpandingPulseFx` 组件，将粒子设为 `Hierarchy` 缩放 + `simulationSpeed = 0.55f`，并在 `0.75s` 内从 `0.6x` 平滑扩张至 `8.5x` 冲出屏幕边缘消散。
 
-如需切回版本 A，只需在 `UnitySkillBridge.cs` 中用上方版本 A 替换 `SpawnBlackoutEmpPulseFx`（并移除 `TftfExpandingPulseFx`），同步到 `ShellProject` 后重编 Unity 并打包即可。
+```csharp
+            ParticleSystem[] psList = fx.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < psList.Length; i++)
+            {
+                if (psList[i] != null)
+                {
+                    var main = psList[i].main;
+                    main.simulationSpeed = 0.55f;
+                    main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+                    psList[i].Clear(true);
+                    psList[i].Play(true);
+                }
+            }
+            TftfExpandingPulseFx expander = fx.AddComponent<TftfExpandingPulseFx>();
+            expander.Init(0.6f, 8.5f, 0.75f);
+            UnityEngine.Object.Destroy(fx, 1.8f);
+```
+
+```csharp
+    private sealed class TftfExpandingPulseFx : MonoBehaviour
+    {
+        private float _startScale = 0.6f;
+        private float _endScale = 8.5f;
+        private float _duration = 0.75f;
+        private float _elapsed;
+
+        public void Init(float startScale, float endScale, float duration)
+        {
+            _startScale = startScale;
+            _endScale = endScale;
+            _duration = duration > 0.05f ? duration : 0.75f;
+            _elapsed = 0f;
+            transform.localScale = Vector3.one * _startScale;
+        }
+
+        private void Update()
+        {
+            _elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(_elapsed / _duration);
+            float ease = 1f - (1f - t) * (1f - t);
+            float s = Mathf.Lerp(_startScale, _endScale, ease);
+            transform.localScale = Vector3.one * s;
+        }
+    }
+```

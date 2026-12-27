@@ -1449,47 +1449,15 @@ public sealed class UnitySkillBridge : ISkillBridge
             {
                 if (psList[i] != null)
                 {
-                    var main = psList[i].main;
-                    main.simulationSpeed = 0.55f;
-                    main.scalingMode = ParticleSystemScalingMode.Hierarchy;
                     psList[i].Clear(true);
                     psList[i].Play(true);
                 }
             }
-            TftfExpandingPulseFx expander = fx.AddComponent<TftfExpandingPulseFx>();
-            expander.Init(0.6f, 8.5f, 0.75f);
             UnityEngine.Object.Destroy(fx, 1.8f);
         }
         catch (Exception ex)
         {
             Debug.LogWarning("[EMP_FX] SpawnBlackoutEmpPulseFx failed: " + ex.Message);
-        }
-    }
-
-    private sealed class TftfExpandingPulseFx : MonoBehaviour
-    {
-        private float _startScale = 0.6f;
-        private float _endScale = 8.5f;
-        private float _duration = 0.75f;
-        private float _elapsed;
-
-        public void Init(float startScale, float endScale, float duration)
-        {
-            _startScale = startScale;
-            _endScale = endScale;
-            _duration = duration > 0.05f ? duration : 0.75f;
-            _elapsed = 0f;
-            transform.localScale = Vector3.one * _startScale;
-        }
-
-        private void Update()
-        {
-            _elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(_elapsed / _duration);
-            // Smooth out-quad expansion so the ring bursts outward and sweeps past screen edges
-            float ease = 1f - (1f - t) * (1f - t);
-            float s = Mathf.Lerp(_startScale, _endScale, ease);
-            transform.localScale = Vector3.one * s;
         }
     }
     public void StopBotMove(int playerIndex, string moveName) { }

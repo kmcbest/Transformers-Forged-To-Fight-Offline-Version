@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"tftf-server/internal/gamedata"
 	"tftf-server/internal/store"
 )
 
@@ -237,6 +238,11 @@ func (h *Stage1) HandleAccountData(w http.ResponseWriter, r *http.Request) {
 	info["pvp-cur"] = pvpObj
 	info["generic_bot_chip"] = pvpObj
 	info["gold"] = baseGoldObj
+	awayXP := h.GD.AwayBuildingXP(h.Store)
+	xpB1Obj := map[string]any{"v": awayXP, "max": 999999999}
+	lvlB1Obj := map[string]any{"v": gamedata.AwayBuildingLevel(awayXP), "max": 20}
+	info["xpB1"] = xpB1Obj
+	info["lvlB1"] = lvlB1Obj
 	res["user_info"] = info
 	res["xp"] = xpObj
 	res["sc"] = scObj
@@ -245,6 +251,8 @@ func (h *Stage1) HandleAccountData(w http.ResponseWriter, r *http.Request) {
 	res["pvp-cur"] = pvpObj
 	res["generic_bot_chip"] = pvpObj
 	res["gold"] = baseGoldObj
+	res["xpB1"] = xpB1Obj
+	res["lvlB1"] = lvlB1Obj
 
 	result["res"] = res
 	result["st_status"] = "Enabled"
@@ -255,6 +263,7 @@ func (h *Stage1) HandleAccountData(w http.ResponseWriter, r *http.Request) {
 	result["ent"] = h.entitlementsJSON(lvl)
 	result["levelrewards_milestones"] = h.levelMilestonesJSON()
 	result["inventory"] = h.buildInventoryPayload()
+	h.patchAccountMissionsConfig(result)
 
 	aid := h.currentAllianceID()
 	if aid == "" || h.GD.IsMuseum {
@@ -300,8 +309,8 @@ func (h *Stage1) HandleAccountName(w http.ResponseWriter, r *http.Request) {
 	name := store.CleanNickname(rawName)
 	if name == "" {
 		raw, _ := json.Marshal(map[string]any{
-			"err":    "Use 3 to 16 letters, digits, - or _.",
-			"error":  "Use 3 to 16 letters, digits, - or _.",
+			"err":    "请输入 2 至 15 个汉字、字母、数字、- 或 _。",
+			"error":  "请输入 2 至 15 个汉字、字母、数字、- 或 _。",
 			"retry":  false,
 			"fatal":  false,
 			"result": map[string]any{},
@@ -645,10 +654,10 @@ func (h *Stage1) HandleGroupRefresh(w http.ResponseWriter, r *http.Request) {
 		updates = append(updates, map[string]any{
 			"name":           "missionsconfig",
 			"err":            "",
-			"check":          "offline-1",
+			"check":          "offline-away-v1",
 			"refresh":        now + 3600,
 			"cache":          false,
-			"missionsconfig": map[string]any{},
+			"missionsconfig": h.MissionsConfigPayload(),
 		})
 	}
 	if hasGamestore {
@@ -694,6 +703,15 @@ func (h *Stage1) HandleGroupRefresh(w http.ResponseWriter, r *http.Request) {
 				"refresh": now + 3600,
 				"cache":   false,
 				"gacha":   h.GD.GachaRefreshResult(h.Store, now)["gacha"],
+			})
+		case "objectives":
+			updates = append(updates, map[string]any{
+				"name":       "objectives",
+				"err":        "",
+				"check":      "offline-obj-" + strconv.FormatInt(now, 10),
+				"refresh":    now + 300,
+				"cache":      false,
+				"objectives": h.GD.AwayObjectivesPayload(h.Store, now),
 			})
 		case "ave":
 			updates = append(updates, map[string]any{

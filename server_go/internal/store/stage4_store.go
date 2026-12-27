@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 type Session struct {
@@ -55,11 +57,12 @@ func RosterSafe(s string) string {
 
 func CleanNickname(raw string) string {
 	s := strings.TrimSpace(raw)
-	if len(s) < 3 || len(s) > 16 {
+	n := utf8.RuneCountInString(s)
+	if n < 2 || n > 15 {
 		return ""
 	}
 	for _, r := range s {
-		if !((r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '-' || r == '_') {
+		if !(unicode.IsLetter(r) || unicode.IsDigit(r) || r == '-' || r == '_') {
 			return ""
 		}
 	}

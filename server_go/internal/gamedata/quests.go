@@ -1159,7 +1159,7 @@ func (e *Engine) BuildActivePvEQuestReply(st *store.Store) (map[string]any, bool
 	qmap := e.BuildImportedStoryMap(qid, enemyHPs)
 	setID := "custom_story_act1"
 	setHash := "custom-story-h1"
-	cat := "story"
+	cat := "Story"
 	if qid == "1.1.2" || qid == "1.1.3" || qid == "1.1.4" || qid == "1.1.5" || qid == "1.1.6" || qid == "1.1.7" {
 		setID = "special_karmasix"
 		setHash = "h_special_karmasix"

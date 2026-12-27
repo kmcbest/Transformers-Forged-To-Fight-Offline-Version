@@ -2647,6 +2647,38 @@ def apply(assets: Path):
                r"(?P<ind>\t+)Color iconColor = TuningClassColors\.Instance\.Get\(_class\)\.iconColor;\n(?P=ind)_classIcon\.text = \"\[\" \+ NGUIText\.EncodeColor\(iconColor\) \+ \"\]\" \+ heroClassSpriteName;",
                r'\g<ind>Color iconColor = TuningClassColors.Instance.Get(_class).iconColor;\n\g<ind>if (Application.platform == RuntimePlatform.Android)\n\g<ind>{\n\g<ind>\ticonColor = new Color(Mathf.GammaToLinearSpace(iconColor.r), Mathf.GammaToLinearSpace(iconColor.g), Mathf.GammaToLinearSpace(iconColor.b), iconColor.a);\n\g<ind>}\n\g<ind>_classIcon.text = "[" + NGUIText.EncodeColor(iconColor) + "]" + heroClassSpriteName;',
                "P_MAP_CLASS_COLOR_2 convert QuestGateController class icon vertex color to linear under Android EBPostFX", regex=True)
+    # P_NAME_CN_MIN2: Allow 2-char Chinese commander nicknames on NamePopup.
+    replace_in(main, "NamePopup.cs",
+               "\t\tminCharacterCount = 3;\n\t\tmaxCharacterCount = 15;",
+               "\t\tminCharacterCount = 2;\n\t\tmaxCharacterCount = 15;",
+               "P_NAME_CN_MIN2 allow 2-character Chinese nicknames")
+    # P_QUEST_RESULTS_GOLD_GUARD: Only show base gold-ready CTA when live gold balance > 0.
+    replace_in(main, "QuestResultsScreenPresentation.cs",
+               "\t\tbool goldReady = false;\n\t\tActiveQuest userbase = QuestsManager.Instance.userBase;\n\t\tif (userbase != null)\n",
+               "\t\tbool goldReady = false;\n\t\tActiveQuest userbase = QuestsManager.Instance.userBase;\n\t\tif (userbase != null && Hub.Instance.ResourcesManager != null && Hub.Instance.ResourcesManager.GetAmount(\"gold\") > 0)\n",
+               "P_QUEST_RESULTS_GOLD_GUARD require gold balance > 0 before showing gold-ready CTA")
+    # P_GACHA_SPECIAL_TAB: Keep Special tab visible when empty, fix ilspycmd-broken switch in OnTabClicked, and add UiAnimation blocker before sync invoke.
+    replace_in(main, "EB/UI/Gacha/GachaPurchasePresentation.cs",
+               "\t\t\t\t_hideTabOnEmpty.Add(GachaTab.SPECIAL, Tuning.Instance.HideSpecialIfEmpty);",
+               "\t\t\t\t_hideTabOnEmpty.Add(GachaTab.SPECIAL, value: false);",
+               "P_GACHA_SPECIAL_KEEP_VISIBLE never hide Special tab when empty")
+    replace_in(main, "EB/UI/Gacha/GachaPurchasePresentation.cs",
+               "\t\t\tswitch (tabId)\n\t\t\t{\n\t\t\tdefault:\n\t\t\t{\n\t\t\t\tint num = default;\n\t\t\t\tif (num == 1)\n\t\t\t\t{\n\t\t\t\t\t_currentTab = GachaTab.SPECIAL;\n\t\t\t\t}\n\t\t\t\telse\n\t\t\t\t{\n\t\t\t\t\t_currentTab = GachaTab.CRYSTAL;\n\t\t\t\t}\n\t\t\t\tbreak;\n\t\t\t}\n\t\t\tcase \"shards\":\n\t\t\t\t_currentTab = GachaTab.SHARDS;\n\t\t\t\tbreak;\n\t\t\t}",
+               "\t\t\tswitch (tabId)\n\t\t\t{\n\t\t\tcase \"special\":\n\t\t\t\t_currentTab = GachaTab.SPECIAL;\n\t\t\t\tbreak;\n\t\t\tcase \"shards\":\n\t\t\t\t_currentTab = GachaTab.SHARDS;\n\t\t\t\tbreak;\n\t\t\tdefault:\n\t\t\t\t_currentTab = GachaTab.CRYSTAL;\n\t\t\t\tbreak;\n\t\t\t}\n\t\t\tif (_focusedGachaItem != null)\n\t\t\t{\n\t\t\t\t_focusedGachaItem.Collapse(null);\n\t\t\t}\n\t\t\tBusyBlockerManager.Instance.AddBlocker(FuseBlockerFlag.UiAnimation);",
+               "P_GACHA_SPECIAL_TAB fix broken special tab switch and add blocker before sync invoke")
+    replace_in(main, "EB/UI/Gacha/GachaPurchasePresentation.cs",
+               "\t\t\tif (_focusedGachaItem != null)\n\t\t\t{\n\t\t\t\t_focusedGachaItem.Collapse(null);\n\t\t\t}\n\t\t\tBusyBlockerManager.Instance.AddBlocker(FuseBlockerFlag.UiAnimation);\n\t\t}\n\n\t\tprivate void OnGachaItemOpen",
+               "\t\t}\n\n\t\tprivate void OnGachaItemOpen",
+               "P_GACHA_SPECIAL_TAB_TAIL remove trailing AddBlocker after sync action")
+    # P_GACHA_SPECIAL_OWNED_ONLY: Special tab only displays owned/claimable complete crystals, never bot-shop currency offerings or shard-style cost labels.
+    replace_in(main, "EB/UI/Gacha/GachaPurchaseModel.cs",
+               "\t\tpublic List<GameStoreItem> GetGameStoreItems(GachaBox box)\n\t\t{\n\t\t\tList<GameStoreItem> itemsForCategory = Hub.Instance.GameStoreManager.GetItemsForCategory(ModelConfig.GameStoreGachaCategory);\n\t\t\treturn GetGachaStoreItems(box, itemsForCategory);\n\t\t}",
+               "\t\tpublic List<GameStoreItem> GetGameStoreItems(GachaBox box)\n\t\t{\n\t\t\tif (box != null && GetTabForBox(box) == GachaPurchasePresentation.GachaTab.SPECIAL)\n\t\t\t{\n\t\t\t\treturn new List<GameStoreItem>();\n\t\t\t}\n\t\t\tList<GameStoreItem> itemsForCategory = Hub.Instance.GameStoreManager.GetItemsForCategory(ModelConfig.GameStoreGachaCategory);\n\t\t\treturn GetGachaStoreItems(box, itemsForCategory);\n\t\t}",
+               "P_GACHA_SPECIAL_OWNED_ONLY hide unowned bot-shop items from Special tab")
+    replace_in(main, "EB/UI/Gacha/TFormGachaPurchaseItem.cs",
+               "\t\tprivate void SetupEnergonCost()\n\t\t{\n\t\t\tif ((_config.tab != GachaPurchasePresentation.GachaTab.CRYSTAL && _config.tab != GachaPurchasePresentation.GachaTab.SPECIAL) || !(shardContainer != null) || shardContainer.activeSelf || _config.gachaGameStoreItems.IsNullOrEmpty())",
+               "\t\tprivate void SetupEnergonCost()\n\t\t{\n\t\t\tif (_config.tab != GachaPurchasePresentation.GachaTab.CRYSTAL || !(shardContainer != null) || shardContainer.activeSelf || _config.gachaGameStoreItems.IsNullOrEmpty())",
+               "P_GACHA_SPECIAL_OWNED_ONLY_UI omit shard-style currency cost label on Special tab")
     # P_BOT_SHOP: Repurpose the unused "shld" (Shields) store tab into the daily-rotating Bot Crystals shop ("机器人").
     replace_in(main, "EB/UI/StoreScreen/ShieldTabData.cs",
                r"(?P<ind>\t+)public override string ctaLabel => \"ID_UI_SHIELD_CTA_TITLE\";\n\n(?P=ind)public override string ctaButtonLabel => \"ID_UI_SHIELD_CTA_BUTTON\";\n\n(?P=ind)public override string emptyCategoryLabel => Localizer\.Format\(\"ID_UI_STORE_EMPTY_CATEGORY\", Localizer\.GetString\(\"ID_UI_SHLD_TITLE\"\)\);\n\n(?P=ind)public override bool isLocked => !PVPRaidFlow\.IsUnlocked\(\);",
@@ -2767,6 +2799,119 @@ def apply(assets: Path):
                "\t\tif (_model.FightResults.IsWin)\n\t\t{\n\t\t\tResultsMessage.text = Localizer.GetString(\"ID_UI_FIGHTRESULTS_WINMESSAGE\");\n\t\t\tResultsMessage.gradientBottom = WinTitleColor;\n\t\t}",
                "\t\tif (_model.FightResults.IsWin)\n\t\t{\n\t\t\tif (_model.FightResults.HitsReceived == 0 && _model.FightResults.SuccessfulHits > 0)\n\t\t\t{\n\t\t\t\tstring lang = EB.Localizer.Current.ToString();\n\t\t\t\tResultsMessage.text = ((lang.IndexOf(\"Chinese\", System.StringComparison.OrdinalIgnoreCase) >= 0) ? \"完美\" : \"PERFECT\");\n\t\t\t\tResultsMessage.gradientBottom = new Color(1f, 0.82f, 0.16f);\n\t\t\t}\n\t\t\telse\n\t\t\t{\n\t\t\t\tResultsMessage.text = Localizer.GetString(\"ID_UI_FIGHTRESULTS_WINMESSAGE\");\n\t\t\t\tResultsMessage.gradientBottom = WinTitleColor;\n\t\t\t}\n\t\t}",
                "P_PERFECT_VICTORY show golden PERFECT banner on flawless win")
+    # P_FAST_DEFEAT: Fix 3s ServerCommunication blocker leak on quit/instant defeat and speed up KO/defeat outro
+    replace_in(main, "FightFlow.cs",
+               "\t\tbool showBlocker = true;\n"
+               "\t\tbool blockerReady = false;\n"
+               "\t\tEB.Action action = delegate\n"
+               "\t\t{\n"
+               "\t\t\tif (blockerReady)\n"
+               "\t\t\t{\n"
+               "\t\t\t\tBusyBlockerManager.Instance.RemoveBlocker(FuseBlockerFlag.ServerCommunication);\n"
+               "\t\t\t}\n"
+               "\t\t\tshowBlocker = false;\n"
+               "\t\t\tcompleted.SafeInvoke();\n"
+               "\t\t};\n"
+               "\t\tBusyBlockerManager.Instance.AddBlocker(FuseBlockerFlag.ServerCommunication, delegate\n"
+               "\t\t{\n"
+               "\t\t\tblockerReady = true;\n"
+               "\t\t\tif (!showBlocker)\n"
+               "\t\t\t{\n"
+               "\t\t\t\tBusyBlockerManager.Instance.RemoveBlocker(FuseBlockerFlag.ServerCommunication);\n"
+               "\t\t\t}\n"
+               "\t\t});",
+               "\t\tEB.Action action = delegate\n"
+               "\t\t{\n"
+               "\t\t\tBusyBlockerManager.Instance.RemoveBlocker(FuseBlockerFlag.ServerCommunication);\n"
+               "\t\t\tcompleted.SafeInvoke();\n"
+               "\t\t};\n"
+               "\t\tBusyBlockerManager.Instance.AddBlocker(FuseBlockerFlag.ServerCommunication);",
+               "P_FAST_DEFEAT_1 always clear ServerCommunication blocker on fight resolve")
+    replace_in(main, "BattleArbiterWaitForKnockoutState.cs",
+               "\t\tbool dead = false;\n"
+               "\t\twhile (!dead)\n"
+               "\t\t{\n"
+               "\t\t\tif (base.StateMachine != null)\n"
+               "\t\t\t{\n"
+               "\t\t\t\t_timeSinceLastHit += UnityEngine.Time.deltaTime;\n"
+               "\t\t\t\tif (_timeSinceLastHit >= 2f)\n"
+               "\t\t\t\t{\n"
+               "\t\t\t\t\tfor (int i = 0; i < 2; i++)\n"
+               "\t\t\t\t\t{\n"
+               "\t\t\t\t\t\tPlayerController fighter = base.StateMachine.GetFighter(i);\n"
+               "\t\t\t\t\t\tif (fighter != null && fighter.IsHealthDepleted && !fighter.IsDead)\n"
+               "\t\t\t\t\t\t{\n"
+               "\t\t\t\t\t\t\tfighter.SwitchState(\"Dead\");\n"
+               "\t\t\t\t\t\t}\n"
+               "\t\t\t\t\t}\n"
+               "\t\t\t\t}\n"
+               "\t\t\t\tfor (int j = 0; j < 2; j++)\n"
+               "\t\t\t\t{\n"
+               "\t\t\t\t\tPlayerController fighter2 = base.StateMachine.GetFighter(j);\n"
+               "\t\t\t\t\tif (fighter2 != null && fighter2.IsDead)\n"
+               "\t\t\t\t\t{\n"
+               "\t\t\t\t\t\tdead = true;\n"
+               "\t\t\t\t\t\tbreak;\n"
+               "\t\t\t\t\t}\n"
+               "\t\t\t\t}\n"
+               "\t\t\t}\n"
+               "\t\t\tyield return null;\n"
+               "\t\t}\n"
+               "\t\tyield return new WaitForSeconds(1.25f);\n"
+               "\t\twhile (!_knockoutOverlayClosed)\n"
+               "\t\t{\n"
+               "\t\t\tyield return null;\n"
+               "\t\t}",
+               "\t\tbool isWin = base.StateMachine != null && base.StateMachine.FightResultData != null && base.StateMachine.FightResultData.IsWin;\n"
+               "\t\tfloat autoTimeout = (isWin ? 2f : 0.8f);\n"
+               "\t\tfloat delayAfterDeath = (isWin ? 1.25f : 0.35f);\n"
+               "\t\tbool dead = false;\n"
+               "\t\twhile (!dead)\n"
+               "\t\t{\n"
+               "\t\t\tif (base.StateMachine != null)\n"
+               "\t\t\t{\n"
+               "\t\t\t\t_timeSinceLastHit += UnityEngine.Time.deltaTime;\n"
+               "\t\t\t\tif (_timeSinceLastHit >= autoTimeout)\n"
+               "\t\t\t\t{\n"
+               "\t\t\t\t\tfor (int i = 0; i < 2; i++)\n"
+               "\t\t\t\t\t{\n"
+               "\t\t\t\t\t\tPlayerController fighter = base.StateMachine.GetFighter(i);\n"
+               "\t\t\t\t\t\tif (fighter != null && fighter.IsHealthDepleted && !fighter.IsDead)\n"
+               "\t\t\t\t\t\t{\n"
+               "\t\t\t\t\t\t\tfighter.SwitchState(\"Dead\");\n"
+               "\t\t\t\t\t\t}\n"
+               "\t\t\t\t\t}\n"
+               "\t\t\t\t}\n"
+               "\t\t\t\tfor (int j = 0; j < 2; j++)\n"
+               "\t\t\t\t{\n"
+               "\t\t\t\t\tPlayerController fighter2 = base.StateMachine.GetFighter(j);\n"
+               "\t\t\t\t\tif (fighter2 != null && fighter2.IsDead)\n"
+               "\t\t\t\t\t{\n"
+               "\t\t\t\t\t\tdead = true;\n"
+               "\t\t\t\t\t\tbreak;\n"
+               "\t\t\t\t\t}\n"
+               "\t\t\t\t}\n"
+               "\t\t\t}\n"
+               "\t\t\tyield return null;\n"
+               "\t\t}\n"
+               "\t\tyield return new WaitForSeconds(delayAfterDeath);\n"
+               "\t\tif (!isWin)\n"
+               "\t\t{\n"
+               "\t\t\tif (base.StateMachine != null && base.StateMachine.HudScreen != null)\n"
+               "\t\t\t{\n"
+               "\t\t\t\tbase.StateMachine.HudScreen.StopOverlay(HudOverlaysController.OverlayName.KnockoutLoss);\n"
+               "\t\t\t}\n"
+               "\t\t\t_knockoutOverlayClosed = true;\n"
+               "\t\t}\n"
+               "\t\twhile (!_knockoutOverlayClosed)\n"
+               "\t\t{\n"
+               "\t\t\tyield return null;\n"
+               "\t\t}",
+               "P_FAST_DEFEAT_2 shorten KO timeout/delay and skip lingering loss overlay")
+    replace_in(main, "BattleArbiterOutroState.cs",
+               "\t\tif (base.StateMachine.FightData.OnFightComplete != null)\n\t\t{\n\t\t\tBusyBlockerManager.Instance.AddBlocker(FuseBlockerFlag.ServerCommunication);",
+               "\t\tif (base.StateMachine.FightData.OnFightComplete != null && !base.StateMachine.FightResultsResolved)\n\t\t{\n\t\t\tBusyBlockerManager.Instance.AddBlocker(FuseBlockerFlag.ServerCommunication);",
+               "P_FAST_DEFEAT_3 skip ServerCommunication blocker when fight already resolved")
     # P_DIALOGUE_ALIAS + P_ODR_SYNC_EXTRACT: Fix nemesis_p/scorponok_bw dialogue bust aliases and
     # synchronously extract small raw ODR images (<=4MB) atomically so Texture2D.LoadImage never reads
     # a half-written PNG (which caused Unity's 8x8 red '?' error texture on first encounter).

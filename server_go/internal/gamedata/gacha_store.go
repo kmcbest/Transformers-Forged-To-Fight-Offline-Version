@@ -1029,6 +1029,11 @@ func (e *Engine) GameStoreData() map[string]any {
 			"r": []map[string]any{{"t": "itm", "n": "mastery_core_tier2", "q": 1}},
 			"p": []map[string]any{{"version_id": "offline-1", "si": "mastery", "pi": "mastery_core_tier2", "b": []map[string]any{{"t": "res", "n": "hc", "q": 350}}}},
 		},
+		{
+			"n": "objectives_refresh_away", "t": "刷新外派任务", "d": "免费刷新当前未开始的外派任务列表。", "i": "redeemers/icon_hc",
+			"r": []map[string]any{{"t": "itm", "n": "objectives_refresh_away", "q": 1}},
+			"p": []map[string]any{{"version_id": "offline-1", "si": "away_refresh", "pi": "objectives_refresh_away", "b": []map[string]any{{"t": "res", "n": "hc", "q": 0}}}},
+		},
 	}
 	items := map[string]any{"consumable": cons}
 	tags := []any{}
@@ -1048,7 +1053,11 @@ func (e *Engine) GameStoreData() map[string]any {
 		"tags":       tags,
 		"curves":     []any{},
 		"items":      items,
-		"setIdMap":   map[string]any{},
+		"setIdMap": map[string]any{
+			"away_refresh": "away_refresh",
+			"mastery":      "mastery",
+			"bot_shop":     "bot_shop",
+		},
 	}
 }
 
@@ -1087,6 +1096,18 @@ func (e *Engine) InventoryJSON(st *store.Store) map[string]any {
 func (e *Engine) BuyGameStore(st *store.Store, pricingID string, qty int) map[string]any {
 	if qty < 1 {
 		qty = 1
+	}
+	if pricingID == "objectives_refresh_away" {
+		_ = e.EnsureAwayState(st, time.Now().Unix(), true)
+		return map[string]any{
+			"error": nil,
+			"result": map[string]any{
+				"redeemers": []map[string]any{{"t": "itm", "n": "objectives_refresh_away", "q": 1}},
+			},
+			"async": []map[string]any{
+				objectivesRefreshAsync(),
+			},
+		}
 	}
 	if pricingID == "mastery_core_tier1" || pricingID == "mastery_core_tier2" {
 		unitHC := 75

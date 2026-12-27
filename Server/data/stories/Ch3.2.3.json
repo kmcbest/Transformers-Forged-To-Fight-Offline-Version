@@ -6,7 +6,7 @@
   "mission": 3,
   "qid": "3.2.3",
   "friendlyName": "巨无霸的觉醒",
-  "description": "金盘碎片注入林脉后，猩猩队长擎天圣的火种被辐射彻底点燃。黄豹与原始兽残部在林间发狂，汽车人与犀牛勇士一路突进圣坛，只为把这位跨时空的盟友从金盘的谎言里唤醒。",
+  "description": "金盘碎片注入林脉后，猩猩队长猩猩队长的火种被辐射彻底点燃。黄豹与原始兽残部在林间发狂，汽车人与犀牛勇士一路突进圣坛，只为把这位跨时空的盟友从金盘的谎言里唤醒。",
   "portraitImage": "optimusprimal_bw_mp32",
   "board": {
     "dim": 7,
@@ -501,7 +501,7 @@
         "side": "left",
         "inShadow": false,
         "style": "regular",
-        "line": "擎天圣，那不是预言，是五面怪借金盘塞进你火种的谎言。醒过来！"
+        "line": "猩猩队长，那不是预言，是五面怪借金盘塞进你火种的谎言。醒过来！"
       },
       {
         "character": "rhinox_gs_voyager2014",
@@ -538,7 +538,7 @@
         "side": "left",
         "inShadow": false,
         "style": "regular",
-        "line": "两代领袖并肩，才挡得住五面怪的收割。擎天圣，我们正式结盟。"
+        "line": "两代领袖并肩，才挡得住五面怪的收割。猩猩队长，我们正式结盟。"
       },
       {
         "character": "fte_marissa_t1",

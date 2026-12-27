@@ -214,8 +214,8 @@ func TestActiveQuestResumeAfterRestartMidQuest(t *testing.T) {
 	if !ok {
 		t.Fatalf("expected activeQuests[2.1.1], got %+v", actResp.Result.ActiveQuests)
 	}
-	if aq.Category != "story" {
-		t.Fatalf("expected category=story, got %q", aq.Category)
+	if aq.Category != "Story" {
+		t.Fatalf("expected category=Story, got %q", aq.Category)
 	}
 	if len(aq.Progression) == 0 {
 		t.Fatalf("expected non-empty progression in quest-active")

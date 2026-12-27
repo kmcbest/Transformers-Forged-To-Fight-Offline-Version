@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"tftf-server/internal/store"
 )
@@ -794,6 +795,9 @@ func (e *Engine) BuildUserData(st *store.Store) map[string]any {
 			}
 		}
 	}
+
+	// Include any currently active Away Mission team so hero locks survive restarts.
+	activeTeams = append(activeTeams, e.AwayActiveTeams(st, time.Now().Unix())...)
 
 	savedEvos, hasEvos := st.LoadEvoCounts()
 	bp := make(map[string]int, len(e.EvoItemIDs))

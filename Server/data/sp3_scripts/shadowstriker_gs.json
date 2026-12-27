@@ -1,0 +1,45 @@
+{
+  "relay_stages": [
+    {
+      "donor": "motormaster_gs_voyager2015",
+      "start_t": 3.55,
+      "end_t": 5.60,
+      "repeat": 1,
+      "show_vehicle": true,
+      "veh_start_t": 4.45,
+      "veh_end_t": 5.60,
+      "veh_mode": "car",
+      "veh_pos_offset": [0.0, 0.0, 0.0],
+      "veh_rot_offset": [180.0, 0.0, 0.0]
+    },
+    {
+      "donor": "megatron_gs_leader2015",
+      "start_t": 3.55,
+      "end_t": 5.10,
+      "repeat": 1,
+      "show_vehicle": true,
+      "veh_start_t": 3.55,
+      "veh_end_t": 5.10,
+      "veh_mode": "car",
+      "veh_pos_offset": [0.0, 0.45, 0.0],
+      "veh_rot_offset": [-90.0, 0.0, 90.0]
+    },
+    {
+      "donor": "optimusprimal_bw_mp32",
+      "start_t": 4.45,
+      "end_t": 6.30,
+      "repeat": 1,
+      "props": ["leftdagger", "rightdagger"],
+      "prop_start_t": 4.45,
+      "prop_end_t": 6.25,
+      "prop_rot_offset": [180.0, 0.0, 0.0],
+      "prop_pos_offset": [0.0, 0.0, 0.0]
+    },
+    {
+      "donor": "arcee_gs_deluxe2014",
+      "start_t": 6.65,
+      "end_t": 7.60,
+      "repeat": 1
+    }
+  ]
+}
