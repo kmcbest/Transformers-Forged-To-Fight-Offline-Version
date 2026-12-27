@@ -116,6 +116,35 @@ public class TftfBootstrap : MonoBehaviour
             else Debug.LogError("[TFTF] donor moves failed to load: " + movesName);
         }
         TftfResources.MountProjectileMoveMap(Path.Combine(dir, "proj_movemap.txt"));
+        string overlayDir = Path.Combine(dir, "museum_overlay");
+        if (Directory.Exists(overlayDir))
+        {
+            string overlayCache = Path.Combine(overlayDir, "proj_movemap_overlay.txt");
+            bool stale = !File.Exists(overlayCache);
+            if (!stale && !string.IsNullOrEmpty(museumMoves) && File.Exists(museumMoves))
+                stale = File.GetLastWriteTimeUtc(museumMoves) > File.GetLastWriteTimeUtc(overlayCache);
+            if (stale)
+            {
+                var overlayProj = Tftf.Convert.ProjectileMoveMapBuilder.BuildOverlayMap(
+                    museumMoves, Path.Combine(dir, "moves92.bundle"), Path.Combine(dir, "moves301.bundle"), overlayDir);
+                TftfResources.MergeProjectileMoveMap(overlayProj);
+                try
+                {
+                    var sb = new System.Text.StringBuilder();
+                    foreach (var kv in overlayProj)
+                    {
+                        int bar = kv.Key.IndexOf('|');
+                        if (bar > 0) sb.Append(kv.Key.Substring(0, bar)).Append('\t').Append(kv.Key.Substring(bar + 1)).Append('\t').Append(kv.Value).Append('\n');
+                    }
+                    File.WriteAllText(overlayCache, sb.ToString(), System.Text.Encoding.UTF8);
+                }
+                catch { }
+            }
+            else
+            {
+                TftfResources.MountProjectileMoveMap(overlayCache);
+            }
+        }
         TftfResources.FixMaterialShaders(bundle);
         var fixer = new GameObject("TftfMaterialFixer");
         DontDestroyOnLoad(fixer);

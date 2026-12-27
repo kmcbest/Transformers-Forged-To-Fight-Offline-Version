@@ -55,14 +55,29 @@ public static class TftfResources
 
     public static void MountProjectileMoveMap(string file)
     {
+        if (_projMoveMap == null)
+            _projMoveMap = new System.Collections.Generic.Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         if (!System.IO.File.Exists(file)) return;
-        _projMoveMap = new System.Collections.Generic.Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var line in System.IO.File.ReadAllLines(file))
         {
             var parts = line.Split('\t');
             if (parts.Length >= 3) _projMoveMap[parts[0].Trim() + "|" + parts[1].Trim()] = parts[2].Trim();
         }
         Debug.Log("[TFTF] projectile move map mounted: " + _projMoveMap.Count);
+    }
+
+    public static void MergeProjectileMoveMap(System.Collections.Generic.Dictionary<string, string> extra)
+    {
+        if (extra == null || extra.Count == 0) return;
+        if (_projMoveMap == null)
+            _projMoveMap = new System.Collections.Generic.Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        int added = 0;
+        foreach (var kv in extra)
+        {
+            _projMoveMap[kv.Key] = kv.Value;
+            added++;
+        }
+        Debug.Log("[TFTF] overlay projectile move aliases merged: " + added + " (total=" + _projMoveMap.Count + ")");
     }
 
     public static TextAsset ResolveDonorMove(string ownerName, string moveName)

@@ -1361,6 +1361,22 @@ public class EnumComparer<T> : IEqualityComparer<T> where T : struct
                "AnimationClipPair[] clips = animatorOverrideController.clips;",
                "AnimationClipPair[] clips = (currentOverride != null) ? currentOverride.clips : animatorOverrideController.clips;",
                "P59b matinee clip swap keeps the fighter's overrides")
+    replace_in(fp, "EB/Animation/Matinee/PlayMecanimAnimationEvent.cs",
+               "\t\tprivate AnimationClip GetAnimationClip(string origClipName, Animator animator)\n\t\t{\n\t\t\tMatineeAnimatorOverrideController component = animator.gameObject.GetComponent<MatineeAnimatorOverrideController>();",
+               "\t\tprivate AnimationClip GetAnimationClip(string origClipName, Animator animator)\n\t\t{\n\t\t\tif (animator == null)\n\t\t\t{\n\t\t\t\treturn null;\n\t\t\t}\n\t\t\tMatineeAnimatorOverrideController component = animator.gameObject.GetComponent<MatineeAnimatorOverrideController>();",
+               "P59c GetAnimationClip null-guards animator")
+    replace_in(fp, "EB/Animation/Matinee/PlayMecanimAnimationEvent.cs",
+               "\t\t\tAnimationClipPair[] clips = (animator.runtimeAnimatorController as AnimatorOverrideController).clips;\n\t\t\tfor (int i = 0; i < clips.Length; i++)\n\t\t\t{\n\t\t\t\tif (clips[i].originalClip.name.Equals(origClipName))",
+               "\t\t\tAnimatorOverrideController aoc = animator.runtimeAnimatorController as AnimatorOverrideController;\n\t\t\tif (aoc == null)\n\t\t\t{\n\t\t\t\treturn null;\n\t\t\t}\n\t\t\tAnimationClipPair[] clips = aoc.clips;\n\t\t\tif (clips == null)\n\t\t\t{\n\t\t\t\treturn null;\n\t\t\t}\n\t\t\tfor (int i = 0; i < clips.Length; i++)\n\t\t\t{\n\t\t\t\tif (clips[i].originalClip != null && clips[i].originalClip.name.Equals(origClipName))",
+               "P59d GetAnimationClip null-guards override controller and originalClip")
+    replace_in(fp, "EB/Animation/Matinee/PlayMecanimAnimationEvent.cs",
+               "!string.IsNullOrEmpty(ActiveAnimationData._overwriteAnimatorEntityFullId) && !(_animator == null))",
+               "!string.IsNullOrEmpty(ActiveAnimationData._overwriteAnimatorEntityFullId) && !(_animator == null) && _newControllerOverrideAnimClip != null)",
+               "P59e RestoreControllerAnimClipIfNeeded null-guards _newControllerOverrideAnimClip")
+    replace_in(fp, "EB/Animation/Matinee/PlayMecanimAnimationEvent.cs",
+               "\t\tpublic override void StartEvent(float t)\n\t\t{\n\t\t\tif (entity == null)",
+               "\t\tpublic override void StartEvent(float t)\n\t\t{\n\t\t\tif (entity == null || _animator == null)",
+               "P59f StartEvent null-guards _animator")
     # P12: enable real HasPostFX() & Deferred LightCamera on Android (using native 9.2.0 resources.bundle shaders); keep Forward on Windows/iOS
     replace_in(fp, "EB/Rendering/EBDeferredCamera.cs",
                "_renderPath = EBGBuffer.GetRenderPath(EBGBuffer.eMRT_BUFFER.kMain, nativeResolution, HasPostFX());",
@@ -1381,6 +1397,14 @@ public class EnumComparer<T> : IEqualityComparer<T> where T : struct
                "_WarpCamera = gameObject.GetComponent<Camera>();",
                "_WarpCamera = gameObject.GetComponent<Camera>();\n\t\t\t_WarpCamera.renderingPath = UnityEngine.RenderingPath.Forward;",
                "P12e PostFXWarp camera explicit Forward rendering path")
+    replace_in(fp, "EB/Rendering/EBPostFXWarp.cs",
+               "RenderTextureFormat[] array = new RenderTextureFormat[3]\n\t\t\t{\n\t\t\t\tRenderTextureFormat.RGHalf,\n\t\t\t\tRenderTextureFormat.RGFloat,\n\t\t\t\tRenderTextureFormat.ARGB32\n\t\t\t};",
+               "RenderTextureFormat[] array = new RenderTextureFormat[1]\n\t\t\t{\n\t\t\t\tRenderTextureFormat.ARGB32\n\t\t\t};",
+               "P12e2 PostFXWarp clamp warp RT to ARGB32 (avoid HDR overbright UV blowup)")
+    replace_in(fp, "EB/Rendering/EBPostFXWarp.cs",
+               "_WarpCamera.cullingMask = (1 << LayerMask.NameToLayer(_WarpLayerName)) | (1 << LayerMask.NameToLayer(_WarpAndTransparentFXLayerName)) | (1 << LayerMask.NameToLayer(_WarpAndParticlesLowResLayerName));",
+               "_WarpCamera.cullingMask = (1 << LayerMask.NameToLayer(_WarpLayerName)) | (1 << LayerMask.NameToLayer(_WarpAndParticlesLowResLayerName));",
+               "P12e3 PostFXWarp exclude WarpAndTransparentFX (keep HDR emissive lightning/lasers from self-erasing)")
     replace_in(fp, "EB/Rendering/EBShadowMap.cs",
                "ShadowCamera = gameObject.GetComponent<Camera>();",
                "ShadowCamera = gameObject.GetComponent<Camera>();\n\t\t\t\tShadowCamera.renderingPath = UnityEngine.RenderingPath.Forward;",
@@ -2045,8 +2069,8 @@ def apply(assets: Path):
     # (e.g. Star Saber Heavy renamed to move_heavy_jetfire_shoot while keeping move_heavy_plane_donut's PathID).
     replace_in(main, "EB/MoveEditor/MoveSet.cs",
                r"(?P<ind>\t+)public void LoadMove\(MoveInfo moveInfo\)\n(?P<ind2>\t+)\{\n",
-               r'\g<ind>public void LoadMove(MoveInfo moveInfo)\n\g<ind2>{\n\g<ind2>\tif (moveInfo != null && !string.IsNullOrEmpty(moveInfo._name))\n\g<ind2>\t{\n\g<ind2>\t\tif (moveInfo._asset == null)\n\g<ind2>\t\t{\n\g<ind2>\t\t\tmoveInfo._asset = TftfResources.ResolveDonorMove(base.gameObject.name, moveInfo._name);\n\g<ind2>\t\t}\n\g<ind2>\t\telse if (moveInfo._name.StartsWith("move_", System.StringComparison.OrdinalIgnoreCase) && !string.Equals(moveInfo._asset.name, moveInfo._name, System.StringComparison.OrdinalIgnoreCase))\n\g<ind2>\t\t{\n\g<ind2>\t\t\tUnityEngine.TextAsset _exactDonor = TftfResources.ResolveDonorMove(base.gameObject.name, moveInfo._name);\n\g<ind2>\t\t\tif (_exactDonor != null && string.Equals(_exactDonor.name, moveInfo._name, System.StringComparison.OrdinalIgnoreCase))\n\g<ind2>\t\t\t{\n\g<ind2>\t\t\t\tmoveInfo._asset = _exactDonor;\n\g<ind2>\t\t\t}\n\g<ind2>\t\t}\n\g<ind2>\t}\n',
-               "P_PROJ1 MoveSet resolve donor projectile alias and renamed moves", regex=True)
+               r'\g<ind>public void LoadMove(MoveInfo moveInfo)\n\g<ind2>{\n\g<ind2>\tif (moveInfo != null && !string.IsNullOrEmpty(moveInfo._name))\n\g<ind2>\t{\n\g<ind2>\t\tUnityEngine.TextAsset _donor = TftfResources.ResolveDonorMove(base.gameObject.name, moveInfo._name);\n\g<ind2>\t\tif (_donor != null)\n\g<ind2>\t\t{\n\g<ind2>\t\t\tmoveInfo._asset = _donor;\n\g<ind2>\t\t}\n\g<ind2>\t}\n',
+               "P_PROJ1 MoveSet always prefer 9.2.0/overlay donor moves over stale 3.1.0 moves", regex=True)
     # Museum Edition read-only AssetBundle overlay hooks (no-op in Progression Edition).
     replace_in(fp, "EB/Localizer.cs",
                "\t\tpublic static string GetString(string id)\n\t\t{\n\t\t\tGetString(id, out var value);\n\t\t\treturn value;\n\t\t}",

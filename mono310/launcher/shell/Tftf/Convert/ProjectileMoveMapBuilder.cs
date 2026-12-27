@@ -45,6 +45,35 @@ namespace Tftf.Convert
             return map.Count;
         }
 
+        // Runtime helper: scans museum_overlay/*.assetbundle against museum_overlay/moves.assetbundle (+ moves92/moves301)
+        // so custom/overlay character projectiles (e.g. projectile_nautica_heavy_cannon) resolve their MoveSet aliases.
+        public static Dictionary<string, string> BuildOverlayMap(string museumMovesPath, string moves92Path, string moves301Path, string overlayDir)
+        {
+            var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (string.IsNullOrEmpty(overlayDir) || !Directory.Exists(overlayDir)) return result;
+            var movesCabs = new Dictionary<string, Dictionary<long, string>>(StringComparer.OrdinalIgnoreCase);
+            LoadMovesBundle(museumMovesPath, movesCabs);
+            LoadMovesBundle(moves92Path, movesCabs);
+            LoadMovesBundle(moves301Path, movesCabs);
+            if (movesCabs.Count == 0) return result;
+
+            var map = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            foreach (string path in Directory.GetFiles(overlayDir, "*.assetbundle"))
+            {
+                string fn = Path.GetFileName(path);
+                if (string.Equals(fn, "moves.assetbundle", StringComparison.OrdinalIgnoreCase)) continue;
+                if (fn.IndexOf("_lw", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    fn.IndexOf("_merged", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                try { ScanBundleBytes(File.ReadAllBytes(path), movesCabs, map); } catch { }
+            }
+            foreach (var kv in map)
+            {
+                int tab = kv.Key.IndexOf('\t');
+                if (tab > 0) result[kv.Key.Substring(0, tab) + "|" + kv.Key.Substring(tab + 1)] = kv.Value;
+            }
+            return result;
+        }
+
         static byte[] ReadEntry(ZipArchiveEntry e)
         {
             using (var s = e.Open())
