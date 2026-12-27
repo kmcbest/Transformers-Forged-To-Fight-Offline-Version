@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"testing"
 	"time"
+
+	"tftf-server/internal/gamedata"
 )
 
 func TestAwayMissionFullLifecycle(t *testing.T) {
@@ -165,5 +167,8 @@ func TestAwayMissionFullLifecycle(t *testing.T) {
 	}
 	if len(h.GD.AwayActiveTeams(h.Store, time.Now().Unix())) != 0 {
 		t.Fatalf("expected heroes unlocked after completion")
+	}
+	if lvl := gamedata.AwayBuildingLevel(5000); lvl != 3 {
+		t.Fatalf("expected museum AwayBuildingLevel(5000)=3 (max valid z_bldg_away_team_03 prefab), got %d", lvl)
 	}
 }

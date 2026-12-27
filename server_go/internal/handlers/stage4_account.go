@@ -240,7 +240,7 @@ func (h *Stage1) HandleAccountData(w http.ResponseWriter, r *http.Request) {
 	info["gold"] = baseGoldObj
 	awayXP := h.GD.AwayBuildingXP(h.Store)
 	xpB1Obj := map[string]any{"v": awayXP, "max": 999999999}
-	lvlB1Obj := map[string]any{"v": gamedata.AwayBuildingLevel(awayXP), "max": 20}
+	lvlB1Obj := map[string]any{"v": gamedata.AwayBuildingLevel(awayXP), "max": 3}
 	info["xpB1"] = xpB1Obj
 	info["lvlB1"] = lvlB1Obj
 	res["user_info"] = info

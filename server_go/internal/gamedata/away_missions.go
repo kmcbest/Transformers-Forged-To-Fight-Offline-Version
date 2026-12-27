@@ -28,14 +28,15 @@ var awayClassSpecs = []awayClassSpec{
 	{ClientClass: "Warrior", SparkWord: "warrior", ZhName: "战士"},
 }
 
-// AwayBuildingLevel returns the Away Team building level (1..20) for a given XP.
+// AwayBuildingLevel returns the Away Team building visual tier (1..3) for a given XP.
+// Client GameboardBuilder resolves z_bldg_away_team_{lvlB1:00}, where only 00..03 prefabs exist.
 func AwayBuildingLevel(xp int) int {
 	if xp < 0 {
 		xp = 0
 	}
 	lvl := 1 + xp/500
-	if lvl > 20 {
-		lvl = 20
+	if lvl > 3 {
+		lvl = 3
 	}
 	return lvl
 }
@@ -746,7 +747,7 @@ func (e *Engine) CompleteAwayMission(st *store.Store, missionID string, now int6
 	if m.BuildingXP > 0 {
 		resPayload = append(resPayload,
 			map[string]any{"resource": "xpB1", "balance": cur.BuildingXP, "max": 999999999},
-			map[string]any{"resource": "lvlB1", "balance": AwayBuildingLevel(cur.BuildingXP), "max": 20},
+			map[string]any{"resource": "lvlB1", "balance": AwayBuildingLevel(cur.BuildingXP), "max": 3},
 		)
 	}
 	if len(resPayload) > 0 {
