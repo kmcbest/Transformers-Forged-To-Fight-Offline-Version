@@ -438,7 +438,7 @@ func (h *Stage1) HandleQuestBegin(w http.ResponseWriter, r *http.Request) {
 		"users":             prog["users"],
 	}
 	setHash := "h1"
-	cat := "story"
+	cat := "Story"
 	if qid == "1.1.2" || qid == "1.1.3" || qid == "1.1.4" || qid == "1.1.5" || qid == "1.1.6" || qid == "1.1.7" {
 		setID = "special_karmasix"
 		setHash = "h_special_karmasix"
@@ -446,6 +446,8 @@ func (h *Stage1) HandleQuestBegin(w http.ResponseWriter, r *http.Request) {
 	} else if qid != "1.1.1" && qid != "9.1.1" {
 		setHash = "custom-story-h1"
 	}
+	teamData := h.buildStoryTeamData(qid, team)
+	activeTeamUpdates, _ := teamData["updates"].(map[string]any)
 	activeQuest := map[string]any{
 		"_id":               qid,
 		"t":                 now,
@@ -461,7 +463,7 @@ func (h *Stage1) HandleQuestBegin(w http.ResponseWriter, r *http.Request) {
 		"map":               qmap,
 		"progression":       prog,
 		"instances":         []any{inst},
-		"teamData":          h.buildStoryTeamData(qid, team),
+		"teamData":          teamData,
 		"version":           prog["version"],
 		"currentPos":        prog["currentPos"],
 		"cleared":           prog["cleared"],
@@ -469,9 +471,24 @@ func (h *Stage1) HandleQuestBegin(w http.ResponseWriter, r *http.Request) {
 		"revealed":          prog["revealed"],
 		"users":             prog["users"],
 	}
-	h.writeEnvelope(w, r, start, map[string]any{
+	// Legacy.QuestsManager.BeginQuest calls Dot.Object(qid, activeQuests, null), which splits dotted
+	// IDs like "3.4.3" on '.' and always returns null, skipping UpdateActiveTeam and causing QuestFlow
+	// to loop quest-begin forever. Emit BCGManager/heroes-updated in async (dispatched synchronously
+	// before BeginQuest's callback by HttpEndPoint) so activeTeams["<qid>-0"] is always populated.
+	h.writeEnvelopeAsync(w, r, start, map[string]any{
 		"activeQuests": map[string]any{
 			qid: activeQuest,
+		},
+	}, []any{
+		map[string]any{
+			"component": "BCGManager",
+			"channel":   "",
+			"message":   "heroes-updated",
+			"payload": map[string]any{
+				"result": map[string]any{
+					"updates": activeTeamUpdates,
+				},
+			},
 		},
 	})
 }

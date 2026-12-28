@@ -96,7 +96,12 @@ func (h *Stage1) HandleQuestDetail(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+	cat := "Story"
+	if setID == "special_karmasix" {
+		cat = "Event"
+	}
 	res := map[string]any{
+		"category":    cat,
 		"data":        h.GD.BuildImportedStorySummary(qid, setID),
 		"progression": map[string]any{},
 	}

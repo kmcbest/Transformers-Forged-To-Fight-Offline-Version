@@ -233,11 +233,11 @@ func TestAwayMissionUsesRealRatingForPIAndGuaranteedSuccess(t *testing.T) {
 
 	now := time.Now().Unix()
 	state := h.GD.EnsureAwayState(h.Store, now, true)
-	m := state.Missions[0]
-	// Previously heroEntryPI read missing "hr", locking avgTopPI=300 and maxPI<=1040 even for R4/L40 teams.
+	m := state.Missions[len(state.Missions)-1]
+	// Previously heroEntryPI read missing "hr", locking avgTopPI=300 even for R4/L40 teams.
 	if m.MaxPI <= 300*m.BotsRequired {
-		t.Fatalf("expected mission MaxPI scaled to real bot rating (>%d), got min=%d max=%d (bots=%d)",
-			300*m.BotsRequired, m.MinPI, m.MaxPI, m.BotsRequired)
+		t.Fatalf("expected %s mission MaxPI scaled to real bot rating (>%d), got min=%d max=%d (bots=%d)",
+			m.Rarity, 300*m.BotsRequired, m.MinPI, m.MaxPI, m.BotsRequired)
 	}
 
 	// Verify real hero rating drives SuccessPct (using owned bots promoted to R4/L40).

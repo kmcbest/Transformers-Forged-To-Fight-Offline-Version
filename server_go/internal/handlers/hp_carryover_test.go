@@ -187,6 +187,73 @@ func TestActiveQuestResumeAfterRestartMidQuest(t *testing.T) {
 		t.Fatalf("expected BuildUserData activeTeams to include 2.1.1-0, got %+v", activeTeams)
 	}
 
+	// Verify /quests/quest-begin and /quests/quest-detail return capitalized "Story"
+	// so QuestUtils.GetNextStoryQuest (case-sensitive C# switch) enables the Next Quest button.
+	reqBegin := httptest.NewRequest(http.MethodPost, "/quests/quest-begin/2.1.1", bytes.NewReader([]byte(`{"setId":"custom_story_act1"}`)))
+	reqBegin.Header.Set("Content-Type", "application/json")
+	recBegin := httptest.NewRecorder()
+	h.HandleQuestBegin(recBegin, reqBegin)
+	if recBegin.Code != http.StatusOK {
+		t.Fatalf("quest-begin code=%d body=%s", recBegin.Code, recBegin.Body.String())
+	}
+	var beginResp struct {
+		Result struct {
+			ActiveQuests map[string]struct {
+				Category string `json:"category"`
+			} `json:"activeQuests"`
+		} `json:"result"`
+		Async []struct {
+			Component string `json:"component"`
+			Message   string `json:"message"`
+			Payload   struct {
+				Result struct {
+					Updates struct {
+						ActiveTeams []struct {
+							AID string `json:"aid"`
+						} `json:"activeTeams"`
+					} `json:"updates"`
+				} `json:"result"`
+			} `json:"payload"`
+		} `json:"async"`
+	}
+	if err := json.Unmarshal(recBegin.Body.Bytes(), &beginResp); err != nil {
+		t.Fatalf("unmarshal quest-begin: %v", err)
+	}
+	if got := beginResp.Result.ActiveQuests["2.1.1"].Category; got != "Story" {
+		t.Fatalf("expected quest-begin category=Story, got %q", got)
+	}
+	foundActiveTeamAsync := false
+	for _, a := range beginResp.Async {
+		if a.Component == "BCGManager" && a.Message == "heroes-updated" {
+			for _, at := range a.Payload.Result.Updates.ActiveTeams {
+				if at.AID == "2.1.1-0" {
+					foundActiveTeamAsync = true
+				}
+			}
+		}
+	}
+	if !foundActiveTeamAsync {
+		t.Fatalf("expected top-level quest-begin async BCGManager/heroes-updated with activeTeams[2.1.1-0], got %+v", beginResp.Async)
+	}
+	reqDetail := httptest.NewRequest(http.MethodPost, "/quests/quest-detail/2.1.1", bytes.NewReader([]byte(`{"setId":"custom_story_act1"}`)))
+	reqDetail.Header.Set("Content-Type", "application/json")
+	recDetail := httptest.NewRecorder()
+	h.HandleQuestDetail(recDetail, reqDetail)
+	if recDetail.Code != http.StatusOK {
+		t.Fatalf("quest-detail code=%d body=%s", recDetail.Code, recDetail.Body.String())
+	}
+	var detailResp struct {
+		Result struct {
+			Category string `json:"category"`
+		} `json:"result"`
+	}
+	if err := json.Unmarshal(recDetail.Body.Bytes(), &detailResp); err != nil {
+		t.Fatalf("unmarshal quest-detail: %v", err)
+	}
+	if detailResp.Result.Category != "Story" {
+		t.Fatalf("expected quest-detail category=Story, got %q", detailResp.Result.Category)
+	}
+
 	// GET /quests/quest-active must return story category, non-empty progression, and teamData with saved HP.
 	reqAct := httptest.NewRequest(http.MethodGet, "/quests/quest-active", nil)
 	recAct := httptest.NewRecorder()
