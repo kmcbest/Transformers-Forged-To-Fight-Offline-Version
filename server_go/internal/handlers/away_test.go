@@ -217,3 +217,104 @@ func TestAwayMissionFullLifecycle(t *testing.T) {
 		t.Fatalf("expected museum AwayBuildingLevel(5000)=3 (max valid z_bldg_away_team_03 prefab), got %d", lvl)
 	}
 }
+
+func TestAwayMissionUsesRealRatingForPIAndGuaranteedSuccess(t *testing.T) {
+	h, _ := newMasteryTestStage(t, "progression")
+	owned := h.GD.OwnedBots(h.Store)
+	if len(owned) < 3 {
+		t.Fatalf("need at least 3 starter bots, got %d", len(owned))
+	}
+	// Promote 3 owned bots to high rank/level (mirrors real prog_main R4/L40 units).
+	for _, bid := range owned[:3] {
+		if err := h.Store.SaveHeroProgress(bid, 4, 40, 0, 0); err != nil {
+			t.Fatalf("save hero progress for %s: %v", bid, err)
+		}
+	}
+
+	now := time.Now().Unix()
+	state := h.GD.EnsureAwayState(h.Store, now, true)
+	m := state.Missions[0]
+	// Previously heroEntryPI read missing "hr", locking avgTopPI=300 and maxPI<=1040 even for R4/L40 teams.
+	if m.MaxPI <= 300*m.BotsRequired {
+		t.Fatalf("expected mission MaxPI scaled to real bot rating (>%d), got min=%d max=%d (bots=%d)",
+			300*m.BotsRequired, m.MinPI, m.MaxPI, m.BotsRequired)
+	}
+
+	// Verify real hero rating drives SuccessPct (using owned bots promoted to R4/L40).
+	allProg := h.Store.LoadAllHeroProgress()
+	realSum := 0
+	for _, bid := range owned[:3] {
+		entry := h.GD.BuildHeroEntryWithForge(h.Store, bid, allProg)
+		r, _ := entry["rating"].(int)
+		if r <= 0 {
+			t.Fatalf("expected positive rating for %s, got %+v", bid, entry["rating"])
+		}
+		realSum += r
+	}
+	if realSum <= 600 {
+		t.Fatalf("expected promoted R4/L40 3-bot rating sum > 600 (old 200*3 fallback), got %d", realSum)
+	}
+
+	// Case A: mission with MaxPI <= realSum (no synergy) must yield guaranteed SuccessPct=1.0.
+	state.Missions[0].BotsRequired = 3
+	state.Missions[0].MinPI = realSum - 400
+	state.Missions[0].MaxPI = realSum - 50
+	state.Missions[0].SynergyClasses = []string{}
+	state.Missions[0].Status = "INACTIVE"
+	if err := h.Store.SaveAwayState(state); err != nil {
+		t.Fatalf("save away state: %v", err)
+	}
+
+	act := h.GD.ActivateAwayMission(h.Store, state.Missions[0].ID, owned[:3], now)
+	if act["error"] != nil {
+		t.Fatalf("activate failed: %v", act["error"])
+	}
+	afterAct := h.Store.LoadAwayState()
+	if afterAct.Missions[0].SuccessPct != 1.0 {
+		t.Fatalf("expected guaranteed SuccessPct=1.0 for realSum=%d on %d..%d mission, got %v",
+			realSum, state.Missions[0].MinPI, state.Missions[0].MaxPI, afterAct.Missions[0].SuccessPct)
+	}
+
+	// Time-skip WITHOUT touching SuccessPct and confirm guaranteed completion succeeds.
+	afterAct.Missions[0].CompletionTime = now - 10
+	if err := h.Store.SaveAwayState(afterAct); err != nil {
+		t.Fatalf("save away state: %v", err)
+	}
+	comp := h.GD.CompleteAwayMission(h.Store, afterAct.Missions[0].ID, now)
+	if comp["error"] != nil {
+		t.Fatalf("complete failed: %v", comp["error"])
+	}
+	compRes, _ := comp["result"].(map[string]any)
+	if ok, _ := compRes["success"].(bool); !ok {
+		t.Fatalf("expected guaranteed mission to succeed, got %+v", compRes)
+	}
+
+	// Case B: mid-range mission must match exact (realSum - MinPI) / (MaxPI - MinPI).
+	state2 := h.Store.LoadAwayState()
+	state2.Missions[1].BotsRequired = 3
+	state2.Missions[1].MinPI = realSum - 100
+	state2.Missions[1].MaxPI = realSum + 300
+	state2.Missions[1].SynergyClasses = []string{}
+	state2.Missions[1].Status = "INACTIVE"
+	if err := h.Store.SaveAwayState(state2); err != nil {
+		t.Fatalf("save away state: %v", err)
+	}
+	act2 := h.GD.ActivateAwayMission(h.Store, state2.Missions[1].ID, owned[:3], now)
+	if act2["error"] != nil {
+		t.Fatalf("activate mid-range failed: %v", act2["error"])
+	}
+	afterAct2 := h.Store.LoadAwayState()
+	const wantPct = 100.0 / 400.0
+	if diff := afterAct2.Missions[1].SuccessPct - wantPct; diff < -1e-9 || diff > 1e-9 {
+		t.Fatalf("expected exact SuccessPct=%v for realSum=%d on %d..%d, got %v",
+			wantPct, realSum, state2.Missions[1].MinPI, state2.Missions[1].MaxPI, afterAct2.Missions[1].SuccessPct)
+	}
+
+	// Museum mode maxed bots should also scale well above the old 300 floor.
+	hm, _ := newMasteryTestStage(t, "museum")
+	mState := hm.GD.EnsureAwayState(hm.Store, now, true)
+	if mState.Missions[0].MaxPI <= 1000*mState.Missions[0].BotsRequired {
+		t.Fatalf("expected museum MaxPI scaled to maxed bots (>%d), got min=%d max=%d (bots=%d)",
+			1000*mState.Missions[0].BotsRequired, mState.Missions[0].MinPI, mState.Missions[0].MaxPI, mState.Missions[0].BotsRequired)
+	}
+}

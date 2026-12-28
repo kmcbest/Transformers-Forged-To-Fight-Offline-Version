@@ -106,11 +106,13 @@ func heroEntryPI(h map[string]any) int {
 	if h == nil {
 		return 0
 	}
-	if v, ok := h["hr"].(int); ok {
-		return v
-	}
-	if v, ok := h["hr"].(float64); ok {
-		return int(v)
+	for _, key := range []string{"rating", "hr"} {
+		if v, ok := h[key].(int); ok && v > 0 {
+			return v
+		}
+		if v, ok := h[key].(float64); ok && v > 0 {
+			return int(v)
+		}
 	}
 	return 0
 }
