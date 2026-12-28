@@ -1125,10 +1125,10 @@ public class CyberLauncherView extends FrameLayout {
 
         // 4. 调试日志等级
         col.addView(makeSegmentSelector(ctx,
-                isZh ? "调试日志记录 (写入 Documents)" : "Debug Logging",
+                isZh ? "调试日志记录 (tftf/player.log)" : "Debug Logging (tftf/player.log)",
                 new String[]{
                         isZh ? "关闭 (零占用推荐)" : "Off",
-                        isZh ? "仅严重 (闪退记录)" : "Fatal Only",
+                        isZh ? "报错与诊断 (推荐)" : "Errors & Diag",
                         isZh ? "全部记录 (排查)" : "Full Verbose"
                 },
                 config.logLevel,

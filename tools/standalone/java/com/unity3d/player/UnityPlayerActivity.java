@@ -502,7 +502,7 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
                 if (base == null) return "未找到日志目录";
                 int count = 0;
                 long bytes = 0L;
-                for (String rel : new String[] { "tftf/server.log", "tftf/player.log" })
+                for (String rel : new String[] { "tftf/server.log", "tftf/player.log", "tftf/player.prev.log" })
                 {
                     File lf = new File(base, rel);
                     if (lf.exists())

@@ -39,21 +39,88 @@ public class TftfBootstrap : MonoBehaviour
 #endif
     }
 
-#if UNITY_IOS && !UNITY_EDITOR
-    // iOS keeps no player log a player can reach: write it next to the game data (visible in the Files app) for bug reports.
+#if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
+    // Write Unity runtime logs to tftf/player.log (and preserve previous session as player.prev.log)
+    // controlled by launcher_settings.json "log_level": 0=Off, 1=Errors/Warnings/Diag, 2=Full Verbose.
     static readonly object _logLock = new object();
-    static void StartLogFile(string path)
+    static bool _logStarted;
+
+    static int ReadLauncherLogLevel(string dir)
     {
+#if UNITY_IOS
+        int fallback = 2;
+#else
+        int fallback = 0;
+#endif
         try
         {
-            if (File.Exists(path) && new FileInfo(path).Length > (4 << 20)) File.Delete(path);
-            var w = new StreamWriter(path, false) { AutoFlush = true };
-            w.WriteLine("[TFTF] launcher " + TftfLauncher.LauncherVersion + " " + SystemInfo.deviceModel + " " + SystemInfo.operatingSystem + " " + SystemInfo.graphicsDeviceType);
+            string cfgPath = Path.Combine(dir, "launcher_settings.json");
+            if (!File.Exists(cfgPath)) return fallback;
+            string json = File.ReadAllText(cfgPath, System.Text.Encoding.UTF8);
+            var m = System.Text.RegularExpressions.Regex.Match(json, "\"log_level\"\\s*:\\s*(\\d+)");
+            int lvl;
+            if (m.Success && int.TryParse(m.Groups[1].Value, out lvl)) return lvl;
+        }
+        catch { }
+        return fallback;
+    }
+
+    static bool ShouldWriteDiagLog(string msg)
+    {
+        if (string.IsNullOrEmpty(msg)) return false;
+        return msg.StartsWith("[TFTF", System.StringComparison.Ordinal) ||
+               msg.StartsWith("[DIAG]", System.StringComparison.Ordinal) ||
+               msg.StartsWith("[EDC]", System.StringComparison.Ordinal) ||
+               msg.StartsWith("[ODRManager]", System.StringComparison.Ordinal) ||
+               msg.StartsWith("[SKILL", System.StringComparison.Ordinal) ||
+               msg.StartsWith("[KITBASH]", System.StringComparison.Ordinal);
+    }
+
+    static void StartLogFile(string path, int logLevel)
+    {
+        if (_logStarted || logLevel <= 0) return;
+        _logStarted = true;
+        try
+        {
+            string prevPath = Path.Combine(Path.GetDirectoryName(path), "player.prev.log");
+            if (File.Exists(path) && new FileInfo(path).Length > 0)
+            {
+                try
+                {
+                    if (File.Exists(prevPath)) File.Delete(prevPath);
+                    File.Move(path, prevPath);
+                }
+                catch { }
+            }
+            var w = new StreamWriter(path, false, System.Text.Encoding.UTF8) { AutoFlush = true };
+            long written = 0;
+            const long maxBytes = 8L << 20;
+            string header = string.Format(
+                "[TFTF] launcher={0} logLevel={1} device={2} os={3} cpu={4} ramMB={5} gpu={6} gpuVendor={7} gpuVer={8} gpuMemMB={9} gfxAPI={10} res={11}x{12}",
+                TftfLauncher.LauncherVersion, logLevel, SystemInfo.deviceModel, SystemInfo.operatingSystem,
+                SystemInfo.processorType, SystemInfo.systemMemorySize,
+                SystemInfo.graphicsDeviceName, SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceVersion,
+                SystemInfo.graphicsMemorySize, SystemInfo.graphicsDeviceType, Screen.width, Screen.height);
+            w.WriteLine(header);
+            written += header.Length + 2;
             Application.logMessageReceivedThreaded += (msg, stack, type) =>
             {
+                bool isErr = type == LogType.Exception || type == LogType.Error || type == LogType.Assert;
+                if (logLevel == 1 && !isErr && type != LogType.Warning && !ShouldWriteDiagLog(msg)) return;
                 lock (_logLock)
                 {
-                    try { w.WriteLine(System.DateTime.Now.ToString("HH:mm:ss.fff") + " " + type + " " + msg); if (type == LogType.Exception || type == LogType.Error) w.WriteLine(stack); }
+                    if (written >= maxBytes) return;
+                    try
+                    {
+                        string line = System.DateTime.Now.ToString("HH:mm:ss.fff") + " " + type + " " + msg;
+                        w.WriteLine(line);
+                        written += line.Length + 2;
+                        if (isErr && !string.IsNullOrEmpty(stack))
+                        {
+                            w.WriteLine(stack);
+                            written += stack.Length + 2;
+                        }
+                    }
                     catch { }
                 }
             };
@@ -69,8 +136,9 @@ public class TftfBootstrap : MonoBehaviour
 #endif
         string dir = Path.Combine(Application.persistentDataPath, "tftf");
         Directory.CreateDirectory(dir);
-#if UNITY_IOS && !UNITY_EDITOR
-        StartLogFile(Path.Combine(dir, "player.log"));
+#if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
+        int logLevel = ReadLauncherLogLevel(dir);
+        if (logLevel > 0) StartLogFile(Path.Combine(dir, "player.log"), logLevel);
 #endif
         if (!TftfInstaller.IsInstalled(dir))
         {
