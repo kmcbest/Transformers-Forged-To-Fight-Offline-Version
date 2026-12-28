@@ -109,6 +109,7 @@ func (e *Engine) loadQuestData(serverDir, dataDir string) {
 			if e.IsMuseum {
 				normalizeMuseumBoard(&cs.Board)
 			}
+			applyBoardAIPersonalities(&cs.Board)
 			sanitizeBoardArenas(&cs.Board, qid)
 			e.CompiledStories[qid] = cs
 		}
@@ -358,7 +359,7 @@ func (e *Engine) buildMuseumArrivalStory(enemies []string, baseMeta *StoryMeta) 
 						"flvl":             0,
 						"aiType":           0,
 						"aiString":         "default",
-						"aiPer":            "default",
+						"aiPer":            BotAIPersonality(eKey),
 						"mapOverride":      SanitizeArenaMap("", 111+x*13+y*7),
 						"todIndex":         0,
 					},

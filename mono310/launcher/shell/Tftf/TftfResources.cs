@@ -304,7 +304,8 @@ public static class TftfResources
         {
             if (m == null) continue;
             int id = m.GetInstanceID();
-            if (!_fixedMaterialIds.Add(id)) continue;
+            if (_fixedMaterialIds.Contains(id)) continue;
+            int matUnresolved = 0;
             // A dynamic font's material that ended up on a colour shader draws its alpha-only font texture as black
             // glyphs (an Alpha8 texture samples as rgb 0 in Unity 2020): give it the text shader, which takes the colour from the tint.
             var ft = m.HasProperty("_MainTex") ? m.mainTexture as Texture2D : null;     // mainTexture logs an error on a material without _MainTex
@@ -336,8 +337,13 @@ public static class TftfResources
             {
                 if (!kw.StartsWith(ShaderKeywordPrefix, StringComparison.Ordinal)) continue;
                 var shader = ShaderFallback.Find(kw.Substring(ShaderKeywordPrefix.Length));
-                m.DisableKeyword(kw);
-                if (shader != null) { m.shader = shader; fixedCount++; } else missing++;
+                if (shader != null) { m.DisableKeyword(kw); m.shader = shader; fixedCount++; }
+                else { missing++; matUnresolved++; }
+            }
+            if (matUnresolved == 0 && m.shader != null && m.shader.isSupported &&
+                !string.IsNullOrEmpty(m.shader.name) && m.shader.name != "Hidden/InternalErrorShader")
+            {
+                _fixedMaterialIds.Add(id);
             }
         }
         if (fixedCount + missing > 0) Debug.Log("[TFTF] material shaders fixed=" + fixedCount + " unresolved=" + missing);

@@ -182,7 +182,7 @@ func (e *Engine) BuildQuestEnemyFor(mapOverride string, todIndex int, key string
 		"flvl":             0,
 		"aiType":           0,
 		"aiString":         ai,
-		"aiPer":            "Ranged",
+		"aiPer":            BotAIPersonality(key),
 		"mapOverride":      selectedMap,
 		"todIndex":         selectedTod,
 	}

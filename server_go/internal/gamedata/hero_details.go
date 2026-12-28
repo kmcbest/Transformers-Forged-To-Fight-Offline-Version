@@ -171,6 +171,7 @@ func (e *Engine) BuildBaseHeroDetailsScaled(reqHeroes []any, isChallenge bool) [
 			}
 		}
 
+		cc, cr, cdBonus := e.CritStats(bid)
 		rp := CalcRatingParts(stats.HP, stats.Atk, sigLvl)
 		art := ArtBase(bid)
 		mdl := ModelID(bid)
@@ -179,27 +180,31 @@ func (e *Engine) BuildBaseHeroDetailsScaled(reqHeroes []any, isChallenge bool) [
 			sigMods = []any{"my_test_mod"}
 		}
 		detail := map[string]any{
-			"bid":                bid,
-			"rank":               rank,
-			"level":              level,
-			"sig_lvl":            sigLvl,
-			"i":                  art,
-			"img":                art,
-			"m":                  mdl,
-			"mdl":                mdl,
-			"rating":             rp.Rating,
-			"rating_hp":          rp.RHp,
-			"max_hp":             stats.HP,
-			"rating_attack":      rp.RAtk,
-			"attack":             stats.Atk,
-			"rating_hp_base":     rp.BaseHp,
-			"rating_attack_base": rp.BaseAtk,
-			"health":             stats.HP,
-			"armor":              0,
-			"crit_rate":          0,
-			"crit_dmg":           0,
-			"block_prof":         0,
-			"perfect_block":      0,
+			"bid":                  bid,
+			"rank":                 rank,
+			"level":                level,
+			"sig_lvl":              sigLvl,
+			"i":                    art,
+			"img":                  art,
+			"m":                    mdl,
+			"mdl":                  mdl,
+			"rating":               rp.Rating,
+			"rating_hp":            rp.RHp,
+			"max_hp":               stats.HP,
+			"rating_attack":        rp.RAtk,
+			"attack":               stats.Atk,
+			"rating_hp_base":       rp.BaseHp,
+			"rating_attack_base":   rp.BaseAtk,
+			"health":               stats.HP,
+			"armor":                0.0,
+			"crit_chance":          cc,
+			"crit_rate":            cr,
+			"crit_damage":          cdBonus,
+			"crit_dmg":             cdBonus,
+			"block_proficiency":    0.5,
+			"block_prof":           0.5,
+			"perfect_block_chance": 0.0,
+			"perfect_block":        0.0,
 			"sig_ability":        sigLvl,
 			"max_sig":            99,
 			"res_crit_rate":      0.0,

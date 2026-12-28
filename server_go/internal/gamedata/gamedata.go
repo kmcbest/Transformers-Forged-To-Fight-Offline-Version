@@ -26,6 +26,14 @@ type Stats struct {
 	Atk int
 }
 
+type BotCombatStats struct {
+	CC float64 `json:"cc"`
+	CD float64 `json:"cd"`
+}
+
+// CritRatingConstantA matches 3.1.0 TuningGameplay.Instance.CritRatingConstant_A (default 111f).
+const CritRatingConstantA = 111.0
+
 type RatingParts struct {
 	Rating  int
 	RHp     int
@@ -93,6 +101,7 @@ type Engine struct {
 	RosterList  []RosterEntry
 	RosterMap   map[string]RosterEntry
 	ExactStats  map[string]Stats
+	CombatStats map[string]BotCombatStats
 	Curves      UpgradeCurves
 	UIProfiles  map[string]UIProfile
 	Modules     []ModuleCatalogItem
@@ -131,9 +140,10 @@ func Load(workDir, edition string) *Engine {
 		Edition:    edition,
 		IsMuseum:   isMuseum,
 		DiagMana:   parseDiagManaStart(),
-		RosterMap:  make(map[string]RosterEntry),
-		ExactStats: exactBotStatsTable(),
-		UIProfiles: make(map[string]UIProfile),
+		RosterMap:   make(map[string]RosterEntry),
+		ExactStats:  exactBotStatsTable(),
+		CombatStats: make(map[string]BotCombatStats),
+		UIProfiles:  make(map[string]UIProfile),
 	}
 
 	serverDir := filepath.Join(workDir, "Server")
@@ -145,6 +155,13 @@ func Load(workDir, edition string) *Engine {
 	var allowedBots map[string]json.RawMessage
 	if err := readJSONFile(filepath.Join(dataDir, "bot_stats.json"), &allowedBots); err != nil {
 		allowedBots = nil
+	} else {
+		for bid, raw := range allowedBots {
+			var cs BotCombatStats
+			if json.Unmarshal(raw, &cs) == nil && (cs.CC > 0 || cs.CD > 0) {
+				e.CombatStats[bid] = cs
+			}
+		}
 	}
 
 	rawRoster := buildRoster(isMuseum)
@@ -567,8 +584,54 @@ func (e *Engine) BotAbilities(bid string) []string {
 	}
 }
 
+// CritStats returns the 3.1.0 PlayerAttributes crit values for a bot:
+//   - critChance: base crit chance in [0, 1] (e.g. 0.16, 0.24, 0.08)
+//   - critRate:   critChance * CritRatingConstantA (111f), consumed by TFBCGAttributeData ("crit_rate"/"cr")
+//   - critDamageBonus: max(0, cd - 1.0), because 3.1.0 PlayerAttributes.GetCritDamageMultiplier
+//     computes 1f + max(0, CritDamage - oppCritDamageResist) (so 0.50 -> 1.50x total crit damage).
+func (e *Engine) CritStats(bid string) (critChance, critRate, critDamageBonus float64) {
+	canonical := BaseBID(bid)
+	cc := 0.0
+	cd := 0.0
+	if cs, ok := e.CombatStats[canonical]; ok {
+		cc = cs.CC
+		cd = cs.CD
+	}
+	if cc <= 0 || cd <= 0 {
+		klass := e.LookupRoster(canonical).Klass
+		switch klass {
+		case "scou":
+			if cc <= 0 {
+				cc = 0.24
+			}
+			if cd <= 0 {
+				cd = 1.50
+			}
+		case "braw":
+			if cc <= 0 {
+				cc = 0.08
+			}
+			if cd <= 0 {
+				cd = 1.30
+			}
+		default:
+			if cc <= 0 {
+				cc = 0.16
+			}
+			if cd <= 0 {
+				cd = 1.50
+			}
+		}
+	}
+	critChance = math.Round(cc*10000) / 10000
+	critRate = math.Round(cc*CritRatingConstantA*100) / 100
+	critDamageBonus = math.Max(0.0, math.Round((cd-1.0)*10000)/10000)
+	return critChance, critRate, critDamageBonus
+}
+
 func (e *Engine) buildHeroEntryFullXP(bid string, star, rank, level, xp, xpNext, sigLvl, flvl, mfl int) map[string]any {
 	stats := e.StatAt(bid, star, rank, level, flvl)
+	cc, cr, cdBonus := e.CritStats(bid)
 	rp := CalcRatingParts(stats.HP, stats.Atk, sigLvl)
 	reqXP := 0
 	if xpNext > 0 {
@@ -579,38 +642,44 @@ func (e *Engine) buildHeroEntryFullXP(bid string, star, rank, level, xp, xpNext,
 		reqFxp = 100
 	}
 	return map[string]any{
-		"entity_type":        "bot",
-		"bid":                bid,
-		"rank":               rank,
-		"level":              level,
-		"sig_lvl":            sigLvl,
-		"required_xp":        reqXP,
-		"max_xp":             xpNext,
-		"stamina":            100,
-		"stamina_ts":         0,
-		"stamina_full_ts":    0,
-		"stt":                "",
-		"max_hp":             stats.HP,
-		"attack":             stats.Atk,
-		"rating":             rp.Rating,
-		"rating_attack":      rp.RAtk,
-		"rating_hp":          rp.RHp,
-		"rating_attack_base": rp.BaseAtk,
-		"rating_hp_base":     rp.BaseHp,
-		"special_attacks":    3,
-		"stat_mods":          e.BotAbilities(bid),
-		"sig_mods":           []string{},
-		"buff_mods":          []string{},
-		"pvpb":               map[string]any{},
-		"exc":                map[string]any{},
-		"mana_gain":          1.0,
-		"mana_start":         e.DiagMana,
-		"cpw":                1.0,
-		"class_power":        1.0,
-		"flvl":               flvl,
-		"req_fxp":            reqFxp,
-		"max_fxp":            100,
-		"mfl":                mfl,
+		"entity_type":          "bot",
+		"bid":                  bid,
+		"rank":                 rank,
+		"level":                level,
+		"sig_lvl":              sigLvl,
+		"required_xp":          reqXP,
+		"max_xp":               xpNext,
+		"stamina":              100,
+		"stamina_ts":           0,
+		"stamina_full_ts":      0,
+		"stt":                  "",
+		"max_hp":               stats.HP,
+		"attack":               stats.Atk,
+		"armor":                0.0,
+		"crit_chance":          cc,
+		"crit_rate":            cr,
+		"crit_damage":          cdBonus,
+		"block_proficiency":    0.5,
+		"perfect_block_chance": 0.0,
+		"rating":               rp.Rating,
+		"rating_attack":        rp.RAtk,
+		"rating_hp":            rp.RHp,
+		"rating_attack_base":   rp.BaseAtk,
+		"rating_hp_base":       rp.BaseHp,
+		"special_attacks":      3,
+		"stat_mods":            e.BotAbilities(bid),
+		"sig_mods":             []string{},
+		"buff_mods":            []string{},
+		"pvpb":                 map[string]any{},
+		"exc":                  map[string]any{},
+		"mana_gain":            1.0,
+		"mana_start":           e.DiagMana,
+		"cpw":                  1.0,
+		"class_power":          1.0,
+		"flvl":                 flvl,
+		"req_fxp":              reqFxp,
+		"max_fxp":              100,
+		"mfl":                  mfl,
 	}
 }
 
