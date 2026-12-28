@@ -1542,12 +1542,15 @@ public sealed class UnitySkillBridge : ISkillBridge
     public bool BotHasRangedHeavy(string botId)
     {
         if (string.IsNullOrEmpty(botId)) return false;
-        string b = botId.ToLowerInvariant();
-        return b.IndexOf("ironhide_cin") >= 0 || b.IndexOf("hound") >= 0 || b.IndexOf("mixmaster") >= 0 ||
-               b.IndexOf("shockwave") >= 0 || b.IndexOf("megatron_cin") >= 0 || b.IndexOf("galvatron") >= 0 ||
-               b.IndexOf("blaster") >= 0 || b.IndexOf("soundwave") >= 0 || b.IndexOf("soundblaster") >= 0 ||
-               b.IndexOf("waspinator") >= 0 || b.IndexOf("jetfire") >= 0 || b.IndexOf("ramjet") >= 0 ||
-               b.IndexOf("starsaber") >= 0;
+        for (int i = 0; i < 2; i++)
+        {
+            if (string.Equals(GetBotId(i), botId, StringComparison.OrdinalIgnoreCase))
+            {
+                var pc = GetFighter(i);
+                if (pc != null) return GameplayUtils.HasRangedHeavy(pc);
+            }
+        }
+        return false;
     }
 
     public void Overlay(string message) { Debug.Log("[TFTFSKILL_HUD] " + message); }
