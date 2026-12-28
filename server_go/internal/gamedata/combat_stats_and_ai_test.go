@@ -125,8 +125,7 @@ func TestBotAIPersonalityFullCoverageAndBoards(t *testing.T) {
 		t.Fatalf("BuildQuestEnemyFor hound aiPer=%v, want %q", houndEnemy["aiPer"], AIPersonalityRanged)
 	}
 
-	// Verify story boards loaded via LoadQuests replace hardcoded "Ranged" on melee bots
-	eng.LoadQuests()
+	// Verify story boards loaded via Load() replace hardcoded "Ranged" on melee bots
 	checkedMotormaster := false
 	for _, cs := range eng.CompiledStories {
 		for _, col := range cs.Board.Grid {

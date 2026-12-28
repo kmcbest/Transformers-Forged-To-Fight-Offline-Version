@@ -223,7 +223,7 @@ func parseDiagManaStart() int {
 }
 
 func BaseBID(bid string) string {
-	if len(bid) > 3 && (strings.HasSuffix(bid, "_1s") || strings.HasSuffix(bid, "_2s") || strings.HasSuffix(bid, "_3s") || strings.HasSuffix(bid, "_4s")) {
+	if len(bid) > 3 && (strings.HasSuffix(bid, "_1s") || strings.HasSuffix(bid, "_2s") || strings.HasSuffix(bid, "_3s") || strings.HasSuffix(bid, "_4s") || strings.HasSuffix(bid, "_5s")) {
 		return bid[:len(bid)-3]
 	}
 	return bid

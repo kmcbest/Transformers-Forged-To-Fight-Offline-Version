@@ -49,6 +49,11 @@ public sealed class TftfWhackAMoleFx : MonoBehaviour
     private static Transform FindVisualRoot(PlayerController pc)
     {
         if (pc == null) return null;
+        if (pc.Reference != null && pc.Reference != pc.transform)
+            return pc.Reference;
+        Transform refChild = pc.transform.Find("Reference");
+        if (refChild != null && refChild != pc.transform)
+            return refChild;
         Animator anim = pc.GetComponentInChildren<Animator>();
         if (anim != null && anim.transform != pc.transform)
             return anim.transform;
@@ -107,6 +112,7 @@ public sealed class TftfWhackAMoleFx : MonoBehaviour
             s.RestRot = vr.localRotation;
             s.RestScale = vr.localScale;
             s.HasRest = true;
+            Debug.Log("[WHACK_A_MOLE] bind slot=" + targetIndex + " target=" + target.name + " vr=" + vr.name + " restPos=" + s.RestPos + " restScale=" + s.RestScale);
         }
         else if (s.Phase == Phase.Idle)
         {
@@ -119,13 +125,13 @@ public sealed class TftfWhackAMoleFx : MonoBehaviour
 
         if (isBlocked)
         {
-            // Blocked hit: tiny comical bonk & immediate bounce back
+            // Blocked hit: comical bonk & immediate bounce back
             s.ComboDepth = 0;
-            s.SinkDepth = 0.22f;
-            s.PitchDeg = 18f;
-            s.SquashY = 0.80f;
+            s.SinkDepth = 0.90f;
+            s.PitchDeg = 6f;
+            s.SquashY = 0.90f;
             s.SmashDur = 0.06f;
-            s.HoldDur = 0.06f;
+            s.HoldDur = 0.10f;
             s.PopDur = 0.22f;
         }
         else
@@ -133,24 +139,24 @@ public sealed class TftfWhackAMoleFx : MonoBehaviour
             if (s.Phase != Phase.Idle) s.ComboDepth = Mathf.Min(s.ComboDepth + 1, 5);
             else s.ComboDepth = 0;
 
-            float extra = 0.14f * s.ComboDepth;
+            float extra = 0.45f * s.ComboDepth;
             if (isHeavy || isSpecial)
             {
-                s.SinkDepth = 1.25f + extra * 0.5f;
-                s.PitchDeg = 88f;
-                s.SquashY = 0.45f;
+                s.SinkDepth = 3.80f + extra * 0.75f;
+                s.PitchDeg = 14f;
+                s.SquashY = 0.68f;
                 s.SmashDur = 0.07f;
-                s.HoldDur = 0.55f;
-                s.PopDur = 0.36f;
+                s.HoldDur = 0.65f;
+                s.PopDur = 0.42f;
             }
             else
             {
-                s.SinkDepth = 0.72f + extra;
-                s.PitchDeg = 80f;
-                s.SquashY = 0.62f;
-                s.SmashDur = 0.065f;
-                s.HoldDur = 0.36f;
-                s.PopDur = 0.30f;
+                s.SinkDepth = 2.60f + extra;
+                s.PitchDeg = 10f;
+                s.SquashY = 0.78f;
+                s.SmashDur = 0.06f;
+                s.HoldDur = 0.45f;
+                s.PopDur = 0.36f;
             }
         }
 
@@ -230,11 +236,14 @@ public sealed class TftfWhackAMoleFx : MonoBehaviour
                 }
             }
 
-            s.VisualRoot.localPosition = s.RestPos + new Vector3(0f, -sink, 0f);
+            s.VisualRoot.localPosition = s.RestPos;
+            Vector3 wp = s.VisualRoot.position;
+            wp.y -= sink;
+            s.VisualRoot.position = wp;
             s.VisualRoot.localRotation = s.RestRot * Quaternion.Euler(pitch, 0f, 0f);
             s.VisualRoot.localScale = new Vector3(
                 s.RestScale.x * scaleXZ,
-                s.RestScale.y * Mathf.Max(0.25f, scaleY),
+                s.RestScale.y * Mathf.Max(0.35f, scaleY),
                 s.RestScale.z * scaleXZ);
         }
     }

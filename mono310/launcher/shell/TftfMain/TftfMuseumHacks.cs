@@ -78,7 +78,8 @@ public static class TftfMuseumHacks
                 " karmaHpMult=" + _challengeHpMultiplier.ToString("0.0", CultureInfo.InvariantCulture) +
                 " pMana=" + _playerManaGain.ToString("0.00", CultureInfo.InvariantCulture) +
                 " eMana=" + _enemyManaGain.ToString("0.00", CultureInfo.InvariantCulture) +
-                " inv=" + _playerInvincible);
+                " inv=" + _playerInvincible +
+                " whack=" + _enableWhackAMole);
         }
         catch (Exception ex)
         {

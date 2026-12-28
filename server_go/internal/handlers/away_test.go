@@ -168,6 +168,51 @@ func TestAwayMissionFullLifecycle(t *testing.T) {
 	if len(h.GD.AwayActiveTeams(h.Store, time.Now().Unix())) != 0 {
 		t.Fatalf("expected heroes unlocked after completion")
 	}
+
+	// Idempotent replay: a duplicate /objectives/complete click must still return success=true without double-granting gold.
+	goldAfterFirst := h.Store.PlayerGold(false)
+	compDoc2 := doJSONReq(t, h.HandleObjectivesComplete, http.MethodPost, "/objectives/complete", map[string]any{
+		"id":   m0.ID,
+		"type": "away",
+	})
+	if compDoc2["error"] != nil {
+		t.Fatalf("idempotent complete returned error: %v", compDoc2["error"])
+	}
+	compRes2, _ := compDoc2["result"].(map[string]any)
+	if ok, _ := compRes2["success"].(bool); !ok {
+		t.Fatalf("idempotent complete expected success=true, got %+v", compRes2)
+	}
+	if h.Store.PlayerGold(false) != goldAfterFirst {
+		t.Fatalf("idempotent complete must not double-grant gold: before=%d after=%d", goldAfterFirst, h.Store.PlayerGold(false))
+	}
+
+	// Verify synergyClasses uses valid 4-letter CharacterMetaData.Class enum names (braw/demo/scou/tact/tech/warr).
+	validClasses := map[string]bool{"braw": true, "demo": true, "scou": true, "tact": true, "tech": true, "warr": true}
+	objPayload := h.GD.AwayObjectivesPayload(h.Store, time.Now().Unix())
+	sets, _ := objPayload["sets"].([]any)
+	if len(sets) > 0 {
+		s0, _ := sets[0].(map[string]any)
+		objs, _ := s0["objectives"].([]map[string]any)
+		for _, o := range objs {
+			if syn, ok := o["synergyClasses"].([]string); ok {
+				for _, c := range syn {
+					if !validClasses[c] {
+						t.Fatalf("invalid synergyClasses enum %q (must be 4-letter CharacterMetaData.Class)", c)
+					}
+				}
+			}
+			for _, field := range []string{"baseRewards", "successRewards", "awardedRewards"} {
+				if list, ok := o[field].([]map[string]any); ok {
+					for _, rd := range list {
+						if rd["t"] == "itm" {
+							t.Fatalf("away mission %s uses invalid redeemer type 'itm' (must be 'inv'): %+v", field, rd)
+						}
+					}
+				}
+			}
+		}
+	}
+
 	if lvl := gamedata.AwayBuildingLevel(5000); lvl != 3 {
 		t.Fatalf("expected museum AwayBuildingLevel(5000)=3 (max valid z_bldg_away_team_03 prefab), got %d", lvl)
 	}

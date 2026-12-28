@@ -275,15 +275,22 @@
     "donors": [
       "megatron_cin_rotf",
       "optimusprime_gs_v",
+      "optimusprime_cin_tf",
       "grimlock_gs_mp08",
-      "sharkticon_gs_scout",
+      "bumblebee_gs_kabam",
       "tantrum_gs_kabam",
-      "drift_cin_aoe"
+      "drift_cin_aoe",
+      "windblade_gs",
+      "arcee_gs_deluxe2014"
     ],
     "victory_stage_donor": "megatron_cin_rotf",
     "prop_clones": [
       {
         "target_prop": "gun",
+        "disable": true
+      },
+      {
+        "target_prop": "nunchuck",
         "disable": true
       },
       {
@@ -315,11 +322,36 @@
         "gen_event": "gen_attack_heavy",
         "donor": "drift_cin_aoe",
         "donor_event": "gen_attack_heavy"
+      },
+      {
+        "gen_event": "gen_special_1",
+        "donor": "windblade_gs",
+        "donor_event": "gen_special_1"
+      },
+      {
+        "gen_event": "gen_special_1_hit",
+        "donor": "windblade_gs",
+        "donor_event": "gen_special_1_hit"
+      },
+      {
+        "gen_event": "gen_special_2",
+        "donor": "arcee_gs_deluxe2014",
+        "donor_event": "gen_special_2"
+      },
+      {
+        "gen_event": "gen_special_2_hit",
+        "donor": "arcee_gs_deluxe2014",
+        "donor_event": "gen_special_2_hit"
+      },
+      {
+        "gen_event": "gen_special_3",
+        "donor": "optimusprime_cin_tf",
+        "donor_event": "gen_special_3"
       }
     ],
     "move_swaps": [
       {
-        "donor": "sharkticon_gs_scout",
+        "donor": "bumblebee_gs_kabam",
         "target_anim_match": "char_idle",
         "donor_anim_match": "char_idle"
       },
@@ -327,6 +359,11 @@
         "donor": "tantrum_gs_kabam",
         "target_anim_match": "char_block",
         "donor_anim_match": "char_block"
+      },
+      {
+        "donor": "megatron_cin_rotf",
+        "target_anim_match": "char_victory",
+        "donor_anim_match": "char_victory"
       },
       {
         "target_move": "move_attackRanged_handGun_right_01",

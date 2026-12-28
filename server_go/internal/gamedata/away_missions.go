@@ -20,12 +20,31 @@ type awayClassSpec struct {
 }
 
 var awayClassSpecs = []awayClassSpec{
-	{ClientClass: "Brawler", SparkWord: "brawler", ZhName: "斗士"},
-	{ClientClass: "Demolitions", SparkWord: "demolition", ZhName: "爆破"},
-	{ClientClass: "Scout", SparkWord: "scout", ZhName: "侦查"},
-	{ClientClass: "Tactician", SparkWord: "tactician", ZhName: "战术"},
-	{ClientClass: "Tech", SparkWord: "tech", ZhName: "科技"},
-	{ClientClass: "Warrior", SparkWord: "warrior", ZhName: "战士"},
+	{ClientClass: "braw", SparkWord: "brawler", ZhName: "斗士"},
+	{ClientClass: "demo", SparkWord: "demolition", ZhName: "爆破"},
+	{ClientClass: "scou", SparkWord: "scout", ZhName: "侦查"},
+	{ClientClass: "tact", SparkWord: "tactician", ZhName: "战术"},
+	{ClientClass: "tech", SparkWord: "tech", ZhName: "科技"},
+	{ClientClass: "warr", SparkWord: "warrior", ZhName: "战士"},
+}
+
+func normalizeAwayClassCode(s string) string {
+	switch strings.ToLower(strings.TrimSpace(s)) {
+	case "braw", "brawler":
+		return "braw"
+	case "demo", "demolitions", "demolition":
+		return "demo"
+	case "scou", "scout":
+		return "scou"
+	case "tact", "tactician":
+		return "tact"
+	case "tech":
+		return "tech"
+	case "warr", "warrior":
+		return "warr"
+	default:
+		return ""
+	}
 }
 
 // AwayBuildingLevel returns the Away Team building visual tier (1..3) for a given XP.
@@ -188,7 +207,7 @@ func (e *Engine) generateAwayMission(seq int, rarity string, avgTopPI int, rng *
 			name = "3星战力强化"
 			sr = []store.AwayRedeemer{
 				{T: "gf", N: "crystal_3star_bot", Q: 450},
-				{T: "itm", N: "generic_sig_3s", Q: 1},
+				{T: "inv", N: "generic_sig_3s", Q: 1},
 				{T: "res", N: "generic_bot_chip", Q: 400},
 			}
 		default:
@@ -222,8 +241,8 @@ func (e *Engine) generateAwayMission(seq int, rarity string, avgTopPI int, rng *
 		case 1:
 			name = "3星觉醒行动"
 			sr = []store.AwayRedeemer{
-				{T: "itm", N: "generic_awaken_3s", Q: 1},
-				{T: "itm", N: "generic_sig_3s", Q: 2},
+				{T: "inv", N: "generic_awaken_3s", Q: 1},
+				{T: "inv", N: "generic_sig_3s", Q: 2},
 				{T: "gf", N: "crystal_3star_bot", Q: 600},
 				{T: "res", N: "generic_bot_chip", Q: 600},
 			}
@@ -231,7 +250,7 @@ func (e *Engine) generateAwayMission(seq int, rarity string, avgTopPI int, rng *
 			name = "4星核心奇袭"
 			sr = []store.AwayRedeemer{
 				{T: "gf", N: "crystal_4star_bot", Q: 350},
-				{T: "itm", N: "generic_sig_4s", Q: 1},
+				{T: "inv", N: "generic_sig_4s", Q: 1},
 				{T: "hevl", N: "spark_alpha_t2", Q: 1},
 				{T: "res", N: "generic_bot_chip", Q: 600},
 			}
@@ -260,8 +279,8 @@ func (e *Engine) generateAwayMission(seq int, rarity string, avgTopPI int, rng *
 		case 1:
 			name = "4星觉醒特派"
 			sr = []store.AwayRedeemer{
-				{T: "itm", N: "generic_awaken_4s", Q: 1},
-				{T: "itm", N: "generic_sig_4s", Q: 2},
+				{T: "inv", N: "generic_awaken_4s", Q: 1},
+				{T: "inv", N: "generic_sig_4s", Q: 2},
 				{T: "gf", N: "crystal_5star_bot", Q: 150},
 			}
 		default:
@@ -392,7 +411,11 @@ func (e *Engine) EnsureAwayState(st *store.Store, now int64, forceRefresh bool) 
 func awayRedeemerList(in []store.AwayRedeemer) []map[string]any {
 	out := make([]map[string]any, 0, len(in))
 	for _, r := range in {
-		m := map[string]any{"t": r.T, "q": r.Q}
+		rt := r.T
+		if rt == "itm" {
+			rt = "inv"
+		}
+		m := map[string]any{"t": rt, "q": r.Q}
 		if r.N != "" {
 			m["n"] = r.N
 		}
@@ -402,9 +425,11 @@ func awayRedeemerList(in []store.AwayRedeemer) []map[string]any {
 }
 
 func awayMissionToWire(m store.AwayMissionRecord) map[string]any {
-	syn := m.SynergyClasses
-	if syn == nil {
-		syn = []string{}
+	syn := make([]string, 0, len(m.SynergyClasses))
+	for _, raw := range m.SynergyClasses {
+		if code := normalizeAwayClassCode(raw); code != "" {
+			syn = append(syn, code)
+		}
 	}
 	botsReq := m.BotsRequired
 	if botsReq < 1 {
@@ -488,7 +513,9 @@ func (e *Engine) AwayActiveTeams(st *store.Store, now int64) []map[string]any {
 func (e *Engine) calcAwayTeamPI(st *store.Store, heroIDs []string, synClasses []string) int {
 	synSet := make(map[string]bool, len(synClasses))
 	for _, c := range synClasses {
-		synSet[strings.ToLower(c)] = true
+		if code := normalizeAwayClassCode(c); code != "" {
+			synSet[code] = true
+		}
 	}
 	allProg := st.LoadAllHeroProgress()
 	total := 0
@@ -498,23 +525,8 @@ func (e *Engine) calcAwayTeamPI(st *store.Store, heroIDs []string, synClasses []
 		if pi <= 0 {
 			pi = 200
 		}
-		clsCode := strings.ToLower(e.LookupRoster(bid).Klass)
-		clsName := ""
-		switch clsCode {
-		case "braw", "brawler":
-			clsName = "brawler"
-		case "demo", "demolitions":
-			clsName = "demolitions"
-		case "scou", "scout":
-			clsName = "scout"
-		case "tact", "tactician":
-			clsName = "tactician"
-		case "tech":
-			clsName = "tech"
-		case "warr", "warrior":
-			clsName = "warrior"
-		}
-		if clsName != "" && synSet[clsName] {
+		clsCode := normalizeAwayClassCode(e.LookupRoster(bid).Klass)
+		if clsCode != "" && synSet[clsCode] {
 			pi += int(float64(pi) * 0.25)
 		}
 		total += pi
@@ -663,6 +675,16 @@ func (e *Engine) CompleteAwayMission(st *store.Store, missionID string, now int6
 		return map[string]any{"error": "invalid_mission", "result": nil}
 	}
 	m := &cur.Missions[idx]
+	if m.Status == "SUCCESS" || m.Status == "FAILED" {
+		// Idempotent replay: return settled result without double-granting rewards so double-taps never flash "FAILED".
+		return map[string]any{
+			"error": nil,
+			"result": map[string]any{
+				"success": m.Status == "SUCCESS",
+				"rewards": awayRedeemerList(m.AwardedRewards),
+			},
+		}
+	}
 	if m.Status != "ACTIVE" {
 		return map[string]any{"error": "mission_not_active", "result": nil}
 	}
@@ -708,7 +730,7 @@ func (e *Engine) CompleteAwayMission(st *store.Store, missionID string, now int6
 			if r.N != "" && r.Q > 0 {
 				fragGain[r.N] += r.Q
 			}
-		case "itm":
+		case "inv", "itm":
 			if r.N != "" && r.Q > 0 {
 				invGain[r.N] += r.Q
 			}

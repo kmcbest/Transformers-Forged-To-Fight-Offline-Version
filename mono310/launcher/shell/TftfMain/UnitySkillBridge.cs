@@ -1042,8 +1042,22 @@ public sealed class UnitySkillBridge : ISkillBridge
         if (_registeredFighters.Contains(iid)) return;
         if (BCGManager.Instance == null || BCGManager.Instance.StatModifierData == null) return;
         _registeredFighters.Add(iid);
-        int idx = GetFighterIndex(pc);
-        string bid = (idx >= 0) ? Instance.GetBotId(idx) : "";
+        string bid = "";
+        if (pc.CharacterData != null && !string.IsNullOrEmpty(pc.CharacterData.Character))
+            bid = pc.CharacterData.Character;
+        if (string.IsNullOrEmpty(bid))
+        {
+            int idx = GetFighterIndex(pc);
+            if (idx >= 0) bid = Instance.GetBotId(idx);
+        }
+        if (string.IsNullOrEmpty(bid) && pc.Id >= 0 && pc.Id <= 1 &&
+            BattleArbiter.Instance != null && BattleArbiter.Instance.FightData != null &&
+            BattleArbiter.Instance.FightData.Fighters != null &&
+            pc.Id < BattleArbiter.Instance.FightData.Fighters.Length &&
+            BattleArbiter.Instance.FightData.Fighters[pc.Id].Blueprint != null)
+        {
+            bid = BattleArbiter.Instance.FightData.Fighters[pc.Id].Blueprint.Character ?? "";
+        }
         if (string.IsNullOrEmpty(bid) && pc.gameObject != null)
             bid = pc.gameObject.name.Replace("(Clone)", "").Trim();
         if (string.IsNullOrEmpty(bid)) return;
