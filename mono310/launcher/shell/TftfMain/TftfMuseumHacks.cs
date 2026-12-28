@@ -15,6 +15,7 @@ public static class TftfMuseumHacks
     private static bool _freezeEnemyAi;
     private static bool _enableSwipeSpecials = true;
     private static bool _playerInvincible;
+    private static bool _enableWhackAMole;
     private static float _challengeHpMultiplier = 10.0f;
     private static float _playerManaGain = 1.0f;
     private static float _enemyManaGain = 0.5f;
@@ -47,6 +48,7 @@ public static class TftfMuseumHacks
                     _freezeEnemyAi = false;
                     _enableSwipeSpecials = true;
                     _playerInvincible = false;
+                    _enableWhackAMole = false;
                     _challengeHpMultiplier = 10.0f;
                     _loaded = true;
                 }
@@ -62,6 +64,7 @@ public static class TftfMuseumHacks
             _freezeEnemyAi = ReadBool(json, "freeze_enemy_ai", false);
             _enableSwipeSpecials = ReadBool(json, "enable_swipe_specials", true);
             _playerInvincible = ReadBool(json, "player_invincible", false);
+            _enableWhackAMole = ReadBool(json, "enable_whack_a_mole", false);
             _challengeHpMultiplier = ReadFloat(json, "challenge_hp_multiplier", 10.0f);
             _playerManaGain = ReadFloat(json, "player_mana_gain", 1.0f);
             _enemyManaGain = ReadFloat(json, "enemy_mana_gain", 0.5f);
@@ -124,6 +127,13 @@ public static class TftfMuseumHacks
         if (!IsMuseumActive) return false;
         EnsureLoaded();
         return _playerInvincible;
+    }
+
+    public static bool IsWhackAMoleEnabled()
+    {
+        if (!IsMuseumActive) return false;
+        EnsureLoaded();
+        return _enableWhackAMole;
     }
 
     public static float GetManaGainMultiplier(int playerIndex)

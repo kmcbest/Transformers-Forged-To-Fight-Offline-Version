@@ -607,6 +607,10 @@ public sealed class UnitySkillBridge : ISkillBridge
             ctx.ModifiedDamage *= (1.0f + penBonus);
         }
         result.Damage = ctx.ModifiedDamage;
+        if (TftfMuseumHacks.IsWhackAMoleEnabled())
+        {
+            TftfWhackAMoleFx.NotifyHit(target, tp, isHeavy, spIdx > 0, isBlocked);
+        }
         if (ap == 0 && tp == 1 && Instance._activeSpecialQid == "1.1.7" && !isRanged && result.Damage > 0f)
         {
             Debug.Log("[PICNIC_DMG] blocked non-ranged hit dmg=" + result.Damage.ToString("0.0") + " -> 0 (sp=" + spIdx + " heavy=" + (isHeavy ? 1 : 0) + ")");

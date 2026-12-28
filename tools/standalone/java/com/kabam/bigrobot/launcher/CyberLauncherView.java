@@ -1174,6 +1174,15 @@ public class CyberLauncherView extends FrameLayout {
                         config.enableCustomMusic = checked;
                     }
                 }));
+        leftSwitches.addView(makeHudSwitchRow(ctx,
+                isZh ? "[趣味] 打地鼠模式 (拍进地下+Q弹回弹)" : "[Fun] Whack-a-Mole Mode (Smash + Bounce)",
+                config.enableWhackAMole, COL_PURPLE, new OnToggleListener() {
+                    @Override
+                    public void onToggle(boolean checked) {
+                        config.enableWhackAMole = checked;
+                        notifyConfigChanged();
+                    }
+                }));
 
         LinearLayout rightSwitches = new LinearLayout(ctx);
         rightSwitches.setOrientation(LinearLayout.VERTICAL);
@@ -2627,6 +2636,7 @@ public class CyberLauncherView extends FrameLayout {
         boolean freezeEnemyAi = false;
         boolean startFullPower = false;
         boolean enableCombatDebugOverlay = false;
+        boolean enableWhackAMole = false;
         boolean skipLauncherNextTime = false;
 
         void resetToDefaults() {
@@ -2645,6 +2655,7 @@ public class CyberLauncherView extends FrameLayout {
             freezeEnemyAi = false;
             startFullPower = false;
             enableCombatDebugOverlay = false;
+            enableWhackAMole = false;
             skipLauncherNextTime = false;
         }
 
@@ -2722,6 +2733,7 @@ public class CyberLauncherView extends FrameLayout {
                 freezeEnemyAi = o.optBoolean("freeze_enemy_ai", freezeEnemyAi);
                 startFullPower = o.optBoolean("start_full_power", startFullPower);
                 enableCombatDebugOverlay = o.optBoolean("enable_combat_debug_overlay", enableCombatDebugOverlay);
+                enableWhackAMole = o.optBoolean("enable_whack_a_mole", enableWhackAMole);
                 skipLauncherNextTime = o.optBoolean("skip_launcher_next_time", skipLauncherNextTime);
             } catch (JSONException ignored) {
             }
@@ -2759,6 +2771,7 @@ public class CyberLauncherView extends FrameLayout {
                 map.put("freeze_enemy_ai", freezeEnemyAi);
                 map.put("start_full_power", startFullPower);
                 map.put("enable_combat_debug_overlay", enableCombatDebugOverlay);
+                map.put("enable_whack_a_mole", enableWhackAMole);
                 map.put("skip_launcher_next_time", skipLauncherNextTime);
                 return new JSONObject(map).toString(2);
             } catch (JSONException e) {
