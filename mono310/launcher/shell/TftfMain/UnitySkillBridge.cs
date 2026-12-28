@@ -43,6 +43,11 @@ public sealed class UnitySkillBridge : ISkillBridge
     private readonly bool[] _fxBurnActive = new bool[2];
     private readonly bool[] _fxShockActive = new bool[2];
     private readonly bool[] _fxUnstopActive = new bool[2];
+    private readonly Dictionary<string, int>[] _trackedBuffCounts = new Dictionary<string, int>[2]
+    {
+        new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase),
+        new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+    };
     private string _activeSpecialQid = "";
 
     public static bool IsFembotsNoSpecialActive()
@@ -151,6 +156,7 @@ public sealed class UnitySkillBridge : ISkillBridge
                 Instance._fxShockActive[i] = false;
                 Instance._fxUnstopActive[i] = false;
             }
+            Instance._trackedBuffCounts[i].Clear();
         }
         Instance._lastTickMs = 0;
         _registeredFighters.Clear();
@@ -199,9 +205,65 @@ public sealed class UnitySkillBridge : ISkillBridge
 
         TftfSkillDispatcher.Shared.Tick(now);
 
+        // Detect naturally expired buffs on both fighters and notify handlers (e.g. Dead End passive)
+        for (int i = 0; i < 2; i++)
+            Instance.TrackExpiredBuffs(i, GetFighter(i));
+
         // Sync looping DOT visual status FX (bleed / burn / shock) on both fighters
         for (int i = 0; i < 2; i++)
             Instance.SyncDotStatusFx(i, GetFighter(i));
+    }
+
+    private void DecrementTrackedBuff(int p, string modId, int amount)
+    {
+        if (p < 0 || p > 1 || string.IsNullOrEmpty(modId) || amount <= 0) return;
+        int cur;
+        if (_trackedBuffCounts[p].TryGetValue(modId, out cur))
+        {
+            int next = cur - amount;
+            if (next <= 0) _trackedBuffCounts[p].Remove(modId);
+            else _trackedBuffCounts[p][modId] = next;
+        }
+    }
+
+    private void TrackExpiredBuffs(int p, PlayerController f)
+    {
+        if (p < 0 || p > 1 || f == null || f.IsDead) return;
+        var curCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        if (f.BuffsController != null && f.BuffsController.Buffs != null)
+        {
+            var list = f.BuffsController.Buffs;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var b = list[i];
+                if (b == null || b.IsStopped || b.ModType != BuffModTypes.buff || string.IsNullOrEmpty(b.ID))
+                    continue;
+                int c;
+                curCounts.TryGetValue(b.ID, out c);
+                curCounts[b.ID] = c + 1;
+            }
+        }
+        List<string> expired = null;
+        foreach (var kv in _trackedBuffCounts[p])
+        {
+            int cur;
+            curCounts.TryGetValue(kv.Key, out cur);
+            if (cur < kv.Value)
+            {
+                if (expired == null) expired = new List<string>();
+                for (int k = 0; k < kv.Value - cur; k++)
+                    expired.Add(kv.Key);
+            }
+        }
+        _trackedBuffCounts[p].Clear();
+        foreach (var kv in curCounts)
+            _trackedBuffCounts[p][kv.Key] = kv.Value;
+
+        if (expired != null)
+        {
+            for (int i = 0; i < expired.Count; i++)
+                TftfSkillDispatcher.Shared.NotifyBuffEnded(p, expired[i], false);
+        }
     }
 
     private void SyncDotStatusFx(int p, PlayerController f)
@@ -1135,6 +1197,7 @@ public sealed class UnitySkillBridge : ISkillBridge
         if (hasExact)
         {
             f.BuffsController.RemoveBuffsByID(modId, count);
+            DecrementTrackedBuff(p, modId, count);
             return;
         }
         if (list == null) return;
@@ -1150,7 +1213,10 @@ public sealed class UnitySkillBridge : ISkillBridge
             }
         }
         for (int i = 0; i < matchedIds.Count; i++)
+        {
             f.BuffsController.RemoveBuffsByID(matchedIds[i], 1);
+            DecrementTrackedBuff(p, matchedIds[i], 1);
+        }
     }
 
     private static System.Reflection.FieldInfo _fiBuffDuration;
@@ -1209,6 +1275,12 @@ public sealed class UnitySkillBridge : ISkillBridge
         if ((mask & DispelMask.Crit) != 0 && (tp.IndexOf("crit") >= 0 || id.IndexOf("crit") >= 0)) return true;
         if ((mask & DispelMask.Power) != 0 && (tp.IndexOf("power") >= 0 || id.IndexOf("power") >= 0)) return true;
         if ((mask & DispelMask.Unstoppable) != 0 && (tp.IndexOf("unstop") >= 0 || id.IndexOf("unstop") >= 0)) return true;
+        if ((mask & DispelMask.Resistance) != 0 &&
+            (tp.IndexOf("resist") >= 0 || id.IndexOf("resist") >= 0) &&
+            tp.IndexOf("debuff") < 0 && id.IndexOf("debuff") < 0 &&
+            tp.IndexOf("down") < 0 && id.IndexOf("down") < 0 &&
+            tp.IndexOf("break") < 0 && id.IndexOf("break") < 0)
+            return true;
         return false;
     }
 
@@ -1237,6 +1309,8 @@ public sealed class UnitySkillBridge : ISkillBridge
         int pick = Mathf.Clamp((int)(RandomFloat() * candidates.Count), 0, candidates.Count - 1);
         removedId = candidates[pick];
         f.BuffsController.RemoveBuffsByID(removedId, 1);
+        DecrementTrackedBuff(targetIndex, removedId, 1);
+        TftfSkillDispatcher.Shared.NotifyBuffEnded(targetIndex, removedId, true);
         return true;
     }
 
@@ -1259,6 +1333,29 @@ public sealed class UnitySkillBridge : ISkillBridge
             if (list[i] != null && !list[i].IsStopped && list[i].ModType == BuffModTypes.debuff) debuffs++;
         if (debuffs > 0) f.BuffsController.RefreshBuffs(BuffModTypes.debuff);
         return debuffs;
+    }
+
+    public int RefreshTargetResistDebuffs(int targetIndex)
+    {
+        var f = GetFighter(targetIndex);
+        if (f == null || f.BuffsController == null || f.BuffsController.Buffs == null) return 0;
+        EnsureBuffFields();
+        int refreshed = 0;
+        var list = f.BuffsController.Buffs;
+        for (int i = 0; i < list.Count; i++)
+        {
+            var b = list[i];
+            if (b == null || b.IsStopped || b.ModType != BuffModTypes.debuff) continue;
+            string id = (b.ID ?? "").ToLowerInvariant();
+            string tp = (b.BuffType ?? "").ToLowerInvariant();
+            if (id.IndexOf("resist") >= 0 || tp.IndexOf("resist") >= 0)
+            {
+                if (_fiBuffTime != null) _fiBuffTime.SetValue(b, 0f);
+                if (BattleArbiter.IsInitialized) BattleArbiter.Instance.NotifyBuffRefreshed(targetIndex, b);
+                refreshed++;
+            }
+        }
+        return refreshed;
     }
 
     private void EnsureBuffFields()
@@ -1335,6 +1432,8 @@ public sealed class UnitySkillBridge : ISkillBridge
         int pick = Mathf.Clamp((int)(RandomFloat() * cands.Count), 0, cands.Count - 1);
         stolenId = cands[pick];
         v.BuffsController.RemoveBuffsByID(stolenId, 1);
+        DecrementTrackedBuff(victimIndex, stolenId, 1);
+        TftfSkillDispatcher.Shared.NotifyBuffEnded(victimIndex, stolenId, true);
         ApplyBuff(thiefIndex, stolenId, durationSec > 0f ? durationSec : 5f);
         return true;
     }

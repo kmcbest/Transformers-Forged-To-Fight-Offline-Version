@@ -78,6 +78,7 @@ namespace Tftf.Skills
             Register(new StarSaberSkill());
             Register(new NauticaSkill());
             Register(new WildriderSkill());
+            Register(new DeadEndSkill());
             Register(new SharkticonBrawlerSkill());
             Register(new SharkticonDemolitionSkill());
             Register(new SharkticonScoutSkill());
@@ -212,6 +213,17 @@ namespace Tftf.Skills
                 h.OnBuffApplied(targetPlayerIndex, modId, Bridge);
                 if (h.Matches(oppBid))
                     h.OnOpponentBuffApplied(targetPlayerIndex, modId, Bridge);
+            }
+        }
+
+        public void NotifyBuffEnded(int playerIndex, string modId, bool wasDispelled)
+        {
+            if (Bridge == null || string.IsNullOrEmpty(modId) || playerIndex < 0 || playerIndex > 1) return;
+            string bid = Bridge.GetBotId(playerIndex);
+            for (int i = 0; i < _handlers.Count; i++)
+            {
+                if (_handlers[i].Matches(bid))
+                    _handlers[i].OnBuffEnded(playerIndex, modId, wasDispelled, Bridge);
             }
         }
 

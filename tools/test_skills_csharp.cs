@@ -48,6 +48,7 @@ sealed class MockSkillBridge : ISkillBridge
     public List<string>[] Buffs = new List<string>[2] { new List<string>(), new List<string>() };
     public Dictionary<string, float>[] BuffDurations = new Dictionary<string, float>[2] { new Dictionary<string, float>(), new Dictionary<string, float>() };
     public int RefreshedDebuffCount = 0;
+    public int RefreshedResistDebuffCount = 0;
     public int ModifiedDotCount = 0;
 
     public long NowMs() { return TimeMs; }
@@ -141,7 +142,9 @@ sealed class MockSkillBridge : ISkillBridge
                 continue;
             if (mask == DispelMask.All ||
                 ((mask & DispelMask.Armor) != 0 && id.IndexOf("armor", StringComparison.OrdinalIgnoreCase) >= 0) ||
-                ((mask & DispelMask.Melee) != 0 && (id.IndexOf("melee", StringComparison.OrdinalIgnoreCase) >= 0 || id.IndexOf("atk", StringComparison.OrdinalIgnoreCase) >= 0)))
+                ((mask & DispelMask.Melee) != 0 && (id.IndexOf("melee", StringComparison.OrdinalIgnoreCase) >= 0 || id.IndexOf("atk", StringComparison.OrdinalIgnoreCase) >= 0)) ||
+                ((mask & DispelMask.Resistance) != 0 && id.IndexOf("resist", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                 id.IndexOf("debuff", StringComparison.OrdinalIgnoreCase) < 0 && id.IndexOf("down", StringComparison.OrdinalIgnoreCase) < 0))
             {
                 removedId = id;
                 Buffs[targetIndex].RemoveAt(i);
@@ -157,6 +160,21 @@ sealed class MockSkillBridge : ISkillBridge
         return c;
     }
     public int RefreshTargetDebuffs(int targetIndex) { RefreshedDebuffCount++; return Buffs[targetIndex].Count; }
+    public int RefreshTargetResistDebuffs(int targetIndex)
+    {
+        int c = 0;
+        for (int i = 0; i < Buffs[targetIndex].Count; i++)
+        {
+            string id = Buffs[targetIndex][i];
+            if (id.IndexOf("resist", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                (id.IndexOf("debuff", StringComparison.OrdinalIgnoreCase) >= 0 || id.IndexOf("down", StringComparison.OrdinalIgnoreCase) >= 0))
+            {
+                c++;
+            }
+        }
+        if (c > 0) RefreshedResistDebuffCount += c;
+        return c;
+    }
     public int FuseTargetDebuffs(int targetIndex)
     {
         int fused = 0;
@@ -3758,6 +3776,7 @@ static class Program
         TestStarSaberSkill();
         TestNauticaSkill();
         TestWildriderSkill();
+        TestDeadEndSkill();
         Console.WriteLine(string.Format("\nSummary: {0} passed, {1} failed", _passed, _failed));
         Environment.Exit(_failed == 0 ? 0 : 1);
     }
@@ -4956,5 +4975,100 @@ static class Program
         disp.NotifySpecialState(0, 3, true);
         disp.NotifySpecialState(0, 3, false);
         Assert(env.StunSec[1] >= 2.99f && env.HasBuff(0, "wildrider_roulette_melee"), "Wildrider: SP3 preserves roulette buff & stuns opponent 3s");
+    }
+
+    static void TestDeadEndSkill()
+    {
+        var disp = new TftfSkillDispatcher();
+        var env = new MockSkillBridge();
+        env.BotIds[0] = "deadend_gs_deluxe2015";
+        env.BotIds[1] = "optimusprime_gs_t3";
+        env.SigLevels[0] = 100;
+        disp.Bridge = env;
+        disp.ResetFight();
+
+        // 1. Entering block grants 10% Armor Buff for 2.5s
+        disp.NotifyBlockState(0, true);
+        Assert(env.HasBuff(0, "deadend_block_armor") && Math.Abs(env.GetBuffDuration(0, "deadend_block_armor") - 2.5f) < 0.01f,
+            "DeadEnd: entering block grants 10% armor buff (2.5s)");
+
+        // 2. Buff ended naturally: 50% chance for 5% melee buff (5s); dispelled: 100% chance; callout ignored
+        env.Rng.Enqueue(0.80f); // natural expiry miss
+        disp.NotifyBuffEnded(0, "deadend_block_armor", false);
+        Assert(env.CountBuffs(0, "deadend_passive_melee") == 0, "DeadEnd: natural buff end misses on roll >= 0.50");
+
+        env.Rng.Enqueue(0.20f); // natural expiry hit
+        disp.NotifyBuffEnded(0, "deadend_block_armor", false);
+        Assert(env.CountBuffs(0, "deadend_passive_melee") == 1, "DeadEnd: natural buff end grants 5% melee buff on roll < 0.50");
+
+        env.Rng.Clear();
+        disp.NotifyBuffEnded(0, "deadend_sp1_melee", true);
+        Assert(env.CountBuffs(0, "deadend_passive_melee") == 2, "DeadEnd: dispelled buff 100% grants stackable 5% melee buff");
+
+        disp.NotifyBuffEnded(0, "deadend_nullify_callout", true);
+        Assert(env.CountBuffs(0, "deadend_passive_melee") == 2, "DeadEnd: callout buff ending does not trigger passive melee");
+
+        // 3. All attacks: 60% resist debuff (5s) + 80% nullify resistance buff only
+        env.Rng.Clear();
+        env.ApplyBuff(1, "test_armor_up", 6f);
+        env.ApplyBuff(1, "ultramagnus_phys_resist", -1f);
+        env.Rng.Enqueue(0.10f); // < 0.60 -> resist debuff
+        env.Rng.Enqueue(0.10f); // < 0.80 -> nullify resistance buff
+        var mHit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsMelee = true, BaseDamage = 100f, ModifiedDamage = 100f };
+        disp.NotifyHitConnected(mHit);
+        Assert(Math.Abs(mHit.ModifiedDamage - 110f) < 0.1f, "DeadEnd: 2x passive melee (+10%) boosts melee damage to 110");
+        Assert(env.HasBuff(1, "deadend_resist_debuff"), "DeadEnd: all attacks 60% applies 8% resistance debuff");
+        Assert(!env.HasBuff(1, "ultramagnus_phys_resist") && env.HasBuff(1, "test_armor_up") && env.HasBuff(0, "deadend_nullify_callout"),
+            "DeadEnd: 80% nullifies resistance buff only (keeps armor buff) & pops callout");
+
+        // 4. Ranged hit: 100% stackable +5% crit damage buff (5s), melee buffs do NOT boost ranged damage
+        env.Rng.Enqueue(0.90f); // miss resist debuff
+        env.Rng.Enqueue(0.90f); // miss nullify
+        var rHit1 = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true, BaseDamage = 100f, ModifiedDamage = 100f };
+        disp.NotifyHitConnected(rHit1);
+        env.Rng.Enqueue(0.90f);
+        env.Rng.Enqueue(0.90f);
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true, BaseDamage = 100f, ModifiedDamage = 100f });
+        Assert(Math.Abs(rHit1.ModifiedDamage - 100f) < 0.1f, "DeadEnd: melee buffs do not boost ranged hit damage");
+        Assert(env.CountBuffs(0, "deadend_ranged_crit_dmg") == 2 && Math.Abs(disp.GetCritDamageBonus(0, 1) - 0.10f) < 0.001f,
+            "DeadEnd: ranged hits stack 5% crit damage buff (+10% at 2 stacks)");
+
+        // 5. SP1: activation grants 12% melee buff (5s); hit refreshes all target resistance debuffs once
+        disp.NotifySpecialState(0, 1, true);
+        Assert(env.HasBuff(0, "deadend_sp1_melee"), "DeadEnd: SP1 activation grants 12% melee buff (5s)");
+        env.Rng.Enqueue(0.90f);
+        env.Rng.Enqueue(0.90f);
+        var sp1Hit1 = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, IsMelee = true, IsLastHit = false, BaseDamage = 100f, ModifiedDamage = 100f };
+        disp.NotifyHitConnected(sp1Hit1);
+        Assert(env.RefreshedResistDebuffCount == 1 && Math.Abs(sp1Hit1.ModifiedDamage - 122f) < 0.1f,
+            "DeadEnd: SP1 refreshes resistance debuffs & scales melee damage (+10% passive + 12% SP1 = 122)");
+
+        // 6. Signature: SP1 last hit non-crit -> +60% special crit chance (SP only, not basic)
+        env.Rng.Enqueue(0.90f);
+        env.Rng.Enqueue(0.90f);
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, IsMelee = true, IsLastHit = true, IsCrit = false, BaseDamage = 100f, ModifiedDamage = 100f });
+        Assert(env.CountBuffs(0, "deadend_sig_sp_crit") == 1, "DeadEnd Sig: SP1 last hit non-crit grants special crit buff");
+        Assert(Math.Abs(disp.GetCritChanceBonus(0, 1, 0, false)) < 0.001f && Math.Abs(disp.GetCritChanceBonus(0, 32, 0, true) - 0.60f) < 0.001f,
+            "DeadEnd Sig: +60% crit chance applies to Specials only, not basic attacks");
+
+        // 7. SP2: activation grants 15% melee buff (5s); last hit applies burn (8s); crit removes Sig buff
+        disp.NotifySpecialState(0, 2, true);
+        Assert(env.HasBuff(0, "deadend_sp2_melee"), "DeadEnd: SP2 activation grants 15% melee buff (5s)");
+        env.Rng.Enqueue(0.90f);
+        env.Rng.Enqueue(0.90f);
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, IsRanged = true, IsLastHit = true, IsCrit = true, BaseDamage = 100f, ModifiedDamage = 100f });
+        Assert(env.HasBuff(1, "deadend_sp2_burn") && Math.Abs(env.GetBuffDuration(1, "deadend_sp2_burn") - 8.0f) < 0.01f,
+            "DeadEnd: SP2 last hit inflicts 8s Burn");
+        Assert(!env.HasBuff(0, "deadend_sig_sp_crit") && Math.Abs(disp.GetCritChanceBonus(0, 32, 0, true)) < 0.001f,
+            "DeadEnd Sig: next SP last hit crit removes special crit buff");
+
+        // 8. SP3: permanent 9% melee buff capped at 3 stacks + last hit Burn (8s)
+        for (int i = 0; i < 4; i++)
+            disp.NotifySpecialState(0, 3, true);
+        Assert(env.CountBuffs(0, "deadend_sp3_melee_perm") == 3, "DeadEnd: SP3 permanent 9% melee buff caps at 3 stacks");
+        env.Rng.Enqueue(0.90f);
+        env.Rng.Enqueue(0.90f);
+        disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3, IsMelee = true, IsLastHit = true, IsCrit = true, BaseDamage = 100f, ModifiedDamage = 100f });
+        Assert(env.HasBuff(1, "deadend_sp3_burn"), "DeadEnd: SP3 last hit inflicts Burn");
     }
 }

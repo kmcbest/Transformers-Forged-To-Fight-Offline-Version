@@ -40,6 +40,7 @@ namespace Tftf.Skills
         public const int Crit = 4;
         public const int Power = 8;
         public const int Unstoppable = 16;
+        public const int Resistance = 32;
         public const int All = 0xFF;
     }
 
@@ -164,6 +165,7 @@ namespace Tftf.Skills
         bool DispelRandomBuffByMask(int targetIndex, int mask, out string removedId);
         int DispelAllArmorBuffs(int targetIndex);
         int RefreshTargetDebuffs(int targetIndex);
+        int RefreshTargetResistDebuffs(int targetIndex);
         int FuseTargetDebuffs(int targetIndex);
         bool HasFusedDebuff(int targetIndex);
         bool StealRandomBuff(int thiefIndex, int victimIndex, float durationSec, out string stolenId);
@@ -220,6 +222,7 @@ namespace Tftf.Skills
         public virtual bool OnBuffGated(SkillBuffGateContext ctx, ISkillBridge env) { return false; }
         public virtual void OnBuffApplied(int targetPlayerIndex, string modId, ISkillBridge env) { }
         public virtual void OnOpponentBuffApplied(int opponentIndex, string modId, ISkillBridge env) { }
+        public virtual void OnBuffEnded(int playerIndex, string modId, bool wasDispelled, ISkillBridge env) { }
         public virtual bool OnEvadeCheck(SkillEvadeContext ctx, out bool evade, ISkillBridge env) { evade = false; return false; }
         public virtual void OnEvadeTriggered(int evaderIndex, bool isRanged, ISkillBridge env) { }
         public virtual bool OnAntiEvadeCheck(int attackerIndex, SkillEvadeContext ctx, ISkillBridge env) { return false; }
