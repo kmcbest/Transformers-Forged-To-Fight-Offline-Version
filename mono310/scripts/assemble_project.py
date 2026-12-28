@@ -143,18 +143,20 @@ def main():
         shutil.copytree(REPO / "mono310/launcher/shell/android", android, dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns("native", "icon"))
         abi = os.environ["TFTF_ANDROID_ABI"]
-        native_out = android / "libs" / abi
-        if os.name == "nt":
-            native_out.mkdir(parents=True, exist_ok=True)
-            ndk = Path(os.environ["ANDROID_NDK_HOME"])
-            cc_name = "aarch64-linux-android21-clang.cmd" if abi == "arm64-v8a" else "armv7a-linux-androideabi21-clang.cmd"
-            cc = ndk / "toolchains/llvm/prebuilt/windows-x86_64/bin" / cc_name
-            stubs_c = REPO / "mono310/launcher/shell/android/native/stubs.c"
-            for name, macro in (("android-signal", "LIB_ANDROID_SIGNAL"), ("apkprotect", "LIB_APKPROTECT"), ("enetlib", "LIB_ENETLIB")):
-                subprocess.check_call([str(cc), "-shared", "-fPIC", "-O2", f"-D{macro}", "-o", str(native_out / f"lib{name}.so"), str(stubs_c), "-llog"])
-        else:
-            subprocess.check_call([str(REPO / "mono310/launcher/shell/android/native/build.sh"),
-                                   str(native_out), abi])   # stand-ins for the original native libraries
+        abis = ("arm64-v8a", "armeabi-v7a") if abi == "universal" else (abi,)
+        for cur_abi in abis:
+            native_out = android / "libs" / cur_abi
+            if os.name == "nt":
+                native_out.mkdir(parents=True, exist_ok=True)
+                ndk = Path(os.environ["ANDROID_NDK_HOME"])
+                cc_name = "aarch64-linux-android21-clang.cmd" if cur_abi == "arm64-v8a" else "armv7a-linux-androideabi21-clang.cmd"
+                cc = ndk / "toolchains/llvm/prebuilt/windows-x86_64/bin" / cc_name
+                stubs_c = REPO / "mono310/launcher/shell/android/native/stubs.c"
+                for name, macro in (("android-signal", "LIB_ANDROID_SIGNAL"), ("apkprotect", "LIB_APKPROTECT"), ("enetlib", "LIB_ENETLIB")):
+                    subprocess.check_call([str(cc), "-shared", "-fPIC", "-O2", f"-D{macro}", "-o", str(native_out / f"lib{name}.so"), str(stubs_c), "-llog"])
+            else:
+                subprocess.check_call([str(REPO / "mono310/launcher/shell/android/native/build.sh"),
+                                       str(native_out), cur_abi])   # stand-ins for the original native libraries
     elif os.environ.get("TFTF_TARGET") != "windows":   # the Windows player has no Android manifest (and no aapt2)
         subprocess.check_call([sys.executable, str(REPO / "tools/original_manifest_to_xml.py"), str(APK),
                                str(android / "AndroidManifest.xml")])

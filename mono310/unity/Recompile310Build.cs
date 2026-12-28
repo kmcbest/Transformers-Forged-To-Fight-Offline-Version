@@ -64,12 +64,16 @@ public static class Recompile310Build
         PlayerSettings.bundleVersion = "3.1.0";
         PlayerSettings.Android.bundleVersionCode = 822754;
         string androidAbi = System.Environment.GetEnvironmentVariable("TFTF_ANDROID_ABI") ?? "armeabi-v7a";
-        bool arm64Shell = System.Environment.GetEnvironmentVariable("TFTF_SHELL") == "1" && androidAbi == "arm64-v8a";
-        if (androidAbi == "arm64-v8a" && !arm64Shell)
-            throw new System.InvalidOperationException("ARM64 is currently supported only by the assetless launcher shell.");
-        if (androidAbi != "armeabi-v7a" && androidAbi != "arm64-v8a")
+        bool isShell = System.Environment.GetEnvironmentVariable("TFTF_SHELL") == "1";
+        bool arm64Shell = isShell && (androidAbi == "arm64-v8a" || androidAbi == "universal");
+        bool universalShell = isShell && androidAbi == "universal";
+        if ((androidAbi == "arm64-v8a" || androidAbi == "universal") && !isShell)
+            throw new System.InvalidOperationException("ARM64/universal is currently supported only by the assetless launcher shell.");
+        if (androidAbi != "armeabi-v7a" && androidAbi != "arm64-v8a" && androidAbi != "universal")
             throw new System.InvalidOperationException("Unsupported TFTF_ANDROID_ABI: " + androidAbi);
-        PlayerSettings.Android.targetArchitectures = arm64Shell ? AndroidArchitecture.ARM64 : AndroidArchitecture.ARMv7 | AndroidArchitecture.X86;
+        PlayerSettings.Android.targetArchitectures = universalShell
+            ? (AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7)
+            : (arm64Shell ? AndroidArchitecture.ARM64 : AndroidArchitecture.ARMv7 | AndroidArchitecture.X86);
         PlayerSettings.Android.minSdkVersion = arm64Shell ? AndroidSdkVersions.AndroidApiLevel21 : AndroidSdkVersions.AndroidApiLevel19;
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android,
             arm64Shell ? ScriptingImplementation.IL2CPP : ScriptingImplementation.Mono2x);

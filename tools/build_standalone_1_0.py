@@ -42,6 +42,7 @@ OLD_PKG = "unicronslair.bigrobot"
 NEW_PKG = "com.tftf.revival"
 BETA_PKG = "com.tftf.revival.beta"
 IS_BETA = False
+IS_UNIVERSAL = False
 BETA_ONLY_BOTS = ("novastar_gs", "springer_gs", "shadowstriker_gs")
 DEFAULT_APP_LABEL = "Transformers Forged to Fight Revival"
 APP_LABEL = ""
@@ -466,7 +467,19 @@ def build_apk(new_dex: Path):
         zout.writestr(zi, new_dex.read_bytes())
 
         go_server_so = REPO / "build" / "go_server" / "android-arm64" / "libtftf_server.so"
+        go_server_armv7_so = REPO / "build" / "go_server" / "android-armv7" / "libtftf_server.so"
         go_server_x64_so = REPO / "build" / "go_server" / "android-x64" / "libtftf_server_x64.so"
+        has_armv7 = any(n.startswith("lib/armeabi-v7a/") for n in zin.namelist())
+        if IS_UNIVERSAL and not has_armv7:
+            raise RuntimeError(
+                f"--universal requested, but base APK {BASE_APK} has no lib/armeabi-v7a/ entries. "
+                "Build Unity with TFTF_ANDROID_ABI=universal first."
+            )
+        if has_armv7 and not go_server_armv7_so.is_file():
+            raise RuntimeError(
+                f"Base APK contains lib/armeabi-v7a/, but {go_server_armv7_so} is missing. "
+                "Run `python tools/build_go_server.py` first."
+            )
 
         # 2. Copy all entries from base 1.0 APK (rename original classes.dex -> classes2.dex, patch AndroidManifest.xml, strip META-INF/)
         for item in zin.infolist():
@@ -476,6 +489,8 @@ def build_apk(new_dex: Path):
             if name == "lib/arm64-v8a/libtftf_server.so" and go_server_so.is_file():
                 continue
             if name == "lib/arm64-v8a/libtftf_server_x64.so" and go_server_x64_so.is_file():
+                continue
+            if name in ("lib/armeabi-v7a/liblegible.so", "lib/armeabi-v7a/libtftf_server.so") and has_armv7:
                 continue
             target_name = "classes2.dex" if name == "classes.dex" else name
             data = zin.read(name)
@@ -498,12 +513,15 @@ def build_apk(new_dex: Path):
             out_info.external_attr = item.external_attr
             zout.writestr(out_info, data)
 
-        # 2b. Embed Go server binaries (STORED under lib/arm64-v8a/ for Android 11+ page alignment; no lib/x86_64/ dir).
-        # Stage 4: Go ARM64 binary replaces liblegible.so in-place (zero Legible shipped, zero Unity rebuild needed).
-        for src_so, arc_name in (
+        # 2b. Embed Go server binaries (STORED under lib/<abi>/ for Android 11+ page alignment; no lib/x86_64/ dir).
+        # Stage 4: Go binary replaces liblegible.so in-place (zero Legible shipped, zero Unity rebuild needed).
+        server_bins = [
             (go_server_so, "lib/arm64-v8a/liblegible.so"),
             (go_server_x64_so, "lib/arm64-v8a/libtftf_server_x64.so"),
-        ):
+        ]
+        if has_armv7:
+            server_bins.append((go_server_armv7_so, "lib/armeabi-v7a/liblegible.so"))
+        for src_so, arc_name in server_bins:
             if src_so.is_file():
                 so_info = zipfile.ZipInfo(arc_name, (2026, 1, 1, 0, 0, 0))
                 so_info.compress_type = zipfile.ZIP_STORED
@@ -704,16 +722,24 @@ def build_apk(new_dex: Path):
 
 
 def main():
-    global NEW_PKG, OUT_APK, APP_LABEL, ICON_OVERRIDE, IS_BETA
-    parser = argparse.ArgumentParser(description="Package TFTF standalone ARM64 APK.")
+    global NEW_PKG, BASE_APK, OUT_APK, APP_LABEL, ICON_OVERRIDE, IS_BETA, IS_UNIVERSAL
+    parser = argparse.ArgumentParser(description="Package TFTF standalone ARM64 or universal (ARM64+ARMv7) APK.")
     parser.add_argument("--apk-only", action="store_true", help="Repack APK using existing payload (default behavior).")
     parser.add_argument("--beta", action="store_true", help="Build beta side-by-side package (com.tftf.revival.beta).")
+    parser.add_argument("--universal", action="store_true", help="Build universal ARM64 + ARMv7 APK (requires universal Unity base APK).")
+    parser.add_argument("--base-apk", default="", help="Override Unity base APK path.")
     parser.add_argument("--package-id", default="", help="Override Android applicationId/package name.")
     parser.add_argument("--app-label", default="", help="Override launcher app display name.")
     parser.add_argument("--icon", default="", help="Override launcher icon PNG path.")
     parser.add_argument("--out", default="", help="Override output APK path.")
     args = parser.parse_args()
     IS_BETA = bool(args.beta)
+    IS_UNIVERSAL = bool(args.universal)
+
+    if args.base_apk:
+        BASE_APK = Path(args.base_apk)
+    elif args.universal and not os.environ.get("TFTF_BASE_APK"):
+        BASE_APK = REPO / "build" / "mono310" / "ShellProject" / "tftf-launcher-universal-unity.apk"
 
     if args.package_id:
         NEW_PKG = args.package_id.strip()
@@ -734,10 +760,16 @@ def main():
 
     if args.out:
         OUT_APK = Path(args.out)
-    elif args.beta and not os.environ.get("TFTF_OUT_APK"):
-        OUT_APK = REPO / "build" / "tftf-revival-1.0-standalone-arm64-beta.apk"
+    elif not os.environ.get("TFTF_OUT_APK"):
+        if args.universal and args.beta:
+            OUT_APK = REPO / "build" / "tftf-revival-1.0-standalone-universal-beta.apk"
+        elif args.universal:
+            OUT_APK = REPO / "build" / "tftf-revival-1.0-standalone-universal.apk"
+        elif args.beta:
+            OUT_APK = REPO / "build" / "tftf-revival-1.0-standalone-arm64-beta.apk"
 
-    print(f"Target package: {NEW_PKG} (label={APP_LABEL or DEFAULT_APP_LABEL}, icon={ICON_OVERRIDE or 'default'}) -> {OUT_APK}")
+    abi_mode = "universal(arm64+armv7)" if IS_UNIVERSAL else "arm64"
+    print(f"Target package: {NEW_PKG} (abi={abi_mode}, base={BASE_APK.name}, label={APP_LABEL or DEFAULT_APP_LABEL}, icon={ICON_OVERRIDE or 'default'}) -> {OUT_APK}")
     new_dex = compile_dex()
     build_apk(new_dex)
 
