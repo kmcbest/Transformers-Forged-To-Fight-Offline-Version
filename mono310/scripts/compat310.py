@@ -746,7 +746,7 @@ public class TftfDiag : MonoBehaviour
 	private static void ApplyGlobals()
 	{
 		if (!_lodLogged) { _lodLogged = true; Debug.Log("[DIAG] globalMaximumLOD(before)=" + Shader.globalMaximumLOD + " rtCount=" + SystemInfo.supportedRenderTargetCount + " gles=" + SystemInfo.graphicsDeviceVersion); }
-		Shader.globalMaximumLOD = 100000;
+		Shader.globalMaximumLOD = TftfGraphicsProfile.UseForwardMode ? 1500 : 100000;
 		// fallbacks only: a scene's EBRenderSettings sets these once when it activates, and the donor PBR shaders need its exposure
 		// and tone map (overwriting them every second blew the story squad screen out to white)
 		DefaultFloat("_EBExposure", 1f);
@@ -1312,12 +1312,16 @@ public class TftfPercentPlacer : MonoBehaviour
     if os.environ.get("TFTF_SHELL") == "1":
         replace_in(fp, "TftfDiag.cs", "_next = Time.realtimeSinceStartup + 15f;", "_next = Time.realtimeSinceStartup + 3600f;",
                    "P43 diagnostics logged once instead of every 15 s")
-    # P29: GetRenderPath(kMain) answers Forward on non-Android (Windows/iOS lack native GLES3 9.2.0 PostFX/Light shaders);
-    # Android uses native 9.2.0 resources.bundle shaders -> unlock real Deferred / ForwardWithRT + EBPostFX!
+    # P29: GetRenderPath(kMain) answers Forward on non-Android or low-end Mali / Fast render_mode;
+    # mid/high Android devices use native 9.2.0 resources.bundle shaders -> unlock real Deferred / ForwardWithRT + EBPostFX!
     replace_in(fp, "EB/Rendering/EBGBuffer.cs",
                "\t\tpublic static eRENDER_PATH GetRenderPath(eMRT_BUFFER buffer, bool nativeResolution, bool hasPostFX)\n\t\t{\n",
-               "\t\tpublic static eRENDER_PATH GetRenderPath(eMRT_BUFFER buffer, bool nativeResolution, bool hasPostFX)\n\t\t{\n\t\t\tif (buffer == eMRT_BUFFER.kMain && Application.platform != RuntimePlatform.Android)\n\t\t\t{\n\t\t\t\t_RenderPath[0] = eRENDER_PATH.Forward;\n\t\t\t\treturn eRENDER_PATH.Forward;\n\t\t\t}\n",
-               "P29 EBGBuffer forward on non-Android, native Deferred/PostFX on Android")
+               "\t\tpublic static eRENDER_PATH GetRenderPath(eMRT_BUFFER buffer, bool nativeResolution, bool hasPostFX)\n\t\t{\n\t\t\tif (buffer == eMRT_BUFFER.kMain && (Application.platform != RuntimePlatform.Android || TftfGraphicsProfile.UseForwardMode))\n\t\t\t{\n\t\t\t\t_RenderPath[0] = eRENDER_PATH.Forward;\n\t\t\t\treturn eRENDER_PATH.Forward;\n\t\t\t}\n",
+               "P29 EBGBuffer forward on non-Android or Fast mode, native Deferred/PostFX on mid/high Android")
+    replace_in(fp, "EB/Rendering/EBGBuffer.cs",
+               "\t\t\t\tif (EBSetup.HardwareSupports10BitRT())",
+               "\t\t\t\tif (EBSetup.HardwareSupports10BitRT() && !TftfGraphicsProfile.Disable10BitRT)",
+               "P29b EBGBuffer disable ARGB2101010 normal RT on low-end Mali GPUs")
     # P30: Dictionary<T,..>(EnumComparer<T>) throws TypeLoadException under Unity 2020 Mono: use the default comparer
     for root in (fp, main):
         replace_in(root, "EnumMap.cs", "new Dictionary<T, string>(kComparer);", "new Dictionary<T, string>();", "P30 EnumMap default comparer")
@@ -1377,10 +1381,19 @@ public class EnumComparer<T> : IEqualityComparer<T> where T : struct
                "\t\tpublic override void StartEvent(float t)\n\t\t{\n\t\t\tif (entity == null)",
                "\t\tpublic override void StartEvent(float t)\n\t\t{\n\t\t\tif (entity == null || _animator == null)",
                "P59f StartEvent null-guards _animator")
-    # P12: enable real HasPostFX() & Deferred LightCamera on Android (using native 9.2.0 resources.bundle shaders); keep Forward on Windows/iOS
+    # P12: enable real HasPostFX() & Deferred LightCamera on mid/high Android (using native 9.2.0 resources.bundle shaders); keep Forward on Windows/iOS/low-end Mali
     replace_in(fp, "EB/Rendering/EBDeferredCamera.cs",
                "_renderPath = EBGBuffer.GetRenderPath(EBGBuffer.eMRT_BUFFER.kMain, nativeResolution, HasPostFX());",
-               "_renderPath = EBGBuffer.GetRenderPath(EBGBuffer.eMRT_BUFFER.kMain, nativeResolution, Application.platform == RuntimePlatform.Android ? HasPostFX() : false);\n\t\t\tUnityEngine.Debug.Log(\"[EDC] renderPath=\" + _renderPath + \" hasPostFX=\" + HasPostFX());", "P12 EBDeferredCamera native PostFX/Deferred on Android")
+               "_renderPath = EBGBuffer.GetRenderPath(EBGBuffer.eMRT_BUFFER.kMain, nativeResolution, (Application.platform == RuntimePlatform.Android && !TftfGraphicsProfile.UseForwardMode) ? HasPostFX() : false);\n\t\t\tUnityEngine.Debug.Log(\"[EDC] renderPath=\" + _renderPath + \" hasPostFX=\" + HasPostFX() + \" forwardMode=\" + TftfGraphicsProfile.UseForwardMode);", "P12 EBDeferredCamera native PostFX/Deferred on mid/high Android")
+    # P12g: On scene reload, fully destroy G-Buffer RTs + reset PostFX Bloom RTs and deactivate old LightCamera immediately to prevent Mali GLES3 second-fight whiteout.
+    replace_in(fp, "EB/Rendering/EBDeferredCamera.cs",
+               "\t\t\tSceneLoadAction = delegate\n\t\t\t{\n\t\t\t\tif (base.isActiveAndEnabled)\n\t\t\t\t{\n\t\t\t\t\tTearDown();\n\t\t\t\t\tSetup();\n\t\t\t\t\tMarkShadowsDirty();\n\t\t\t\t}\n\t\t\t};",
+               "\t\t\tSceneLoadAction = delegate\n\t\t\t{\n\t\t\t\tif (base.isActiveAndEnabled)\n\t\t\t\t{\n\t\t\t\t\tTearDown(destroyRTs: true);\n\t\t\t\t\tSetup(forcePostFXReset: true);\n\t\t\t\t\tMarkShadowsDirty();\n\t\t\t\t}\n\t\t\t};",
+               "P12g EBDeferredCamera destroy RTs and reset PostFX on scene transition")
+    replace_in(fp, "EB/Rendering/EBDeferredCamera.cs",
+               "\t\t\t_LightCamera = null;\n\t\t\tDestroyGameObject(_LightGO);\n\t\t\t_LightGO = null;",
+               "\t\t\t_LightCamera = null;\n\t\t\tif (_LightGO != null) { Camera lc = _LightGO.GetComponent<Camera>(); if (lc != null) lc.enabled = false; _LightGO.SetActive(false); }\n\t\t\tDestroyGameObject(_LightGO);\n\t\t\t_LightGO = null;",
+               "P12h EBDeferredCamera disable old LightCamera before deferred Destroy")
     replace_in(fp, "EB/Rendering/EBDeferredCamera.cs",
                "_LightGO = new GameObject(\"LightCamera\", typeof(Camera));",
                "_LightGO = new GameObject(\"LightCamera\", typeof(Camera));\n\t\t\t\t_LightGO.GetComponent<Camera>().renderingPath = UnityEngine.RenderingPath.Forward;",
@@ -1796,19 +1809,20 @@ def apply(assets: Path):
                "\t\t\tcenterAnchor.SafeSetActive(!spinnerUp);\n\t\t\tbottomAnchor.SafeSetActive(!spinnerUp);\n\t\t}",
                "\t\t\tcenterAnchor.SafeSetActive(!spinnerUp);\n\t\t\tbottomAnchor.SafeSetActive(!spinnerUp);\n\t\t\tif (!spinnerUp && !_autoDismissed)\n\t\t\t{\n\t\t\t\t_autoDismissed = true;\n\t\t\t\tOnDismiss(null);\n\t\t\t}\n\t\t}",
                "KMC3b SplashScreenOverlay auto-dismiss on ready")
-    # Unlock LOD 2100 (9.2.0 PBR dual-light/clearcoat), 16-bit HDR, GPU particles, destruction, real-time CharacterDamage, High shadows/audio, anisotropic ForceOn, and 3-tier low-HP smoke FX.
+    # Unlock LOD 2100 (9.2.0 PBR dual-light/clearcoat), 8-bit Deferred, GPU particles, destruction, aniso on mid/high GPUs;
+    # keep LOD 1500 & disable heavy GPU FX in Forward/low-end Mali mode.
     replace_in(main, "PerformanceInfo.cs",
                "\t\t\tlod = 1500;\n\t\t\thdrLighting = eLIGHTING.Default;\n\t\t\thiddenLayers = 0;\n\t\t\tdestruction = eDEFAULT.Default;\n\t\t\tgpuParticles = eDEFAULT.Default;\n\t\t\tanisotropic = eDEFAULT.ForceOff;",
-               "\t\t\tlod = 2100;\n\t\t\thdrLighting = eLIGHTING.Prefer8Bit;\n\t\t\thiddenLayers = 0;\n\t\t\tdestruction = eDEFAULT.ForceOn;\n\t\t\tgpuParticles = eDEFAULT.ForceOn;\n\t\t\tanisotropic = eDEFAULT.ForceOn;",
-               "P_GFX1a PerformanceInfo LOD 2100 + 8-bit Deferred + GPU particles + destruction + aniso")
+               "\t\t\tbool lowEndFwd = TftfGraphicsProfile.UseForwardMode;\n\t\t\tlod = lowEndFwd ? 1500 : 2100;\n\t\t\thdrLighting = eLIGHTING.Prefer8Bit;\n\t\t\thiddenLayers = 0;\n\t\t\tdestruction = lowEndFwd ? eDEFAULT.ForceOff : eDEFAULT.ForceOn;\n\t\t\tgpuParticles = lowEndFwd ? eDEFAULT.ForceOff : eDEFAULT.ForceOn;\n\t\t\tanisotropic = lowEndFwd ? eDEFAULT.ForceOff : eDEFAULT.ForceOn;",
+               "P_GFX1a PerformanceInfo LOD 2100/1500 + GPU FX gated by TftfGraphicsProfile")
     replace_in(main, "PerformanceInfo.cs",
                "\t\t\tEnvironments[(int)value].hdrLighting = (eLIGHTING)Dot.Integer(\"hdrl\", obj2, 0);",
                "\t\t\tEnvironments[(int)value].hdrLighting = eLIGHTING.Prefer8Bit;",
                "P_GFX1f PerformanceInfo JSON hdrLighting Prefer8Bit (no NaN, no 4x 10-bit blowout)")
     replace_in(main, "PerformanceInfo.cs",
                "\t\t\tEnvironments[(int)value].destruction = (eDEFAULT)Dot.Integer(\"dstr\", obj2, 0);\n\t\t\tEnvironments[(int)value].gpuParticles = (eDEFAULT)Dot.Integer(\"gpup\", obj2, 0);",
-               "\t\t\tEnvironments[(int)value].destruction = (eDEFAULT)Dot.Integer(\"dstr\", obj2, 2);\n\t\t\tEnvironments[(int)value].gpuParticles = (eDEFAULT)Dot.Integer(\"gpup\", obj2, 2);",
-               "P_GFX1b PerformanceInfo JSON fallback destruction + gpuParticles ForceOn")
+               "\t\t\tEnvironments[(int)value].destruction = TftfGraphicsProfile.UseForwardMode ? eDEFAULT.ForceOff : (eDEFAULT)Dot.Integer(\"dstr\", obj2, 2);\n\t\t\tEnvironments[(int)value].gpuParticles = TftfGraphicsProfile.UseForwardMode ? eDEFAULT.ForceOff : (eDEFAULT)Dot.Integer(\"gpup\", obj2, 2);",
+               "P_GFX1b PerformanceInfo JSON fallback destruction + gpuParticles gated by TftfGraphicsProfile")
     replace_in(fp, "EBRBSimulation.cs",
                "\t\t\t\t_RBIntegratorCameraGOs[i].GetComponent<Camera>().enabled = false;",
                "\t\t\t\t_RBIntegratorCameraGOs[i].GetComponent<Camera>().enabled = false;\n\t\t\t\t_RBIntegratorCameraGOs[i].GetComponent<Camera>().renderingPath = RenderingPath.Forward;",
@@ -3068,6 +3082,53 @@ def apply(assets: Path):
                "\t\t\t\t\tTFormMatineeStage stage = BattleArbiterCinematicSpecialState.InitStage(fighter, OldObjectPoolManager.Instance.Use<GameObject>(BattleArbiter.MatineeObjectPoolCategory[fighter.Id], fighter.References.SpecialStagePrefab.name));",
                "\t\t\t\t\tTFormMatineeStage stage = BattleArbiterCinematicSpecialState.InitStage(fighter, OldObjectPoolManager.Instance.Use<GameObject>(BattleArbiter.MatineeObjectPoolCategory[fighter.Id], fighter.References.SpecialStagePrefab.name));\n\t\t\t\t\tyield return base.StateMachine.StartCoroutine(TftfSp3RuntimeCompiler.ApplyCoroutine(stage, _fightData.Fighters[i2].Blueprint != null ? _fightData.Fighters[i2].Blueprint.ModelID : null));",
                "P_SP3_RUNTIME_COMPILER inject SP3 director script before PreInitializeMatinee")
+    # P_MIRROR_BEAM_FIX: Restore exact world position/rotation after detaching from negative-scaled
+    # enemy bones (Reference.localScale = (-1,1,1)) and conjugate _startChildRotation by Sx in
+    # AttachTransform.UpdateAttachment so mirrored bones (already conjugated by Sx) do not get
+    # un-mirrored by trailing ReflectRotation (fixes Waspinator S1, Jetfire S2, Kickback S1 P1 beams).
+    replace_in(main, "PrefabMoveEvent.cs",
+               "\t\t\t\tif (!editMode)\n\t\t\t\t{\n\t\t\t\t\t_instance.transform.parent = null;\n\t\t\t\t\t_instance.transform.localScale = localScale;",
+               "\t\t\t\tif (!editMode)\n\t\t\t\t{\n\t\t\t\t\t_instance.transform.parent = null;\n\t\t\t\t\t_instance.transform.localScale = localScale;\n\t\t\t\t\t_instance.transform.position = position;\n\t\t\t\t\t_instance.transform.rotation = rotation;",
+               "P_MIRROR_BEAM_FIX preserve exact rotation after detaching from mirrored bone")
+    replace_in(main, "EB/Gameplay/AttachTransform.cs",
+               "\t\t\t\tVector3 eulerAngles = (_attachment.rotation * _startChildRotation).eulerAngles;\n\t\t\t\teulerAngles.x = (((_lockRotation & LockFlags.X) != 0) ? _startChildWorldAngles.x : eulerAngles.x);\n\t\t\t\teulerAngles.y = (((_lockRotation & LockFlags.Y) != 0) ? _startChildWorldAngles.y : eulerAngles.y);\n\t\t\t\teulerAngles.z = (((_lockRotation & LockFlags.Z) != 0) ? _startChildWorldAngles.z : eulerAngles.z);\n\t\t\t\tbase.transform.eulerAngles = eulerAngles;\n\t\t\t\tif (_flipped)\n\t\t\t\t{",
+               "\t\t\t\tbool mirroredBone = _flipped && _reflectionPlane == GameplayUtils.ReflectionPlane.YZ && _attachment.lossyScale.x < 0f;\n\t\t\t\tQuaternion childRot = (mirroredBone ? new Quaternion(_startChildRotation.x, 0f - _startChildRotation.y, 0f - _startChildRotation.z, _startChildRotation.w) : _startChildRotation);\n\t\t\t\tVector3 eulerAngles = (_attachment.rotation * childRot).eulerAngles;\n\t\t\t\teulerAngles.x = (((_lockRotation & LockFlags.X) != 0) ? _startChildWorldAngles.x : eulerAngles.x);\n\t\t\t\teulerAngles.y = (((_lockRotation & LockFlags.Y) != 0) ? _startChildWorldAngles.y : eulerAngles.y);\n\t\t\t\teulerAngles.z = (((_lockRotation & LockFlags.Z) != 0) ? _startChildWorldAngles.z : eulerAngles.z);\n\t\t\t\tbase.transform.eulerAngles = eulerAngles;\n\t\t\t\tif (_flipped && !mirroredBone)\n\t\t\t\t{",
+               "P_MIRROR_BEAM_FIX2 conjugate local offset for negative-scaled mirrored bones in AttachTransform")
+    # P_GOLD_PAUSE_LEAK: Prevent stale _delayingBreak from freezing top-bar currency updates after BossCard gold collect.
+    replace_in(main, "CyclingResource.cs",
+               "\t\t\t_currentlyCyclingDisplay = ValidateDisplaySet(_screensDisplayItems[newSet]);\n\t\t\tlastScreen = newSet;\n\t\t\tPauseCoroutine();",
+               "\t\t\t_currentlyCyclingDisplay = ValidateDisplaySet(_screensDisplayItems[newSet]);\n\t\t\tlastScreen = newSet;\n\t\t\t_delayingBreak = false;\n\t\t\tPauseCoroutine();",
+               "P_GOLD_PAUSE_LEAK1 reset _delayingBreak on screen display set change")
+    replace_in(main, "CyclingResource.cs",
+               "\t\t\tif (_breakAnim)\n\t\t\t{\n\t\t\t\twhile (_delayingBreak)\n\t\t\t\t{\n\t\t\t\t\tyield return null;\n\t\t\t\t}\n\t\t\t\t_breakAnim = false;\n\t\t\t\tbreak;\n\t\t\t}",
+               "\t\t\tif (_breakAnim)\n\t\t\t{\n\t\t\t\tfloat delayTimeout = 5f;\n\t\t\t\twhile (_delayingBreak && delayTimeout > 0f)\n\t\t\t\t{\n\t\t\t\t\tdelayTimeout -= UnityEngine.Time.unscaledDeltaTime;\n\t\t\t\t\tyield return null;\n\t\t\t\t}\n\t\t\t\t_delayingBreak = false;\n\t\t\t\t_breakAnim = false;\n\t\t\t\tbreak;\n\t\t\t}",
+               "P_GOLD_PAUSE_LEAK2 add 5s safety timeout to _delayingBreak wait loop")
+    replace_in(main, "Quests/Presentation/BossCard.cs",
+               "\t\t\tif (screenParent == null)\n\t\t\t{\n\t\t\t\tyield break;\n\t\t\t}\n\t\t\tCamera hudCamera = Util.FindComponentUpwards<Camera>(screenParent);\n\t\t\tGameObject stash = Util.GetObjectExactMatch(screenParent, \"CyclingSoftCurrencies\");\n\t\t\tGameObject icon = Util.GetObjectExactMatch(stash, \"ResourceLabel\");\n\t\t\tif (hudCamera == null || icon == null)\n\t\t\t{\n\t\t\t\tyield break;\n\t\t\t}",
+               "\t\t\tif (screenParent == null)\n\t\t\t{\n\t\t\t\tif (TransformersMenuBar.Instance != null)\n\t\t\t\t{\n\t\t\t\t\tTransformersMenuBar.Instance.PauseResumeResourceDisplay(TransformersMenuBar.ResourceDisplayType.Currency, pause: false);\n\t\t\t\t}\n\t\t\t\tyield break;\n\t\t\t}\n\t\t\tCamera hudCamera = Util.FindComponentUpwards<Camera>(screenParent);\n\t\t\tGameObject stash = Util.GetObjectExactMatch(screenParent, \"CyclingSoftCurrencies\");\n\t\t\tGameObject icon = Util.GetObjectExactMatch(stash, \"ResourceLabel\");\n\t\t\tif (hudCamera == null || icon == null)\n\t\t\t{\n\t\t\t\tif (TransformersMenuBar.Instance != null)\n\t\t\t\t{\n\t\t\t\t\tTransformersMenuBar.Instance.PauseResumeResourceDisplay(TransformersMenuBar.ResourceDisplayType.Currency, pause: false);\n\t\t\t\t}\n\t\t\t\tyield break;\n\t\t\t}",
+               "P_GOLD_PAUSE_LEAK3 resume top-bar currency display on BossCard.CollectGold early exit")
+    # P_GACHA_EXPAND_DEADLOCK: Prevent free-only crystals (0 store items) or missing store-item callbacks
+    # from hanging WaitForStoreItems forever and leaking FuseBlockerFlag.UiAnimation.
+    replace_in(main, "EB/UI/Gacha/TFormGachaPurchaseItem.cs",
+               "\t\tprivate void SetupStoreItems()\n\t\t{\n\t\t\tif (_storeItemsInitialized)\n\t\t\t{\n\t\t\t\treturn;\n\t\t\t}\n\t\t\tint storeItemsReady = 0;",
+               "\t\tprivate void SetupStoreItems()\n\t\t{\n\t\t\tif (_storeItemsInitialized)\n\t\t\t{\n\t\t\t\treturn;\n\t\t\t}\n\t\t\tif (_config.gachaGameStoreItems == null || _config.gachaGameStoreItems.Count == 0)\n\t\t\t{\n\t\t\t\t_storeItemsInitialized = true;\n\t\t\t\tif (storeItemAligner != null)\n\t\t\t\t{\n\t\t\t\t\tstoreItemAligner.Reposition();\n\t\t\t\t}\n\t\t\t\treturn;\n\t\t\t}\n\t\t\tint storeItemsReady = 0;",
+               "P_GACHA_EXPAND_DEADLOCK1 mark store items initialized when crystal has 0 store items")
+    replace_in(main, "EB/UI/Gacha/TFormGachaPurchaseItem.cs",
+               "\t\t\t\t\t\t\tstoreItemAligner.alignedObjects.Add(alignedObject);\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}",
+               "\t\t\t\t\t\t\tstoreItemAligner.alignedObjects.Add(alignedObject);\n\t\t\t\t\t\t}\n\t\t\t\t\t\telse\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\tonRefresh.SafeInvoke();\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\telse\n\t\t\t\t\t{\n\t\t\t\t\t\tonRefresh.SafeInvoke();\n\t\t\t\t\t}\n\t\t\t\t}",
+               "P_GACHA_EXPAND_DEADLOCK2 count missing store item prefabs as ready")
+    replace_in(main, "EB/UI/Gacha/TFormGachaPurchaseItem.cs",
+               "\t\t\t\t\t_featuredPrizes.Add(defaultRedeemerDisplay);\n\t\t\t\t\taction.SafeInvoke();\n\t\t\t\t}\n\t\t\t}",
+               "\t\t\t\t\t_featuredPrizes.Add(defaultRedeemerDisplay);\n\t\t\t\t\taction.SafeInvoke();\n\t\t\t\t}\n\t\t\t\telse\n\t\t\t\t{\n\t\t\t\t\taction.SafeInvoke();\n\t\t\t\t}\n\t\t\t}\n\t\t\tif (_config.box.BoxFeaturedPrizes.Count == 0)\n\t\t\t{\n\t\t\t\t_initingItems = false;\n\t\t\t\t_initDoneCallback.SafeInvoke();\n\t\t\t}",
+               "P_GACHA_EXPAND_DEADLOCK3 finish featured items setup on empty or fallback prize display")
+    replace_in(main, "EB/UI/Gacha/TFormGachaPurchaseItem.cs",
+               "\t\tprivate IEnumerator WaitForStoreItems(Action onFinished)\n\t\t{\n\t\t\twhile (!_storeItemsInitialized)\n\t\t\t{\n\t\t\t\tyield return null;\n\t\t\t}\n\t\t\tbannerAligner.Reposition();\n\t\t\t_showItemsTransition.Play(null);\n\t\t\t_expandEndTransition.Play(onFinished);\n\t\t}",
+               "\t\tprivate IEnumerator WaitForStoreItems(Action onFinished)\n\t\t{\n\t\t\tfloat waitTimeout = 2f;\n\t\t\twhile (!_storeItemsInitialized && waitTimeout > 0f)\n\t\t\t{\n\t\t\t\twaitTimeout -= UnityEngine.Time.unscaledDeltaTime;\n\t\t\t\tyield return null;\n\t\t\t}\n\t\t\tif (bannerAligner != null)\n\t\t\t{\n\t\t\t\tbannerAligner.Reposition();\n\t\t\t}\n\t\t\tif (_showItemsTransition != null)\n\t\t\t{\n\t\t\t\t_showItemsTransition.Play(null);\n\t\t\t}\n\t\t\tif (_expandEndTransition != null)\n\t\t\t{\n\t\t\t\t_expandEndTransition.Play(onFinished);\n\t\t\t}\n\t\t\telse\n\t\t\t{\n\t\t\t\tonFinished.SafeInvoke();\n\t\t\t}\n\t\t}",
+               "P_GACHA_EXPAND_DEADLOCK4 add 2s safety timeout and null guards to WaitForStoreItems")
+    replace_in(main, "EB/UI/Gacha/TFormGachaStoreItem.cs",
+               "\t\t\tif (_config.storeItem == null)\n\t\t\t{\n\t\t\t\tDebug.LogError(\"no store item\");\n\t\t\t\treturn;\n\t\t\t}\n\t\t\tif (_pricing == null)\n\t\t\t{\n\t\t\t\tDebug.LogError(\"Invalid pricing\");\n\t\t\t}\n\t\t\tif (_pricingButton == null)\n\t\t\t{\n\t\t\t\treturn;\n\t\t\t}",
+               "\t\t\tif (_config.storeItem == null)\n\t\t\t{\n\t\t\t\tDebug.LogError(\"no store item\");\n\t\t\t\t_config.onRefresh.SafeInvoke();\n\t\t\t\treturn;\n\t\t\t}\n\t\t\tif (_pricing == null)\n\t\t\t{\n\t\t\t\tDebug.LogError(\"Invalid pricing\");\n\t\t\t}\n\t\t\tif (_pricingButton == null)\n\t\t\t{\n\t\t\t\t_config.onRefresh.SafeInvoke();\n\t\t\t\treturn;\n\t\t\t}",
+               "P_GACHA_EXPAND_DEADLOCK5 invoke onRefresh on TFormGachaStoreItem early exits")
     if os.environ.get("TFTF_VR") == "1":
         vr(fp, main)
     log_driven(assets.parent)

@@ -80,11 +80,17 @@ func (h *Stage1) HandleQuestDetail(w http.ResponseWriter, r *http.Request) {
 	}
 	if gamedata.IsDailyQuestID(qid) && !h.GD.IsMuseum {
 		start := time.Now()
-		if summary, ok := h.GD.DailySummaryFor(h.Store, qid, time.Now()); ok {
+		now := time.Now()
+		if summary, ok := h.GD.DailySummaryFor(h.Store, qid, now); ok {
+			dailyProg := h.GD.BuildDailyQuestProgression(h.Store, now)
+			qProg, _ := dailyProg[qid].(map[string]any)
+			if qProg == nil {
+				qProg = map[string]any{}
+			}
 			h.writeEnvelope(w, r, start, map[string]any{
 				"category":    "Daily",
 				"data":        summary,
-				"progression": map[string]any{},
+				"progression": qProg,
 			})
 			return
 		}
@@ -113,10 +119,19 @@ func (h *Stage1) HandleQuestDetail(w http.ResponseWriter, r *http.Request) {
 	if setID == "special_karmasix" {
 		cat = "Event"
 	}
+	storyProg := h.GD.BuildQuestProgression(h.Store)
+	var qProg map[string]any
+	if catMap, ok := storyProg[cat].(map[string]any); ok {
+		if m, ok := catMap[qid].(map[string]any); ok {
+			qProg = m
+		}
+	}
 	res := map[string]any{
-		"category":    cat,
-		"data":        h.GD.BuildImportedStorySummary(qid, setID),
-		"progression": map[string]any{},
+		"category": cat,
+		"data":     h.GD.BuildImportedStorySummary(qid, setID),
+	}
+	if qProg != nil {
+		res["progression"] = qProg
 	}
 	if qid == "1.1.5" {
 		res["updates"] = map[string]any{
@@ -198,7 +213,22 @@ func (h *Stage1) HandleQuestQuit(w http.ResponseWriter, r *http.Request) {
 	}
 	clearActiveQuestHero(qid)
 	_ = h.Store.SaveState(st)
-	h.writeEnvelope(w, r, start, map[string]any{})
+	h.writeEnvelopeAsync(w, r, start, map[string]any{}, []any{
+		map[string]any{
+			"component": "BCGManager",
+			"channel":   "",
+			"message":   "heroes-updated",
+			"payload": map[string]any{
+				"result": map[string]any{
+					"deletes": map[string]any{
+						"activeTeams": []any{
+							map[string]any{"aid": qid + "-0"},
+						},
+					},
+				},
+			},
+		},
+	})
 }
 
 func lastPathSegment(p string) string {

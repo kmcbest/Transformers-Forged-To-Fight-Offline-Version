@@ -356,4 +356,120 @@ func TestBossFightLossKeepsPlayerOnPrevTileAndAllowsRetry(t *testing.T) {
 	if pos.X != 3 || pos.Y != 1 || !pos.Completed || len(s.CompletedQuests) != 1 {
 		t.Fatalf("after boss win expected at (3,1) completed, got pos=%+v completed=%v", pos, s.CompletedQuests)
 	}
+	if s.ActiveQID != "" {
+		t.Fatalf("expected ActiveQID cleared after boss win, got %q", s.ActiveQID)
+	}
+	var env map[string]any
+	if err := json.Unmarshal(recWin.Body.Bytes(), &env); err != nil {
+		t.Fatalf("unmarshal win env: %v", err)
+	}
+	foundDelete := false
+	for _, raw := range env["async"].([]any) {
+		m, _ := raw.(map[string]any)
+		if m["component"] == "BCGManager" && m["message"] == "heroes-updated" {
+			res, _ := m["payload"].(map[string]any)["result"].(map[string]any)
+			dels, _ := res["deletes"].(map[string]any)
+			at, _ := dels["activeTeams"].([]any)
+			if len(at) == 1 && at[0].(map[string]any)["aid"] == "2.1.1-0" {
+				foundDelete = true
+			}
+		}
+	}
+	if !foundDelete {
+		t.Fatalf("expected BCGManager heroes-updated deletes.activeTeams [2.1.1-0] on boss win, got async=%v", env["async"])
+	}
+}
+
+func TestRepairAndRevivePushBCGActiveTeamEnvelope(t *testing.T) {
+	workDir := filepath.Join("..", "..", "..")
+	gd := gamedata.Load(workDir, "progression")
+	st := store.New(t.TempDir(), workDir)
+	h := &Stage1{GD: gd, Store: st}
+	bid := "ratchet_gs_kabam_2s"
+	st.SetSavedQuestTeam([]string{bid})
+	s := st.LoadState()
+	s.ActiveQID = "2.1.1"
+	_ = st.SaveState(s)
+	_ = st.SetQuestHeroHP(bid, 0.25)
+	_ = st.UpdateInventoryCount("repair_kit", 2)
+	_ = st.UpdateInventoryCount("revive_kit", 1)
+
+	envRepair := gd.UseGameStore(st, []string{"repair_kit"}, bid, false)
+	asyncRaw, ok := envRepair["async"].([]map[string]any)
+	if !ok {
+		t.Fatalf("expected async slice, got %T", envRepair["async"])
+	}
+	foundRepair := false
+	for _, item := range asyncRaw {
+		if item["component"] == "BCGManager" {
+			if item["message"] != "redeem-hth" {
+				t.Fatalf("expected BCGManager message redeem-hth, got %v", item["message"])
+			}
+			payload, _ := item["payload"].(map[string]any)
+			res, _ := payload["result"].(map[string]any)
+			updates, _ := res["updates"].(map[string]any)
+			teams, _ := updates["activeTeams"].([]map[string]any)
+			if len(teams) != 1 || teams[0]["aid"] != "2.1.1-0" {
+				t.Fatalf("unexpected activeTeams in repair async: %+v", teams)
+			}
+			heroes, _ := teams[0]["heroes"].(map[string]any)
+			he, _ := heroes[bid].(map[string]any)
+			if hp, _ := he["hp"].(float64); hp < 0.54 || hp > 0.56 {
+				t.Fatalf("expected healed hp ~0.55, got %v", hp)
+			}
+			foundRepair = true
+		}
+	}
+	if !foundRepair {
+		t.Fatalf("missing BCGManager redeem-hth async in repair response: %+v", asyncRaw)
+	}
+
+	_ = st.SetQuestHeroHP(bid, 0.0)
+	envRevive := gd.UseGameStore(st, []string{"revive_kit"}, bid, false)
+	asyncRev, _ := envRevive["async"].([]map[string]any)
+	foundRevive := false
+	for _, item := range asyncRev {
+		if item["component"] == "BCGManager" && item["message"] == "redeem-rvv" {
+			payload, _ := item["payload"].(map[string]any)
+			res, _ := payload["result"].(map[string]any)
+			updates, _ := res["updates"].(map[string]any)
+			teams, _ := updates["activeTeams"].([]map[string]any)
+			heroes, _ := teams[0]["heroes"].(map[string]any)
+			he, _ := heroes[bid].(map[string]any)
+			if hp, _ := he["hp"].(float64); hp < 0.49 || hp > 0.51 {
+				t.Fatalf("expected revived hp ~0.50, got %v", hp)
+			}
+			foundRevive = true
+		}
+	}
+	if !foundRevive {
+		t.Fatalf("missing BCGManager redeem-rvv async in revive response: %+v", asyncRev)
+	}
+
+	// Verify quest-quit also pushes deletes.activeTeams
+	reqQuit := httptest.NewRequest(http.MethodPost, "/quests/quest-quit/2.1.1-0", nil)
+	recQuit := httptest.NewRecorder()
+	h.HandleQuestQuit(recQuit, reqQuit)
+	if recQuit.Code != http.StatusOK {
+		t.Fatalf("quest-quit failed: %d %s", recQuit.Code, recQuit.Body.String())
+	}
+	var quitEnv map[string]any
+	if err := json.Unmarshal(recQuit.Body.Bytes(), &quitEnv); err != nil {
+		t.Fatalf("unmarshal quit env: %v", err)
+	}
+	foundQuitDelete := false
+	for _, raw := range quitEnv["async"].([]any) {
+		m, _ := raw.(map[string]any)
+		if m["component"] == "BCGManager" && m["message"] == "heroes-updated" {
+			res, _ := m["payload"].(map[string]any)["result"].(map[string]any)
+			dels, _ := res["deletes"].(map[string]any)
+			at, _ := dels["activeTeams"].([]any)
+			if len(at) == 1 && at[0].(map[string]any)["aid"] == "2.1.1-0" {
+				foundQuitDelete = true
+			}
+		}
+	}
+	if !foundQuitDelete {
+		t.Fatalf("expected BCGManager deletes.activeTeams on quest-quit, got %v", quitEnv["async"])
+	}
 }

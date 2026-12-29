@@ -76,15 +76,25 @@ func tileHasLink(tile map[string]any, tx, ty int) bool {
 	if tile == nil {
 		return false
 	}
-	links, ok := tile["links"].([]any)
-	if !ok {
-		return false
-	}
-	for _, raw := range links {
-		if m, ok := raw.(map[string]any); ok {
-			lx, okX := anyToInt(m["x"])
-			ly, okY := anyToInt(m["y"])
-			if okX && okY && lx == tx && ly == ty {
+	switch links := tile["links"].(type) {
+	case []any:
+		for _, raw := range links {
+			switch m := raw.(type) {
+			case map[string]any:
+				lx, okX := anyToInt(m["x"])
+				ly, okY := anyToInt(m["y"])
+				if okX && okY && lx == tx && ly == ty {
+					return true
+				}
+			case map[string]int:
+				if m["x"] == tx && m["y"] == ty {
+					return true
+				}
+			}
+		}
+	case []map[string]int:
+		for _, m := range links {
+			if m["x"] == tx && m["y"] == ty {
 				return true
 			}
 		}
@@ -1201,6 +1211,24 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 	if won && isBoss && !h.GD.IsMuseum {
 		h.Store.ResetQuestHP()
 		clearActiveQuestHero(qid)
+		if st.ActiveQID == qid {
+			st.ActiveQID = ""
+			_ = h.Store.SaveState(st)
+		}
+		asyncItems = append(asyncItems, map[string]any{
+			"component": "BCGManager",
+			"channel":   "",
+			"message":   "heroes-updated",
+			"payload": map[string]any{
+				"result": map[string]any{
+					"deletes": map[string]any{
+						"activeTeams": []any{
+							map[string]any{"aid": qid + "-0"},
+						},
+					},
+				},
+			},
+		})
 	}
 
 	// Credit XP, Gold, Evo drops, consumables, and milestone crystals.

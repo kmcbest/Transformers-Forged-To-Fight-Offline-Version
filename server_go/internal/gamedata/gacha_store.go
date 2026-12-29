@@ -1476,11 +1476,17 @@ func (e *Engine) UseGameStore(st *store.Store, itemNames []string, bid string, q
 	}
 	async := []map[string]any{invUpdate}
 	if activeQID := st.LoadState().ActiveQID; activeQID != "" {
+		bcgMsg := "redeem-hth"
+		if item == "revive_kit" {
+			bcgMsg = "redeem-rvv"
+		}
 		async = append(async, map[string]any{
 			"component": "BCGManager",
 			"channel":   "",
-			"message":   "update",
-			"payload":   e.QuestTeamDataEnvelope(st, activeQID),
+			"message":   bcgMsg,
+			"payload": map[string]any{
+				"result": e.QuestTeamDataEnvelope(st, activeQID),
+			},
 		})
 	}
 	return map[string]any{

@@ -150,6 +150,19 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
                 boolean deleted = extracted.delete();
                 Log.i(TAG, "APK updated (" + current + " -> " + apkStamp + "), deleted .extracted=" + deleted);
             }
+            // Force Unity to re-extract global-metadata.dat from the updated APK even if buildGUID didn't change
+            File il2cppVer = new File(base, "il2cpp/unity.ver");
+            if (il2cppVer.exists())
+            {
+                boolean deletedVer = il2cppVer.delete();
+                Log.i(TAG, "APK updated, deleted il2cpp/unity.ver=" + deletedVer);
+            }
+            File il2cppMeta = new File(base, "il2cpp/Metadata/global-metadata.dat");
+            if (il2cppMeta.exists())
+            {
+                boolean deletedMeta = il2cppMeta.delete();
+                Log.i(TAG, "APK updated, deleted il2cpp/Metadata/global-metadata.dat=" + deletedMeta);
+            }
             refreshUiAtlasesFromApk(base);
             File parent = revFile.getParentFile();
             if (parent != null && !parent.exists()) parent.mkdirs();
@@ -164,6 +177,8 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
     private void refreshUiAtlasesFromApk(File base)
     {
         String atlasPrefix = PAYLOAD_PREFIX + "tftf/base/assets/ui/bundles/uitextures/fte/atlases/";
+        String fightLandingPrefix = PAYLOAD_PREFIX + "odr/fightlanding/";
+        String redeemersPrefix = PAYLOAD_PREFIX + "odr/redeemers/";
         try (ZipFile zip = new ZipFile(getApplicationInfo().sourceDir))
         {
             Enumeration<? extends ZipEntry> entries = zip.entries();
@@ -173,7 +188,11 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
             {
                 ZipEntry e = entries.nextElement();
                 String name = e.getName();
-                if (e.isDirectory() || !name.startsWith(atlasPrefix) || !name.endsWith(".png")) continue;
+                if (e.isDirectory()) continue;
+                boolean isAtlas = name.startsWith(atlasPrefix) && name.endsWith(".png");
+                boolean isPoster = name.startsWith(fightLandingPrefix) && (name.endsWith(".jpg") || name.endsWith(".png"));
+                boolean isRedeemer = name.startsWith(redeemersPrefix) && name.endsWith(".png");
+                if (!isAtlas && !isPoster && !isRedeemer) continue;
                 String rel = name.substring(PAYLOAD_PREFIX.length());
                 File outFile = new File(base, rel);
                 File p = outFile.getParentFile();
@@ -186,7 +205,7 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
                 }
                 count++;
             }
-            Log.i(TAG, "Refreshed " + count + " UI atlas PNGs from APK");
+            Log.i(TAG, "Refreshed " + count + " UI atlases/posters/redeemers from APK");
         }
         catch (Exception ex)
         {

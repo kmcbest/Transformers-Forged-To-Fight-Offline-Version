@@ -481,6 +481,23 @@ def build_apk(new_dex: Path):
                 "Run `python tools/build_go_server.py` first."
             )
 
+        # 1b. Guard against Unity 2020.3 multi-arch IL2CPP stale global-metadata.dat bug:
+        # verify the APK's global-metadata.dat matches the freshly linked libil2cpp.so cache.
+        fresh_metadata_bytes = None
+        proj_root = BASE_APK.parent
+        il2cpp_cache_root = proj_root / "Library" / "Il2cppBuildCache" / "Android"
+        if il2cpp_cache_root.is_dir():
+            apk_arm64_so = zin.read("lib/arm64-v8a/libil2cpp.so") if "lib/arm64-v8a/libil2cpp.so" in zin.namelist() else None
+            apk_armv7_so = zin.read("lib/armeabi-v7a/libil2cpp.so") if "lib/armeabi-v7a/libil2cpp.so" in zin.namelist() else None
+            for arch, apk_so in (("arm64-v8a", apk_arm64_so), ("armeabi-v7a", apk_armv7_so)):
+                if not apk_so:
+                    continue
+                cached_so = il2cpp_cache_root / arch / "Native" / arch / "libil2cpp.so"
+                cached_md = il2cpp_cache_root / arch / "Native" / arch / "Data" / "Metadata" / "global-metadata.dat"
+                if cached_so.is_file() and cached_md.is_file() and cached_so.read_bytes() == apk_so:
+                    fresh_metadata_bytes = cached_md.read_bytes()
+                    break
+
         # 2. Copy all entries from base 1.0 APK (rename original classes.dex -> classes2.dex, patch AndroidManifest.xml, strip META-INF/)
         for item in zin.infolist():
             name = item.filename
@@ -496,6 +513,12 @@ def build_apk(new_dex: Path):
             data = zin.read(name)
             if name == "lib/arm64-v8a/liblegible.so":
                 continue
+            elif name == "assets/bin/Data/Managed/Metadata/global-metadata.dat" and fresh_metadata_bytes is not None and data != fresh_metadata_bytes:
+                print(
+                    f"FIXED stale global-metadata.dat from Unity multi-arch cache: "
+                    f"{len(data)}B -> {len(fresh_metadata_bytes)}B"
+                )
+                data = fresh_metadata_bytes
             elif name == "AndroidManifest.xml":
                 data = patch_axml_package(data, OLD_PKG, NEW_PKG)
             elif name == "resources.arsc":

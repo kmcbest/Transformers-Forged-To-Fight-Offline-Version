@@ -52,9 +52,17 @@ public static class Recompile310Build
 #if UNITY_ANDROID   // the Android module (and this API) is absent from editors without Android support
         string androidPlayer = System.IO.Path.Combine(
             EditorApplication.applicationContentsPath, "PlaybackEngines/AndroidPlayer");
-        UnityEditor.Android.AndroidExternalToolsSettings.jdkRootPath = System.IO.Path.Combine(androidPlayer, "OpenJDK");
+        string nvmeJdk = System.Environment.GetEnvironmentVariable("TFTF_JDK_ROOT");
+        if (string.IsNullOrEmpty(nvmeJdk)) nvmeJdk = @"C:\tftf_nvme_cache\unity_openjdk";
+        string nvmeNdk = System.Environment.GetEnvironmentVariable("TFTF_NDK_ROOT");
+        if (string.IsNullOrEmpty(nvmeNdk)) nvmeNdk = @"C:\tftf_nvme_cache\unity_android_ndk";
+        UnityEditor.Android.AndroidExternalToolsSettings.jdkRootPath =
+            System.IO.Directory.Exists(nvmeJdk) ? nvmeJdk : System.IO.Path.Combine(androidPlayer, "OpenJDK");
         UnityEditor.Android.AndroidExternalToolsSettings.sdkRootPath = System.IO.Path.Combine(androidPlayer, "SDK");
-        UnityEditor.Android.AndroidExternalToolsSettings.ndkRootPath = System.IO.Path.Combine(androidPlayer, "NDK");
+        UnityEditor.Android.AndroidExternalToolsSettings.ndkRootPath =
+            System.IO.Directory.Exists(nvmeNdk) ? nvmeNdk : System.IO.Path.Combine(androidPlayer, "NDK");
+        Debug.Log("3.1.0 Android JDK: " + UnityEditor.Android.AndroidExternalToolsSettings.jdkRootPath);
+        Debug.Log("3.1.0 Android NDK: " + UnityEditor.Android.AndroidExternalToolsSettings.ndkRootPath);
 #endif
 
         // NGUI raycasts physics colliders that layout code and tweens move every
@@ -74,6 +82,29 @@ public static class Recompile310Build
         PlayerSettings.Android.targetArchitectures = universalShell
             ? (AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7)
             : (arm64Shell ? AndroidArchitecture.ARM64 : AndroidArchitecture.ARMv7 | AndroidArchitecture.X86);
+        // Unity 2020.3 multi-arch IL2CPP runs --convert-to-cpp only once (into armeabi-v7a/il2cppOutput),
+        // then Gradle staging copies every existing <arch>/il2cppOutput/Data/Metadata/global-metadata.dat
+        // in order — a stale arm64-v8a/il2cppOutput from a prior single-arch build silently overwrites
+        // the fresh global-metadata.dat and crashes at launch with SIGSEGV in Runtime::Invoke.
+        // Removing stale il2cppOutput does not touch Library/il2cpp_android_<arch>/il2cpp_cache .o files.
+        if (universalShell)
+        {
+            string staleArm64Out = System.IO.Path.GetFullPath("Library/Il2cppBuildCache/Android/arm64-v8a/il2cppOutput");
+            if (System.IO.Directory.Exists(staleArm64Out))
+            {
+                System.IO.Directory.Delete(staleArm64Out, true);
+                Debug.Log("Cleared stale arm64-v8a/il2cppOutput before universal IL2CPP build");
+            }
+        }
+        else if (arm64Shell)
+        {
+            string staleArmv7Out = System.IO.Path.GetFullPath("Library/Il2cppBuildCache/Android/armeabi-v7a/il2cppOutput");
+            if (System.IO.Directory.Exists(staleArmv7Out))
+            {
+                System.IO.Directory.Delete(staleArmv7Out, true);
+                Debug.Log("Cleared stale armeabi-v7a/il2cppOutput before arm64-v8a IL2CPP build");
+            }
+        }
         PlayerSettings.Android.minSdkVersion = arm64Shell ? AndroidSdkVersions.AndroidApiLevel21 : AndroidSdkVersions.AndroidApiLevel19;
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android,
             arm64Shell ? ScriptingImplementation.IL2CPP : ScriptingImplementation.Mono2x);

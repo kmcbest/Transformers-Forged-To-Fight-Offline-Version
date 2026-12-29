@@ -1123,6 +1123,23 @@ public class CyberLauncherView extends FrameLayout {
                     }
                 }));
 
+        // 3b. 渲染管线模式（低端 Mali 防卡顿/防白屏）
+        col.addView(makeSegmentSelector(ctx,
+                isZh ? "渲染管线模式 (低端机提帧/防白屏)" : "Render Pipeline Mode",
+                new String[]{
+                        isZh ? "自动 (低端Mali流畅)" : "Auto (Low-end Fast)",
+                        isZh ? "高画质 (Deferred)" : "High (Deferred)",
+                        isZh ? "流畅兼容 (Forward)" : "Fast (Forward)"
+                },
+                config.renderMode,
+                COL_CYAN,
+                new OnSegmentSelectListener() {
+                    @Override
+                    public void onSelect(int index) {
+                        config.renderMode = index;
+                    }
+                }));
+
         // 4. 调试日志等级
         col.addView(makeSegmentSelector(ctx,
                 isZh ? "调试日志记录 (tftf/player.log)" : "Debug Logging (tftf/player.log)",
@@ -2629,6 +2646,7 @@ public class CyberLauncherView extends FrameLayout {
         int graphicsAddedLights = 0;
 
         int targetFps = 60;
+        int renderMode = 0;
         int logLevel = 0;
         boolean playerInvincible = false;
         boolean enableCustomMusic = true;
@@ -2648,6 +2666,7 @@ public class CyberLauncherView extends FrameLayout {
             playerManaGain = 3.0;
             enableGraphicsPresets = true;
             applyPreset("apple_cool");
+            renderMode = 0;
             logLevel = 0;
             playerInvincible = false;
             enableCustomMusic = true;
@@ -2726,6 +2745,7 @@ public class CyberLauncherView extends FrameLayout {
                 graphicsGlow = o.optInt("graphics_glow", graphicsGlow);
                 graphicsAddedLights = o.optInt("graphics_added_lights", graphicsAddedLights);
                 targetFps = o.optInt("target_fps", targetFps);
+                renderMode = o.optInt("render_mode", renderMode);
                 logLevel = o.optInt("log_level", logLevel);
                 playerInvincible = o.optBoolean("player_invincible", playerInvincible);
                 enableCustomMusic = o.optBoolean("enable_custom_music", enableCustomMusic);
@@ -2764,6 +2784,7 @@ public class CyberLauncherView extends FrameLayout {
                 map.put("graphics_glow", graphicsGlow);
                 map.put("graphics_added_lights", graphicsAddedLights);
                 map.put("target_fps", targetFps);
+                map.put("render_mode", renderMode);
                 map.put("log_level", logLevel);
                 map.put("player_invincible", playerInvincible);
                 map.put("enable_custom_music", enableCustomMusic);

@@ -129,4 +129,130 @@ func TestDailyMissionsQuestListDetailAndGate(t *testing.T) {
 	if strings.Contains(recM.Body.String(), `"daily_rust_sea"`) {
 		t.Fatalf("museum edition must not expose daily_rust_sea")
 	}
+
+	// 6. Verify Daily board tile contract (links == visibleLinks, pathData has 2 full branches,
+	// entityType == "boss", valid starBID key, scenery renderTemplates, chests, barrierTable, recommendedPartyPI, rewards preview, and live movement).
+	beginDoc := doJSONReq(t, h.HandleQuestBegin, http.MethodPost, "/quests/quest-begin/daily_hotspot_survey", map[string]any{
+		"tm0": "optimusprime_cin_tf_2s",
+	})
+	if beginDoc["error"] != nil {
+		t.Fatalf("quest-begin daily_hotspot_survey failed: %v", beginDoc["error"])
+	}
+	resMap, _ := beginDoc["result"].(map[string]any)
+	aqMap, _ := resMap["activeQuests"].(map[string]any)
+	aq, _ := aqMap["daily_hotspot_survey"].(map[string]any)
+	dataObj, _ := aq["data"].(map[string]any)
+	if recPI, _ := dataObj["recommendedPartyPI"].(float64); recPI <= 0 {
+		t.Fatalf("expected recommendedPartyPI > 0, got %v", recPI)
+	}
+	if theme, _ := dataObj["theme"].(string); theme != "ruinedcity" {
+		t.Fatalf("expected hotspot theme=ruinedcity, got %q", theme)
+	}
+	crObj, _ := dataObj["completionRewards"].(map[string]any)
+	if pot, _ := crObj["_potentialItemAwards"].([]any); len(pot) == 0 {
+		t.Fatalf("expected non-empty _potentialItemAwards for UI preview")
+	}
+	mObj, _ := aq["map"].(map[string]any)
+	pathData, _ := mObj["pathData"].([]any)
+	if len(pathData) != 2 {
+		t.Fatalf("expected 2 full branch paths in pathData, got %d", len(pathData))
+	}
+	for pi, pAny := range pathData {
+		pm, _ := pAny.(map[string]any)
+		pts, _ := pm["path"].([]any)
+		if len(pts) < 10 {
+			t.Fatalf("pathData[%d] too short (%d pts), expected full start->boss branch", pi, len(pts))
+		}
+	}
+	grid, _ := mObj["grid"].([]any)
+	if len(grid) == 0 {
+		t.Fatalf("expected non-empty daily board grid")
+	}
+	bossCount, finalCount, sceneryCount, chestCount := 0, 0, 0, 0
+	for x, colAny := range grid {
+		col, _ := colAny.([]any)
+		for y, tileAny := range col {
+			tile, _ := tileAny.(map[string]any)
+			w, _ := tile["walkable"].(bool)
+			if _, hasRT := tile["renderTemplate"].(map[string]any); hasRT {
+				if w {
+					t.Fatalf("scenery renderTemplate overlapped walkable tile (%d,%d)", x, y)
+				}
+				sceneryCount++
+			}
+			if !w {
+				continue
+			}
+			if itemID, _ := tile["item"].(string); itemID != "" {
+				chestCount++
+			}
+			links, okL := tile["links"].([]any)
+			vlinks, okVL := tile["visibleLinks"].([]any)
+			if !okL || !okVL || len(links) != len(vlinks) {
+				t.Fatalf("tile (%d,%d) links/visibleLinks mismatch: okL=%v(%d) okVL=%v(%d)", x, y, okL, len(links), okVL, len(vlinks))
+			}
+			if bKey, ok := tile["boss"].(string); ok && bKey != "" {
+				bossCount++
+				if strings.HasPrefix(bKey, "enc_") {
+					t.Fatalf("tile (%d,%d) boss key must be real starBID, got %q", x, y, bKey)
+				}
+				ents, _ := tile["entities"].(map[string]any)
+				ent, _ := ents[bKey].(map[string]any)
+				if ent == nil {
+					t.Fatalf("tile (%d,%d) missing entity for boss %q", x, y, bKey)
+				}
+				if et, _ := ent["entityType"].(string); et != "boss" {
+					t.Fatalf("tile (%d,%d) entityType=%q, want boss (Quests.Builder.NewEntity)", x, y, et)
+				}
+				if pet, _ := ent["parentEntityType"].(string); pet != "boss" {
+					t.Fatalf("tile (%d,%d) parentEntityType=%q, want boss", x, y, pet)
+				}
+				if ek, _ := ent["key"].(string); ek != bKey {
+					t.Fatalf("tile (%d,%d) entity key=%q != boss=%q", x, y, ek, bKey)
+				}
+				if fin, _ := tile["final"].(bool); fin {
+					finalCount++
+				}
+			}
+		}
+	}
+	if bossCount != 9 || finalCount != 1 {
+		t.Fatalf("daily_hotspot_survey expected 9 encounters & 1 final boss, got bosses=%d final=%d", bossCount, finalCount)
+	}
+	if sceneryCount < 5 || chestCount != 4 {
+		t.Fatalf("daily_hotspot_survey expected >=5 scenery pieces and 4 chests, got scenery=%d chests=%d", sceneryCount, chestCount)
+	}
+
+	// 7. Verify live movement on daily_hotspot_survey: Start(6,0) -> Left(5,1) via dx=-1, dy=+1.
+	moveDoc := doJSONReq(t, h.HandleQuestMoveDir, http.MethodPost, "/quests/quest-movedir/daily_hotspot_survey-0/-1/1", map[string]any{})
+	moveRes, _ := moveDoc["result"].(map[string]any)
+	actions, _ := moveRes["results"].([]any)
+	if len(actions) == 0 {
+		t.Fatalf("expected moveto action on daily_hotspot_survey (-1, +1), got empty results: %v", moveDoc)
+	}
+	progMap, _ := moveRes["progression"].(map[string]any)
+	cpos, _ := progMap["currentPos"].(map[string]any)
+	if int(cpos["x"].(float64)) != 5 || int(cpos["y"].(float64)) != 1 {
+		t.Fatalf("expected currentPos (5,1) after move, got %v", cpos)
+	}
+
+	// 8. Verify Rust Sea barrierTable contract on Mon-Sat.
+	sched := gamedata.DailyScheduleFor(time.Now().In(time.Local).Weekday())
+	if !sched.IsAllClasses {
+		rustQID := "daily_rust_" + sched.Class1 + "_" + sched.Class2 + "_easy"
+		rustBegin := doJSONReq(t, h.HandleQuestBegin, http.MethodPost, "/quests/quest-begin/"+rustQID, map[string]any{
+			"tm0": "optimusprime_cin_tf_2s",
+		})
+		rAQ := rustBegin["result"].(map[string]any)["activeQuests"].(map[string]any)[rustQID].(map[string]any)
+		rData := rAQ["data"].(map[string]any)
+		bt, _ := rData["barrierTable"].(map[string]any)
+		gateKey := "gate_class_" + sched.GateClass
+		gObj, _ := bt[gateKey].(map[string]any)
+		if gObj == nil || gObj["barrierType"] != "hasClass" || gObj["class"] != sched.GateClass {
+			t.Fatalf("expected barrierTable[%s] with barrierType=hasClass class=%s, got %v", gateKey, sched.GateClass, bt)
+		}
+		if fn, _ := rData["friendlyName"].(string); fn != "简单" {
+			t.Fatalf("expected concise friendlyName '简单', got %q", fn)
+		}
+	}
 }

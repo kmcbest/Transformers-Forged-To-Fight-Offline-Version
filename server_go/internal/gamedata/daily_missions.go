@@ -46,19 +46,22 @@ func DailyScheduleFor(wd time.Weekday) DailyClassSchedule {
 
 // DailyRewardSpec defines one-time-per-day completion & exploration rewards for a daily mission.
 type DailyRewardSpec struct {
-	SetID       string
-	Difficulty  string // "easy", "normal", "hard", "expert"
-	GateClass   string // "" if no class gate
-	CompGold    int
-	CompChips   int
-	CompEvos    map[string]int
-	CompFrags   map[string]int
-	CompProgs   map[string]int
-	ExplGold    int
-	ExplChips   int
-	ExplEvos    map[string]int
-	ExplFrags   map[string]int
-	ExplProgs   map[string]int
+	SetID         string
+	Difficulty    string // "easy", "normal", "hard", "expert"
+	GateClass     string // "" if no class gate
+	Theme         string // "primordial", "ruinedcity", "unicron"
+	TodIndex      int
+	RecommendedPI int
+	CompGold      int
+	CompChips     int
+	CompEvos      map[string]int
+	CompFrags     map[string]int
+	CompProgs     map[string]int
+	ExplGold      int
+	ExplChips     int
+	ExplEvos      map[string]int
+	ExplFrags     map[string]int
+	ExplProgs     map[string]int
 }
 
 type dailyCache struct {
@@ -224,17 +227,13 @@ func pickDistinct(rng *rand.Rand, pool []string, count int, used map[string]bool
 	return out
 }
 
-func buildDailyEnemyEntity(key, baseBID string, spec scaledEnemySpec, isBoss bool, aiString string, arenaMap string) map[string]any {
+func buildDailyEnemyEntity(baseBID string, spec scaledEnemySpec, isBoss bool, aiString string, arenaMap string) map[string]any {
 	starBID := StarBID(baseBID, spec.Star)
-	entType := "enemy"
-	if isBoss {
-		entType = "boss"
-	}
 	return map[string]any{
-		"key":              key,
+		"key":              starBID,
 		"character":        starBID,
-		"entityType":       entType,
-		"parentEntityType": entType,
+		"entityType":       "boss",
+		"parentEntityType": "boss",
 		"isFinalBoss":      isBoss,
 		"characters":       []string{starBID},
 		"rank":             spec.Rank,
@@ -244,7 +243,7 @@ func buildDailyEnemyEntity(key, baseBID string, spec scaledEnemySpec, isBoss boo
 		"aiType":           0,
 		"aiString":         aiString,
 		"aiPer":            BotAIPersonality(starBID),
-		"mapOverride":      SanitizeArenaMap(arenaMap),
+		"mapOverride":      SanitizeArenaMap(arenaMap, len(starBID)),
 		"todIndex":         1,
 	}
 }
@@ -254,13 +253,136 @@ type dailyBoardNode struct {
 	Start    bool
 	Links    [][2]int
 	Barrier  string
+	Item     string
 	EncKey   string
 	EncEnt   map[string]any
 	EncBoss  bool
 	EncLabel string
 }
 
-func compileDailyBoard(qid, setID, name, desc, portrait string, act, chapter, mission, dim int, nodes []dailyBoardNode) *CompiledStory {
+type dailyScenerySpec struct {
+	ID  string
+	X   int
+	Y   int
+	Rot int
+	W   int
+	L   int
+}
+
+func applyDailyScenery(grid [][]map[string]any, dim int, theme string) {
+	// Verified prefab footprints from tools/gen_story_scenery.py (9.2 SlotDefinitions).
+	// Camera looks from -Y toward +Y: keep front (y<=1) low, flank sides & behind Boss with landmarks.
+	var specs []dailyScenerySpec
+	switch theme {
+	case "ruinedcity":
+		// 13x13 Hot Spot Survey (ruinedcity, todIndex=2)
+		specs = []dailyScenerySpec{
+			// Rear skyline landmarks behind Boss (y=11)
+			{ID: "qb_landmass_3x9_02", X: 2, Y: 12, Rot: 180, W: 3, L: 9},
+			{ID: "qb_landmass_4x4_01", X: 12, Y: 12, Rot: 180, W: 4, L: 4},
+			// Center courtyard low ruins & energon harvesters (between left x<=5 and right x>=7)
+			{ID: "qb_landmass_3x3_01", X: 5, Y: 4, Rot: 0, W: 3, L: 3},
+			{ID: "qb_energonharvester_1x1_01", X: 6, Y: 3, Rot: 0, W: 1, L: 1},
+			{ID: "qb_energonharvester_1x1_01", X: 6, Y: 8, Rot: 0, W: 1, L: 1},
+			{ID: "qb_energonharvester_1x1_01", X: 5, Y: 7, Rot: 0, W: 1, L: 1},
+			{ID: "qb_energonharvester_1x1_01", X: 7, Y: 7, Rot: 0, W: 1, L: 1},
+			// Outer flank buildings & ruins
+			{ID: "qb_landmass_3x5_01", X: 0, Y: 1, Rot: 0, W: 3, L: 5},
+			{ID: "qb_landmass_3x4_01", X: 10, Y: 8, Rot: 0, W: 3, L: 4},
+			{ID: "qb_landmass_3x7_02", X: 0, Y: 8, Rot: 0, W: 3, L: 7},
+			{ID: "qb_landmass_3x3_01", X: 9, Y: 0, Rot: 0, W: 3, L: 3},
+			{ID: "qb_landmass_3x3_01", X: 1, Y: 0, Rot: 0, W: 3, L: 3},
+		}
+	case "unicron":
+		// 13x13 Blacksmith's Forge (unicron, todIndex=6)
+		specs = []dailyScenerySpec{
+			// Rear colossal hero statue & sensor tower behind Boss (y=11)
+			{ID: "qb_una_her_7x7_03", X: 3, Y: 12, Rot: 180, W: 7, L: 7},
+			{ID: "qb_unm_her_5x5_01", X: 12, Y: 12, Rot: 180, W: 5, L: 5},
+			// Center courtyard low cliff, bot debris & antennas
+			{ID: "qb_una_gen_3x3_04", X: 5, Y: 4, Rot: 0, W: 3, L: 3},
+			{ID: "qb_un_gen_1x1_02", X: 6, Y: 3, Rot: 0, W: 1, L: 1},
+			{ID: "qb_un_gen_1x1_02", X: 6, Y: 8, Rot: 0, W: 1, L: 1},
+			{ID: "qb_un_gen_1x1_01", X: 5, Y: 7, Rot: 0, W: 1, L: 1},
+			{ID: "qb_un_gen_1x1_01", X: 7, Y: 7, Rot: 0, W: 1, L: 1},
+			// Outer flank temples, arches & debris
+			{ID: "qb_una_gen_3x5_01", X: 0, Y: 7, Rot: 0, W: 3, L: 5},
+			{ID: "qb_una_gen_3x3_02", X: 10, Y: 8, Rot: 0, W: 3, L: 3},
+			{ID: "qb_un_gen_2x2_01", X: 0, Y: 1, Rot: 0, W: 2, L: 2},
+			{ID: "qb_un_gen_2x2_01", X: 11, Y: 1, Rot: 0, W: 2, L: 2},
+			{ID: "qb_un_gen_1x1_01", X: 3, Y: 0, Rot: 0, W: 1, L: 1},
+			{ID: "qb_un_gen_1x1_01", X: 9, Y: 0, Rot: 0, W: 1, L: 1},
+		}
+	default:
+		// 11x11 Rust Sea Scavenge (primordial, todIndex=1)
+		specs = []dailyScenerySpec{
+			// Rear Prime obelisk & Quintesson outpost behind Boss (y=8)
+			{ID: "qb_landmark_6x6_01", X: 2, Y: 10, Rot: 180, W: 6, L: 6},
+			{ID: "qb_landmark_5x4_01", X: 10, Y: 10, Rot: 180, W: 5, L: 4},
+			// Center courtyard low rocks, crystals & energon harvesters (x=4..6, y=2..5)
+			{ID: "qb_landmass_2x2_01", X: 4, Y: 3, Rot: 0, W: 2, L: 2},
+			{ID: "qb_energonharvester_1x1_01", X: 5, Y: 2, Rot: 0, W: 1, L: 1},
+			{ID: "qb_energonharvester_1x1_02", X: 6, Y: 4, Rot: 0, W: 1, L: 1},
+			{ID: "qb_energonharvester_1x1_Boss", X: 5, Y: 9, Rot: 0, W: 1, L: 1},
+			{ID: "qb_landmass_1x1_01", X: 5, Y: 5, Rot: 0, W: 1, L: 1},
+			// Outer flank crashed ship, crystal clusters, rocks & ruins
+			{ID: "qb_landmass_5x5_02", X: 0, Y: 6, Rot: 0, W: 5, L: 5},
+			{ID: "qb_landmass_4x4_01", X: 7, Y: 7, Rot: 0, W: 4, L: 4},
+			{ID: "qb_landmass_2x2_01", X: 0, Y: 1, Rot: 0, W: 2, L: 2},
+			{ID: "qb_landmass_2x2_01", X: 9, Y: 1, Rot: 0, W: 2, L: 2},
+			{ID: "qb_landmass_1x1_01", X: 2, Y: 0, Rot: 0, W: 1, L: 1},
+			{ID: "qb_landmass_1x1_02", X: 8, Y: 0, Rot: 0, W: 1, L: 1},
+			{ID: "qb_landmass_1x1_03", X: 0, Y: 4, Rot: 0, W: 1, L: 1},
+			{ID: "qb_landmass_1x1_01", X: 10, Y: 4, Rot: 0, W: 1, L: 1},
+		}
+	}
+
+	taken := make(map[string]bool)
+	for x := 0; x < dim; x++ {
+		for y := 0; y < dim; y++ {
+			if w, _ := grid[x][y]["walkable"].(bool); w {
+				taken[fmt.Sprintf("%d,%d", x, y)] = true
+			}
+		}
+	}
+	for _, p := range specs {
+		if p.X < 0 || p.Y < 0 || p.X >= dim || p.Y >= dim {
+			continue
+		}
+		if p.Rot == 0 && (p.X+p.W > dim || p.Y+p.L > dim) {
+			continue
+		}
+		step := 1
+		if p.Rot == 180 {
+			step = -1
+		}
+		fits := true
+		cells := make([]string, 0, p.W*p.L)
+		for i := 0; i < p.W && fits; i++ {
+			for j := 0; j < p.L; j++ {
+				cx := p.X + i*step
+				cy := p.Y + j*step
+				if cx >= 0 && cy >= 0 && cx < dim && cy < dim {
+					k := fmt.Sprintf("%d,%d", cx, cy)
+					if taken[k] {
+						fits = false
+						break
+					}
+					cells = append(cells, k)
+				}
+			}
+		}
+		if !fits {
+			continue
+		}
+		for _, c := range cells {
+			taken[c] = true
+		}
+		grid[p.X][p.Y]["renderTemplate"] = map[string]any{"id": p.ID, "rot": p.Rot}
+	}
+}
+
+func compileDailyBoard(qid, setID, name, desc, portrait, theme string, act, chapter, mission, dim int, nodes []dailyBoardNode) *CompiledStory {
 	grid := make([][]map[string]any, dim)
 	for x := 0; x < dim; x++ {
 		col := make([]map[string]any, dim)
@@ -275,24 +397,36 @@ func compileDailyBoard(qid, setID, name, desc, portrait string, act, chapter, mi
 	path := make([]map[string]int, 0, len(nodes))
 
 	for _, n := range nodes {
-		links := make([]map[string]int, 0, len(n.Links))
+		links := make([]any, 0, len(n.Links))
 		for _, lk := range n.Links {
-			links = append(links, map[string]int{"x": lk[0], "y": lk[1]})
+			links = append(links, map[string]any{"x": float64(lk[0]), "y": float64(lk[1])})
 		}
 		tile := map[string]any{
 			"walkable":     true,
 			"hidden":       false,
 			"start":        n.Start,
+			"links":        links,
 			"visibleLinks": links,
 		}
 		if n.Barrier != "" {
 			tile["barrier"] = n.Barrier
 		}
-		if n.EncKey != "" && n.EncEnt != nil {
-			tile["boss"] = n.EncKey
-			tile["entities"] = map[string]any{n.EncKey: n.EncEnt}
+		if n.Item != "" {
+			tile["item"] = n.Item
+		}
+		if n.EncEnt != nil {
+			entKey, _ := n.EncEnt["key"].(string)
+			if entKey == "" {
+				entKey = n.EncKey
+			}
+			tile["final"] = n.EncBoss
+			tile["boss"] = entKey
+			tile["entities"] = map[string]any{entKey: n.EncEnt}
+			if n.EncLabel != "" {
+				tile["lab"] = n.EncLabel
+			}
 			encounters[fmt.Sprintf("%d,%d", n.X, n.Y)] = StoryEncounterMeta{
-				Key:       n.EncKey,
+				Key:       entKey,
 				FinalBoss: n.EncBoss,
 				Label:     n.EncLabel,
 			}
@@ -304,6 +438,7 @@ func compileDailyBoard(qid, setID, name, desc, portrait string, act, chapter, mi
 		revealed = append(revealed, map[string]int{"x": n.X, "y": n.Y})
 		path = append(path, map[string]int{"x": n.X, "y": n.Y})
 	}
+	applyDailyScenery(grid, dim, theme)
 
 	return &CompiledStory{
 		Meta: StoryMeta{
@@ -332,58 +467,55 @@ func compileDailyBoard(qid, setID, name, desc, portrait string, act, chapter, mi
 	}
 }
 
-// buildRustSeaNodes constructs a spacious 11x11 diamond board:
-// Left branch (3 fights incl. boss): Start(5,0) -> (5,1) -> (4,2) -> [Mob1](3,3) -> (2,4) -> (2,5) -> [Mob2](3,6) -> (4,7) -> (5,8) -> [Boss](5,9)
-// Right branch (2 fights incl. boss, class-gated on Mon-Sat): (5,1) -> [Gate](6,2) -> (7,3) -> (8,4) -> [UpperElite](8,5) -> (7,6) -> (6,7) -> (5,8) -> [Boss](5,9)
+// buildRustSeaNodes constructs a spacious 11x11 diamond board with immediate start fork:
+// Left branch (3 fights incl. boss, no gate): Start(5,0) -> (4,1) -> [Mob1](3,2) -> [Chest](2,3) -> (2,4) -> [Mob2](3,5) -> [Chest](4,6) -> (5,7) -> [Boss](5,8)
+// Right branch (2 fights incl. boss, class-gated at (6,1) on Mon-Sat): Start(5,0) -> [Gate](6,1) -> [Chest](7,2) -> (8,3) -> [UpperElite](8,4) -> [Chest](7,5) -> (6,6) -> (5,7) -> [Boss](5,8)
 func buildRustSeaNodes(mob1, mob2, upperMob, boss map[string]any, gateBarrierID string) []dailyBoardNode {
 	return []dailyBoardNode{
-		{X: 5, Y: 0, Start: true, Links: [][2]int{{5, 1}}},
-		{X: 5, Y: 1, Links: [][2]int{{4, 2}, {6, 2}}},
+		{X: 5, Y: 0, Start: true, Links: [][2]int{{4, 1}, {6, 1}}},
 		// Left branch
-		{X: 4, Y: 2, Links: [][2]int{{3, 3}}},
-		{X: 3, Y: 3, Links: [][2]int{{2, 4}}, EncKey: "enc_l1", EncEnt: mob1, EncLabel: "左路巡逻"},
-		{X: 2, Y: 4, Links: [][2]int{{2, 5}}},
-		{X: 2, Y: 5, Links: [][2]int{{3, 6}}},
-		{X: 3, Y: 6, Links: [][2]int{{4, 7}}, EncKey: "enc_l2", EncEnt: mob2, EncLabel: "左路精英"},
-		{X: 4, Y: 7, Links: [][2]int{{5, 8}}},
-		// Right branch (gated)
-		{X: 6, Y: 2, Links: [][2]int{{7, 3}}, Barrier: gateBarrierID},
-		{X: 7, Y: 3, Links: [][2]int{{8, 4}}},
-		{X: 8, Y: 4, Links: [][2]int{{8, 5}}},
-		{X: 8, Y: 5, Links: [][2]int{{7, 6}}, EncKey: "enc_r1", EncEnt: upperMob, EncLabel: "右路克制精英"},
-		{X: 7, Y: 6, Links: [][2]int{{6, 7}}},
-		{X: 6, Y: 7, Links: [][2]int{{5, 8}}},
+		{X: 4, Y: 1, Links: [][2]int{{3, 2}}},
+		{X: 3, Y: 2, Links: [][2]int{{2, 3}}, EncKey: "enc_l1", EncEnt: mob1, EncLabel: "左路巡逻"},
+		{X: 2, Y: 3, Links: [][2]int{{2, 4}}, Item: "daily_supply_chest"},
+		{X: 2, Y: 4, Links: [][2]int{{3, 5}}},
+		{X: 3, Y: 5, Links: [][2]int{{4, 6}}, EncKey: "enc_l2", EncEnt: mob2, EncLabel: "左路精英"},
+		{X: 4, Y: 6, Links: [][2]int{{5, 7}}, Item: "daily_supply_chest"},
+		// Right branch (gated right at fork entry (6,1) so the holographic class gate is immediately visible)
+		{X: 6, Y: 1, Links: [][2]int{{7, 2}}, Barrier: gateBarrierID},
+		{X: 7, Y: 2, Links: [][2]int{{8, 3}}, Item: "daily_supply_chest"},
+		{X: 8, Y: 3, Links: [][2]int{{8, 4}}},
+		{X: 8, Y: 4, Links: [][2]int{{7, 5}}, EncKey: "enc_r1", EncEnt: upperMob, EncLabel: "右路克制精英"},
+		{X: 7, Y: 5, Links: [][2]int{{6, 6}}, Item: "daily_supply_chest"},
+		{X: 6, Y: 6, Links: [][2]int{{5, 7}}},
 		// Merge & Final Boss
-		{X: 5, Y: 8, Links: [][2]int{{5, 9}}},
-		{X: 5, Y: 9, Links: nil, EncKey: "enc_boss", EncEnt: boss, EncBoss: true, EncLabel: "关底首领"},
+		{X: 5, Y: 7, Links: [][2]int{{5, 8}}},
+		{X: 5, Y: 8, Links: nil, EncKey: "enc_boss", EncEnt: boss, EncBoss: true, EncLabel: "关底首领"},
 	}
 }
 
-// buildTwoBranchFiveFightNodes constructs a spacious 13x13 diamond board:
-// 2 branches, 4 mobs per branch + shared Boss = 5 fights per branch (9 total fights).
-// Every combat tile is separated by at least 1 empty spacer tile.
+// buildTwoBranchFiveFightNodes constructs a spacious 13x13 diamond board with immediate start fork:
+// 2 branches, 4 mobs per branch + shared Boss = 5 fights per branch (9 total fights) + 4 supply chests.
 func buildTwoBranchFiveFightNodes(leftMobs, rightMobs []map[string]any, boss map[string]any) []dailyBoardNode {
 	return []dailyBoardNode{
-		{X: 6, Y: 0, Start: true, Links: [][2]int{{6, 1}}},
-		{X: 6, Y: 1, Links: [][2]int{{5, 2}, {7, 2}}},
-		// Left branch (4 mobs)
-		{X: 5, Y: 2, Links: [][2]int{{4, 2}}},
+		{X: 6, Y: 0, Start: true, Links: [][2]int{{5, 1}, {7, 1}}},
+		// Left branch (4 mobs + 2 chests)
+		{X: 5, Y: 1, Links: [][2]int{{4, 2}}},
 		{X: 4, Y: 2, Links: [][2]int{{3, 3}}, EncKey: "enc_l1", EncEnt: leftMobs[0], EncLabel: "左路先遣"},
-		{X: 3, Y: 3, Links: [][2]int{{2, 4}}},
+		{X: 3, Y: 3, Links: [][2]int{{2, 4}}, Item: "daily_supply_chest"},
 		{X: 2, Y: 4, Links: [][2]int{{2, 5}}, EncKey: "enc_l2", EncEnt: leftMobs[1], EncLabel: "左路哨兵"},
 		{X: 2, Y: 5, Links: [][2]int{{2, 6}}},
 		{X: 2, Y: 6, Links: [][2]int{{3, 7}}, EncKey: "enc_l3", EncEnt: leftMobs[2], EncLabel: "左路强袭"},
-		{X: 3, Y: 7, Links: [][2]int{{4, 8}}},
+		{X: 3, Y: 7, Links: [][2]int{{4, 8}}, Item: "daily_supply_chest"},
 		{X: 4, Y: 8, Links: [][2]int{{5, 9}}, EncKey: "enc_l4", EncEnt: leftMobs[3], EncLabel: "左路守卫"},
 		{X: 5, Y: 9, Links: [][2]int{{6, 10}}},
-		// Right branch (4 mobs)
-		{X: 7, Y: 2, Links: [][2]int{{8, 2}}},
+		// Right branch (4 mobs + 2 chests)
+		{X: 7, Y: 1, Links: [][2]int{{8, 2}}},
 		{X: 8, Y: 2, Links: [][2]int{{9, 3}}, EncKey: "enc_r1", EncEnt: rightMobs[0], EncLabel: "右路先遣"},
-		{X: 9, Y: 3, Links: [][2]int{{10, 4}}},
+		{X: 9, Y: 3, Links: [][2]int{{10, 4}}, Item: "daily_supply_chest"},
 		{X: 10, Y: 4, Links: [][2]int{{10, 5}}, EncKey: "enc_r2", EncEnt: rightMobs[1], EncLabel: "右路哨兵"},
 		{X: 10, Y: 5, Links: [][2]int{{10, 6}}},
 		{X: 10, Y: 6, Links: [][2]int{{9, 7}}, EncKey: "enc_r3", EncEnt: rightMobs[2], EncLabel: "右路强袭"},
-		{X: 9, Y: 7, Links: [][2]int{{8, 8}}},
+		{X: 9, Y: 7, Links: [][2]int{{8, 8}}, Item: "daily_supply_chest"},
 		{X: 8, Y: 8, Links: [][2]int{{7, 9}}, EncKey: "enc_r4", EncEnt: rightMobs[3], EncLabel: "右路守卫"},
 		{X: 7, Y: 9, Links: [][2]int{{6, 10}}},
 		// Merge & Final Boss
@@ -443,10 +575,31 @@ func (e *Engine) buildDailyCompletionRewardsUI(spec DailyRewardSpec) map[string]
 		}
 	}
 
+	potential := make([]map[string]any, 0, len(comp)+len(expl))
+	seenPot := map[string]bool{}
+	for _, r := range append(append([]map[string]any{}, expl...), comp...) {
+		tStr, _ := r["t"].(string)
+		nStr, _ := r["n"].(string)
+		key := tStr + ":" + nStr
+		if seenPot[key] || (tStr == "res" && nStr == "sc") {
+			continue
+		}
+		seenPot[key] = true
+		potential = append(potential, r)
+	}
+	if len(potential) == 0 && (spec.CompGold > 0 || spec.ExplGold > 0) {
+		potential = append(potential, map[string]any{"t": "res", "n": "sc", "q": spec.CompGold + spec.ExplGold})
+	}
+
 	return map[string]any{
-		"first":   []map[string]any{{"redeems": comp}},
-		"mastery": []map[string]any{{"redeems": expl}},
-		"replay":  []map[string]any{},
+		"_firstItemAwards":     []map[string]any{{"redeems": comp}},
+		"firstGold":            spec.CompGold,
+		"_masteryItemAwards":   []map[string]any{{"redeems": expl}},
+		"masteryGold":          spec.ExplGold,
+		"_potentialItemAwards": []map[string]any{{"redeems": potential}},
+		"first":                []map[string]any{{"redeems": comp}},
+		"mastery":              []map[string]any{{"redeems": expl}},
+		"replay":               []map[string]any{},
 	}
 }
 
@@ -525,9 +678,9 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 		gateBarrierID = "gate_class_" + sched.GateClass
 		gateBarriers = map[string]any{
 			gateBarrierID: map[string]any{
-				"id":    gateBarrierID,
-				"type":  "hasClass",
-				"class": sched.GateClass,
+				"id":          gateBarrierID,
+				"barrierType": "hasClass",
+				"class":       sched.GateClass,
 			},
 		}
 	}
@@ -538,33 +691,34 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 		Difficulty string
 		AI         string
 		Spec       scaledEnemySpec
+		RecPI      int
 		OreLow     int
 		OreHigh    int
 		SparkTier  int
 		Gold       int
 	}
 	rustDiffs := []rustDiffDef{
-		{"easy", "简单", "easy", "Easy", scaledEnemySpec{Star: 2, Rank: 3, Level: 30, SigLvl: 20, FLvl: 0}, 1, 2, 1, 1500},
-		{"hard", "困难", "hard", "Medium", scaledEnemySpec{Star: 3, Rank: 4, Level: 40, SigLvl: 40, FLvl: 0}, 2, 3, 2, 4000},
-		{"expert", "专家", "expert", "Hard", scaledEnemySpec{Star: 4, Rank: 5, Level: 50, SigLvl: 60, FLvl: 0}, 3, 4, 3, 10000},
+		{"easy", "简单", "easy", "Easy", scaledEnemySpec{Star: 2, Rank: 3, Level: 30, SigLvl: 20, FLvl: 0}, 2200, 1, 2, 1, 1500},
+		{"hard", "困难", "hard", "Medium", scaledEnemySpec{Star: 3, Rank: 4, Level: 40, SigLvl: 40, FLvl: 0}, 5800, 2, 3, 2, 4000},
+		{"expert", "专家", "expert", "Hard", scaledEnemySpec{Star: 4, Rank: 5, Level: 50, SigLvl: 60, FLvl: 0}, 14500, 3, 4, 3, 10000},
 	}
 
 	rustQuests := make([]map[string]any, 0, 3)
 	for i, d := range rustDiffs {
 		qid := fmt.Sprintf("daily_rust_%s_%s", rustTag, d.Key)
 		arena := arenas[i%len(arenas)]
-		m1 := buildDailyEnemyEntity("enc_l1", rustMob1Base, d.Spec, false, d.AI, arena)
-		m2 := buildDailyEnemyEntity("enc_l2", rustMob2Base, d.Spec, false, d.AI, arena)
-		up := buildDailyEnemyEntity("enc_r1", rustUpperBase, d.Spec, false, d.AI, arena)
-		bs := buildDailyEnemyEntity("enc_boss", rustBossBase, d.Spec, true, d.AI, arena)
+		m1 := buildDailyEnemyEntity(rustMob1Base, d.Spec, false, d.AI, arena)
+		m2 := buildDailyEnemyEntity(rustMob2Base, d.Spec, false, d.AI, arena)
+		up := buildDailyEnemyEntity(rustUpperBase, d.Spec, false, d.AI, arena)
+		bs := buildDailyEnemyEntity(rustBossBase, d.Spec, true, d.AI, arena)
 
-		mName := fmt.Sprintf("锈海拾荒 · %s（%s）", d.LabelZh, sched.TitleZh)
+		mName := d.LabelZh
 		mDesc := fmt.Sprintf("左路 3 战无门锁，右路需携带克制职业开启门锁仅 2 战。完成掉落彩色矿石，100%% 探索掉落火种。")
 		if sched.IsAllClasses {
 			mDesc = "周日全职业自由日（无职业门锁）。完成掉落通用矿石，100% 探索掉落通用基础火种与 Alpha 火种。"
 		}
 		nodes := buildRustSeaNodes(m1, m2, up, bs, gateBarrierID)
-		cs := compileDailyBoard(qid, "daily_rust_sea", mName, mDesc, rustBossBase, 1, 1, i+1, 11, nodes)
+		cs := compileDailyBoard(qid, "daily_rust_sea", mName, mDesc, rustBossBase, "primordial", 1, 1, i+1, 11, nodes)
 		dc.Stories[qid] = cs
 		dc.Order = append(dc.Order, qid)
 		if len(gateBarriers) > 0 {
@@ -597,12 +751,15 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 			explEvos[fmt.Sprintf("spark_%s_t%d", c2Name, d.SparkTier)] = 1
 		}
 		rSpec := DailyRewardSpec{
-			SetID:      "daily_rust_sea",
-			Difficulty: d.Difficulty,
-			GateClass:  sched.GateClass,
-			CompGold:   d.Gold,
-			CompEvos:   compEvos,
-			ExplEvos:   explEvos,
+			SetID:         "daily_rust_sea",
+			Difficulty:    d.Difficulty,
+			GateClass:     sched.GateClass,
+			Theme:         "primordial",
+			TodIndex:      1,
+			RecommendedPI: d.RecPI,
+			CompGold:      d.Gold,
+			CompEvos:      compEvos,
+			ExplEvos:      explEvos,
 		}
 		dc.Rewards[qid] = rSpec
 		rustQuests = append(rustQuests, e.buildDailyQuestSummaryObj(cs, rSpec, gateBarriers, expiry))
@@ -626,22 +783,29 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 	for i := 0; i < 4; i++ {
 		spL := scaleSpecForPI(int(float64(ds.AvgTop5PI)*mobMults[i]), false)
 		spR := scaleSpecForPI(int(float64(ds.AvgTop5PI)*mobMults[i]), false)
-		hsLeft[i] = buildDailyEnemyEntity(fmt.Sprintf("enc_l%d", i+1), hsPicks[i], spL, false, "Medium", arenas[i%len(arenas)])
-		hsRight[i] = buildDailyEnemyEntity(fmt.Sprintf("enc_r%d", i+1), hsPicks[4+i], spR, false, "Medium", arenas[(i+1)%len(arenas)])
+		hsLeft[i] = buildDailyEnemyEntity(hsPicks[i], spL, false, "Medium", arenas[i%len(arenas)])
+		hsRight[i] = buildDailyEnemyEntity(hsPicks[4+i], spR, false, "Medium", arenas[(i+1)%len(arenas)])
 	}
 	bossSpec := scaleSpecForPI(int(float64(ds.AvgTop5PI)*1.35), true)
-	hsBoss := buildDailyEnemyEntity("enc_boss", hsPicks[8], bossSpec, true, "Hard", "chicago")
+	hsBoss := buildDailyEnemyEntity(hsPicks[8], bossSpec, true, "Hard", "chicago")
 
 	hsQID := "daily_hotspot_survey"
 	hsDesc := fmt.Sprintf("动态难度（按主力前 5 机均战力 %d 匹配），双路各 5 战。完成掉落机器人货币，探索掉落 3/4 星水晶碎片。", ds.AvgTop5PI)
 	hsNodes := buildTwoBranchFiveFightNodes(hsLeft, hsRight, hsBoss)
-	hsCS := compileDailyBoard(hsQID, "daily_hot_spot", "热点勘探", hsDesc, hsPicks[8], 1, 1, 1, 13, hsNodes)
+	hsCS := compileDailyBoard(hsQID, "daily_hot_spot", "热点勘探", hsDesc, hsPicks[8], "ruinedcity", 1, 1, 1, 13, hsNodes)
+	hsRecPI := ds.AvgTop5PI * 5
+	if hsRecPI < 1500 {
+		hsRecPI = 1500
+	}
 	hsSpec := DailyRewardSpec{
-		SetID:      "daily_hot_spot",
-		Difficulty: "normal",
-		CompGold:   3000,
-		CompChips:  750,
-		ExplChips:  500,
+		SetID:         "daily_hot_spot",
+		Difficulty:    "normal",
+		Theme:         "ruinedcity",
+		TodIndex:      2,
+		RecommendedPI: hsRecPI,
+		CompGold:      3000,
+		CompChips:     750,
+		ExplChips:     500,
 		ExplFrags: map[string]int{
 			"crystal_3star_bot": 200,
 			"crystal_4star_bot": 75,
@@ -669,15 +833,16 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 		LabelZh    string
 		Difficulty string
 		Spec       scaledEnemySpec
+		RecPI      int
 		SharkTok   string
 		SigProg    string
 		AwkProg    string
 		ExplGold   int
 	}
 	forgeDiffs := []forgeDiffDef{
-		{"easy", "简单（2星满锻）", "easy", scaledEnemySpec{Star: 2, Rank: 3, Level: 30, SigLvl: 100, FLvl: 100}, "crystal_2star_shark", "generic_sig_2s", "generic_awaken_2s", 3000},
-		{"hard", "困难（3星满锻）", "hard", scaledEnemySpec{Star: 3, Rank: 4, Level: 40, SigLvl: 100, FLvl: 100}, "crystal_3star_shark", "generic_sig_3s", "generic_awaken_3s", 8000},
-		{"expert", "专家（4星满锻）", "expert", scaledEnemySpec{Star: 4, Rank: 5, Level: 50, SigLvl: 100, FLvl: 100}, "crystal_4star_shark", "generic_sig_4s", "generic_awaken_4s", 20000},
+		{"easy", "简单", "easy", scaledEnemySpec{Star: 2, Rank: 3, Level: 30, SigLvl: 100, FLvl: 100}, 4500, "crystal_2star_shark", "generic_sig_2s", "generic_awaken_2s", 3000},
+		{"hard", "困难", "hard", scaledEnemySpec{Star: 3, Rank: 4, Level: 40, SigLvl: 100, FLvl: 100}, 11000, "crystal_3star_shark", "generic_sig_3s", "generic_awaken_3s", 8000},
+		{"expert", "专家", "expert", scaledEnemySpec{Star: 4, Rank: 5, Level: 50, SigLvl: 100, FLvl: 100}, 24000, "crystal_4star_shark", "generic_sig_4s", "generic_awaken_4s", 20000},
 	}
 
 	forgeQuests := make([]map[string]any, 0, 3)
@@ -686,21 +851,24 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 		fLeft := make([]map[string]any, 4)
 		fRight := make([]map[string]any, 4)
 		for k := 0; k < 4; k++ {
-			fLeft[k] = buildDailyEnemyEntity(fmt.Sprintf("enc_l%d", k+1), fgPicks[k], d.Spec, false, "Hard", arenas[(i+k)%len(arenas)])
-			fRight[k] = buildDailyEnemyEntity(fmt.Sprintf("enc_r%d", k+1), fgPicks[4+k], d.Spec, false, "Hard", arenas[(i+k+1)%len(arenas)])
+			fLeft[k] = buildDailyEnemyEntity(fgPicks[k], d.Spec, false, "Hard", arenas[(i+k)%len(arenas)])
+			fRight[k] = buildDailyEnemyEntity(fgPicks[4+k], d.Spec, false, "Hard", arenas[(i+k+1)%len(arenas)])
 		}
-		fBoss := buildDailyEnemyEntity("enc_boss", fgPicks[8], d.Spec, true, "Hard", "hongkong")
-		mName := "铁匠工坊 · " + d.LabelZh
-		mDesc := "高难锻造试炼：全员满级满锻 100 觉醒，双路各 5 战。完成掉落 1,000 饿鲨水晶碎片与招牌升级程序，探索掉落觉醒程序。"
+		fBoss := buildDailyEnemyEntity(fgPicks[8], d.Spec, true, "Hard", "hongkong")
+		mName := d.LabelZh
+		mDesc := fmt.Sprintf("高难锻造试炼（%d星满级满锻 100 觉醒），双路各 5 战。完成掉落 1,000 饿鲨水晶碎片与招牌升级程序，探索掉落觉醒程序。", d.Spec.Star)
 		nodes := buildTwoBranchFiveFightNodes(fLeft, fRight, fBoss)
-		cs := compileDailyBoard(qid, "daily_forge", mName, mDesc, fgPicks[8], 1, 1, i+1, 13, nodes)
+		cs := compileDailyBoard(qid, "daily_forge", mName, mDesc, fgPicks[8], "unicron", 1, 1, i+1, 13, nodes)
 		rSpec := DailyRewardSpec{
-			SetID:      "daily_forge",
-			Difficulty: d.Difficulty,
-			CompFrags:  map[string]int{d.SharkTok: 1000},
-			CompProgs:  map[string]int{d.SigProg: 1},
-			ExplProgs:  map[string]int{d.AwkProg: 1},
-			ExplGold:   d.ExplGold,
+			SetID:         "daily_forge",
+			Difficulty:    d.Difficulty,
+			Theme:         "unicron",
+			TodIndex:      6,
+			RecommendedPI: d.RecPI,
+			CompFrags:     map[string]int{d.SharkTok: 1000},
+			CompProgs:     map[string]int{d.SigProg: 1},
+			ExplProgs:     map[string]int{d.AwkProg: 1},
+			ExplGold:      d.ExplGold,
 		}
 		dc.Stories[qid] = cs
 		dc.Rewards[qid] = rSpec
@@ -782,6 +950,14 @@ func (e *Engine) buildDailyQuestSummaryObj(cs *CompiledStory, spec DailyRewardSp
 			break
 		}
 	}
+	theme := spec.Theme
+	if theme == "" {
+		theme = "primordial"
+	}
+	recPI := spec.RecommendedPI
+	if recPI <= 0 {
+		recPI = 2000
+	}
 	obj := map[string]any{
 		"id":                   cs.Meta.QID,
 		"setId":                spec.SetID,
@@ -796,24 +972,32 @@ func (e *Engine) buildDailyQuestSummaryObj(cs *CompiledStory, spec DailyRewardSp
 		"description":          cs.Meta.Description,
 		"category":             "Daily",
 		"difficulty":           spec.Difficulty,
+		"recommendedPartyPI":   recPI,
+		"recommendedMasteryPI": recPI,
 		"energyPerTile":        0,
 		"minXpPerTile":         2,
 		"maxXpPerTile":         4,
 		"minHealthPerTile":     100,
 		"maxHealthPerTile":     100,
 		"image":                cs.Meta.PortraitImage,
-		"theme":                "primordial",
-		"todIndex":             1,
+		"theme":                theme,
+		"todIndex":             spec.TodIndex,
 		"isLeisure":            true,
 		"expiry":               expiry,
 		"bossTable":            bossTable,
+		"chestTable": map[string]any{
+			"daily_supply_chest": map[string]any{
+				"id":    "daily_supply_chest",
+				"asset": "qb_chest",
+			},
+		},
 		"completionRewards":    e.buildDailyCompletionRewardsUI(spec),
 		"dialogueTable":        map[string]any{},
 		"walkableCount":        cs.Board.WalkableCount,
 		"visibleWalkableCount": cs.Board.WalkableCount,
 	}
 	if len(barriers) > 0 {
-		obj["barriers"] = barriers
+		obj["barrierTable"] = barriers
 	}
 	return obj
 }
@@ -869,6 +1053,7 @@ func (e *Engine) BuildDailyQuestProgression(st *store.Store, now time.Time) map[
 			"unlocked":             true,
 			"completed":            completed,
 			"mastered":             mastered,
+			"cleared":              clearedPointsJSON(explPts),
 			"visibleClearedCount":  visCleared,
 			"walkableCount":        wc,
 			"visibleWalkableCount": wc,

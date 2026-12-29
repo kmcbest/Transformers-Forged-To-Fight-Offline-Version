@@ -989,15 +989,30 @@ func buildStoryPathData(cs *CompiledStory) []map[string]any {
 					return
 				}
 				nextCur := append(append([]map[string]int(nil), cur...), map[string]int{"x": x, "y": y})
-				links, _ := tile["links"].([]any)
 				var fwd [][2]int
-				for _, raw := range links {
-					if m, ok := raw.(map[string]any); ok {
-						lx, _ := m["x"].(float64)
-						ly, _ := m["y"].(float64)
-						lkKey := strconv.Itoa(int(lx)) + "," + strconv.Itoa(int(ly))
+				switch rawLinks := tile["links"].(type) {
+				case []any:
+					for _, raw := range rawLinks {
+						switch m := raw.(type) {
+						case map[string]any:
+							lx, _ := m["x"].(float64)
+							ly, _ := m["y"].(float64)
+							lkKey := strconv.Itoa(int(lx)) + "," + strconv.Itoa(int(ly))
+							if !visited[lkKey] {
+								fwd = append(fwd, [2]int{int(lx), int(ly)})
+							}
+						case map[string]int:
+							lkKey := strconv.Itoa(m["x"]) + "," + strconv.Itoa(m["y"])
+							if !visited[lkKey] {
+								fwd = append(fwd, [2]int{m["x"], m["y"]})
+							}
+						}
+					}
+				case []map[string]int:
+					for _, m := range rawLinks {
+						lkKey := strconv.Itoa(m["x"]) + "," + strconv.Itoa(m["y"])
 						if !visited[lkKey] {
-							fwd = append(fwd, [2]int{int(lx), int(ly)})
+							fwd = append(fwd, [2]int{m["x"], m["y"]})
 						}
 					}
 				}

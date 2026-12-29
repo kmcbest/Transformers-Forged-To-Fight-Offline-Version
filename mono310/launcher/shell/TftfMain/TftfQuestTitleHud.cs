@@ -90,12 +90,23 @@ public class TftfQuestTitleHud : MonoBehaviour
         {
             float pct = _activeQuest.GetExplorationPercent();
             int visWalk = _activeQuest.data.visibleWalkableCount;
-            Legacy.ActiveQuest leg = _activeQuest.GetLegacyActiveQuestDoNotUseInternalStuff();
-            if (_activeQuest.map != null && leg != null && leg.progression != null && leg.progression.previouslyCleared != null && visWalk > 0)
+            if (_activeQuest.map != null && visWalk > 0)
             {
-                int prevCnt = _activeQuest.map.CalculateVisibleClearedCount(leg.progression.previouslyCleared);
-                float prevPct = (float)prevCnt / (float)visWalk;
-                if (prevPct > pct) pct = prevPct;
+                int unionCleared = 0;
+                int dim = _activeQuest.map.gridDimension;
+                for (int x = 0; x < dim; x++)
+                {
+                    for (int y = 0; y < dim; y++)
+                    {
+                        Quests.MapTile tile = _activeQuest.map.GetTile(x, y);
+                        if (tile != null && tile.walkable && !tile.hidden && (tile.cleared || tile.previouslyCleared))
+                        {
+                            unionCleared++;
+                        }
+                    }
+                }
+                float unionPct = (float)unionCleared / (float)visWalk;
+                if (unionPct > pct) pct = unionPct;
             }
             pctInt = Mathf.Clamp(Mathf.RoundToInt(pct * 100f), 0, 100);
         }
