@@ -65,11 +65,40 @@ namespace Tftf.Skills.Bots
             return _heavyActive[playerIndex] || env.IsHeavyAttacking(playerIndex);
         }
 
+        public override bool OnBuffGated(SkillBuffGateContext ctx, ISkillBridge env)
+        {
+            if (ctx == null || string.IsNullOrEmpty(ctx.ModifierId)) return false;
+            if (ctx.ModifierId.StartsWith("mirage_kers_", StringComparison.Ordinal) &&
+                ctx.TargetPlayerIndex >= 0 && ctx.TargetPlayerIndex < 2 &&
+                Matches(env.GetBotId(ctx.TargetPlayerIndex)) &&
+                env.GetSigLevel(ctx.TargetPlayerIndex) <= 0)
+            {
+                ctx.AllowApplication = false;
+                return true;
+            }
+            return false;
+        }
+
+        public override bool OnTestRoll(SkillTestRollContext ctx, out bool rollResult, ISkillBridge env)
+        {
+            rollResult = false;
+            if (ctx == null || string.IsNullOrEmpty(ctx.ModifierId)) return false;
+            if (!Matches(ctx.OwnerBotId)) return false;
+            if (ctx.ModifierId.StartsWith("mirage_kers_", StringComparison.Ordinal) &&
+                env.GetSigLevel(ctx.OwnerPlayerIndex) <= 0)
+            {
+                rollResult = false;
+                return true;
+            }
+            return false;
+        }
+
         public override bool OnUnblockableCheck(int attackerIndex, out bool unblockable, ISkillBridge env)
         {
             unblockable = false;
             if (attackerIndex < 0 || attackerIndex >= 2 || env == null) return false;
             if (!Matches(env.GetBotId(attackerIndex))) return false;
+            if (env.GetSigLevel(attackerIndex) <= 0) return false;
 
             // K.E.R.S SP2: 近战攻击变得无法防御 (19s)，包含 SP2 自身末击近战飞踢与常规近战
             if (!env.HasBuff(attackerIndex, "mirage_kers_sp2_unblockable"))
@@ -155,25 +184,31 @@ namespace Tftf.Skills.Bots
 
             ClearTacticalModes(playerIndex, env);
 
+            bool hasSig = env.GetSigLevel(playerIndex) > 0;
             if (spLevel == 1)
             {
-                env.ApplyBuff(playerIndex, "mirage_kers_sp1_speed", 19.0f);
-                env.SetRangedBoost(playerIndex, 19000L, 0.0f, 0.50f);
-                _sp1SpeedActive[playerIndex] = true;
+                if (hasSig)
+                {
+                    env.ApplyBuff(playerIndex, "mirage_kers_sp1_speed", 19.0f);
+                    env.SetRangedBoost(playerIndex, 19000L, 0.0f, 0.50f);
+                    _sp1SpeedActive[playerIndex] = true;
+                }
                 env.ApplyBuff(playerIndex, "mirage_mode_disruption");
-                env.Log("MIRAGE_SP1: P" + playerIndex + " K.E.R.S Speed (+50%, 19s) + Disruption Mode (exited Power Flow)");
+                env.Log("MIRAGE_SP1: P" + playerIndex + " Disruption Mode (exited Power Flow, kers=" + hasSig + ")");
             }
             else if (spLevel == 2)
             {
-                env.ApplyBuff(playerIndex, "mirage_kers_sp2_unblockable", 19.0f);
+                if (hasSig)
+                    env.ApplyBuff(playerIndex, "mirage_kers_sp2_unblockable", 19.0f);
                 env.ApplyBuff(playerIndex, "mirage_mode_incapacitation");
-                env.Log("MIRAGE_SP2: P" + playerIndex + " K.E.R.S Unblockable Melee (19s) + Incapacitation Mode (exited Power Flow)");
+                env.Log("MIRAGE_SP2: P" + playerIndex + " Incapacitation Mode (exited Power Flow, kers=" + hasSig + ")");
             }
             else if (spLevel == 3)
             {
-                env.ApplyBuff(playerIndex, "mirage_kers_sp3_atk", 19.0f);
+                if (hasSig)
+                    env.ApplyBuff(playerIndex, "mirage_kers_sp3_atk", 19.0f);
                 env.ApplyBuff(playerIndex, "mirage_mode_agility");
-                env.Log("MIRAGE_SP3: P" + playerIndex + " K.E.R.S +90% ATK (19s) + Agility Mode (exited Power Flow)");
+                env.Log("MIRAGE_SP3: P" + playerIndex + " Agility Mode (exited Power Flow, kers=" + hasSig + ")");
             }
         }
 
@@ -312,7 +347,7 @@ namespace Tftf.Skills.Bots
 
             // 1b. 按场上 K.E.R.S SP3 (+90%) 与敏捷极限闪避叠层 (+15%/层, 最多20层) 实时缩放攻击伤害
             {
-                int sp3AtkCnt = env.HasBuff(ap, "mirage_kers_sp3_atk") ? 1 : 0;
+                int sp3AtkCnt = (env.GetSigLevel(ap) > 0 && env.HasBuff(ap, "mirage_kers_sp3_atk")) ? 1 : 0;
                 int agilStacks = env.CountBuffs(ap, "mirage_agility_atk_stack");
                 if (agilStacks > 20) agilStacks = 20;
                 float atkBonus = 0.90f * (float)sp3AtkCnt + 0.15f * (float)agilStacks;

@@ -77,7 +77,7 @@ namespace Tftf.Skills.Bots
         // 触发/刷新“我真酷”：140% 暴伤 + 对手侧 100% 规避克制红 E92A，持续 8 秒（不可叠加，可刷新）
         private void TriggerImSoCool(int p, ISkillBridge env)
         {
-            if (p < 0 || p >= 2 || !Matches(env.GetBotId(p))) return;
+            if (p < 0 || p >= 2 || !Matches(env.GetBotId(p)) || env.GetSigLevel(p) <= 0) return;
             long nowMs = env.NowMs();
             if (_lastCoolMs[p] > 0 && nowMs >= _lastCoolMs[p] && (nowMs - _lastCoolMs[p] < 350)) return;
             _lastCoolMs[p] = nowMs;
@@ -170,7 +170,7 @@ namespace Tftf.Skills.Bots
 
             int tp = ctx.TargetIndex;
             int ap = ctx.AttackerIndex;
-            if (tp < 0 || tp >= 2 || ap < 0 || ap >= 2) return;
+            if (tp < 0 || tp >= 2 || ap < 0 || ap >= 2 || env.GetSigLevel(tp) <= 0) return;
 
             bool oppUsingSp = ((ctx.AttackLevel & (16 | 32 | 64)) != 0) ||
                               _oppSpActive[ap] || env.IsSpecialAttacking(ap);
@@ -214,9 +214,10 @@ namespace Tftf.Skills.Bots
             if (!Matches(env.GetBotId(attackerIndex))) return false;
 
             int opp = 1 - attackerIndex;
-            if (_sigCoolSpLocked[attackerIndex] > 0 ||
-                env.HasBuff(attackerIndex, "sideswipe_cin_sig_cool") ||
-                env.HasBuff(opp, "sideswipe_cin_sig_anti_evade"))
+            if (env.GetSigLevel(attackerIndex) > 0 &&
+                (_sigCoolSpLocked[attackerIndex] > 0 ||
+                 env.HasBuff(attackerIndex, "sideswipe_cin_sig_cool") ||
+                 env.HasBuff(opp, "sideswipe_cin_sig_anti_evade")))
                 return true;
 
             if (HasAnyBleed(opp, env) || env.HasBuff(opp, "sideswipe_cin_anti_evade_passive"))

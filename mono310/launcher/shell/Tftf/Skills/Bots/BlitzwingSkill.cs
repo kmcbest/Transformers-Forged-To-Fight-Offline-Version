@@ -46,7 +46,15 @@ namespace Tftf.Skills.Bots
                 env.ConsumeBuff(playerIndex, "blitzwing_sp2_attack_buff", 99);
                 env.ConsumeBuff(playerIndex, "blitzwing_sw_armor", 99);
                 env.ConsumeBuff(playerIndex, "blitzwing_sw_special", 99);
-                env.ApplyBuff(playerIndex, "blitzwing_tank_mode", -1.0f);
+                if (env.GetSigLevel(playerIndex) <= 0)
+                {
+                    _mode[playerIndex] = (env.RandomFloat() < 0.50f) ? 0 : 1;
+                    env.ApplyBuff(playerIndex, _mode[playerIndex] == 0 ? "blitzwing_tank_mode" : "blitzwing_jet_mode", -1.0f);
+                }
+                else
+                {
+                    env.ApplyBuff(playerIndex, "blitzwing_tank_mode", -1.0f);
+                }
             }
             else
             {
@@ -120,12 +128,17 @@ namespace Tftf.Skills.Bots
         {
             if (ctx == null || string.IsNullOrEmpty(ctx.ModifierId)) return false;
             string mid = ctx.ModifierId;
+            if (mid.StartsWith("solus_rune_", StringComparison.OrdinalIgnoreCase))
+            {
+                int caster = 1 - ctx.TargetPlayerIndex;
+                if (caster >= 0 && caster < 2 && env.GetSigLevel(caster) > 0)
+                    return false;
+            }
             if (mid.IndexOf("relic", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 mid.IndexOf("charge", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 mid.IndexOf("nemesisprime_dark_", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 mid.IndexOf("allspark", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 mid.IndexOf("stance", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                mid.StartsWith("solus_rune_", StringComparison.OrdinalIgnoreCase) ||
                 mid.IndexOf("blitzwing_", StringComparison.OrdinalIgnoreCase) >= 0)
                 return false;
 
@@ -193,9 +206,11 @@ namespace Tftf.Skills.Bots
                     _openingArmorPending[p] = 0;
                     if (_mode[p] == 0 && env.RandomFloat() < 0.50f)
                         env.ApplyBuff(p, "blitzwing_tank_armor", 5.0f);
+                    else if (_mode[p] == 1 && env.RandomFloat() < 0.50f)
+                        env.ApplyBuff(p, "blitzwing_jet_crit", 7.0f);
                 }
 
-                if (_blockStartMs[p] > 0 && !_switchedThisBlock[p] && nowMs - _blockStartMs[p] >= 1000)
+                if (env.GetSigLevel(p) > 0 && _blockStartMs[p] > 0 && !_switchedThisBlock[p] && nowMs - _blockStartMs[p] >= 1000)
                 {
                     _switchedThisBlock[p] = true;
                     if (_mode[p] == 0)

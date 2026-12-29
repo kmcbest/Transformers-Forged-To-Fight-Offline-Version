@@ -219,8 +219,9 @@ namespace Tftf.Skills.Bots
                     float oppAtk = env.GetAttack(ap);
                     if (oppAtk > 0.0f)
                     {
-                        float cap = oppAtk * 0.60f; // 觉醒超频上限：对手攻击力 60%
-                        if (!ctx.IsBlocked && ctx.ModifiedDamage > cap)
+                        bool awakened = env.GetSigLevel(tp) > 0;
+                        float cap = oppAtk * (awakened ? 0.60f : 0.80f); // 未觉醒被动上限 80%，觉醒超频收紧至 60% 并反制震击
+                        if (awakened && !ctx.IsBlocked && ctx.ModifiedDamage > cap)
                         {
                             env.ApplyBuff(ap, "rhinox_overclock_shock", 4.0f);
                             env.Overlay(string.Format("[{0}] 超频反制！受创超60%施加4秒震击！",

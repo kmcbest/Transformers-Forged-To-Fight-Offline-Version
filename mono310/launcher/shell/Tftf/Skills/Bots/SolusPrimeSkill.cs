@@ -327,7 +327,7 @@ namespace Tftf.Skills.Bots
             if (!isDirect)
             {
                 float hpR = env.GetHpRatio(targetIndex);
-                if (hpR > 0f && hpR < 0.30f && HasAnySolusRune(opp, env) &&
+                if (env.GetSigLevel(targetIndex) > 0 && hpR > 0f && hpR < 0.30f && HasAnySolusRune(opp, env) &&
                     !env.HasBuff(targetIndex, "heal_block") && !env.HasBuff(targetIndex, "healblock"))
                 {
                     env.Heal(targetIndex, finalDamage);

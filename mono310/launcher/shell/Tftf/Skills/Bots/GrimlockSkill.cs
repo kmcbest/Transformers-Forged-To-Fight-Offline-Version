@@ -97,6 +97,7 @@ namespace Tftf.Skills.Bots
         {
             if (targetPlayerIndex < 0 || targetPlayerIndex >= 2) return;
             if (!Matches(env.GetBotId(targetPlayerIndex))) return;
+            if (env.GetSigLevel(targetPlayerIndex) <= 0) return;
             float dur = env.GetBuffDuration(targetPlayerIndex, modId);
             if (!IsCurableDot(modId, dur)) return;
 
@@ -124,7 +125,7 @@ namespace Tftf.Skills.Bots
                 _slotActive[i] = false;
                 _slotModId[i] = null;
 
-                if (tp >= 0 && tp < 2 && Matches(env.GetBotId(tp)) && !string.IsNullOrEmpty(mid) && env.HasBuff(tp, mid))
+                if (tp >= 0 && tp < 2 && Matches(env.GetBotId(tp)) && env.GetSigLevel(tp) > 0 && !string.IsNullOrEmpty(mid) && env.HasBuff(tp, mid))
                 {
                     env.ConsumeBuff(tp, mid, 1);
                     env.ApplyBuff(tp, "grimlock_dino_rage", 0.8f);

@@ -137,7 +137,7 @@ namespace Tftf.Skills.Bots
                     }
                     _lastPowerBar[p] = curBar;
 
-                    if (env.RandomFloat() < 0.65f)
+                    if (env.GetSigLevel(p) > 0 && env.RandomFloat() < 0.65f)
                     {
                         _obedienceEndMs[p] = nowMs + 7000;
                         env.ApplyBuff(1 - p, "megatronus_relic_obedience", 7.0f);
@@ -175,8 +175,13 @@ namespace Tftf.Skills.Bots
         {
             if (ctx == null || string.IsNullOrEmpty(ctx.ModifierId)) return false;
             string mid = ctx.ModifierId;
+            if (mid.StartsWith("solus_rune_", StringComparison.OrdinalIgnoreCase))
+            {
+                int caster = 1 - ctx.TargetPlayerIndex;
+                if (caster >= 0 && caster < 2 && env.GetSigLevel(caster) > 0)
+                    return false;
+            }
             if (mid.IndexOf("megatronus_", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                mid.StartsWith("solus_rune_", StringComparison.OrdinalIgnoreCase) ||
                 mid.StartsWith("gp_", StringComparison.OrdinalIgnoreCase) ||
                 mid.StartsWith("gb_", StringComparison.OrdinalIgnoreCase) ||
                 mid.StartsWith("sp_callout_", StringComparison.OrdinalIgnoreCase) ||
@@ -249,7 +254,7 @@ namespace Tftf.Skills.Bots
 
             bool isDirect = _directHitInProgress[targetIndex];
             _directHitInProgress[targetIndex] = false;
-            if (!isDirect && finalDamage > 0f)
+            if (!isDirect && finalDamage > 0f && env.GetSigLevel(targetIndex) > 0)
                 finalDamage *= 0.80f;
 
             long nowMs = env.NowMs();

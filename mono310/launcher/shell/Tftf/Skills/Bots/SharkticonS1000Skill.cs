@@ -94,7 +94,7 @@ namespace Tftf.Skills.Bots
         {
             if (env == null || string.IsNullOrEmpty(modId)) return;
             int self = 1 - opponentIndex;
-            if (self < 0 || self >= 2 || !Matches(env.GetBotId(self))) return;
+            if (self < 0 || self >= 2 || !Matches(env.GetBotId(self)) || env.GetSigLevel(self) <= 0) return;
             // 防死循环与系统内部标记过滤：忽略 S-1000 自己复制出来的增益及 gp_* 引擎内部触发器（如 gp_heal_ft）
             if (Contains(modId, "shark_s1000_copy_")) return;
             if (modId.StartsWith("gp_", StringComparison.OrdinalIgnoreCase)) return;

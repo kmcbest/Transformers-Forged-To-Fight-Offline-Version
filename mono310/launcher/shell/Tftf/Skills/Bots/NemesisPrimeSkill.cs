@@ -232,7 +232,7 @@ namespace Tftf.Skills.Bots
             if (ctx.IsHeavy && _darkStacks[ap] > 0)
                 ctx.ModifiedDamage *= (1.0f + 0.05f * (float)_darkStacks[ap]);
 
-            if (ctx.SpecialIndex > 0 || ctx.ActionType == 16 || ctx.ActionType == 32 || ctx.ActionType == 64)
+            if (env.GetSigLevel(ap) > 0 && (ctx.SpecialIndex > 0 || ctx.ActionType == 16 || ctx.ActionType == 32 || ctx.ActionType == 64))
             {
                 float healAmt = ctx.ModifiedDamage * 0.25f;
                 if (healAmt > 0f)

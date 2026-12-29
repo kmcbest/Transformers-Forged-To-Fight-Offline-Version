@@ -23,11 +23,14 @@ namespace Tftf.Skills.Bots
         private static void InflictBleedStack(int ap, int tp, string modId, float durSec, ISkillBridge env)
         {
             env.ApplyBuff(tp, modId, durSec);
-            // 同步施加纯粹仇恨 (自身 2 增益 + 对手 2 减益) 与规避克制 (E92A)，倒计时严格同该层流血
-            env.ApplyBuff(ap, "bonecrusher_hate_atk_buff", durSec);
-            env.ApplyBuff(ap, "bonecrusher_hate_pwr_buff", durSec);
-            env.ApplyBuff(tp, "bonecrusher_hate_atk_debuff", durSec);
-            env.ApplyBuff(tp, "bonecrusher_hate_pwr_debuff", durSec);
+            // 同步施加觉醒技纯粹仇恨 (自身 2 增益 + 对手 2 减益) 与被动规避克制 (E92A)，倒计时严格同该层流血
+            if (env.GetSigLevel(ap) > 0)
+            {
+                env.ApplyBuff(ap, "bonecrusher_hate_atk_buff", durSec);
+                env.ApplyBuff(ap, "bonecrusher_hate_pwr_buff", durSec);
+                env.ApplyBuff(tp, "bonecrusher_hate_atk_debuff", durSec);
+                env.ApplyBuff(tp, "bonecrusher_hate_pwr_debuff", durSec);
+            }
             env.ApplyBuff(tp, "bonecrusher_anti_evade", durSec);
         }
 

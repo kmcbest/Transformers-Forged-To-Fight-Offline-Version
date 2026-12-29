@@ -209,7 +209,7 @@ namespace Tftf.Skills.Bots
 
                 // 3. 觉醒技 三乙基身体 (75% / 50% / 25% 血量)
                 float hpR = env.GetHpRatio(p);
-                if (hpR > 0.0f)
+                if (hpR > 0.0f && env.GetSigLevel(p) > 0)
                 {
                     bool triggered = false;
                     if (hpR <= 0.75f && (_sigThresholds[p] & 1) == 0) { _sigThresholds[p] |= 1; triggered = true; }

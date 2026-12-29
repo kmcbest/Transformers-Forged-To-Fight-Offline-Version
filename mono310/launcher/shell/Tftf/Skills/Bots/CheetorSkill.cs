@@ -282,7 +282,7 @@ namespace Tftf.Skills.Bots
                     float curMana = env.GetMana(p);
                     int curBars = (int)curMana;
                     int lastBars = (int)_lastRecordedMana[p];
-                    if (curBars > lastBars && curBars >= 1)
+                    if (curBars > lastBars && curBars >= 1 && env.GetSigLevel(p) > 0)
                     {
                         env.ApplyBuff(p, "cheetor_signature_feral_strike", 4.0f);
                         env.ApplyBuff(opp, "cheetor_feral_anti_evade", 4.0f);

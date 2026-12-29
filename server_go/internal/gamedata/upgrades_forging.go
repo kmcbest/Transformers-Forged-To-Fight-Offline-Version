@@ -408,6 +408,9 @@ func forgeLevelExp(isShark bool, star, rank, level, sig int, fBonus float64) int
 }
 
 func forgeShards(isShark bool, star, rank, level, sig int) int {
+	if star <= 1 {
+		return 0
+	}
 	if isShark {
 		base := 500
 		if rank < 4 {

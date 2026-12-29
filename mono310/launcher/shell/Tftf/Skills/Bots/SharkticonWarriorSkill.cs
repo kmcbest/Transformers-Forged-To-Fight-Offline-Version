@@ -14,14 +14,14 @@ namespace Tftf.Skills.Bots
             if (ctx == null || env == null) return;
             int ap = ctx.AttackerIndex;
             int tp = ctx.TargetIndex;
-            if (ap < 0 || ap >= 2 || !Matches(ctx.AttackerBotId) || tp < 0 || tp >= 2) return;
+            if (ap < 0 || ap >= 2 || !Matches(ctx.AttackerBotId) || tp < 0 || tp >= 2 || env.GetSigLevel(ap) <= 0) return;
 
             if (ctx.SpecialIndex == 2)
                 ctx.ArmorPenetration += 1.0f;
 
             if (!ctx.IsBlocked)
             {
-                // 被动：近战暴击 25% 概率流血 120%/5s
+                // 觉醒招牌：近战暴击 25% 概率流血 120%/5s
                 if (!ctx.IsRanged && ctx.IsCrit && env.RandomFloat() < 0.25f)
                 {
                     env.ApplyBuff(tp, "shark_warr_crit_bleed", 5.0f);

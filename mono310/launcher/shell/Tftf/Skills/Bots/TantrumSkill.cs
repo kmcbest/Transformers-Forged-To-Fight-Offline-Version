@@ -86,11 +86,14 @@ namespace Tftf.Skills.Bots
             for (int i = 0; i < toAdd; i++)
             {
                 env.ApplyBuff(p, modId, -1.0f);
-                _frenzyGainCounter[p]++;
-                if (_frenzyGainCounter[p] >= 3)
+                if (env.GetSigLevel(p) > 0)
                 {
-                    _frenzyGainCounter[p] -= 3;
-                    TriggerFrenzy(p, env);
+                    _frenzyGainCounter[p]++;
+                    if (_frenzyGainCounter[p] >= 3)
+                    {
+                        _frenzyGainCounter[p] -= 3;
+                        TriggerFrenzy(p, env);
+                    }
                 }
             }
             env.Log(string.Format("TANTRUM_MELEE: P{0} granted {1} '{2}' (total={3}/10, frenzy_cnt={4}/3)",

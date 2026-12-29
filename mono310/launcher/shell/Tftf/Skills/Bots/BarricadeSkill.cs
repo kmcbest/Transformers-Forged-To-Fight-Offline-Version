@@ -57,23 +57,36 @@ namespace Tftf.Skills.Bots
                 int tp = ctx.TargetIndex;
                 if (tp < 0 || tp > 1) return;
 
+                bool awakened = env.GetSigLevel(ap) > 0;
                 if (ctx.SpecialIndex == 0 && ctx.IsRanged)
                 {
                     if (env.RandomFloat() < 0.20f)
                     {
-                        env.ApplyBuff(tp, "barricade_backfire_ranged", 10.2f);
-                        CheckLongBackfire(tp, env);
-                        env.Overlay(string.Format("[{0}] 远程触发逆火 (10.2s)", ap == 0 ? "我方" : "敌方"));
-                        env.Log(string.Format("BARRICADE: P{0} basic ranged ({1}) -> applied barricade_backfire_ranged (10.2s) to P{2}",
-                            ap, ctx.IsBlocked ? "blocked" : "hit", tp));
+                        float dur = awakened ? 10.2f : 6.0f;
+                        if (!awakened)
+                        {
+                            env.ConsumeBuff(tp, "barricade_backfire_ranged", 99);
+                            env.ConsumeBuff(tp, "barricade_backfire_sp1", 99);
+                        }
+                        env.ApplyBuff(tp, "barricade_backfire_ranged", dur);
+                        if (awakened) CheckLongBackfire(tp, env);
+                        env.Overlay(string.Format("[{0}] 远程触发逆火 ({1:0.0}s)", ap == 0 ? "我方" : "敌方", dur));
+                        env.Log(string.Format("BARRICADE: P{0} basic ranged ({1}) -> applied barricade_backfire_ranged ({2:0.0}s) to P{3}",
+                            ap, ctx.IsBlocked ? "blocked" : "hit", dur, tp));
                     }
                 }
                 else if (!ctx.IsBlocked && ctx.SpecialIndex == 1 && ctx.IsLastHit)
                 {
-                    env.ApplyBuff(tp, "barricade_backfire_sp1", 15.3f);
-                    CheckLongBackfire(tp, env);
-                    env.Overlay(string.Format("[{0}] SP1 命中 -> 施加逆火 (15.3s)", ap == 0 ? "我方" : "敌方"));
-                    env.Log(string.Format("BARRICADE: P{0} SP1 last hit -> applied barricade_backfire_sp1 (15.3s) to P{1}", ap, tp));
+                    float dur = awakened ? 15.3f : 9.0f;
+                    if (!awakened)
+                    {
+                        env.ConsumeBuff(tp, "barricade_backfire_ranged", 99);
+                        env.ConsumeBuff(tp, "barricade_backfire_sp1", 99);
+                    }
+                    env.ApplyBuff(tp, "barricade_backfire_sp1", dur);
+                    if (awakened) CheckLongBackfire(tp, env);
+                    env.Overlay(string.Format("[{0}] SP1 命中 -> 施加逆火 ({1:0.0}s)", ap == 0 ? "我方" : "敌方", dur));
+                    env.Log(string.Format("BARRICADE: P{0} SP1 last hit -> applied barricade_backfire_sp1 ({1:0.0}s) to P{2}", ap, dur, tp));
                 }
                 else if (!ctx.IsBlocked && ctx.SpecialIndex == 2 && ctx.IsLastHit)
                 {

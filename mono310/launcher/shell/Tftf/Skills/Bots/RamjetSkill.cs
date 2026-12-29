@@ -112,10 +112,10 @@ namespace Tftf.Skills.Bots
 
             if (ap >= 0 && ap < 2 && Matches(ctx.AttackerBotId))
             {
-                if (ctx.SpecialIndex >= 1 && _momentum[ap] > 0)
+                if (ctx.SpecialIndex >= 1 && _momentum[ap] > 0 && env.GetSigLevel(ap) > 0)
                     ctx.ModifiedDamage *= (1.0f + 0.10f * _momentum[ap]);
 
-                if (ctx.IsHeavy && !ctx.IsBlocked && _momentum[ap] < 10)
+                if (ctx.IsHeavy && !ctx.IsBlocked && _momentum[ap] < 10 && env.GetSigLevel(ap) > 0)
                 {
                     float chance = Math.Min(1.0f, 0.50f + 0.05f * _momentum[ap]);
                     if (env.RandomFloat() < chance)
@@ -139,7 +139,7 @@ namespace Tftf.Skills.Bots
         public override void OnBuffApplied(int targetPlayerIndex, string modId, ISkillBridge env)
         {
             if (targetPlayerIndex < 0 || targetPlayerIndex >= 2 || string.IsNullOrEmpty(modId)) return;
-            if (!Matches(env.GetBotId(targetPlayerIndex)) || _momentum[targetPlayerIndex] <= 0) return;
+            if (!Matches(env.GetBotId(targetPlayerIndex)) || _momentum[targetPlayerIndex] <= 0 || env.GetSigLevel(targetPlayerIndex) <= 0) return;
             if (modId.IndexOf("stun", StringComparison.OrdinalIgnoreCase) < 0) return;
 
             float origDur = env.GetBuffDuration(targetPlayerIndex, modId);

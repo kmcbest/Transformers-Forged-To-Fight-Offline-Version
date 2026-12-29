@@ -105,7 +105,7 @@ namespace Tftf.Skills.Bots
 
                 // 3. 觉醒技：检测是否新充满整格能量 (1/2/3格)
                 int curBars = (int)(env.GetMana(p) + 0.001f);
-                if (curBars > _lastManaBars[p] && curBars >= 1)
+                if (env.GetSigLevel(p) > 0 && curBars > _lastManaBars[p] && curBars >= 1)
                 {
                     _shieldEndMs[p] = nowMs + 9000;
                     env.ApplyBuff(p, "soundwave_sig_sonic_shield", 9.0f);

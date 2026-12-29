@@ -190,7 +190,8 @@ namespace Tftf.Skills.Bots
 
             if (ctx.IsRanged || ctx.IsHeavy || ctx.ActionType == 4)
             {
-                env.ApplyBuff(opp, "soundblaster_sig_signal_scramble", 8.0f);
+                if (env.GetSigLevel(ap) > 0)
+                    env.ApplyBuff(opp, "soundblaster_sig_signal_scramble", 8.0f);
                 float dispChance = Math.Min(1.0f, 0.30f + 0.10f * (combo / 5));
                 string disp;
                 if (env.RandomFloat() < dispChance && env.DispelRandomBuffByCategory(opp, true, true, out disp))

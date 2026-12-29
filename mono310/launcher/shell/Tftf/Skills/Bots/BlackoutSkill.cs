@@ -241,7 +241,7 @@ namespace Tftf.Skills.Bots
             }
             if (al == 32 || al == 64) return;
 
-            if ((al == 1 || al == 2 || al == 4 || al == 8) && ctx.IsMissed)
+            if ((al == 1 || al == 2 || al == 4 || al == 8) && ctx.IsMissed && env.GetSigLevel(ap) > 0)
             {
                 if (env.HasBuff(ap, "blackout_sig_whiff_power_gain"))
                     env.ConsumeBuff(ap, "blackout_sig_whiff_power_gain", 1);

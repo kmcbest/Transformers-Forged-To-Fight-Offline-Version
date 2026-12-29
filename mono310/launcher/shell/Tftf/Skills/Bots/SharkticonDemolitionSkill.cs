@@ -19,7 +19,7 @@ namespace Tftf.Skills.Bots
 
         private void CheckLowHpBuff(int p, ISkillBridge env)
         {
-            if (_lowHpTriggered[p] || !Matches(env.GetBotId(p))) return;
+            if (_lowHpTriggered[p] || !Matches(env.GetBotId(p)) || env.GetSigLevel(p) <= 0) return;
             float ratio = env.GetHpRatio(p);
             if (ratio > 0f && ratio < 0.50f)
             {
@@ -39,7 +39,7 @@ namespace Tftf.Skills.Bots
         public override void OnSpecialState(int playerIndex, int spLevel, bool entered, ISkillBridge env)
         {
             if (playerIndex < 0 || playerIndex >= 2 || env == null) return;
-            if (!Matches(env.GetBotId(playerIndex))) return;
+            if (!Matches(env.GetBotId(playerIndex)) || env.GetSigLevel(playerIndex) <= 0) return;
             if (entered && spLevel == 2)
             {
                 env.ApplyBuff(playerIndex, "shark_demo_sp2_ranged", 6.0f);
@@ -57,7 +57,7 @@ namespace Tftf.Skills.Bots
             if (tp >= 0 && tp < 2 && Matches(ctx.TargetBotId))
                 CheckLowHpBuff(tp, env);
 
-            if (ap >= 0 && ap < 2 && Matches(ctx.AttackerBotId) && tp >= 0 && tp < 2)
+            if (ap >= 0 && ap < 2 && Matches(ctx.AttackerBotId) && tp >= 0 && tp < 2 && env.GetSigLevel(ap) > 0)
             {
                 CheckLowHpBuff(ap, env);
                 if (ctx.SpecialIndex >= 1 && env.HasBuff(ap, "shark_demo_low_hp_sp_dmg"))

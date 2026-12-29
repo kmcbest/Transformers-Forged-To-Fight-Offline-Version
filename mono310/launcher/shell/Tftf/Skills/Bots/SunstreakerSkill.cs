@@ -21,6 +21,7 @@ namespace Tftf.Skills.Bots
 
         private void OnPremiumModelExpire(int p, ISkillBridge env)
         {
+            if (env.GetSigLevel(p) <= 0) return;
             if (env.RandomFloat() < 0.60f && _permMeleeStacks[p] < 10)
             {
                 _permMeleeStacks[p]++;

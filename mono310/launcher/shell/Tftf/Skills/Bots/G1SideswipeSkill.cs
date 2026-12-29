@@ -269,11 +269,32 @@ namespace Tftf.Skills.Bots
             }
         }
 
+        public override bool OnBuffGated(SkillBuffGateContext ctx, ISkillBridge env)
+        {
+            if (ctx == null || string.IsNullOrEmpty(ctx.ModifierId)) return false;
+            if (ctx.ModifierId == "sideswipe_signature_max_thrust" &&
+                ctx.TargetPlayerIndex >= 0 && ctx.TargetPlayerIndex < 2 &&
+                Matches(env.GetBotId(ctx.TargetPlayerIndex)) &&
+                env.GetSigLevel(ctx.TargetPlayerIndex) <= 0)
+            {
+                ctx.AllowApplication = false;
+                return true;
+            }
+            return false;
+        }
+
         public override bool OnTestRoll(SkillTestRollContext ctx, out bool rollResult, ISkillBridge env)
         {
             rollResult = false;
             if (ctx == null || string.IsNullOrEmpty(ctx.ModifierId)) return false;
             if (!Matches(ctx.OwnerBotId)) return false;
+
+            if (ctx.ModifierId.IndexOf("sideswipe_signature_max_thrust", StringComparison.Ordinal) >= 0 &&
+                env.GetSigLevel(ctx.OwnerPlayerIndex) <= 0)
+            {
+                rollResult = false;
+                return true;
+            }
 
             // SP1 仅最后一击闪踢眩晕; SP2 和 SP3 仅最后一击燃烧
             if (ctx.ModifierId.IndexOf("sideswipe_s1_stun", StringComparison.Ordinal) >= 0 ||

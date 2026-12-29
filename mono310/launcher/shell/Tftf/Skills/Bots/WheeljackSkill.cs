@@ -105,6 +105,7 @@ namespace Tftf.Skills.Bots
         public override float OnFilterDamage(int targetIndex, float finalDamage, ISkillBridge env)
         {
             if (targetIndex < 0 || targetIndex >= 2 || !Matches(env.GetBotId(targetIndex))) return finalDamage;
+            if (env.GetSigLevel(targetIndex) <= 0) return finalDamage;
             long nowMs = env.NowMs();
             if (_shieldActiveEndMs[targetIndex] > 0)
             {

@@ -1069,11 +1069,22 @@ public sealed class UnitySkillBridge : ISkillBridge
             for (int i = 0; i < smList.Count; i++) existing.Add(smList[i]);
         }
 
+        int sigLvl = 0;
+        if (pc.Attributes != null)
+            sigLvl = pc.Attributes.SignatureLevel;
+        else if (pc.Id >= 0 && pc.Id <= 1 && BattleArbiter.Instance != null &&
+                 BattleArbiter.Instance.FightData != null &&
+                 BattleArbiter.Instance.FightData.Fighters != null &&
+                 pc.Id < BattleArbiter.Instance.FightData.Fighters.Length &&
+                 BattleArbiter.Instance.FightData.Fighters[pc.Id] != null)
+            sigLvl = BattleArbiter.Instance.FightData.Fighters[pc.Id].SigLevel;
+
         int added = 0;
         foreach (var kv in BCGManager.Instance.StatModifierData)
         {
             string modId = kv.Key;
             if (existing.Contains(modId)) continue;
+            if (sigLvl <= 0 && IsSignatureModifier(modId)) continue;
             if (ModBelongsToBot(bid, modId))
             {
                 TFormStatModsUtil.RegisterStatModifier(pc.StatModifierController, modId);
@@ -1082,7 +1093,16 @@ public sealed class UnitySkillBridge : ISkillBridge
             }
         }
         if (added > 0)
-            Debug.Log("[SKILL] Auto-registered " + added + " stat_mods for " + bid);
+            Debug.Log("[SKILL] Auto-registered " + added + " stat_mods for " + bid + " (sig=" + sigLvl + ")");
+    }
+
+    public static bool IsSignatureModifier(string modId)
+    {
+        if (string.IsNullOrEmpty(modId)) return false;
+        return modId.IndexOf("_sig_", StringComparison.OrdinalIgnoreCase) >= 0 ||
+               modId.StartsWith("sig_", StringComparison.OrdinalIgnoreCase) ||
+               modId.IndexOf("_signature_", StringComparison.OrdinalIgnoreCase) >= 0 ||
+               modId.StartsWith("mirage_kers_", StringComparison.OrdinalIgnoreCase);
     }
 
     public int GetSigLevel(int p)
@@ -1097,13 +1117,12 @@ public sealed class UnitySkillBridge : ISkillBridge
     public void ApplyBuff(int p, string modId, float duration = 0f)
     {
         if (string.IsNullOrEmpty(modId)) return;
-        // Global safety gate: unawakened bots (SigLevel <= 0) cannot self-apply signature buffs.
-        if (!IsDebuffModifier(modId) &&
-            (modId.IndexOf("_sig_", StringComparison.OrdinalIgnoreCase) >= 0 ||
-             modId.StartsWith("sig_", StringComparison.OrdinalIgnoreCase)) &&
-            GetSigLevel(p) <= 0)
+        // Global safety gate: unawakened bots (SigLevel <= 0) cannot apply signature buffs or debuffs.
+        if (IsSignatureModifier(modId))
         {
-            return;
+            int ownerIdx = IsDebuffModifier(modId) ? (1 - p) : p;
+            if (GetSigLevel(ownerIdx) <= 0)
+                return;
         }
         var gateCtx = new SkillBuffGateContext
         {

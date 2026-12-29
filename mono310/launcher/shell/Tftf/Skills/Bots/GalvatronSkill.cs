@@ -68,7 +68,7 @@ namespace Tftf.Skills.Bots
 
         private void TriggerUnicronWill(int p, ISkillBridge env)
         {
-            if (_unicronRolled[p]) return;
+            if (env.GetSigLevel(p) <= 0 || _unicronRolled[p]) return;
             _unicronRolled[p] = true;
             int opp = 1 - p;
             float oppHpR = env.GetHpRatio(opp);

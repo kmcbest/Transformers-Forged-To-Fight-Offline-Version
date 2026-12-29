@@ -154,7 +154,7 @@ namespace Tftf.Skills.Bots
                         _lastManaBars[p] = curBars;
                     }
                 }
-                if (curBars > _lastManaBars[p] && curBars >= 1 && !_undoActive[p])
+                if (env.GetSigLevel(p) > 0 && curBars > _lastManaBars[p] && curBars >= 1 && !_undoActive[p])
                 {
                     if (env.RandomFloat() < 0.35f)
                     {

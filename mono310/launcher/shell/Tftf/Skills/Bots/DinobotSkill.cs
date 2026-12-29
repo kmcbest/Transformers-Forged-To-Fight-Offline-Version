@@ -36,7 +36,7 @@ namespace Tftf.Skills.Bots
         public override void OnAttackStart(int playerIndex, int actionType, ISkillBridge env)
         {
             if (playerIndex < 0 || playerIndex > 1) return;
-            if (!Matches(env.GetBotId(playerIndex))) return;
+            if (!Matches(env.GetBotId(playerIndex)) || env.GetSigLevel(playerIndex) <= 0) return;
 
             long nowMs = env.NowMs();
             // 防止 SP 启动同帧连续两次派发重复掷骰子
@@ -71,7 +71,7 @@ namespace Tftf.Skills.Bots
         {
             unblockable = false;
             if (attackerIndex < 0 || attackerIndex > 1) return false;
-            if (!Matches(env.GetBotId(attackerIndex))) return false;
+            if (!Matches(env.GetBotId(attackerIndex)) || env.GetSigLevel(attackerIndex) <= 0) return false;
             // 重击本身原生破防，不消耗或归功于觉醒“适者生存”
             if (env.IsHeavyAttacking(attackerIndex)) return false;
 
@@ -194,7 +194,7 @@ namespace Tftf.Skills.Bots
                 }
 
                 // 3. [觉醒 - 适者生存]: 对手破甲状态下格挡 -> 20% 真实不可防御 / 否则格挡伤害提高 20%
-                if (HasArmorBreak(tp, env))
+                if (env.GetSigLevel(ap) > 0 && HasArmorBreak(tp, env))
                 {
                     if (ctx.IsBlocked)
                     {

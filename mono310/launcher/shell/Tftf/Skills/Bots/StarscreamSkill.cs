@@ -73,7 +73,7 @@ namespace Tftf.Skills.Bots
                     env.ApplyBuff(tp, "starscream_null_ray_dispel", 0.5f);
                     env.DealDamage(tp, shockDmg);
                 }
-                if (env.RandomFloat() < 0.70f && DispelAnyCombatBuff(tp, out disp, env))
+                if (env.GetSigLevel(ap) > 0 && env.RandomFloat() < 0.70f && DispelAnyCombatBuff(tp, out disp, env))
                 {
                     env.ApplyBuff(tp, "starscream_sig_nullify", 0.5f);
                     env.DealDamage(tp, shockDmg);

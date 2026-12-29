@@ -27,7 +27,7 @@ namespace Tftf.Skills.Bots
         public override void OnSpecialState(int playerIndex, int spLevel, bool entered, ISkillBridge env)
         {
             if (playerIndex < 0 || playerIndex >= 2 || env == null) return;
-            if (!Matches(env.GetBotId(playerIndex))) return;
+            if (!Matches(env.GetBotId(playerIndex)) || env.GetSigLevel(playerIndex) <= 0) return;
             if (entered && spLevel == 1 && env.RandomFloat() < 0.80f)
             {
                 env.ApplyBuff(playerIndex, "shark_tact_sp1_atk", 6.0f);
@@ -42,7 +42,7 @@ namespace Tftf.Skills.Bots
             int tp = ctx.TargetIndex;
 
             // 受击方：物理/能量抗性结算与切换（永久保留，仅被另一种攻击顶掉）
-            if (tp >= 0 && tp < 2 && Matches(ctx.TargetBotId))
+            if (tp >= 0 && tp < 2 && Matches(ctx.TargetBotId) && env.GetSigLevel(tp) > 0)
             {
                 bool isEnergy = CombatDamageRules.IsEnergyHit(ctx);
                 if (isEnergy)
@@ -80,7 +80,7 @@ namespace Tftf.Skills.Bots
             }
 
             // 攻击方：显式攻击力增益 + SP2 每击 85% 破甲(35%, 6s, 可叠加)
-            if (ap >= 0 && ap < 2 && Matches(ctx.AttackerBotId) && tp >= 0 && tp < 2)
+            if (ap >= 0 && ap < 2 && Matches(ctx.AttackerBotId) && tp >= 0 && tp < 2 && env.GetSigLevel(ap) > 0)
             {
                 int atkCnt = env.CountBuffs(ap, "shark_tact_sp1_atk");
                 if (atkCnt > 0)

@@ -128,7 +128,7 @@ namespace Tftf.Skills.Bots
         {
             if (!entered || (spLevel != 1 && spLevel != 2) || opponentIndex < 0 || opponentIndex >= 2) return;
             int elitaIdx = 1 - opponentIndex;
-            if (!Matches(env.GetBotId(elitaIdx)) || _interruptUsed[elitaIdx]) return;
+            if (!Matches(env.GetBotId(elitaIdx)) || _interruptUsed[elitaIdx] || env.GetSigLevel(elitaIdx) <= 0) return;
 
             float hpR = env.GetHpRatio(elitaIdx);
             if (hpR > 0f && hpR <= 0.25f)
@@ -151,7 +151,7 @@ namespace Tftf.Skills.Bots
         {
             for (int p = 0; p < 2; p++)
             {
-                if (!Matches(env.GetBotId(p))) continue;
+                if (!Matches(env.GetBotId(p)) || env.GetSigLevel(p) <= 0) continue;
                 float hpR = env.GetHpRatio(p);
                 if (hpR <= 0f) continue;
 

@@ -70,8 +70,11 @@ namespace Tftf.Skills.Bots
             if (playerIndex < 0 || playerIndex >= 2 || !Matches(env.GetBotId(playerIndex))) return;
             if (entered && spLevel >= 1 && spLevel <= 3)
             {
-                env.ApplyBuff(playerIndex, "hotrod_sig_accel_power", 7.0f);
-                env.ApplyBuff(playerIndex, "hotrod_sig_accel_evade", 7.0f);
+                if (env.GetSigLevel(playerIndex) > 0)
+                {
+                    env.ApplyBuff(playerIndex, "hotrod_sig_accel_power", 7.0f);
+                    env.ApplyBuff(playerIndex, "hotrod_sig_accel_evade", 7.0f);
+                }
                 if (spLevel == 1 && env.RandomFloat() < 0.76f)
                     env.ApplyBuff(playerIndex, "hotrod_sp1_crit_dmg", 4.0f);
             }

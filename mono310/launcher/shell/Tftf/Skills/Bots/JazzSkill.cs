@@ -40,7 +40,7 @@ namespace Tftf.Skills.Bots
 
         private void TryExhaustOnDodge(int jazzP, ISkillBridge env)
         {
-            if (jazzP < 0 || jazzP >= 2) return;
+            if (jazzP < 0 || jazzP >= 2 || env.GetSigLevel(jazzP) <= 0) return;
             int opp = 1 - jazzP;
             if (!env.HasBuff(opp, "jazz_confused")) return;
 

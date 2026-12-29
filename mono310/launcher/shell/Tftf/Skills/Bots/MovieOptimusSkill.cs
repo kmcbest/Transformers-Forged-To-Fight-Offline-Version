@@ -71,7 +71,7 @@ namespace Tftf.Skills.Bots
                 if (_purifyPendingMs[p] > 0 && nowMs >= _purifyPendingMs[p])
                     CheckExcessBleed(p, env);
 
-                if (!_sigUsed[p])
+                if (!_sigUsed[p] && env.GetSigLevel(p) > 0)
                 {
                     float hpR = env.GetHpRatio(p);
                     if (hpR > 0.0f && hpR < 0.20f)

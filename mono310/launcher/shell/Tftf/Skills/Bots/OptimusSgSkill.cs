@@ -104,28 +104,31 @@ namespace Tftf.Skills.Bots
                 if (spLevel == 2)
                     env.ApplyBuff(playerIndex, "optimusprime_sg_sp2_attack_buff", 7.0f);
 
-                int stacks = _sparkStacks[playerIndex];
-                bool proc = stacks > 0 && (stacks >= 4 || env.RandomFloat() < (float)stacks * 0.30f);
-                if (proc)
+                if (env.GetSigLevel(playerIndex) > 0)
                 {
-                    _spUnblockableActive[playerIndex] = spLevel;
-                    _spUnblockableHit[playerIndex] = false;
-                    _sparkStacks[playerIndex] = 0;
-                    env.ConsumeBuff(playerIndex, "optimusprime_sg_spark_charge", 99);
-                    env.ConsumeBuff(playerIndex, "optimusprime_sg_spark_charge_max", 99);
-                }
-                else
-                {
-                    _spUnblockableActive[playerIndex] = 0;
-                    if (_sparkStacks[playerIndex] < 4) _sparkStacks[playerIndex]++;
-                    if (_sparkStacks[playerIndex] >= 4)
+                    int stacks = _sparkStacks[playerIndex];
+                    bool proc = stacks > 0 && (stacks >= 4 || env.RandomFloat() < (float)stacks * 0.30f);
+                    if (proc)
                     {
+                        _spUnblockableActive[playerIndex] = spLevel;
+                        _spUnblockableHit[playerIndex] = false;
+                        _sparkStacks[playerIndex] = 0;
                         env.ConsumeBuff(playerIndex, "optimusprime_sg_spark_charge", 99);
-                        env.ApplyBuff(playerIndex, "optimusprime_sg_spark_charge_max");
+                        env.ConsumeBuff(playerIndex, "optimusprime_sg_spark_charge_max", 99);
                     }
                     else
                     {
-                        env.ApplyBuff(playerIndex, "optimusprime_sg_spark_charge");
+                        _spUnblockableActive[playerIndex] = 0;
+                        if (_sparkStacks[playerIndex] < 4) _sparkStacks[playerIndex]++;
+                        if (_sparkStacks[playerIndex] >= 4)
+                        {
+                            env.ConsumeBuff(playerIndex, "optimusprime_sg_spark_charge", 99);
+                            env.ApplyBuff(playerIndex, "optimusprime_sg_spark_charge_max");
+                        }
+                        else
+                        {
+                            env.ApplyBuff(playerIndex, "optimusprime_sg_spark_charge");
+                        }
                     }
                 }
             }
@@ -159,6 +162,7 @@ namespace Tftf.Skills.Bots
         {
             unblockable = false;
             if (attackerIndex < 0 || attackerIndex >= 2 || !Matches(env.GetBotId(attackerIndex))) return false;
+            if (env.GetSigLevel(attackerIndex) <= 0) return false;
             if (_spUnblockableActive[attackerIndex] > 0 && env.IsSpecialAttacking(attackerIndex))
             {
                 unblockable = true;
@@ -196,7 +200,8 @@ namespace Tftf.Skills.Bots
 
             if (ctx.IsBlocked) return;
 
-            if ((_spUnblockableActive[ap] == 1 || _spUnblockableActive[ap] == 2) &&
+            if (env.GetSigLevel(ap) > 0 &&
+                (_spUnblockableActive[ap] == 1 || _spUnblockableActive[ap] == 2) &&
                 (ctx.SpecialIndex == 1 || ctx.SpecialIndex == 2) &&
                 !_spUnblockableHit[ap])
             {

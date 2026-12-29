@@ -110,7 +110,7 @@ namespace Tftf.Skills.Bots
                     env.AddMana(ap, 0.09f * stacks);
                 }
 
-                if (env.RandomFloat() < 0.80f)
+                if (env.GetSigLevel(ap) > 0 && env.RandomFloat() < 0.80f)
                 {
                     _tcogEndMs[tp] = nowMs + 10000;
                     env.ApplyBuff(tp, "kickback_tcog_disrupt", 10.0f);

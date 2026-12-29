@@ -48,11 +48,14 @@ namespace Tftf.Skills.Bots
                 _prevBleedCnt[targetPlayerIndex] = env.CountBuffs(targetPlayerIndex, "bleed");
             }
 
-            int arm = Math.Min(10, env.CountBuffs(targetPlayerIndex, "optimusprimal_passive_armor_up"));
-            if (arm > 0 && env.GetBuffDuration(targetPlayerIndex, modId) > 0f)
+            if (env.GetSigLevel(targetPlayerIndex) > 0)
             {
-                float durMult = Math.Max(0.20f, 1.0f - 0.08f * arm);
-                env.ModifyActiveDots(targetPlayerIndex, 1.0f, durMult);
+                int arm = Math.Min(10, env.CountBuffs(targetPlayerIndex, "optimusprimal_passive_armor_up"));
+                if (arm > 0 && env.GetBuffDuration(targetPlayerIndex, modId) > 0f)
+                {
+                    float durMult = Math.Max(0.20f, 1.0f - 0.08f * arm);
+                    env.ModifyActiveDots(targetPlayerIndex, 1.0f, durMult);
+                }
             }
         }
 
@@ -84,7 +87,7 @@ namespace Tftf.Skills.Bots
                 }
 
                 int curBleed = env.CountBuffs(p, "bleed");
-                if (curBleed < _prevBleedCnt[p])
+                if (curBleed < _prevBleedCnt[p] && env.GetSigLevel(p) > 0)
                 {
                     int expired = _prevBleedCnt[p] - curBleed;
                     for (int i = 0; i < expired; i++)

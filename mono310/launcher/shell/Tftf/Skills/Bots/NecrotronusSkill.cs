@@ -13,12 +13,18 @@ namespace Tftf.Skills.Bots
         private readonly bool[] _powerDebuffActive = new bool[2];
         private readonly bool[] _syncingCharges = new bool[2];
 
+        private static int GetMaxCharges(int p, ISkillBridge env)
+        {
+            return env.GetSigLevel(p) > 0 ? 40 : 20;
+        }
+
         private void UpdateOverwhelmingState(int ap, ISkillBridge env)
         {
             if (ap < 0 || ap >= 2) return;
             int charges = _charges[ap];
             bool hasOverwhelming = env.HasBuff(ap, "necrotronus_overwhelming_power");
             bool hasOutrage = env.HasBuff(ap, "necrotronus_signature_outrage");
+            bool awakened = env.GetSigLevel(ap) > 0;
 
             if (charges >= 20)
             {
@@ -30,10 +36,17 @@ namespace Tftf.Skills.Bots
                     env.Log(string.Format("NECROTRONUS_OVERWHELMING_ENTER: P{0} reached {1} charges, entered Overwhelming Power",
                         ap, charges));
                 }
-                if (!hasOutrage)
+                if (awakened)
                 {
-                    env.ApplyBuff(ap, "necrotronus_signature_outrage", -1.0f);
-                    env.Log(string.Format("NECROTRONUS_OUTRAGE: P{0} Overwhelming active -> +80.3% Crit Damage", ap));
+                    if (!hasOutrage)
+                    {
+                        env.ApplyBuff(ap, "necrotronus_signature_outrage", -1.0f);
+                        env.Log(string.Format("NECROTRONUS_OUTRAGE: P{0} Overwhelming active -> +80.3% Crit Damage", ap));
+                    }
+                }
+                else if (hasOutrage)
+                {
+                    env.ConsumeBuff(ap, "necrotronus_signature_outrage", 99);
                 }
             }
             else
@@ -72,8 +85,9 @@ namespace Tftf.Skills.Bots
 
             if (modId.IndexOf("necrotronus_titan_charge", StringComparison.Ordinal) >= 0)
             {
+                int maxC = GetMaxCharges(targetPlayerIndex, env);
                 int realC = env.CountBuffs(targetPlayerIndex, "necrotronus_titan_charge");
-                if (realC > 40) realC = 40;
+                if (realC > maxC) realC = maxC;
                 if (realC > _charges[targetPlayerIndex])
                 {
                     _charges[targetPlayerIndex] = realC;
@@ -129,10 +143,11 @@ namespace Tftf.Skills.Bots
 
             if (atkLevel == 4 || env.IsHeavyAttacking(attackerIndex))
             {
+                int maxC = GetMaxCharges(attackerIndex, env);
                 int ch = _charges[attackerIndex];
                 int realC = env.CountBuffs(attackerIndex, "necrotronus_titan_charge");
                 if (realC > ch) ch = realC;
-                if (ch > 40) ch = 40;
+                if (ch > maxC) ch = maxC;
                 if (ch > 0)
                 {
                     bonus += 0.01f * (float)ch;
@@ -180,8 +195,9 @@ namespace Tftf.Skills.Bots
             if (Matches(ctx.AttackerBotId))
             {
                 // 同步外部注入的充能数
+                int maxC = GetMaxCharges(ap, env);
                 int realC = env.CountBuffs(ap, "necrotronus_titan_charge");
-                if (realC > 40) realC = 40;
+                if (realC > maxC) realC = maxC;
                 if (realC > _charges[ap]) _charges[ap] = realC;
 
                 // 显式乘算 attack_buff（泰坦充能：每层 +1.5% 攻击力，上限 40 层）
@@ -255,17 +271,17 @@ namespace Tftf.Skills.Bots
                     }
                 }
 
-                // 普攻/重击/远程命中获取 1 层泰坦充能 (觉醒上限 40 层)
+                // 普攻/重击/远程命中获取 1 层泰坦充能 (未觉醒上限 20 层，觉醒上限 40 层)
                 if (ctx.SpecialIndex == 0 && !ctx.IsBlocked)
                 {
-                    if (_charges[ap] < 40)
+                    if (_charges[ap] < maxC)
                     {
                         _charges[ap]++;
                         _syncingCharges[ap] = true;
                         env.ApplyBuff(ap, "necrotronus_titan_charge", -1.0f);
                         _syncingCharges[ap] = false;
-                        env.Log(string.Format("NECROTRONUS_CHARGE: P{0} gained 1 Titan Charge (total: {1}/40)",
-                            ap, _charges[ap]));
+                        env.Log(string.Format("NECROTRONUS_CHARGE: P{0} gained 1 Titan Charge (total: {1}/{2})",
+                            ap, _charges[ap], maxC));
                     }
                     UpdateOverwhelmingState(ap, env);
                 }
@@ -278,8 +294,9 @@ namespace Tftf.Skills.Bots
             {
                 if (!Matches(env.GetBotId(p))) continue;
 
+                int maxC = GetMaxCharges(p, env);
                 int realC = env.CountBuffs(p, "necrotronus_titan_charge");
-                if (realC > 40) realC = 40;
+                if (realC > maxC) realC = maxC;
                 if (realC != _charges[p])
                 {
                     _charges[p] = realC;

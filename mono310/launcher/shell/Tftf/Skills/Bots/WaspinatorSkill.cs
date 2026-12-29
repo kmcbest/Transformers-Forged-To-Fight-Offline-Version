@@ -47,7 +47,7 @@ namespace Tftf.Skills.Bots
             if (targetIndex < 0 || targetIndex >= 2 || !Matches(env.GetBotId(targetIndex))) return finalDamage;
             if (_reviveActive[targetIndex]) return 0f;
 
-            if (!_reviveUsed[targetIndex] && !env.HasBuff(targetIndex, "solus_rune_eternal_night"))
+            if (env.GetSigLevel(targetIndex) > 0 && !_reviveUsed[targetIndex] && !env.HasBuff(targetIndex, "solus_rune_eternal_night"))
             {
                 float curHp = env.GetHp(targetIndex);
                 if (curHp > 0f && (curHp - finalDamage) <= 1.0f)
@@ -119,7 +119,8 @@ namespace Tftf.Skills.Bots
                 if (hpR > 0f && hpR <= 0.50f && !_rangedOn[p])
                 {
                     _rangedOn[p] = true;
-                    env.ApplyBuff(p, "waspinator_sig_ranged_speed", -1.0f);
+                    if (env.GetSigLevel(p) > 0)
+                        env.ApplyBuff(p, "waspinator_sig_ranged_speed", -1.0f);
                     env.ApplyBuff(p, "waspinator_passive_ranged_speed", -1.0f);
                 }
                 else if (hpR > 0.50f && _rangedOn[p])

@@ -47,7 +47,7 @@ namespace Tftf.Skills.Bots
 
                 // Signature: King of the Road — +60% melee per 20% missing HP (max 4 stacks, dynamic)
                 float hpR = Math.Max(0f, Math.Min(1f, env.GetHpRatio(p)));
-                int desired = Math.Max(0, Math.Min(4, (int)((1.0f - hpR) / 0.20f)));
+                int desired = env.GetSigLevel(p) > 0 ? Math.Max(0, Math.Min(4, (int)((1.0f - hpR) / 0.20f))) : 0;
                 int cur = env.CountBuffs(p, "motormaster_sig_king");
                 if (cur < desired)
                 {
@@ -138,7 +138,7 @@ namespace Tftf.Skills.Bots
             if (ap >= 0 && ap < 2 && Matches(ctx.AttackerBotId))
             {
                 // Sig King of the Road: +60% melee (includes SP2/SP3 melee, excludes ranged)
-                if (!ctx.IsRanged)
+                if (!ctx.IsRanged && env.GetSigLevel(ap) > 0)
                 {
                     int kingStacks = env.CountBuffs(ap, "motormaster_sig_king");
                     if (kingStacks > 0)

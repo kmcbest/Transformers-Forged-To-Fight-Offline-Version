@@ -21,7 +21,7 @@ namespace Tftf.Skills.Bots
         {
             for (int p = 0; p < 2; p++)
             {
-                if (!Matches(env.GetBotId(p))) continue;
+                if (!Matches(env.GetBotId(p)) || env.GetSigLevel(p) <= 0) continue;
 
                 bool inClose = env.IsInMeleeRange(p) || env.GetOpponentDistance(p) <= 6.5f;
                 if (!inClose)

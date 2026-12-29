@@ -199,7 +199,7 @@ namespace Tftf.Skills.Bots
             }
 
             // 觉醒技【毫不留情】：对手有融合(永久)减益时，近战(含被防) 60% 随机偷走 1 层增益持续 5s
-            if (sp == 0 && !ctx.IsRanged && env.HasFusedDebuff(tp))
+            if (sp == 0 && !ctx.IsRanged && env.GetSigLevel(ap) > 0 && env.HasFusedDebuff(tp))
             {
                 if (env.RandomFloat() < 0.60f)
                 {

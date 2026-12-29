@@ -575,11 +575,11 @@ func (e *Engine) BotAbilities(bid string) []string {
 	}
 	switch canonical {
 	case "arcee_gs_deluxe2014":
-		return []string{"arcee_headshot_direct", "arcee_headshot_dot", "arcee_headshot_rush", "arcee_sp1_trick_shot", "arcee_s2_bleed", "arcee_sp3_snipe_direct", "arcee_sp3_snipe_bleed", "arcee_sig_ferocity", "gp_evade_callout"}
+		return []string{"arcee_headshot_direct", "arcee_headshot_dot", "arcee_headshot_rush", "arcee_sp1_trick_shot", "arcee_s2_bleed", "arcee_sp3_snipe_direct", "arcee_sp3_snipe_bleed", "gp_evade_callout"}
 	case "motormaster_gs_voyager2015":
-		return []string{"motormaster_dash_unstoppable", "motormaster_dash_unstoppable_vfx", "motormaster_sp2_unstoppable", "motormaster_sp2_unstoppable_vfx", "motormaster_heavy_atk_debuff", "motormaster_heavy_armor_break", "motormaster_heavy_power_debuff", "motormaster_sig_king", "motormaster_sp1_power_burn", "motormaster_sp3_atk_debuff", "motormaster_sp3_ram_armor", "motormaster_sp3_power_debuff"}
+		return []string{"motormaster_dash_unstoppable", "motormaster_dash_unstoppable_vfx", "motormaster_sp2_unstoppable", "motormaster_sp2_unstoppable_vfx", "motormaster_heavy_atk_debuff", "motormaster_heavy_armor_break", "motormaster_heavy_power_debuff", "motormaster_sp1_power_burn", "motormaster_sp3_atk_debuff", "motormaster_sp3_ram_armor", "motormaster_sp3_power_debuff"}
 	case "ironhide_cin_rotf":
-		return []string{"ironhide_missile_burn", "ironhide_missile_burn_stack", "ironhide_missile_crit", "ironhide_struck_crit_dmg", "ironhide_sp1_stun", "ironhide_s2_crit_dmg", "ironhide_s3_burn", "ironhide_sig_obliteration"}
+		return []string{"ironhide_missile_burn", "ironhide_missile_burn_stack", "ironhide_missile_crit", "ironhide_struck_crit_dmg", "ironhide_sp1_stun", "ironhide_s2_crit_dmg", "ironhide_s3_burn"}
 	default:
 		return []string{}
 	}

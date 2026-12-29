@@ -32,7 +32,7 @@ namespace Tftf.Skills.Bots
 
         private void GrantAlacrityAtk(int beeIdx, ISkillBridge env)
         {
-            if (beeIdx < 0 || beeIdx >= 2 || !Matches(env.GetBotId(beeIdx))) return;
+            if (beeIdx < 0 || beeIdx >= 2 || !Matches(env.GetBotId(beeIdx)) || env.GetSigLevel(beeIdx) <= 0) return;
             long nowMs = env.NowMs();
             if (_sigDodgeCdMs[beeIdx] > 0 && nowMs < _sigDodgeCdMs[beeIdx] + 500) return;
             _sigDodgeCdMs[beeIdx] = nowMs;
@@ -157,18 +157,21 @@ namespace Tftf.Skills.Bots
                 UpdateCalibrationState(tp, nowMs, env);
                 if (_switchEndMs[tp] == 0)
                 {
+                    bool hasSig = env.GetSigLevel(tp) > 0;
+                    long swMs = hasSig ? SwitchMs : 1500L;
+                    float swSec = hasSig ? SwitchSec : 1.50f;
                     if (_mode[tp] == 0 && ctx.IsRanged)
                     {
                         env.ConsumeBuff(tp, "bumblebee_cin_dotm_calib_melee", 99);
-                        env.ApplyBuff(tp, "bumblebee_cin_dotm_calib_ranged_cd", SwitchSec);
-                        _switchEndMs[tp] = nowMs + SwitchMs;
+                        env.ApplyBuff(tp, "bumblebee_cin_dotm_calib_ranged_cd", swSec);
+                        _switchEndMs[tp] = nowMs + swMs;
                         _targetMode[tp] = 1;
                     }
                     else if (_mode[tp] == 1 && !ctx.IsRanged)
                     {
                         env.ConsumeBuff(tp, "bumblebee_cin_dotm_calib_ranged", 99);
-                        env.ApplyBuff(tp, "bumblebee_cin_dotm_calib_melee_cd", SwitchSec);
-                        _switchEndMs[tp] = nowMs + SwitchMs;
+                        env.ApplyBuff(tp, "bumblebee_cin_dotm_calib_melee_cd", swSec);
+                        _switchEndMs[tp] = nowMs + swMs;
                         _targetMode[tp] = 0;
                     }
                 }

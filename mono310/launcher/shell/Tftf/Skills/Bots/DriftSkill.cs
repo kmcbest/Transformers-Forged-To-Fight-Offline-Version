@@ -48,9 +48,9 @@ namespace Tftf.Skills.Bots
             }
         }
 
-        private static string FocusModForCombo(int combo)
+        private static string FocusModForCombo(int combo, bool awakened)
         {
-            if (combo >= 15) return "drift_focus_bleed_boost";
+            if (combo >= 15 && awakened) return "drift_focus_bleed_boost";
             if (combo >= 10) return "drift_focus_crit_dmg";
             if (combo >= 5) return "drift_focus_crit_rate";
             if (combo >= 1) return "drift_focus_warmup";
@@ -61,9 +61,10 @@ namespace Tftf.Skills.Bots
         {
             int combo = _combo[driftP];
             int oldLevel = _focusLevel[driftP];
+            bool awakened = env.GetSigLevel(driftP) > 0;
             int newLevel = 0;
 
-            if (combo >= 15) newLevel = 3;
+            if (combo >= 15 && awakened) newLevel = 3;
             else if (combo >= 10) newLevel = 2;
             else if (combo >= 5) newLevel = 1;
             else newLevel = 0;
@@ -71,7 +72,7 @@ namespace Tftf.Skills.Bots
             _focusLevel[driftP] = newLevel;
 
             int targetStacks = (combo > 99) ? 99 : combo;
-            string targetMod = FocusModForCombo(combo);
+            string targetMod = FocusModForCombo(combo, awakened);
 
             if (combo <= 0)
             {

@@ -157,6 +157,7 @@ namespace Tftf.Skills.Bots
         public override void OnSpecialState(int playerIndex, int spLevel, bool entered, ISkillBridge env)
         {
             if (!entered || playerIndex < 0 || playerIndex > 1 || spLevel < 1 || spLevel > 3) return;
+            if (!Matches(env.GetBotId(playerIndex)) || env.GetSigLevel(playerIndex) <= 0) return;
             if (env.RandomFloat() < 0.80f)
             {
                 env.ApplyBuff(playerIndex, "arcee_sig_ferocity", 10.0f);

@@ -66,7 +66,7 @@ namespace Tftf.Skills.Bots
                 env.ApplyBuff(tp, "optimus_sp3_armor_break", -1.0f);
             }
 
-            if (ctx.IsCrit && (env.HasBuff(tp, "armor_break") || env.HasBuff(tp, "optimus_sp1_armor_break") ||
+            if (ctx.IsCrit && env.GetSigLevel(ap) > 0 && (env.HasBuff(tp, "armor_break") || env.HasBuff(tp, "optimus_sp1_armor_break") ||
                                env.HasBuff(tp, "optimus_sp2_armor_break") || env.HasBuff(tp, "optimus_sp3_armor_break")))
                 env.ApplyBuff(tp, "optimus_sig_armor_break_bleed", 4.0f);
         }

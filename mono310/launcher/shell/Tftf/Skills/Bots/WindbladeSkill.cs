@@ -42,7 +42,7 @@ namespace Tftf.Skills.Bots
             if (oppHp < 0.0f) oppHp = 0.0f;
             if (oppHp > 1.0f) oppHp = 1.0f;
             float lostHp = 1.0f - oppHp;
-            float resBonus = 0.25f * lostHp;
+            float resBonus = (env.GetSigLevel(attackerIndex) > 0) ? (0.25f * lostHp) : 0.0f;
             addBonus += resBonus;
 
             bonus += addBonus;

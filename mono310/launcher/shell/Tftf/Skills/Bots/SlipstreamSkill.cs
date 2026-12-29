@@ -300,7 +300,7 @@ namespace Tftf.Skills.Bots
                 }
             }
 
-            if (ctx.IsRanged || (!ctx.IsHeavy && ctx.SpecialIndex == 0 && ctx.ActionType == 1))
+            if (env.GetSigLevel(ap) > 0 && (ctx.IsRanged || (!ctx.IsHeavy && ctx.SpecialIndex == 0 && ctx.ActionType == 1)))
             {
                 string[] active = new string[ExploitDebuffs.Length];
                 int activeCount = 0;

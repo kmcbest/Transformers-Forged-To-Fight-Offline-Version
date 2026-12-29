@@ -38,7 +38,7 @@ namespace Tftf.Skills.Bots
         private void SyncSignatureState(int p, ISkillBridge env)
         {
             if (p < 0 || p > 1 || !Matches(env.GetBotId(p))) return;
-            bool active = HasBreakOrShock(1 - p, env);
+            bool active = env.GetSigLevel(p) > 0 && HasBreakOrShock(1 - p, env);
             bool hasSig = env.HasBuff(p, "strongarm_sig_protocol");
             if (active && !hasSig) env.ApplyBuff(p, "strongarm_sig_protocol", -1.0f);
             else if (!active && hasSig) env.ConsumeBuff(p, "strongarm_sig_protocol", 99);
@@ -242,10 +242,11 @@ namespace Tftf.Skills.Bots
             }
 
             if (!Matches(ctx.AttackerBotId)) return;
-            float durMult = IsPrioTarget(tp, env) ? 1.35f : 1.0f;
+            bool awakened = env.GetSigLevel(ap) > 0;
+            float durMult = (awakened && IsPrioTarget(tp, env)) ? 1.35f : 1.0f;
 
             SyncSignatureState(ap, env);
-            if (HasBreakOrShock(tp, env))
+            if (awakened && HasBreakOrShock(tp, env))
                 ctx.ArmorPenetration = 1.0f;
 
             if (!ctx.IsRanged)

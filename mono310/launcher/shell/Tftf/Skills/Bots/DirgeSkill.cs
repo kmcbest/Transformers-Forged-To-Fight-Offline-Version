@@ -72,7 +72,7 @@ namespace Tftf.Skills.Bots
 
         private void GrantGrimMockery(int dirgeP, ISkillBridge env)
         {
-            if (dirgeP < 0 || dirgeP >= 2) return;
+            if (dirgeP < 0 || dirgeP >= 2 || env.GetSigLevel(dirgeP) <= 0) return;
             env.ApplyBuff(dirgeP, "dirge_sig_mockery", 5.0f);
             _mockeryDispelReduction[dirgeP] = true;
         }

@@ -112,6 +112,7 @@ namespace Tftf.Skills.Bots
 
         private void TriggerWarriorBallerina(int evaderIndex, string reason, ISkillBridge env)
         {
+            if (env.GetSigLevel(evaderIndex) <= 0) return;
             env.SetRangedBoost(evaderIndex, 5000, 2.0f, 0.40f);
             env.ApplyBuff(evaderIndex, "hound_sig_ranged_boost", 5.0f);
             env.Log("HOUND_SIG: P" + evaderIndex + " " + reason + " -> Warrior Ballerina (+200% ranged dmg, +40% spd, 5.0s)");

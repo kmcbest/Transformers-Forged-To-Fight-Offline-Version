@@ -155,7 +155,7 @@ namespace Tftf.Skills.Bots
             }
 
             // 2. 搅拌者作为防御方: 觉醒技 震荡格挡
-            if (ctx.TargetIndex >= 0 && ctx.TargetIndex < 2 && Matches(ctx.TargetBotId) && ctx.IsBlocked)
+            if (ctx.TargetIndex >= 0 && ctx.TargetIndex < 2 && Matches(ctx.TargetBotId) && ctx.IsBlocked && env.GetSigLevel(ctx.TargetIndex) > 0)
             {
                 int tp = ctx.TargetIndex;
                 int ap = ctx.AttackerIndex;

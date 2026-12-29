@@ -142,7 +142,7 @@ namespace Tftf.Skills.Bots
             }
 
             // 1. [觉醒] 再生毒素: 巨蝎作为受击方，受到非特殊攻击时修复 65% 所造成伤害
-            if (tp >= 0 && tp < 2 && Matches(ctx.TargetBotId) && ctx.SpecialIndex == 0 && ctx.ModifiedDamage > 0.0f)
+            if (tp >= 0 && tp < 2 && Matches(ctx.TargetBotId) && ctx.SpecialIndex == 0 && ctx.ModifiedDamage > 0.0f && env.GetSigLevel(tp) > 0)
             {
                 float healAmt = ctx.ModifiedDamage * 0.65f;
                 env.Heal(tp, healAmt);

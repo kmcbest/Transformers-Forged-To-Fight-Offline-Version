@@ -182,6 +182,7 @@ namespace Tftf.Skills.Bots
         {
             if (p < 0 || p >= 2 || _startAtkChecked[p]) return;
             if (!Matches(env.GetBotId(p))) return;
+            if (env.GetSigLevel(p) <= 0) return;
             int opp = 1 - p;
             if (OpponentHasAtkBuff(opp, env))
             {
@@ -395,27 +396,30 @@ namespace Tftf.Skills.Bots
                 {
                     RefreshAllMeleeBuffs(ap, env);
 
-                    int debuffs = CountAllDebuffs(ap, env);
-                    if (debuffs > 0)
+                    if (env.GetSigLevel(ap) > 0)
                     {
-                        if (env.RandomFloat() < 0.20f)
+                        int debuffs = CountAllDebuffs(ap, env);
+                        if (debuffs > 0)
                         {
-                            PurifyOneDebuff(ap, env);
-                            env.Overlay(string.Format("[{0}] 上升净化！近战击散 1 层减益！",
-                                ap == 0 ? "惊天雷" : "敌方惊天雷"));
-                            env.Log("THUNDERCRACKER_SIG: P" + ap + " melee purified 1 debuff (20% roll)");
+                            if (env.RandomFloat() < 0.20f)
+                            {
+                                PurifyOneDebuff(ap, env);
+                                env.Overlay(string.Format("[{0}] 上升净化！近战击散 1 层减益！",
+                                    ap == 0 ? "惊天雷" : "敌方惊天雷"));
+                                env.Log("THUNDERCRACKER_SIG: P" + ap + " melee purified 1 debuff (20% roll)");
+                            }
                         }
-                    }
-                    else
-                    {
-                        _meleeStreak[ap]++;
-                        if (_meleeStreak[ap] >= 5)
+                        else
                         {
-                            _meleeStreak[ap] = 0;
-                            env.ApplyBuff(ap, "thundercracker_sig_melee_buff", 7.0f);
-                            env.Overlay(string.Format("[{0}] 上升连击！获 17% 近战增益 (7秒)！",
-                                ap == 0 ? "惊天雷" : "敌方惊天雷"));
-                            env.Log("THUNDERCRACKER_SIG: P" + ap + " 5 clean melee hits -> +17% melee buff (7.0s)");
+                            _meleeStreak[ap]++;
+                            if (_meleeStreak[ap] >= 5)
+                            {
+                                _meleeStreak[ap] = 0;
+                                env.ApplyBuff(ap, "thundercracker_sig_melee_buff", 7.0f);
+                                env.Overlay(string.Format("[{0}] 上升连击！获 17% 近战增益 (7秒)！",
+                                    ap == 0 ? "惊天雷" : "敌方惊天雷"));
+                                env.Log("THUNDERCRACKER_SIG: P" + ap + " 5 clean melee hits -> +17% melee buff (7.0s)");
+                            }
                         }
                     }
                 }

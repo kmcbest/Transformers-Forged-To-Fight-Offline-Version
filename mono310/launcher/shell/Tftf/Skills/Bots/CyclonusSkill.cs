@@ -36,7 +36,7 @@ namespace Tftf.Skills.Bots
             if (ap < 0 || ap >= 2 || tp < 0 || tp >= 2) return;
             float atk = env.GetAttack(ap);
             if (atk <= 0f) atk = 2950f;
-            float darkBurnDmg = atk * 0.20f * 2.20f;
+            float darkBurnDmg = atk * 0.20f * (env.GetSigLevel(ap) > 0 ? 2.20f : 1.0f);
             env.DealDamage(tp, darkBurnDmg);
             env.ApplyBuff(tp, "cyclonus_dark_burn_callout", 0.5f);
 

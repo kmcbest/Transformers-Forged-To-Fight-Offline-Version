@@ -186,9 +186,10 @@ func (h *Stage1) HandleSellHero(w http.ResponseWriter, r *http.Request) {
 				totalGained += g
 			}
 			if sh, ok := res["shards"].(int); ok && sh > 0 {
-				totalShards += sh
-				tok := gamedata.ForgeShardToken(fStar)
+				isShark := res["shardType"] == "sharkticon"
+				tok := gamedata.ForgeShardToken(fStar, isShark)
 				if tok != "" {
+					totalShards += sh
 					shardByTok[tok] += sh
 				}
 			}

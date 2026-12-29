@@ -235,6 +235,7 @@ namespace Tftf.Skills.Bots
             if (ctx == null || env == null || !Matches(ctx.BotId)) return false;
             int p = ctx.PlayerIndex;
             if (p < 0 || p >= 2) return false;
+            if (env.GetSigLevel(p) <= 0) return false;
             int opp = 1 - p;
 
             // 觉醒技：拥有传送充能时，75% 几率闪避对手 SP1 或 SP2 的最后一击并消耗 1 层充能

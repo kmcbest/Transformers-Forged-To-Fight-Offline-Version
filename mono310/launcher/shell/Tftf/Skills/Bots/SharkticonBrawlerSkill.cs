@@ -12,7 +12,7 @@ namespace Tftf.Skills.Bots
         public override void OnSpecialState(int playerIndex, int spLevel, bool entered, ISkillBridge env)
         {
             if (playerIndex < 0 || playerIndex >= 2 || env == null) return;
-            if (!Matches(env.GetBotId(playerIndex))) return;
+            if (!Matches(env.GetBotId(playerIndex)) || env.GetSigLevel(playerIndex) <= 0) return;
             if (entered && spLevel == 2)
             {
                 env.SetUnstoppable(playerIndex, 5000L);
@@ -28,7 +28,7 @@ namespace Tftf.Skills.Bots
             int tp = ctx.TargetIndex;
 
             // 受击方：被击中或格挡对手攻击时，20% 概率得 1 层 40% 护甲 (6s, 最多 1 层可刷新)
-            if (tp >= 0 && tp < 2 && Matches(ctx.TargetBotId))
+            if (tp >= 0 && tp < 2 && Matches(ctx.TargetBotId) && env.GetSigLevel(tp) > 0)
             {
                 if (env.HasBuff(tp, "shark_braw_armor"))
                     ctx.ModifiedDamage *= (1.0f - 0.40f);
@@ -41,7 +41,7 @@ namespace Tftf.Skills.Bots
             }
 
             // 攻击方：SP1 最后一击命中（参考碾碎器 SP1）-> 100% -40% 暴击率减益 (8s)
-            if (ap >= 0 && ap < 2 && Matches(ctx.AttackerBotId) && tp >= 0 && tp < 2)
+            if (ap >= 0 && ap < 2 && Matches(ctx.AttackerBotId) && tp >= 0 && tp < 2 && env.GetSigLevel(ap) > 0)
             {
                 if (!ctx.IsBlocked && ctx.SpecialIndex == 1 && ctx.IsLastHit)
                 {

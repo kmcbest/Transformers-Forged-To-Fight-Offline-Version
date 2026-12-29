@@ -83,7 +83,7 @@ namespace Tftf.Skills.Bots
             for (int p = 0; p < 2; p++)
             {
                 if (!Matches(env.GetBotId(p))) continue;
-                if (_blocking[p] && _blockRepairNextMs[p] > 0 && nowMs >= _blockRepairNextMs[p])
+                if (_blocking[p] && env.GetSigLevel(p) > 0 && _blockRepairNextMs[p] > 0 && nowMs >= _blockRepairNextMs[p])
                 {
                     _blockRepairNextMs[p] = nowMs + 1000;
                     float hpRatio = env.GetHpRatio(p);

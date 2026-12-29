@@ -109,7 +109,7 @@ namespace Tftf.Skills.Bots
                     env.ApplyBuff(tp, "chromia_ranged_decel", 3.2f);
 
                 // SP last hit: 能量涌动 + 规避 + 30% 顶光区炸弹
-                if (!ctx.IsBlocked && ctx.SpecialIndex > 0 && ctx.IsLastHit)
+                if (!ctx.IsBlocked && ctx.SpecialIndex > 0 && ctx.IsLastHit && env.GetSigLevel(ap) > 0)
                 {
                     env.ApplyBuff(ap, "chromia_sig_power_surge", 7.0f);
                     env.ApplyBuff(ap, "chromia_sig_evade", 7.0f);

@@ -657,10 +657,20 @@ func dupeChips(star int) int {
 	}
 }
 
-// ForgeShardToken returns the higher-star crystal fragment token granted when forging a fodder bot.
-func ForgeShardToken(star int) string {
-	if star == 1 {
-		return "crystal_2star_bot"
+// ForgeShardToken returns the crystal fragment token granted when forging a fodder bot.
+// 1-star fodder returns no shards.
+// Regular fodder bots return next-star bot crystal shards (2★->3★, 3★->4★, 4★->5★).
+// Sharkticon fodder returns sharkticon crystal shards (2★->3★, 3★->4★), and 4★ sharkticons
+// fed into 5★ bots cap at 4★ sharkticon shards (since 5★ sharkticons cannot be forged).
+func ForgeShardToken(star int, isShark bool) string {
+	if star <= 1 {
+		return ""
+	}
+	if isShark {
+		if star == 2 {
+			return "crystal_3star_shark"
+		}
+		return "crystal_4star_shark"
 	}
 	return dupeShardToken(star)
 }

@@ -21,7 +21,7 @@ namespace Tftf.Skills.Bots
         public override void OnSpecialState(int playerIndex, int spLevel, bool entered, ISkillBridge env)
         {
             if (playerIndex < 0 || playerIndex >= 2 || env == null) return;
-            if (!Matches(env.GetBotId(playerIndex))) return;
+            if (!Matches(env.GetBotId(playerIndex)) || env.GetSigLevel(playerIndex) <= 0) return;
             if (entered && spLevel == 1)
             {
                 env.ApplyBuff(playerIndex, "shark_scout_sp1_crit", 4.0f);
@@ -43,7 +43,7 @@ namespace Tftf.Skills.Bots
                 if (_knockdownStandupMs[p] > 0 && nowMs >= _knockdownStandupMs[p])
                 {
                     _knockdownStandupMs[p] = 0;
-                    if (!Matches(env.GetBotId(p))) continue;
+                    if (!Matches(env.GetBotId(p)) || env.GetSigLevel(p) <= 0) continue;
                     env.ApplyBuff(p, "shark_scout_evade_melee", 3.5f);
                     env.ApplyBuff(p, "shark_scout_evade_ranged", 3.5f);
                     env.Log("SHARK_SCOUT_SIG: P" + p + " knockdown -> 100% melee+ranged evade (3.5s)");
@@ -58,13 +58,13 @@ namespace Tftf.Skills.Bots
             int ap = ctx.AttackerIndex;
             int tp = ctx.TargetIndex;
 
-            if (tp >= 0 && tp < 2 && Matches(ctx.TargetBotId))
+            if (tp >= 0 && tp < 2 && Matches(ctx.TargetBotId) && env.GetSigLevel(tp) > 0)
             {
                 if (!ctx.IsBlocked && (ctx.IsHeavy || (ctx.SpecialIndex > 0 && ctx.IsLastHit)))
                     _knockdownStandupMs[tp] = nowMs + 900L;
             }
 
-            if (ap >= 0 && ap < 2 && Matches(ctx.AttackerBotId) && tp >= 0 && tp < 2)
+            if (ap >= 0 && ap < 2 && Matches(ctx.AttackerBotId) && tp >= 0 && tp < 2 && env.GetSigLevel(ap) > 0)
             {
                 if (ctx.SpecialIndex == 2)
                     ctx.ArmorPenetration += 1.0f;

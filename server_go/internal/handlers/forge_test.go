@@ -126,3 +126,89 @@ func TestForgeMultiFodderCap75AndUnlock100(t *testing.T) {
 		t.Fatalf("target %s missing from BuildUserData", target)
 	}
 }
+
+func TestForgeShardRefundRules(t *testing.T) {
+	workDir := filepath.Join("..", "..", "..")
+	gd := gamedata.Load(workDir, "progression")
+	st := store.New(t.TempDir(), workDir)
+	h := &Stage1{GD: gd, Store: st}
+
+	target5 := "optimusprime_cin_tf"
+	target4 := "optimusprime_cin_tf_4s"
+	target3 := "optimusprime_cin_tf_3s"
+	fodder1 := "bumblebee_cin_dotm_1s"
+	fodder2Bot := "ironhide_cin_rotf_2s"
+	fodder4Bot := "ironhide_cin_rotf_4s"
+	fodder2Shark := "sharkticon_gs_brawler_2s"
+	fodder3Shark := "sharkticon_gs_warrior_3s"
+	fodder4Shark := "sharkticon_gs_tactician_4s"
+
+	starters := gd.OwnedBots(st)
+	for _, b := range []string{target5, target4, target3, fodder1, fodder2Bot, fodder4Bot, fodder2Shark, fodder3Shark, fodder4Shark} {
+		st.GrantOwnedBot(starters, b)
+	}
+
+	postForge := func(target string, bids ...string) (map[string]int, []map[string]any) {
+		body, _ := json.Marshal(map[string]any{
+			"bids":   bids,
+			"target": target,
+			"type":   "forge",
+		})
+		req := httptest.NewRequest(http.MethodPost, "/bcg/sell-hero", bytes.NewReader(body))
+		rec := httptest.NewRecorder()
+		h.HandleSellHero(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("sell-hero target=%s bids=%v code=%d body=%s", target, bids, rec.Code, rec.Body.String())
+		}
+		var resp struct {
+			Result struct {
+				ShardBreakdown map[string]int   `json:"shardBreakdown"`
+				Redeemers      []map[string]any `json:"redeemers"`
+			} `json:"result"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
+			t.Fatalf("unmarshal sell-hero: %v", err)
+		}
+		return resp.Result.ShardBreakdown, resp.Result.Redeemers
+	}
+
+	// 1. 1-star fodder returns zero shards (no crystal_2star_bot).
+	bd1, red1 := postForge(target3, fodder1)
+	if len(bd1) != 0 {
+		t.Fatalf("1-star fodder expected no shards, got %+v", bd1)
+	}
+	for _, r := range red1 {
+		if r["t"] == "gf" {
+			t.Fatalf("1-star fodder should not grant gf redeemer, got %+v", r)
+		}
+	}
+
+	// 2. Regular 2★ -> crystal_3star_bot, regular 4★ -> crystal_5star_bot.
+	bdBot, _ := postForge(target5, fodder2Bot, fodder4Bot)
+	if bdBot["crystal_3star_bot"] <= 0 || bdBot["crystal_5star_bot"] <= 0 {
+		t.Fatalf("expected 3★ and 5★ bot shards for regular 2★/4★ fodder, got %+v", bdBot)
+	}
+	if gd.FragmentCount(st, "crystal_3star_bot") != bdBot["crystal_3star_bot"] ||
+		gd.FragmentCount(st, "crystal_5star_bot") != bdBot["crystal_5star_bot"] {
+		t.Fatalf("persisted bot shard counts mismatch: breakdown=%+v", bdBot)
+	}
+
+	// 3. Sharkticons: 2★ -> crystal_3star_shark; 3★ -> crystal_4star_shark.
+	bdShark23, _ := postForge(target4, fodder2Shark, fodder3Shark)
+	if bdShark23["crystal_3star_shark"] <= 0 || bdShark23["crystal_4star_shark"] <= 0 {
+		t.Fatalf("expected 3★ and 4★ shark shards for 2★/3★ sharkticon fodder, got %+v", bdShark23)
+	}
+	before4Shark := gd.FragmentCount(st, "crystal_4star_shark")
+
+	// 4. 4★ Sharkticon fed into 5★ bot must return equal amount of crystal_4star_shark (NOT 5★ shark/bot).
+	bdShark4, _ := postForge(target5, fodder4Shark)
+	if bdShark4["crystal_4star_shark"] <= 0 {
+		t.Fatalf("expected 4★ sharkticon fodder to grant crystal_4star_shark, got %+v", bdShark4)
+	}
+	if len(bdShark4) != 1 {
+		t.Fatalf("4★ sharkticon fodder must ONLY grant crystal_4star_shark, got %+v", bdShark4)
+	}
+	if got := gd.FragmentCount(st, "crystal_4star_shark"); got != before4Shark+bdShark4["crystal_4star_shark"] {
+		t.Fatalf("expected persisted crystal_4star_shark=%d, got %d", before4Shark+bdShark4["crystal_4star_shark"], got)
+	}
+}

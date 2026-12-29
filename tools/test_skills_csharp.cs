@@ -3777,6 +3777,7 @@ static class Program
         TestNauticaSkill();
         TestWildriderSkill();
         TestDeadEndSkill();
+        TestUnawakenedSignatureGating();
         Console.WriteLine(string.Format("\nSummary: {0} passed, {1} failed", _passed, _failed));
         Environment.Exit(_failed == 0 ? 0 : 1);
     }
@@ -5070,5 +5071,209 @@ static class Program
         env.Rng.Enqueue(0.90f);
         disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3, IsMelee = true, IsLastHit = true, IsCrit = true, BaseDamage = 100f, ModifiedDamage = 100f });
         Assert(env.HasBuff(1, "deadend_sp3_burn"), "DeadEnd: SP3 last hit inflicts Burn");
+    }
+
+    static void TestUnawakenedSignatureGating()
+    {
+        // Helper to create fresh unawakened dispatcher/bridge
+        Func<string, string, TftfSkillDispatcher> makeDisp = null;
+        MockSkillBridge env = null;
+        makeDisp = (b0, b1) =>
+        {
+            var d = new TftfSkillDispatcher();
+            env = new MockSkillBridge();
+            env.BotIds[0] = b0;
+            env.BotIds[1] = b1;
+            env.SigLevels[0] = 0;
+            env.SigLevels[1] = 0;
+            d.Bridge = env;
+            d.ResetFight();
+            return d;
+        };
+
+        // 1. Motormaster: 40% HP unawakened -> 0 King stacks & no melee bonus
+        {
+            var disp = makeDisp("motormaster_gs_voyager2015", "optimusprime_cin_tf");
+            env.Hp[0] = 400f;
+            disp.Tick(1500);
+            Assert(env.CountBuffs(0, "motormaster_sig_king") == 0, "Unawakened Motormaster: 0 King of the Road stacks");
+            var hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsMelee = true, BaseDamage = 100f, ModifiedDamage = 100f };
+            disp.NotifyHitConnected(hit);
+            Assert(Math.Abs(hit.ModifiedDamage - 100f) < 0.1f, "Unawakened Motormaster: melee damage unscaled (100)");
+        }
+
+        // 2. Rhinox: unawakened shield caps at 80% opp ATK (160) without overclock shock
+        {
+            var disp = makeDisp("rhinox_gs_voyager2014", "optimusprime_cin_tf");
+            env.Atk[1] = 200f;
+            disp.Tick(1200);
+            var hit = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], IsMelee = true, BaseDamage = 250f, ModifiedDamage = 250f };
+            disp.NotifyHitConnected(hit);
+            Assert(Math.Abs(hit.ModifiedDamage - 160f) < 0.1f, "Unawakened Rhinox: shield caps single hit at 80% opp ATK (160)");
+            Assert(!env.HasBuff(1, "rhinox_overclock_shock"), "Unawakened Rhinox: does NOT inflict overclock shock");
+        }
+
+        // 3. Necrotronus: unawakened caps Titan Charges at 20, enters Overwhelming Power WITHOUT Outrage
+        {
+            var disp = makeDisp("necrotronus_gs_kabam", "optimusprime_cin_tf");
+            for (int i = 0; i < 25; i++)
+                disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsMelee = true, BaseDamage = 100f, ModifiedDamage = 100f });
+            Assert(env.CountBuffs(0, "necrotronus_titan_charge") == 20, "Unawakened Necrotronus: Titan Charges cap at 20");
+            Assert(env.HasBuff(0, "necrotronus_overwhelming_power") && !env.HasBuff(0, "necrotronus_signature_outrage"),
+                "Unawakened Necrotronus: Overwhelming Power active without Outrage");
+        }
+
+        // 4. Barricade: unawakened Backfire is 6s ranged / 9s SP1, non-stacking, no long backfire
+        {
+            var disp = makeDisp("barricade_cin_dotm", "optimusprime_cin_tf");
+            env.Rng.Enqueue(0.05f);
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true, BaseDamage = 100f, ModifiedDamage = 100f });
+            Assert(Math.Abs(env.GetBuffDuration(1, "barricade_backfire_ranged") - 6.0f) < 0.05f, "Unawakened Barricade: ranged backfire is 6.0s");
+            env.Rng.Enqueue(0.05f);
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true, BaseDamage = 100f, ModifiedDamage = 100f });
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 1, IsLastHit = true, BaseDamage = 100f, ModifiedDamage = 100f });
+            Assert(env.CountBuffs(1, "barricade_backfire_ranged") == 0 && env.CountBuffs(1, "barricade_backfire_sp1") == 1,
+                "Unawakened Barricade: Backfire does not stack across ranged/SP1");
+            Assert(Math.Abs(env.GetBuffDuration(1, "barricade_backfire_sp1") - 9.0f) < 0.05f && !env.HasBuff(1, "barricade_backfire_long"),
+                "Unawakened Barricade: SP1 backfire is 9.0s and no long backfire");
+        }
+
+        // 5. Drift: 16-hit combo stays at Focus Level 2 (crit_dmg), never reaches Level 3 (bleed_boost)
+        {
+            var disp = makeDisp("drift_cin_aoe", "optimusprime_cin_tf");
+            for (int i = 0; i < 16; i++)
+                disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsMelee = true, BaseDamage = 100f, ModifiedDamage = 100f });
+            Assert(env.HasBuff(0, "drift_focus_crit_dmg") && !env.HasBuff(0, "drift_focus_bleed_boost"),
+                "Unawakened Drift: 16-hit combo caps at Level 2 Focus without Level 3 bleed boost");
+        }
+
+        // 6. Mirage: unawakened enters tactical modes WITHOUT K.E.R.S buffs, and native triggers are blocked
+        {
+            var disp = makeDisp("mirage_gs_deluxe2016", "optimusprime_cin_tf");
+            disp.NotifySpecialState(0, 1, true);
+            Assert(env.HasBuff(0, "mirage_mode_disruption") && !env.HasBuff(0, "mirage_kers_sp1_speed"),
+                "Unawakened Mirage: SP1 enters Disruption Mode without K.E.R.S speed");
+            bool rollRes;
+            var rc = new SkillTestRollContext { ModifierId = "mirage_kers_sp2_unblockable", OwnerBotId = env.BotIds[0], OwnerPlayerIndex = 0, TargetPlayerIndex = 0 };
+            Assert(disp.CheckTestRoll(rc, out rollRes) && !rollRes, "Unawakened Mirage: CheckTestRoll blocks native mirage_kers_sp2_unblockable");
+            var gc = new SkillBuffGateContext { ModifierId = "mirage_kers_sp3_atk", TargetPlayerIndex = 0, AllowApplication = true };
+            Assert(disp.CheckBuffGate(gc) && !gc.AllowApplication, "Unawakened Mirage: CheckBuffGate blocks mirage_kers_sp3_atk");
+        }
+
+        // 7. G1Sideswipe: native sideswipe_signature_max_thrust blocked by CheckTestRoll & CheckBuffGate
+        {
+            var disp = makeDisp("sideswipe_gs", "optimusprime_cin_tf");
+            bool rollRes;
+            var rc = new SkillTestRollContext { ModifierId = "sideswipe_signature_max_thrust", OwnerBotId = env.BotIds[0], OwnerPlayerIndex = 0, TargetPlayerIndex = 0 };
+            Assert(disp.CheckTestRoll(rc, out rollRes) && !rollRes, "Unawakened G1Sideswipe: CheckTestRoll blocks sideswipe_signature_max_thrust");
+            var gc = new SkillBuffGateContext { ModifierId = "sideswipe_signature_max_thrust", TargetPlayerIndex = 0, AllowApplication = true };
+            Assert(disp.CheckBuffGate(gc) && !gc.AllowApplication, "Unawakened G1Sideswipe: CheckBuffGate blocks sideswipe_signature_max_thrust");
+        }
+
+        // 8. MovieBumblebee: unawakened calibration switch is 1.50s (not 1.26s) and melee dodge grants no sig ATK
+        {
+            var disp = makeDisp("bumblebee_cin_dotm", "optimusprime_cin_tf");
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], IsRanged = true, BaseDamage = 50f, ModifiedDamage = 50f });
+            Assert(Math.Abs(env.GetBuffDuration(0, "bumblebee_cin_dotm_calib_ranged_cd") - 1.50f) < 0.02f,
+                "Unawakened MovieBumblebee: calibration switch uses base 1.50s");
+            env.TimeMs = 2000;
+            disp.NotifyDodgeEnter(0, false);
+            env.LastBackdashMs[0] = 2000;
+            disp.NotifyAttackStart(1, 1);
+            Assert(!env.HasBuff(0, "bumblebee_cin_dotm_sig_atk"), "Unawakened MovieBumblebee: melee dodge does NOT grant Alacrity ATK");
+        }
+
+        // 9. Blitzwing: unawakened hold block 1s does NOT switch form
+        {
+            var disp = makeDisp("blitzwing_gs", "optimusprime_cin_tf");
+            int startMode = Tftf.Skills.Bots.BlitzwingSkill.GetCurrentMode(0);
+            env.TimeMs = 1000;
+            disp.NotifyBlockState(0, true);
+            env.TimeMs = 2500;
+            disp.Tick(2500);
+            Assert(Tftf.Skills.Bots.BlitzwingSkill.GetCurrentMode(0) == startMode, "Unawakened Blitzwing: hold block 1s does NOT switch form");
+        }
+
+        // 10. Cheetor / Shockwave / Soundwave: bar fill does NOT trigger signature when unawakened
+        {
+            var disp = makeDisp("cheetor_bw_transmetal", "optimusprime_cin_tf");
+            env.Mana[0] = 0.5f; disp.Tick(1100);
+            env.Mana[0] = 1.1f; disp.Tick(1300);
+            Assert(!env.HasBuff(0, "cheetor_signature_feral_strike") && !env.HasBuff(1, "cheetor_feral_anti_evade"),
+                "Unawakened Cheetor: bar fill does NOT trigger Feral Strike");
+        }
+        {
+            var disp = makeDisp("shockwave_gs", "optimusprime_cin_tf");
+            env.Mana[0] = 0.0f; disp.Tick(100);
+            env.Rng.Enqueue(0.01f);
+            env.Mana[0] = 1.1f; disp.Tick(1200);
+            Assert(!env.HasBuff(0, "shockwave_sig_undo"), "Unawakened Shockwave: bar fill does NOT trigger Undo");
+        }
+        {
+            var disp = makeDisp("soundwave_gs", "optimusprime_cin_tf");
+            env.Mana[0] = 0.0f; disp.Tick(100);
+            env.Mana[0] = 1.1f; disp.Tick(1200);
+            Assert(!env.HasBuff(0, "soundwave_sig_sonic_shield"), "Unawakened Soundwave: bar fill does NOT trigger Sonic Shield");
+        }
+
+        // 11. Waspinator & Wheeljack: unawakened no revive / no force shield
+        {
+            var disp = makeDisp("waspinator_gs_deluxe", "optimusprime_cin_tf");
+            env.Hp[0] = 50f;
+            float dmg = disp.FilterDamage(0, 200f);
+            Assert(Math.Abs(dmg - 200f) < 0.1f && !env.HasBuff(0, "waspinator_sig_revive"),
+                "Unawakened Waspinator: lethal hit does NOT trigger revive");
+        }
+        {
+            var disp = makeDisp("wheeljack_gs_mp20", "optimusprime_cin_tf");
+            env.Hp[0] = 800f;
+            float dmg = disp.FilterDamage(0, 100f);
+            Assert(Math.Abs(dmg - 100f) < 0.1f && !env.HasBuff(0, "wheeljack_sig_force_shield"),
+                "Unawakened Wheeljack: dropping below 75% HP does NOT trigger Force Shield");
+        }
+
+        // 12. Windblade: unawakened keeps passive +25% blade crit but 0% Resolution crit
+        {
+            var disp = makeDisp("windblade_gs", "optimusprime_cin_tf");
+            env.Hp[1] = 500f; // 50% missing HP -> would be +12.5% if awakened
+            float rangedCrit = disp.GetCritChanceBonus(0, 8, 0, false);
+            float meleeCrit = disp.GetCritChanceBonus(0, 1, 0, false);
+            Assert(Math.Abs(rangedCrit) < 0.001f && Math.Abs(meleeCrit - 0.25f) < 0.001f,
+                "Unawakened Windblade: 0% Resolution crit, retains +25% passive blade crit");
+        }
+
+        // 13. Arcee, G1Optimus, Elita, Sharkticons: unawakened signatures & Sharkticon Awakening locked
+        {
+            var disp = makeDisp("arcee_gs_deluxe2014", "optimusprime_cin_tf");
+            env.Rng.Enqueue(0.01f);
+            disp.NotifySpecialState(0, 1, true);
+            Assert(!env.HasBuff(0, "arcee_sig_ferocity"), "Unawakened Arcee: SP1 does NOT grant Guardian's Ferocity");
+        }
+        {
+            var disp = makeDisp("fte_optimus_gs_t3", "optimusprime_cin_tf");
+            env.ApplyBuff(1, "armor_break", 6f);
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsMelee = true, IsCrit = true, BaseDamage = 100f, ModifiedDamage = 100f });
+            Assert(!env.HasBuff(1, "optimus_sig_armor_break_bleed"), "Unawakened G1Optimus: crit vs Armor Break does NOT inflict Sig bleed");
+        }
+        {
+            var disp = makeDisp("elita_one_gs", "optimusprime_cin_tf");
+            env.Hp[0] = 200f;
+            disp.Tick(1200);
+            Assert(!env.HasBuff(0, "elita_sig_flame_atk_50") && !env.HasBuff(0, "elita_sig_flame_armor_25"),
+                "Unawakened Elita: <25% HP does NOT trigger Flame of the Resistance");
+        }
+        {
+            var disp = makeDisp("sharkticon_gs_tech", "optimusprime_cin_tf");
+            disp.Tick(1200);
+            Assert(env.CountBuffs(0, "shark_tech_shield") == 0, "Unawakened Tech Sharkticon: 0 starting shields");
+            var disp2 = makeDisp("sharkticon_gs_brawler", "optimusprime_cin_tf");
+            env.Rng.Enqueue(0.01f);
+            disp2.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], IsMelee = true, BaseDamage = 100f, ModifiedDamage = 100f });
+            Assert(!env.HasBuff(0, "shark_braw_armor"), "Unawakened Brawler Sharkticon: no passive armor");
+            var disp3 = makeDisp("sharkticon_gs_warrior", "optimusprime_cin_tf");
+            env.Rng.Enqueue(0.01f);
+            disp3.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsMelee = true, IsCrit = true, BaseDamage = 100f, ModifiedDamage = 100f });
+            Assert(!env.HasBuff(1, "shark_warr_crit_bleed"), "Unawakened Warrior Sharkticon: no crit bleed");
+        }
     }
 }

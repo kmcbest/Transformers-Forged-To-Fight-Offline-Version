@@ -158,7 +158,7 @@ namespace Tftf.Skills.Bots
                 if (Matches(ctx.AttackerBotId))
                 {
                     int ap0 = ctx.AttackerIndex;
-                    if (_sigMode[ap0] == 0)
+                    if (_sigMode[ap0] == 0 && env.GetSigLevel(ap0) > 0)
                     {
                         _sigMode[ap0] = 1;
                         env.ApplyBuff(ap0, "cliffjumper_sig_first_crit", -1.0f);
@@ -167,7 +167,7 @@ namespace Tftf.Skills.Bots
                 if (Matches(ctx.TargetBotId))
                 {
                     int tp0 = ctx.TargetIndex;
-                    if (_sigMode[tp0] == 0)
+                    if (_sigMode[tp0] == 0 && env.GetSigLevel(tp0) > 0)
                     {
                         _sigMode[tp0] = 2;
                         env.ApplyBuff(tp0, "cliffjumper_sig_ranged_speed", -1.0f);

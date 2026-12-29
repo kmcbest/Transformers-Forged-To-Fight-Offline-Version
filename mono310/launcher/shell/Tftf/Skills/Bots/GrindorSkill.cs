@@ -67,7 +67,7 @@ namespace Tftf.Skills.Bots
                 bool isPerforateHit = ctx.IsMelee ||
                                     (ctx.SpecialIndex == 0 && !ctx.IsRanged) ||
                                     (ctx.SpecialIndex >= 1 && ctx.HitIndex == 0);
-                if (isPerforateHit && oppManaRatio > 0.0f)
+                if (isPerforateHit && oppManaRatio > 0.0f && env.GetSigLevel(ap) > 0)
                 {
                     float perfBonus = 1.10f * oppManaRatio;
                     ctx.ModifiedDamage *= (1.0f + perfBonus);

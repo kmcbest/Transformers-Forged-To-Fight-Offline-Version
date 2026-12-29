@@ -107,7 +107,7 @@ namespace Tftf.Skills.Bots
             if (targetIndex < 0 || targetIndex >= 2 || env == null) return finalDamage;
             if (!Matches(env.GetBotId(targetIndex))) return finalDamage;
 
-            if (!_sigUsed[targetIndex])
+            if (!_sigUsed[targetIndex] && env.GetSigLevel(targetIndex) > 0)
             {
                 float curHp = env.GetHp(targetIndex);
                 float maxHp = env.GetMaxHp(targetIndex);

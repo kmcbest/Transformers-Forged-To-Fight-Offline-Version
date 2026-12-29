@@ -135,7 +135,7 @@ namespace Tftf.Skills.Bots
             if (ctx == null || !ctx.IsMissed) return;
             if (!Matches(ctx.AttackerBotId)) return;
             int ap = ctx.AttackerIndex;
-            if (ap < 0 || ap >= 2) return;
+            if (ap < 0 || ap >= 2 || env.GetSigLevel(ap) <= 0) return;
 
             // 近战攻击 (Light=1, Medium/Dash=2, Heavy=4) 落空生效；已持有时不叠加
             if (ctx.AttackLevel != 1 && ctx.AttackLevel != 2 && ctx.AttackLevel != 4) return;
