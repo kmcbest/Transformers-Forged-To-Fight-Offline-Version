@@ -98,12 +98,12 @@ func (h *Stage1) HandleBaseActive(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Compute live 10x base gold status and splice "async" before the closing "}" without re-parsing the large map.
+	// Compute live per-defender base gold status and splice "async" before the closing "}" without re-parsing the large map.
 	placements, _ := h.GD.BasePlacements(h.Store)
-	gs := h.GD.ComputeBaseGold(h.Store, placements, time.Now().Unix())
+	slots := h.GD.ComputeBaseGoldSlots(h.Store, placements, time.Now().Unix())
 	out := baseBytes
-	if gs.Max > 0 && baseBytes[len(baseBytes)-1] == '}' {
-		asyncRaw, err := json.Marshal([]any{baseGoldAsyncMessage(gamedata.BaseGoldResourceUpdate(gs))})
+	if baseBytes[len(baseBytes)-1] == '}' {
+		asyncRaw, err := json.Marshal([]any{baseGoldAsyncMessage(gamedata.BaseGoldAllSlotUpdates(slots)...)})
 		if err == nil {
 			var buf bytes.Buffer
 			buf.Grow(len(baseBytes) + len(asyncRaw) + 12)
@@ -162,20 +162,61 @@ func (h *Stage1) HandleBaseEdit(w http.ResponseWriter, r *http.Request) {
 		"placements": after,
 	}
 	if ok {
-		gs := h.GD.ComputeBaseGold(h.Store, after, now)
-		if gs.Max > 0 {
-			h.writeEnvelopeAsync(w, r, start, res, []any{baseGoldAsyncMessage(gamedata.BaseGoldResourceUpdate(gs))})
-			return
+		slots := h.GD.ComputeBaseGoldSlots(h.Store, after, now)
+		asyncItems := []any{baseGoldAsyncMessage(gamedata.BaseGoldAllSlotUpdates(slots)...)}
+		if !h.GD.IsMuseum {
+			if baseTeam := h.GD.BaseDefenderActiveTeam(h.Store); baseTeam != nil {
+				asyncItems = append(asyncItems, map[string]any{
+					"component": "BCGManager",
+					"channel":   "",
+					"message":   "heroes-updated",
+					"payload": map[string]any{
+						"result": map[string]any{
+							"updates": map[string]any{
+								"activeTeams": []any{baseTeam},
+							},
+						},
+					},
+				})
+			} else {
+				asyncItems = append(asyncItems, map[string]any{
+					"component": "BCGManager",
+					"channel":   "",
+					"message":   "heroes-updated",
+					"payload": map[string]any{
+						"result": map[string]any{
+							"deletes": map[string]any{
+								"activeTeams": []any{map[string]any{"aid": gamedata.BaseID}},
+							},
+						},
+					},
+				})
+			}
 		}
+		h.writeEnvelopeAsync(w, r, start, res, asyncItems)
+		return
 	}
 	h.writeEnvelope(w, r, start, res)
 }
 
-// HandleBaseClaim serves POST /base/claim/* and POST /base/claimMultiple/* for 10x base gold collection.
+// HandleBaseClaim serves POST /base/claim/users/user_base_1/generator/<slotKey> and /base/claimMultiple/*
+// for independent per-defender 10x base gold collection.
 func (h *Stage1) HandleBaseClaim(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	now := time.Now().Unix()
-	claimed, newSC, gsAfter := h.GD.ClaimBaseGold(h.Store, now)
+
+	var requestedKeys []string
+	if strings.Contains(r.URL.Path, "/claimMultiple/") {
+		req := readJSONBody(r)
+		requestedKeys = jsonStringList(req, "entityKeys")
+	} else {
+		key := lastPathSegment(r.URL.Path)
+		if key != "" && key != "generator" {
+			requestedKeys = []string{key}
+		}
+	}
+
+	claimed, newSC, updatedSlots := h.GD.ClaimBaseGoldSlots(h.Store, requestedKeys, now)
 
 	redeemers := []any{}
 	if claimed > 0 {
@@ -187,13 +228,19 @@ func (h *Stage1) HandleBaseClaim(w http.ResponseWriter, r *http.Request) {
 			"b": newSC,
 		})
 	}
-	scUpdate := map[string]any{
+	updates := make([]map[string]any, 0, len(updatedSlots)+1)
+	updates = append(updates, map[string]any{
 		"resource": "sc",
 		"balance":  newSC,
 		"max":      999999999,
+	})
+	for _, gKey := range gamedata.BaseGoldSlotKeys {
+		if gs, ok := updatedSlots[gKey]; ok {
+			updates = append(updates, gamedata.BaseGoldSlotResourceUpdate(gKey, gs))
+		}
 	}
 	asyncItems := []any{
-		baseGoldAsyncMessage(scUpdate, gamedata.BaseGoldResourceUpdate(gsAfter)),
+		baseGoldAsyncMessage(updates...),
 	}
 	h.writeEnvelopeAsync(w, r, start, map[string]any{
 		"redeemers": redeemers,

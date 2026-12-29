@@ -211,21 +211,12 @@ func (h *Stage1) HandleAccountData(w http.ResponseWriter, r *http.Request) {
 	spObj := map[string]any{"v": h.GD.MasteryPointsRemaining(h.Store, lvl), "max": 999}
 	pvpObj := map[string]any{"v": h.Store.PvPCur(h.GD.IsMuseum), "max": 999999999}
 
-	// Register live 10x base gold generator resource on login so ResourcesManager immediately recognizes "gold".
+	// Register live 10x independent per-defender base gold generator resources on login.
 	placements, _ := h.GD.BasePlacements(h.Store)
-	gs := h.GD.ComputeBaseGold(h.Store, placements, time.Now().Unix())
-	goldMax := gs.Max
-	if goldMax <= 0 {
-		goldMax = 1000
-	}
-	baseGoldObj := map[string]any{
-		"v":                  gs.Balance,
-		"max":                goldMax,
-		"growthInterval":     10,
-		"nextGrowthAmount":   gs.NextGrowthAmount,
-		"nextGrowthTime":     gs.NextGrowthTime,
-		"nextFullGrowthTime": gs.NextFullGrowthTime,
-	}
+	nowS := time.Now().Unix()
+	slotStates := h.GD.ComputeBaseGoldSlots(h.Store, placements, nowS)
+	gs := h.GD.ComputeBaseGold(h.Store, placements, nowS)
+	baseGoldObj := gamedata.BaseGoldSlotAccountObj(gs)
 
 	info, _ := res["user_info"].(map[string]any)
 	if info == nil {
@@ -238,6 +229,11 @@ func (h *Stage1) HandleAccountData(w http.ResponseWriter, r *http.Request) {
 	info["pvp-cur"] = pvpObj
 	info["generic_bot_chip"] = pvpObj
 	info["gold"] = baseGoldObj
+	for _, gKey := range gamedata.BaseGoldSlotKeys {
+		obj := gamedata.BaseGoldSlotAccountObj(slotStates[gKey])
+		info[gKey] = obj
+		res[gKey] = obj
+	}
 	awayXP := h.GD.AwayBuildingXP(h.Store)
 	xpB1Obj := map[string]any{"v": awayXP, "max": 999999999}
 	lvlB1Obj := map[string]any{"v": gamedata.AwayBuildingLevel(awayXP), "max": 3}

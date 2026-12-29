@@ -21,7 +21,7 @@ type awayClassSpec struct {
 
 var awayClassSpecs = []awayClassSpec{
 	{ClientClass: "braw", SparkWord: "brawler", ZhName: "斗士"},
-	{ClientClass: "demo", SparkWord: "demolition", ZhName: "爆破"},
+	{ClientClass: "demo", SparkWord: "demolitions", ZhName: "爆破"},
 	{ClientClass: "scou", SparkWord: "scout", ZhName: "侦查"},
 	{ClientClass: "tact", SparkWord: "tactician", ZhName: "战术"},
 	{ClientClass: "tech", SparkWord: "tech", ZhName: "科技"},
@@ -117,7 +117,47 @@ func heroEntryPI(h map[string]any) int {
 	return 0
 }
 
-func (e *Engine) generateAwayMission(seq int, rarity string, avgTopPI int, rng *rand.Rand) store.AwayMissionRecord {
+// awayBuildingBonuses returns (durationMult, currencyMult) for Away Team building level (1..3):
+//   Lv1: 1.00x duration, 1.00x gold & bot chips
+//   Lv2: 0.85x duration (-15%), 1.15x gold & bot chips (+15%), higher Epic/Legendary odds
+//   Lv3: 0.70x duration (-30%), 1.30x gold & bot chips (+30%), guaranteed >=1 Epic/Legendary slot
+func awayBuildingBonuses(lvl int) (durMult, curMult float64) {
+	switch {
+	case lvl >= 3:
+		return 0.70, 1.30
+	case lvl == 2:
+		return 0.85, 1.15
+	default:
+		return 1.00, 1.00
+	}
+}
+
+func scaleAwayDuration(baseSec int, durMult float64) int {
+	if durMult >= 0.999 {
+		return baseSec
+	}
+	scaled := int(math.Round(float64(baseSec)*durMult/30.0)) * 30
+	if scaled < 60 {
+		scaled = 60
+	}
+	return scaled
+}
+
+func scaleAwayCurrencyRewards(in []store.AwayRedeemer, curMult float64) []store.AwayRedeemer {
+	if curMult <= 1.001 {
+		return in
+	}
+	out := make([]store.AwayRedeemer, len(in))
+	for i, r := range in {
+		if r.T == "res" && (r.N == "sc" || r.N == "generic_bot_chip") && r.Q > 0 {
+			r.Q = int(math.Round(float64(r.Q)*curMult/10.0)) * 10
+		}
+		out[i] = r
+	}
+	return out
+}
+
+func (e *Engine) generateAwayMission(seq int, rarity string, avgTopPI, bldgLvl int, rng *rand.Rand) store.AwayMissionRecord {
 	cls := awayClassSpecs[rng.Intn(len(awayClassSpecs))]
 	cls2 := awayClassSpecs[(rng.Intn(len(awayClassSpecs)-1)+1)%len(awayClassSpecs)]
 	if cls2.ClientClass == cls.ClientClass {
@@ -296,6 +336,11 @@ func (e *Engine) generateAwayMission(seq int, rarity string, avgTopPI int, rng *
 		}
 	}
 
+	durMult, curMult := awayBuildingBonuses(bldgLvl)
+	durSec = scaleAwayDuration(durSec, durMult)
+	br = scaleAwayCurrencyRewards(br, curMult)
+	sr = scaleAwayCurrencyRewards(sr, curMult)
+
 	basePI := float64(avgTopPI * botsReq)
 	minPI := int(math.Round(basePI*minMult/10.0)) * 10
 	maxPI := int(math.Round(basePI*maxMult/10.0)) * 10
@@ -323,38 +368,70 @@ func (e *Engine) generateAwayMission(seq int, rarity string, avgTopPI int, rng *
 	}
 }
 
-func pickAwayRarities(count int, rng *rand.Rand) []string {
-	// Guarantee a balanced spread across tiers while keeping high-rarity exciting.
+func pickAwayRarities(count, bldgLvl int, rng *rand.Rand) []string {
+	// Scale rarity spread by Away Building tier (1..3):
+	//   Lv1: balanced Common..Legendary
+	//   Lv2: higher Epic/Legendary probability
+	//   Lv3: higher tiers overall + guaranteed >=1 Epic/Legendary in a 4-mission set
 	slots := make([]string, 0, count)
+	hasHigh := false
 	for i := 0; i < count; i++ {
+		var rar string
 		switch i {
 		case 0:
-			if rng.Intn(2) == 0 {
-				slots = append(slots, "Common")
+			if bldgLvl >= 3 {
+				if rng.Intn(3) == 0 {
+					rar = "Common"
+				} else {
+					rar = "Uncommon"
+				}
+			} else if rng.Intn(2) == 0 {
+				rar = "Common"
 			} else {
-				slots = append(slots, "Uncommon")
+				rar = "Uncommon"
 			}
 		case 1:
-			if rng.Intn(3) == 0 {
-				slots = append(slots, "Uncommon")
+			if bldgLvl >= 2 && rng.Intn(4) > 0 {
+				rar = "Rare"
+			} else if rng.Intn(3) == 0 {
+				rar = "Uncommon"
 			} else {
-				slots = append(slots, "Rare")
+				rar = "Rare"
 			}
 		case 2:
 			r := rng.Intn(100)
-			if r < 45 {
-				slots = append(slots, "Rare")
+			epicCut := 55
+			if bldgLvl == 2 {
+				epicCut = 70
+			} else if bldgLvl >= 3 {
+				epicCut = 80
+			}
+			if r < epicCut {
+				rar = "Epic"
 			} else {
-				slots = append(slots, "Epic")
+				rar = "Rare"
 			}
 		default:
 			r := rng.Intn(100)
-			if r < 40 {
-				slots = append(slots, "Epic")
+			legCut := 60
+			if bldgLvl == 2 {
+				legCut = 70
+			} else if bldgLvl >= 3 {
+				legCut = 80
+			}
+			if r < legCut {
+				rar = "Legendary"
 			} else {
-				slots = append(slots, "Legendary")
+				rar = "Epic"
 			}
 		}
+		if rar == "Epic" || rar == "Legendary" {
+			hasHigh = true
+		}
+		slots = append(slots, rar)
+	}
+	if bldgLvl >= 3 && count > 0 && !hasHigh {
+		slots[count-1] = "Epic"
 	}
 	return slots
 }
@@ -394,11 +471,15 @@ func (e *Engine) EnsureAwayState(st *store.Store, now int64, forceRefresh bool) 
 	if need < 0 {
 		need = 0
 	}
-	rarities := pickAwayRarities(need, rng)
+	bldgLvl := AwayBuildingLevel(cur.BuildingXP)
+	if e.IsMuseum {
+		bldgLvl = 3
+	}
+	rarities := pickAwayRarities(need, bldgLvl, rng)
 	seq := cur.Seq
 	for _, rar := range rarities {
 		seq++
-		kept = append(kept, e.generateAwayMission(seq, rar, avgTopPI, rng))
+		kept = append(kept, e.generateAwayMission(seq, rar, avgTopPI, bldgLvl, rng))
 	}
 
 	cur.Seq = seq
@@ -410,6 +491,14 @@ func (e *Engine) EnsureAwayState(st *store.Store, now int64, forceRefresh bool) 
 	return cur
 }
 
+func normalizeAwayItemName(name string) string {
+	// Self-heal legacy persisted saves that wrote spark_demolition_t* (missing 's').
+	if strings.HasPrefix(name, "spark_demolition_t") {
+		return "spark_demolitions_t" + strings.TrimPrefix(name, "spark_demolition_t")
+	}
+	return name
+}
+
 func awayRedeemerList(in []store.AwayRedeemer) []map[string]any {
 	out := make([]map[string]any, 0, len(in))
 	for _, r := range in {
@@ -419,7 +508,7 @@ func awayRedeemerList(in []store.AwayRedeemer) []map[string]any {
 		}
 		m := map[string]any{"t": rt, "q": r.Q}
 		if r.N != "" {
-			m["n"] = r.N
+			m["n"] = normalizeAwayItemName(r.N)
 		}
 		out = append(out, m)
 	}
@@ -501,12 +590,16 @@ func (e *Engine) AwayActiveTeams(st *store.Store, now int64) []map[string]any {
 		for _, bid := range m.HeroIDs {
 			hMap[bid] = e.BuildSavedHeroEntry(bid, allProg)
 		}
+		exp := m.CompletionTime
+		if exp < now+86400 {
+			exp = now + 86400
+		}
 		out = append(out, map[string]any{
 			"aid":    "away_" + m.ID,
 			"type":   "away",
 			"modes":  []string{"Away"},
 			"heroes": hMap,
-			"expire": m.CompletionTime,
+			"expire": exp,
 		})
 	}
 	return out
@@ -529,7 +622,7 @@ func (e *Engine) calcAwayTeamPI(st *store.Store, heroIDs []string, synClasses []
 		}
 		clsCode := normalizeAwayClassCode(e.LookupRoster(bid).Klass)
 		if clsCode != "" && synSet[clsCode] {
-			pi += int(float64(pi) * 0.25)
+			pi += int(float64(pi) * 0.50)
 		}
 		total += pi
 	}
@@ -572,6 +665,14 @@ func (e *Engine) ActivateAwayMission(st *store.Store, missionID string, heroIDs 
 	}
 	if len(heroIDs) != m.BotsRequired {
 		return map[string]any{"error": "ID_OBJECTIVES_INVALID_ACTIVATE_DATA", "result": nil}
+	}
+	if !e.IsMuseum {
+		baseDefs := e.BaseDefenderBIDs(st)
+		for _, hid := range heroIDs {
+			if baseDefs[hid] {
+				return map[string]any{"error": "hero_on_base", "result": nil}
+			}
+		}
 	}
 
 	teamPI := e.calcAwayTeamPI(st, heroIDs, m.SynergyClasses)
@@ -721,8 +822,8 @@ func (e *Engine) CompleteAwayMission(st *store.Store, missionID string, now int6
 				chipsGain += r.Q
 			}
 		case "hevl", "ebp":
-			if r.N != "" && r.Q > 0 {
-				evoGain[r.N] += r.Q
+			if n := normalizeAwayItemName(r.N); n != "" && r.Q > 0 {
+				evoGain[n] += r.Q
 			}
 		case "gs":
 			if r.N != "" && r.Q > 0 {

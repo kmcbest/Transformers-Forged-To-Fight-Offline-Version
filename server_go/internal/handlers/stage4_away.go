@@ -10,23 +10,23 @@ import (
 // and mutual hero exclusivity between away missions and combat modes.
 func (h *Stage1) MissionsConfigPayload() map[string]any {
 	return map[string]any{
-		"configsHash": "offline-away-v1",
+		"configsHash": "offline-away-v2",
 		"configs": map[string]any{
 			"user-base": map[string]any{
 				"minClaimInterval":              60,
-				"minClaimPercentage":            0.1,
-				"characterExclusivityTeamTypes": []string{},
+				"minClaimPercentage":            0.25,
+				"characterExclusivityTeamTypes": []string{"away", "pvp", "raid"},
 			},
 			"alliance-base": map[string]any{
 				"minClaimInterval":              60,
-				"minClaimPercentage":            0.1,
+				"minClaimPercentage":            0.25,
 				"characterExclusivityTeamTypes": []string{},
 			},
 			"pve": map[string]any{
 				"characterExclusivityTeamTypes": []string{"away"},
 			},
 			"pvp": map[string]any{
-				"characterExclusivityTeamTypes": []string{"away"},
+				"characterExclusivityTeamTypes": []string{"away", "user-base"},
 				"enabled":                       true,
 				"attackTeamSizeMin":             1,
 				"attackTeamSizeMax":             3,
@@ -54,7 +54,7 @@ func (h *Stage1) MissionsConfigPayload() map[string]any {
 			},
 			"away": map[string]any{
 				"enabled":                       true,
-				"characterExclusivityTeamTypes": []string{"pve", "pvp", "ava-attack", "ava-defend", "ave", "away"},
+				"characterExclusivityTeamTypes": []string{"pve", "pvp", "ava-attack", "ava-defend", "ave", "away", "user-base"},
 			},
 			"bcg-combat": map[string]any{},
 		},
@@ -63,7 +63,7 @@ func (h *Stage1) MissionsConfigPayload() map[string]any {
 
 func (h *Stage1) patchAccountMissionsConfig(result map[string]any) {
 	result["missionsconfig"] = map[string]any{
-		"check":          "offline-away-v1",
+		"check":          "offline-away-v2",
 		"refresh":        3600,
 		"cache":          false,
 		"missionsconfig": h.MissionsConfigPayload(),
@@ -77,7 +77,7 @@ func (h *Stage1) HandleMissionsConfigRefresh(w http.ResponseWriter, r *http.Requ
 	h.writeEnvelope(w, r, start, map[string]any{
 		"name":           "missionsconfig",
 		"err":            "",
-		"check":          "offline-away-v1",
+		"check":          "offline-away-v2",
 		"refresh":        now + 3600,
 		"cache":          false,
 		"missionsconfig": h.MissionsConfigPayload(),

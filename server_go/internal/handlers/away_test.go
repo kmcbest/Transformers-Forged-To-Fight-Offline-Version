@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"tftf-server/internal/gamedata"
+	"tftf-server/internal/store"
 )
 
 func TestAwayMissionFullLifecycle(t *testing.T) {
@@ -316,5 +317,77 @@ func TestAwayMissionUsesRealRatingForPIAndGuaranteedSuccess(t *testing.T) {
 	if mState.Missions[0].MaxPI <= 1000*mState.Missions[0].BotsRequired {
 		t.Fatalf("expected museum MaxPI scaled to maxed bots (>%d), got min=%d max=%d (bots=%d)",
 			1000*mState.Missions[0].BotsRequired, mState.Missions[0].MinPI, mState.Missions[0].MaxPI, mState.Missions[0].BotsRequired)
+	}
+}
+
+func TestAwayMissionGeneratedEvoIDsValidAndSelfHeal(t *testing.T) {
+	h, _ := newMasteryTestStage(t, "progression")
+	now := time.Now().Unix()
+	for round := 0; round < 50; round++ {
+		st := h.GD.EnsureAwayState(h.Store, now+int64(round), true)
+		for _, m := range st.Missions {
+			for _, r := range append(append([]store.AwayRedeemer{}, m.BaseRewards...), m.SuccessRewards...) {
+				if r.T == "hevl" || r.T == "ebp" {
+					if !h.GD.EvoKnown(r.N) {
+						t.Fatalf("away mission %q (%s) generated unknown evo blueprint %q (client CatalystRedeemerMapping would NRE)", m.Name, m.Rarity, r.N)
+					}
+				}
+			}
+		}
+	}
+
+	// Self-heal legacy persisted spark_demolition_t1 -> spark_demolitions_t1 in wire payload.
+	st := h.Store.LoadAwayState()
+	st.Missions[0].SuccessRewards = []store.AwayRedeemer{{T: "hevl", N: "spark_demolition_t1", Q: 1}}
+	if err := h.Store.SaveAwayState(st); err != nil {
+		t.Fatalf("save legacy away state: %v", err)
+	}
+	payload := h.GD.AwayObjectivesPayload(h.Store, now)
+	awayObj := payload["away"].(map[string]any)
+	cur := awayObj["current"].(map[string]any)
+	objs := cur["objectives"].([]map[string]any)
+	sr := objs[0]["sr"].([]map[string]any)
+	if got, _ := sr[0]["n"].(string); got != "spark_demolitions_t1" {
+		t.Fatalf("expected legacy spark_demolition_t1 to self-heal to spark_demolitions_t1, got %q", got)
+	}
+}
+
+func TestAwayBuildingLevelThreeTierBonuses(t *testing.T) {
+	h, _ := newMasteryTestStage(t, "progression")
+	now := time.Now().Unix()
+
+	// Lv1 (0 XP): standard durations & currency
+	st1 := h.Store.LoadAwayState()
+	st1.BuildingXP = 0
+	_ = h.Store.SaveAwayState(st1)
+	gen1 := h.GD.EnsureAwayState(h.Store, now, true)
+
+	// Lv3 (1200 XP): -30% duration, +30% gold/chips, guaranteed >=1 Epic/Legendary
+	st3 := h.Store.LoadAwayState()
+	st3.BuildingXP = 1200
+	_ = h.Store.SaveAwayState(st3)
+	gen3 := h.GD.EnsureAwayState(h.Store, now+10, true)
+
+	hasHighLv3 := false
+	for _, m := range gen3.Missions {
+		if m.Rarity == "Epic" || m.Rarity == "Legendary" {
+			hasHighLv3 = true
+		}
+		// Base durations: Common=300, Uncommon=900, Rare=1800, Epic=3600, Legendary=7200.
+		// At Lv3 (-30%): 210, 630, 1260, 2520, 5040.
+		wantDur := map[string]int{"Common": 210, "Uncommon": 630, "Rare": 1260, "Epic": 2520, "Legendary": 5040}[m.Rarity]
+		if m.DurationSec != wantDur {
+			t.Fatalf("Lv3 %s mission expected DurationSec=%d (-30%%), got %d", m.Rarity, wantDur, m.DurationSec)
+		}
+		wantGold := map[string]int{"Common": 1950, "Uncommon": 3900, "Rare": 7800, "Epic": 15600, "Legendary": 32500}[m.Rarity]
+		if len(m.BaseRewards) == 0 || m.BaseRewards[0].Q != wantGold {
+			t.Fatalf("Lv3 %s mission expected scaled gold=%d (+30%%), got %+v", m.Rarity, wantGold, m.BaseRewards)
+		}
+	}
+	if !hasHighLv3 {
+		t.Fatalf("Lv3 away set must guarantee at least 1 Epic/Legendary mission, got %+v", gen3.Missions)
+	}
+	if len(gen1.Missions) != 4 {
+		t.Fatalf("expected 4 missions at Lv1, got %d", len(gen1.Missions))
 	}
 }

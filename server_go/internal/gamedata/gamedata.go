@@ -866,8 +866,11 @@ func (e *Engine) BuildUserData(st *store.Store) map[string]any {
 		}
 	}
 
-	// Include any currently active Away Mission team so hero locks survive restarts.
+	// Include any currently active Away Mission team and Base Defender team so hero locks survive restarts.
 	activeTeams = append(activeTeams, e.AwayActiveTeams(st, time.Now().Unix())...)
+	if baseTeam := e.BaseDefenderActiveTeam(st); baseTeam != nil {
+		activeTeams = append(activeTeams, baseTeam)
+	}
 
 	savedEvos, hasEvos := st.LoadEvoCounts()
 	bp := make(map[string]int, len(e.EvoItemIDs))
