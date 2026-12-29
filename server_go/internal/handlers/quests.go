@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"tftf-server/internal/gamedata"
 	"tftf-server/internal/store"
 )
 
@@ -29,9 +30,10 @@ func (h *Stage1) writeEnvelope(w http.ResponseWriter, r *http.Request, start tim
 	log.Printf("[TFTF-GO][go] %s %s -> 200 (%dB, %dms)", r.Method, r.URL.Path, len(raw), time.Since(start).Milliseconds())
 }
 
-// HandleQuestList serves /quests/quest-list from preloaded memory in <1ms.
+// HandleQuestList serves /quests/quest-list with live Progression Edition daily mission sets.
 func (h *Stage1) HandleQuestList(w http.ResponseWriter, r *http.Request) {
-	if len(h.GD.QuestListBytes) == 0 {
+	raw := h.GD.BuildQuestListBytes(h.Store, time.Now())
+	if len(raw) == 0 {
 		if h.Fallback != nil {
 			h.Fallback.ServeHTTP(w, r)
 			return
@@ -41,10 +43,10 @@ func (h *Stage1) HandleQuestList(w http.ResponseWriter, r *http.Request) {
 	}
 	start := time.Now()
 	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Content-Length", strconv.Itoa(len(h.GD.QuestListBytes)))
+	w.Header().Set("Content-Length", strconv.Itoa(len(raw)))
 	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write(h.GD.QuestListBytes)
-	log.Printf("[TFTF-GO][go] %s %s -> 200 (cached, %dB, %dms)", r.Method, r.URL.Path, len(h.GD.QuestListBytes), time.Since(start).Milliseconds())
+	_, _ = w.Write(raw)
+	log.Printf("[TFTF-GO][go] %s %s -> 200 (cached, %dB, %dms)", r.Method, r.URL.Path, len(raw), time.Since(start).Milliseconds())
 }
 
 // HandleQuestProgression serves /quests/quest-progression directly from .fakeserver-state in <1ms.
@@ -75,6 +77,17 @@ func (h *Stage1) HandleQuestDetail(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
 		h.writeEnvelope(w, r, start, h.GD.RaidDetailResult(qid))
 		return
+	}
+	if gamedata.IsDailyQuestID(qid) && !h.GD.IsMuseum {
+		start := time.Now()
+		if summary, ok := h.GD.DailySummaryFor(h.Store, qid, time.Now()); ok {
+			h.writeEnvelope(w, r, start, map[string]any{
+				"category":    "Daily",
+				"data":        summary,
+				"progression": map[string]any{},
+			})
+			return
+		}
 	}
 	if !h.GD.IsImportedStory(qid) {
 		if h.Fallback != nil {
@@ -115,9 +128,12 @@ func (h *Stage1) HandleQuestDetail(w http.ResponseWriter, r *http.Request) {
 	h.writeEnvelope(w, r, start, res)
 }
 
-// HandleQuestMap serves /quests/quest-map/<qid> for compiled stories in <2ms; others proxy to Legible.
+// HandleQuestMap serves /quests/quest-map/<qid> for compiled stories and daily missions.
 func (h *Stage1) HandleQuestMap(w http.ResponseWriter, r *http.Request) {
 	qid := lastPathSegment(r.URL.Path)
+	if gamedata.IsDailyQuestID(qid) && !h.GD.IsMuseum {
+		h.GD.EnsureDailyQuests(h.Store, time.Now())
+	}
 	if !h.GD.IsImportedStory(qid) {
 		if h.Fallback != nil {
 			h.Fallback.ServeHTTP(w, r)

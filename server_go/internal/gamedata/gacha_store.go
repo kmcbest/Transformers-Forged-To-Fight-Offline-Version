@@ -40,6 +40,9 @@ func (e *Engine) CrystalBoxes() []CrystalBox {
 		CrystalBox{Token: "crystal_era_beast_wars", Label: "猛兽侠水晶", Desc: "可开出 3 星 (80%) 或 4 星 (20%) 猛兽侠系列机器人。", Period: 0, Prizes: "era_bw"},
 		CrystalBox{Token: "crystal_era_generation", Label: "G1 世代水晶", Desc: "可开出 3 星 (80%) 或 4 星 (20%) G1 经典世代机器人。", Period: 0, Prizes: "era_gs"},
 		CrystalBox{Token: "crystal_era_cinematic", Label: "电影水晶", Desc: "可开出 3 星 (80%) 或 4 星 (20%) 电影系列机器人。", Period: 0, Prizes: "era_cin"},
+		CrystalBox{Token: "crystal_2star_shark", Label: "2星饿鲨水晶", Desc: "必定开出随机职业的 2 星饿鲨（锻造专用）。", Period: 0, Prizes: "shark_2star"},
+		CrystalBox{Token: "crystal_3star_shark", Label: "3星饿鲨水晶", Desc: "必定开出随机职业的 3 星饿鲨（锻造专用）。", Period: 0, Prizes: "shark_3star"},
+		CrystalBox{Token: "crystal_4star_shark", Label: "4星饿鲨水晶", Desc: "必定开出随机职业的 4 星饿鲨（锻造专用）。", Period: 0, Prizes: "shark_4star"},
 	)
 }
 
@@ -153,6 +156,16 @@ func isCinematicBot(bid string) bool {
 }
 
 func (e *Engine) botPoolForKind(kind string) []string {
+	if strings.HasPrefix(kind, "shark_") {
+		return []string{
+			"sharkticon_gs_brawler",
+			"sharkticon_gs_demolition",
+			"sharkticon_gs_scout",
+			"sharkticon_gs_tactician",
+			"sharkticon_gs_tech",
+			"sharkticon_gs_warrior",
+		}
+	}
 	if strings.HasPrefix(kind, "class_") {
 		wantClass := strings.TrimPrefix(kind, "class_")
 		out := make([]string, 0, 12)
@@ -242,6 +255,7 @@ func sparkPrize(roll int) map[string]any {
 
 func isTieredBotKind(kind string) bool {
 	return kind == "bot_3star" || kind == "bot_4star" || kind == "bot_5star" || kind == "bot_premium" ||
+		strings.HasPrefix(kind, "shark_") ||
 		strings.HasPrefix(kind, "class_") || strings.HasPrefix(kind, "era_")
 }
 
@@ -279,12 +293,14 @@ func (e *Engine) tieredBotPick(kind string, roll int) string {
 	}
 	star := 2
 	switch {
-	case kind == "bot_3star":
+	case kind == "bot_3star" || kind == "shark_3star":
 		star = 3
-	case kind == "bot_4star":
+	case kind == "bot_4star" || kind == "shark_4star":
 		star = 4
 	case kind == "bot_5star":
 		star = 5
+	case kind == "shark_2star":
+		star = 2
 	case strings.HasPrefix(kind, "class_") || strings.HasPrefix(kind, "era_"):
 		star = superiorStarForRoll(roll)
 	default:
@@ -334,6 +350,12 @@ func (e *Engine) boxTokenImage(prizes string) string {
 		return "gacha/crystals/crystal_generation"
 	case "era_cin":
 		return "gacha/crystals/crystal_cinematic"
+	case "shark_2star":
+		return "gacha/crystals/crystal_spec_bot_premium"
+	case "shark_3star":
+		return "gacha/crystals/crystal_spec_bot_standard"
+	case "shark_4star":
+		return "gacha/crystals/crystal_spec_loevent_bot"
 	case "bot":
 		return "gacha/crystals/crystal_reg_daily"
 	case "spark":
@@ -368,6 +390,12 @@ func (e *Engine) featuredPrize(st *store.Store, kind string) map[string]any {
 		return prizeObj("hero", StarBID("optimusprime_cin_tf", 5), 1)
 	case "bot_premium":
 		return prizeObj("hero", StarBID("optimusprime_cin_tf", 4), 1)
+	case "shark_2star":
+		return prizeObj("hero", StarBID("sharkticon_gs_brawler", 2), 1)
+	case "shark_3star":
+		return prizeObj("hero", StarBID("sharkticon_gs_warrior", 3), 1)
+	case "shark_4star":
+		return prizeObj("hero", StarBID("sharkticon_gs_tactician", 4), 1)
 	case "bot":
 		locked := e.LockedBots(st)
 		bid := "optimusprime_cin_tf"
@@ -406,6 +434,12 @@ func (e *Engine) categoryItems(st *store.Store, kind string) []map[string]any {
 		return tiered(4)
 	case "bot_5star":
 		return tiered(5)
+	case "shark_2star":
+		return tieredPool(e.botPoolForKind("shark_2star"), 2)
+	case "shark_3star":
+		return tieredPool(e.botPoolForKind("shark_3star"), 3)
+	case "shark_4star":
+		return tieredPool(e.botPoolForKind("shark_4star"), 4)
 	case "bot_premium":
 		out := tiered(4)
 		out = append(out, tiered(3)...)
@@ -447,7 +481,7 @@ func (e *Engine) GachaRefreshResult(st *store.Store, nowS int64) map[string]any 
 		gs := map[string]any{}
 		if box.Token == "crystal_3star_bot" || box.Token == "crystal_4star_bot" || box.Token == "crystal_5star_bot" {
 			gs["tab"] = "Shards"
-		} else if strings.HasPrefix(box.Prizes, "class_") || strings.HasPrefix(box.Prizes, "era_") {
+		} else if strings.HasPrefix(box.Prizes, "class_") || strings.HasPrefix(box.Prizes, "era_") || strings.HasPrefix(box.Prizes, "shark_") {
 			gs["tab"] = "Special"
 		}
 		feat := e.featuredPrize(st, box.Prizes)
@@ -488,6 +522,7 @@ func (e *Engine) GachaRefreshResult(st *store.Store, nowS int64) map[string]any 
 			"bot_3star", "bot_4star", "bot_5star", "bot_premium",
 			"class_braw", "class_demo", "class_scou", "class_tact", "class_tech", "class_warr",
 			"era_bw", "era_gs", "era_cin",
+			"shark_2star", "shark_3star", "shark_4star",
 		)
 	}
 	cats := make(map[string]any, len(kinds))
@@ -500,7 +535,10 @@ func (e *Engine) GachaRefreshResult(st *store.Store, nowS int64) map[string]any 
 
 	frags := []map[string]any{}
 	if !e.IsMuseum {
-		for _, tok := range []string{"crystal_3star_bot", "crystal_4star_bot", "crystal_5star_bot"} {
+		for _, tok := range []string{
+			"crystal_3star_bot", "crystal_4star_bot", "crystal_5star_bot",
+			"crystal_2star_shark", "crystal_3star_shark", "crystal_4star_shark",
+		} {
 			frags = append(frags, map[string]any{
 				"token": tok,
 				"count": e.FragmentCount(st, tok),
@@ -1011,8 +1049,10 @@ func (e *Engine) GameStoreData() map[string]any {
 		{"n": "repair_kit", "t": "修复套件", "d": "为一名机器人恢复 30% 生命值。", "i": "redeemers/icon_Repair_T2", "r": []map[string]any{{"t": "hth", "q": 30}}, "use_pve": true},
 		{"n": "team_repair_kit", "t": "小队修复套件", "d": "为全队机器人恢复 20% 生命值。", "i": "redeemers/icon_RepairGroup_T2", "r": []map[string]any{{"t": "hth", "q": 20}}, "use_pve": true},
 		{"n": "revive_kit", "t": "复活套件", "d": "以 50% 生命值复活一名被击倒的机器人。", "i": "redeemers/icon_Revive_T2", "r": []map[string]any{{"t": "rvv", "q": 50}}, "use_pve": true},
+		{"n": "generic_awaken_2s", "t": "2星通用觉醒程序", "d": "使一名未觉醒的 2 星机器人觉醒并开启 1 级招牌能力。", "i": "redeemers/icon_awaken_generic", "r": []map[string]any{{"t": "awk", "q": 1}}},
 		{"n": "generic_awaken_3s", "t": "3星通用觉醒程序", "d": "使一名未觉醒的 3 星机器人觉醒并开启 1 级招牌能力。", "i": "redeemers/icon_awaken_generic", "r": []map[string]any{{"t": "awk", "q": 1}}},
 		{"n": "generic_awaken_4s", "t": "4星通用觉醒程序", "d": "使一名未觉醒的 4 星机器人觉醒并开启 1 级招牌能力。", "i": "redeemers/icon_awaken_generic", "r": []map[string]any{{"t": "awk", "q": 1}}},
+		{"n": "generic_sig_2s", "t": "2星通用招牌升级程序", "d": "使一名已觉醒的 2 星机器人招牌等级 +1。", "i": "redeemers/icon_signature_generic", "r": []map[string]any{{"t": "sig", "q": 1}}},
 		{"n": "generic_sig_3s", "t": "3星通用招牌升级程序", "d": "使一名已觉醒的 3 星机器人招牌等级 +1。", "i": "redeemers/icon_signature_generic", "r": []map[string]any{{"t": "sig", "q": 1}}},
 		{"n": "generic_sig_4s", "t": "4星通用招牌升级程序", "d": "使一名已觉醒的 4 星机器人招牌等级 +1。", "i": "redeemers/icon_signature_generic", "r": []map[string]any{{"t": "sig", "q": 1}}},
 		{"n": "generic_bot_chip", "t": "机器人货币", "d": "开启重复机器人水晶或完成故事任务获得，可在商店“机器人”分页兑换每日轮换的 3~4 星定向水晶。", "i": "redeemers/generic_bot_chip", "r": []map[string]any{{"t": "res", "n": "generic_bot_chip", "q": 1}}},
@@ -1042,6 +1082,9 @@ func (e *Engine) GameStoreData() map[string]any {
 			gachaShardStoreItem("crystal_3star_bot", "3星机器人水晶"),
 			gachaShardStoreItem("crystal_4star_bot", "4星机器人水晶"),
 			gachaShardStoreItem("crystal_5star_bot", "5星机器人水晶"),
+			gachaShardStoreItem("crystal_2star_shark", "2星饿鲨水晶"),
+			gachaShardStoreItem("crystal_3star_shark", "3星饿鲨水晶"),
+			gachaShardStoreItem("crystal_4star_shark", "4星饿鲨水晶"),
 		}
 		gachaItems = append(gachaItems, e.botShopStoreItems()...)
 		items["gacha"] = gachaItems
@@ -1078,8 +1121,10 @@ func (e *Engine) InventoryJSON(st *store.Store) map[string]any {
 		"repair_kit":                    st.InventoryCount("repair_kit"),
 		"team_repair_kit":               st.InventoryCount("team_repair_kit"),
 		"revive_kit":                    st.InventoryCount("revive_kit"),
+		"generic_awaken_2s":             st.InventoryCount("generic_awaken_2s"),
 		"generic_awaken_3s":             st.InventoryCount("generic_awaken_3s"),
 		"generic_awaken_4s":             st.InventoryCount("generic_awaken_4s"),
+		"generic_sig_2s":                st.InventoryCount("generic_sig_2s"),
 		"generic_sig_3s":                st.InventoryCount("generic_sig_3s"),
 		"generic_sig_4s":                st.InventoryCount("generic_sig_4s"),
 		"mastery_core_tier1":            st.InventoryCount("mastery_core_tier1"),
@@ -1187,6 +1232,12 @@ func (e *Engine) BuyGameStore(st *store.Store, pricingID string, qty int) map[st
 		tok = "crystal_4star_bot"
 	case "shard_crystal_5star_bot":
 		tok = "crystal_5star_bot"
+	case "shard_crystal_2star_shark":
+		tok = "crystal_2star_shark"
+	case "shard_crystal_3star_shark":
+		tok = "crystal_3star_shark"
+	case "shard_crystal_4star_shark":
+		tok = "crystal_4star_shark"
 	default:
 		return map[string]any{"error": "invalid", "result": nil}
 	}
@@ -1255,7 +1306,7 @@ func (e *Engine) QuestTeamDataEnvelope(st *store.Store, qid string) map[string]a
 
 func isProgramItem(name string) bool {
 	switch name {
-	case "generic_awaken_3s", "generic_awaken_4s", "generic_sig_3s", "generic_sig_4s":
+	case "generic_awaken_2s", "generic_awaken_3s", "generic_awaken_4s", "generic_sig_2s", "generic_sig_3s", "generic_sig_4s":
 		return true
 	default:
 		return false
@@ -1271,7 +1322,9 @@ func (e *Engine) useHeroProgram(st *store.Store, item, bid string, qty int) map[
 	}
 	entry := e.LookupRoster(bid)
 	wantStar := 3
-	if strings.HasSuffix(item, "_4s") {
+	if strings.HasSuffix(item, "_2s") {
+		wantStar = 2
+	} else if strings.HasSuffix(item, "_4s") {
 		wantStar = 4
 	}
 	if entry.Star != wantStar {

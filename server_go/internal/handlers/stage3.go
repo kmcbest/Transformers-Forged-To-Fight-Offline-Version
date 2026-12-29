@@ -191,8 +191,6 @@ func (h *Stage1) HandleBaseClaim(w http.ResponseWriter, r *http.Request) {
 		"resource": "sc",
 		"balance":  newSC,
 		"max":      999999999,
-		"ts":       now,
-		"version":  now,
 	}
 	asyncItems := []any{
 		baseGoldAsyncMessage(scUpdate, gamedata.BaseGoldResourceUpdate(gsAfter)),

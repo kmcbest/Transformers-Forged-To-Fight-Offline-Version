@@ -22,7 +22,10 @@ public static class TftfMuseumHacks
 
     // Selective Special Swipe state (Right swipe = SP1, Up swipe = SP2, Tap = highest SP)
     private static bool _spPressTracking;
+    private static bool _spSwipeConsumed;
+    private static int _spTouchId = int.MinValue;
     private static Vector2 _spPressPos;
+    private static Action _spOnClick;
     private static int _forcedSpecialLevel;
     private static float _forcedSpecialExpireTime;
 
@@ -160,9 +163,9 @@ public static class TftfMuseumHacks
     }
 
     // Selective Special Swipe on HudSpecialMeter button:
-    //   Right swipe (dx >= 35, dx >= |dy|) -> SP1
-    //   Up swipe    (dy >= 35, dy > |dx|)  -> SP2
-    //   Tap                                -> Highest available SP (e.g. SP3 at 3 bars)
+    //   Right swipe (dx >= 28, dx >= |dy|) -> SP1 (triggers immediately on drag without needing release)
+    //   Up swipe    (dy >= 28, dy > |dx|)  -> SP2 (triggers immediately on drag without needing release)
+    //   Tap                                -> Highest available SP (e.g. SP3 at 3 bars) on release
     public static bool HandleSpecialButtonPress(bool pressed, Action onClick)
     {
         if (!IsSwipeSpecialsEnabled())
@@ -171,35 +174,83 @@ public static class TftfMuseumHacks
         if (pressed)
         {
             _spPressTracking = true;
+            _spSwipeConsumed = false;
+            _spTouchId = (UICamera.currentTouch != null) ? UICamera.currentTouchID : -1;
             _spPressPos = (UICamera.currentTouch != null) ? UICamera.currentTouch.pos : (Vector2)Input.mousePosition;
+            _spOnClick = onClick;
             return true;
         }
 
         if (!_spPressTracking) return true;
         _spPressTracking = false;
+        _spTouchId = int.MinValue;
+        Action clickCb = _spOnClick;
+        _spOnClick = null;
+
+        if (_spSwipeConsumed)
+        {
+            _spSwipeConsumed = false;
+            return true;
+        }
 
         Vector2 curPos = (UICamera.currentTouch != null) ? UICamera.currentTouch.pos : (Vector2)Input.mousePosition;
         Vector2 delta = curPos - _spPressPos;
         if (UICamera.currentTouch != null && UICamera.currentTouch.totalDelta.sqrMagnitude > delta.sqrMagnitude)
             delta = UICamera.currentTouch.totalDelta;
-        float dx = delta.x;
-        float dy = delta.y;
+        int forced = ClassifySpecialSwipe(delta);
+        FireSpecial(forced, delta, clickCb != null ? clickCb : onClick);
+        return true;
+    }
+
+    public static void HandleSpecialButtonDrag(Vector2 dragDelta)
+    {
+        if (!IsSwipeSpecialsEnabled() || !_spPressTracking || _spSwipeConsumed)
+            return;
+
+        Vector2 curPos = (UICamera.currentTouch != null) ? UICamera.currentTouch.pos : (Vector2)Input.mousePosition;
+        Vector2 delta = curPos - _spPressPos;
+        if (UICamera.currentTouch != null && UICamera.currentTouch.totalDelta.sqrMagnitude > delta.sqrMagnitude)
+            delta = UICamera.currentTouch.totalDelta;
+
+        int forced = ClassifySpecialSwipe(delta);
+        if (forced > 0)
+        {
+            _spSwipeConsumed = true;
+            FireSpecial(forced, delta, _spOnClick);
+        }
+    }
+
+    public static bool IsSpecialSwipeTouch(int fingerId)
+    {
+        if (!IsSwipeSpecialsEnabled() || !_spPressTracking)
+            return false;
+        if (_spTouchId == fingerId)
+            return true;
+        // On PC mouse, NGUI UICamera.currentTouchID is -1 while TftfInput synthesizes fingerId 0.
+        if (_spTouchId < 0 && fingerId == 0)
+            return true;
+        return false;
+    }
+
+    private static int ClassifySpecialSwipe(Vector2 delta)
+    {
         const float threshold = 28f;
+        if (delta.x >= threshold && delta.x >= Mathf.Abs(delta.y))
+            return 1; // Swipe Right -> SP1
+        if (delta.y >= threshold && delta.y > Mathf.Abs(delta.x))
+            return 2; // Swipe Up -> SP2
+        return 0;
+    }
 
-        int forced = 0;
-        if (dx >= threshold && dx >= Mathf.Abs(dy))
-            forced = 1; // Swipe Right -> SP1
-        else if (dy >= threshold && dy > Mathf.Abs(dx))
-            forced = 2; // Swipe Up -> SP2
-
+    private static void FireSpecial(int forced, Vector2 delta, Action onClick)
+    {
         _forcedSpecialLevel = forced;
         _forcedSpecialExpireTime = (forced > 0) ? (Time.realtimeSinceStartup + 1.5f) : 0f;
         if (forced > 0)
-            Debug.Log("[MUSEUM_HACKS] SP swipe gesture -> SP" + forced + " (dx=" + dx.ToString("0") + " dy=" + dy.ToString("0") + ")");
+            Debug.Log("[MUSEUM_HACKS] SP swipe gesture -> SP" + forced + " (dx=" + delta.x.ToString("0") + " dy=" + delta.y.ToString("0") + ")");
 
         if (onClick != null)
             onClick();
-        return true;
     }
 
     public static int ResolveSpecialLevel(PlayerController pc, int nativeHighest)
@@ -233,6 +284,9 @@ public static class TftfMuseumHacks
     public static void ResetFightState()
     {
         _spPressTracking = false;
+        _spSwipeConsumed = false;
+        _spTouchId = int.MinValue;
+        _spOnClick = null;
         _forcedSpecialLevel = 0;
         _forcedSpecialExpireTime = 0f;
     }

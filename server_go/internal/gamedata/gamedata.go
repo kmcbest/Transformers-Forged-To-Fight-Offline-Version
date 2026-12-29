@@ -114,6 +114,7 @@ type Engine struct {
 	CompiledStories  map[string]*CompiledStory
 	arrivalMu        sync.RWMutex
 	arrivalRand      *rand.Rand
+	daily            *dailyCache
 	QuestTerrain     QuestTerrainTable
 	StoryScenery     map[string][]SceneryPiece
 	EventProgression any

@@ -1932,10 +1932,30 @@ def apply(assets: Path):
                "\t\tfloat num = Mathf.Clamp01((float)level / (float)NumSpecials);\n\t\treturn _mana != null && level >= 1 && level <= NumSpecials && NormalizedMana >= num;\n\t}\n\n\tpublic bool UseSpecial(int level)\n\t{\n\t\tif (CanUseSpecial(level))\n\t\t{\n\t\t\t_mana.NormalizedAmount -= (float)level / (float)NumSpecials;\n\t\t\treturn true;\n\t\t}\n\t\treturn false;\n\t}",
                "\t\tfloat num = Mathf.Clamp01((float)level / (float)NumSpecials);\n\t\treturn _mana != null && level >= 1 && level <= NumSpecials && NormalizedMana + 0.0005f >= num;\n\t}\n\n\tpublic bool UseSpecial(int level)\n\t{\n\t\tif (CanUseSpecial(level))\n\t\t{\n\t\t\tfloat nextNorm = Mathf.Max(0f, _mana.NormalizedAmount - (float)level / (float)NumSpecials);\n\t\t\tfloat bars = nextNorm * (float)NumSpecials;\n\t\t\tfloat nearest = Mathf.Round(bars);\n\t\t\tif (Mathf.Abs(bars - nearest) < 0.002f) nextNorm = nearest / (float)NumSpecials;\n\t\t\t_mana.NormalizedAmount = nextNorm;\n\t\t\treturn true;\n\t\t}\n\t\treturn false;\n\t}",
                "P_HACK4 PlayerAttributes float precision snap for selective SP1/SP2 mana deduction")
+    replace_in(main, "Buff.cs",
+               "\tpublic bool IsIndefinite => _originalDuration < 0f;",
+               "\tpublic bool IsIndefinite => _originalDuration < 0f || _duration < 0f;",
+               "P_SKILL6d Buff.IsIndefinite honors negative overrideDuration (-1f)")
+    replace_in(main, "QuestModeButtonData.cs",
+               "\t\tif (summary.id.Contains(\"braw\"))\n\t\t{\n\t\t\tlist.Add(CharacterMetaData.Class.braw);\n\t\t}\n\t\telse if (summary.id.Contains(\"tact\"))\n\t\t{\n\t\t\tlist.Add(CharacterMetaData.Class.tact);\n\t\t}\n\t\telse if (summary.id.Contains(\"scou\"))\n\t\t{\n\t\t\tlist.Add(CharacterMetaData.Class.scou);\n\t\t}\n\t\telse if (summary.id.Contains(\"demo\"))\n\t\t{\n\t\t\tlist.Add(CharacterMetaData.Class.demo);\n\t\t}\n\t\telse if (summary.id.Contains(\"warr\"))\n\t\t{\n\t\t\tlist.Add(CharacterMetaData.Class.warr);\n\t\t}\n\t\telse if (summary.id.Contains(\"tech\"))\n\t\t{\n\t\t\tlist.Add(CharacterMetaData.Class.tech);\n\t\t}",
+               "\t\tif (summary.id.Contains(\"braw\"))\n\t\t{\n\t\t\tlist.Add(CharacterMetaData.Class.braw);\n\t\t}\n\t\tif (summary.id.Contains(\"warr\"))\n\t\t{\n\t\t\tlist.Add(CharacterMetaData.Class.warr);\n\t\t}\n\t\tif (summary.id.Contains(\"scou\"))\n\t\t{\n\t\t\tlist.Add(CharacterMetaData.Class.scou);\n\t\t}\n\t\tif (summary.id.Contains(\"tech\"))\n\t\t{\n\t\t\tlist.Add(CharacterMetaData.Class.tech);\n\t\t}\n\t\tif (summary.id.Contains(\"demo\"))\n\t\t{\n\t\t\tlist.Add(CharacterMetaData.Class.demo);\n\t\t}\n\t\tif (summary.id.Contains(\"tact\"))\n\t\t{\n\t\t\tlist.Add(CharacterMetaData.Class.tact);\n\t\t}",
+               "P_DAILY1 QuestModeButtonData.GetClassFromQuest supports dual-class & Sunday 6-class icons")
+    replace_in(main, "HudSpecialMeter.cs",
+               "\t\t\t\t\t\tuIEventListener.onPress = OnSpecialButtonPressed;",
+               "\t\t\t\t\t\tuIEventListener.onPress = OnSpecialButtonPressed;\n\t\t\t\t\t\tuIEventListener.onDrag = OnSpecialButtonDragged;",
+               "P_HACK2a HudSpecialMeter wire onDrag for instant swipe SP")
     replace_in(main, "HudSpecialMeter.cs",
                "\tprivate void OnSpecialButtonPressed(GameObject sender, bool pressed)\n\t{\n\t\tif (pressed)\n\t\t{\n\t\t\tif (OnSpecialButtonClicked != null)\n\t\t\t{\n\t\t\t\tOnSpecialButtonClicked();\n\t\t\t}\n\t\t\treturn;",
-               "\tprivate void OnSpecialButtonPressed(GameObject sender, bool pressed)\n\t{\n\t\tif (TftfMuseumHacks.HandleSpecialButtonPress(pressed, () => { if (OnSpecialButtonClicked != null) OnSpecialButtonClicked(); })) return;\n\t\tif (pressed)\n\t\t{\n\t\t\tif (OnSpecialButtonClicked != null)\n\t\t\t{\n\t\t\t\tOnSpecialButtonClicked();\n\t\t\t}\n\t\t\treturn;",
+               "\tprivate void OnSpecialButtonDragged(GameObject sender, Vector2 delta)\n\t{\n\t\tTftfMuseumHacks.HandleSpecialButtonDrag(delta);\n\t}\n\n\tprivate void OnSpecialButtonPressed(GameObject sender, bool pressed)\n\t{\n\t\tif (TftfMuseumHacks.HandleSpecialButtonPress(pressed, () => { if (OnSpecialButtonClicked != null) OnSpecialButtonClicked(); })) return;\n\t\tif (pressed)\n\t\t{\n\t\t\tif (OnSpecialButtonClicked != null)\n\t\t\t{\n\t\t\t\tOnSpecialButtonClicked();\n\t\t\t}\n\t\t\treturn;",
                "P_HACK2 HudSpecialMeter selective special swipe gesture")
+    replace_in(main, "SwipeDetection.cs",
+               "\t\t\tFingerPositions fingerPositionsByFingerId = GetFingerPositionsByFingerId(fingerId);\n\t\t\tCircularBuffer<PressPosition> queue = fingerPositionsByFingerId._queue;",
+               "\t\t\tFingerPositions fingerPositionsByFingerId = GetFingerPositionsByFingerId(fingerId);\n\t\t\tCircularBuffer<PressPosition> queue = fingerPositionsByFingerId._queue;\n\t\t\tif (TftfMuseumHacks.IsSpecialSwipeTouch(fingerId))\n\t\t\t{\n\t\t\t\tfingerPositionsByFingerId._swiped = true;\n\t\t\t\tqueue.Reset();\n\t\t\t\tcontinue;\n\t\t\t}",
+               "P_HACK2b SwipeDetection ignore finger owned by SP button swipe")
+    replace_in(main, "ActionButton.cs",
+               "\t\t\tVector3 position = touch.position;\n\t\t\tVector3 point = UICamera.mainCamera.ScreenToWorldPoint(position);",
+               "\t\t\tif (TftfMuseumHacks.IsSpecialSwipeTouch(touch.fingerId))\n\t\t\t{\n\t\t\t\tcontinue;\n\t\t\t}\n\t\t\tVector3 position = touch.position;\n\t\t\tVector3 point = UICamera.mainCamera.ScreenToWorldPoint(position);",
+               "P_HACK2c ActionButton ignore finger owned by SP button swipe")
     replace_in(main, "Simulation.cs",
                "\t\t\tif (_aiController[k] != null && _aiController[k].enabled)\n\t\t\t{\n\t\t\t\t_aiController[k].Simulate(DeltaTime);\n\t\t\t}",
                "\t\t\tif (_aiController[k] != null && _aiController[k].enabled && !(k == 1 && TftfMuseumHacks.ShouldFreezeEnemyAi()))\n\t\t\t{\n\t\t\t\t_aiController[k].Simulate(DeltaTime);\n\t\t\t}",

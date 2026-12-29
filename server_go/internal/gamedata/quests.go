@@ -235,6 +235,12 @@ var museumArrivalNodes = [][2]int{
 
 func (e *Engine) StoryAt(qid string) (*CompiledStory, bool) {
 	e.arrivalMu.RLock()
+	if IsDailyQuestID(qid) && e.daily != nil {
+		if cs, ok := e.daily.Stories[qid]; ok {
+			e.arrivalMu.RUnlock()
+			return cs, true
+		}
+	}
 	cs, ok := e.CompiledStories[qid]
 	e.arrivalMu.RUnlock()
 	return cs, ok
@@ -579,10 +585,55 @@ func (e *Engine) BuildQuestProgression(st *store.Store) map[string]any {
 		prevCompleted = completed
 	}
 
-	return map[string]any{
+	out := map[string]any{
 		"Story": story,
 		"Event": e.EventProgression,
 	}
+	if !e.IsMuseum {
+		out["Daily"] = e.BuildDailyQuestProgression(st, time.Now())
+	}
+	return out
+}
+
+// BuildQuestListBytes returns the full /quests/quest-list response bytes, dynamically appending
+// today's Progression Edition Daily mission sets.
+func (e *Engine) BuildQuestListBytes(st *store.Store, now time.Time) []byte {
+	if len(e.QuestListBytes) == 0 {
+		return nil
+	}
+	if e.IsMuseum || st == nil {
+		return e.QuestListBytes
+	}
+	dc := e.EnsureDailyQuests(st, now)
+	if dc == nil || len(dc.Sets) == 0 {
+		return e.QuestListBytes
+	}
+	var doc map[string]any
+	if err := json.Unmarshal(e.QuestListBytes, &doc); err != nil {
+		return e.QuestListBytes
+	}
+	resList, ok := doc["result"].([]any)
+	if !ok {
+		return e.QuestListBytes
+	}
+	filtered := make([]any, 0, len(resList)+len(dc.Sets))
+	for _, it := range resList {
+		if m, ok := it.(map[string]any); ok {
+			if cat, _ := m["category"].(string); cat == "Daily" {
+				continue
+			}
+		}
+		filtered = append(filtered, it)
+	}
+	for _, ds := range dc.Sets {
+		filtered = append(filtered, ds)
+	}
+	doc["result"] = filtered
+	raw, err := json.Marshal(doc)
+	if err != nil {
+		return e.QuestListBytes
+	}
+	return raw
 }
 
 func (e *Engine) QuestTerrainFor(qid string) BoardTerrain {
@@ -1143,6 +1194,9 @@ func (e *Engine) BuildActivePvEQuestReply(st *store.Store) (map[string]any, bool
 			e.ApplyMuseumArrivalEnemies(saved)
 		}
 	}
+	if IsDailyQuestID(qid) && !e.IsMuseum {
+		e.EnsureDailyQuests(st, time.Now())
+	}
 	cs, ok := e.StoryAt(qid)
 	if !ok {
 		// Non-compiled legacy quest: return empty quickly or fallback.
@@ -1161,14 +1215,24 @@ func (e *Engine) BuildActivePvEQuestReply(st *store.Store) (map[string]any, bool
 	setID := "custom_story_act1"
 	setHash := "custom-story-h1"
 	cat := "Story"
-	if qid == "1.1.2" || qid == "1.1.3" || qid == "1.1.4" || qid == "1.1.5" || qid == "1.1.6" || qid == "1.1.7" {
+	var summary map[string]any
+	if IsDailyQuestID(qid) && !e.IsMuseum {
+		cat = "Daily"
+		if spec, ok := e.DailyRewardSpecFor(st, qid, time.Now()); ok {
+			setID = spec.SetID
+			setHash = "daily-h-" + qid
+		}
+		summary, _ = e.DailySummaryFor(st, qid, time.Now())
+	} else if qid == "1.1.2" || qid == "1.1.3" || qid == "1.1.4" || qid == "1.1.5" || qid == "1.1.6" || qid == "1.1.7" {
 		setID = "special_karmasix"
 		setHash = "h_special_karmasix"
 		cat = "Event"
 	} else if qid == "1.1.1" || qid == "9.1.1" {
 		setHash = "h1"
 	}
-	summary := e.BuildImportedStorySummary(qid, setID)
+	if summary == nil {
+		summary = e.BuildImportedStorySummary(qid, setID)
+	}
 	startPt := strconv.Itoa(cs.Meta.StartX) + "," + strconv.Itoa(cs.Meta.StartY)
 	clearedPts := append([]string(nil), pos.Cleared...)
 	hasStart := false

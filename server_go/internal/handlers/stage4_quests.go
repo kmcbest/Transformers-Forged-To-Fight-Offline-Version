@@ -320,6 +320,9 @@ func (h *Stage1) buildStoryTeamData(qid string, team []string) map[string]any {
 // HandleQuestBegin serves POST /quests/quest-begin/<qid>.
 func (h *Stage1) HandleQuestBegin(w http.ResponseWriter, r *http.Request) {
 	qid := strings.TrimSuffix(lastPathSegment(r.URL.Path), "-0")
+	if gamedata.IsDailyQuestID(qid) && !h.GD.IsMuseum {
+		h.GD.EnsureDailyQuests(h.Store, time.Now())
+	}
 	if !h.GD.IsImportedStory(qid) {
 		h.HandleCannedFallback(w, r)
 		return
@@ -439,7 +442,17 @@ func (h *Stage1) HandleQuestBegin(w http.ResponseWriter, r *http.Request) {
 	}
 	setHash := "h1"
 	cat := "Story"
-	if qid == "1.1.2" || qid == "1.1.3" || qid == "1.1.4" || qid == "1.1.5" || qid == "1.1.6" || qid == "1.1.7" {
+	if gamedata.IsDailyQuestID(qid) && !h.GD.IsMuseum {
+		cat = "Daily"
+		if spec, ok := h.GD.DailyRewardSpecFor(h.Store, qid, time.Now()); ok {
+			setID = spec.SetID
+		}
+		setHash = "daily-h-" + qid
+		if ds, ok := h.GD.DailySummaryFor(h.Store, qid, time.Now()); ok {
+			summary = ds
+			inst["data"] = summary
+		}
+	} else if qid == "1.1.2" || qid == "1.1.3" || qid == "1.1.4" || qid == "1.1.5" || qid == "1.1.6" || qid == "1.1.7" {
 		setID = "special_karmasix"
 		setHash = "h_special_karmasix"
 		cat = "Event"
@@ -493,8 +506,12 @@ func (h *Stage1) HandleQuestBegin(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// handleStoryMoveDir handles POST /quests/quest-movedir/<qid>/<dx>/<dy> for compiled PvE stories.
+// handleStoryMoveDir handles POST /quests/quest-movedir/<qid>/<dx>/<dy> for compiled PvE stories and daily missions.
 func (h *Stage1) handleStoryMoveDir(w http.ResponseWriter, r *http.Request, qid string, dx, dy int) {
+	isDaily := gamedata.IsDailyQuestID(qid) && !h.GD.IsMuseum
+	if isDaily {
+		h.GD.EnsureDailyQuests(h.Store, time.Now())
+	}
 	if !h.GD.IsImportedStory(qid) {
 		h.HandleCannedFallback(w, r)
 		return
@@ -507,6 +524,12 @@ func (h *Stage1) handleStoryMoveDir(w http.ResponseWriter, r *http.Request, qid 
 		pos.X, pos.Y = h.storyStartCoords(qid)
 	}
 
+	team := h.Store.GetSavedQuestTeam()
+	if len(team) == 0 {
+		team = h.GD.DefaultTeam()
+	}
+	team = h.GD.EnforceQuestTeam(qid, team)
+
 	curTile := h.storyTileAt(qid, pos.X, pos.Y)
 	startPt := fmt.Sprintf("%d,%d", pos.X, pos.Y)
 	if !tileHasEncounter(curTile) && !containsPoint(pos.Cleared, startPt) {
@@ -514,50 +537,72 @@ func (h *Stage1) handleStoryMoveDir(w http.ResponseWriter, r *http.Request, qid 
 	}
 
 	movedNonBattle := false
+	barrierBlocked := false
 	candX, candY := pos.X+dx, pos.Y+dy
 	if tileHasLink(curTile, candX, candY) {
 		candTile := h.storyTileAt(qid, candX, candY)
 		candPt := fmt.Sprintf("%d,%d", candX, candY)
-		revisiting := containsPoint(pos.Cleared, candPt)
-		hasEnc := tileHasEncounter(candTile)
-		if hasEnc && !revisiting {
-			// Keep player on previous tile until the encounter is actually won so losing
-			// never softlocks the player on a terminal Boss tile with empty visibleLinks.
-			pos.Pending = true
-			pos.HasBattle = true
-			pos.BattleX = candX
-			pos.BattleY = candY
-		} else {
-			pos.X = candX
-			pos.Y = candY
-			pos.Pending = false
-			pos.HasBattle = false
-			pos.Completed = true
-			if !containsPoint(pos.Cleared, candPt) {
-				pos.Cleared = append(pos.Cleared, candPt)
-			}
-			if !hasEnc {
-				if st.Explored == nil {
-					st.Explored = map[string][]string{}
-				}
-				if !containsPoint(st.Explored[qid], candPt) {
-					st.Explored[qid] = append(st.Explored[qid], candPt)
+		if isDaily && candTile != nil {
+			if bid, _ := candTile["barrier"].(string); strings.HasPrefix(bid, "gate_class_") {
+				wantClass := strings.TrimPrefix(bid, "gate_class_")
+				if !h.GD.TeamSatisfiesGate(team, wantClass) {
+					barrierBlocked = true
 				}
 			}
-			movedNonBattle = true
+		}
+		if !barrierBlocked {
+			revisiting := containsPoint(pos.Cleared, candPt)
+			hasEnc := tileHasEncounter(candTile)
+			if hasEnc && !revisiting {
+				// Keep player on previous tile until the encounter is actually won so losing
+				// never softlocks the player on a terminal Boss tile with empty visibleLinks.
+				pos.Pending = true
+				pos.HasBattle = true
+				pos.BattleX = candX
+				pos.BattleY = candY
+			} else {
+				pos.X = candX
+				pos.Y = candY
+				pos.Pending = false
+				pos.HasBattle = false
+				pos.Completed = true
+				if !containsPoint(pos.Cleared, candPt) {
+					pos.Cleared = append(pos.Cleared, candPt)
+				}
+				if !hasEnc {
+					if st.Explored == nil {
+						st.Explored = map[string][]string{}
+					}
+					if !containsPoint(st.Explored[qid], candPt) {
+						st.Explored[qid] = append(st.Explored[qid], candPt)
+					}
+					if isDaily {
+						dateKey := time.Now().In(time.Local).Format("2006-01-02")
+						ds, _ := h.Store.LoadDailyState(dateKey)
+						if !containsPoint(ds.Explored[qid], startPt) {
+							ds.Explored[qid] = append(ds.Explored[qid], startPt)
+						}
+						if !containsPoint(ds.Explored[qid], candPt) {
+							ds.Explored[qid] = append(ds.Explored[qid], candPt)
+						}
+						_ = h.Store.SaveDailyState(ds)
+					}
+				}
+				movedNonBattle = true
+			}
 		}
 	}
 	upsertPosition(&st, pos)
 	_ = h.Store.SaveState(st)
 
-	team := h.Store.GetSavedQuestTeam()
-	if len(team) == 0 {
-		team = h.GD.DefaultTeam()
-	}
-	team = h.GD.EnforceQuestTeam(qid, team)
-
 	actions := []any{}
-	if movedNonBattle {
+	if barrierBlocked {
+		actions = append(actions, map[string]any{
+			"action": map[string]any{
+				"barrierBlocked": map[string]any{"x": candX, "y": candY},
+			},
+		})
+	} else if movedNonBattle {
 		actions = append(actions, map[string]any{
 			"action": map[string]any{
 				"moveto": map[string]any{"x": pos.X, "y": pos.Y},
@@ -744,12 +789,26 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 		wireQID = qid + "-0"
 	}
 
+	isDaily := gamedata.IsDailyQuestID(qid) && !h.GD.IsMuseum
+	dailyDateKey := time.Now().In(time.Local).Format("2006-01-02")
+	var dailyState store.DailyState
+	var dailySpec gamedata.DailyRewardSpec
+	if isDaily {
+		h.GD.EnsureDailyQuests(h.Store, time.Now())
+		dailyState, _ = h.Store.LoadDailyState(dailyDateKey)
+		dailySpec, _ = h.GD.DailyRewardSpecFor(h.Store, qid, time.Now())
+	}
+
 	pos, _ := findPosition(st, qid)
 	bx, by := pos.BattleCoords()
 	tile := h.storyTileAt(qid, bx, by)
 	isBoss := tileIsFinalBoss(tile)
 	wasCompleted := containsPoint(st.CompletedQuests, qid)
 	wasMastered := containsPoint(st.MasteredQuests, qid)
+	if isDaily {
+		wasCompleted = dailyState.Completed[qid]
+		wasMastered = dailyState.Mastered[qid]
+	}
 
 	team := h.Store.GetSavedQuestTeam()
 	if len(team) == 0 {
@@ -808,35 +867,46 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 	totalGold := 0
 	if won {
 		winCount = h.Store.IncWinCount()
-		drops = h.storyWinDrops(qid, isBoss, winCount, wasMastered)
-		if cfg, ok := h.GD.StoryIndex.QuestRewards[qid]; ok {
-			if isBoss && cfg.XPBoss > 0 {
-				xpAward = cfg.XPBoss
-			} else if cfg.XPWin > 0 {
-				xpAward = cfg.XPWin
+		if isDaily {
+			xpAward = 100
+			if isBoss {
+				xpAward = 220
+			}
+			if mult := h.GD.ActiveXPBoostMultiplier(h.Store, time.Now().Unix()); mult > 1.0 {
+				xpAward = int(math.Round(float64(xpAward) * mult))
+			}
+			totalGold = 200
+		} else {
+			drops = h.storyWinDrops(qid, isBoss, winCount, wasMastered)
+			if cfg, ok := h.GD.StoryIndex.QuestRewards[qid]; ok {
+				if isBoss && cfg.XPBoss > 0 {
+					xpAward = cfg.XPBoss
+				} else if cfg.XPWin > 0 {
+					xpAward = cfg.XPWin
+				} else {
+					xpAward = 120
+				}
 			} else {
 				xpAward = 120
 			}
-		} else {
-			xpAward = 120
+			if mult := h.GD.ActiveXPBoostMultiplier(h.Store, time.Now().Unix()); mult > 1.0 {
+				xpAward = int(math.Round(float64(xpAward) * mult))
+			}
+			feedGold := 0
+			for _, d := range drops {
+				feedGold += storyOreFeedGold(d)
+			}
+			legacyGold := maxInt(300, xpAward*4)
+			alignedGold := maxInt(legacyGold, (feedGold*5)/4)
+			if wasMastered {
+				alignedGold = maxInt(120, (alignedGold*2)/5)
+			}
+			bonus := 0
+			if isBoss && !wasCompleted {
+				bonus = maxInt(1000, (feedGold*3)/5)
+			}
+			totalGold = alignedGold + bonus
 		}
-		if mult := h.GD.ActiveXPBoostMultiplier(h.Store, time.Now().Unix()); mult > 1.0 {
-			xpAward = int(math.Round(float64(xpAward) * mult))
-		}
-		feedGold := 0
-		for _, d := range drops {
-			feedGold += storyOreFeedGold(d)
-		}
-		legacyGold := maxInt(300, xpAward*4)
-		alignedGold := maxInt(legacyGold, (feedGold*5)/4)
-		if wasMastered {
-			alignedGold = maxInt(120, (alignedGold*2)/5)
-		}
-		bonus := 0
-		if isBoss && !wasCompleted {
-			bonus = maxInt(1000, (feedGold*3)/5)
-		}
-		totalGold = alignedGold + bonus
 	}
 
 	// Update state on win (or museum loss); on progression loss, clear pending battle so player stays on previous tile and can retry.
@@ -861,15 +931,32 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 			}
 		}
 		if won && isBoss {
-			if !containsPoint(st.CompletedQuests, qid) {
-				st.CompletedQuests = append(st.CompletedQuests, qid)
-			}
-			if h.storyExploredEncounterCount(qid, st.Explored[qid]) >= h.storyEncounterTarget(qid) {
-				nowMastered = true
-				if !containsPoint(st.MasteredQuests, qid) {
-					st.MasteredQuests = append(st.MasteredQuests, qid)
+			if isDaily {
+				if !containsPoint(dailyState.Explored[qid], pt) {
+					dailyState.Explored[qid] = append(dailyState.Explored[qid], pt)
+				}
+				dailyState.Completed[qid] = true
+				if h.storyExploredEncounterCount(qid, dailyState.Explored[qid]) >= h.storyEncounterTarget(qid) {
+					nowMastered = true
+					dailyState.Mastered[qid] = true
+				}
+				_ = h.Store.SaveDailyState(dailyState)
+			} else {
+				if !containsPoint(st.CompletedQuests, qid) {
+					st.CompletedQuests = append(st.CompletedQuests, qid)
+				}
+				if h.storyExploredEncounterCount(qid, st.Explored[qid]) >= h.storyEncounterTarget(qid) {
+					nowMastered = true
+					if !containsPoint(st.MasteredQuests, qid) {
+						st.MasteredQuests = append(st.MasteredQuests, qid)
+					}
 				}
 			}
+		} else if won && isDaily {
+			if !containsPoint(dailyState.Explored[qid], pt) {
+				dailyState.Explored[qid] = append(dailyState.Explored[qid], pt)
+			}
+			_ = h.Store.SaveDailyState(dailyState)
 		}
 		_ = h.Store.SaveState(st)
 	} else {
@@ -903,12 +990,79 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 	questCfg, hasQuestCfg := h.GD.StoryIndex.QuestRewards[qid]
 	bonusEvos := map[string]int{}
 	bonusCrystals := map[string]int{}
+	bonusFrags := map[string]int{}
 	bonusPrograms := map[string]int{}
 	bonusChips := 0
 	firstChipAmt, mastChipAmt := questBotChipRewards(qid)
 	firstRedeems := []any{}
 	replayRedeems := []any{}
 	mastRedeems := []any{}
+	if isDaily {
+		if newlyCompleted {
+			if dailySpec.CompGold > 0 {
+				totalGold += dailySpec.CompGold
+				firstRedeems = append(firstRedeems, map[string]any{"t": "res", "n": "sc", "q": dailySpec.CompGold})
+			}
+			if dailySpec.CompChips > 0 {
+				bonusChips += dailySpec.CompChips
+				firstRedeems = append(firstRedeems, map[string]any{"t": "res", "n": "generic_bot_chip", "q": dailySpec.CompChips})
+			}
+			for k, q := range dailySpec.CompEvos {
+				if q > 0 {
+					bonusEvos[k] += q
+					rt := "ebp"
+					if strings.HasPrefix(k, "spark_") {
+						rt = "hevl"
+					}
+					firstRedeems = append(firstRedeems, map[string]any{"t": rt, "n": k, "q": q})
+				}
+			}
+			for k, q := range dailySpec.CompFrags {
+				if q > 0 {
+					bonusFrags[k] += q
+					firstRedeems = append(firstRedeems, map[string]any{"t": "gf", "n": k, "q": q})
+				}
+			}
+			for k, q := range dailySpec.CompProgs {
+				if q > 0 {
+					bonusPrograms[k] += q
+					firstRedeems = append(firstRedeems, map[string]any{"t": "itm", "n": k, "q": q})
+				}
+			}
+		}
+		if newlyMastered {
+			if dailySpec.ExplGold > 0 {
+				totalGold += dailySpec.ExplGold
+				mastRedeems = append(mastRedeems, map[string]any{"t": "res", "n": "sc", "q": dailySpec.ExplGold})
+			}
+			if dailySpec.ExplChips > 0 {
+				bonusChips += dailySpec.ExplChips
+				mastRedeems = append(mastRedeems, map[string]any{"t": "res", "n": "generic_bot_chip", "q": dailySpec.ExplChips})
+			}
+			for k, q := range dailySpec.ExplEvos {
+				if q > 0 {
+					bonusEvos[k] += q
+					rt := "ebp"
+					if strings.HasPrefix(k, "spark_") {
+						rt = "hevl"
+					}
+					mastRedeems = append(mastRedeems, map[string]any{"t": rt, "n": k, "q": q})
+				}
+			}
+			for k, q := range dailySpec.ExplFrags {
+				if q > 0 {
+					bonusFrags[k] += q
+					mastRedeems = append(mastRedeems, map[string]any{"t": "gf", "n": k, "q": q})
+				}
+			}
+			for k, q := range dailySpec.ExplProgs {
+				if q > 0 {
+					bonusPrograms[k] += q
+					mastRedeems = append(mastRedeems, map[string]any{"t": "itm", "n": k, "q": q})
+				}
+			}
+		}
+	} else {
 	if newlyCompleted {
 		firstRedeems = append(firstRedeems, redeems...)
 		if !h.GD.IsMuseum && firstChipAmt > 0 {
@@ -987,6 +1141,7 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 			mastRedeems = append(mastRedeems, map[string]any{"t": "itm", "n": mb, "q": 1})
 		}
 	}
+	} // end !isDaily
 
 	actions := []any{}
 	if !won {
@@ -1128,7 +1283,7 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 	}
 	if won && !h.GD.IsMuseum {
 		invUpdates := []any{}
-		if newlyCompleted && hasQuestCfg {
+		if newlyCompleted && hasQuestCfg && !isDaily {
 			if questCfg.RepairCount > 0 {
 				h.Store.UpdateInventoryCount("repair_kit", questCfg.RepairCount)
 				invUpdates = append(invUpdates, map[string]any{"item": "repair_kit", "quantity": h.Store.InventoryCount("repair_kit")})
@@ -1141,7 +1296,7 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 				h.Store.UpdateInventoryCount("revive_kit", questCfg.ReviveCount)
 				invUpdates = append(invUpdates, map[string]any{"item": "revive_kit", "quantity": h.Store.InventoryCount("revive_kit")})
 			}
-		} else {
+		} else if !isDaily {
 			if (isBoss && winCount%3 == 0) || (!isBoss && winCount%7 == 0) {
 				h.Store.UpdateInventoryCount("repair_kit", 1)
 				invUpdates = append(invUpdates, map[string]any{"item": "repair_kit", "quantity": h.Store.InventoryCount("repair_kit")})
@@ -1165,8 +1320,8 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 				"payload":   invUpdates,
 			})
 		}
-		// Milestone crystals (first-clear & mastery bundles, with legacy +1 premium fallback).
-		if len(bonusCrystals) == 0 && newlyCompleted {
+		// Milestone crystals (first-clear & mastery bundles, with legacy +1 premium fallback for Story only).
+		if !isDaily && len(bonusCrystals) == 0 && newlyCompleted {
 			bonusCrystals["crystal_premium_bot"] = 1
 		}
 		if len(bonusCrystals) > 0 {
@@ -1181,6 +1336,19 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 				"channel":   "",
 				"message":   "token",
 				"payload":   map[string]any{"changes": tokChanges},
+			})
+		}
+		if len(bonusFrags) > 0 {
+			fragChanges := make([]map[string]any, 0, len(bonusFrags))
+			for tok, q := range bonusFrags {
+				after := h.GD.AddFragmentCount(h.Store, tok, q)
+				fragChanges = append(fragChanges, map[string]any{"token": tok, "count": after})
+			}
+			asyncItems = append(asyncItems, map[string]any{
+				"component": "GachaManager",
+				"channel":   "",
+				"message":   "fragment",
+				"payload":   map[string]any{"changes": fragChanges},
 			})
 		}
 	}
