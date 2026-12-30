@@ -84,3 +84,4 @@
 - **#12 犀牛（Rhinox）**：吃反冲 T 齿轮阻塞后重击仍可发出（打不中再晕）→ 靶场抓重击起手与阻塞触发帧序，对齐通用打断/眩晕逻辑。
 - **#19 天火（Jetfire）**：近战招架护盾成功时对方未晕 → 代码已调用 `env.StunPlayer(ap, 1.0f)`，需靶场确认是 `ParryWindowMs = 380ms` 窗口未命中还是被对手动作覆盖。
 - **#22 猩猩队长（Optimus Primal）**：S1 第一击也触发流血、未被施加流血也触发 → 代码已限制 `ctx.SpecialIndex == 1 && ctx.IsLastHit && _bleedsTaken[ap] > 0`，需靶场抓取 S1 各段 `IsLastHit` 标记与 `_bleedsTaken` 数值确认原因。
+- **#8 通天晓（Ultra Magnus）物理/能量抗性（已接入 Upstash 91 角色真理源）**：`CombatDamageRules.cs` 已从 `tftf:truth:damage` 更新为 91 角色/81 条规则，且 `UltraMagnusSkill.cs`、`BlasterSkill.cs`、`ShockwaveSkill.cs` 已统一改用 `CombatDamageRules.IsEnergyHit(ctx)` → 需靶场分别用物理远程/能量近战/混合 SP 攻击验证抗性切换、录音机护盾减伤回血与震荡波零伤格挡是否完全匹配真理源。

@@ -125,7 +125,7 @@ namespace Tftf.Skills.Bots
                 int tpRecv = ctx.TargetIndex;
                 if (tpRecv >= 0 && tpRecv < 2)
                 {
-                    bool isEnergy = ctx.IsRanged && !env.BotIsPhysicalRanged(ctx.AttackerBotId);
+                    bool isEnergy = CombatDamageRules.IsEnergyHit(ctx);
                     _lastIncomingEnergy[tpRecv] = isEnergy;
                     ShiftResist(tpRecv, isEnergy, isEnergy ? "受能量攻击" : "受物理攻击", env);
                 }

@@ -277,7 +277,7 @@ namespace Tftf.Skills.Bots
                 if (tp < 0 || tp >= 2) return;
                 PruneCharges(tp, nowMs);
 
-                if (ctx.IsBlocked && ctx.IsRanged && !env.BotIsPhysicalRanged(ctx.AttackerBotId))
+                if (ctx.IsBlocked && ctx.IsRanged && CombatDamageRules.IsEnergyHit(ctx))
                 {
                     if (_chargeCnt[tp] < 3)
                     {

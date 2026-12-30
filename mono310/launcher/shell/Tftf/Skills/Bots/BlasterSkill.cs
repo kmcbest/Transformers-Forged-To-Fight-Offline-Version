@@ -212,7 +212,7 @@ namespace Tftf.Skills.Bots
                 }
 
                 bool hasShield = env.HasBuff(tp, "blaster_block_shield");
-                bool isEnergyAtk = !env.BotIsPhysicalRanged(ctx.AttackerBotId);
+                bool isEnergyAtk = CombatDamageRules.IsEnergyHit(ctx);
                 if (env.GetSigLevel(tp) > 0 && hasShield && isEnergyAtk && ctx.IsRanged)
                 {
                     // 仅对远程普通能量攻击拥有霸体 + 额外 20% 伤害减免
