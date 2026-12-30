@@ -34,6 +34,10 @@ namespace Tftf.Skills.Bots
             _lastConvertMs[playerIndex] = 0;
             _bleedsTaken[playerIndex] = 0;
             _prevBleedCnt[playerIndex] = 0;
+            if (Matches(env.GetBotId(playerIndex)))
+            {
+                env.ApplyBuff(playerIndex, "optimusprimal_passive_armor_up", -1.0f);
+            }
         }
 
         public override void OnBuffApplied(int targetPlayerIndex, string modId, ISkillBridge env)

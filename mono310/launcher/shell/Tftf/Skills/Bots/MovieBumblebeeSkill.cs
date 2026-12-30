@@ -203,7 +203,7 @@ namespace Tftf.Skills.Bots
                 if (sp == 1 && env.RandomFloat() < 0.60f)
                 {
                     env.ApplyBuff(tp, "bumblebee_cin_dotm_sp1_armor_break", 6.0f);
-                    env.DispelAllArmorBuffs(tp);
+                    env.ConsumeBuff(tp, "armor_up", 1);
                 }
 
                 if (ctx.IsLastHit && (sp == 2 || sp == 3))
@@ -220,7 +220,7 @@ namespace Tftf.Skills.Bots
                     bool canKd = (sp == 3) || !env.IsUnstoppable(tp);
                     if (canKd)
                     {
-                        if (kdStacks < 15)
+                        if (kdStacks < 20)
                             env.ApplyBuff(ap, "bumblebee_cin_dotm_knockdown_atk", -1.0f);
                         else
                             env.ApplyBuff(ap, "bumblebee_cin_dotm_burst_atk", 3.0f);
@@ -286,7 +286,7 @@ namespace Tftf.Skills.Bots
             }
             else if (modId == "bumblebee_cin_dotm_sp1_armor_break")
             {
-                env.DispelAllArmorBuffs(targetPlayerIndex);
+                env.ConsumeBuff(targetPlayerIndex, "armor_up", 1);
             }
         }
     }

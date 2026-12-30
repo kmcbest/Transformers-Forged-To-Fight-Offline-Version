@@ -136,8 +136,8 @@ namespace Tftf.Skills.Bots
             int ap = ctx.AttackerIndex;
             int tp = ctx.TargetIndex;
 
-            // 2a. 普通远程命中 100% 驱散攻击/近战增益
-            if (ctx.IsRanged && ctx.SpecialIndex == 0)
+            // 2a. 普通远程命中 100% 驱散攻击/近战增益 (排除重击远程)
+            if (ctx.IsRanged && ctx.SpecialIndex == 0 && !ctx.IsHeavy)
             {
                 string disp;
                 if (DispelAtkOrMelee(tp, out disp, env))

@@ -166,7 +166,13 @@ namespace Tftf.Skills.Bots
             int p = ctx.PlayerIndex;
             if (p < 0 || p > 1) return false;
 
-            // 1. 重击过程中未触发穿透时：100% 触发规避远程
+            // 1. 前冲期间或重击过程中未触发穿透时：100% 触发规避远程
+            if (ctx.IsRanged && env.IsDashing(p))
+            {
+                evade = true;
+                env.Log("CHEETOR_DASH_EVADE: P" + p + " evaded ranged attack while dashing!");
+                return true;
+            }
             if (ctx.IsRanged && (_isHeavyActive[p] || env.IsHeavyAttacking(p)) && !_heavyRangedPierced[p])
             {
                 evade = true;

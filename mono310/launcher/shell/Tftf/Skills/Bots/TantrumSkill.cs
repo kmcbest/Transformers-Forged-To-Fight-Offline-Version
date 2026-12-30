@@ -11,6 +11,8 @@ namespace Tftf.Skills.Bots
         private readonly long[] _blockStartMs = new long[2];
         private readonly long[] _chargeMs = new long[2] { 1500, 1500 };
         private readonly bool[] _chargeActive = new bool[2];
+        private readonly long[] _unstopEndMs = new long[2];
+        private readonly long[] _unstopCdEndMs = new long[2];
         private readonly long[] _lastDashMs = new long[2];
         private readonly int[] _frenzyGainCounter = new int[2];
 
@@ -117,6 +119,8 @@ namespace Tftf.Skills.Bots
             _blockStartMs[playerIndex] = 0;
             _chargeMs[playerIndex] = 1500;
             _chargeActive[playerIndex] = false;
+            _unstopEndMs[playerIndex] = 0;
+            _unstopCdEndMs[playerIndex] = 0;
             _lastDashMs[playerIndex] = 0;
             _frenzyGainCounter[playerIndex] = 0;
         }
@@ -148,9 +152,15 @@ namespace Tftf.Skills.Bots
 
             if (entered)
             {
+                long nowMs = env.NowMs();
                 if (env.IsUnstoppable(playerIndex))
                 {
                     env.Log("TANTRUM_CHARGE: P" + playerIndex + " entered block while already unstoppable, skipping");
+                    return;
+                }
+                if (_unstopCdEndMs[playerIndex] > 0 && nowMs < _unstopCdEndMs[playerIndex])
+                {
+                    env.Log("TANTRUM_CHARGE: P" + playerIndex + " unstoppable on 5s cooldown, skipping");
                     return;
                 }
                 int stacks = TotalMeleeStacks(playerIndex, env);
@@ -175,6 +185,12 @@ namespace Tftf.Skills.Bots
             for (int p = 0; p < 2; p++)
             {
                 if (!Matches(env.GetBotId(p))) continue;
+                if (_unstopEndMs[p] > 0 && nowMs >= _unstopEndMs[p])
+                {
+                    _unstopEndMs[p] = 0;
+                    _unstopCdEndMs[p] = nowMs + 5000;
+                    env.Log("TANTRUM_UNSTOP_CD: P" + p + " unstoppable ended -> 5.0s cooldown started");
+                }
                 if (_chargeActive[p] && _blockStartMs[p] > 0 && nowMs >= _blockStartMs[p])
                 {
                     long elapsed = nowMs - _blockStartMs[p];
@@ -184,6 +200,7 @@ namespace Tftf.Skills.Bots
                         _blockStartMs[p] = 0;
                         env.ConsumeBuff(p, "tantrum_block_charge", 1);
                         env.SetUnstoppable(p, 4500);
+                        _unstopEndMs[p] = nowMs + 4500;
                         env.ApplyBuff(p, "tantrum_block_unstoppable", 4.5f);
                         env.Overlay(string.Format("[{0}] 防御蓄力完成！激活 4.5 秒不可阻挡！",
                             p == 0 ? "野牛" : "敌方野牛"));
