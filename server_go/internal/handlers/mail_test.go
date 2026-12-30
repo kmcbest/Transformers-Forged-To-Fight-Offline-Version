@@ -1,0 +1,88 @@
+package handlers
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+)
+
+func TestSystemMailFlowContract(t *testing.T) {
+	h, _ := newMasteryTestStage(t, "progression")
+
+	// 1. /account/data must expose message section with New Quintessa launch mail.
+	req := httptest.NewRequest(http.MethodGet, "/account/data", nil)
+	rec := httptest.NewRecorder()
+	h.HandleAccountData(rec, req)
+	var acc map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &acc); err != nil {
+		t.Fatalf("unmarshal /account/data: %v", err)
+	}
+	res, _ := acc["result"].(map[string]any)
+	msg, _ := res["message"].(map[string]any)
+	if msg == nil {
+		t.Fatalf("missing message section in /account/data")
+	}
+	msgs, _ := msg["messages"].([]any)
+	if len(msgs) == 0 {
+		t.Fatalf("expected at least 1 system mail in progression mode")
+	}
+	first, _ := msgs[0].(map[string]any)
+	if first["mid"] != "nq_launch_2026_12_30" || first["mtype"] != "mass_basic" {
+		t.Fatalf("unexpected mail header: %+v", first)
+	}
+	gift, _ := first["g"].(map[string]any)
+	if gift == nil || gift["b"] != "default" || gift["curl"] != "/messages/claim/nq_launch_2026_12_30" || gift["c"] != false {
+		t.Fatalf("unexpected gift payload: %+v", gift)
+	}
+
+	// 2. Deleting before claiming must be blocked in cants.
+	delBefore := doJSONReq(t, h.HandleMessageDeleteMulti, http.MethodPost, "/messages/deletemulti", map[string]any{
+		"mids": "nq_launch_2026_12_30",
+	})
+	cants, _ := delBefore["result"].(map[string]any)["cants"].([]any)
+	if len(cants) != 1 {
+		t.Fatalf("expected unclaimed gift mail to be protected from deletion, got %v", delBefore)
+	}
+
+	// 3. Read mail.
+	readDoc := doJSONReq(t, h.HandleMessageReadMulti, http.MethodPost, "/messages/readmulti", map[string]any{
+		"mids": "nq_launch_2026_12_30",
+	})
+	if readDoc["error"] != nil {
+		t.Fatalf("readmulti error: %v", readDoc["error"])
+	}
+
+	// 4. Claim gift -> grants 1x crystal_3star_bot; second claim must fail idempotently.
+	beforeTok := h.GD.TokenCount(h.Store, "crystal_3star_bot")
+	claimDoc := doJSONReq(t, h.HandleMessageClaim, http.MethodPost, "/messages/claim/nq_launch_2026_12_30", map[string]any{})
+	if claimDoc["error"] != nil {
+		t.Fatalf("claim error: %v", claimDoc["error"])
+	}
+	if afterTok := h.GD.TokenCount(h.Store, "crystal_3star_bot"); afterTok != beforeTok+1 {
+		t.Fatalf("expected crystal_3star_bot tokens %d -> %d, got %d", beforeTok, beforeTok+1, afterTok)
+	}
+	dupClaim := doJSONReq(t, h.HandleMessageClaim, http.MethodPost, "/messages/claim/nq_launch_2026_12_30", map[string]any{})
+	if dupClaim["error"] == nil {
+		t.Fatalf("expected duplicate claim to return error, got %v", dupClaim)
+	}
+
+	// 5. Delete after claiming succeeds and hides mail from refresh payload.
+	delAfter := doJSONReq(t, h.HandleMessageDeleteMulti, http.MethodPost, "/messages/deletemulti", map[string]any{
+		"mids": "nq_launch_2026_12_30",
+	})
+	if delAfter["error"] != nil {
+		t.Fatalf("deletemulti error: %v", delAfter["error"])
+	}
+	ref := h.GD.MessagesPayload(h.Store, 1798618700)
+	if len(ref["messages"].([]map[string]any)) != 0 {
+		t.Fatalf("expected deleted mail to disappear from MessagesPayload, got %v", ref["messages"])
+	}
+
+	// 6. Museum edition must not expose progression gift mails.
+	hm, _ := newMasteryTestStage(t, "museum")
+	mPayload := hm.GD.MessagesPayload(hm.Store, 1798618700)
+	if len(mPayload["messages"].([]map[string]any)) != 0 {
+		t.Fatalf("museum edition must not expose system gift mails")
+	}
+}

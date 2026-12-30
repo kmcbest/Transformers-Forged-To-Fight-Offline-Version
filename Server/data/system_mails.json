@@ -1,0 +1,30 @@
+{
+  "mails": [
+    {
+      "mid": "nq_launch_2026_12_30",
+      "mtype": "mass_basic",
+      "title": {
+        "en": "New Quintessa Dispatch",
+        "zh-CN": "新昆塔莎前线通讯"
+      },
+      "subject": {
+        "en": "Welcome back, Commander!",
+        "zh-CN": "新昆塔莎防线集结公告"
+      },
+      "short_subject": {
+        "en": "Welcome back!",
+        "zh-CN": "新昆塔莎集结公告"
+      },
+      "body": "指挥官：\n\n新昆塔莎的时空裂隙近期再次出现剧烈波动，未知势力的能量信号正在 Rust Sea 与旧城区周边汇聚。司令部已完成本阶段战斗底座与日常补给系统的整备——包括每日任务【锈海拾荒】困难与专家探索新增的 T1 阿尔法火种补给。\n\n为协助你扩充前线主力编队，随信附上一枚【3星机器人水晶】。请及时查收并部署你的战士！\n\n—— 新昆塔莎联合司令部",
+      "timestamp": 1798618647,
+      "expiry": -1,
+      "forceShow": false,
+      "gift": {
+        "box": "default",
+        "items": [
+          { "t": "gs", "n": "crystal_3star_bot", "q": 1 }
+        ]
+      }
+    }
+  ]
+}

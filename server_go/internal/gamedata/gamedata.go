@@ -132,6 +132,9 @@ type Engine struct {
 
 	// Masteries catalog (Server/data/masteries_catalog.json)
 	Masteries *MasteryCatalog
+
+	// System announcement / patch-note mails (Server/data/system_mails.json)
+	SystemMails []SystemMail
 }
 
 func Load(workDir, edition string) *Engine {
@@ -199,6 +202,7 @@ func Load(workDir, edition string) *Engine {
 
 	e.loadQuestData(serverDir, dataDir)
 	e.loadForgeData(dataDir)
+	e.loadSystemMails(dataDir)
 	e.loadBaseData()
 	e.loadMasteryData(dataDir)
 	return e

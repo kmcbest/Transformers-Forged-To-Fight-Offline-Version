@@ -263,6 +263,7 @@ func (h *Stage1) HandleAccountData(w http.ResponseWriter, r *http.Request) {
 	result["ent"] = h.entitlementsJSON(lvl)
 	result["levelrewards_milestones"] = h.levelMilestonesJSON()
 	result["inventory"] = h.buildInventoryPayload()
+	result["message"] = h.GD.MessagesPayload(h.Store, nowS)
 	h.patchAccountMissionsConfig(result)
 
 	aid := h.currentAllianceID()
@@ -723,6 +724,16 @@ func (h *Stage1) HandleGroupRefresh(w http.ResponseWriter, r *http.Request) {
 				"refresh": now + 3600,
 				"cache":   false,
 				"ave":     map[string]any{"activeQuests": map[string]any{}},
+			})
+		case "message":
+			msg := h.GD.MessagesPayload(h.Store, now)
+			updates = append(updates, map[string]any{
+				"name":    "message",
+				"err":     "",
+				"check":   "msg-" + strconv.FormatInt(now, 10),
+				"refresh": now + 3600,
+				"cache":   false,
+				"message": msg,
 			})
 		default:
 			check := "offline-1"

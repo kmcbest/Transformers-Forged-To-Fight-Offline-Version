@@ -255,4 +255,32 @@ func TestDailyMissionsQuestListDetailAndGate(t *testing.T) {
 			t.Fatalf("expected concise friendlyName '简单', got %q", fn)
 		}
 	}
+
+	// 9. Verify Rust Sea Hard & Expert exploration grant 1x spark_alpha_t1 on every day of the week (Mon-Sun).
+	monday := time.Date(2026, 12, 28, 12, 0, 0, 0, gamedata.DailyLocation())
+	for d := 0; d < 7; d++ {
+		day := monday.AddDate(0, 0, d)
+		ds := gamedata.DailyScheduleFor(day.Weekday())
+		tag := ds.Class1 + "_" + ds.Class2
+		if ds.IsAllClasses {
+			tag = "all"
+		}
+		for _, diff := range []struct {
+			key  string
+			want int
+		}{
+			{"easy", 0},
+			{"hard", 1},
+			{"expert", 1},
+		} {
+			qid := "daily_rust_" + tag + "_" + diff.key
+			spec, ok := h.GD.DailyRewardSpecFor(h.Store, qid, day)
+			if !ok {
+				t.Fatalf("day %v missing reward spec for %s", day.Weekday(), qid)
+			}
+			if got := spec.ExplEvos["spark_alpha_t1"]; got != diff.want {
+				t.Fatalf("day %v %s explEvos[spark_alpha_t1]=%d, want %d (all=%v)", day.Weekday(), qid, got, diff.want, spec.ExplEvos)
+			}
+		}
+	}
 }
