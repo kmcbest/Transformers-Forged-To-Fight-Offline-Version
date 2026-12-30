@@ -127,10 +127,10 @@ func PvEEnergyAccountObj(es EnergyStatus) map[string]any {
 	}
 }
 
-// PvEEnergyResourceUpdate builds the async ResourcesManager update object for energy_pve.
+// PvEEnergyResourceUpdate builds the async ResourcesManager update object for pve-energy.
 func PvEEnergyResourceUpdate(es EnergyStatus) map[string]any {
 	return map[string]any{
-		"resource":           "energy_pve",
+		"resource":           "pve-energy",
 		"balance":            es.Balance,
 		"max":                es.Max,
 		"ts":                 es.Now,

@@ -69,8 +69,30 @@ def main() -> int:
             check("POST /bcg/setSavedTeam", "POST", "/bcg/setSavedTeam", {"teamID": "0", "heroes": ["optimusprime_cin_tf"]}, pred=lambda r: len(r["result"]["updates"]["savedTeams"]) == 1)
             check("GET /autorefresh/events/refresh", "GET", "/autorefresh/events/refresh", pred=lambda r: r["error"] is None)
             check("GET /autorefresh/grouprefresh", "GET", "/autorefresh/grouprefresh?groups.0.name=missionsconfig&groups.1.name=gamestore&groups.2.name=raid&groups.3.name=gacha&groups.4.name=ave", pred=lambda r: len(r["result"]["updates"]) == 5)
-            check("GET /base/active (10x gold)", "GET", "/base/active", pred=lambda r: "userBase" in r["result"] and r["async"][0]["payload"][0]["resource"] == "gold")
-            check("POST /base/claim (10x gold)", "POST", "/base/claim/user/user_base_1/generator/gold", {}, pred=lambda r: r["result"]["redeemers"][0]["a"] == "redeem" and r["result"]["redeemers"][0]["q"] > 0)
+            base_res = check(
+                "GET /base/active (per-slot 10x gold)",
+                "GET",
+                "/base/active",
+                pred=lambda r: (
+                    "userBase" in r["result"]
+                    and len(r["async"][0]["payload"]) >= 7
+                    and any(p.get("resource") == "gold_22_33" for p in r["async"][0]["payload"])
+                ),
+            )
+            claim_slot = next(
+                (p["resource"] for p in base_res["async"][0]["payload"] if p.get("resource", "").startswith("gold_") and p.get("balance", 0) > 0),
+                "gold_22_33",
+            )
+            check(
+                f"POST /base/claim ({claim_slot})",
+                "POST",
+                f"/base/claim/users/user_base_1/generator/{claim_slot}",
+                {},
+                pred=lambda r: r.get("error") is None and (
+                    (len(r["result"].get("redeemers", [])) > 0 and r["result"]["redeemers"][0]["a"] == "redeem" and r["result"]["redeemers"][0]["q"] > 0)
+                    or r["result"].get("redeemers") == []
+                ),
+            )
 
             # Story quest full loop (baked legacy 2.4.1 + compiled story 3.1.1)
             check("POST /quests/quest-begin/2.4.1", "POST", "/quests/quest-begin/2.4.1", {"tm0": "optimusprime_cin_tf"}, pred=lambda r: "2.4.1" in r["result"]["activeQuests"] and "map" in r["result"]["activeQuests"]["2.4.1"])

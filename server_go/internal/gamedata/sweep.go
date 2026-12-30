@@ -251,7 +251,7 @@ func (e *Engine) ExecuteSweep(st *store.Store, qid, setID string, team []string,
 		cs     *CompiledStory
 		dc     *dailyCache
 		ds     store.DailyState
-		pState store.State
+		pState store.ServerState
 	)
 	if isDaily {
 		dc = e.EnsureDailyQuests(st, now)
@@ -311,10 +311,15 @@ func (e *Engine) ExecuteSweep(st *store.Store, qid, setID string, team []string,
 	// Persist exploration and calculate rewards.
 	xpGain := 0
 	goldGain := 0
-	chipsGain := 0
+	compChipsGain := 0
+	mastChipsGain := 0
+	compEvoGain := map[string]int{}
+	mastEvoGain := map[string]int{}
 	evoGain := map[string]int{}
 	fragGain := map[string]int{}
 	rewards := make([]map[string]any, 0, 8)
+	replayResults := make([]map[string]any, 0, 8)
+	masteryResults := make([]map[string]any, 0, 8)
 
 	if isDaily {
 		if ds.Explored == nil {
@@ -324,15 +329,17 @@ func (e *Engine) ExecuteSweep(st *store.Store, qid, setID string, team []string,
 		ds.Completed[qid] = true
 		spec := dc.Rewards[qid]
 		goldGain += spec.CompGold
-		chipsGain += spec.CompChips
+		compChipsGain += spec.CompChips
 		xpGain += branch.EnemyCount * 60
 		for k, q := range spec.CompEvos {
+			compEvoGain[k] += q
 			evoGain[k] += q
 		}
 		if newlyMastered {
 			ds.Mastered[qid] = true
-			chipsGain += spec.ExplChips
+			mastChipsGain += spec.ExplChips
 			for k, q := range spec.ExplEvos {
+				mastEvoGain[k] += q
 				evoGain[k] += q
 			}
 			for k, q := range spec.ExplFrags {
@@ -359,6 +366,7 @@ func (e *Engine) ExecuteSweep(st *store.Store, qid, setID string, team []string,
 				pState.MasteredQuests = append(pState.MasteredQuests, qid)
 			}
 			for k, q := range rw.MasterySparks {
+				mastEvoGain[k] += q
 				evoGain[k] += q
 			}
 		}
@@ -371,13 +379,18 @@ func (e *Engine) ExecuteSweep(st *store.Store, qid, setID string, team []string,
 	if xpGain > 0 {
 		_, newXP := st.AddPlayerXP(e.IsMuseum, xpGain)
 		resPayload = append(resPayload, map[string]any{"resource": "xp", "balance": newXP, "max": 999999999})
-		rewards = append(rewards, map[string]any{"t": "res", "n": "xp", "q": xpGain})
+		item := map[string]any{"t": "res", "n": "xp", "q": xpGain}
+		rewards = append(rewards, item)
+		replayResults = append(replayResults, item)
 	}
 	if goldGain > 0 {
 		newSC := st.AddPlayerGold(e.IsMuseum, goldGain)
 		resPayload = append(resPayload, map[string]any{"resource": "sc", "balance": newSC, "max": 999999999})
-		rewards = append(rewards, map[string]any{"t": "res", "n": "sc", "q": goldGain})
+		item := map[string]any{"t": "res", "n": "sc", "q": goldGain}
+		rewards = append(rewards, item)
+		replayResults = append(replayResults, item)
 	}
+	chipsGain := compChipsGain + mastChipsGain
 	if chipsGain > 0 {
 		newChips := st.AddPvPCur(e.IsMuseum, chipsGain)
 		resPayload = append(resPayload,
@@ -385,6 +398,12 @@ func (e *Engine) ExecuteSweep(st *store.Store, qid, setID string, team []string,
 			map[string]any{"resource": "pvp-cur", "balance": newChips, "max": 999999999},
 		)
 		rewards = append(rewards, map[string]any{"t": "res", "n": "generic_bot_chip", "q": chipsGain})
+		if compChipsGain > 0 {
+			replayResults = append(replayResults, map[string]any{"t": "res", "n": "generic_bot_chip", "q": compChipsGain})
+		}
+		if mastChipsGain > 0 {
+			masteryResults = append(masteryResults, map[string]any{"t": "res", "n": "generic_bot_chip", "q": mastChipsGain})
+		}
 	}
 	async = append(async, map[string]any{
 		"component": "ResourcesManager",
@@ -403,6 +422,16 @@ func (e *Engine) ExecuteSweep(st *store.Store, qid, setID string, team []string,
 			evos[id] += q
 			evoUpdates[id] = evos[id]
 			rewards = append(rewards, map[string]any{"t": "hevl", "n": id, "q": q})
+		}
+		for id, q := range compEvoGain {
+			if q > 0 {
+				replayResults = append(replayResults, map[string]any{"t": "hevl", "n": id, "q": q})
+			}
+		}
+		for id, q := range mastEvoGain {
+			if q > 0 {
+				masteryResults = append(masteryResults, map[string]any{"t": "hevl", "n": id, "q": q})
+			}
 		}
 		_ = st.SaveEvoCounts(e.EvoItemIDs, evos, wins)
 		async = append(async, map[string]any{
@@ -425,7 +454,9 @@ func (e *Engine) ExecuteSweep(st *store.Store, qid, setID string, team []string,
 			}
 			next := e.AddFragmentCount(st, tok, q)
 			fragChanges = append(fragChanges, map[string]any{"token": tok, "count": next})
-			rewards = append(rewards, map[string]any{"t": "gf", "n": tok, "q": q})
+			item := map[string]any{"t": "gf", "n": tok, "q": q}
+			rewards = append(rewards, item)
+			masteryResults = append(masteryResults, item)
 		}
 		async = append(async, gachaAsync("fragment", fragChanges))
 	}
@@ -450,6 +481,8 @@ func (e *Engine) ExecuteSweep(st *store.Store, qid, setID string, team []string,
 			"walkableCount":  wc,
 			"newlyMastered":  newlyMastered,
 			"rewards":        rewards,
+			"replayResults":  replayResults,
+			"masteryResults": masteryResults,
 			"sweep":          e.BuildSweepInfo(st, qid, setID, now),
 		},
 		"async": async,

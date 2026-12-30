@@ -188,10 +188,11 @@ func TestBaseGoldContinuesPastCycleCapsAtOneWeek(t *testing.T) {
 	}
 
 	// 2. After 30 days offline: strictly capped at 1 week (189000), never overflows to 30 days.
-	if err := h.GD.SaveBasePlacements(h.Store, pl, now-30*24*3600, false); err != nil {
+	h30, _ := newMasteryTestStage(t, "progression")
+	if err := h30.GD.SaveBasePlacements(h30.Store, pl, now-30*24*3600, false); err != nil {
 		t.Fatalf("SaveBasePlacements (30 days): %v", err)
 	}
-	s30 := h.GD.ComputeBaseGoldSlots(h.Store, pl, now)["gold_22_33"]
+	s30 := h30.GD.ComputeBaseGoldSlots(h30.Store, pl, now)["gold_22_33"]
 	if s30.Balance != weekCap || s30.Max != weekCap {
 		t.Fatalf("expected 30-day offline gold strictly capped at %d/%d, got %d/%d", weekCap, weekCap, s30.Balance, s30.Max)
 	}

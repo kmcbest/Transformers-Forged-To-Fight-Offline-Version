@@ -3134,6 +3134,15 @@ def apply(assets: Path):
                "\tprivate void InitQuestNameLabel()\n\t{\n\t\t_timerContainer.SafeSetActive(enabled: false);",
                "\tprivate void InitQuestNameLabel()\n\t{\n\t\t_timerContainer.SafeSetActive(enabled: false);\n\t\tif (_beginQuestButton.Instance != null)\n\t\t{\n\t\t\tTftfSweepButton.Attach(this, _beginQuestButton.Instance, _model);\n\t\t}",
                "P_SWEEP_BUTTON attach sweep button above Begin Quest on TeamSelectPresentation")
+    # P_QUEST_RESULTS_SWEEP_NULLSAFE: Allow opening native QuestResultsScreen from sweep when no Gameboard ActiveQuest exists.
+    replace_in(main, "QuestResultsScreenModel.cs",
+               "\tpublic List<RedeemerItem> GetWithHeldChestRewards()\n\t{\n\t\tActiveQuest activeQuest = GameboardManager.Instance.GetActiveQuest();\n\t\treturn activeQuest.withheldChests;\n\t}\n\n\tpublic List<WithHeldItem> GetWithheldChests()\n\t{\n\t\tActiveQuest activeQuest = GameboardManager.Instance.GetActiveQuest();\n\t\tList<WithHeldItem> list = new List<WithHeldItem>();\n\t\tforeach (Action action in activeQuest.actions)",
+               "\tpublic List<RedeemerItem> GetWithHeldChestRewards()\n\t{\n\t\tActiveQuest activeQuest = (GameboardManager.Instance != null) ? GameboardManager.Instance.GetActiveQuest() : null;\n\t\treturn (activeQuest != null && activeQuest.withheldChests != null) ? activeQuest.withheldChests : new List<RedeemerItem>();\n\t}\n\n\tpublic List<WithHeldItem> GetWithheldChests()\n\t{\n\t\tActiveQuest activeQuest = (GameboardManager.Instance != null) ? GameboardManager.Instance.GetActiveQuest() : null;\n\t\tList<WithHeldItem> list = new List<WithHeldItem>();\n\t\tif (activeQuest == null || activeQuest.actions == null) return list;\n\t\tforeach (Action action in activeQuest.actions)",
+               "P_QUEST_RESULTS_SWEEP_NULLSAFE1 null-guard GetActiveQuest in QuestResultsScreenModel chest getters")
+    replace_in(main, "QuestResultsScreenModel.cs",
+               "\tpublic Action GetResultByType(Action.Type type)\n\t{\n\t\tif (GameboardManager.Instance == null || GameboardManager.Instance.GetActiveQuest() == null)\n\t\t{\n\t\t\treturn null;\n\t\t}\n\t\tfor (int i = 0; i < _questActions.Count; i++)",
+               "\tpublic Action GetResultByType(Action.Type type)\n\t{\n\t\tif (_questActions == null)\n\t\t{\n\t\t\treturn null;\n\t\t}\n\t\tfor (int i = 0; i < _questActions.Count; i++)",
+               "P_QUEST_RESULTS_SWEEP_NULLSAFE2 allow GetResultByType without ActiveQuest for sweep results")
     if os.environ.get("TFTF_VR") == "1":
         vr(fp, main)
     log_driven(assets.parent)

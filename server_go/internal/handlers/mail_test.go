@@ -19,9 +19,19 @@ func TestSystemMailFlowContract(t *testing.T) {
 		t.Fatalf("unmarshal /account/data: %v", err)
 	}
 	res, _ := acc["result"].(map[string]any)
-	msg, _ := res["message"].(map[string]any)
-	if msg == nil {
+	msgEnv, _ := res["message"].(map[string]any)
+	if msgEnv == nil {
 		t.Fatalf("missing message section in /account/data")
+	}
+	if chk, _ := msgEnv["check"].(string); chk == "" {
+		t.Fatalf("message envelope missing AutoRefreshAPI 'check' key: %+v", msgEnv)
+	}
+	if refVal, ok := msgEnv["refresh"].(float64); !ok || refVal <= 0 {
+		t.Fatalf("message envelope missing AutoRefreshAPI 'refresh' key: %+v", msgEnv)
+	}
+	msg, _ := msgEnv["message"].(map[string]any)
+	if msg == nil {
+		t.Fatalf("missing inner message payload in /account/data message envelope: %+v", msgEnv)
 	}
 	msgs, _ := msg["messages"].([]any)
 	if len(msgs) == 0 {
@@ -58,6 +68,17 @@ func TestSystemMailFlowContract(t *testing.T) {
 	claimDoc := doJSONReq(t, h.HandleMessageClaim, http.MethodPost, "/messages/claim/nq_launch_2026_12_30", map[string]any{})
 	if claimDoc["error"] != nil {
 		t.Fatalf("claim error: %v", claimDoc["error"])
+	}
+	foundGachaToken := false
+	if asyncList, ok := claimDoc["async"].([]any); ok {
+		for _, raw := range asyncList {
+			if m, ok := raw.(map[string]any); ok && m["component"] == "GachaManager" && m["message"] == "token" {
+				foundGachaToken = true
+			}
+		}
+	}
+	if !foundGachaToken {
+		t.Fatalf("expected GachaManager 'token' async push on crystal mail claim, got %v", claimDoc["async"])
 	}
 	if afterTok := h.GD.TokenCount(h.Store, "crystal_3star_bot"); afterTok != beforeTok+1 {
 		t.Fatalf("expected crystal_3star_bot tokens %d -> %d, got %d", beforeTok, beforeTok+1, afterTok)

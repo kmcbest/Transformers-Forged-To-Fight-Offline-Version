@@ -313,10 +313,10 @@ func (e *Engine) ClaimMessageGift(st *store.Store, mid string, nowS int64) ([]ma
 		})
 	}
 	if len(gachaChanges) > 0 {
-		async = append(async, gachaAsync("update", gachaChanges))
+		async = append(async, gachaAsync("token", gachaChanges))
 	}
 	if len(fragChanges) > 0 {
-		async = append(async, gachaAsync("update", fragChanges))
+		async = append(async, gachaAsync("fragment", fragChanges))
 	}
 	if invUpdated {
 		async = append(async, map[string]any{

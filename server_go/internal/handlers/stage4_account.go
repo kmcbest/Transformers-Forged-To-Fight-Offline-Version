@@ -241,6 +241,7 @@ func (h *Stage1) HandleAccountData(w http.ResponseWriter, r *http.Request) {
 	energyObj := gamedata.PvEEnergyAccountObj(energyStatus)
 	info["xpB1"] = xpB1Obj
 	info["lvlB1"] = lvlB1Obj
+	info["pve-energy"] = energyObj
 	info["energy_pve"] = energyObj
 	res["user_info"] = info
 	res["xp"] = xpObj
@@ -252,9 +253,11 @@ func (h *Stage1) HandleAccountData(w http.ResponseWriter, r *http.Request) {
 	res["gold"] = baseGoldObj
 	res["xpB1"] = xpB1Obj
 	res["lvlB1"] = lvlB1Obj
+	res["pve-energy"] = energyObj
 	res["energy_pve"] = energyObj
 
 	result["res"] = res
+	result["pve-energy"] = energyObj
 	result["st_status"] = "Enabled"
 	result["buffs_config"] = h.GD.BuffsConfigPayload()
 	result["buffs_set"] = h.GD.BuffsSetPayload()
@@ -263,7 +266,14 @@ func (h *Stage1) HandleAccountData(w http.ResponseWriter, r *http.Request) {
 	result["ent"] = h.entitlementsJSON(lvl)
 	result["levelrewards_milestones"] = h.levelMilestonesJSON()
 	result["inventory"] = h.buildInventoryPayload()
-	result["message"] = h.GD.MessagesPayload(h.Store, nowS)
+	result["message"] = map[string]any{
+		"name":    "message",
+		"err":     "",
+		"check":   "msg-" + strconv.FormatInt(nowS, 10),
+		"refresh": nowS + 3600,
+		"cache":   false,
+		"message": h.GD.MessagesPayload(h.Store, nowS),
+	}
 	h.patchAccountMissionsConfig(result)
 
 	aid := h.currentAllianceID()

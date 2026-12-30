@@ -263,7 +263,7 @@ func TestDailyMissionsQuestListDetailAndGate(t *testing.T) {
 		ds := gamedata.DailyScheduleFor(day.Weekday())
 		tag := ds.Class1 + "_" + ds.Class2
 		if ds.IsAllClasses {
-			tag = "all"
+			tag = "braw_warr_scou_tech_demo_tact"
 		}
 		for _, diff := range []struct {
 			key  string
