@@ -13,6 +13,17 @@ namespace Tftf.Skills.Bots
         private readonly int[] _bleedsTaken = new int[2];
         private readonly int[] _prevBleedCnt = new int[2];
 
+        private static bool IsBleedDebuff(string modId)
+        {
+            if (string.IsNullOrEmpty(modId)) return false;
+            if (modId.IndexOf("anti", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                modId.IndexOf("immune", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                modId.IndexOf("heal", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                modId.IndexOf("resist", StringComparison.OrdinalIgnoreCase) >= 0)
+                return false;
+            return modId.IndexOf("bleed", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
         private static bool IsDamagingDebuff(string modId)
         {
             if (string.IsNullOrEmpty(modId)) return false;
@@ -46,7 +57,7 @@ namespace Tftf.Skills.Bots
             if (!Matches(env.GetBotId(targetPlayerIndex))) return;
             if (!IsDamagingDebuff(modId)) return;
 
-            if (modId.IndexOf("bleed", StringComparison.OrdinalIgnoreCase) >= 0)
+            if (IsBleedDebuff(modId))
             {
                 _bleedsTaken[targetPlayerIndex]++;
                 _prevBleedCnt[targetPlayerIndex] = env.CountBuffs(targetPlayerIndex, "bleed");
@@ -98,7 +109,9 @@ namespace Tftf.Skills.Bots
                     {
                         float healAmt = env.GetMaxHp(p) * 0.05f;
                         env.Heal(p, healAmt);
-                        env.ApplyBuff(p, "optimusprimal_sig_heal", 1.5f);
+                        // Avoid applying a visual buff during hit-react frames so it cannot interrupt hitstun.
+                        if (!env.IsHitReacting(p))
+                            env.ApplyBuff(p, "optimusprimal_sig_heal", 1.5f);
                         env.Log("PRIMAL_SIG_HEAL: P" + p + " +" + healAmt.ToString("0.0"));
                     }
                 }

@@ -179,6 +179,8 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
         String atlasPrefix = PAYLOAD_PREFIX + "tftf/base/assets/ui/bundles/uitextures/fte/atlases/";
         String fightLandingPrefix = PAYLOAD_PREFIX + "odr/fightlanding/";
         String redeemersPrefix = PAYLOAD_PREFIX + "odr/redeemers/";
+        String sharedAnimEntry = PAYLOAD_PREFIX + "tftf/museum_overlay/character_anim_procedural.assetbundle";
+        String sharedMovesEntry = PAYLOAD_PREFIX + "tftf/museum_overlay/moves.assetbundle";
         try (ZipFile zip = new ZipFile(getApplicationInfo().sourceDir))
         {
             Enumeration<? extends ZipEntry> entries = zip.entries();
@@ -192,7 +194,8 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
                 boolean isAtlas = name.startsWith(atlasPrefix) && name.endsWith(".png");
                 boolean isPoster = name.startsWith(fightLandingPrefix) && (name.endsWith(".jpg") || name.endsWith(".png"));
                 boolean isRedeemer = name.startsWith(redeemersPrefix) && name.endsWith(".png");
-                if (!isAtlas && !isPoster && !isRedeemer) continue;
+                boolean isSharedAnim = name.equals(sharedAnimEntry) || name.equals(sharedMovesEntry);
+                if (!isAtlas && !isPoster && !isRedeemer && !isSharedAnim) continue;
                 String rel = name.substring(PAYLOAD_PREFIX.length());
                 File outFile = new File(base, rel);
                 File p = outFile.getParentFile();

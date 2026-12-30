@@ -42,7 +42,7 @@ func (h *Stage1) HandleGachaPick(w http.ResponseWriter, r *http.Request) {
 func (h *Stage1) HandleGameStoreRefresh(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	res := map[string]any{
-		"check":     "offline-1",
+		"check":     "offline-gs-v3",
 		"refresh":   0,
 		"cache":     false,
 		"gamestore": h.GD.GameStoreData(),
@@ -80,7 +80,14 @@ func (h *Stage1) handleUseConsumable(w http.ResponseWriter, r *http.Request, que
 	if items, ok := req["items"].([]any); ok {
 		for i, raw := range items {
 			if m, ok := raw.(map[string]any); ok {
-				itemNames = append(itemNames, jsonString(m, "item_name", ""))
+				name := jsonString(m, "item_name", "")
+				cnt := jsonInt(m, "quantity", 1)
+				if cnt < 1 {
+					cnt = 1
+				}
+				for q := 0; q < cnt; q++ {
+					itemNames = append(itemNames, name)
+				}
 				if i == 0 {
 					if ctx, ok := m["context"].(map[string]any); ok {
 						bid = jsonString(ctx, "bid", "")

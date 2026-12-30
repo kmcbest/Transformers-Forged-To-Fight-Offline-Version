@@ -186,6 +186,12 @@ func TestBaseGoldContinuesPastCycleCapsAtOneWeek(t *testing.T) {
 	if s2.Balance != 2*cycleGold {
 		t.Fatalf("expected 2-cycle Balance=%d at original rate, got %d", 2*cycleGold, s2.Balance)
 	}
+	// Wire update reports single-cycle max so BossCard lights up the gold bubble after 1 cycle
+	// (instead of staying dark for 7 days), while server pays the full accrued 2-cycle Balance on claim.
+	wire2 := gamedata.BaseGoldSlotResourceUpdate("gold_22_33", s2)
+	if wire2["max"] != cycleGold || wire2["balance"] != cycleGold || wire2["nextGrowthAmount"] != cycleGold {
+		t.Fatalf("expected wire update to light up at single-cycle threshold %d, got %+v", cycleGold, wire2)
+	}
 
 	// 2. After 30 days offline: strictly capped at 1 week (189000), never overflows to 30 days.
 	h30, _ := newMasteryTestStage(t, "progression")

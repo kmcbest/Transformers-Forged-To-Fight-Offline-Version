@@ -692,6 +692,24 @@ def build_apk(new_dex: Path):
         if extra_arenas:
             print(f"Embedded {extra_arenas} extra 9.2.0 arena bundles (chicago/hongkong) into museum_overlay/")
 
+        # 5b2. Read-only embed Netflix superset character_anim_procedural.assetbundle (519 clips, strict
+        # superset of 9.2.0's 500 clips with identical CAB) so Chromia M1 and Dead End idle/victory never sink.
+        nf_anim_path = Path(os.environ.get(
+            "TFTF_NETFLIX_ANIM_BUNDLE",
+            r"E:\Agent\TFTF\assets_netflix\character_anim_procedural.assetbundle",
+        ))
+        if "character_anim_procedural.assetbundle" not in embedded_overlay_names and nf_anim_path.is_file():
+            zout.write(
+                nf_anim_path,
+                "assets/tftf_payload/tftf/museum_overlay/character_anim_procedural.assetbundle",
+                compress_type=zipfile.ZIP_STORED,
+            )
+            embedded_overlay_names.add("character_anim_procedural.assetbundle")
+            count += 1
+            print(f"Embedded Netflix superset character_anim_procedural.assetbundle ({nf_anim_path.stat().st_size / 1048576:.2f} MB) into museum_overlay/")
+        elif not nf_anim_path.is_file():
+            print(f"WARN: Netflix character_anim_procedural.assetbundle not found at {nf_anim_path}")
+
         # 5c. Embed custom redeemer icons (e.g. generic awaken/signature program icons) into odr/redeemers/
         redeemer_src = REPO / "mono310" / "launcher" / "shell" / "resources" / "redeemers"
         if redeemer_src.is_dir():

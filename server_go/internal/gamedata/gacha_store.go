@@ -1059,12 +1059,12 @@ func (e *Engine) GameStoreData() map[string]any {
 		{"n": "repair_kit", "t": "修复套件", "d": "为一名机器人恢复 30% 生命值。", "i": "redeemers/icon_Repair_T2", "r": []map[string]any{{"t": "hth", "q": 30}}, "use_pve": true},
 		{"n": "team_repair_kit", "t": "小队修复套件", "d": "为全队机器人恢复 20% 生命值。", "i": "redeemers/icon_RepairGroup_T2", "r": []map[string]any{{"t": "hth", "q": 20}}, "use_pve": true},
 		{"n": "revive_kit", "t": "复活套件", "d": "以 50% 生命值复活一名被击倒的机器人。", "i": "redeemers/icon_Revive_T2", "r": []map[string]any{{"t": "rvv", "q": 50}}, "use_pve": true},
-		{"n": "generic_awaken_2s", "t": "2星通用觉醒程序", "d": "使一名未觉醒的 2 星机器人觉醒并开启 1 级招牌能力。", "i": "redeemers/icon_awaken_generic", "r": []map[string]any{{"t": "awk", "q": 1}}},
-		{"n": "generic_awaken_3s", "t": "3星通用觉醒程序", "d": "使一名未觉醒的 3 星机器人觉醒并开启 1 级招牌能力。", "i": "redeemers/icon_awaken_generic", "r": []map[string]any{{"t": "awk", "q": 1}}},
-		{"n": "generic_awaken_4s", "t": "4星通用觉醒程序", "d": "使一名未觉醒的 4 星机器人觉醒并开启 1 级招牌能力。", "i": "redeemers/icon_awaken_generic", "r": []map[string]any{{"t": "awk", "q": 1}}},
-		{"n": "generic_sig_2s", "t": "2星通用招牌升级程序", "d": "使一名已觉醒的 2 星机器人招牌等级 +1。", "i": "redeemers/icon_signature_generic", "r": []map[string]any{{"t": "sig", "q": 1}}},
-		{"n": "generic_sig_3s", "t": "3星通用招牌升级程序", "d": "使一名已觉醒的 3 星机器人招牌等级 +1。", "i": "redeemers/icon_signature_generic", "r": []map[string]any{{"t": "sig", "q": 1}}},
-		{"n": "generic_sig_4s", "t": "4星通用招牌升级程序", "d": "使一名已觉醒的 4 星机器人招牌等级 +1。", "i": "redeemers/icon_signature_generic", "r": []map[string]any{{"t": "sig", "q": 1}}},
+		{"n": "generic_awaken_2s", "t": "2星通用觉醒程序", "d": "使一名未觉醒的 2 星机器人觉醒并开启 1 级招牌能力。", "i": "redeemers/icon_awaken_generic", "use_inv_scr": true, "use_on_hero": true, "use_single": true, "sig_state": "d", "h_tags": "2", "r": []map[string]any{{"t": "awk", "q": 1}}},
+		{"n": "generic_awaken_3s", "t": "3星通用觉醒程序", "d": "使一名未觉醒的 3 星机器人觉醒并开启 1 级招牌能力。", "i": "redeemers/icon_awaken_generic", "use_inv_scr": true, "use_on_hero": true, "use_single": true, "sig_state": "d", "h_tags": "3", "r": []map[string]any{{"t": "awk", "q": 1}}},
+		{"n": "generic_awaken_4s", "t": "4星通用觉醒程序", "d": "使一名未觉醒的 4 星机器人觉醒并开启 1 级招牌能力。", "i": "redeemers/icon_awaken_generic", "use_inv_scr": true, "use_on_hero": true, "use_single": true, "sig_state": "d", "h_tags": "4", "r": []map[string]any{{"t": "awk", "q": 1}}},
+		{"n": "generic_sig_2s", "t": "2星通用招牌升级程序", "d": "使一名已觉醒的 2 星机器人招牌等级 +1。", "i": "redeemers/icon_signature_generic", "use_inv_scr": true, "use_on_hero": true, "sig_state": "a", "h_tags": "2", "r": []map[string]any{{"t": "skl", "q": 1}}},
+		{"n": "generic_sig_3s", "t": "3星通用招牌升级程序", "d": "使一名已觉醒的 3 星机器人招牌等级 +1。", "i": "redeemers/icon_signature_generic", "use_inv_scr": true, "use_on_hero": true, "sig_state": "a", "h_tags": "3", "r": []map[string]any{{"t": "skl", "q": 1}}},
+		{"n": "generic_sig_4s", "t": "4星通用招牌升级程序", "d": "使一名已觉醒的 4 星机器人招牌等级 +1。", "i": "redeemers/icon_signature_generic", "use_inv_scr": true, "use_on_hero": true, "sig_state": "a", "h_tags": "4", "r": []map[string]any{{"t": "skl", "q": 1}}},
 		{"n": "generic_bot_chip", "t": "机器人货币", "d": "开启重复机器人水晶或完成故事任务获得，可在商店“机器人”分页兑换每日轮换的 3~4 星定向水晶。", "i": "redeemers/generic_bot_chip", "r": []map[string]any{{"t": "res", "n": "generic_bot_chip", "q": 1}}},
 		{"n": "xp_boost_t1", "t": "1阶经验值强化", "d": "60 分钟内战斗获得的指挥官经验 +40%。", "i": "redeemers/icon_xpb1", "r": []map[string]any{{"t": "buff", "n": "buff_xp_boost_t1", "q": 1}}, "use_pve": true},
 		{"n": "xp_boost_t2", "t": "2阶经验值强化", "d": "60 分钟内战斗获得的指挥官经验 +50%。", "i": "redeemers/icon_xpb2", "r": []map[string]any{{"t": "buff", "n": "buff_xp_boost_t2", "q": 1}}, "use_pve": true},
@@ -1354,7 +1354,7 @@ func (e *Engine) useHeroProgram(st *store.Store, item, bid string, qty int) map[
 		prog.SigLvl = 1
 		used = 1
 	} else {
-		eff = "sig"
+		eff = "skl"
 		if prog.SigLvl <= 0 || prog.SigLvl >= 100 {
 			return map[string]any{"error": "not_awakened_or_max", "result": nil}
 		}

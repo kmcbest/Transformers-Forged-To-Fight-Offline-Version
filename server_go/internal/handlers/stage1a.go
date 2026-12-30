@@ -91,7 +91,54 @@ func overlayStatModifiers(workDir string, raw []byte) []byte {
 
 	mCnt := mergeSection("statMods", modsRaw)
 	aCnt := mergeSection("statModAppears", apprsRaw)
-	if mCnt == 0 && aCnt == 0 {
+
+	// Ensure rarityProperties ("1".."5") has valid "id", "m", and "rarityMap" fields.
+	// Client CharacterDB.AsRarityString() maps bp.Rarity -> rarityProperties[k].ID
+	// (via MapValue = Dot.Integer({"m","rarityMap"}, data, 1)); if "m"/"rarityMap" are
+	// missing, all rarities default to MapValue=1 and 2★~5★ AsRarityString() returns "",
+	// causing Awakening/Signature programs (h_tags:"2"/"3"/"4") to match zero bots.
+	rarityFixed := false
+	rpMap := make(map[string]map[string]any, 5)
+	if cur, ok := res["rarityProperties"]; ok && len(cur) > 2 {
+		_ = json.Unmarshal(cur, &rpMap)
+	}
+	for star := 1; star <= 5; star++ {
+		id := strconv.Itoa(star)
+		entry, ok := rpMap[id]
+		if !ok || entry == nil {
+			entry = map[string]any{
+				"id":         id,
+				"n":          id + " Star",
+				"name":       id + " Star",
+				"sp3":        0.5,
+				"ms":         99,
+				"max_sig":    99,
+				"frame":      "frame_portrait_rarity_" + id,
+				"star_color": "white",
+			}
+			rpMap[id] = entry
+			rarityFixed = true
+		}
+		if _, hasID := entry["id"]; !hasID {
+			entry["id"] = id
+			rarityFixed = true
+		}
+		if mVal, ok := entry["m"].(float64); !ok || int(mVal) != star {
+			entry["m"] = star
+			rarityFixed = true
+		}
+		if rmVal, ok := entry["rarityMap"].(float64); !ok || int(rmVal) != star {
+			entry["rarityMap"] = star
+			rarityFixed = true
+		}
+	}
+	if rarityFixed {
+		if encoded, err := json.Marshal(rpMap); err == nil {
+			res["rarityProperties"] = encoded
+		}
+	}
+
+	if mCnt == 0 && aCnt == 0 && !rarityFixed {
 		return raw
 	}
 
@@ -104,7 +151,7 @@ func overlayStatModifiers(workDir string, raw []byte) []byte {
 	if err != nil {
 		return raw
 	}
-	log.Printf("[TFTF-GO] overlaid live stat_modifiers (%d) & stat_mod_appears (%d) into getLoginData", mCnt, aCnt)
+	log.Printf("[TFTF-GO] overlaid live stat_modifiers (%d), stat_mod_appears (%d), rarityProperties=%v into getLoginData", mCnt, aCnt, rarityFixed)
 	return out
 }
 

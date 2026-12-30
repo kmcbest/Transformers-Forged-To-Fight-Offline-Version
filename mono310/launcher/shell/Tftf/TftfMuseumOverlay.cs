@@ -22,7 +22,7 @@ public static class TftfMuseumOverlay
 
     static readonly HashSet<string> _sharedArenaBundles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        "chicago_merged", "hongkong_merged", "rust_merged"
+        "chicago_merged", "hongkong_merged", "rust_merged", "character_anim_procedural", "moves"
     };
 
     public static void Init(string tftfRoot, string edition)
@@ -248,7 +248,6 @@ public static class TftfMuseumOverlay
 
     public static string MovesBundlePath()
     {
-        if (!IsActive) return null;
         string path;
         return _files.TryGetValue("moves", out path) && File.Exists(path) ? path : null;
     }

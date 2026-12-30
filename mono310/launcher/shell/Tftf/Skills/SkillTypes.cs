@@ -122,6 +122,7 @@ namespace Tftf.Skills
         int GetBotClass(int playerIndex);
         string GetBotFaction(int playerIndex);
         int GetSigLevel(int playerIndex);
+        int GetTeamSize(int playerIndex);
         float GetHp(int playerIndex);
         float GetMaxHp(int playerIndex);
         float GetHpRatio(int playerIndex);

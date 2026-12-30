@@ -71,7 +71,8 @@ namespace Tftf.Skills.Bots
                 return false;
             string s = modId.ToLowerInvariant();
             if (s.Contains("debuff") || s.Contains("break") || s.Contains("pierce") ||
-                s.Contains("evade") || s.Contains("resist") || s.Contains("gp_"))
+                s.Contains("evade") || s.Contains("resist") || s.Contains("gp_") ||
+                s.Contains("unstoppable") || s.Contains("invuln"))
                 return false;
             bool isArmor = s.Contains("armor_up") || s.Contains("armor_buff") || s.Contains("block_armor") || s.Contains("_armor");
             bool isMelee = s.Contains("melee_buff") || s.Contains("melee_bonus") || s.Contains("close_melee") ||

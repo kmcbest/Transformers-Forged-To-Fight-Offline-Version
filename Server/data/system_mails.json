@@ -4,18 +4,21 @@
       "mid": "nq_launch_2026_12_30",
       "mtype": "mass_basic",
       "title": {
-        "en": "New Quintessa Dispatch",
+        "en": "New Quintessa Comms Link",
         "zh-CN": "新昆塔莎前线通讯"
       },
       "subject": {
-        "en": "Welcome back, Commander!",
-        "zh-CN": "新昆塔莎防线集结公告"
+        "en": "Subspace Comms Online — Welcome, Commander!",
+        "zh-CN": "亚空间通讯阵列上线——指挥官欢迎归队！"
       },
       "short_subject": {
-        "en": "Welcome back!",
-        "zh-CN": "新昆塔莎集结公告"
+        "en": "Comms Array Online!",
+        "zh-CN": "通讯阵列已上线！"
       },
-      "body": "指挥官：\n\n新昆塔莎的时空裂隙近期再次出现剧烈波动，未知势力的能量信号正在 Rust Sea 与旧城区周边汇聚。司令部已完成本阶段战斗底座与日常补给系统的整备——包括每日任务【锈海拾荒】困难与专家探索新增的 T1 阿尔法火种补给。\n\n为协助你扩充前线主力编队，随信附上一枚【3星机器人水晶】。请及时查收并部署你的战士！\n\n—— 新昆塔莎联合司令部",
+      "body": {
+        "zh-CN": "致所有奋战在新昆塔莎的指挥官：\n\n「全频段已校准，信号锁定！」在千斤顶与感知器的通力抢修下，跨越时空裂隙的亚空间邮件通讯阵列现已正式上线。今后，联合司令部的重要战报、版本整备通报与前线补给物资都将通过本频道直达你的基地终端。\n\n为庆祝通讯网重连，司令部特随信空投一枚【3星机器人水晶】，助你唤醒新的赛博坦战友。汽车人与霸天虎的命运正待你改写——变形，出发！",
+        "en": "To all Commanders fighting on New Quintessa:\n\n\"All frequencies calibrated, signal locked!\" Thanks to Wheeljack and Perceptor, our Subspace Mail & Comms Array across the dimensional rift is officially online. From now on, Command dispatches, update briefings, and supply drops will be delivered straight to your base terminal through this channel.\n\nTo celebrate the link going live, Command has attached a [3-Star Bot Crystal] to help rally a new Cybertronian warrior to your squad. Transform and roll out!"
+      },
       "timestamp": 1798618647,
       "expiry": -1,
       "forceShow": false,
@@ -23,6 +26,37 @@
         "box": "default",
         "items": [
           { "t": "gs", "n": "crystal_3star_bot", "q": 1 }
+        ]
+      }
+    },
+    {
+      "mid": "nq_patch_v094_2026_12_30",
+      "mtype": "mass_basic",
+      "title": {
+        "en": "New Quintessa Tactical Briefing",
+        "zh-CN": "新昆塔莎战备通报"
+      },
+      "subject": {
+        "en": "v0.9.4 Frontline Overhaul: Sweep Array & Bot Recalibration",
+        "zh-CN": "v0.9.4 前线整备完成：扫荡阵列上线与多机校准"
+      },
+      "short_subject": {
+        "en": "v0.9.4 Tactical Briefing",
+        "zh-CN": "v0.9.4 前线整备通报"
+      },
+      "body": {
+        "zh-CN": "致新昆塔莎的指挥官们：\n\n基地后勤与战术中枢已完成最新一轮整备升级，以下关键系统现已投入服役：\n\n• 战术扫荡与能源池上线：已通关且未满探索度的剧情与日常区域现可一键扫荡，直达原生战利品结算；基地防线产金满一周期即亮灯可领，并支持持续累计至 7 天封顶。\n• 日常补给与程序解禁：【锈海拾荒】困难与专家探索新增 T1 阿尔法火种；觉醒程序与招牌升级程序现已在仓库与战士界面双端全面启用；火种图鉴汉化与剧情推荐战力同步补全。\n• 光学与底盘校准：修复 24 小时水晶终端卡死、顶栏黄金刷新延迟、敌方能量射线偏移，以及克劳莉娅与封锁的动作陷地及武器供弹异常。\n• 火种技能整备：同步全员 91 名战士物理/能量伤害判定，并重点校准了野牛、黄豹、猩猩队长、巨蝎勇士、通天晓、电影大黄蜂、暗天陨、G1 擎天柱、闹翻天、录音机与震荡波的实战逻辑。\n\n随信附上司令部特批整备补给：【4星通用觉醒程序×1、高级机器人水晶×10、T1 阿尔法火种×1】。愿火种长明，战场见！",
+        "en": "To all Commanders on New Quintessa:\n\nBase Logistics and Tactical Command have completed our latest overhaul. Key upgrades now live:\n\n• Tactical Sweep & Energy Pool: Cleared Story & Daily missions under 100% exploration now support instant Sweep with native reward screens. Base defenders light up after one cycle and continue accruing Gold up to a 7-day cap.\n• Daily Supply & Programs Unlocked: Rust Sea Hard/Expert exploration now grants T1 Alpha Sparks. Awakening & Signature Programs are now fully usable from both Inventory and Bot menus, alongside localized Spark names and recommended Story PI.\n• Optics & Chassis Fixes: Resolved the 24h Crystal screen freeze, HUD Gold sync delay, mirrored enemy beam offsets, and Chromia / Dead End ground-sinking & missing blaster rounds.\n• Combat Recalibration: Synced physical/energy damage rules across all 91 bots and tuned Tantrum, Cheetor, Optimus Primal, Scorponok, Ultra Magnus, Movie Bumblebee, Nemesis Prime, G1 Optimus Prime, Skywarp, Blaster, and Shockwave.\n\nPlease accept Command's maintenance supply drop: [4-Star Generic Awakening Program x1, Premium Bot Crystal x10, T1 Alpha Spark x1]. Till all are one!"
+      },
+      "timestamp": 1798641900,
+      "expiry": -1,
+      "forceShow": false,
+      "gift": {
+        "box": "default",
+        "items": [
+          { "t": "inv", "n": "generic_awaken_4s", "q": 1 },
+          { "t": "gs", "n": "crystal_premium_bot", "q": 10 },
+          { "t": "hevl", "n": "spark_alpha_t1", "q": 1 }
         ]
       }
     }

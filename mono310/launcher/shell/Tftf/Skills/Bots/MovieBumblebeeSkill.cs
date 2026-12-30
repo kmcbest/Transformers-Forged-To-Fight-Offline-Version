@@ -19,6 +19,7 @@ namespace Tftf.Skills.Bots
         private readonly bool[] _evadeMeleeRes = new bool[2];
         private readonly bool[] _evadeRangedRes = new bool[2];
         private readonly long[] _sigDodgeCdMs = new long[2];
+        private readonly bool[] _applyingCalib = new bool[2];
 
         private static bool TargetHasArmor(int tp, ISkillBridge env)
         {
@@ -48,6 +49,7 @@ namespace Tftf.Skills.Bots
             {
                 _mode[p] = _targetMode[p];
                 _switchEndMs[p] = 0;
+                _applyingCalib[p] = true;
                 if (_mode[p] == 0)
                 {
                     env.ConsumeBuff(p, "bumblebee_cin_dotm_calib_melee_cd", 99);
@@ -58,6 +60,7 @@ namespace Tftf.Skills.Bots
                     env.ConsumeBuff(p, "bumblebee_cin_dotm_calib_ranged_cd", 99);
                     env.ApplyBuff(p, "bumblebee_cin_dotm_calib_ranged", -1.0f);
                 }
+                _applyingCalib[p] = false;
             }
         }
 
@@ -72,6 +75,7 @@ namespace Tftf.Skills.Bots
             _evadeMeleeRes[playerIndex] = false;
             _evadeRangedRes[playerIndex] = false;
             _sigDodgeCdMs[playerIndex] = 0;
+            _applyingCalib[playerIndex] = false;
         }
 
         public override void OnSimulationTick(long nowMs, ISkillBridge env)
@@ -213,6 +217,8 @@ namespace Tftf.Skills.Bots
                         env.ApplyBuff(tp, oppArmored ? "bumblebee_cin_dotm_sp2_shock_armored" : "bumblebee_cin_dotm_sp2_shock", 10.0f);
                     else
                         env.ApplyBuff(tp, oppArmored ? "bumblebee_cin_dotm_sp3_shock_armored" : "bumblebee_cin_dotm_sp3_shock", 10.0f);
+                    if (totalAtkBonus > 0f)
+                        env.ModifyActiveDots(tp, 1.0f + totalAtkBonus, 1.0f);
                 }
 
                 if (ctx.IsLastHit && (ctx.IsHeavy || sp > 0))
@@ -274,12 +280,17 @@ namespace Tftf.Skills.Bots
             if (targetPlayerIndex < 0 || targetPlayerIndex > 1 || string.IsNullOrEmpty(modId)) return;
             if (modId == "bumblebee_cin_dotm_calib_ranged")
             {
+                // Do not let external duplicate events prematurely end an active calibration switch timer.
+                if (!_applyingCalib[targetPlayerIndex] && _switchEndMs[targetPlayerIndex] > 0 && env.NowMs() < _switchEndMs[targetPlayerIndex])
+                    return;
                 _mode[targetPlayerIndex] = 1;
                 _targetMode[targetPlayerIndex] = 1;
                 _switchEndMs[targetPlayerIndex] = 0;
             }
             else if (modId == "bumblebee_cin_dotm_calib_melee")
             {
+                if (!_applyingCalib[targetPlayerIndex] && _switchEndMs[targetPlayerIndex] > 0 && env.NowMs() < _switchEndMs[targetPlayerIndex])
+                    return;
                 _mode[targetPlayerIndex] = 0;
                 _targetMode[targetPlayerIndex] = 0;
                 _switchEndMs[targetPlayerIndex] = 0;

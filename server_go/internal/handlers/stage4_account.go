@@ -677,7 +677,7 @@ func (h *Stage1) HandleGroupRefresh(w http.ResponseWriter, r *http.Request) {
 		updates = append(updates, map[string]any{
 			"name":      "gamestore",
 			"err":       "",
-			"check":     "offline-1",
+			"check":     "offline-gs-v3",
 			"locCheck":  "",
 			"refresh":   0,
 			"gamestore": h.GD.GameStoreData(),

@@ -11,6 +11,7 @@ namespace Tftf.Skills.Bots
         private readonly bool[,] _spBreakDone = new bool[2, 4];
         private readonly bool[,] _spBurnDone = new bool[2, 4];
         private readonly bool[] _lastIncomingEnergy = new bool[2];
+        private readonly long[] _lastRangedDispelMs = new long[2];
 
         private static readonly string[] AtkMeleeTokens = new string[]
         {
@@ -92,6 +93,7 @@ namespace Tftf.Skills.Bots
                 _spBurnDone[playerIndex, s] = false;
             }
             _lastIncomingEnergy[playerIndex] = false;
+            _lastRangedDispelMs[playerIndex] = 0;
         }
 
         public override void OnSpecialState(int playerIndex, int spLevel, bool entered, ISkillBridge env)
@@ -102,16 +104,6 @@ namespace Tftf.Skills.Bots
             {
                 _spBreakDone[playerIndex, spLevel] = false;
                 _spBurnDone[playerIndex, spLevel] = false;
-                if (spLevel == 1)
-                {
-                    env.ApplyBuff(playerIndex, "ultramagnus_sp1_armor_pierce", 2.5f);
-                    env.Log("ULTRAMAGNUS_SP1_PIERCE: P" + playerIndex + " 50% armor_penetration active");
-                }
-                else if (spLevel == 2)
-                {
-                    env.ApplyBuff(playerIndex, "ultramagnus_sp2_armor_pierce", 2.5f);
-                    env.Log("ULTRAMAGNUS_SP2_PIERCE: P" + playerIndex + " 75% armor_penetration active");
-                }
             }
         }
 
@@ -136,14 +128,19 @@ namespace Tftf.Skills.Bots
             int ap = ctx.AttackerIndex;
             int tp = ctx.TargetIndex;
 
-            // 2a. 普通远程命中 100% 驱散攻击/近战增益 (排除重击远程)
+            // 2a. 普通远程命中 100% 驱散攻击/近战增益 (排除重击远程，100ms 节流确保单次仅驱散 1 层)
             if (ctx.IsRanged && ctx.SpecialIndex == 0 && !ctx.IsHeavy)
             {
-                string disp;
-                if (DispelAtkOrMelee(tp, out disp, env))
+                long nowMs = env.NowMs();
+                if (_lastRangedDispelMs[ap] == 0 || nowMs - _lastRangedDispelMs[ap] >= 100)
                 {
-                    env.ApplyBuff(tp, "ultramagnus_ranged_nullify", 0.5f);
-                    env.Log(string.Format("ULTRAMAGNUS_RANGED_NULLIFY: P{0} dispelled '{1}' on P{2}", ap, disp, tp));
+                    string disp;
+                    if (DispelAtkOrMelee(tp, out disp, env))
+                    {
+                        _lastRangedDispelMs[ap] = nowMs;
+                        env.ApplyBuff(tp, "ultramagnus_ranged_nullify", 0.5f);
+                        env.Log(string.Format("ULTRAMAGNUS_RANGED_NULLIFY: P{0} dispelled '{1}' on P{2}", ap, disp, tp));
+                    }
                 }
             }
 
@@ -179,10 +176,20 @@ namespace Tftf.Skills.Bots
                 }
             }
 
-            // 2e. SP2: 75% 护甲穿透 + 第一击碎甲 + 最后一击(或远程导弹) 65% 燃烧
+            // 2e. SP2: 75% 隐式护甲穿透 + 第一击按物理抗性+5%/层 & 碎甲 + 第二击按能量抗性+5%/层 + 最后一击 65% 燃烧
             if (ctx.SpecialIndex == 2)
             {
                 if (ctx.ArmorPenetration < 0.75f) ctx.ArmorPenetration = 0.75f;
+                if (ctx.HitIndex == 0)
+                {
+                    int physStacks = Math.Min(10, env.CountBuffs(ap, "ultramagnus_phys_resist"));
+                    if (physStacks > 0) ctx.ModifiedDamage *= (1.0f + 0.05f * physStacks);
+                }
+                else
+                {
+                    int energyStacks = Math.Min(10, env.CountBuffs(ap, "ultramagnus_energy_resist"));
+                    if (energyStacks > 0) ctx.ModifiedDamage *= (1.0f + 0.05f * energyStacks);
+                }
                 if (!_spBreakDone[ap, 2] && ctx.HitIndex == 0 && !ctx.IsRanged)
                 {
                     _spBreakDone[ap, 2] = true;
@@ -199,9 +206,10 @@ namespace Tftf.Skills.Bots
                 }
             }
 
-            // 2f. SP3: 第一击碎甲 + 最后一击 65% 燃烧
+            // 2f. SP3: 100% 隐式护甲穿透 + 第一击碎甲 + 最后一击 65% 燃烧
             if (ctx.SpecialIndex == 3)
             {
+                if (ctx.ArmorPenetration < 1.00f) ctx.ArmorPenetration = 1.00f;
                 if (!_spBreakDone[ap, 3] && ctx.HitIndex == 0)
                 {
                     _spBreakDone[ap, 3] = true;

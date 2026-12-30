@@ -96,8 +96,43 @@ func TestSystemMailFlowContract(t *testing.T) {
 		t.Fatalf("deletemulti error: %v", delAfter["error"])
 	}
 	ref := h.GD.MessagesPayload(h.Store, 1798618700)
-	if len(ref["messages"].([]map[string]any)) != 0 {
-		t.Fatalf("expected deleted mail to disappear from MessagesPayload, got %v", ref["messages"])
+	for _, m := range ref["messages"].([]map[string]any) {
+		if m["mid"] == "nq_launch_2026_12_30" {
+			t.Fatalf("expected deleted mail nq_launch_2026_12_30 to disappear from MessagesPayload, got %v", ref["messages"])
+		}
+	}
+
+	// 6. Claim v0.9.4 update mail -> grants 1x generic_awaken_4s, 10x crystal_premium_bot, 1x spark_alpha_t1 with live async updates.
+	beforeAwk := h.Store.InventoryCount("generic_awaken_4s")
+	beforePrem := h.GD.TokenCount(h.Store, "crystal_premium_bot")
+	beforeEvos, _ := h.GD.CurrentEvoCounts(h.Store)
+	beforeT1A := beforeEvos["spark_alpha_t1"]
+	patchClaim := doJSONReq(t, h.HandleMessageClaim, http.MethodPost, "/messages/claim/nq_patch_v094_2026_12_30", map[string]any{})
+	if patchClaim["error"] != nil {
+		t.Fatalf("v0.9.4 claim error: %v", patchClaim["error"])
+	}
+	if h.Store.InventoryCount("generic_awaken_4s") != beforeAwk+1 {
+		t.Fatalf("expected generic_awaken_4s %d -> %d", beforeAwk, beforeAwk+1)
+	}
+	if h.GD.TokenCount(h.Store, "crystal_premium_bot") != beforePrem+10 {
+		t.Fatalf("expected crystal_premium_bot %d -> %d", beforePrem, beforePrem+10)
+	}
+	afterEvos, _ := h.GD.CurrentEvoCounts(h.Store)
+	if afterEvos["spark_alpha_t1"] != beforeT1A+1 {
+		t.Fatalf("expected spark_alpha_t1 %d -> %d", beforeT1A, beforeT1A+1)
+	}
+	foundInvUpdate := false
+	if asyncList, ok := patchClaim["async"].([]any); ok {
+		for _, raw := range asyncList {
+			if m, ok := raw.(map[string]any); ok && m["component"] == "InventoryManager" {
+				if pl, ok := m["payload"].([]any); ok && len(pl) > 0 {
+					foundInvUpdate = true
+				}
+			}
+		}
+	}
+	if !foundInvUpdate {
+		t.Fatalf("expected non-empty InventoryManager async array on awakening program mail claim, got %v", patchClaim["async"])
 	}
 
 	// 6. Museum edition must not expose progression gift mails.

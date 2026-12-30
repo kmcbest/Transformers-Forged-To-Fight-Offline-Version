@@ -72,6 +72,7 @@ var baseGoldPerCycle = map[int][]int{
 type BaseGoldState struct {
 	Balance            int
 	Max                int
+	CycleMax           int
 	GrowthInterval     int
 	NextGrowthAmount   int
 	NextGrowthTime     int64
@@ -512,17 +513,16 @@ func (e *Engine) computeSingleSlotGold(ent map[string]any, progress map[string]s
 	if generated < 0 {
 		generated = 0
 	}
-	interval := 10
-	nextAmt := int(math.Max(1, math.Round(rate*float64(interval))))
-	if nextAmt > maxGold {
-		nextAmt = maxGold
-	}
-	remaining := maxGold - generated
+	interval := cyc
+	nextAmt := cycleGold
 	var nextGrowthTime, nextFullTime int64
-	if remaining > 0 && rate > 0 {
-		nextGrowthTime = now + int64(interval)
-		secToFull := int64(math.Ceil(float64(remaining) / rate))
-		nextFullTime = now + secToFull
+	if generated < cycleGold && rate > 0 {
+		secToCycle := int64(math.Ceil(float64(cycleGold-generated) / rate))
+		if secToCycle < 1 {
+			secToCycle = 1
+		}
+		nextGrowthTime = now + secToCycle
+		nextFullTime = now + secToCycle
 	} else {
 		nextGrowthTime = now
 		nextFullTime = now
@@ -530,6 +530,7 @@ func (e *Engine) computeSingleSlotGold(ent map[string]any, progress map[string]s
 	return BaseGoldState{
 		Balance:            generated,
 		Max:                maxGold,
+		CycleMax:           cycleGold,
 		GrowthInterval:     interval,
 		NextGrowthAmount:   nextAmt,
 		NextGrowthTime:     nextGrowthTime,
@@ -560,12 +561,19 @@ func (e *Engine) ComputeBaseGoldSlots(st *store.Store, placements map[string]any
 }
 
 // BaseGoldSlotResourceUpdate builds a ResourcesManager update payload for one generator key (e.g. "gold_22_33").
+// Client lights up the base gold bubble when balance >= max, so we report CycleMax as client max
+// while the server keeps accruing Balance up to the 7-day cap (gs.Max) and pays the full Balance on claim.
 func BaseGoldSlotResourceUpdate(resourceKey string, gs BaseGoldState) map[string]any {
-	maxVal := gs.Max
+	maxVal := gs.CycleMax
+	if maxVal <= 0 {
+		maxVal = gs.Max
+	}
 	bal := gs.Balance
 	if maxVal <= 0 {
 		maxVal = 1
 		bal = 0
+	} else if bal > maxVal {
+		bal = maxVal
 	}
 	return map[string]any{
 		"resource":           resourceKey,
@@ -582,11 +590,16 @@ func BaseGoldSlotResourceUpdate(resourceKey string, gs BaseGoldState) map[string
 
 // BaseGoldSlotAccountObj builds a /account/data resource object for one generator key.
 func BaseGoldSlotAccountObj(gs BaseGoldState) map[string]any {
-	maxVal := gs.Max
+	maxVal := gs.CycleMax
+	if maxVal <= 0 {
+		maxVal = gs.Max
+	}
 	bal := gs.Balance
 	if maxVal <= 0 {
 		maxVal = 1
 		bal = 0
+	} else if bal > maxVal {
+		bal = maxVal
 	}
 	interval := gs.GrowthInterval
 	if interval <= 0 {

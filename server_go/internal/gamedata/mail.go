@@ -27,7 +27,7 @@ type SystemMail struct {
 	Title        map[string]string `json:"title"`
 	Subject      map[string]string `json:"subject"`
 	ShortSubject map[string]string `json:"short_subject"`
-	Body         string            `json:"body"`
+	Body         any               `json:"body"`
 	ImageURL     string            `json:"imageUrl,omitempty"`
 	Timestamp    int64             `json:"timestamp"`
 	Expiry       int64             `json:"expiry"`
@@ -72,11 +72,36 @@ func (e *Engine) findSystemMail(mid string) (SystemMail, bool) {
 }
 
 func copyLocMap(m map[string]string) map[string]any {
-	out := make(map[string]any, len(m))
+	out := make(map[string]any, len(m)+1)
 	for k, v := range m {
 		out[k] = v
 	}
+	if zh, ok := m["zh-CN"]; ok && zh != "" {
+		if _, has := out["zh-Hans"]; !has {
+			out["zh-Hans"] = zh
+		}
+	}
 	return out
+}
+
+func copyLocAny(v any) any {
+	switch tv := v.(type) {
+	case map[string]any:
+		out := make(map[string]any, len(tv)+1)
+		for k, val := range tv {
+			out[k] = val
+		}
+		if zh, ok := tv["zh-CN"].(string); ok && zh != "" {
+			if _, has := out["zh-Hans"]; !has {
+				out["zh-Hans"] = zh
+			}
+		}
+		return out
+	case map[string]string:
+		return copyLocMap(tv)
+	default:
+		return v
+	}
 }
 
 // MessagesPayload builds the "message" section expected by EB.Sparx.MessageManager.
@@ -103,7 +128,7 @@ func (e *Engine) MessagesPayload(st *store.Store, nowS int64) map[string]any {
 				"title":         copyLocMap(m.Title),
 				"subject":       copyLocMap(m.Subject),
 				"short_subject": copyLocMap(m.ShortSubject),
-				"body":          m.Body,
+				"body":          copyLocAny(m.Body),
 				"_ts":           ts,
 				"e":             m.Expiry,
 				"r":             ms.ReadTime,
@@ -231,7 +256,7 @@ func (e *Engine) ClaimMessageGift(st *store.Store, mid string, nowS int64) ([]ma
 	ebpChanges := map[string]int{}
 	gachaChanges := make([]map[string]any, 0, 4)
 	fragChanges := make([]map[string]any, 0, 4)
-	invUpdated := false
+	invChanges := make([]map[string]any, 0, 4)
 
 	for _, it := range m.Gift.Items {
 		if it.N == "" || it.Q <= 0 {
@@ -266,7 +291,7 @@ func (e *Engine) ClaimMessageGift(st *store.Store, mid string, nowS int64) ([]ma
 			fragChanges = append(fragChanges, map[string]any{"token": it.N, "count": nextFrag})
 		case "inv":
 			_ = st.UpdateInventoryCount(it.N, it.Q)
-			invUpdated = true
+			invChanges = append(invChanges, map[string]any{"item": it.N, "quantity": st.InventoryCount(it.N)})
 		}
 	}
 
@@ -318,12 +343,12 @@ func (e *Engine) ClaimMessageGift(st *store.Store, mid string, nowS int64) ([]ma
 	if len(fragChanges) > 0 {
 		async = append(async, gachaAsync("fragment", fragChanges))
 	}
-	if invUpdated {
+	if len(invChanges) > 0 {
 		async = append(async, map[string]any{
 			"component": "InventoryManager",
 			"channel":   "",
 			"message":   "update",
-			"payload":   map[string]any{},
+			"payload":   invChanges,
 		})
 	}
 	return async, ""

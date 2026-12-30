@@ -32,6 +32,8 @@ sealed class MockSkillBridge : ISkillBridge
     public string[] BotFactions = new string[2] { "autobot", "decepticon" };
     public int[] SigLevels = new int[2] { 100, 100 };
     public int GetSigLevel(int p) { return (p >= 0 && p < 2) ? SigLevels[p] : 0; }
+    public int[] TeamSizes = new int[2] { 5, 1 };
+    public int GetTeamSize(int p) { return (p >= 0 && p < 2) ? TeamSizes[p] : 1; }
     public float[] TotalCritChance = new float[2] { 0.2f, 0.2f };
     public int[] CurrentAction = new int[2];
     public int[] ComboLightIdx = new int[2];
@@ -226,6 +228,9 @@ sealed class MockSkillBridge : ISkillBridge
         for (int i = 0; i < Buffs[oppIndex].Count; i++)
         {
             string id = Buffs[oppIndex][i];
+            string low = (id ?? "").ToLowerInvariant();
+            if (low.Contains("unstoppable") || low.StartsWith("gp_") || low.Contains("invuln") || low.Contains("immort") || low.Contains("revive"))
+                continue;
             if (IsBuffModifier(id))
             {
                 clonedId = id;
@@ -413,8 +418,8 @@ static class Program
             "Blaster: defending Interference -22% & Shield -20% energy ranged, Unstoppable & 17% repair");
 
         env.UnstopMs[0] = 0;
-        env.Rng.Enqueue(0.10f); // <0.40 repair on ranged special
-        var inSp = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 1, IsRanged = true };
+        env.Rng.Enqueue(0.10f); // <0.40 repair on energy special (shockwave SP1 hit 1 is energy in truth source: Sp1EnergyMask=0x2)
+        var inSp = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = "shockwave_gs", TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, SpecialIndex = 1, HitIndex = 1, IsRanged = true };
         disp.NotifyHitConnected(inSp);
         Assert(Math.Abs(inSp.ModifiedDamage - 78f) < 0.05f && env.UnstopMs[0] == 0 &&
                env.HasBuff(0, "blaster_sig_repair_special") && Math.Abs(env.Hp[0] - 602f) < 0.01f,
@@ -2282,7 +2287,7 @@ static class Program
                 BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 16, SpecialIndex = 1, HitIndex = 0
             };
             disp.NotifyHitConnected(sp1Hit);
-            Assert(env.HasBuff(0, "ultramagnus_sp1_armor_pierce") && Math.Abs(sp1Hit.ArmorPenetration - 0.50f) < 0.001f &&
+            Assert(!env.HasBuff(0, "ultramagnus_sp1_armor_pierce") && Math.Abs(sp1Hit.ArmorPenetration - 0.50f) < 0.001f &&
                    !env.HasBuff(1, "armor_up") && env.CountBuffs(1, "ultramagnus_sp1_armor_break") == 2,
                 "UltraMagnus: SP1 gives 50% pierce, clears 2 armor ups and applies 2x armor break");
 
@@ -2304,7 +2309,7 @@ static class Program
                 BaseDamage = 100f, ModifiedDamage = 100f, ActionType = 32, SpecialIndex = 2, HitIndex = 2, IsLastHit = true, IsRanged = true
             };
             disp.NotifyHitConnected(sp2Last);
-            Assert(env.HasBuff(0, "ultramagnus_sp2_armor_pierce") && Math.Abs(sp2Hit0.ArmorPenetration - 0.75f) < 0.001f &&
+            Assert(!env.HasBuff(0, "ultramagnus_sp2_armor_pierce") && Math.Abs(sp2Hit0.ArmorPenetration - 0.75f) < 0.001f &&
                    env.CountBuffs(1, "ultramagnus_sp2_armor_break") == 1 && env.HasBuff(1, "ultramagnus_sp2_burn"),
                 "UltraMagnus: SP2 gives 75% pierce, min 1x armor break on hit 0, and burn on last hit");
 
@@ -2990,10 +2995,10 @@ static class Program
             Assert(zeroDmgAll && env.CountBuffs(0, "shockwave_block_energy_charge") == 3 && Math.Abs(blk4.ModifiedDamage - 100f) < 0.01f,
                 "Shockwave: Blocking energy ranged (<3 charges) takes 0 dmg and caps at 3 charges; 4th hit not absorbed");
 
-            // Physical ranged (arcee in MockSkillBridge) does NOT absorb or grant charge
+            // Physical ranged (drift_cin_aoe shurikens in 91-bot truth source: RangedPhysical=true) does NOT absorb or grant charge
             disp.ResetFight();
             env.TimeMs = 1000;
-            env.BotIds[1] = "arcee_gs_deluxe2014";
+            env.BotIds[1] = "drift_cin_aoe";
             var physBlk = new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], BaseDamage = 100f, ModifiedDamage = 100f, IsRanged = true, IsBlocked = true };
             disp.NotifyHitConnected(physBlk);
             Assert(Math.Abs(physBlk.ModifiedDamage - 100f) < 0.01f && env.CountBuffs(0, "shockwave_block_energy_charge") == 0,
@@ -3768,6 +3773,7 @@ static class Program
         TestBlitzwingSkill();
         TestElitaSkill();
         TestNemesisPrimeSkill();
+        TestTriage20261230Batch();
         TestOptimusSgSkill();
         TestStrongarmSkill();
         TestSolusPrimeSkill();
@@ -5274,6 +5280,162 @@ static class Program
             env.Rng.Enqueue(0.01f);
             disp3.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsMelee = true, IsCrit = true, BaseDamage = 100f, ModifiedDamage = 100f });
             Assert(!env.HasBuff(1, "shark_warr_crit_bleed"), "Unawakened Warrior Sharkticon: no crit bleed");
+        }
+    }
+
+    static void TestTriage20261230Batch()
+    {
+        // #6 Nemesis Prime: must never clone unstoppable even when opponent has unstoppable + armor_up
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "nemesisprime_gs_voyager2015";
+            env.BotIds[1] = "motormaster_gs_leader";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            env.ApplyBuff(1, "motormaster_sp2_unstoppable", 6.0f);
+            env.ApplyBuff(1, "test_armor_up", 6.0f);
+            env.Rng.Enqueue(0.01f);
+            disp.NotifyBuffApplied(1, "test_armor_up");
+            Assert(!env.HasBuff(0, "motormaster_sp2_unstoppable") && env.HasBuff(0, "test_armor_up"),
+                "Triage #6 NemesisPrime: skips unstoppable and clones armor_up");
+        }
+
+        // #7 G1 Optimus: heavy & SP3 scale stacks by allies (TeamSize-1, cap 4); crit bleed excludes ranged & SP3; bleed scales with ATK
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "fte_optimus_gs_t3";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+
+            // 1-bot team -> 0 stacks
+            env.TeamSizes[0] = 1;
+            disp.ResetFight();
+            disp.NotifyAttackStart(0, 4);
+            Assert(env.CountBuffs(0, "optimus_heavy_atk_buff") == 0, "Triage #7 G1Optimus: 1-bot team grants 0 heavy ATK stacks");
+
+            // 3-bot team -> 2 stacks (+57.6%) on SP3
+            env.TeamSizes[0] = 3;
+            disp.ResetFight();
+            disp.NotifySpecialState(0, 3, true);
+            Assert(env.CountBuffs(0, "optimus_heavy_atk_buff") == 2, "Triage #7 G1Optimus: 3-bot team grants 2 SP3 ATK stacks");
+            env.ApplyBuff(1, "armor_break", 6.0f);
+
+            // Ranged crit must NOT apply bleed
+            var rCrit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true, IsCrit = true, BaseDamage = 100f, ModifiedDamage = 100f };
+            disp.NotifyHitConnected(rCrit);
+            Assert(!env.HasBuff(1, "optimus_sig_armor_break_bleed"), "Triage #7 G1Optimus: ranged crit must NOT apply bleed");
+
+            // SP3 crit must NOT apply bleed
+            var sp3Crit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3, IsCrit = true, BaseDamage = 100f, ModifiedDamage = 100f };
+            disp.NotifyHitConnected(sp3Crit);
+            Assert(!env.HasBuff(1, "optimus_sig_armor_break_bleed"), "Triage #7 G1Optimus: SP3 crit must NOT apply bleed");
+
+            // Melee crit with ATK buff applies bleed and scales active DOTs
+            int beforeDots = env.ModifiedDotCount;
+            var mCrit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsMelee = true, IsCrit = true, BaseDamage = 100f, ModifiedDamage = 100f };
+            disp.NotifyHitConnected(mCrit);
+            Assert(env.HasBuff(1, "optimus_sig_armor_break_bleed") && env.ModifiedDotCount > beforeDots && Math.Abs(mCrit.ModifiedDamage - 157.6f) < 0.05f,
+                "Triage #7 G1Optimus: melee crit applies ATK-scaled bleed (+57.6% for 3-bot team)");
+        }
+
+        // #8 Ultra Magnus: single ranged shot dispels max 1 buff (100ms throttle), SP1-SP3 implicit pierce, S2 scales by phys/energy resist
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "ultramagnus_gs_leader";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            env.ApplyBuff(1, "melee_buff", 6.0f);
+            env.ApplyBuff(1, "attack_buff", 6.0f);
+            env.TimeMs = 2000;
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true, BaseDamage = 100f, ModifiedDamage = 100f });
+            env.TimeMs = 2030;
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], IsRanged = true, BaseDamage = 100f, ModifiedDamage = 100f });
+            int remBuffs = env.CountBuffs(1, "melee_buff") + env.CountBuffs(1, "attack_buff");
+            Assert(remBuffs == 1, "Triage #8 UltraMagnus: single ranged burst (30ms apart) dispels at most 1 buff");
+
+            // Implicit armor penetration on SP1, SP2, SP3 (no visible pierce buff)
+            disp.NotifySpecialState(0, 1, true);
+            Assert(!env.HasBuff(0, "ultramagnus_sp1_armor_pierce"), "Triage #8 UltraMagnus: SP1 pierce is implicit (no visible buff)");
+            var sp3Hit = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 3, HitIndex = 0, BaseDamage = 100f, ModifiedDamage = 100f };
+            disp.NotifyHitConnected(sp3Hit);
+            Assert(sp3Hit.ArmorPenetration >= 1.0f, "Triage #8 UltraMagnus: SP3 grants 100% implicit armor penetration");
+
+            // S2 hit 0 scales with phys resist (+5%/stack), hit 1 scales with energy resist (+5%/stack)
+            env.ApplyBuff(0, "ultramagnus_phys_resist", -1f);
+            env.ApplyBuff(0, "ultramagnus_phys_resist", -1f);
+            env.ApplyBuff(0, "ultramagnus_energy_resist", -1f);
+            env.ApplyBuff(0, "ultramagnus_energy_resist", -1f);
+            env.ApplyBuff(0, "ultramagnus_energy_resist", -1f);
+            var sp2Hit0 = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, HitIndex = 0, BaseDamage = 100f, ModifiedDamage = 100f };
+            var sp2Hit1 = new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, HitIndex = 1, BaseDamage = 100f, ModifiedDamage = 100f };
+            disp.NotifyHitConnected(sp2Hit0);
+            disp.NotifyHitConnected(sp2Hit1);
+            Assert(Math.Abs(sp2Hit0.ModifiedDamage - 110f) < 0.05f && Math.Abs(sp2Hit1.ModifiedDamage - 115f) < 0.05f,
+                "Triage #8 UltraMagnus: S2 hit0 +10% (2 phys) & hit1 +15% (3 energy)");
+        }
+
+        // #11 Movie Bumblebee: calibration timer resists premature OnBuffApplied override & SP2 shock scales with ATK buffs
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "bumblebee_cin_dotm";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+
+            env.TimeMs = 1000;
+            // Hit by ranged -> starts 1260ms switch to ranged mode
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 1, TargetIndex = 0, AttackerBotId = env.BotIds[1], TargetBotId = env.BotIds[0], IsRanged = true, BaseDamage = 50f, ModifiedDamage = 50f });
+            env.TimeMs = 1500;
+            // Duplicate external OnBuffApplied before 2260ms must NOT prematurely activate ranged evade
+            disp.NotifyBuffApplied(0, "bumblebee_cin_dotm_calib_ranged");
+            bool evadeMid;
+            env.Rng.Enqueue(0.01f);
+            disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = true }, out evadeMid);
+            Assert(!evadeMid, "Triage #11 MovieBumblebee: cannot evade before calibration switch timer finishes");
+
+            env.TimeMs = 2300;
+            bool evadeAfter;
+            env.Rng.Enqueue(0.01f);
+            disp.CheckEvade(new SkillEvadeContext { PlayerIndex = 0, BotId = env.BotIds[0], IsRanged = true }, out evadeAfter);
+            Assert(evadeAfter, "Triage #11 MovieBumblebee: ranged evade activates after 1260ms calibration completes");
+
+            // SP2 shock scales with knockdown ATK stacks
+            env.ApplyBuff(0, "bumblebee_cin_dotm_knockdown_atk", -1f);
+            env.ApplyBuff(0, "bumblebee_cin_dotm_knockdown_atk", -1f);
+            int beforeDots = env.ModifiedDotCount;
+            disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], SpecialIndex = 2, IsLastHit = true, BaseDamage = 100f, ModifiedDamage = 100f });
+            Assert(env.ModifiedDotCount > beforeDots, "Triage #11 MovieBumblebee: SP2 shock scales with current ATK stacks");
+        }
+
+        // #21 Optimus Primal: non-bleed DOT expiry (burn/shock) must NOT heal; bleed expiry heals 5% MaxHP
+        {
+            var disp = new TftfSkillDispatcher();
+            var env = new MockSkillBridge();
+            env.BotIds[0] = "optimusprimal_bw_mp32";
+            env.BotIds[1] = "megatron_gs_leader2015";
+            disp.Bridge = env;
+            disp.ResetFight();
+            env.Hp[0] = 600f;
+            env.MaxHp[0] = 1000f;
+
+            env.ApplyBuff(0, "dmg_burn", 4f);
+            disp.NotifyBuffApplied(0, "dmg_burn");
+            env.ConsumeBuff(0, "dmg_burn", 1);
+            disp.Tick(2000);
+            Assert(Math.Abs(env.Hp[0] - 600f) < 0.01f, "Triage #21 OptimusPrimal: burn expiry must NOT heal");
+
+            env.ApplyBuff(0, "bleed", 4f);
+            disp.NotifyBuffApplied(0, "bleed");
+            env.ConsumeBuff(0, "bleed", 1);
+            disp.Tick(3000);
+            Assert(Math.Abs(env.Hp[0] - 650f) < 0.01f, "Triage #21 OptimusPrimal: bleed expiry heals 5% MaxHP (600 -> 650)");
         }
     }
 }

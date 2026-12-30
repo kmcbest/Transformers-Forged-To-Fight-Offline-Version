@@ -1114,6 +1114,27 @@ public sealed class UnitySkillBridge : ISkillBridge
         return 0;
     }
 
+    public int GetTeamSize(int p)
+    {
+        if (p == 0)
+        {
+            try
+            {
+                if (Quests.Presentation.GameboardManager.Instance != null)
+                {
+                    var aq = Quests.Presentation.GameboardManager.Instance.GetActiveQuest();
+                    if (aq != null)
+                    {
+                        TeamData td = BCGHelper.GetActiveTeam(aq.qid);
+                        if (td != null && td.size > 0) return td.size;
+                    }
+                }
+            }
+            catch { }
+        }
+        return 1;
+    }
+
     public void ApplyBuff(int p, string modId, float duration = 0f)
     {
         if (string.IsNullOrEmpty(modId)) return;
@@ -1475,6 +1496,14 @@ public sealed class UnitySkillBridge : ISkillBridge
         return true;
     }
 
+    private static bool IsNonCloneableBuff(string id)
+    {
+        if (string.IsNullOrEmpty(id)) return true;
+        string s = id.ToLowerInvariant();
+        return s.Contains("unstoppable") || s.StartsWith("gp_") ||
+               s.Contains("invuln") || s.Contains("immort") || s.Contains("revive");
+    }
+
     public bool CloneBuffFromOpponent(int selfIndex, int oppIndex, float durationSec, out string clonedId)
     {
         clonedId = "";
@@ -1485,7 +1514,7 @@ public sealed class UnitySkillBridge : ISkillBridge
         for (int i = 0; i < list.Count; i++)
         {
             var b = list[i];
-            if (b != null && !b.IsStopped && b.ModType == BuffModTypes.buff && !string.IsNullOrEmpty(b.ID))
+            if (b != null && !b.IsStopped && b.ModType == BuffModTypes.buff && !IsNonCloneableBuff(b.ID))
                 cands.Add(b.ID);
         }
         if (cands.Count == 0) return false;
