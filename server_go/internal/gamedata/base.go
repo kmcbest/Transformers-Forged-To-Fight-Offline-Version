@@ -55,6 +55,9 @@ type BaseRelicInfo struct {
 
 // 10x accelerated base gold generation table (docs/GROWTH_ECONOMY_DESIGN.md §三).
 // Original cycles: 30m, 4h, 6h, 8h, 8h -> 10x faster: 3m, 24m, 36m, 48m, 48m.
+// Each slot keeps generating at this exact rate past one cycle, capped at 7 days (1 week).
+const baseGoldCapSec = 7 * 24 * 3600 // 604800s (divisible by 180, 1440, 2160, 2880)
+
 var baseGoldCycleSec = [6]int{0, 180, 1440, 2160, 2880, 2880}
 
 var baseGoldPerCycle = map[int][]int{
@@ -481,11 +484,19 @@ func (e *Engine) computeSingleSlotGold(ent map[string]any, progress map[string]s
 			rank = 1
 		}
 	}
-	maxGold, cyc := goldForBoss(star, rank)
-	if maxGold <= 0 || cyc <= 0 {
+	cycleGold, cyc := goldForBoss(star, rank)
+	if cycleGold <= 0 || cyc <= 0 {
 		return BaseGoldState{Now: now}
 	}
-	rate := float64(maxGold) / float64(cyc)
+	rate := float64(cycleGold) / float64(cyc)
+	maxGold := cycleGold
+	if !e.IsMuseum {
+		// Progression edition keeps generating past one cycle at the same rate, capped at 7 days (1 week).
+		maxGold = cycleGold * (baseGoldCapSec / cyc)
+		if maxGold < cycleGold {
+			maxGold = cycleGold
+		}
+	}
 	if lastClaim <= 0 {
 		// New slot: start ticking from now (don't light up all slots at once on login).
 		lastClaim = now

@@ -2,6 +2,7 @@ package gamedata
 
 import (
 	"encoding/json"
+	"math"
 	"math/rand"
 	"os"
 	"path/filepath"
@@ -779,6 +780,89 @@ func (e *Engine) BuildActiveTeamMap(aid string, bids []string, st *store.Store) 
 	}
 }
 
+func (e *Engine) computeStoryRecommendedPI(cs *CompiledStory) (recPartyPI, recMasteryPI int) {
+	if cs == nil {
+		return 0, 0
+	}
+	var sumPI, maxPI, bossPI, count int
+	for _, col := range cs.Board.Grid {
+		for _, tile := range col {
+			if tile == nil {
+				continue
+			}
+			ents, ok := tile["entities"].(map[string]any)
+			if !ok {
+				continue
+			}
+			for _, rawEnt := range ents {
+				ent, ok := rawEnt.(map[string]any)
+				if !ok {
+					continue
+				}
+				key, _ := ent["key"].(string)
+				if key == "" {
+					continue
+				}
+				lvl := jsonInt(ent["level"], 1)
+				if lvl < 1 {
+					lvl = 1
+				}
+				var pi int
+				if e.IsMuseum {
+					pi = e.BotRating(key, lvl)
+				} else {
+					entry := e.LookupRoster(key)
+					star := entry.Star
+					if star <= 0 {
+						star = BIDStar(key)
+					}
+					if star < 1 {
+						star = 1
+					}
+					rank := jsonInt(ent["rank"], 1)
+					if rank < 1 {
+						rank = 1
+					}
+					flvl := jsonInt(ent["flvl"], 0)
+					stats := e.StatAt(key, star, rank, lvl, flvl)
+					pi = CalcRatingParts(stats.HP, stats.Atk, 100).Rating
+				}
+				if pi <= 0 {
+					continue
+				}
+				sumPI += pi
+				count++
+				if pi > maxPI {
+					maxPI = pi
+				}
+				if fb, _ := ent["isFinalBoss"].(bool); fb && pi > bossPI {
+					bossPI = pi
+				}
+			}
+		}
+	}
+	if count == 0 {
+		return 0, 0
+	}
+	avgPI := float64(sumPI) / float64(count)
+	anchor := float64(bossPI)
+	if anchor <= 0 {
+		anchor = float64(maxPI)
+	}
+	if avgPI > anchor {
+		anchor = avgPI
+	}
+	recPartyPI = int(math.Round(anchor*2.5/10.0)) * 10
+	if recPartyPI < maxPI {
+		recPartyPI = maxPI
+	}
+	if recPartyPI < 100 {
+		recPartyPI = 100
+	}
+	recMasteryPI = int(math.Round(float64(recPartyPI)*1.15/10.0)) * 10
+	return recPartyPI, recMasteryPI
+}
+
 func (e *Engine) BuildImportedStorySummary(qid, setID string) map[string]any {
 	cs, _ := e.StoryAt(qid)
 	if cs == nil {
@@ -836,32 +920,35 @@ func (e *Engine) BuildImportedStorySummary(qid, setID string) map[string]any {
 			break
 		}
 	}
+	recPartyPI, recMasteryPI := e.computeStoryRecommendedPI(cs)
 	summary := map[string]any{
-		"id":                qid,
-		"setId":             setID,
-		"hash":              "custom-story-h1",
-		"act":               act,
-		"chapter":           chapter,
-		"mission":           mission,
-		"missionIndex":      mission,
-		"index":             mission,
-		"teamSizeMax":       rule.MaxTeamSize,
-		"friendlyName":      name,
-		"description":       cs.Meta.Description,
-		"category":          cat,
-		"difficulty":        "normal",
-		"energyPerTile":     0,
-		"minXpPerTile":      1,
-		"maxXpPerTile":      2,
-		"minHealthPerTile":  100,
-		"maxHealthPerTile":  100,
-		"image":             cs.Meta.PortraitImage,
-		"theme":             terrain.Theme,
-		"todIndex":          terrain.TOD,
-		"isLeisure":         !rule.IsNonLeisure,
-		"bossTable":         bossTable,
-		"completionRewards": e.buildCompletionRewards(qid),
-		"dialogueTable":     cs.Dialogue,
+		"id":                   qid,
+		"setId":                setID,
+		"hash":                 "custom-story-h1",
+		"act":                  act,
+		"chapter":              chapter,
+		"mission":              mission,
+		"missionIndex":         mission,
+		"index":                mission,
+		"teamSizeMax":          rule.MaxTeamSize,
+		"friendlyName":         name,
+		"description":          cs.Meta.Description,
+		"category":             cat,
+		"difficulty":           "normal",
+		"energyPerTile":        0,
+		"minXpPerTile":         1,
+		"maxXpPerTile":         2,
+		"minHealthPerTile":     100,
+		"maxHealthPerTile":     100,
+		"image":                cs.Meta.PortraitImage,
+		"theme":                terrain.Theme,
+		"todIndex":             terrain.TOD,
+		"isLeisure":            !rule.IsNonLeisure,
+		"recommendedPartyPI":   recPartyPI,
+		"recommendedMasteryPI": recMasteryPI,
+		"bossTable":            bossTable,
+		"completionRewards":    e.buildCompletionRewards(qid),
+		"dialogueTable":        cs.Dialogue,
 	}
 	if rule.IsNonLeisure {
 		summary["minTeamSize"] = rule.MinTeamSize

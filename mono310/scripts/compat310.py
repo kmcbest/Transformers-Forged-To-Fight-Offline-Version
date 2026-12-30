@@ -3129,6 +3129,11 @@ def apply(assets: Path):
                "\t\t\tif (_config.storeItem == null)\n\t\t\t{\n\t\t\t\tDebug.LogError(\"no store item\");\n\t\t\t\treturn;\n\t\t\t}\n\t\t\tif (_pricing == null)\n\t\t\t{\n\t\t\t\tDebug.LogError(\"Invalid pricing\");\n\t\t\t}\n\t\t\tif (_pricingButton == null)\n\t\t\t{\n\t\t\t\treturn;\n\t\t\t}",
                "\t\t\tif (_config.storeItem == null)\n\t\t\t{\n\t\t\t\tDebug.LogError(\"no store item\");\n\t\t\t\t_config.onRefresh.SafeInvoke();\n\t\t\t\treturn;\n\t\t\t}\n\t\t\tif (_pricing == null)\n\t\t\t{\n\t\t\t\tDebug.LogError(\"Invalid pricing\");\n\t\t\t}\n\t\t\tif (_pricingButton == null)\n\t\t\t{\n\t\t\t\t_config.onRefresh.SafeInvoke();\n\t\t\t\treturn;\n\t\t\t}",
                "P_GACHA_EXPAND_DEADLOCK5 invoke onRefresh on TFormGachaStoreItem early exits")
+    # P_SWEEP_BUTTON: Attach "扫荡 (N体力)" button above Begin Quest button on TeamSelectPresentation.
+    replace_in(main, "TeamSelectPresentation.cs",
+               "\tprivate void InitQuestNameLabel()\n\t{\n\t\t_timerContainer.SafeSetActive(enabled: false);",
+               "\tprivate void InitQuestNameLabel()\n\t{\n\t\t_timerContainer.SafeSetActive(enabled: false);\n\t\tif (_beginQuestButton.Instance != null)\n\t\t{\n\t\t\tTftfSweepButton.Attach(this, _beginQuestButton.Instance, _model);\n\t\t}",
+               "P_SWEEP_BUTTON attach sweep button above Begin Quest on TeamSelectPresentation")
     if os.environ.get("TFTF_VR") == "1":
         vr(fp, main)
     log_driven(assets.parent)

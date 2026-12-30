@@ -47,6 +47,8 @@ func New(cfg config.Config, fallback http.Handler, legibleReady func() bool) htt
 	mux.HandleFunc("/quests/quest-detail/", s1.HandleQuestDetail)
 	mux.HandleFunc("/quests/quest-map/", s1.HandleQuestMap)
 	mux.HandleFunc("/quests/quest-quit/", s1.HandleQuestQuit)
+	mux.HandleFunc("/quests/sweep/", s1.HandleQuestSweep)
+	mux.HandleFunc("/quests/sweep-info/", s1.HandleQuestSweepInfo)
 
 	// Stage 2A migrated upgrade & forging endpoints.
 	mux.HandleFunc("/bcg/getHeroXPCurve", s1.HandleGetHeroXPCurve)

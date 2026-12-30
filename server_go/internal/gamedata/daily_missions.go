@@ -79,10 +79,16 @@ func IsDailyQuestID(qid string) bool {
 	return strings.HasPrefix(qid, "daily_")
 }
 
+// DailyLocation returns Asia/Shanghai (UTC+8) fixed zone so Android CGO_ENABLED=0 builds
+// reset daily missions at Beijing midnight instead of falling back to UTC.
+func DailyLocation() *time.Location {
+	return time.FixedZone("CST", 8*3600)
+}
+
 func localMidnightExpiry(now time.Time) int64 {
-	loc := now.Location()
-	y, m, d := now.Date()
-	next := time.Date(y, m, d+1, 0, 0, 0, 0, loc)
+	locNow := now.In(DailyLocation())
+	y, m, d := locNow.Date()
+	next := time.Date(y, m, d+1, 0, 0, 0, 0, DailyLocation())
 	return next.Unix()
 }
 
@@ -184,6 +190,60 @@ func scaleSpecForPI(targetPI int, isBoss bool) scaledEnemySpec {
 		flvl := clampInt((targetPI-5500)/30, 20, 100)
 		return scaledEnemySpec{Star: 4, Rank: 5, Level: 50, SigLvl: 80, FLvl: flvl}
 	}
+}
+
+// scaleSpecForRealPI picks the (star, rank, level, sig, forge) tuple whose actual computed rating
+// via Engine.StatAt + CalcRatingParts is closest to targetPI for the given bot blueprint.
+func (e *Engine) scaleSpecForRealPI(bid string, targetPI int, isBoss bool) scaledEnemySpec {
+	if targetPI < 150 {
+		targetPI = 150
+	}
+	sig := 20
+	if isBoss {
+		sig = 40
+	}
+	best := scaleSpecForPI(targetPI, isBoss)
+	bestDiff := 1 << 30
+	// Candidate progression checkpoints across 1★..5★.
+	maxRank := [6]int{0, 2, 3, 4, 5, 5}
+	for star := 1; star <= 5; star++ {
+		for rank := 1; rank <= maxRank[star]; rank++ {
+			maxLvl := rank * 10
+			minLvl := (rank-1)*10 + 1
+			if minLvl < 1 {
+				minLvl = 1
+			}
+			for _, lvl := range []int{minLvl, (minLvl + maxLvl) / 2, maxLvl} {
+				stats := e.StatAt(bid, star, rank, lvl, 0)
+				pi := CalcRatingParts(stats.HP, stats.Atk, 100).Rating
+				diff := pi - targetPI
+				if diff < 0 {
+					diff = -diff
+				}
+				if diff < bestDiff {
+					bestDiff = diff
+					best = scaledEnemySpec{Star: star, Rank: rank, Level: lvl, SigLvl: sig, FLvl: 0}
+				}
+			}
+		}
+	}
+	// If targetPI exceeds un-forged 5★ R5 L50, scale forge level upward to match.
+	maxBase := e.StatAt(bid, 5, 5, 50, 0)
+	if CalcRatingParts(maxBase.HP, maxBase.Atk, 100).Rating < targetPI {
+		for flvl := 10; flvl <= 100; flvl += 10 {
+			stats := e.StatAt(bid, 5, 5, 50, flvl)
+			pi := CalcRatingParts(stats.HP, stats.Atk, 100).Rating
+			diff := pi - targetPI
+			if diff < 0 {
+				diff = -diff
+			}
+			if diff < bestDiff {
+				bestDiff = diff
+				best = scaledEnemySpec{Star: 5, Rank: 5, Level: 50, SigLvl: 80, FLvl: flvl}
+			}
+		}
+	}
+	return best
 }
 
 func (e *Engine) dailyBotPool(wantClass string) []string {
@@ -609,7 +669,7 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 	if e.IsMuseum || st == nil {
 		return nil
 	}
-	locNow := now.In(time.Local)
+	locNow := now.In(DailyLocation())
 	dateKey := locNow.Format("2006-01-02")
 
 	e.arrivalMu.RLock()
@@ -749,6 +809,15 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 			compEvos[fmt.Sprintf("ore_%s_t%d", c2Name, d.OreHigh)] = 1
 			explEvos[fmt.Sprintf("spark_%s_t%d", c1Name, d.SparkTier)] = 1
 			explEvos[fmt.Sprintf("spark_%s_t%d", c2Name, d.SparkTier)] = 1
+			// Also include basic generic sparks Mon-Sat so players aren't starved of T1B/T2B.
+			switch d.Key {
+			case "easy":
+				explEvos["spark_generic_t1"] = 2
+			case "hard":
+				explEvos["spark_generic_t2"] = 2
+			default:
+				explEvos["spark_generic_t3"] = 1
+			}
 		}
 		rSpec := DailyRewardSpec{
 			SetID:         "daily_rust_sea",
@@ -781,12 +850,12 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 	hsRight := make([]map[string]any, 4)
 	mobMults := []float64{0.85, 0.92, 0.98, 1.05}
 	for i := 0; i < 4; i++ {
-		spL := scaleSpecForPI(int(float64(ds.AvgTop5PI)*mobMults[i]), false)
-		spR := scaleSpecForPI(int(float64(ds.AvgTop5PI)*mobMults[i]), false)
+		spL := e.scaleSpecForRealPI(hsPicks[i], int(float64(ds.AvgTop5PI)*mobMults[i]), false)
+		spR := e.scaleSpecForRealPI(hsPicks[4+i], int(float64(ds.AvgTop5PI)*mobMults[i]), false)
 		hsLeft[i] = buildDailyEnemyEntity(hsPicks[i], spL, false, "Medium", arenas[i%len(arenas)])
 		hsRight[i] = buildDailyEnemyEntity(hsPicks[4+i], spR, false, "Medium", arenas[(i+1)%len(arenas)])
 	}
-	bossSpec := scaleSpecForPI(int(float64(ds.AvgTop5PI)*1.35), true)
+	bossSpec := e.scaleSpecForRealPI(hsPicks[8], int(float64(ds.AvgTop5PI)*1.35), true)
 	hsBoss := buildDailyEnemyEntity(hsPicks[8], bossSpec, true, "Hard", "chicago")
 
 	hsQID := "daily_hotspot_survey"

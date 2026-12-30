@@ -237,8 +237,11 @@ func (h *Stage1) HandleAccountData(w http.ResponseWriter, r *http.Request) {
 	awayXP := h.GD.AwayBuildingXP(h.Store)
 	xpB1Obj := map[string]any{"v": awayXP, "max": 999999999}
 	lvlB1Obj := map[string]any{"v": gamedata.AwayBuildingLevel(awayXP), "max": 3}
+	energyStatus := h.GD.ComputePvEEnergy(h.Store, nowS)
+	energyObj := gamedata.PvEEnergyAccountObj(energyStatus)
 	info["xpB1"] = xpB1Obj
 	info["lvlB1"] = lvlB1Obj
+	info["energy_pve"] = energyObj
 	res["user_info"] = info
 	res["xp"] = xpObj
 	res["sc"] = scObj
@@ -249,6 +252,7 @@ func (h *Stage1) HandleAccountData(w http.ResponseWriter, r *http.Request) {
 	res["gold"] = baseGoldObj
 	res["xpB1"] = xpB1Obj
 	res["lvlB1"] = lvlB1Obj
+	res["energy_pve"] = energyObj
 
 	result["res"] = res
 	result["st_status"] = "Enabled"

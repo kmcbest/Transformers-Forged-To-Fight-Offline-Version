@@ -91,6 +91,7 @@ func (h *Stage1) HandleQuestDetail(w http.ResponseWriter, r *http.Request) {
 				"category":    "Daily",
 				"data":        summary,
 				"progression": qProg,
+				"sweep":       h.GD.BuildSweepInfo(h.Store, qid, "", now),
 			})
 			return
 		}
@@ -129,6 +130,7 @@ func (h *Stage1) HandleQuestDetail(w http.ResponseWriter, r *http.Request) {
 	res := map[string]any{
 		"category": cat,
 		"data":     h.GD.BuildImportedStorySummary(qid, setID),
+		"sweep":    h.GD.BuildSweepInfo(h.Store, qid, setID, time.Now()),
 	}
 	if qProg != nil {
 		res["progression"] = qProg

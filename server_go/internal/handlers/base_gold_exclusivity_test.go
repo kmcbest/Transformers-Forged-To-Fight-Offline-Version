@@ -32,13 +32,13 @@ func TestPerDefenderIndependentBaseGoldClaim(t *testing.T) {
 	}
 
 	// Rewind both slot clocks to now-200s:
-	// - 1-star (180s cycle) must be 100% full (35/35)
-	// - 3-star (2160s cycle) must be partial (~48/525), NOT full!
+	// - 1-star (180s cycle, 35/cycle) keeps generating past 1 cycle (~38 gold, capped at 1 week)
+	// - 3-star (2160s cycle, 525/cycle) is also ticking independently (~48 gold)
 	slots := h.GD.ComputeBaseGoldSlots(h.Store, pl, now)
 	s1 := slots["gold_22_33"]
 	s2 := slots["gold_22_39"]
-	if s1.Max <= 0 || s1.Balance != s1.Max {
-		t.Fatalf("expected 1-star slot gold_22_33 to be full after 200s, got %d/%d", s1.Balance, s1.Max)
+	if s1.Max <= 0 || s1.Balance <= 35 || s1.Balance >= s1.Max {
+		t.Fatalf("expected 1-star slot gold_22_33 to continue past 1 cycle (35) under 1-week cap after 200s, got %d/%d", s1.Balance, s1.Max)
 	}
 	if s2.Max <= 0 || s2.Balance >= s2.Max {
 		t.Fatalf("expected 3-star slot gold_22_39 to still be partial after 200s, got %d/%d", s2.Balance, s2.Max)
@@ -154,5 +154,58 @@ func TestBaseDefenderExclusivityWithAwayAndRaidNotPVE(t *testing.T) {
 	}
 	if _, placed := h.GD.BasePlace(h.Store, after, "boss", awayHero, gamedata.BaseID, 22, 39, "sock_boss_22_39"); placed {
 		t.Fatalf("expected BasePlace(%s) while hero is on active Away Mission to be rejected", awayHero)
+	}
+}
+
+func TestBaseGoldContinuesPastCycleCapsAtOneWeek(t *testing.T) {
+	h, _ := newMasteryTestStage(t, "progression")
+	now := time.Now().Unix()
+
+	// Use 4-star R1 defender on sock_boss_22_33: 900 gold / 2880s (48m).
+	// In 1 week (604800s = 210 cycles): cap = 900 * 210 = 189000.
+	pl := map[string]any{
+		"sock_boss_22_33": map[string]any{
+			"entityType": "boss",
+			"key":        "ironhide_cin_rotf_4s",
+			"rank":       1,
+		},
+	}
+	const cycleSec = int64(2880)
+	const cycleGold = 900
+	const weekSec = int64(7 * 24 * 3600)
+	const weekCap = cycleGold * int(weekSec/cycleSec) // 189000
+
+	// 1. After 2 cycles (96m): rate unchanged, yields exactly 2 * cycleGold (1800), well below 1-week cap.
+	if err := h.GD.SaveBasePlacements(h.Store, pl, now-2*cycleSec, false); err != nil {
+		t.Fatalf("SaveBasePlacements (2 cycles): %v", err)
+	}
+	s2 := h.GD.ComputeBaseGoldSlots(h.Store, pl, now)["gold_22_33"]
+	if s2.Max != weekCap {
+		t.Fatalf("expected 1-week cap Max=%d, got %d", weekCap, s2.Max)
+	}
+	if s2.Balance != 2*cycleGold {
+		t.Fatalf("expected 2-cycle Balance=%d at original rate, got %d", 2*cycleGold, s2.Balance)
+	}
+
+	// 2. After 30 days offline: strictly capped at 1 week (189000), never overflows to 30 days.
+	if err := h.GD.SaveBasePlacements(h.Store, pl, now-30*24*3600, false); err != nil {
+		t.Fatalf("SaveBasePlacements (30 days): %v", err)
+	}
+	s30 := h.GD.ComputeBaseGoldSlots(h.Store, pl, now)["gold_22_33"]
+	if s30.Balance != weekCap || s30.Max != weekCap {
+		t.Fatalf("expected 30-day offline gold strictly capped at %d/%d, got %d/%d", weekCap, weekCap, s30.Balance, s30.Max)
+	}
+	if s30.NextFullGrowthTime != now {
+		t.Fatalf("expected NextFullGrowthTime==now when capped, got %d vs %d", s30.NextFullGrowthTime, now)
+	}
+
+	// 3. Museum edition keeps original single-cycle cap (unchanged).
+	hm, _ := newMasteryTestStage(t, "museum")
+	if err := hm.GD.SaveBasePlacements(hm.Store, pl, now-30*24*3600, false); err != nil {
+		t.Fatalf("SaveBasePlacements (museum): %v", err)
+	}
+	sm := hm.GD.ComputeBaseGoldSlots(hm.Store, pl, now)["gold_22_33"]
+	if sm.Max != cycleGold || sm.Balance != cycleGold {
+		t.Fatalf("expected museum gold to remain capped at single cycle %d/%d, got %d/%d", cycleGold, cycleGold, sm.Balance, sm.Max)
 	}
 }

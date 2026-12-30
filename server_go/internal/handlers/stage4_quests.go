@@ -255,7 +255,14 @@ func (h *Stage1) buildStoryProgression(qid string, pos store.Position, team []st
 	if !containsPoint(clearedPts, startPt) {
 		clearedPts = append([]string{startPt}, clearedPts...)
 	}
-	prevCleared := append([]string(nil), st.Explored[qid]...)
+	var prevCleared []string
+	if gamedata.IsDailyQuestID(qid) && !h.GD.IsMuseum {
+		dateKey := time.Now().In(gamedata.DailyLocation()).Format("2006-01-02")
+		ds, _ := h.Store.LoadDailyState(dateKey)
+		prevCleared = append([]string(nil), ds.Explored[qid]...)
+	} else {
+		prevCleared = append([]string(nil), st.Explored[qid]...)
+	}
 	if len(prevCleared) > 0 && !containsPoint(prevCleared, startPt) {
 		prevCleared = append([]string{startPt}, prevCleared...)
 	}
@@ -580,14 +587,8 @@ func (h *Stage1) handleStoryMoveDir(w http.ResponseWriter, r *http.Request, qid 
 					pos.Cleared = append(pos.Cleared, candPt)
 				}
 				if !hasEnc {
-					if st.Explored == nil {
-						st.Explored = map[string][]string{}
-					}
-					if !containsPoint(st.Explored[qid], candPt) {
-						st.Explored[qid] = append(st.Explored[qid], candPt)
-					}
 					if isDaily {
-						dateKey := time.Now().In(time.Local).Format("2006-01-02")
+						dateKey := time.Now().In(gamedata.DailyLocation()).Format("2006-01-02")
 						ds, _ := h.Store.LoadDailyState(dateKey)
 						if !containsPoint(ds.Explored[qid], startPt) {
 							ds.Explored[qid] = append(ds.Explored[qid], startPt)
@@ -596,6 +597,13 @@ func (h *Stage1) handleStoryMoveDir(w http.ResponseWriter, r *http.Request, qid 
 							ds.Explored[qid] = append(ds.Explored[qid], candPt)
 						}
 						_ = h.Store.SaveDailyState(ds)
+					} else {
+						if st.Explored == nil {
+							st.Explored = map[string][]string{}
+						}
+						if !containsPoint(st.Explored[qid], candPt) {
+							st.Explored[qid] = append(st.Explored[qid], candPt)
+						}
 					}
 				}
 				movedNonBattle = true
@@ -800,7 +808,7 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 	}
 
 	isDaily := gamedata.IsDailyQuestID(qid) && !h.GD.IsMuseum
-	dailyDateKey := time.Now().In(time.Local).Format("2006-01-02")
+	dailyDateKey := time.Now().In(gamedata.DailyLocation()).Format("2006-01-02")
 	var dailyState store.DailyState
 	var dailySpec gamedata.DailyRewardSpec
 	if isDaily {
@@ -933,11 +941,13 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 				pos.Cleared = append(pos.Cleared, pt)
 			}
 			upsertPosition(&st, pos)
-			if st.Explored == nil {
-				st.Explored = map[string][]string{}
-			}
-			if !containsPoint(st.Explored[qid], pt) {
-				st.Explored[qid] = append(st.Explored[qid], pt)
+			if !isDaily {
+				if st.Explored == nil {
+					st.Explored = map[string][]string{}
+				}
+				if !containsPoint(st.Explored[qid], pt) {
+					st.Explored[qid] = append(st.Explored[qid], pt)
+				}
 			}
 		}
 		if won && isBoss {
@@ -1168,10 +1178,14 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 		if isBoss {
 			walkCnt := h.GD.WalkableCount(qid)
 			visCleared := 0
+			exploredCount := len(st.Explored[qid])
+			if isDaily {
+				exploredCount = len(dailyState.Explored[qid])
+			}
 			if nowMastered {
 				visCleared = walkCnt
-			} else if len(st.Explored[qid]) > 0 {
-				visCleared = minInt(walkCnt, len(st.Explored[qid])+1)
+			} else if exploredCount > 0 {
+				visCleared = minInt(walkCnt, exploredCount+1)
 			}
 			primaryRedeems := replayRedeems
 			if newlyCompleted {

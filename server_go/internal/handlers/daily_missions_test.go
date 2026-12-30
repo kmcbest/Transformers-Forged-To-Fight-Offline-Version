@@ -105,7 +105,7 @@ func TestDailyMissionsQuestListDetailAndGate(t *testing.T) {
 	}
 
 	// 4. Verify non-repeating completion reward on same day & reset on next day.
-	dateKey := time.Now().In(time.Local).Format("2006-01-02")
+	dateKey := time.Now().In(gamedata.DailyLocation()).Format("2006-01-02")
 	ds, _ := h.Store.LoadDailyState(dateKey)
 	ds.Completed["daily_hotspot_survey"] = true
 	if err := h.Store.SaveDailyState(ds); err != nil {
@@ -115,7 +115,7 @@ func TestDailyMissionsQuestListDetailAndGate(t *testing.T) {
 	if reset || !dsReload.Completed["daily_hotspot_survey"] {
 		t.Fatalf("expected same-day completion flag to persist, got reset=%v completed=%v", reset, dsReload.Completed)
 	}
-	nextDay := time.Now().In(time.Local).AddDate(0, 0, 1).Format("2006-01-02")
+	nextDay := time.Now().In(gamedata.DailyLocation()).AddDate(0, 0, 1).Format("2006-01-02")
 	dsNext, resetNext := h.Store.LoadDailyState(nextDay)
 	if !resetNext || dsNext.Completed["daily_hotspot_survey"] {
 		t.Fatalf("expected next-day rollover to reset daily completion, got reset=%v completed=%v", resetNext, dsNext.Completed)
@@ -237,7 +237,7 @@ func TestDailyMissionsQuestListDetailAndGate(t *testing.T) {
 	}
 
 	// 8. Verify Rust Sea barrierTable contract on Mon-Sat.
-	sched := gamedata.DailyScheduleFor(time.Now().In(time.Local).Weekday())
+	sched := gamedata.DailyScheduleFor(time.Now().In(gamedata.DailyLocation()).Weekday())
 	if !sched.IsAllClasses {
 		rustQID := "daily_rust_" + sched.Class1 + "_" + sched.Class2 + "_easy"
 		rustBegin := doJSONReq(t, h.HandleQuestBegin, http.MethodPost, "/quests/quest-begin/"+rustQID, map[string]any{
