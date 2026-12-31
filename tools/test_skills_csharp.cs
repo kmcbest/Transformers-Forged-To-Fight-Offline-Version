@@ -14,6 +14,7 @@ sealed class MockSkillBridge : ISkillBridge
     public float[] Hp = new float[2] { 1000f, 1000f };
     public float[] MaxHp = new float[2] { 1000f, 1000f };
     public float[] Atk = new float[2] { 200f, 200f };
+    public float[] BaseAtk = new float[2] { 200f, 200f };
     public float[] Mana = new float[2] { 0f, 0f };
     public float OppDist = 12f;
     public long[] LastDashMs = new long[2];
@@ -62,6 +63,8 @@ sealed class MockSkillBridge : ISkillBridge
     public float GetMaxHp(int p) { return MaxHp[p]; }
     public float GetHpRatio(int p) { return MaxHp[p] > 0f ? Hp[p] / MaxHp[p] : 0f; }
     public float GetAttack(int p) { return Atk[p]; }
+    public float GetBaseAttack(int p) { return BaseAtk[p]; }
+    public float GetBonusAttack(int p) { float diff = Atk[p] - BaseAtk[p]; return diff > 0f ? diff : 0f; }
     public float GetMana(int p) { return Mana[p]; }
     public float GetTotalCritChance(int p) { return TotalCritChance[p]; }
     public float GetOpponentDistance(int p) { return OppDist; }
@@ -3527,6 +3530,31 @@ static class Program
             disp.NotifyHitConnected(sp3Hit);
             Assert(env.HasBuff(1, "thundercracker_sp3_shock") && env.ModifiedDotCount == beforeDotMods + 1,
                 "Thundercracker: SP3 applies shock and scales DOT multiplier by melee + opp buffs");
+
+            // 9. Bonus Attack scaling: enemy boosted by node/module (+400% -> BaseAtk 200, Atk 1000 => bonus 800)
+            // At sig 80: 0.2% * 80 = 16% of 800 = +128 ATK -> +64% over Thundercracker's 200 BaseAtk
+            var envBonus = new MockSkillBridge();
+            envBonus.BotIds[0] = "thundercracker_gs_leader2015";
+            envBonus.BotIds[1] = "optimusprime_gs_kabam";
+            envBonus.SigLevels[0] = 80;
+            envBonus.BaseAtk[0] = 200f;
+            envBonus.Atk[0] = 200f;
+            envBonus.BaseAtk[1] = 200f;
+            envBonus.Atk[1] = 1000f;
+            disp.Bridge = envBonus;
+            disp.ResetFight();
+            disp.Tick(envBonus.TimeMs);
+            Assert(envBonus.HasBuff(0, "thundercracker_sig_atk_buff"),
+                "Thundercracker: enemy bonus Attack triggers start-of-fight perm atk buff");
+            var bonusHit = new SkillHitContext
+            {
+                AttackerIndex = 0, TargetIndex = 1,
+                AttackerBotId = envBonus.BotIds[0], TargetBotId = envBonus.BotIds[1],
+                BaseDamage = 100f, ModifiedDamage = 100f, IsMelee = true
+            };
+            disp.NotifyHitConnected(bonusHit);
+            Assert(Math.Abs(bonusHit.ModifiedDamage - 164f) < 0.1f,
+                "Thundercracker: sig 80 converts 16% of enemy 800 bonus Attack (+128 ATK => +64% dmg)");
         }
 
     static void Main()

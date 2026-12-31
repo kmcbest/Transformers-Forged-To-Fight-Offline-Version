@@ -897,6 +897,8 @@ public sealed class UnitySkillBridge : ISkillBridge
     public float GetMaxHp(int p) { var f = GetFighter(p); return f != null && f.Attributes != null ? f.Attributes.MaxHealth : 0f; }
     public float GetHpRatio(int p) { var f = GetFighter(p); return f != null && f.Attributes != null ? f.Attributes.NormalizedHealth : 0f; }
     public float GetAttack(int p) { var f = GetFighter(p); return f != null && f.Attributes != null ? f.Attributes.Attack : 0f; }
+    public float GetBaseAttack(int p) { var f = GetFighter(p); return f != null && f.Attributes != null ? f.Attributes.BaseAttack : 0f; }
+    public float GetBonusAttack(int p) { var f = GetFighter(p); if (f == null || f.Attributes == null) return 0f; float diff = f.Attributes.Attack - f.Attributes.BaseAttack; return diff > 0f ? diff : 0f; }
     public float GetMana(int p) { var f = GetFighter(p); return f != null && f.Attributes != null ? f.Attributes.NormalizedMana * 3.0f : 0f; }
     public float GetTotalCritChance(int p)
     {

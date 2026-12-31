@@ -127,6 +127,8 @@ namespace Tftf.Skills
         float GetMaxHp(int playerIndex);
         float GetHpRatio(int playerIndex);
         float GetAttack(int playerIndex);
+        float GetBaseAttack(int playerIndex);
+        float GetBonusAttack(int playerIndex);
         float GetMana(int playerIndex);
         float GetTotalCritChance(int playerIndex);
         float GetOpponentDistance(int playerIndex);

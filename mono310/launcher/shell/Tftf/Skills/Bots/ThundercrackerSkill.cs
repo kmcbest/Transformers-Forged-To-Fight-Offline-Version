@@ -12,6 +12,7 @@ namespace Tftf.Skills.Bots
         private readonly int[] _meleeStreak = new int[2];
         private readonly long[] _fightStartMs = new long[2];
         private readonly bool[] _startAtkChecked = new bool[2];
+        private readonly float[] _sigBonusAtkMult = new float[2];
         private readonly bool[] _refreshingMelee = new bool[2];
 
         private static readonly string[] Flyers = new string[]
@@ -182,16 +183,43 @@ namespace Tftf.Skills.Bots
         {
             if (p < 0 || p >= 2 || _startAtkChecked[p]) return;
             if (!Matches(env.GetBotId(p))) return;
-            if (env.GetSigLevel(p) <= 0) return;
+            int sigLvl = env.GetSigLevel(p);
+            if (sigLvl <= 0) return;
+            if (sigLvl > 100) sigLvl = 100;
             int opp = 1 - p;
+
+            // 原版机制：开局获取敌方 bonus Attack (Attack - BaseAttack) × 0.2% × 招牌等级 的攻击力加成
+            float oppBonusAtk = env.GetBonusAttack(opp);
+            if (oppBonusAtk > 0f)
+            {
+                float addedAtk = oppBonusAtk * 0.002f * (float)sigLvl;
+                float myBaseAtk = env.GetBaseAttack(p);
+                if (myBaseAtk <= 0f) myBaseAtk = env.GetAttack(p);
+                float mult = (myBaseAtk > 0f) ? (addedAtk / myBaseAtk) : 0f;
+                if (mult > 0f)
+                {
+                    _startAtkChecked[p] = true;
+                    _sigBonusAtkMult[p] = mult;
+                    env.ApplyBuff(p, "thundercracker_sig_atk_buff", -1.0f);
+                    env.Overlay(string.Format("[{0}] 上升共鸣！吸收敌方攻击加成，攻击力 +{1:0.0}%！",
+                        p == 0 ? "惊天雷" : "敌方惊天雷", mult * 100f));
+                    env.Log(string.Format("THUNDERCRACKER_SIG: P{0} sig={1} oppBonusAtk={2:0.0} -> addedAtk={3:0.0} (+{4:0.0}% perm ATK)",
+                        p, sigLvl, oppBonusAtk, addedAtk, mult * 100f));
+                    return;
+                }
+            }
+
+            // 兜底：当敌方开局挂了 C# 侧攻击类 Buff（未改写 Attributes.Attack）时，按 0.2% × 招牌等级 赋予永久攻击增益
             if (OpponentHasAtkBuff(opp, env))
             {
+                float mult = 0.002f * (float)sigLvl;
                 _startAtkChecked[p] = true;
+                _sigBonusAtkMult[p] = mult;
                 env.ApplyBuff(p, "thundercracker_sig_atk_buff", -1.0f);
-                env.Overlay(string.Format("[{0}] 上升共鸣！侦测敌方攻击增益，获得 20% 永久攻击增益！",
-                    p == 0 ? "惊天雷" : "敌方惊天雷"));
-                env.Log(string.Format("THUNDERCRACKER_SIG: P{0} detected opponent P{1} attack buff at start -> +20% perm ATK buff",
-                    p, opp));
+                env.Overlay(string.Format("[{0}] 上升共鸣！侦测敌方攻击增益，获得 {1:0}% 永久攻击增益！",
+                    p == 0 ? "惊天雷" : "敌方惊天雷", mult * 100f));
+                env.Log(string.Format("THUNDERCRACKER_SIG: P{0} sig={1} detected opponent P{2} attack buff at start -> +{3:0}% perm ATK buff",
+                    p, sigLvl, opp, mult * 100f));
             }
         }
 
@@ -202,6 +230,7 @@ namespace Tftf.Skills.Bots
             _meleeStreak[playerIndex] = 0;
             _fightStartMs[playerIndex] = env.NowMs();
             _startAtkChecked[playerIndex] = false;
+            _sigBonusAtkMult[playerIndex] = 0f;
             _refreshingMelee[playerIndex] = false;
         }
 
@@ -361,11 +390,12 @@ namespace Tftf.Skills.Bots
                 // 1. 全攻击零暴击：强制白字伤害
                 ctx.IsCrit = false;
 
-                // 1b. 显式乘算上升觉醒 20% 永久攻击力增益 (attack_buff 客户端不自动缩放)
+                // 1b. 显式乘算上升觉醒开局永久攻击力增益 (优先按敌方 bonus Attack × 0.2% × sigLvl 折算倍率)
                 int sigAtkCnt = env.CountBuffs(ap, "thundercracker_sig_atk_buff");
                 if (sigAtkCnt > 0)
                 {
-                    ctx.ModifiedDamage *= (1.0f + 0.20f * (float)sigAtkCnt);
+                    float perStack = _sigBonusAtkMult[ap] > 0f ? _sigBonusAtkMult[ap] : 0.20f;
+                    ctx.ModifiedDamage *= (1.0f + perStack * (float)sigAtkCnt);
                 }
 
                 // 2. 近战增益伤害结算 (普通近战/重击): ranged/sp1/parry 各 +10%, sig 各 +17%
