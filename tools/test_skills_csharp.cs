@@ -4296,6 +4296,19 @@ static class Program
         disp.NotifyHitConnected(new SkillHitContext { AttackerIndex = 0, TargetIndex = 1, AttackerBotId = env.BotIds[0], TargetBotId = env.BotIds[1], ActionType = 1, HitIndex = 3 });
         Assert(Math.Abs((hpBefore - env.Hp[1]) - 1800f) < 0.1f && env.HasBuff(1, "blackout_emp_stun") && env.HasBuff(0, "blackout_emp_cooldown") && !env.HasBuff(0, "blackout_emp_charge"),
             "Blackout: L4 releases EMP dealing 60% ATK shock, 3s stun, and restarts cooldown");
+
+        // Infinite Fury: crit rate overflow above 100% converts 1:1 into crit damage bonus
+        env.TotalCritChance[0] = 1.32f;
+        disp.Tick(env.TimeMs + 300);
+        Assert(env.HasBuff(0, "blackout_infinite_fury_crit_dmg"),
+            "Blackout: Infinite Fury buff activates when crit rate > 100%");
+        float furyDmgBonus = disp.GetCritDamageBonus(0, 1);
+        Assert(Math.Abs(furyDmgBonus - 0.32f) < 0.001f,
+            "Blackout: Infinite Fury converts 32% overflow crit rate into +32% crit damage");
+        env.TotalCritChance[0] = 0.85f;
+        disp.Tick(env.TimeMs + 600);
+        Assert(!env.HasBuff(0, "blackout_infinite_fury_crit_dmg") && Math.Abs(disp.GetCritDamageBonus(0, 1)) < 0.001f,
+            "Blackout: Infinite Fury removes buff and bonus when crit rate <= 100%");
     }
 
     static void TestWaspinatorSkill()

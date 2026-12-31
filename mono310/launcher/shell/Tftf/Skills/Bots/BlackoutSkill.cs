@@ -179,6 +179,19 @@ namespace Tftf.Skills.Bots
             return false;
         }
 
+        public override bool OnCritDamageMod(int attackerIndex, int atkLevel, ref float bonus, ISkillBridge env)
+        {
+            if (attackerIndex < 0 || attackerIndex > 1 || !Matches(env.GetBotId(attackerIndex))) return false;
+            float cc = env.GetTotalCritChance(attackerIndex);
+            if (cc > 1.0001f)
+            {
+                // Infinite Fury: every 1% crit rate over 100% converts 1:1 into +1% crit damage.
+                bonus += (cc - 1.0f);
+                return true;
+            }
+            return false;
+        }
+
         public override void OnHitConnected(SkillHitContext ctx, ISkillBridge env)
         {
             if (ctx == null) return;

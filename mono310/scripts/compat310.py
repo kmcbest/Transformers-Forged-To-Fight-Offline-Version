@@ -1800,6 +1800,38 @@ def apply(assets: Path):
                "\t\t\t\tif (text.Equals(objectParents))",
                "\t\t\t\tif (text.Equals(objectParents, StringComparison.OrdinalIgnoreCase))",
                "P_SP3 MatineeActorTrack case-insensitive FixupEntity")
+    # P_SP3b: Retry unresolved MatineeActorTrack bindings after all tracks initialize, so tracks
+    # ordered before Actor0_locator (e.g. Blackout reusing Grindor's SP3: track_4 _01, track_5 _00,
+    # track_6 Actor0_locator) bind cleanly once Actor0_locator has been captured and aliased.
+    replace_in(fp, "EB/Animation/Matinee/MatineeContainer.cs",
+               "\t\t\tif (trackList[0].sortingIndex != -1)",
+               "\t\t\tfor (int r = 0; r < trackList.Count; r++)\n"
+               "\t\t\t{\n"
+               "\t\t\t\tMatineeActorTrack actorTrack = trackList[r] as MatineeActorTrack;\n"
+               "\t\t\t\tif (actorTrack != null && actorTrack.entity == null)\n"
+               "\t\t\t\t{\n"
+               "\t\t\t\t\tactorTrack.FixupEntity();\n"
+               "\t\t\t\t}\n"
+               "\t\t\t}\n"
+               "\t\t\tif (trackList[0].sortingIndex != -1)",
+               "P_SP3b MatineeContainer retry unbound MatineeActorTrack after Actor0_locator init")
+    # P_FACTION_ICONS: Support Sharkticon (U+E99E) and Mercenary (U+E99F) faction glyphs on CharacterDetailScreen.
+    replace_in(main, "CharacterDetailScreen.cs",
+               "\t\t\t_factionIcon.text = BCGHelper.GetFactionClassSpriteName(_heroData.Faction, _heroData.Generation);",
+               "\t\t\tstring _bidLow = (_heroData.blueprintId ?? string.Empty).ToLower();\n"
+               "\t\t\tif (_bidLow.Contains(\"sharkticon\"))\n"
+               "\t\t\t{\n"
+               "\t\t\t\t_factionIcon.text = \"\\ue99e\";\n"
+               "\t\t\t}\n"
+               "\t\t\telse if (_bidLow.StartsWith(\"dirge_\") || _bidLow.StartsWith(\"ramjet_\") || _bidLow.StartsWith(\"soundblaster_\") || _bidLow.StartsWith(\"thrust_\") || _bidLow.StartsWith(\"bugbite_\"))\n"
+               "\t\t\t{\n"
+               "\t\t\t\t_factionIcon.text = \"\\ue99f\";\n"
+               "\t\t\t}\n"
+               "\t\t\telse\n"
+               "\t\t\t{\n"
+               "\t\t\t\t_factionIcon.text = BCGHelper.GetFactionClassSpriteName(_heroData.Faction, _heroData.Generation);\n"
+               "\t\t\t}",
+               "P_FACTION_ICONS Sharkticon and Mercenary PUA icons in CharacterDetailScreen")
     # KMC-FE: auto-dismiss SplashScreenOverlay ("Play Now") once spinner clears for faster debug launches
     replace_in(main, "SplashScreenOverlay.cs",
                "\tprivate bool spinnerUp;\n",
