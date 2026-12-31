@@ -352,7 +352,11 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
         }
         for (File d : all)
         {
-            if (d.isDirectory() && d.getName().startsWith("prog_") && !"prog_main".equals(d.getName())) res.add(d);
+            if (d.isDirectory() && d.getName().startsWith("prog_") && !"prog_main".equals(d.getName()))
+            {
+                if (new File(d, "hidden.txt").exists()) continue;
+                res.add(d);
+            }
         }
         return res;
     }
@@ -509,6 +513,45 @@ public class UnityPlayerActivity extends Activity implements IUnityPlayerLifecyc
                 if (mLauncherView != null)
                 {
                     mLauncherView.setAutoLaunchTarget(false, profileId, "当前: " + sn + " (" + profileId + ")");
+                }
+            }
+
+            @Override
+            public void onHideAltAccount(String profileId)
+            {
+                if (profileId == null || !profileId.startsWith("prog_") || "prog_main".equals(profileId)) return;
+                File root = getProfilesRoot();
+                File slotDir = new File(root, profileId);
+                if (!slotDir.exists()) return;
+                // Soft-delete: keep all save files intact; delete hidden.txt to restore.
+                writeTextFile(new File(slotDir, "hidden.txt"), "hidden_at=" + System.currentTimeMillis() + "\n");
+                if (profileId.equals(curProgId[0]))
+                {
+                    File mainDir = new File(root, "prog_main");
+                    String mainName = readTextFile(new File(mainDir, "slot_name.txt"));
+                    if (mainName.isEmpty()) mainName = "主号";
+                    curProgId[0] = "prog_main";
+                    curProgName[0] = mainName;
+                    saveActiveProfile("prog_main", "progression", mainName);
+                    if (mLauncherView != null)
+                    {
+                        mLauncherView.setAutoLaunchTarget(false, "prog_main", "当前: " + mainName + " (prog_main)");
+                    }
+                }
+                if (mLauncherView != null)
+                {
+                    List<File> curSlots = listProgressionSlots();
+                    String[] ids = new String[curSlots.size()];
+                    String[] labels = new String[curSlots.size()];
+                    for (int s = 0; s < curSlots.size(); s++)
+                    {
+                        File sd = curSlots.get(s);
+                        String sid = sd.getName();
+                        String sn = readTextFile(new File(sd, "slot_name.txt"));
+                        ids[s] = sid;
+                        labels[s] = sn.isEmpty() ? ("prog_main".equals(sid) ? "主号" : sid) : sn;
+                    }
+                    mLauncherView.setAvailableProfiles(ids, labels);
                 }
             }
 

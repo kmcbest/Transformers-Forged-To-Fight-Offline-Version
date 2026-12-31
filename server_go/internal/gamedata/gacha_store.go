@@ -479,9 +479,9 @@ func (e *Engine) GachaRefreshResult(st *store.Store, nowS int64) map[string]any 
 	for i, box := range boxes {
 		img := e.boxTokenImage(box.Prizes)
 		gs := map[string]any{}
-		if box.Token == "crystal_3star_bot" || box.Token == "crystal_4star_bot" || box.Token == "crystal_5star_bot" {
+		if box.Token == "crystal_3star_bot" || box.Token == "crystal_4star_bot" || box.Token == "crystal_5star_bot" || strings.HasPrefix(box.Prizes, "shark_") {
 			gs["tab"] = "Shards"
-		} else if strings.HasPrefix(box.Prizes, "class_") || strings.HasPrefix(box.Prizes, "era_") || strings.HasPrefix(box.Prizes, "shark_") {
+		} else if strings.HasPrefix(box.Prizes, "class_") || strings.HasPrefix(box.Prizes, "era_") {
 			gs["tab"] = "Special"
 		}
 		feat := e.featuredPrize(st, box.Prizes)
@@ -1110,6 +1110,7 @@ func (e *Engine) GameStoreData() map[string]any {
 			"away_refresh": "away_refresh",
 			"mastery":      "mastery",
 			"bot_shop":     "bot_shop",
+			"gacha":        "gacha",
 		},
 	}
 }

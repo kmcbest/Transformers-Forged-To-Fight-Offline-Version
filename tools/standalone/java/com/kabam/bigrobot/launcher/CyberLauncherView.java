@@ -76,6 +76,9 @@ public class CyberLauncherView extends FrameLayout {
         /** 切换成长版存档槽位 */
         void onSwitchAccount(String profileId);
 
+        /** 软删除（隐藏）成长版小号，不删实际存档文件 */
+        void onHideAltAccount(String profileId);
+
         /** 修改指挥官代号 */
         void onCommanderNameChanged(String newCommanderName);
 
@@ -1492,6 +1495,25 @@ public class CyberLauncherView extends FrameLayout {
                             COL_GREEN_BRIGHT, 0xCC0A1C19, COL_GREEN_BRIGHT));
                 }
 
+                // Soft-delete (hide) button for non-main alt profiles.
+                if (pid != null && !"prog_main".equals(pid)) {
+                    TextView btnHide = makeText(ctx, isZh ? "隐藏" : "HIDE", 10f, 0xFFF87171, true);
+                    btnHide.setPadding(dp(9), dp(4), dp(9), dp(4));
+                    btnHide.setBackground(new CyberHudFrameDrawable(
+                            0xCC2A0D10, 0xCC3B1217, 0xAAEF4444, dp(5), dp(5), dp(5), dp(5), false, false));
+                    btnHide.setClickable(true);
+                    btnHide.setOnClickListener(new OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            showConfirmHideAccountDialog(pid, plabel);
+                        }
+                    });
+                    LinearLayout.LayoutParams hLp = new LinearLayout.LayoutParams(
+                            LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+                    hLp.leftMargin = dp(8);
+                    row.addView(btnHide, hLp);
+                }
+
                 LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(
                         LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
                 rLp.bottomMargin = dp(7);
@@ -1527,6 +1549,76 @@ public class CyberLauncherView extends FrameLayout {
 
         FrameLayout.LayoutParams boxLp = new FrameLayout.LayoutParams(dp(420), LayoutParams.WRAP_CONTENT, Gravity.CENTER);
         modalLayer.addView(box, boxLp);
+        modalLayer.setVisibility(VISIBLE);
+    }
+
+    /** 3.6. 软删除（隐藏）小号二次确认弹窗 */
+    private void showConfirmHideAccountDialog(final String pid, final String plabel) {
+        final Context ctx = getContext();
+        modalLayer.removeAllViews();
+
+        LinearLayout box = new LinearLayout(ctx);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(16), dp(14), dp(16), dp(14));
+        box.setBackground(new CyberHudFrameDrawable(
+                0xF71A0C10, 0xF7241016, 0xFFEF4444, dp(10), dp(10), dp(10), dp(10), true, true));
+        box.setClickable(true);
+
+        box.addView(makeText(ctx,
+                isZh ? "确认隐藏该小号？" : "HIDE THIS ALT PROFILE?",
+                13, 0xFFF87171, true));
+        TextView tvMsg = makeText(ctx,
+                isZh
+                        ? ("将隐藏「" + plabel + "」(" + pid + ")。\n\n• 不会删除实际存档文件，只是加入隐藏标记\n• 如需恢复，删掉 tftf/profiles/" + pid + "/hidden.txt 即可")
+                        : ("Hide \"" + plabel + "\" (" + pid + ").\n\n• Save data is preserved on disk\n• Delete tftf/profiles/" + pid + "/hidden.txt to restore"),
+                10.5f, COL_TEXT_SUB, false);
+        LinearLayout.LayoutParams msgLp = new LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        msgLp.topMargin = dp(8);
+        msgLp.bottomMargin = dp(12);
+        box.addView(tvMsg, msgLp);
+
+        LinearLayout btnRow = new LinearLayout(ctx);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        btnRow.setGravity(Gravity.END);
+
+        TextView btnCancel = makeText(ctx, isZh ? "取消" : "CANCEL", 11.5f, COL_TEXT_MAIN, true);
+        btnCancel.setGravity(Gravity.CENTER);
+        btnCancel.setPadding(dp(16), dp(7), dp(16), dp(7));
+        btnCancel.setBackground(new CyberHudFrameDrawable(
+                0xE6142530, 0xE61B3140, 0x8838BDF8, dp(6), dp(6), dp(6), dp(6), false, false));
+        btnCancel.setClickable(true);
+        btnCancel.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showSwitchAccountDialog();
+            }
+        });
+        btnRow.addView(btnCancel);
+
+        TextView btnConfirm = makeText(ctx, isZh ? "确认隐藏" : "HIDE", 11.5f, 0xFFFFFFFF, true);
+        btnConfirm.setGravity(Gravity.CENTER);
+        btnConfirm.setPadding(dp(16), dp(7), dp(16), dp(7));
+        btnConfirm.setBackground(new CyberHudFrameDrawable(
+                0xE67F1D1D, 0xE6991B1B, 0xFFEF4444, dp(6), dp(6), dp(6), dp(6), false, false));
+        btnConfirm.setClickable(true);
+        btnConfirm.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (callback != null) {
+                    callback.onHideAltAccount(pid);
+                }
+                showSwitchAccountDialog();
+            }
+        });
+        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(
+                LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+        cLp.leftMargin = dp(10);
+        btnRow.addView(btnConfirm, cLp);
+
+        box.addView(btnRow, new LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+        modalLayer.addView(box, new FrameLayout.LayoutParams(dp(400), LayoutParams.WRAP_CONTENT, Gravity.CENTER));
         modalLayer.setVisibility(VISIBLE);
     }
 
