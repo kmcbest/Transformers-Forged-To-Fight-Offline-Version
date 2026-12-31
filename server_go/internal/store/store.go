@@ -373,6 +373,43 @@ func (s *Store) SaveHeroProgress(bid string, rank, level, xp, sigLvl int) error 
 	return os.WriteFile(s.path(".fakeserver-heroes"), []byte(strings.Join(out, "\n")+"\n"), 0o644)
 }
 
+func (s *Store) DeleteHeroProgress(bids []string) error {
+	if len(bids) == 0 {
+		return nil
+	}
+	drop := make(map[string]bool, len(bids))
+	for _, b := range bids {
+		if b != "" {
+			drop[b] = true
+		}
+	}
+	lines, ok := s.readLines(".fakeserver-heroes")
+	if !ok {
+		return nil
+	}
+	out := make([]string, 0, len(lines))
+	changed := false
+	for _, line := range lines {
+		f := strings.Split(line, "|")
+		if len(f) > 0 && drop[f[0]] {
+			changed = true
+			continue
+		}
+		out = append(out, line)
+	}
+	if !changed {
+		return nil
+	}
+	if err := os.MkdirAll(s.Dir, 0o755); err != nil {
+		return err
+	}
+	content := ""
+	if len(out) > 0 {
+		content = strings.Join(out, "\n") + "\n"
+	}
+	return os.WriteFile(s.path(".fakeserver-heroes"), []byte(content), 0o644)
+}
+
 func (s *Store) SaveEvoCounts(orderedIDs []string, counts map[string]int, wins int) error {
 	lines := make([]string, 0, len(orderedIDs)+1)
 	for _, id := range orderedIDs {
@@ -525,6 +562,43 @@ func (s *Store) SaveForgeState(bid string, st ForgeState) error {
 		return err
 	}
 	return os.WriteFile(s.path(".fakeserver-forge"), []byte(strings.Join(out, "\n")+"\n"), 0o644)
+}
+
+func (s *Store) DeleteForgeState(bids []string) error {
+	if len(bids) == 0 {
+		return nil
+	}
+	drop := make(map[string]bool, len(bids))
+	for _, b := range bids {
+		if b != "" {
+			drop[b] = true
+		}
+	}
+	lines, ok := s.readLines(".fakeserver-forge")
+	if !ok {
+		return nil
+	}
+	out := make([]string, 0, len(lines))
+	changed := false
+	for _, line := range lines {
+		f := strings.Split(line, "|")
+		if len(f) > 0 && drop[f[0]] {
+			changed = true
+			continue
+		}
+		out = append(out, line)
+	}
+	if !changed {
+		return nil
+	}
+	if err := os.MkdirAll(s.Dir, 0o755); err != nil {
+		return err
+	}
+	content := ""
+	if len(out) > 0 {
+		content = strings.Join(out, "\n") + "\n"
+	}
+	return os.WriteFile(s.path(".fakeserver-forge"), []byte(content), 0o644)
 }
 
 func (s *Store) MarkRankupDiscount(bid string) {

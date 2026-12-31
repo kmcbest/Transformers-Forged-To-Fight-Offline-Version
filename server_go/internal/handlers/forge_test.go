@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"tftf-server/internal/gamedata"
@@ -210,5 +211,89 @@ func TestForgeShardRefundRules(t *testing.T) {
 	}
 	if got := gd.FragmentCount(st, "crystal_4star_shark"); got != before4Shark+bdShark4["crystal_4star_shark"] {
 		t.Fatalf("expected persisted crystal_4star_shark=%d, got %d", before4Shark+bdShark4["crystal_4star_shark"], got)
+	}
+}
+
+func TestForgeClearsProgressAndRepullResetsToR1L1(t *testing.T) {
+	workDir := filepath.Join("..", "..", "..")
+	gd := gamedata.Load(workDir, "progression")
+	st := store.New(t.TempDir(), workDir)
+	h := &Stage1{GD: gd, Store: st}
+
+	target5 := "optimusprime_cin_tf"
+	fodder4 := "ironhide_cin_rotf_4s"
+	starters := gd.OwnedBots(st)
+	st.GrantOwnedBot(starters, target5)
+	st.GrantOwnedBot(starters, fodder4)
+
+	// Upgrade and forge the 4-star fodder before feeding it to the 5-star target.
+	if err := st.SaveHeroProgress(fodder4, 4, 40, 1234, 35); err != nil {
+		t.Fatalf("seed fodder hero progress: %v", err)
+	}
+	if err := st.SaveForgeState(fodder4, store.ForgeState{Flvl: 42, Fxp: 88, Mfl: 100, Discount: 1}); err != nil {
+		t.Fatalf("seed fodder forge state: %v", err)
+	}
+
+	body, _ := json.Marshal(map[string]any{
+		"bids":   []string{fodder4},
+		"target": target5,
+		"type":   "forge",
+	})
+	req := httptest.NewRequest(http.MethodPost, "/bcg/sell-hero", bytes.NewReader(body))
+	rec := httptest.NewRecorder()
+	h.HandleSellHero(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("sell-hero failed: code=%d body=%s", rec.Code, rec.Body.String())
+	}
+
+	// 1. After forging, fodder4 must have no leftover progress or forge state.
+	if _, exists := st.LoadAllHeroProgress()[fodder4]; exists {
+		t.Fatalf("expected %s to be deleted from .fakeserver-heroes after forge", fodder4)
+	}
+	if fst := st.ReadForgeState(fodder4); fst.Flvl != 0 || fst.Fxp != 0 || fst.Mfl != 75 || fst.Discount != 0 {
+		t.Fatalf("expected %s forge state to reset after forge, got %+v", fodder4, fst)
+	}
+
+	// 2. Legacy dirty-save fallback: simulate a save where fodder4 is unowned but still has stale progress/forge rows,
+	// then re-pull it from a 4-star crystal and verify the returned hero entry is strictly R1 L1 Sig0 Flvl0.
+	if err := st.SaveHeroProgress(fodder4, 3, 30, 500, 20); err != nil {
+		t.Fatalf("seed legacy stale hero progress: %v", err)
+	}
+	if err := st.SaveForgeState(fodder4, store.ForgeState{Flvl: 25, Fxp: 40, Mfl: 100, Discount: 1}); err != nil {
+		t.Fatalf("seed legacy stale forge state: %v", err)
+	}
+
+	// Find a deterministic roll that picks fodder4 from crystal_4star_bot.
+	pool := make([]string, 0, len(gd.RosterList))
+	for _, r := range gd.RosterList {
+		if r.BID != "fte_marissa_t1" && !strings.HasPrefix(r.BID, "sharkticon_") {
+			pool = append(pool, r.BID)
+		}
+	}
+	idx := -1
+	for i, base := range pool {
+		if gamedata.StarBID(base, 4) == fodder4 {
+			idx = i
+			break
+		}
+	}
+	if idx < 0 {
+		t.Fatalf("%s not found in 4-star pool", fodder4)
+	}
+
+	gd.SetTokenCount(st, "crystal_4star_bot", 1)
+	pickRes := gd.GachaPick(st, "crystal_4star_bot", "token", 1, []int{(len(pool) + idx) * 100})
+	if pickRes["error"] != nil {
+		t.Fatalf("GachaPick failed: %v", pickRes["error"])
+	}
+
+	allProg := st.LoadAllHeroProgress()
+	if _, exists := allProg[fodder4]; exists {
+		t.Fatalf("expected stale hero progress for %s to be cleared on fresh crystal pull", fodder4)
+	}
+	entry := gd.BuildHeroEntryWithForge(st, fodder4, allProg)
+	if entry["rank"] != 1 || entry["level"] != 1 || entry["sig_lvl"] != 0 || entry["flvl"] != 0 || entry["mfl"] != 75 {
+		t.Fatalf("expected re-pulled %s to be R1 L1 Sig0 Flvl0 Mfl75, got rank=%v level=%v sig=%v flvl=%v mfl=%v",
+			fodder4, entry["rank"], entry["level"], entry["sig_lvl"], entry["flvl"], entry["mfl"])
 	}
 }

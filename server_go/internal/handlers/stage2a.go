@@ -148,6 +148,7 @@ func (h *Stage1) HandleSellHero(w http.ResponseWriter, r *http.Request) {
 	totalRefundGold := 0
 	refundOreCounts := map[string]int{}
 	shardByTok := map[string]int{}
+	consumedBids := make([]string, 0, len(bids))
 	deletedHeroes := make([]any, 0, len(bids))
 
 	for _, fodderBid := range bids {
@@ -199,11 +200,14 @@ func (h *Stage1) HandleSellHero(w http.ResponseWriter, r *http.Request) {
 		for _, oid := range rores {
 			refundOreCounts[oid]++
 		}
+		consumedBids = append(consumedBids, fodderBid)
 		deletedHeroes = append(deletedHeroes, map[string]any{"bid": fodderBid})
 	}
 
-	if len(bids) > 0 && !h.GD.IsMuseum {
-		h.Store.RemoveOwnedBots(h.GD.OwnedBots(h.Store), bids)
+	if len(consumedBids) > 0 && !h.GD.IsMuseum {
+		h.Store.RemoveOwnedBots(h.GD.OwnedBots(h.Store), consumedBids)
+		_ = h.Store.DeleteHeroProgress(consumedBids)
+		_ = h.Store.DeleteForgeState(consumedBids)
 	}
 
 	redeemers := make([]any, 0, len(shardByTok)+len(refundOreCounts)+1)

@@ -802,6 +802,10 @@ func (e *Engine) GachaPick(st *store.Store, token, payment string, spins int, ro
 			}
 
 			if isNew {
+				if !e.IsMuseum {
+					_ = st.DeleteHeroProgress([]string{bid})
+					_ = st.DeleteForgeState([]string{bid})
+				}
 				shown = append(shown, prizeObj("hero", bid, 1))
 				unlocked = append(unlocked, bid)
 			} else if e.IsMuseum {
