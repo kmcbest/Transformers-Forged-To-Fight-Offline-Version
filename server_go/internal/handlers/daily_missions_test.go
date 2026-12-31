@@ -266,12 +266,13 @@ func TestDailyMissionsQuestListDetailAndGate(t *testing.T) {
 			tag = "braw_warr_scou_tech_demo_tact"
 		}
 		for _, diff := range []struct {
-			key  string
-			want int
+			key      string
+			want     int
+			wantTok  int
 		}{
-			{"easy", 0},
-			{"hard", 1},
-			{"expert", 1},
+			{"easy", 0, 0},
+			{"hard", 1, 1},
+			{"expert", 1, 2},
 		} {
 			qid := "daily_rust_" + tag + "_" + diff.key
 			spec, ok := h.GD.DailyRewardSpecFor(h.Store, qid, day)
@@ -280,6 +281,9 @@ func TestDailyMissionsQuestListDetailAndGate(t *testing.T) {
 			}
 			if got := spec.ExplEvos["spark_alpha_t1"]; got != diff.want {
 				t.Fatalf("day %v %s explEvos[spark_alpha_t1]=%d, want %d (all=%v)", day.Weekday(), qid, got, diff.want, spec.ExplEvos)
+			}
+			if got := spec.ExplTokens["free_holiday_crystal"]; got != diff.wantTok {
+				t.Fatalf("day %v %s explTokens[free_holiday_crystal]=%d, want %d (all=%v)", day.Weekday(), qid, got, diff.wantTok, spec.ExplTokens)
 			}
 		}
 	}

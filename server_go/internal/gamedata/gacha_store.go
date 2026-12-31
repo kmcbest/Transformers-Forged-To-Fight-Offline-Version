@@ -224,33 +224,45 @@ func classWord(idx int) string {
 }
 
 func orePrize(roll int) map[string]any {
+	r := ((roll % 100) + 100) % 100
 	switch {
-	case roll < 40:
-		return prizeObj("ebp", "ore_generic_t1", 5)
-	case roll < 70:
-		return prizeObj("ebp", "ore_generic_t2", 3)
-	case roll < 90:
-		return prizeObj("ebp", "ore_"+classWord(roll)+"_t2", 2)
+	case r < 30:
+		return prizeObj("ebp", "ore_generic_t2", 5)
+	case r < 60:
+		return prizeObj("ebp", "ore_"+classWord(roll)+"_t2", 3)
+	case r < 85:
+		return prizeObj("ebp", "ore_generic_t3", 3)
 	default:
-		return prizeObj("ebp", "ore_generic_t3", 1)
+		return prizeObj("ebp", "ore_"+classWord(roll)+"_t3", 2)
+	}
+}
+
+func sparkPrizes(roll int) []map[string]any {
+	r := ((roll % 100) + 100) % 100
+	switch {
+	case r < 10:
+		// 10%: 1x T2 Alpha
+		return []map[string]any{prizeObj("hevl", "spark_alpha_t2", 1)}
+	case r < 30:
+		// 20%: 1x T1 Alpha
+		return []map[string]any{prizeObj("hevl", "spark_alpha_t1", 1)}
+	case r < 60:
+		// 30%: 1x T2 Basic + 1x T2 Class
+		return []map[string]any{
+			prizeObj("hevl", "spark_generic_t2", 1),
+			prizeObj("hevl", "spark_"+classWord(roll)+"_t2", 1),
+		}
+	default:
+		// 40%: 1x T1 Basic + 1x T1 Class
+		return []map[string]any{
+			prizeObj("hevl", "spark_generic_t1", 1),
+			prizeObj("hevl", "spark_"+classWord(roll)+"_t1", 1),
+		}
 	}
 }
 
 func sparkPrize(roll int) map[string]any {
-	var item string
-	switch {
-	case roll < 35:
-		item = "spark_generic_t1"
-	case roll < 75:
-		item = "spark_" + classWord(roll) + "_t1"
-	case roll < 88:
-		item = "spark_generic_t2"
-	case roll < 96:
-		item = "spark_" + classWord(roll) + "_t2"
-	default:
-		item = "spark_alpha_t1"
-	}
-	return prizeObj("hevl", item, 1)
+	return sparkPrizes(roll)[0]
 }
 
 func isTieredBotKind(kind string) bool {
@@ -457,9 +469,15 @@ func (e *Engine) categoryItems(st *store.Store, kind string) []map[string]any {
 		}
 		return out
 	case "spark":
-		out := []map[string]any{sparkPrize(0), sparkPrize(78), sparkPrize(96)}
+		out := []map[string]any{
+			prizeObj("hevl", "spark_alpha_t2", 1),
+			prizeObj("hevl", "spark_alpha_t1", 1),
+			prizeObj("hevl", "spark_generic_t2", 1),
+			prizeObj("hevl", "spark_generic_t1", 1),
+		}
 		for i := 0; i < 6; i++ {
-			out = append(out, sparkPrize(i+36), sparkPrize(i+90))
+			out = append(out, prizeObj("hevl", "spark_"+classWord(i)+"_t2", 1))
+			out = append(out, prizeObj("hevl", "spark_"+classWord(i)+"_t1", 1))
 		}
 		return out
 	default:
@@ -825,17 +843,19 @@ func (e *Engine) GachaPick(st *store.Store, token, payment string, spins int, ro
 				}
 			}
 		} else {
-			var p map[string]any
+			var ps []map[string]any
 			if kind == "spark" {
-				p = sparkPrize(roll)
+				ps = sparkPrizes(roll)
 			} else {
-				p = orePrize(roll)
+				ps = []map[string]any{orePrize(roll)}
 			}
-			shown = append(shown, p)
-			id, _ := p["n"].(string)
-			q, _ := p["q"].(int)
-			for k := 0; k < q; k++ {
-				gained = append(gained, id)
+			for _, p := range ps {
+				shown = append(shown, p)
+				id, _ := p["n"].(string)
+				q, _ := p["q"].(int)
+				for k := 0; k < q; k++ {
+					gained = append(gained, id)
+				}
 			}
 		}
 	}

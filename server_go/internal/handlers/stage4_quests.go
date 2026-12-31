@@ -1081,6 +1081,12 @@ func (h *Stage1) handleStoryResolveFight(w http.ResponseWriter, r *http.Request,
 					mastRedeems = append(mastRedeems, map[string]any{"t": "itm", "n": k, "q": q})
 				}
 			}
+			for k, q := range dailySpec.ExplTokens {
+				if q > 0 {
+					bonusCrystals[k] += q
+					mastRedeems = append(mastRedeems, map[string]any{"t": "gs", "n": k, "q": q})
+				}
+			}
 		}
 	} else {
 	if newlyCompleted {

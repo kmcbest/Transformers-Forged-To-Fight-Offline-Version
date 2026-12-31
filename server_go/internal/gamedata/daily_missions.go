@@ -62,6 +62,7 @@ type DailyRewardSpec struct {
 	ExplEvos      map[string]int
 	ExplFrags     map[string]int
 	ExplProgs     map[string]int
+	ExplTokens    map[string]int
 }
 
 type dailyCache struct {
@@ -634,6 +635,11 @@ func (e *Engine) buildDailyCompletionRewardsUI(spec DailyRewardSpec) map[string]
 			expl = append(expl, map[string]any{"t": "itm", "n": k, "q": q})
 		}
 	}
+	for k, q := range spec.ExplTokens {
+		if q > 0 {
+			expl = append(expl, map[string]any{"t": "gs", "n": k, "q": q})
+		}
+	}
 
 	potential := make([]map[string]any, 0, len(comp)+len(expl))
 	seenPot := map[string]bool{}
@@ -787,6 +793,7 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 
 		compEvos := map[string]int{}
 		explEvos := map[string]int{}
+		explTokens := map[string]int{}
 		if sched.IsAllClasses {
 			switch d.Key {
 			case "easy":
@@ -796,10 +803,12 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 				compEvos["ore_generic_t3"] = 4
 				explEvos["spark_generic_t2"] = 2
 				explEvos["spark_alpha_t1"] = 1
+				explTokens["free_holiday_crystal"] = 1
 			default:
 				compEvos["ore_generic_t4"] = 3
 				explEvos["spark_generic_t3"] = 1
 				explEvos["spark_alpha_t1"] = 1
+				explTokens["free_holiday_crystal"] = 2
 			}
 		} else {
 			c1Name := e.EvoClassName(sched.Class1)
@@ -811,16 +820,18 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 			explEvos[fmt.Sprintf("spark_%s_t%d", c1Name, d.SparkTier)] = 1
 			explEvos[fmt.Sprintf("spark_%s_t%d", c2Name, d.SparkTier)] = 1
 			// Also include basic generic sparks Mon-Sat so players aren't starved of T1B/T2B,
-			// and 1x T1 Alpha Spark on Hard/Expert exploration to ease 4-star R1->R3 bottlenecks.
+			// and 1x T1 Alpha Spark + Spark Crystals on Hard/Expert exploration to ease bottlenecks.
 			switch d.Key {
 			case "easy":
 				explEvos["spark_generic_t1"] = 2
 			case "hard":
 				explEvos["spark_generic_t2"] = 2
 				explEvos["spark_alpha_t1"] = 1
+				explTokens["free_holiday_crystal"] = 1
 			default:
 				explEvos["spark_generic_t3"] = 1
 				explEvos["spark_alpha_t1"] = 1
+				explTokens["free_holiday_crystal"] = 2
 			}
 		}
 		rSpec := DailyRewardSpec{
@@ -833,6 +844,7 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 			CompGold:      d.Gold,
 			CompEvos:      compEvos,
 			ExplEvos:      explEvos,
+			ExplTokens:    explTokens,
 		}
 		dc.Rewards[qid] = rSpec
 		rustQuests = append(rustQuests, e.buildDailyQuestSummaryObj(cs, rSpec, gateBarriers, expiry))

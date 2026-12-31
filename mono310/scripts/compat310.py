@@ -1832,6 +1832,46 @@ def apply(assets: Path):
                "\t\t\t\t_factionIcon.text = BCGHelper.GetFactionClassSpriteName(_heroData.Faction, _heroData.Generation);\n"
                "\t\t\t}",
                "P_FACTION_ICONS Sharkticon and Mercenary PUA icons in CharacterDetailScreen")
+    # P_AWAY_SENDOFF: AwayTeamPopup close runs CheckAwayTeamState(false) on the very next frame,
+    # often before the async /objectives/refresh response updates ObjectivesModel.Instance.Active.
+    # Re-check via coroutine at 0.35s and 1.0s so the ship liftoff animation plays reliably.
+    replace_in(main, "BaseBuilding.cs",
+               "\t\t\t\tCoroutines.NextFrame(SafeAction.Wrap(this, () =>\n"
+               "\t\t\t\t{\n"
+               "\t\t\t\t\tBadgeManager.Instance.RefreshBadges();\n"
+               "\t\t\t\t\tSetBadgeCount();\n"
+               "\t\t\t\t\tCheckAwayTeamState(before: false);\n"
+               "\t\t\t\t}));",
+               "\t\t\t\tCoroutines.NextFrame(SafeAction.Wrap(this, () =>\n"
+               "\t\t\t\t{\n"
+               "\t\t\t\t\tBadgeManager.Instance.RefreshBadges();\n"
+               "\t\t\t\t\tSetBadgeCount();\n"
+               "\t\t\t\t\tCheckAwayTeamState(before: false);\n"
+               "\t\t\t\t\tif (gameObject.activeInHierarchy)\n"
+               "\t\t\t\t\t{\n"
+               "\t\t\t\t\t\tStartCoroutine(RecheckAwayTeamStateDelayed());\n"
+               "\t\t\t\t\t}\n"
+               "\t\t\t\t}));",
+               "P_AWAY_SENDOFF_1 recheck AwayTeamState after async objectives refresh")
+    replace_in(main, "BaseBuilding.cs",
+               "\tprivate void CheckAwayTeamState(bool before)",
+               "\tprivate IEnumerator RecheckAwayTeamStateDelayed()\n"
+               "\t{\n"
+               "\t\tfloat[] delays = new float[2] { 0.35f, 0.65f };\n"
+               "\t\tfor (int d = 0; d < delays.Length; d++)\n"
+               "\t\t{\n"
+               "\t\t\tyield return new WaitForSeconds(delays[d]);\n"
+               "\t\t\tif (_AwayTeamState == eAWAY_TEAM_STATE.SendOff || _AwayTeamState == eAWAY_TEAM_STATE.Away)\n"
+               "\t\t\t{\n"
+               "\t\t\t\tyield break;\n"
+               "\t\t\t}\n"
+               "\t\t\tBadgeManager.Instance.RefreshBadges();\n"
+               "\t\t\tSetBadgeCount();\n"
+               "\t\t\tCheckAwayTeamState(before: false);\n"
+               "\t\t}\n"
+               "\t}\n\n"
+               "\tprivate void CheckAwayTeamState(bool before)",
+               "P_AWAY_SENDOFF_2 add RecheckAwayTeamStateDelayed coroutine")
     # KMC-FE: auto-dismiss SplashScreenOverlay ("Play Now") once spinner clears for faster debug launches
     replace_in(main, "SplashScreenOverlay.cs",
                "\tprivate bool spinnerUp;\n",
