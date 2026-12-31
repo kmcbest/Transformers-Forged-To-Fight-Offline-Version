@@ -7,7 +7,7 @@
   "signature": {
     "title_zh": "守卫者的残暴",
     "title_en": "Guardian's Ferocity",
-    "desc_zh": "所有特殊技发动时：80%的概率获得暴击几率增益，提升25%的暴击率，并彻底阻止对手规避，持续10秒。",
+    "desc_zh": "所有特殊技发动时：80%的概率获得暴击几率增益，提升25%的暴击率，并彻底阻止对手规避，持续10秒。\n特殊攻击2增加10%的概率，特殊攻击3增加20%的概率。",
     "pua_icon": "0xe40d",
     "ui_trigger": "none"
   },
@@ -97,7 +97,7 @@
     {
       "title_zh": "远程规避",
       "title_en": "Evade Ranged",
-      "desc_zh": "20.7%的几率规避对手的远程普通攻击和特殊远程攻击。",
+      "desc_zh": "23%的几率规避对手的远程普通攻击和特殊远程攻击。\n\n//本能力属于阿尔茜全场天然能力，不显示任何图标",
       "pua_icon": "E518",
       "category": "passive",
       "ui_trigger": "远程规避",
@@ -106,7 +106,7 @@
     {
       "title_zh": "爆头射击",
       "title_en": "Headshot",
-      "desc_zh": "49.7%几率在远程攻击（包括SP1和SP3中的手枪射击）中爆头，立即造成攻击力60%的伤害，并在 3 秒内造成的攻击力 60% 的流血伤害。",
+      "desc_zh": "58.5%几率在远程攻击（包括SP1和SP3中的手枪射击）中爆头，立即造成攻击力60%的伤害，并在 3 秒内造成的攻击力 60% 的流血伤害。",
       "pua_icon": "0xe401",
       "category": "passive",
       "ui_trigger": "爆头射击",
@@ -115,7 +115,7 @@
     {
       "title_zh": "前冲惩罚",
       "title_en": "Dash punishment",
-      "desc_zh": "所有攻击命中前冲对手时50%的暴击率。",
+      "desc_zh": "所有攻击命中前冲对手时58%的暴击率。",
       "pua_icon": "0xe40d",
       "category": "passive",
       "ui_trigger": "前冲惩罚",
@@ -124,7 +124,7 @@
     {
       "title_zh": "能量获取",
       "title_en": "Power Gain",
-      "desc_zh": "暴击时，立刻额外获得最大能量的4%",
+      "desc_zh": "暴击时，立刻额外获得最大能量的4%\n//本次暴击应该产生的能量也还是要产生",
       "pua_icon": "E608",
       "category": "passive",
       "ui_trigger": "能量获取",

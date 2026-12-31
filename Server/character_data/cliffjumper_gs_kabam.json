@@ -26,8 +26,8 @@
           "pua_icon": "E524"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "飞过山的玻璃气体炮会一点点瓦解对手的防御。",
+      "flavor_en": "Cliffjumper’s Glass Gas Cannon whittles away at his opponent’s defenses."
     },
     "sp2": {
       "name_zh": "脆弱边缘",
@@ -49,8 +49,8 @@
           "pua_icon": "E41C"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "飞过山亮出双枪，好好展示一番自己的武器本领。",
+      "flavor_en": "Cliffjumper shows off his weapon expertise with double blasters."
     },
     "sp3": {
       "name_zh": "永久性断裂",
@@ -66,8 +66,8 @@
           "pua_icon": "E524"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "飞过山的玻璃气体枪可会在对手身上留下永久印记。",
+      "flavor_en": "Cliffjumper’s Glass Gas Gun can leave a permanent mark on his opponent."
     }
   },
   "basic_abilities": [

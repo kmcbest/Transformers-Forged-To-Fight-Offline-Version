@@ -30,7 +30,7 @@
         }
       ],
       "flavor_zh": "乱拳打死老师傅。",
-      "flavor_en": ""
+      "flavor_en": "Wild haymakers that take down even the seasoned pros."
     },
     "sp2": {
       "name_zh": "枪手鱼",
@@ -49,7 +49,7 @@
         }
       ],
       "flavor_zh": "锁定，上膛，他发动了一次快速射击。小心！",
-      "flavor_en": ""
+      "flavor_en": "Locked, loaded, and firing fast. Watch out!"
     },
     "sp3": {
       "name_zh": "饿鲨来袭",
@@ -68,7 +68,7 @@
         }
       ],
       "flavor_zh": "这些鲨鱼在陆地上同样致命。",
-      "flavor_en": ""
+      "flavor_en": "These sharks are just as deadly on land."
     }
   },
   "basic_abilities": [

@@ -33,7 +33,7 @@
         }
       ],
       "flavor_zh": "一次力量与魔剑的并体攻击。",
-      "flavor_en": ""
+      "flavor_en": "An energo-sword combination attack."
     },
     "sp2": {
       "name_zh": "震颤",
@@ -50,7 +50,7 @@
         }
       ],
       "flavor_zh": "一次恐怖的地面扫击造成的震颤波从地面传到了敌人身上。",
-      "flavor_en": ""
+      "flavor_en": "An intimidating ground slam sends a tremor through earth and enemy alike."
     },
     "sp3": {
       "name_zh": "国王",
@@ -73,7 +73,7 @@
         }
       ],
       "flavor_zh": "我钢锁不傻，我是王！",
-      "flavor_en": ""
+      "flavor_en": "Me Grimlock no bozo. Me king!"
     }
   },
   "basic_abilities": [

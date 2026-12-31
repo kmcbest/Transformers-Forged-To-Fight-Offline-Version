@@ -26,8 +26,8 @@
           "pua_icon": ""
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "引擎轰鸣震耳欲聋，还没看清人影就已经被气浪掀翻。",
+      "flavor_en": "Roaring engines knock foes flat before they even spot him."
     },
     "sp2": {
       "name_zh": "低空俯冲扫射",
@@ -43,8 +43,8 @@
           "pua_icon": ""
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "尖啸着掠过头顶，一路倾泻压制火力。",
+      "flavor_en": "Screaming overhead in a reckless, roaring strafing run."
     },
     "sp3": {
       "name_zh": "五倍音速天顶撞击",
@@ -60,8 +60,8 @@
           "pua_icon": ""
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "把速度拉到极限，然后把所有声音和冲击一并砸下来。",
+      "flavor_en": "Pushing speed to the limit and dropping the shockwave straight on you."
     }
   },
   "basic_abilities": [

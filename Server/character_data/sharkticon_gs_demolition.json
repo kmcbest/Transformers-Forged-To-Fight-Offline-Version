@@ -30,7 +30,7 @@
         }
       ],
       "flavor_zh": "他爱显摆他的鳍大炮。",
-      "flavor_en": ""
+      "flavor_en": "He loves showing off his fin cannon."
     },
     "sp2": {
       "name_zh": "和平、暴政和用餐时间",
@@ -49,7 +49,7 @@
         }
       ],
       "flavor_zh": "一起进食以达团结。",
-      "flavor_en": ""
+      "flavor_en": "Dining together in perfect unity."
     },
     "sp3": {
       "name_zh": "饿鲨来袭",
@@ -68,7 +68,7 @@
         }
       ],
       "flavor_zh": "这些鲨鱼在陆地上同样致命。",
-      "flavor_en": ""
+      "flavor_en": "These sharks are just as deadly on land."
     }
   },
   "basic_abilities": [

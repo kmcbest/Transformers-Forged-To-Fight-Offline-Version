@@ -32,8 +32,8 @@
           "pua_icon": "E605"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "谁说工程师不能近战？一把扳手照样敲得你怀疑人生。",
+      "flavor_en": "Who says engineers can't brawl? A well-placed wrench solves more problems than you'd think."
     },
     "sp2": {
       "name_zh": "奇袭量子炮",
@@ -61,8 +61,8 @@
           "pua_icon": "E409"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "先飞一把扳手分散注意，再送上一发量子炮作为惊喜。",
+      "flavor_en": "A thrown wrench for distraction, followed by a quantum blast as the punchline."
     },
     "sp3": {
       "name_zh": "量子空泡重击",
@@ -90,8 +90,8 @@
           "pua_icon": "E509"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "把实验室里的奇思妙想直接搬上战场，给对手一点小小的量子震撼。",
+      "flavor_en": "Taking lab theory straight to the battlefield—time for a little quantum shock therapy."
     }
   },
   "basic_abilities": [

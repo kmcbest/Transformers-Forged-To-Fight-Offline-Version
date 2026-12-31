@@ -26,8 +26,8 @@
           "pua_icon": "0xe914"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "一道干脆的电离光束，专治各种电子系统不服。",
+      "flavor_en": "A sharp ionized blast built to rattle any circuit."
     },
     "sp2": {
       "name_zh": "电磁暴风",
@@ -43,8 +43,8 @@
           "pua_icon": "0xe516"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "狂风与电流同时袭来，火控雷达当场罢工。",
+      "flavor_en": "High winds and surging current leave targeting systems offline."
     },
     "sp3": {
       "name_zh": "平流层风暴",
@@ -60,8 +60,8 @@
           "pua_icon": "0xe516"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "引爆高空电磁风暴，让整片战区陷入雷鸣与瘫痪。",
+      "flavor_en": "Unleashing a high-altitude EMP tempest across the war zone."
     }
   },
   "basic_abilities": [

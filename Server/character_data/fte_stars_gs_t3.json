@@ -7,7 +7,7 @@
   "signature": {
     "title_zh": "驱散所有希望",
     "title_en": "Nullify All Hope",
-    "desc_zh": "远程普通攻击有70%驱散任何类型的增益，除了来自模块或增益道具的增益，每次驱散时造成攻击力95%的即时震击伤害",
+    "desc_zh": "远程普通攻击有80%驱散任何类型的增益，除了来自模块或增益道具的增益，每次驱散时造成攻击力95%的即时震击伤害",
     "pua_icon": "E950",
     "ui_trigger": "none"
   },
@@ -39,7 +39,7 @@
         {
           "title_zh": "破甲",
           "title_en": "Armor Break",
-          "desc_zh": "最后一击命中时有85%的概率施加70%的破甲减益，持续7秒",
+          "desc_zh": "最后一击命中时有90%的概率施加80%的破甲减益，持续7秒",
           "pua_icon": "E516"
         }
       ],
@@ -115,7 +115,7 @@
     {
       "title_zh": "规避近战重击",
       "title_en": "Evade Heavy Melee",
-      "desc_zh": "20%的概率机规避近战重击。",
+      "desc_zh": "20%的概率规避近战重击。//无图标，天然技能，在敌人近战重击即将命中时计算概率",
       "pua_icon": "E509",
       "category": "passive",
       "ui_trigger": "规避近战重击",

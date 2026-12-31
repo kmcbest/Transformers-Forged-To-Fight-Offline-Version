@@ -30,7 +30,7 @@
         }
       ],
       "flavor_zh": "一个物理爆发令对手付出代价。",
-      "flavor_en": ""
+      "flavor_en": "A physical outburst that makes the opponent pay."
     },
     "sp2": {
       "name_zh": "不可阻挡的狂暴",
@@ -49,7 +49,7 @@
         }
       ],
       "flavor_zh": "来自这个斗士系饿鲨不可阻挡的连击。",
-      "flavor_en": ""
+      "flavor_en": "An unstoppable combo straight from this Brawler Sharkticon."
     },
     "sp3": {
       "name_zh": "饿鲨来袭",
@@ -68,7 +68,7 @@
         }
       ],
       "flavor_zh": "这些鲨鱼在陆地上同样致命。",
-      "flavor_en": ""
+      "flavor_en": "These sharks are just as deadly on land."
     }
   },
   "basic_abilities": [

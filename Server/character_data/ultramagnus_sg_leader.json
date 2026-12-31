@@ -26,8 +26,8 @@
           "pua_icon": ""
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "镜像宇宙的刽子手从不手软，一上来就是漫天导弹。",
+      "flavor_en": "This mirror-world enforcer opens fire with zero restraint."
     },
     "sp2": {
       "name_zh": "死神磁轨重炮",
@@ -43,8 +43,8 @@
           "pua_icon": ""
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "冰冷准星锁定目标，一发重炮宣判终结。",
+      "flavor_en": "Cold sights locked tight—one brutal shot to end the debate."
     },
     "sp3": {
       "name_zh": "审判日地毯轰炸",
@@ -60,8 +60,8 @@
           "pua_icon": ""
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "凡敢反抗者，连同脚下的土地一并化为灰烬。",
+      "flavor_en": "Rebel against tyranny, and nothing left beneath you survives."
     }
   },
   "basic_abilities": [

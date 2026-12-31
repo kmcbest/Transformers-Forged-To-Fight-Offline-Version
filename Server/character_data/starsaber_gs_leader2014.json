@@ -38,8 +38,8 @@
           "pua_icon": "E41F"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "星辰之光划破长空，正义之剑从不畏惧任何邪恶。",
+      "flavor_en": "Starlight cleaves the sky—the blade of justice never falters."
     },
     "sp2": {
       "name_zh": "行星爆裂斩",
@@ -73,8 +73,8 @@
           "pua_icon": ""
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "汇聚全身星辰能量于一斩，足以撼动整颗星球。",
+      "flavor_en": "Channeling every spark of energy into a single slash strong enough to shake a planet."
     },
     "sp3": {
       "name_zh": "聚集全部能量",
@@ -102,8 +102,8 @@
           "pua_icon": "E914"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "清除一切阴霾，凝聚终极之光，以宇宙和平守护者之名裁决强敌！",
+      "flavor_en": "Purging every shadow and gathering the ultimate light to judge evil in the name of peace!"
     }
   },
   "basic_abilities": [

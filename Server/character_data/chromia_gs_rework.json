@@ -32,8 +32,8 @@
           "pua_icon": "E908"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "干脆利落，先放倒目标再说——这就是安保官的办事效率。",
+      "flavor_en": "Swift and decisive—neutralize the target first, ask questions later."
     },
     "sp2": {
       "name_zh": "善恶斩",
@@ -55,8 +55,8 @@
           "pua_icon": "E952"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "一记“好斩”打招呼，一记“坏斩”教你别挡路。",
+      "flavor_en": "A good chop to get your attention, and a bad chop to keep you down."
     },
     "sp3": {
       "name_zh": "暴力斧",
@@ -78,8 +78,8 @@
           "pua_icon": "0xe401"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "当你看见克劳莉娅抡起斧头，讲道理的机会就已经结束了。",
+      "flavor_en": "When Chromia reaches for her axe, the time for diplomacy is over."
     }
   },
   "basic_abilities": [

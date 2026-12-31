@@ -33,7 +33,7 @@
         }
       ],
       "flavor_zh": "袭击抬起小臂转轮重机炮倾泻高密度弹幕，强力轰退前方目标。",
-      "flavor_en": ""
+      "flavor_en": "Raising his forearm rotary cannons to unleash a dense hail of fire that drives targets back."
     },
     "sp2": {
       "name_zh": "完美坐标",
@@ -56,7 +56,7 @@
         }
       ],
       "flavor_zh": "双臂机炮与背部双联防空火箭炮协同齐射，引爆毁灭性重型爆破火力。",
-      "flavor_en": ""
+      "flavor_en": "Dual arm cannons and back-mounted missile pods fire in sync for devastating explosive force."
     },
     "sp3": {
       "name_zh": "全弹倾斜·暴怒接管",
@@ -79,7 +79,7 @@
         }
       ],
       "flavor_zh": "变形为塞伯坦重型导弹卡车全速碾压突进，并发射全弹仓制导火箭彻底摧毁敌阵。",
-      "flavor_en": ""
+      "flavor_en": "Shifting into his armored missile truck to plow ahead before unleashing a full-salvo barrage."
     }
   },
   "basic_abilities": [

@@ -1,0 +1,189 @@
+{
+  "bot_id": "novastar_gs",
+  "name_zh": "火翼星",
+  "name_en": "Novastar",
+  "faction": "autobot",
+  "class": "demo",
+  "signature": {
+    "title_zh": "过载接收器",
+    "title_en": "Overcharged Receiver",
+    "desc_zh": "空降先手：火翼星首次向对手贴附热核引信时，额外附加1枚热核引信，每场战斗只触发一次。\n定点拆甲：每当火翼星引爆热核引信时，引爆伤害提升45%，且每引爆1枚引信有100%概率驱散对手身上1个护甲增益或抗性增益。\n// 随觉醒等级线性提升",
+    "pua_icon": "E950",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "突入标定",
+      "name_en": "Breach & Tag",
+      "desc_zh": "最后一击命中时立即在对手身上贴附2枚热核引信，并有100%概率施加燃烧，在5秒内造成攻击力50%的热能伤害。",
+      "pua_icon": "E41B",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "引信布设与燃烧",
+          "title_en": "Fuse Tag & Burn",
+          "desc_zh": "最后一击命中时立即在对手身上贴附2枚热核引信，并有100%概率施加燃烧，在5秒内造成攻击力50%的热能伤害。",
+          "pua_icon": "E41B"
+        },
+        {
+          "title_zh": "溢出引爆与震慑",
+          "title_en": "Overflow Detonation",
+          "desc_zh": "贴附时超出3枚上限的每1枚热核引信立即原地引爆，每枚造成攻击力45%的即时热能伤害（触发觉醒技效果且保留对手身上满层引信）；只要触发了溢出引爆，最后一击额外有75%概率造成2秒眩晕。",
+          "pua_icon": "E605"
+        }
+      ],
+      "flavor_zh": "悄悄溜进视野盲区，先给目标贴上一个危险的“标记”。",
+      "flavor_en": "Slipping through the blind spot to tag her target for what's next."
+    },
+    "sp2": {
+      "name_zh": "数据炸弹齐射",
+      "name_en": "Data-Bomb Salvo",
+      "desc_zh": "若对手身上至少存在2枚热核引信，本技能最后一击不可防御。",
+      "pua_icon": "E409",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "不可防御",
+          "title_en": "Unblockable",
+          "desc_zh": "若对手身上至少存在2枚热核引信，本技能最后一击不可防御。",
+          "pua_icon": "E409"
+        },
+        {
+          "title_zh": "定向引爆",
+          "title_en": "Precision Detonation",
+          "desc_zh": "最后一击命中后引爆并清空对手身上全部热核引信：每引爆1枚造成攻击力60%的即时热能伤害，并施加1层燃烧，在4秒内造成攻击力40%的热能伤害（可叠加）。",
+          "pua_icon": "E41B"
+        }
+      ],
+      "flavor_zh": "倒计时归零，高热数据炸弹准时撕开防线。",
+      "flavor_en": "Countdown complete—data-bombs tear straight through the line."
+    },
+    "sp3": {
+      "name_zh": "羽翼之月火力覆盖",
+      "name_en": "Winged Moon Barrage",
+      "desc_zh": "100%概率施加30%抗性减益，持续15秒；同时100%概率施加高能燃烧，在6秒内造成攻击力110%的热能伤害。",
+      "pua_icon": "E41B",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "抗性减益与燃烧",
+          "title_en": "Resistance Debuff & Burn",
+          "desc_zh": "100%概率施加30%抗性减益，持续15秒；同时100%概率施加高能燃烧，在6秒内造成攻击力110%的热能伤害。",
+          "pua_icon": "E41B"
+        },
+        {
+          "title_zh": "满载引爆",
+          "title_en": "Full Detonation",
+          "desc_zh": "技能结束前将对手身上的热核引信补满至3枚并立即全部引爆，每枚造成攻击力50%的即时热能伤害（同步触发觉醒技效果）。",
+          "pua_icon": "E910"
+        }
+      ],
+      "flavor_zh": "锁定全场坐标，以猛烈的定向火力终结战斗。",
+      "flavor_en": "Coordinates locked. Time to clear the board with precision fire."
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "热核引信",
+      "title_en": "Thermonuclear Fuse",
+      "desc_zh": "贴附于对手身上的定向爆破接收器，降低对手伤害抗性并可被引爆。",
+      "pua_icon": "E910"
+    },
+    {
+      "title_zh": "抗性减益",
+      "title_en": "Resistance Debuff",
+      "desc_zh": "降低对手的伤害抗性，提升对手受到的所有伤害。",
+      "pua_icon": "E516"
+    },
+    {
+      "title_zh": "燃烧",
+      "title_en": "Burn",
+      "desc_zh": "持续造成高热能量伤害。",
+      "pua_icon": "E41B"
+    },
+    {
+      "title_zh": "眩晕",
+      "title_en": "Stun",
+      "desc_zh": "临时阻止目标采取任何行动。",
+      "pua_icon": "E605"
+    },
+    {
+      "title_zh": "不可防御",
+      "title_en": "Unblockable",
+      "desc_zh": "攻击无法被格挡。",
+      "pua_icon": "E409"
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "热核引信",
+      "title_en": "Thermonuclear Fuse",
+      "desc_zh": "前冲攻击（M1）命中有65%概率、重击命中有100%概率在对手身上贴附1枚热核引信，持续12秒，最多叠加3枚（超过3枚刷新全部引信倒计时）。\n每枚热核引信降低对手10%抗性，并使火翼星对目标的特殊攻击伤害提升8%。\n满层重击：若对手身上已满3枚热核引信，重击命中时刷新全部引信倒计时并立即触发1次溢出引爆，造成攻击力45%的即时热能伤害（触发觉醒技效果）。",
+      "pua_icon": "E910",
+      "ui_trigger": "热核引信"
+    },
+    {
+      "title_zh": "传感器盲区",
+      "title_en": "Sensor Blindspot",
+      "desc_zh": "极限闪避对手的远程攻击或前冲攻击时，火翼星的下一次前冲攻击（M1）或重击获得25%暴击率提升，且命中时100%额外贴附1枚热核引信，效果持续4秒（不可叠加）。",
+      "pua_icon": "E40D",
+      "ui_trigger": "传感器盲区"
+    },
+    {
+      "title_zh": "热能压制",
+      "title_en": "Thermal Suppression",
+      "desc_zh": "基础远程攻击暴击命中带有热核引信的对手时，有60%概率施加燃烧，在4秒内造成攻击力35%的热能伤害，并延长对手身上热核引信的持续时间2秒（每3秒最多触发一次续时）。",
+      "pua_icon": "E41B",
+      "ui_trigger": "热能压制"
+    }
+  ],
+  "synergies": [
+    {
+      "title_zh": "羽翼之月快反队",
+      "title_en": "Winged Moon Response",
+      "desc_zh": "火翼星：热核引信持续时间延长2~4秒。风刃、千斤顶：攻击评分提升5%~10%。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "windblade_gs",
+        "wheeljack_gs_mp20"
+      ]
+    },
+    {
+      "title_zh": "主巢数据炸弹",
+      "title_en": "Hive Data-Bomb",
+      "desc_zh": "火翼星：引爆热核引信造成的即时伤害提升10%~20%。录音机、探长：燃烧与震击持续时间延长15%~25%。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "blaster_gs_leader2016",
+        "hound_cin_tlk"
+      ]
+    },
+    {
+      "title_zh": "安保同盟",
+      "title_en": "Security Alliance",
+      "desc_zh": "火翼星、艾丽塔与克劳莉娅的暴击率提升5%~10%。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "elita_one_gs",
+        "chromia_gs_kabam"
+      ]
+    },
+    {
+      "title_zh": "宿敌",
+      "title_en": "Enemies",
+      "desc_zh": "攻击评分提升2%~8%。",
+      "pua_icon": "",
+      "bonus_heroes": [
+        "slipstream_gs",
+        "kickback_gs_kabam"
+      ]
+    },
+    {
+      "title_zh": "领袖威仪 (5星)",
+      "title_en": "Leadership (5 Star)",
+      "desc_zh": "团队所有低星级队员获得+10%特殊攻击伤害。",
+      "pua_icon": "",
+      "bonus_heroes": []
+    }
+  ]
+}

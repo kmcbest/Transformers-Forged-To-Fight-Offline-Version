@@ -30,7 +30,7 @@
         }
       ],
       "flavor_zh": "一次针对敌人核心车库制造爆炸的简短热身。",
-      "flavor_en": ""
+      "flavor_en": "A quick warm-up before blowing up the enemy's core garage."
     },
     "sp2": {
       "name_zh": "指如疾风，鳍如闪电",
@@ -49,7 +49,7 @@
         }
       ],
       "flavor_zh": "一次通过科技和伪装来维持新鲜的外观的秘密行动。",
-      "flavor_en": ""
+      "flavor_en": "A covert maneuver using tech and disguise to keep things fresh."
     },
     "sp3": {
       "name_zh": "饿鲨来袭",
@@ -68,7 +68,7 @@
         }
       ],
       "flavor_zh": "这些鲨鱼在陆地上同样致命。",
-      "flavor_en": ""
+      "flavor_en": "These sharks are just as deadly on land."
     }
   },
   "basic_abilities": [

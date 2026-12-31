@@ -32,8 +32,8 @@
           "pua_icon": "0xe607"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "精准、冷静、毫不留情——抵抗军领袖可不会浪费任何一发能量。",
+      "flavor_en": "Precise, poised, and relentless—the resistance leader never wastes a shot."
     },
     "sp2": {
       "name_zh": "混沌舞步",
@@ -55,8 +55,8 @@
           "pua_icon": "0xe914"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "轻盈的身影穿梭于战火之中，等敌人回过神来，防御早已被瓦解。",
+      "flavor_en": "She weaves through the chaos with effortless grace, leaving enemy defenses in shambles."
     },
     "sp3": {
       "name_zh": "塞伯坦和平年代",
@@ -78,8 +78,8 @@
           "pua_icon": "E419"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "为了终结战火，有时必须让对手连反击的机会都彻底停摆。",
+      "flavor_en": "To restore peace, sometimes you have to shut the enemy down completely."
     }
   },
   "basic_abilities": [

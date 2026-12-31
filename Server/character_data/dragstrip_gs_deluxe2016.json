@@ -32,8 +32,8 @@
           "pua_icon": "E40D"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "快到留下残影——想跟上？先吃尾气吧。",
+      "flavor_en": "So fast he leaves afterimages behind—try keeping up."
     },
     "sp2": {
       "name_zh": "引力超载",
@@ -55,8 +55,8 @@
           "pua_icon": "E40D"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "为了赢，抢劫从来不介意把规则也一并踩碎。",
+      "flavor_en": "Winning is everything, and rules were never part of the race."
     },
     "sp3": {
       "name_zh": "极速碾压",
@@ -78,8 +78,8 @@
           "pua_icon": "E523"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "第一名就是全部，第二名不过是头号输家。",
+      "flavor_en": "First place is everything; second place is just the first loser."
     }
   },
   "basic_abilities": [

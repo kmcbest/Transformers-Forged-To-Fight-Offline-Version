@@ -32,8 +32,8 @@
           "pua_icon": "E503"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "友情价只限今天——不买的话，那就用拳头谈。",
+      "flavor_en": "Today-only deal—and if you're not buying, you're paying another way."
     },
     "sp2": {
       "name_zh": "高爆清仓",
@@ -55,8 +55,8 @@
           "pua_icon": "E515"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "全场清仓大甩卖，附赠一场不小的麻烦。",
+      "flavor_en": "Everything must go—starting with your defenses."
     },
     "sp3": {
       "name_zh": "拆件抵债",
@@ -84,8 +84,8 @@
           "pua_icon": "E503"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "谈崩了没关系，你身上的零件也挺值钱的。",
+      "flavor_en": "Deal's off? No problem—your parts are worth plenty."
     }
   },
   "basic_abilities": [
@@ -137,7 +137,7 @@
     {
       "title_zh": "投机倒把",
       "title_en": "Black Market Credits",
-      "desc_zh": "最多可积累6层黑市筹码被动资源（不可被驱散），每层提升4%~6%能量功率（满层提升24%~36%）。\n获取途径：\n- 趁火打劫：对手激活特殊伤害、暴击伤害、攻击增益或不可阻挡增益时，100%概率获得1层黑市筹码，内置冷却3秒；\n- 顺手牵羊：诈骗完成中击连击最后一击，或成功侧闪躲避敌方远程或特殊攻击时，获得1层黑市筹码，内置冷却2秒。",
+      "desc_zh": "最多可积累6层黑市筹码被动资源（不可被驱散），每层提升4%~6%能量功率（满层提升24%~36%）。\n获取途径：\n- 趁火打劫：对手激活特殊伤害、暴击伤害、攻击增益或不可阻挡增益时，100%概率获得1层黑市筹码，内置冷却3秒；\n- 顺手牵羊：诈骗完成中击连击最后一击，或成功侧闪躲避敌方特殊攻击时，获得1层黑市筹码，内置冷却2秒。",
       "pua_icon": "E606",
       "ui_trigger": "投机倒把"
     },

@@ -1,0 +1,77 @@
+{
+  "bot_id": "tarn_gs",
+  "name_zh": "塔恩",
+  "name_en": "Tarn",
+  "faction": "decepticon",
+  "class": "braw",
+  "signature": {
+    "title_zh": "",
+    "title_en": "",
+    "desc_zh": "",
+    "pua_icon": "",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "双联融合点射",
+      "name_en": "Twin Fusion Burst",
+      "desc_zh": "以右臂双联融合炮连续轰击目标，造成高额能量伤害并破坏敌方护甲。",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "超强必杀 1 - 双联融合点射",
+          "title_en": "SP1 - Twin Fusion Burst",
+          "desc_zh": "以右臂双联融合炮连续轰击目标，造成高额能量伤害并破坏敌方护甲。",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "沉稳、冰冷、绝无怜悯——黑狗队的判决从不落空。",
+      "flavor_en": "Cold, measured, merciless—the D.J.D.'s verdict never misses."
+    },
+    "sp2": {
+      "name_zh": "黑狗重拳处刑",
+      "name_en": "D.J.D. Execution",
+      "desc_zh": "重型格斗连击配合近距离融合炮齐射，彻底碾碎目标防御姿态。",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "超强必杀 2 - 黑狗重拳处刑",
+          "title_en": "SP2 - D.J.D. Execution",
+          "desc_zh": "重型格斗连击配合近距离融合炮齐射，彻底碾碎目标防御姿态。",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "每一记重拳都在宣读霸天虎教条的冷酷裁决。",
+      "flavor_en": "Every crushing blow reads out another line of Decepticon law."
+    },
+    "sp3": {
+      "name_zh": "死亡之音：双管坦克轰击",
+      "name_en": "Voice of Execution",
+      "desc_zh": "变形为塞伯坦双管坦克全速冲撞，随后展开双联主炮全力齐射，终结敌人。",
+      "pua_icon": "",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "超强必杀 3 - 死亡之音：双管坦克轰击",
+          "title_en": "SP3 - Voice of Execution",
+          "desc_zh": "变形为塞伯坦双管坦克全速冲撞，随后展开双联主炮全力齐射，终结敌人。",
+          "pua_icon": ""
+        }
+      ],
+      "flavor_zh": "听见那低沉的判决之音了吗？一切违令者终将终结。",
+      "flavor_en": "Hear the calm voice of execution—defiance ends right here."
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "基础特长",
+      "title_en": "Basic Abilities",
+      "desc_zh": "近战打击、破甲冲击与融合炮能量压制。",
+      "pua_icon": ""
+    }
+  ],
+  "game_abilities": [],
+  "synergies": []
+}

@@ -26,8 +26,8 @@
           "pua_icon": "0xe41d"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "贴着地面呼啸掠过，顺带把空气也烤烫了。",
+      "flavor_en": "Skimming low and fast, turning the air itself scorching hot."
     },
     "sp2": {
       "name_zh": "炼狱火幕",
@@ -43,8 +43,8 @@
           "pua_icon": "0xe41d"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "热链接最爱的时刻：让整块战场亮起来。",
+      "flavor_en": "Hotlink's favorite part of the job: lighting up the battlefield."
     },
     "sp3": {
       "name_zh": "熔铁焚毁",
@@ -60,8 +60,8 @@
           "pua_icon": "0xe915"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "高温等离子体全功率倾泻，再坚固的掩体也只能融化。",
+      "flavor_en": "Full-power plasma heat that turns cover into molten slag."
     }
   },
   "basic_abilities": [

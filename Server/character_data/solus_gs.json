@@ -32,8 +32,8 @@
           "pua_icon": "E602"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "远古铸造师挥锤落下的每一击，都铭刻着星辰之力。",
+      "flavor_en": "Every strike of the master smith carries the weight of the stars."
     },
     "sp2": {
       "name_zh": "符文烙印",
@@ -55,8 +55,8 @@
           "pua_icon": "E523"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "以远古符文烙印敌身，让邪恶无所遁形。",
+      "flavor_en": "Ancient runes burn bright, marking evil for reckoning."
     },
     "sp3": {
       "name_zh": "归源裁决",
@@ -78,8 +78,8 @@
           "pua_icon": "E901"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "执掌火种源的最终裁决，终结一切堕落与狂妄。",
+      "flavor_en": "The final judgment of the Well—ending tyranny once and for all."
     }
   },
   "basic_abilities": [

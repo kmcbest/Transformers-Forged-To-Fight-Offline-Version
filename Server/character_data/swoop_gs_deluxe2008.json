@@ -26,8 +26,8 @@
           "pua_icon": "0xe41d"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "天空是飞标的地盘，抬头看的时候通常已经晚了。",
+      "flavor_en": "The sky belongs to Swoop—by the time you look up, it's too late."
     },
     "sp2": {
       "name_zh": "翼刃烈空斩",
@@ -49,8 +49,8 @@
           "pua_icon": "E605"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "双翼化作利刃呼啸俯冲，划破整片苍穹。",
+      "flavor_en": "Diving hard with blazing wings that slice straight through the sky."
     },
     "sp3": {
       "name_zh": "终极翼龙火风暴",
@@ -66,8 +66,8 @@
           "pua_icon": "0xe41d"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "先用导弹招呼对手，紧接着如陨星般从天而降狠狠撞击敌人。",
+      "flavor_en": "Firing off missiles first before slamming down from the sky to crash straight into his foe."
     }
   },
   "basic_abilities": [

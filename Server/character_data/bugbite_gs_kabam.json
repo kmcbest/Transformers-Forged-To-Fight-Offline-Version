@@ -26,8 +26,8 @@
           "pua_icon": "0xe906"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "像大黄蜂一样灵巧，但心肠可狠辣多了。",
+      "flavor_en": "Quick like Bumblebee, with twice the malice."
     },
     "sp2": {
       "name_zh": "蜂刺毒弹",
@@ -43,8 +43,8 @@
           "pua_icon": "0xe523"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "小巧、致命，而且总是专挑最疼的地方下手。",
+      "flavor_en": "Small, vicious, and always aimed right where it hurts."
     },
     "sp3": {
       "name_zh": "碎玻璃毒气终结",
@@ -60,8 +60,8 @@
           "pua_icon": "E915"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "雇佣兵可不讲究什么骑士精神，只管把人彻底放倒。",
+      "flavor_en": "Mercenaries don't fight fair—they just finish the job."
     }
   },
   "basic_abilities": [

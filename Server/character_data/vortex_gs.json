@@ -19,8 +19,8 @@
       "pua_icon": "",
       "ui_trigger": "onSpecial1Hit",
       "effects": [],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "旋转的切刃呼啸逼近，只留下一连串刺耳金属声。",
+      "flavor_en": "Spinning blades close in fast, leaving only screeching metal."
     },
     "sp2": {
       "name_zh": "狂暴旋翼切割",
@@ -29,8 +29,8 @@
       "pua_icon": "",
       "ui_trigger": "onSpecial2Hit",
       "effects": [],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "旋风一开转，周围就没有安全距离可言。",
+      "flavor_en": "Once Vortex gets spinning, there's no such thing as a safe distance."
     },
     "sp3": {
       "name_zh": "塞伯坦空中死神",
@@ -39,8 +39,8 @@
       "pua_icon": "",
       "ui_trigger": "onSpecial3Hit",
       "effects": [],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "从半空化身杀戮旋风，无情撕裂视野里的一切目标。",
+      "flavor_en": "Dropping out of the sky like a roaring whirlwind of steel."
     }
   },
   "basic_abilities": [],

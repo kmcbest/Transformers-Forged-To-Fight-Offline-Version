@@ -38,7 +38,7 @@
         }
       ],
       "flavor_zh": "铁腕严正警告后疾速突刺，挥舞高压电击警棍连击瘫痪不法之徒。",
-      "flavor_en": ""
+      "flavor_en": "After a stern warning, Strongarm lunges in with her high-voltage stun baton to incapacitate lawbreakers."
     },
     "sp2": {
       "name_zh": "执法霰弹轰鸣",
@@ -63,7 +63,7 @@
         }
       ],
       "flavor_zh": "拔出重型战术霰弹枪近距离连续倾泻爆裂弹幕，击溃敌方防线。",
-      "flavor_en": ""
+      "flavor_en": "Drawing her heavy tactical shotgun for a relentless close-range blast that breaks enemy lines."
     },
     "sp3": {
       "name_zh": "警用能量锁链",
@@ -95,7 +95,7 @@
         }
       ],
       "flavor_zh": "呼啸变形为越野巡逻车撞飞目标，随后掷出超高压能量手铐锁链将罪犯彻底锁死制裁。",
-      "flavor_en": ""
+      "flavor_en": "Shifting into patrol truck mode to ram her target before locking them down with high-voltage energy cuffs."
     }
   },
   "basic_abilities": [

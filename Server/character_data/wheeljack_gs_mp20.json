@@ -39,7 +39,7 @@
         }
       ],
       "flavor_zh": "千斤顶对他的最新发明进行了测试。绝无可能出状况的。",
-      "flavor_en": ""
+      "flavor_en": "Wheeljack puts his latest invention to the test. What could go wrong?"
     },
     "sp2": {
       "name_zh": "迭代",
@@ -74,7 +74,7 @@
         }
       ],
       "flavor_zh": "一些修改需要谨慎。",
-      "flavor_en": ""
+      "flavor_en": "Some improvements may be prudent."
     },
     "sp3": {
       "name_zh": "完美",
@@ -109,7 +109,7 @@
         }
       ],
       "flavor_zh": "所有的结果都符合成功的关键指标。",
-      "flavor_en": ""
+      "flavor_en": "All outcomes meet the desired metrics for success."
     }
   },
   "basic_abilities": [

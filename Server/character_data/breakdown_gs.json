@@ -32,8 +32,8 @@
           "pua_icon": "E40D"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "谁在看我？不管了，先打倒再说！",
+      "flavor_en": "Who's staring at me? Doesn't matter—hit first!"
     },
     "sp2": {
       "name_zh": "震颤火炮",
@@ -55,8 +55,8 @@
           "pua_icon": "E909"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "神经越紧绷，下手就越重。",
+      "flavor_en": "The more paranoid he gets, the harder he hits."
     },
     "sp3": {
       "name_zh": "神经错乱破坏",
@@ -78,8 +78,8 @@
           "pua_icon": "E909"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "只要所有人都别动，就没有人能暗算他了。",
+      "flavor_en": "If nobody's left standing, nobody can plot against him."
     }
   },
   "basic_abilities": [

@@ -1,0 +1,125 @@
+{
+  "bot_id": "sideswipe_cin_rotf",
+  "name_zh": "电影横炮",
+  "name_en": "Sideswipe (ROTF)",
+  "faction": "autobot",
+  "class": "warr",
+  "signature": {
+    "title_zh": "我真酷",
+    "title_en": "Damn I'm Good",
+    "desc_zh": "当横炮主动避开敌人的一次特殊攻击时，获得140%暴击伤害增益和100%规避克制，持续8秒 //规避克制E92A红图标同时出现在对手侧，不可叠加，可刷新。闪避特殊技第一次攻击就算。如果在8秒内横炮发动了特殊攻击，则停止倒计时，延续到此次特殊攻击结束后消耗。",
+    "pua_icon": "E906",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "挑斩",
+      "name_en": "Blade Uppercut",
+      "desc_zh": "最后一击100%暴击，并100%几率施加1层流血，在2秒内造成攻击力110%的伤害。",
+      "pua_icon": "E401",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "流血",
+          "title_en": "Bleed",
+          "desc_zh": "最后一击100%暴击，并100%几率施加1层流血，在2秒内造成攻击力110%的伤害。",
+          "pua_icon": "E401"
+        }
+      ],
+      "flavor_zh": "脚踩滑轮凌空起斩，利落得像一场特技表演。",
+      "flavor_en": "Rolling in fast with an uppercut slash—effortless style, sharp edges."
+    },
+    "sp2": {
+      "name_zh": "落日斩",
+      "name_en": "Crimson Sunset",
+      "desc_zh": "所有攻击暴击时100%几率施加流血，在4秒内造成攻击力100%的伤害。",
+      "pua_icon": "E401",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "流血",
+          "title_en": "Bleed",
+          "desc_zh": "所有攻击暴击时100%几率施加流血，在4秒内造成攻击力100%的伤害。",
+          "pua_icon": "E401"
+        }
+      ],
+      "flavor_zh": "刀光闪过的瞬间，胜负就已经写好。",
+      "flavor_en": "In the flash of twin blades, the outcome is already decided."
+    },
+    "sp3": {
+      "name_zh": "不羁双刃",
+      "name_en": "Wild Twin Fangs",
+      "desc_zh": "除最后一击外，每次攻击有60%几率造成流血，施加攻击力30%的伤害，持续2秒\n最后一击必然暴击，命中时施加1层史诗级流血，在10秒内造成攻击力150%的伤害。",
+      "pua_icon": "E401",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "流血",
+          "title_en": "Bleed",
+          "desc_zh": "除最后一击外，每次攻击有60%几率造成流血，施加攻击力30%的伤害，持续2秒\n最后一击必然暴击，命中时施加1层史诗级流血，在10秒内造成攻击力150%的伤害。",
+          "pua_icon": "E401"
+        }
+      ],
+      "flavor_zh": "他好极了——你可就要倒霉了。",
+      "flavor_en": "Damn, he's good—which is bad news for you."
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "流血",
+      "title_en": "Bleed",
+      "desc_zh": "流失的能量晶体会持续造成直接伤害。",
+      "pua_icon": "E401"
+    },
+    {
+      "title_zh": "规避",
+      "title_en": "Evade",
+      "desc_zh": "自动闪避即将到来的攻击。",
+      "pua_icon": "E509"
+    },
+    {
+      "title_zh": "暴击伤害增益",
+      "title_en": "Crit Damage Buff",
+      "desc_zh": "临时增加暴击命中时造成的伤害。",
+      "pua_icon": "E906"
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "暴击几率增益",
+      "title_en": "Critical Rate Buff",
+      "desc_zh": "L4或M2必定暴击//直接结算，无图标，无callout字",
+      "pua_icon": "E40D",
+      "ui_trigger": "暴击几率增益"
+    },
+    {
+      "title_zh": "远程规避",
+      "title_en": "Evade Ranged",
+      "desc_zh": "前冲或重击过程中有35%的概率穿透对方的基础远程和远程重击 // 参考风刃的重击，callout 同\n如果没有触发穿透，则100%的概率触发规避  // callout绿字“规避”",
+      "pua_icon": "E518",
+      "ui_trigger": "远程规避"
+    },
+    {
+      "title_zh": "流血",
+      "title_en": "Bleed",
+      "desc_zh": "近战暴击时，有45%的概率施加1层流血，造成攻击力65%的伤害，持续4秒。//包括重击暴击",
+      "pua_icon": "0xe401",
+      "ui_trigger": "流血"
+    },
+    {
+      "title_zh": "暴击伤害",
+      "title_en": "Crit Damage",
+      "desc_zh": "对正在流血的对手：所有暴击伤害提升75%  //黄图标，对手有流血时出现，流血完全结束后消失",
+      "pua_icon": "E906",
+      "ui_trigger": "暴击伤害"
+    },
+    {
+      "title_zh": "规避克制",
+      "title_en": "Anti Evade",
+      "desc_zh": "对正在流血的对手：降低75%的规避概率  //红图标在对手侧，对手有流血时出现，流血完全结束后消失，实现方式如漂移，用乘法",
+      "pua_icon": "E92A",
+      "ui_trigger": "规避克制"
+    }
+  ],
+  "synergies": []
+}

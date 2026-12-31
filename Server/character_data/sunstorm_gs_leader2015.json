@@ -26,8 +26,8 @@
           "pua_icon": "0xe41d"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "沐浴在“神圣”的聚变光芒之中吧。",
+      "flavor_en": "Bask in the blinding glare of \"sacred\" fusion light."
     },
     "sp2": {
       "name_zh": "耀斑闪光",
@@ -43,8 +43,8 @@
           "pua_icon": "0xe41d"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "刺眼的耀斑闪过，敌人连眼睛都来不及闭上。",
+      "flavor_en": "A blinding solar flare hits before the enemy can even blink."
     },
     "sp3": {
       "name_zh": "太阳风暴",
@@ -60,8 +60,8 @@
           "pua_icon": "0xe404"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "他坚信自己是在净化宇宙——只是方式烫得过分。",
+      "flavor_en": "He calls it purifying the cosmos—though it feels awfully like a meltdown."
     }
   },
   "basic_abilities": [

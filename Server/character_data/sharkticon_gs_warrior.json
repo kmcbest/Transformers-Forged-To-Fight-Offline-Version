@@ -30,7 +30,7 @@
         }
       ],
       "flavor_zh": "饿鲨从蛰伏的位置大弧度跃起，露出隐藏的利刃。",
-      "flavor_en": ""
+      "flavor_en": "Leaping from the shadows in a wide arc to flash hidden blades."
     },
     "sp2": {
       "name_zh": "鲨鱼舞",
@@ -49,7 +49,7 @@
         }
       ],
       "flavor_zh": "起舞弄剑影。",
-      "flavor_en": ""
+      "flavor_en": "Dancing amidst a blur of blades."
     },
     "sp3": {
       "name_zh": "饿鲨来袭",
@@ -68,7 +68,7 @@
         }
       ],
       "flavor_zh": "这些鲨鱼在陆地上同样致命。",
-      "flavor_en": ""
+      "flavor_en": "These sharks are just as deadly on land."
     }
   },
   "basic_abilities": [

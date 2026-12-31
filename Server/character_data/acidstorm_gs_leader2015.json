@@ -26,8 +26,8 @@
           "pua_icon": "0xe524"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "先给你来一点轻微的“酸爽”开胃菜。",
+      "flavor_en": "A quick taste of something dangerously corrosive."
     },
     "sp2": {
       "name_zh": "腐蚀雨云",
@@ -43,8 +43,8 @@
           "pua_icon": "0xe516"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "雨云聚拢之时，任何护甲都开始滋滋作响。",
+      "flavor_en": "When the clouds roll in, no armor lasts long."
     },
     "sp3": {
       "name_zh": "天幕强酸溶蚀",
@@ -60,8 +60,8 @@
           "pua_icon": "0xe524"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "整片天空倾泻强酸暴雨，金属与防线无处可藏。",
+      "flavor_en": "The sky opens up in a relentless acid downpour."
     }
   },
   "basic_abilities": [

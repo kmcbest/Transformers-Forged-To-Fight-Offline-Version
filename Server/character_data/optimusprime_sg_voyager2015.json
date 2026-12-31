@@ -26,8 +26,8 @@
           "pua_icon": "E936"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "在镜像宇宙，这把斧头从不为自由而挥舞。",
+      "flavor_en": "In the Shattered Glass Universe, his axe never swings for freedom."
     },
     "sp2": {
       "name_zh": "断魂之斧",
@@ -49,8 +49,8 @@
           "pua_icon": "E936"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "仁慈是弱者的借口，唯有绝对服从才能生存。",
+      "flavor_en": "Mercy is for the weak; only obedience earns survival."
     },
     "sp3": {
       "name_zh": "夺命之斧",
@@ -66,8 +66,8 @@
           "pua_icon": "E916"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "反抗暴君的人，下场只有一个。",
+      "flavor_en": "Defy the tyrant, and there is only one outcome."
     }
   },
   "basic_abilities": [

@@ -26,8 +26,8 @@
           "pua_icon": "0xe41d"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "密集又精准的一轮火力招呼。",
+      "flavor_en": "A tight, relentless volley to keep enemies pinned down."
     },
     "sp2": {
       "name_zh": "焦土热爆",
@@ -43,8 +43,8 @@
           "pua_icon": "0xe915"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "带电粒子流轰然而下，把脚下的大地化作焦土。",
+      "flavor_en": "Charged particle fire leaves nothing behind but scorched ground."
     },
     "sp3": {
       "name_zh": "超新星灭绝轰炸",
@@ -60,8 +60,8 @@
           "pua_icon": "0xe404"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "如同超新星爆发般的狂暴覆盖打击，席卷整个空中与地面。",
+      "flavor_en": "A supernova-scale barrage sweeping sky and ground alike."
     }
   },
   "basic_abilities": [

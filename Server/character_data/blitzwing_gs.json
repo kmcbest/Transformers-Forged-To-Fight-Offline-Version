@@ -1,0 +1,142 @@
+{
+  "bot_id": "blitzwing_gs",
+  "name_zh": "闪电",
+  "name_en": "Blitzwing",
+  "faction": "decepticon",
+  "class": "tact",
+  "signature": {
+    "title_zh": "三变金刚",
+    "title_en": "Triple Changer",
+    "desc_zh": "未觉醒前，战斗开始时随机锁定一种形态进行战斗，觉醒后按住防御1秒，可切换变形形态，并使用对应的重击和特殊技",
+    "pua_icon": "",
+    "ui_trigger": "none"
+  },
+  "special_attacks": {
+    "sp1": {
+      "name_zh": "先声夺人",
+      "name_en": "Strike First",
+      "desc_zh": "最后1击命中时，如果处于飞机模式，施加1层30%的破甲，持续7秒",
+      "pua_icon": "E516",
+      "ui_trigger": "onSpecial1Hit",
+      "effects": [
+        {
+          "title_zh": "破甲",
+          "title_en": "Armor Break",
+          "desc_zh": "最后1击命中时，如果处于飞机模式，施加1层30%的破甲，持续7秒",
+          "pua_icon": "E516"
+        },
+        {
+          "title_zh": "攻击减益",
+          "title_en": "Attack Debuff",
+          "desc_zh": "最后1击命中时，如果处于坦克模式，施加1层30%的攻击减益，持续7秒",
+          "pua_icon": "E916"
+        },
+        {
+          "title_zh": "抑制夹钳",
+          "title_en": "Inhibitor clamp",
+          "desc_zh": "最后1击命中时，100%概率施加1层抑制夹钳，持续6秒   //颜色和抵消规则同被动",
+          "pua_icon": "E923"
+        }
+      ],
+      "flavor_zh": "不等你站稳，闪电就已经抢先一步打乱了你的节奏。",
+      "flavor_en": "Blitzwing never waits for you to get comfortable before throwing off your rhythm."
+    },
+    "sp2": {
+      "name_zh": "双峰贯耳",
+      "name_en": "Double Flank",
+      "desc_zh": "第1击命中时，如果处于飞机模式，获得1层30%的暴击几率增益，持续7秒",
+      "pua_icon": "E40D",
+      "ui_trigger": "onSpecial2Hit",
+      "effects": [
+        {
+          "title_zh": "暴击几率",
+          "title_en": "Crit Rate",
+          "desc_zh": "第1击命中时，如果处于飞机模式，获得1层30%的暴击几率增益，持续7秒",
+          "pua_icon": "E40D"
+        },
+        {
+          "title_zh": "攻击增益",
+          "title_en": "Attack Buff",
+          "desc_zh": "第1击命中时，如果处于坦克模式，获得1层30%的攻击增益，持续7秒",
+          "pua_icon": "E406"
+        },
+        {
+          "title_zh": "抑制夹钳",
+          "title_en": "Inhibitor clamp",
+          "desc_zh": "最后1击命中时，100%概率施加1层抑制夹钳，持续8秒   //颜色和抵消规则同被动",
+          "pua_icon": "E923"
+        }
+      ],
+      "flavor_zh": "左右夹击、火力全开，连他自己都未必知道下一秒会变出什么花样。",
+      "flavor_en": "With full firepower hitting from both sides, even he doesn't always know what's coming next."
+    },
+    "sp3": {
+      "name_zh": "三变风暴",
+      "name_en": "Triple Storm",
+      "desc_zh": "技能完成后，向对手施加5层通用永久抑制夹钳，无倒计时，可抵消增益或减益//颜色为白色，对方侧弹出“双重阻塞”红字，抵消规则同被动，每次对手要获得增益或施加减益时消耗。",
+      "pua_icon": "E923",
+      "ui_trigger": "onSpecial3Hit",
+      "effects": [
+        {
+          "title_zh": "抑制夹钳",
+          "title_en": "Inhibitor clamp",
+          "desc_zh": "技能完成后，向对手施加5层通用永久抑制夹钳，无倒计时，可抵消增益或减益//颜色为白色，对方侧弹出“双重阻塞”红字，抵消规则同被动，每次对手要获得增益或施加减益时消耗。",
+          "pua_icon": "E923"
+        }
+      ],
+      "flavor_zh": "战机与坦克随意切换，把战场搅成一场失控的三变风暴。",
+      "flavor_en": "Shifting wildly between jet and tank, he turns the battlefield into a triple-changing storm."
+    }
+  },
+  "basic_abilities": [
+    {
+      "title_zh": "坦克模式",
+      "title_en": "Tank Mode",
+      "desc_zh": "坦克模式提升火力与装甲",
+      "pua_icon": "E902"
+    },
+    {
+      "title_zh": "飞机模式",
+      "title_en": "Jet Mode",
+      "desc_zh": "飞机模式提升精准和生存能力",
+      "pua_icon": "E184"
+    },
+    {
+      "title_zh": "抑制夹钳",
+      "title_en": "Inhibitor clamp",
+      "desc_zh": "阻止对手获得增益或施加减益",
+      "pua_icon": "E923"
+    }
+  ],
+  "game_abilities": [
+    {
+      "title_zh": "护甲增益",
+      "title_en": "Armor Buff",
+      "desc_zh": "当进入坦克模式时，有50%的概率获得1层护甲增益，降低受到攻击伤害的20%，持续5秒。",
+      "pua_icon": "E517",
+      "ui_trigger": "护甲增益"
+    },
+    {
+      "title_zh": "暴击几率",
+      "title_en": "Crit Rate",
+      "desc_zh": "进入飞机模式时，有50%的概率获得1层30%的暴击几率增益，持续7秒",
+      "pua_icon": "0xe40d",
+      "ui_trigger": "暴击几率"
+    },
+    {
+      "title_zh": "抑制夹钳",
+      "title_en": "Inhibitor clamp",
+      "desc_zh": "L4或M2命中对手时，有20%的概率施加1层抑制夹钳，持续4秒，可叠加。\n重击命中对手时，有80%的概率施加1层抑制夹钳，持续4秒，可叠加。\n- 如果处于坦克模式，抑制夹钳将抵消对方下一次要获得的增益   //图标为红色，对方侧弹出“增益阻塞”红字，可抵消的增益包括攻击、暴击、特殊、规避和能量相关的，不可抵消震天尊的遗迹、天火/震荡波/录音机/暗天陨等人的充能类特殊机制\n- 如果处于飞机模式，抑制夹钳将抵消对方下一次要施加的减益  //图标为红色，对方侧弹出“减益阻塞”红字，可抵消的减益包括DOT、攻击、暴击、特殊、规避和能量相关的减益，一次施加多层减益的，减益全部在本次被抵消",
+      "pua_icon": "E923",
+      "ui_trigger": "抑制夹钳"
+    },
+    {
+      "title_zh": "绝处逢生",
+      "title_en": "Second Wind",
+      "desc_zh": "生命力降至25%时：\n- 如果处于坦克模式，获得1层75%的护甲增益，持续8秒\n- 如果处于飞机模式，获得1层75%的特殊伤害增益，持续8秒\n- 如果对手身上有抑制夹钳，则全数引爆，造成2.5秒的眩晕",
+      "pua_icon": "E517",
+      "ui_trigger": "绝处逢生"
+    }
+  ],
+  "synergies": []
+}

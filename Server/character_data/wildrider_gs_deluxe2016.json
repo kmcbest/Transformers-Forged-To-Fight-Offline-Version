@@ -26,8 +26,8 @@
           "pua_icon": ""
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "刹车？那玩意儿早就被他拆掉了。",
+      "flavor_en": "Brakes? He ripped those out miles ago."
     },
     "sp2": {
       "name_zh": "挡我者死！",
@@ -43,8 +43,8 @@
           "pua_icon": ""
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "公路是他的游乐场，挡路的人最好动作快点。",
+      "flavor_en": "The road is his playground—better jump clear fast."
     },
     "sp3": {
       "name_zh": "吃灰去吧！",
@@ -60,8 +60,8 @@
           "pua_icon": "E605"
         }
       ],
-      "flavor_zh": "待补全技能风味描述",
-      "flavor_en": ""
+      "flavor_zh": "在飞溅的残骸与引擎轰鸣中，尽情享受这场失控狂飙！",
+      "flavor_en": "Wreckage flying, engines screaming—pure reckless chaos at top speed!"
     }
   },
   "basic_abilities": [

@@ -27,7 +27,7 @@
         }
       ],
       "flavor_zh": "借由横炮的灵动突进剑技，以超高速直刺敌人核心，破开防御。",
-      "flavor_en": ""
+      "flavor_en": "Darting forward with ghostly bladework to pierce straight through enemy defenses."
     },
     "sp2": {
       "name_zh": "火种汲取",
@@ -44,7 +44,7 @@
         }
       ],
       "flavor_zh": "红蜘蛛引以为傲的空中近距扫射，双臂零射线全功率爆发。",
-      "flavor_en": ""
+      "flavor_en": "Starscream's signature close-range barrage—dual Null-Rays roaring at full power."
     },
     "sp3": {
       "name_zh": "篡位者亡魂狂想曲",
@@ -61,7 +61,7 @@
         }
       ],
       "flavor_zh": "火种怨念驱动战机形态极速爬升，从苍穹呼啸俯冲投下毁灭地毯式导弹。",
-      "flavor_en": ""
+      "flavor_en": "Driven by undying spite, he rockets skyward and dives down with a carpet of devastating missiles."
     }
   },
   "basic_abilities": [

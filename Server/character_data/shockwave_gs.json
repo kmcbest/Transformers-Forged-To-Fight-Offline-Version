@@ -56,7 +56,7 @@
         }
       ],
       "flavor_zh": "当你受到打击时，你会感觉身上的每个分子以光速发生爆炸。",
-      "flavor_en": ""
+      "flavor_en": "If you get hit, it would feel like every molecule in your body is exploding at the speed of light."
     },
     "sp3": {
       "name_zh": "小朋友",
@@ -85,7 +85,7 @@
         }
       ],
       "flavor_zh": "跟一把大枪，一把小枪，还有一把瞄准你大脑模块的枪打个招呼吧。",
-      "flavor_en": ""
+      "flavor_en": "Say hello to a big gun, a small gun, and one aimed right for your brain module."
     }
   },
   "basic_abilities": [

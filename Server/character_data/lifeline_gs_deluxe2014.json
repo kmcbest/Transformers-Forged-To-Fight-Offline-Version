@@ -7,7 +7,7 @@
   "signature": {
     "title_zh": "帕拉德隆仁心",
     "title_en": "Paradron Mercy",
-    "desc_zh": "生命低于20%时，触发10秒护盾，免疫全部DOT伤害，并将受到攻击伤害或防御伤害的100%转化为自身生命值。\n护盾失效后，得到一个50%的抗性减益，持续5秒。",
+    "desc_zh": "生命低于20%时，触发10秒护盾，免疫全部DOT伤害，并将受到攻击伤害或防御伤害的100%转化为自身生命值。//绿色图标\n护盾失效后，得到一个50%的抗性减益，持续5秒。// 图标为E60A，红色",
     "pua_icon": "E917",
     "ui_trigger": "none"
   },
@@ -22,12 +22,12 @@
         {
           "title_zh": "净化",
           "title_en": "Purify",
-          "desc_zh": "净化自身所有减益，但自己得到1层20%的抗性减益，持续3秒",
+          "desc_zh": "净化自身所有减益，但自己得到1层20%的抗性减益，持续3秒// 图标为E60A，红色",
           "pua_icon": ""
         }
       ],
       "flavor_zh": "以敏捷的身手突进并发动强力连环踢击，迫使对手露出破绽。",
-      "flavor_en": ""
+      "flavor_en": "Agile strikes and rapid kicks force the opponent off balance."
     },
     "sp2": {
       "name_zh": "战地除颤冲击",
@@ -44,7 +44,7 @@
         }
       ],
       "flavor_zh": "启动医疗高压除颤器，对敌人释放强烈的过载电击。",
-      "flavor_en": ""
+      "flavor_en": "Powering up her high-voltage defibrillator to deliver an overwhelming shock."
     },
     "sp3": {
       "name_zh": "帕拉德隆圣光救赎",
@@ -61,7 +61,7 @@
         }
       ],
       "flavor_zh": "回春手拔出双刀凌空飞斩，执行果断而优雅的解体终结。",
-      "flavor_en": ""
+      "flavor_en": "Drawing twin blades for a swift, graceful finishing strike."
     }
   },
   "basic_abilities": [
@@ -89,14 +89,14 @@
     {
       "title_zh": "注射",
       "title_en": "Injection",
-      "desc_zh": "重击命中时，给对手施加注射，3秒内如果未被对手击中，注射转化为攻击力80%的震击伤害，持续4.5秒。\n重击未命中，给自己施加注射，3秒内如果未被对手击中，注射转化为30%的攻击增益，持续4.5秒。",
+      "desc_zh": "重击命中时，给对手施加注射，3秒内如果未被对手击中，注射转化为攻击力80%的震击伤害，持续4.5秒。//红图标\n重击未命中，给自己施加注射，3秒内如果未被对手击中，注射转化为30%的攻击增益，持续4.5秒。//绿图标",
       "pua_icon": "E939",
       "ui_trigger": "注射"
     },
     {
       "title_zh": "反射护盾",
       "title_en": "Reflecting Shield",
-      "desc_zh": "连续承受两次远程普通攻击时，有50%的概率获得一个3秒的反射护盾，护盾生效状态下，敌人近战攻击的伤害的70%反射给对方",
+      "desc_zh": "连续承受两次远程普通攻击时，有50%的概率获得一个3秒的反射护盾，护盾生效状态下，敌人近战攻击的伤害的70%反射给对方  // 用例：敌人造成500的伤害，回春手承受150，对方承受350，远程攻击不反射伤害",
       "pua_icon": "E502",
       "ui_trigger": "反射护盾"
     }

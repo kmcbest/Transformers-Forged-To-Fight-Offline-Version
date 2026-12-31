@@ -33,7 +33,7 @@
         }
       ],
       "flavor_zh": "无限之力助燃无限之怒。",
-      "flavor_en": ""
+      "flavor_en": "Infinite power to fuel infinite wrath."
     },
     "sp2": {
       "name_zh": "不可估量",
@@ -56,7 +56,7 @@
         }
       ],
       "flavor_zh": "绝对领袖",
-      "flavor_en": ""
+      "flavor_en": "All fall before his might."
     },
     "sp3": {
       "name_zh": "真正的领袖",
@@ -85,7 +85,7 @@
         }
       ],
       "flavor_zh": "你的死期到了。",
-      "flavor_en": ""
+      "flavor_en": "Your final days are at hand."
     }
   },
   "basic_abilities": [
