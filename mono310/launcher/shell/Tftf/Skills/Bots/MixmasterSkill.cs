@@ -198,16 +198,8 @@ namespace Tftf.Skills.Bots
             rollResult = false;
             if (ctx == null || string.IsNullOrEmpty(ctx.ModifierId)) return false;
 
-            // 远程酸液仅第 1 击与第 2 击判定
-            if (ctx.ModifierId.IndexOf("mixmaster_ranged_acid", StringComparison.Ordinal) >= 0)
-            {
-                if (ctx.LastHitIndex > 1)
-                {
-                    rollResult = false;
-                    return true;
-                }
-            }
-
+            // 远程酸液的“仅第 1/2 击”已交由 stat_modifiers.json 的 trs="level=Ranged;count=1,2" 原生判定
+            // （投射物 HitData.HitIndex 固定为 100，不可用 LastHitIndex 拦截）
             if (ctx.ModifierId.IndexOf("mixmaster_s2_burn", StringComparison.Ordinal) >= 0 ||
                 ctx.ModifierId.IndexOf("mixmaster_s3_burn", StringComparison.Ordinal) >= 0 ||
                 ctx.ModifierId.IndexOf("mixmaster_sp1_acid", StringComparison.Ordinal) >= 0 ||

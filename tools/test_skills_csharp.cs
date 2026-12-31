@@ -933,15 +933,15 @@ static class Program
                    env.CountBuffs(0, "mixmaster_special_dmg_buff") == 1,
                 "搅拌者: 适时格挡基本近战免伤并反击40%ATK且获得1层特殊伤害蓄能");
 
-            // 5. OnTestRoll 门禁：远程酸液仅第1/2击判定，SP技能仅末击判定
+            // 5. OnTestRoll 门禁：远程酸液交由原生 count=1,2 过滤，不被 HitIndex=100 误杀；SP技能仅末击判定
             bool rollRes;
-            bool handledRng3 = disp.CheckTestRoll(new SkillTestRollContext
+            bool handledRng100 = disp.CheckTestRoll(new SkillTestRollContext
             {
                 OwnerBotId = env.BotIds[0],
                 ModifierId = "mixmaster_ranged_acid",
-                LastHitIndex = 2
+                LastHitIndex = 100
             }, out rollRes);
-            Assert(handledRng3 && !rollRes, "搅拌者: 远程酸液第3击拦截不触发");
+            Assert(!handledRng100, "搅拌者: 远程酸液不被投射物哨兵 HitIndex=100 拦截");
 
             bool handledSpNonLast = disp.CheckTestRoll(new SkillTestRollContext
             {
