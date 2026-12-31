@@ -634,6 +634,25 @@ func (e *Engine) CritStats(bid string) (critChance, critRate, critDamageBonus fl
 	return critChance, critRate, critDamageBonus
 }
 
+// ClassPowerForForge computes the authoritative Forge-scaled class power multiplier.
+// Fandom TFTF formula:
+//   - 1-star: cannot forge (fixed 1.0)
+//   - 2-star: 0.75 (FLv 0) -> 1.10 (FLv 75) -> 1.25 (FLv 100, dupe-unlocked)
+//   - 3..5-star: 1.00 (FLv 0) -> 1.50 (FLv 75) -> 1.6667 (~167% at FLv 100)
+func ClassPowerForForge(star, flvl int) float64 {
+	if star <= 1 {
+		return 1.0
+	}
+	f := clampInt(flvl, 0, 100)
+	if star == 2 {
+		if f <= 75 {
+			return 0.75 + (float64(f)/75.0)*0.35
+		}
+		return 1.10 + (float64(f-75)/25.0)*0.15
+	}
+	return 1.0 + float64(f)/150.0
+}
+
 func (e *Engine) buildHeroEntryFullXP(bid string, star, rank, level, xp, xpNext, sigLvl, flvl, mfl int) map[string]any {
 	stats := e.StatAt(bid, star, rank, level, flvl)
 	cc, cr, cdBonus := e.CritStats(bid)
@@ -679,8 +698,8 @@ func (e *Engine) buildHeroEntryFullXP(bid string, star, rank, level, xp, xpNext,
 		"exc":                  map[string]any{},
 		"mana_gain":            1.0,
 		"mana_start":           e.DiagMana,
-		"cpw":                  1.0,
-		"class_power":          1.0,
+		"cpw":                  ClassPowerForForge(star, flvl),
+		"class_power":          ClassPowerForForge(star, flvl),
 		"flvl":                 flvl,
 		"req_fxp":              reqFxp,
 		"max_fxp":              100,
@@ -811,7 +830,7 @@ func (e *Engine) BuildUserData(st *store.Store) map[string]any {
 	buildSavedTeam := func(sid string, bids []string) map[string]any {
 		entries := make([]map[string]any, 0, len(bids))
 		for _, bid := range bids {
-			entries = append(entries, e.BuildSavedHeroEntry(bid, allProg))
+			entries = append(entries, e.BuildHeroEntryWithForge(st, bid, allProg))
 		}
 		return map[string]any{"sid": sid, "heroes": entries}
 	}
@@ -819,7 +838,7 @@ func (e *Engine) BuildUserData(st *store.Store) map[string]any {
 	buildActiveTeam := func(aid string, bids []string) map[string]any {
 		hMap := make(map[string]any, len(bids))
 		for _, bid := range bids {
-			h := e.BuildSavedHeroEntry(bid, allProg)
+			h := e.BuildHeroEntryWithForge(st, bid, allProg)
 			if !e.IsMuseum {
 				hp := 1.0
 				if savedHP, ok := heroHPs[bid]; ok {

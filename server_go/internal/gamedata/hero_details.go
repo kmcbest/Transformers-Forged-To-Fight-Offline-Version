@@ -175,6 +175,15 @@ func (e *Engine) BuildBaseHeroDetailsScaled(reqHeroes []any, isChallenge bool) [
 		rp := CalcRatingParts(stats.HP, stats.Atk, sigLvl)
 		art := ArtBase(bid)
 		mdl := ModelID(bid)
+		defaultFlvl := 0
+		if e.IsMuseum {
+			defaultFlvl = 100
+		}
+		flvl := defaultFlvl
+		if fv, ok := h["flvl"]; ok && fv != nil {
+			flvl = jsonInt(fv, defaultFlvl)
+		}
+		cpw := ClassPowerForForge(e.LookupRoster(bid).Star, flvl)
 		sigMods := []any{}
 		if bid == "SIG_TEST_DISABLED" {
 			sigMods = []any{"my_test_mod"}
@@ -211,8 +220,8 @@ func (e *Engine) BuildBaseHeroDetailsScaled(reqHeroes []any, isChallenge bool) [
 			"res_crit_dmg":       0.0,
 			"special_bonus":      0.0,
 			"proj_bonus":         0.0,
-			"cpw":                1.0,
-			"class_power":        1.0,
+			"cpw":                cpw,
+			"class_power":        cpw,
 			"armor_pen":          0.0,
 			"block_pen":          0.0,
 			"buff_type":          "none",

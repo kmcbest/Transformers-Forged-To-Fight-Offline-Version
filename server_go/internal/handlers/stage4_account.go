@@ -541,7 +541,7 @@ func (h *Stage1) HandleSetSavedTeam(w http.ResponseWriter, r *http.Request) {
 	progress := h.Store.LoadAllHeroProgress()
 	heroEntries := make([]any, 0, len(resolved))
 	for _, bid := range resolved {
-		heroEntries = append(heroEntries, h.GD.BuildSavedHeroEntry(bid, progress))
+		heroEntries = append(heroEntries, h.GD.BuildHeroEntryWithForge(h.Store, bid, progress))
 	}
 	savedTeam := map[string]any{"sid": teamID, "heroes": heroEntries}
 
@@ -569,7 +569,7 @@ func (h *Stage1) HandleSetSavedTeam(w http.ResponseWriter, r *http.Request) {
 		heroMap := map[string]any{}
 		useSavedHP := !h.GD.IsMuseum && activeAID != "" && aid == activeAID
 		for _, bid := range bids {
-			ent := h.GD.BuildSavedHeroEntry(bid, progress)
+			ent := h.GD.BuildHeroEntryWithForge(h.Store, bid, progress)
 			if !h.GD.IsMuseum {
 				if useSavedHP {
 					if hp, ok := hps[bid]; ok {

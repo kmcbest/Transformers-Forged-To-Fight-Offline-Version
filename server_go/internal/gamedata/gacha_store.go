@@ -857,7 +857,7 @@ func (e *Engine) GachaPick(st *store.Store, token, payment string, spins int, ro
 	if len(unlocked) > 0 {
 		hs := make([]map[string]any, 0, len(unlocked))
 		for _, bid := range unlocked {
-			hs = append(hs, e.BuildSavedHeroEntry(bid, allProg))
+			hs = append(hs, e.BuildHeroEntryWithForge(st, bid, allProg))
 		}
 		async = append(async, map[string]any{
 			"component": "BCGManager",
@@ -874,7 +874,7 @@ func (e *Engine) GachaPick(st *store.Store, token, payment string, spins int, ro
 	if len(duped) > 0 {
 		hs := make([]map[string]any, 0, len(duped))
 		for _, bid := range duped {
-			hs = append(hs, e.BuildSavedHeroEntry(bid, allProg))
+			hs = append(hs, e.BuildHeroEntryWithForge(st, bid, allProg))
 		}
 		async = append(async, map[string]any{
 			"component": "BCGManager",
@@ -1289,7 +1289,7 @@ func (e *Engine) QuestTeamDataEnvelope(st *store.Store, qid string) map[string]a
 	bids := e.ResolveTeam(st.GetSavedQuestTeam())
 	hMap := make(map[string]any, len(bids))
 	for _, bid := range bids {
-		h := e.BuildSavedHeroEntry(bid, allProg)
+		h := e.BuildHeroEntryWithForge(st, bid, allProg)
 		hp := 1.0
 		if !e.IsMuseum {
 			if saved, ok := heroHPs[bid]; ok {

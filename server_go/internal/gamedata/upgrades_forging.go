@@ -235,7 +235,7 @@ func (e *Engine) ownsAll(counts map[string]int, ids []string) bool {
 
 func (e *Engine) heroUpdateEnvelopeWithGold(st *store.Store, bid string, afterGold int) map[string]any {
 	allProg := st.LoadAllHeroProgress()
-	hero := e.BuildSavedHeroEntry(bid, allProg)
+	hero := e.BuildHeroEntryWithForge(st, bid, allProg)
 	result := map[string]any{
 		"updates": map[string]any{
 			"heroes":    []map[string]any{hero},

@@ -588,7 +588,7 @@ func (e *Engine) AwayActiveTeams(st *store.Store, now int64) []map[string]any {
 		}
 		hMap := make(map[string]any, len(m.HeroIDs))
 		for _, bid := range m.HeroIDs {
-			hMap[bid] = e.BuildSavedHeroEntry(bid, allProg)
+			hMap[bid] = e.BuildHeroEntryWithForge(st, bid, allProg)
 		}
 		exp := m.CompletionTime
 		if exp < now+86400 {

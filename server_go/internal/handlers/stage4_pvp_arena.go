@@ -156,7 +156,7 @@ func (h *Stage1) serializeSeries(s *pvpSeriesState) map[string]any {
 	for _, sq := range s.Opponents {
 		teamArr := make([]any, 0, len(sq.Bids))
 		for _, bid := range sq.Bids {
-			teamArr = append(teamArr, h.GD.BuildSavedHeroEntry(bid, progress))
+			teamArr = append(teamArr, h.GD.BuildHeroEntryWithForge(h.Store, bid, progress))
 		}
 		muArr := make([]any, 0, len(sq.Matchups))
 		for _, mu := range sq.Matchups {
@@ -205,7 +205,7 @@ func (h *Stage1) serializeSeries(s *pvpSeriesState) map[string]any {
 
 func (h *Stage1) heroSpecFromProgress(bid string) map[string]any {
 	progress := h.Store.LoadAllHeroProgress()
-	ent := h.GD.BuildSavedHeroEntry(bid, progress)
+	ent := h.GD.BuildHeroEntryWithForge(h.Store, bid, progress)
 	rank := 5
 	level := 50
 	if r, ok := ent["rank"].(int); ok && r > 0 {

@@ -240,7 +240,7 @@ func (e *Engine) BaseDefenderActiveTeam(st *store.Store) map[string]any {
 	allProg := st.LoadAllHeroProgress()
 	hMap := make(map[string]any, len(defs))
 	for bid := range defs {
-		hMap[bid] = e.BuildSavedHeroEntry(bid, allProg)
+		hMap[bid] = e.BuildHeroEntryWithForge(st, bid, allProg)
 	}
 	return map[string]any{
 		"aid":    BaseID,

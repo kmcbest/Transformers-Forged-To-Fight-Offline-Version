@@ -1033,7 +1033,7 @@ func (e *Engine) RaidTeamData(st *store.Store, active map[string]any) map[string
 	progress := st.LoadAllHeroProgress()
 	heroes := map[string]any{}
 	for _, bid := range team {
-		entry := e.BuildSavedHeroEntry(bid, progress)
+		entry := e.BuildHeroEntryWithForge(st, bid, progress)
 		entry["hp"] = raidHeroHP(active, bid)
 		heroes[bid] = entry
 	}

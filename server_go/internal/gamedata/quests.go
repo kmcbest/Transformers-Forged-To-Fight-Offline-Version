@@ -769,7 +769,7 @@ func (e *Engine) BuildActiveTeamMap(aid string, bids []string, st *store.Store) 
 	progress := st.LoadAllHeroProgress()
 	heroMap := make(map[string]any, len(bids))
 	for _, bid := range bids {
-		heroMap[bid] = e.BuildSavedHeroEntry(bid, progress)
+		heroMap[bid] = e.BuildHeroEntryWithForge(st, bid, progress)
 	}
 	return map[string]any{
 		"aid":    aid,
@@ -1412,7 +1412,7 @@ func (e *Engine) BuildActivePvEQuestReply(st *store.Store) (map[string]any, bool
 	progress := st.LoadAllHeroProgress()
 	heroes := make(map[string]any, len(team))
 	for _, bid := range team {
-		ent := e.BuildSavedHeroEntry(bid, progress)
+		ent := e.BuildHeroEntryWithForge(st, bid, progress)
 		if !e.IsMuseum {
 			if hp, ok := heroHPs[bid]; ok {
 				ent["hp"] = hp

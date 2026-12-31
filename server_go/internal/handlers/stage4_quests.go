@@ -306,7 +306,7 @@ func (h *Stage1) buildStoryTeamData(qid string, team []string) map[string]any {
 	hps := h.Store.LoadQuestHeroHPs()
 	heroes := map[string]any{}
 	for _, bid := range resolved {
-		ent := h.GD.BuildSavedHeroEntry(bid, progress)
+		ent := h.GD.BuildHeroEntryWithForge(h.Store, bid, progress)
 		if !h.GD.IsMuseum {
 			if hp, ok := hps[bid]; ok {
 				ent["hp"] = hp
