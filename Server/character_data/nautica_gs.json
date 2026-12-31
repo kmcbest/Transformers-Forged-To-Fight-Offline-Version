@@ -158,7 +158,63 @@
       "pua_icon": "E950",
       "category": "passive",
       "ui_trigger": "双形态重击",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": false,
+        "tokens": [
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1个",
+            "max": 1,
+            "unit": "个",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "50%",
+            "max": 50,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "20%",
+            "max": 20,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "6秒",
+            "max": 6,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "2层",
+            "max": 2,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "量子炮击重击",
@@ -167,7 +223,63 @@
       "pua_icon": "E914",
       "category": "passive",
       "ui_trigger": "量子炮击重击",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": false,
+        "tokens": [
+          {
+            "raw": "80%",
+            "max": 80,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "55%",
+            "max": 55,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "5秒",
+            "max": 5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "5秒",
+            "max": 5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "4%",
+            "max": 4,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "3层",
+            "max": 3,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "量子分流",

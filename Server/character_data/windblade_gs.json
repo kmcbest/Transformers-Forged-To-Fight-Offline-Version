@@ -9,7 +9,59 @@
     "title_en": "Resolution",
     "desc_zh": "根据对手失去的生命值提高暴击率，最高提升25%",
     "pua_icon": "E40D",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "25%",
+          "max": 25.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 11.1,
+          "curve": {
+            "5": 11.1,
+            "10": 12.0,
+            "15": 12.9,
+            "20": 13.7,
+            "25": 14.5,
+            "30": 15.3,
+            "35": 16.0,
+            "40": 16.8,
+            "45": 17.5,
+            "50": 18.2,
+            "55": 18.9,
+            "60": 19.6,
+            "65": 20.3,
+            "70": 21.0,
+            "75": 21.7,
+            "80": 22.4,
+            "85": 23.0,
+            "90": 23.7,
+            "95": 24.3,
+            "99": 24.9,
+            "100": 25.0
+          },
+          "curve_col": "Critical Rate"
+        },
+        {
+          "raw": "50%",
+          "max": 50.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "12.5%",
+          "max": 12.5,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,13 +75,66 @@
           "title_zh": "能量增益驱散",
           "title_en": "Nullify Power Buff",
           "desc_zh": "如果对手身上有能量增益，则全部驱散，并施加攻击力80%的即时伤害。",
-          "pua_icon": "E950"
+          "pua_icon": "E950",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "80%",
+                "max": 80.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 30.0,
+                "curve": {
+                  "1": 30.0,
+                  "2": 35.0,
+                  "3": 49.0,
+                  "4": 58.0,
+                  "5": 68.0,
+                  "6": 80.0
+                },
+                "curve_col": "Bleed"
+              }
+            ]
+          }
         },
         {
           "title_zh": "风暴喷发",
           "title_en": "Stormfall Blasst",
           "desc_zh": "最后一击施加震击，造成攻击力60%的伤害，持续6秒。",
-          "pua_icon": "0xe914"
+          "pua_icon": "0xe914",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "60%",
+                "max": 60.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 20.0,
+                "curve": {
+                  "1": 20.0,
+                  "2": 30.0,
+                  "3": 40.0,
+                  "4": 50.0,
+                  "5": 60.0,
+                  "6": 70.0
+                },
+                "curve_col": "Stormfall Shock"
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "对敌人进行地面扫击观察而让他们受到冲击的实验。",
@@ -46,7 +151,28 @@
           "title_zh": "护甲穿透",
           "title_en": "Armor Piercing",
           "desc_zh": "最后一击命中后，获得6秒的的护甲穿透增益，所有攻击无视对方100%的护甲值。",
-          "pua_icon": "E409"
+          "pua_icon": "E409",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "他们会目瞪口呆，然后受到剑刃攻击。",
@@ -63,7 +189,28 @@
           "title_zh": "眩晕",
           "title_en": "Stun",
           "desc_zh": "技能完成后，35%概率施加眩晕，持续3秒",
-          "pua_icon": "0xe605"
+          "pua_icon": "0xe605",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "35%",
+                "max": 35.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "3秒",
+                "max": 3.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "把他们打得四分五裂。",
@@ -116,7 +263,53 @@
       "pua_icon": "0xe401",
       "category": "passive",
       "ui_trigger": "剑刃暴击流血",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "66%",
+            "max": 66.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 53.0,
+            "curve": {
+              "1": 53.0,
+              "2": 56.0,
+              "3": 59.0,
+              "4": 62.7,
+              "5": 66.0,
+              "6": 70.0
+            },
+            "curve_col": "Bleed chance"
+          },
+          {
+            "raw": "68%",
+            "max": 68.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 30.0,
+            "curve": {
+              "1": 30.0,
+              "2": 35.0,
+              "3": 49.0,
+              "4": 58.0,
+              "5": 68.0,
+              "6": 80.0
+            },
+            "curve_col": "Bleed"
+          },
+          {
+            "raw": "4秒",
+            "max": 4.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "剑刃暴击率",
@@ -125,7 +318,21 @@
       "pua_icon": "E40D",
       "category": "passive",
       "ui_trigger": "剑刃暴击率",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "25%",
+            "max": 25.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "重击远程穿透",
@@ -143,7 +350,28 @@
       "pua_icon": "E605",
       "category": "passive",
       "ui_trigger": "眩晕",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "35%",
+            "max": 35.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1.5秒",
+            "max": 1.5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

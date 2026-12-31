@@ -9,7 +9,49 @@
     "title_en": "Perforate",
     "desc_zh": "碾碎器所有近战攻击伤害得到提升，提升值等于110%*敌方能量槽的百分比。//用例，敌方有3格满能量，提升110%，1.5格能量（一半），提升55%。此技能没有图标，在近战攻击时结算，三个特殊攻击中，SP1, SP2和SP3第一击也都是近战攻击",
     "pua_icon": "E412",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "110%",
+          "max": 110.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "3格",
+          "max": 3.0,
+          "unit": "格",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "110%",
+          "max": 110.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "1.5格",
+          "max": 1.5,
+          "unit": "格",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "55%",
+          "max": 55.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,13 +65,122 @@
           "title_zh": "暴击率减益",
           "title_en": "Crit Debuff",
           "desc_zh": "施加1层暴击率减益，降低对手暴击率40%，持续8秒\n每1层暴击率减益还会降低对手15%的格挡精通",
-          "pua_icon": "E912"
+          "pua_icon": "E912",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "40%",
+                "max": 40.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 16.0,
+                "curve": {
+                  "1": 16.0,
+                  "2": 22.0,
+                  "3": 30.0,
+                  "4": 30.0,
+                  "5": 40.0,
+                  "6": 55.0
+                },
+                "curve_col": "Crit Rate Debuff"
+              },
+              {
+                "raw": "8秒",
+                "max": 8.0,
+                "unit": "秒",
+                "kind": "rank",
+                "min": 6.0,
+                "curve": {
+                  "1": 6.0,
+                  "2": 6.0,
+                  "3": 6.0,
+                  "4": 8.0,
+                  "5": 8.0,
+                  "6": 8.0
+                },
+                "curve_col": "Crit Rate Debuff"
+              },
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "15%",
+                "max": 15.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "战术封锁",
           "title_en": "Tactical Lockdown",
           "desc_zh": "35%的概率锁定对手特殊技2，持续6秒\n75%的概率锁定对手特殊技3，持续6秒",
-          "pua_icon": "E419"
+          "pua_icon": "E419",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "35%",
+                "max": 35.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "2",
+                "max": 2.0,
+                "unit": "",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "75%",
+                "max": 75.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "3",
+                "max": 3.0,
+                "unit": "",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "战争记忆触发了一次物理冲击，对对手造成了打击。",
@@ -46,13 +197,119 @@
           "title_zh": "增伤",
           "title_en": "Increase Damage",
           "desc_zh": "根据对手当前的能量，最高造成40%的额外伤害。\n//用例：对手无能量，额外伤害为0，对手一格能量，额外伤害为40%/3，对手三格能量，额外伤害为40%",
-          "pua_icon": "0xe406"
+          "pua_icon": "0xe406",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "40%",
+                "max": 40.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 16.0,
+                "curve": {
+                  "1": 16.0,
+                  "2": 22.0,
+                  "3": 30.0,
+                  "4": 30.0,
+                  "5": 40.0,
+                  "6": 55.0
+                },
+                "curve_col": "Crit Rate Debuff"
+              },
+              {
+                "raw": "0",
+                "max": 0.0,
+                "unit": "",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "40%",
+                "max": 40.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 16.0,
+                "curve": {
+                  "1": 16.0,
+                  "2": 22.0,
+                  "3": 30.0,
+                  "4": 30.0,
+                  "5": 40.0,
+                  "6": 55.0
+                },
+                "curve_col": "Crit Rate Debuff"
+              },
+              {
+                "raw": "3",
+                "max": 3.0,
+                "unit": "",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "40%",
+                "max": 40.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 16.0,
+                "curve": {
+                  "1": 16.0,
+                  "2": 22.0,
+                  "3": 30.0,
+                  "4": 30.0,
+                  "5": 40.0,
+                  "6": 55.0
+                },
+                "curve_col": "Crit Rate Debuff"
+              }
+            ]
+          }
         },
         {
           "title_zh": "战术封锁",
           "title_en": "Tactical Lockdown",
           "desc_zh": "50%的概率锁定对手特殊技3，持续6秒",
-          "pua_icon": "E419"
+          "pua_icon": "E419",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "50%",
+                "max": 50.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 16.0,
+                "curve": {
+                  "1": 16.0,
+                  "2": 21.0,
+                  "3": 27.0,
+                  "4": 33.0,
+                  "5": 41.0,
+                  "6": 50.0
+                },
+                "curve_col": "Armor Buff"
+              },
+              {
+                "raw": "3",
+                "max": 3.0,
+                "unit": "",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "旋转的刀锋不断切割对手的身体，提升他们的空中作战能力。",
@@ -69,19 +326,119 @@
           "title_zh": "战术封锁",
           "title_en": "Tactical Lockdown",
           "desc_zh": "100%的概率锁定对手特殊技2和3，持续10秒",
-          "pua_icon": "E419"
+          "pua_icon": "E419",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "2",
+                "max": 2.0,
+                "unit": "",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "3",
+                "max": 3.0,
+                "unit": "",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "10秒",
+                "max": 10.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "暴击率减益",
           "title_en": "Crit Debuff",
           "desc_zh": "施加1层永久暴击率减益，降低对手暴击率16%，可叠加。",
-          "pua_icon": "E912"
+          "pua_icon": "E912",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "16%",
+                "max": 16.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "燃烧",
           "title_en": "Burn",
           "desc_zh": "最后一击的暴击率增加50%，如果暴击，100%概率造成燃烧，施加攻击力80%的伤害，持续6秒。",
-          "pua_icon": "0xe41d"
+          "pua_icon": "0xe41d",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "50%",
+                "max": 50.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 16.0,
+                "curve": {
+                  "1": 16.0,
+                  "2": 21.0,
+                  "3": 27.0,
+                  "4": 33.0,
+                  "5": 41.0,
+                  "6": 50.0
+                },
+                "curve_col": "Armor Buff"
+              },
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "80%",
+                "max": 80.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "把重力作为副驾驶，碾碎器带领他的对手体验高空冒险之旅。",
@@ -114,28 +471,167 @@
       "title_en": "Armor Buff",
       "desc_zh": "当受到攻击时，有8%的概率获得护甲增益，降低受到攻击伤害的41%，持续6秒",
       "pua_icon": "0xe517",
-      "ui_trigger": "护甲增益"
+      "ui_trigger": "护甲增益",
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "8%",
+            "max": 8.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "41%",
+            "max": 41.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 16.0,
+            "curve": {
+              "1": 16.0,
+              "2": 21.0,
+              "3": 27.0,
+              "4": 33.0,
+              "5": 41.0,
+              "6": 50.0
+            },
+            "curve_col": "Armor Buff"
+          },
+          {
+            "raw": "6秒",
+            "max": 6.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击率减益",
       "title_en": "Crit Debuff",
       "desc_zh": "当受到攻击时，有11%概率造成一层暴击率减益，降低对手暴击率40%，持续8秒\n每1层暴击率减益还会降低对手15%的格挡精通",
       "pua_icon": "E912",
-      "ui_trigger": "暴击率减益"
+      "ui_trigger": "暴击率减益",
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "11%",
+            "max": 11.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "40%",
+            "max": 40.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 16.0,
+            "curve": {
+              "1": 16.0,
+              "2": 22.0,
+              "3": 30.0,
+              "4": 30.0,
+              "5": 40.0,
+              "6": 55.0
+            },
+            "curve_col": "Crit Rate Debuff"
+          },
+          {
+            "raw": "8秒",
+            "max": 8.0,
+            "unit": "秒",
+            "kind": "rank",
+            "min": 6.0,
+            "curve": {
+              "1": 6.0,
+              "2": 6.0,
+              "3": 6.0,
+              "4": 8.0,
+              "5": 8.0,
+              "6": 8.0
+            },
+            "curve_col": "Crit Rate Debuff"
+          },
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "15%",
+            "max": 15.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "天然护甲",
       "title_en": "Permanent Armor",
       "desc_zh": "+17%的永久护甲增益，无图标，不可被破甲移除",
       "pua_icon": "",
-      "ui_trigger": "天然护甲"
+      "ui_trigger": "天然护甲",
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "+17%",
+            "max": 17.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "燃烧",
       "title_en": "Burn",
       "desc_zh": "重击如果暴击，100%概率造成燃烧，施加攻击力80%的伤害，持续6秒。",
       "pua_icon": "0xe41d",
-      "ui_trigger": "燃烧"
+      "ui_trigger": "燃烧",
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "100%",
+            "max": 100.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "80%",
+            "max": 80.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "6秒",
+            "max": 6.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

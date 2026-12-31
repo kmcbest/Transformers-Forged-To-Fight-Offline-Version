@@ -9,7 +9,45 @@
     "title_en": "Artificial Matrix",
     "desc_zh": "暗天陨将所有特殊技造成伤害的25%变成自己的生命值。//用例：特殊技三击，每一击造成1000伤害，则回血三次，每次250，回血时出现绿色的503",
     "pua_icon": "E90C",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": true,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "25%",
+          "max": 25,
+          "unit": "%",
+          "kind": "sig",
+          "min": 16,
+          "curve": {
+            "1": 16,
+            "5": 17.2,
+            "10": 18.2,
+            "15": 18.9,
+            "20": 19.5,
+            "25": 20,
+            "30": 20.5,
+            "35": 20.9,
+            "40": 21.3,
+            "45": 21.7,
+            "50": 22.1,
+            "55": 22.4,
+            "60": 22.7,
+            "65": 23.1,
+            "70": 23.4,
+            "75": 23.7,
+            "80": 23.9,
+            "85": 24.2,
+            "90": 24.5,
+            "95": 24.7,
+            "100": 25
+          },
+          "curve_col": "Repair"
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +61,44 @@
           "title_zh": "黑暗能量斩",
           "title_en": "Dark Energon Chop",
           "desc_zh": "最后一击有30%概率把暗天陨身上所有减益复制到对手身上，每多一层黑暗能量，复制概率+3%。//按减益的原始强度，原始有效时间复制给对手。\n技能结束时立即获得获得2层黑暗能量充能",
-          "pua_icon": ""
+          "pua_icon": "",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "30%",
+                "max": 30,
+                "unit": "%",
+                "kind": "rank",
+                "min": 10,
+                "curve": {
+                  "1": 10,
+                  "2": 13,
+                  "3": 16,
+                  "4": 20,
+                  "5": 25,
+                  "6": 30
+                },
+                "curve_col": "Copy chance"
+              },
+              {
+                "raw": "+3%",
+                "max": 3,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "2层",
+                "max": 2,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "这具黑暗克隆体连同能量斧也一并复刻好了。",
@@ -40,7 +115,77 @@
           "title_zh": "驱散",
           "title_en": "Nullify",
           "desc_zh": "每一击有50%的概率驱散对方身上一个近战增益，并施加5%的近战减益，持续4秒，每多一层黑暗能量，驱散概率+5%。\n每一击有50%的概率驱散对方身上一个护甲增益，并施加5%的破甲，持续4秒，每多一层黑暗能量，驱散概率+5%。\n每驱散对方一个增益，消耗3层黑暗能量。",
-          "pua_icon": "0xe950"
+          "pua_icon": "0xe950",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "50%",
+                "max": 50,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "5%",
+                "max": 5,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "4秒",
+                "max": 4,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "+5%",
+                "max": 5,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "50%",
+                "max": 50,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "5%",
+                "max": 5,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "4秒",
+                "max": 4,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "+5%",
+                "max": 5,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "3层",
+                "max": 3,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "把对手的脸狠狠劈个底朝天。",
@@ -57,7 +202,28 @@
           "title_zh": "不可防御",
           "title_en": "Unblockable",
           "desc_zh": "技能结束后，暗天陨的基础攻击全部不可防御，持续7秒，每多一层黑暗能量，持续时间增加0.5秒。\n消耗全部黑暗能量。",
-          "pua_icon": "0xe41f"
+          "pua_icon": "0xe41f",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "7秒",
+                "max": 7,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "0.5秒",
+                "max": 0.5,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "暗天陨正在执行任务，没有什么能阻挡他的脚步。",
@@ -101,7 +267,86 @@
       "pua_icon": "E90A",
       "category": "passive",
       "ui_trigger": "黑暗能量",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "50",
+            "max": 50,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "9.5秒",
+            "max": 9.5,
+            "unit": "秒",
+            "kind": "rank",
+            "min": 12
+          },
+          {
+            "raw": "15",
+            "max": 15,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "50%",
+            "max": 50,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "7秒",
+            "max": 7,
+            "unit": "秒",
+            "kind": "rank",
+            "min": 9
+          },
+          {
+            "raw": "15%",
+            "max": 15,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "4.5秒",
+            "max": 4.5,
+            "unit": "秒",
+            "kind": "rank",
+            "min": 6,
+            "curve": {
+              "1": 6,
+              "2": 6.5,
+              "3": 6,
+              "4": 5.5,
+              "5": 5,
+              "6": 4.5
+            },
+            "curve_col": "Dark Energy"
+          },
+          {
+            "raw": "10层",
+            "max": 10,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "亚空间脉冲克隆体",
@@ -110,7 +355,37 @@
       "pua_icon": "E90A",
       "category": "passive",
       "ui_trigger": "亚空间脉冲克隆体",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "30%",
+            "max": 30,
+            "unit": "%",
+            "kind": "rank",
+            "min": 10,
+            "curve": {
+              "1": 10,
+              "2": 13,
+              "3": 16,
+              "4": 20,
+              "5": 25,
+              "6": 30
+            },
+            "curve_col": "Copy chance"
+          },
+          {
+            "raw": "+5%",
+            "max": 5,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "重击驱散",
@@ -119,7 +394,21 @@
       "pua_icon": "E950",
       "category": "passive",
       "ui_trigger": "重击驱散",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "+5%",
+            "max": 5,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

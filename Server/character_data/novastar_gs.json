@@ -9,7 +9,49 @@
     "title_en": "Overcharged Receiver",
     "desc_zh": "空降先手：火翼星首次向对手贴附热核引信时，额外附加1枚热核引信，每场战斗只触发一次。\n定点拆甲：每当火翼星引爆热核引信时，引爆伤害提升45%，且每引爆1枚引信有100%概率驱散对手身上1个护甲增益或抗性增益。\n// 随觉醒等级线性提升",
     "pua_icon": "E950",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": false,
+      "tokens": [
+        {
+          "raw": "1",
+          "max": 1,
+          "unit": "",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "45%",
+          "max": 45,
+          "unit": "%",
+          "kind": "sig",
+          "min": 15
+        },
+        {
+          "raw": "1",
+          "max": 1,
+          "unit": "",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "100%",
+          "max": 100,
+          "unit": "%",
+          "kind": "sig",
+          "min": 60
+        },
+        {
+          "raw": "1个",
+          "max": 1,
+          "unit": "个",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -120,7 +162,91 @@
       "title_en": "Thermonuclear Fuse",
       "desc_zh": "前冲攻击（M1）命中有65%概率、重击命中有100%概率在对手身上贴附1枚热核引信，持续12秒，最多叠加3枚（超过3枚刷新全部引信倒计时）。\n每枚热核引信降低对手10%抗性，并使火翼星对目标的特殊攻击伤害提升8%。\n满层重击：若对手身上已满3枚热核引信，重击命中时刷新全部引信倒计时并立即触发1次溢出引爆，造成攻击力45%的即时热能伤害（触发觉醒技效果）。",
       "pua_icon": "E910",
-      "ui_trigger": "热核引信"
+      "ui_trigger": "热核引信",
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": false,
+        "tokens": [
+          {
+            "raw": "65%",
+            "max": 65,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1",
+            "max": 1,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "12秒",
+            "max": 12,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3",
+            "max": 3,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3",
+            "max": 3,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "10%",
+            "max": 10,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "8%",
+            "max": 8,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "3",
+            "max": 3,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1次",
+            "max": 1,
+            "unit": "次",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "45%",
+            "max": 45,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "传感器盲区",

@@ -9,7 +9,97 @@
     "title_en": "Pure Hate",
     "desc_zh": "对手身上每多一层流血，碎骨魔得到一个16%的攻击增益和30%的能量功率增益，对方得到16%的攻击减益和30%的能量功率减益\n//解释：在流血的同时马上给碎骨魔这边加橙色的e406和紫色的e608，给对方加红色的e406和红色的e608，倒计时和这1层流血的时间相同",
     "pua_icon": "",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "16%",
+          "max": 16.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "30%",
+          "max": 30.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 7.0,
+          "curve": {
+            "5": 7.0,
+            "10": 8.6,
+            "15": 10.1,
+            "20": 11.5,
+            "25": 12.8,
+            "30": 14.1,
+            "35": 15.3,
+            "40": 16.6,
+            "45": 17.8,
+            "50": 19.0,
+            "55": 20.1,
+            "60": 21.3,
+            "65": 22.4,
+            "70": 23.5,
+            "75": 24.6,
+            "80": 25.7,
+            "85": 26.8,
+            "90": 27.9,
+            "95": 28.9,
+            "99": 29.8,
+            "100": 30.0
+          },
+          "curve_col": "Power Rate"
+        },
+        {
+          "raw": "16%",
+          "max": 16.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "30%",
+          "max": 30.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 7.0,
+          "curve": {
+            "5": 7.0,
+            "10": 8.6,
+            "15": 10.1,
+            "20": 11.5,
+            "25": 12.8,
+            "30": 14.1,
+            "35": 15.3,
+            "40": 16.6,
+            "45": 17.8,
+            "50": 19.0,
+            "55": 20.1,
+            "60": 21.3,
+            "65": 22.4,
+            "70": 23.5,
+            "75": 24.6,
+            "80": 25.7,
+            "85": 26.8,
+            "90": 27.9,
+            "95": 28.9,
+            "99": 29.8,
+            "100": 30.0
+          },
+          "curve_col": "Power Rate"
+        },
+        {
+          "raw": "1层",
+          "max": 1.0,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +113,53 @@
           "title_zh": "流血",
           "title_en": "Heavy Attacks Bleed",
           "desc_zh": "每一击90%的概率触发流血，造成攻击力115%的伤害，持续2秒。",
-          "pua_icon": "0xe401"
+          "pua_icon": "0xe401",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "90%",
+                "max": 90.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 59.0,
+                "curve": {
+                  "1": 59.0,
+                  "2": 65.6,
+                  "3": 72.9,
+                  "4": 81.0,
+                  "5": 90.0,
+                  "6": 94.0
+                },
+                "curve_col": "Bleed Chance"
+              },
+              {
+                "raw": "115%",
+                "max": 115.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 105.0,
+                "curve": {
+                  "1": 105.0,
+                  "2": 107.5,
+                  "3": 110.0,
+                  "4": 112.5,
+                  "5": 115.0,
+                  "6": 117.5
+                },
+                "curve_col": "SP1 Bleed"
+              },
+              {
+                "raw": "2秒",
+                "max": 2.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "副作用可能包括疼痛、感觉异常和猝死。",
@@ -40,7 +176,44 @@
           "title_zh": "流血",
           "title_en": "Bleed",
           "desc_zh": "每一击71%的概率触发流血，造成攻击力72%的伤害，持续7秒。",
-          "pua_icon": "0xe401"
+          "pua_icon": "0xe401",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "71%",
+                "max": 71.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "72%",
+                "max": 72.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 47.0,
+                "curve": {
+                  "1": 47.0,
+                  "2": 52.4,
+                  "3": 58.3,
+                  "4": 64.8,
+                  "5": 72.0,
+                  "6": 80.0
+                },
+                "curve_col": "SP2 Bleed"
+              },
+              {
+                "raw": "7秒",
+                "max": 7.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "一次由利爪和憎恨构成的野蛮旋转。",
@@ -57,7 +230,62 @@
           "title_zh": "流血",
           "title_en": "Heavy Attacks Bleed",
           "desc_zh": "每一击45%的概率触发流血，造成攻击力198%的伤害，持续18秒。",
-          "pua_icon": "0xe401"
+          "pua_icon": "0xe401",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "45%",
+                "max": 45.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 30.0,
+                "curve": {
+                  "1": 30.0,
+                  "2": 32.5,
+                  "3": 35.0,
+                  "4": 40.0,
+                  "5": 45.0,
+                  "6": 50.0
+                },
+                "curve_col": "SP3 Bleed Chance"
+              },
+              {
+                "raw": "198%",
+                "max": 198.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 129.0,
+                "curve": {
+                  "1": 129.0,
+                  "2": 144.0,
+                  "3": 160.0,
+                  "4": 178.0,
+                  "5": 198.0,
+                  "6": 220.0
+                },
+                "curve_col": "SP3 Bleed"
+              },
+              {
+                "raw": "18秒",
+                "max": 18.0,
+                "unit": "秒",
+                "kind": "rank",
+                "min": 11.0,
+                "curve": {
+                  "1": 11.0,
+                  "2": 13.0,
+                  "3": 14.0,
+                  "4": 16.0,
+                  "5": 18.0,
+                  "6": 20.0
+                },
+                "curve_col": "SP3 Bleed Duration"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "撤退毫无荣誉可言。我们将战至粉身碎骨。",
@@ -92,7 +320,53 @@
       "pua_icon": "0xe401",
       "category": "passive",
       "ui_trigger": "受暴击反伤流血",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "90%",
+            "max": 90.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 59.0,
+            "curve": {
+              "1": 59.0,
+              "2": 65.6,
+              "3": 72.9,
+              "4": 81.0,
+              "5": 90.0,
+              "6": 94.0
+            },
+            "curve_col": "Bleed Chance"
+          },
+          {
+            "raw": "89.6%",
+            "max": 89.6,
+            "unit": "%",
+            "kind": "rank",
+            "min": 67.2,
+            "curve": {
+              "1": 67.2,
+              "2": 70.0,
+              "3": 75.6,
+              "4": 81.2,
+              "5": 89.6,
+              "6": 96.0
+            },
+            "curve_col": "Bleed"
+          },
+          {
+            "raw": "7秒",
+            "max": 7.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "重击流血",
@@ -101,7 +375,44 @@
       "pua_icon": "0xe401",
       "category": "passive",
       "ui_trigger": "重击流血",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "70%",
+            "max": 70.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "45%",
+            "max": 45.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 30.0,
+            "curve": {
+              "1": 30.0,
+              "2": 32.5,
+              "3": 35.0,
+              "4": 40.0,
+              "5": 45.0,
+              "6": 50.0
+            },
+            "curve_col": "SP3 Bleed Chance"
+          },
+          {
+            "raw": "5.6秒",
+            "max": 5.6,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "规避克制",
@@ -110,7 +421,35 @@
       "pua_icon": "E92A",
       "category": "passive",
       "ui_trigger": "规避克制",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "25%",
+            "max": 25.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击几率",
@@ -119,7 +458,44 @@
       "pua_icon": "0xe40d",
       "category": "passive",
       "ui_trigger": "暴击几率",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "22%",
+            "max": 22.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 12.0,
+            "curve": {
+              "1": 12.0,
+              "2": 14.0,
+              "3": 16.0,
+              "4": 19.0,
+              "5": 22.0,
+              "6": 26.0
+            },
+            "curve_col": "Crit Rate"
+          },
+          {
+            "raw": "8秒",
+            "max": 8.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

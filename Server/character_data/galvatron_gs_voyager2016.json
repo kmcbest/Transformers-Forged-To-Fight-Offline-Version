@@ -9,7 +9,56 @@
     "title_en": "Will of Unicron",
     "desc_zh": "完全充能时，根据对手失去生命值的百分比*0.5的概率获得不可阻挡，持续6秒，并在6秒内获得30%的最大能量槽",
     "pua_icon": "E915",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "0.5",
+          "max": 0.5,
+          "unit": "",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "6秒",
+          "max": 6.0,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "6秒",
+          "max": 6.0,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "30%",
+          "max": 30.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 10.0
+        },
+        {
+          "raw": "50%",
+          "max": 50.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "25%",
+          "max": 25.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +72,28 @@
           "title_zh": "眩晕",
           "title_en": "Stun",
           "desc_zh": "每层黑暗能量充能有2%的概率眩晕对手3秒",
-          "pua_icon": "0xe605"
+          "pua_icon": "0xe605",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "2%",
+                "max": 2.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "3秒",
+                "max": 3.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "经过精心设计的能量晶链锤，面对即便是最强悍机器人的防御也可完美粉碎。",
@@ -40,7 +110,37 @@
           "title_zh": "黑暗燃烧",
           "title_en": "Dark Burn",
           "desc_zh": "技能发动时，暂停黑暗能量充能的倒计时，直到技能结束后，如果黑暗能量充能未被最后一击消耗，倒计时继续。\n最后一击命中时，每层黑暗能量充能有2%的概率消耗所有黑暗能量充能并施加黑暗燃烧，造成攻击力140%的即时伤害",
-          "pua_icon": "E810"
+          "pua_icon": "E810",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "2%",
+                "max": 2.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "140%",
+                "max": 140.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 100.0,
+                "curve": {
+                  "1": 100.0,
+                  "2": 110.0,
+                  "3": 120.0,
+                  "4": 130.0,
+                  "5": 140.0,
+                  "6": 150.0
+                },
+                "curve_col": "Dark Burn"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "威震天在他的聚合炮上开启了暴力设定。",
@@ -57,7 +157,65 @@
           "title_zh": "黑暗能量充能",
           "title_en": "Dark Energy Charge",
           "desc_zh": "技能发动时，暂停黑暗能量充能的倒计时。\n技能发动立即获得30个黑暗能量充能，无倒计时。\n最后一击命中时，每层黑暗能量充能有3.3%的概率消耗所有黑暗能量充能并施加黑暗燃烧，造成攻击力140%的即时伤害。",
-          "pua_icon": "E90A"
+          "pua_icon": "E90A",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "30个",
+                "max": 30.0,
+                "unit": "个",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "3.3%",
+                "max": 3.3,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "140%",
+                "max": 140.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 100.0,
+                "curve": {
+                  "1": 100.0,
+                  "2": 110.0,
+                  "3": 120.0,
+                  "4": 130.0,
+                  "5": 140.0,
+                  "6": 150.0
+                },
+                "curve_col": "Dark Burn"
+              },
+              {
+                "raw": "30",
+                "max": 30.0,
+                "unit": "",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "3.3%",
+                "max": 3.3,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "杀红眼的威震天对敌人造成的巨大伤害没有上限。",
@@ -92,7 +250,56 @@
       "pua_icon": "E90A",
       "category": "passive",
       "ui_trigger": "黑暗能量充能",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "0.065秒",
+            "max": 0.065,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "30",
+            "max": 30.0,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "0.065秒",
+            "max": 0.065,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "30层",
+            "max": 30.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "6秒",
+            "max": 6.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "20%",
+            "max": 20.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "远程伤害",
@@ -101,7 +308,30 @@
       "pua_icon": "0xe41b",
       "category": "passive",
       "ui_trigger": "远程伤害",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "5%",
+            "max": 5.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 2.0,
+            "curve": {
+              "1": 2.0,
+              "2": 2.5,
+              "3": 3.0,
+              "4": 3.5,
+              "5": 4.0,
+              "6": 5.0
+            },
+            "curve_col": "Dark Energy Charge"
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击伤害",
@@ -110,7 +340,30 @@
       "pua_icon": "E906",
       "category": "passive",
       "ui_trigger": "暴击伤害",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "5%",
+            "max": 5.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 2.0,
+            "curve": {
+              "1": 2.0,
+              "2": 2.5,
+              "3": 3.0,
+              "4": 3.5,
+              "5": 4.0,
+              "6": 5.0
+            },
+            "curve_col": "Dark Energy Charge"
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击几率",
@@ -119,7 +372,21 @@
       "pua_icon": "0xe40d",
       "category": "passive",
       "ui_trigger": "暴击几率",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "50%",
+            "max": 50.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "黑暗燃烧",
@@ -128,7 +395,37 @@
       "pua_icon": "E810",
       "category": "passive",
       "ui_trigger": "黑暗燃烧",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1.7%",
+            "max": 1.7,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "140%",
+            "max": 140.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 100.0,
+            "curve": {
+              "1": 100.0,
+              "2": 110.0,
+              "3": 120.0,
+              "4": 130.0,
+              "5": 140.0,
+              "6": 150.0
+            },
+            "curve_col": "Dark Burn"
+          }
+        ]
+      }
     }
   ],
   "abilities": [

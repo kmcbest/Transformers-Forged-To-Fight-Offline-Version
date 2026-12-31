@@ -9,7 +9,62 @@
     "title_en": "Acceleration",
     "desc_zh": "任意特殊技发动瞬间：热破的引擎超频运转，所有攻击的能量功率增加120%，持续7秒。\n在此期间，热破有30的几率规避远程攻击。",
     "pua_icon": "E952",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "120%",
+          "max": 120.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 67.4,
+          "curve": {
+            "5": 67.4,
+            "6": 68.4,
+            "7": 69.3,
+            "8": 70.2,
+            "9": 71.1,
+            "10": 72.0,
+            "15": 75.9,
+            "20": 79.5,
+            "25": 82.7,
+            "30": 85.8,
+            "35": 88.8,
+            "40": 91.6,
+            "45": 94.3,
+            "50": 97.0,
+            "55": 99.5,
+            "60": 102.0,
+            "65": 104.4,
+            "70": 106.8,
+            "75": 109.1,
+            "80": 111.4,
+            "85": 113.6,
+            "90": 115.8,
+            "95": 117.9,
+            "100": 120.0
+          },
+          "curve_col": "Power Flow"
+        },
+        {
+          "raw": "7秒",
+          "max": 7.0,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "30",
+          "max": 30.0,
+          "unit": "",
+          "kind": "sig",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +78,35 @@
           "title_zh": "暴击伤害",
           "title_en": "Crit Damage",
           "desc_zh": "有76%的概率获得暴击伤害增益，增加75%的暴击伤害，持续4秒",
-          "pua_icon": "E906"
+          "pua_icon": "E906",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "76%",
+                "max": 76.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "75%",
+                "max": 75.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "4秒",
+                "max": 4.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "一阵空中飞踢击倒对手。",
@@ -40,7 +123,28 @@
           "title_zh": "减速",
           "title_en": "Deceleration",
           "desc_zh": "最后1击命中时施加减速，持续8秒。",
-          "pua_icon": "E952"
+          "pua_icon": "E952",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1击",
+                "max": 1.0,
+                "unit": "击",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "8秒",
+                "max": 8.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "使出一连串杂技踢击，最后以一记时间泡泡枪终结。",
@@ -57,7 +161,28 @@
           "title_zh": "减速",
           "title_en": "Deceleration",
           "desc_zh": "最后1击命中时施加减速，持续23.6秒。",
-          "pua_icon": "E952"
+          "pua_icon": "E952",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1击",
+                "max": 1.0,
+                "unit": "击",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "23.6秒",
+                "max": 23.6,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "一击必杀。",
@@ -92,7 +217,51 @@
       "pua_icon": "E952",
       "category": "passive",
       "ui_trigger": "减速",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "60%",
+            "max": 60.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3.2秒",
+            "max": 3.2,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "37.5%",
+            "max": 37.5,
+            "unit": "%",
+            "kind": "rank",
+            "min": 22.0,
+            "curve": {
+              "1": 22.0,
+              "2": 24.5,
+              "3": 27.2,
+              "4": 30.3,
+              "5": 33.7,
+              "6": 37.5
+            },
+            "curve_col": "Deceleration"
+          },
+          {
+            "raw": "3层",
+            "max": 3.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "眩晕",
@@ -101,7 +270,28 @@
       "pua_icon": "E605",
       "category": "passive",
       "ui_trigger": "眩晕",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "40%",
+            "max": 40.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1.5秒",
+            "max": 1.5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击几率增益",
@@ -110,7 +300,51 @@
       "pua_icon": "0xe40d",
       "category": "passive",
       "ui_trigger": "暴击几率增益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "18%",
+            "max": 18.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 7.9,
+            "curve": {
+              "1": 7.9,
+              "2": 9.3,
+              "3": 11.0,
+              "4": 13.0,
+              "5": 15.3,
+              "6": 18.0
+            },
+            "curve_col": "Crit Rate Buff"
+          },
+          {
+            "raw": "2.8秒",
+            "max": 2.8,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "眩晕",
@@ -119,7 +353,28 @@
       "pua_icon": "E605",
       "category": "passive",
       "ui_trigger": "眩晕",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "40%",
+            "max": 40.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1.2秒",
+            "max": 1.2,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

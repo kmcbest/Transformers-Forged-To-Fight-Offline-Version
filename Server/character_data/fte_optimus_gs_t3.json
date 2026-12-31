@@ -9,7 +9,59 @@
     "title_en": "Breach",
     "desc_zh": "当对手身上有破甲减益时，擎天柱的暴击100%会造成流血，施加攻击力140%的伤害，持续4秒",
     "pua_icon": "0xe401",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "100%",
+          "max": 100,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "140%",
+          "max": 140,
+          "unit": "%",
+          "kind": "sig",
+          "min": 52.3,
+          "curve": {
+            "5": 52.3,
+            "10": 59.9,
+            "15": 66.5,
+            "20": 72.4,
+            "25": 77.9,
+            "30": 83,
+            "35": 87.9,
+            "40": 92.6,
+            "45": 97.2,
+            "50": 101.5,
+            "55": 105.8,
+            "60": 109.9,
+            "65": 113.9,
+            "70": 117.9,
+            "75": 121.7,
+            "80": 125.5,
+            "85": 129.2,
+            "90": 132.9,
+            "95": 136.4,
+            "99": 139.3,
+            "100": 140
+          },
+          "curve_col": "Bleed"
+        },
+        {
+          "raw": "4秒",
+          "max": 4,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,13 +75,89 @@
           "title_zh": "破甲",
           "title_en": "Armor Break",
           "desc_zh": "第二击与第三击92%的概率施加破甲，首先移除对方身上一层护甲增益，并施加20%的破甲减益，持续3.5秒。",
-          "pua_icon": "0xe516"
+          "pua_icon": "0xe516",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "92%",
+                "max": 92,
+                "unit": "%",
+                "kind": "rank",
+                "min": 61,
+                "curve": {
+                  "1": 61,
+                  "2": 61,
+                  "3": 61,
+                  "4": 72,
+                  "5": 85,
+                  "6": 92
+                },
+                "curve_col": "Special 1 Armor Break chance / %"
+              },
+              {
+                "raw": "20%",
+                "max": 20,
+                "unit": "%",
+                "kind": "rank",
+                "min": 14.5,
+                "curve": {
+                  "1": 14.5,
+                  "2": 16.2,
+                  "3": 18,
+                  "4": 20,
+                  "5": 20,
+                  "6": 20
+                },
+                "curve_col": "Special 1 Armor Break chance / %"
+              },
+              {
+                "raw": "3.5秒",
+                "max": 3.5,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "攻击增益",
           "title_en": "Attack Buff",
           "desc_zh": "获得一个攻击增益，增加20%的攻击力，持续6秒",
-          "pua_icon": "0xe406"
+          "pua_icon": "0xe406",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "20%",
+                "max": 20,
+                "unit": "%",
+                "kind": "rank",
+                "min": 14.5,
+                "curve": {
+                  "1": 14.5,
+                  "2": 16.2,
+                  "3": 18,
+                  "4": 20,
+                  "5": 20,
+                  "6": 20
+                },
+                "curve_col": "Special 1 Armor Break chance / %"
+              },
+              {
+                "raw": "6秒",
+                "max": 6,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "擎天柱使用能量斧对他的对手发动了一次致命旋转。",
@@ -46,7 +174,53 @@
           "title_zh": "破甲",
           "title_en": "Armor Break",
           "desc_zh": "每一击都有92%的概率施加破甲，首先移除对方身上一层护甲增益，并施加35%的破甲减益，持续6秒。",
-          "pua_icon": "0xe516"
+          "pua_icon": "0xe516",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "92%",
+                "max": 92,
+                "unit": "%",
+                "kind": "rank",
+                "min": 61,
+                "curve": {
+                  "1": 61,
+                  "2": 61,
+                  "3": 61,
+                  "4": 72,
+                  "5": 85,
+                  "6": 92
+                },
+                "curve_col": "Special 1 Armor Break chance / %"
+              },
+              {
+                "raw": "35%",
+                "max": 35,
+                "unit": "%",
+                "kind": "rank",
+                "min": 28.3,
+                "curve": {
+                  "1": 28.3,
+                  "2": 28.3,
+                  "3": 31.5,
+                  "4": 31.5,
+                  "5": 35,
+                  "6": 35
+                },
+                "curve_col": "Special 2 Armor Break chance / %"
+              },
+              {
+                "raw": "6秒",
+                "max": 6,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "在锐利的能量斩击面前说再见吧。",
@@ -63,7 +237,30 @@
           "title_zh": "永久破甲",
           "title_en": "Permanent Armor Break",
           "desc_zh": "最后一击移除对方身上一层护甲增益，并施加一个35%的永久破甲减益",
-          "pua_icon": "0xe516"
+          "pua_icon": "0xe516",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "35%",
+                "max": 35,
+                "unit": "%",
+                "kind": "rank",
+                "min": 28.3,
+                "curve": {
+                  "1": 28.3,
+                  "2": 28.3,
+                  "3": 31.5,
+                  "4": 31.5,
+                  "5": 35,
+                  "6": 35
+                },
+                "curve_col": "Special 2 Armor Break chance / %"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "不是你死就是我亡。",
@@ -107,7 +304,37 @@
       "pua_icon": "0xe406",
       "category": "passive",
       "ui_trigger": "攻击增益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "28.8%",
+            "max": 28.8,
+            "unit": "%",
+            "kind": "rank",
+            "min": 12.7,
+            "curve": {
+              "1": 12.7,
+              "2": 15,
+              "3": 17.6,
+              "4": 20.8,
+              "5": 24.4,
+              "6": 28.8
+            },
+            "curve_col": "Roll Out"
+          },
+          {
+            "raw": "7秒",
+            "max": 7,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "护甲增益",
@@ -116,7 +343,113 @@
       "pua_icon": "0xe517",
       "category": "passive",
       "ui_trigger": "护甲增益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "16.5%",
+            "max": 16.5,
+            "unit": "%",
+            "kind": "rank",
+            "min": 9.7,
+            "curve": {
+              "1": 9.7,
+              "2": 10.7,
+              "3": 11.9,
+              "4": 13.3,
+              "5": 14.8,
+              "6": 16.5
+            },
+            "curve_col": "Armor Buff"
+          },
+          {
+            "raw": "2.5秒",
+            "max": 2.5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "15%",
+            "max": 15,
+            "unit": "%",
+            "kind": "rank",
+            "min": 9.7,
+            "curve": {
+              "1": 9.7,
+              "2": 10.7,
+              "3": 11.9,
+              "4": 13.3,
+              "5": 14.8,
+              "6": 16.5
+            },
+            "curve_col": "Armor Buff"
+          },
+          {
+            "raw": "4",
+            "max": 4,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "16.5%",
+            "max": 16.5,
+            "unit": "%",
+            "kind": "rank",
+            "min": 9.7,
+            "curve": {
+              "1": 9.7,
+              "2": 10.7,
+              "3": 11.9,
+              "4": 13.3,
+              "5": 14.8,
+              "6": 16.5
+            },
+            "curve_col": "Armor Buff"
+          },
+          {
+            "raw": "+15%",
+            "max": 15,
+            "unit": "%",
+            "kind": "rank",
+            "min": 9.7,
+            "curve": {
+              "1": 9.7,
+              "2": 10.7,
+              "3": 11.9,
+              "4": 13.3,
+              "5": 14.8,
+              "6": 16.5
+            },
+            "curve_col": "Armor Buff"
+          },
+          {
+            "raw": "4",
+            "max": 4,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "76.5%",
+            "max": 76.5,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

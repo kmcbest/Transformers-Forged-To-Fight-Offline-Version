@@ -9,7 +9,66 @@
     "title_en": "T-Cog Sabotage",
     "desc_zh": "重击命中有80%的概率破坏对手的变形齿轮，对手能量获取功率降低30%，持续10秒。\n如果对手此时使用重击，重击会失败且对手会眩晕2秒。",
     "pua_icon": "E60F",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "80%",
+          "max": 80.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 35.0,
+          "curve": {
+            "1": 35.0,
+            "5": 35.5,
+            "10": 37.8,
+            "15": 40.2,
+            "20": 42.5,
+            "25": 44.9,
+            "30": 47.2,
+            "35": 49.6,
+            "40": 51.9,
+            "45": 54.2,
+            "50": 56.6,
+            "55": 58.9,
+            "60": 79.5,
+            "65": 63.6,
+            "70": 65.9,
+            "75": 68.3,
+            "80": 70.6,
+            "85": 73.0,
+            "90": 75.3,
+            "95": 79.5,
+            "100": 80.0
+          },
+          "curve_col": "Chance"
+        },
+        {
+          "raw": "30%",
+          "max": 30.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "10秒",
+          "max": 10.0,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "2秒",
+          "max": 2.0,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +82,51 @@
           "title_zh": "震击",
           "title_en": "Shock",
           "desc_zh": "对于对方身上每1层能量流失，施加1层震击，造成攻击力40%的伤害，持续5秒",
-          "pua_icon": "0xe914"
+          "pua_icon": "0xe914",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "40%",
+                "max": 40.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 30.0,
+                "curve": {
+                  "1": 30.0,
+                  "2": 32.0,
+                  "3": 35.0,
+                  "4": 36.0,
+                  "5": 38.0,
+                  "6": 40.0
+                },
+                "curve_col": "Evade"
+              },
+              {
+                "raw": "5秒",
+                "max": 5.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "反冲使用一个震击爆炸，化羞辱为伤害。",
@@ -40,19 +143,126 @@
           "title_zh": "暴击几率",
           "title_en": "Crit Rate",
           "desc_zh": "技能命中时，获得一个30%的暴击率增益，持续8秒",
-          "pua_icon": "0xe40d"
+          "pua_icon": "0xe40d",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "30%",
+                "max": 30.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "8秒",
+                "max": 8.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "能量流失",
           "title_en": "Power Leak",
           "desc_zh": "从第3击到最后一击，每一击触发暴击时100%的概率造成能量流失，在10秒内扣除对方最大能量的9.6%，最多叠加5层。",
-          "pua_icon": "0xe607"
+          "pua_icon": "0xe607",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "3击",
+                "max": 3.0,
+                "unit": "击",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "10秒",
+                "max": 10.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "9.6%",
+                "max": 9.6,
+                "unit": "%",
+                "kind": "rank",
+                "min": 4.8,
+                "curve": {
+                  "1": 4.8,
+                  "2": 5.6,
+                  "3": 6.4,
+                  "4": 8.0,
+                  "5": 9.6,
+                  "6": 12.0
+                },
+                "curve_col": "Power Leak"
+              },
+              {
+                "raw": "5层",
+                "max": 5.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "流血",
           "title_en": "Bleed",
           "desc_zh": "第3击到最后一击，每一击暴击时100%的概率触发流血，造成攻击力26%的伤害，持续7秒。",
-          "pua_icon": "0xe401"
+          "pua_icon": "0xe401",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "3击",
+                "max": 3.0,
+                "unit": "击",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "26%",
+                "max": 26.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "7秒",
+                "max": 7.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "那些翅膀可不是摆设。",
@@ -69,13 +279,85 @@
           "title_zh": "能量流失",
           "title_en": "Power Leak",
           "desc_zh": "技能所有攻击触发暴击时100%的概率造成能量流失，在10秒内扣除对方最大能量的9.6%，最多叠加5层。",
-          "pua_icon": "0xe607"
+          "pua_icon": "0xe607",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "10秒",
+                "max": 10.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "9.6%",
+                "max": 9.6,
+                "unit": "%",
+                "kind": "rank",
+                "min": 4.8,
+                "curve": {
+                  "1": 4.8,
+                  "2": 5.6,
+                  "3": 6.4,
+                  "4": 8.0,
+                  "5": 9.6,
+                  "6": 12.0
+                },
+                "curve_col": "Power Leak"
+              },
+              {
+                "raw": "5层",
+                "max": 5.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "修复",
           "title_en": "Repair",
           "desc_zh": "对于对方身上每1层能量流失，反冲获得一个修复增益，5秒内修复最大生命值的3%。",
-          "pua_icon": "E503"
+          "pua_icon": "E503",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "5秒",
+                "max": 5.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "3%",
+                "max": 3.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "希望？反冲表示不存在的。",
@@ -128,7 +410,51 @@
       "pua_icon": "0xe607",
       "category": "passive",
       "ui_trigger": "能量流失",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "100%",
+            "max": 100.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "10秒",
+            "max": 10.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "9.6%",
+            "max": 9.6,
+            "unit": "%",
+            "kind": "rank",
+            "min": 4.8,
+            "curve": {
+              "1": 4.8,
+              "2": 5.6,
+              "3": 6.4,
+              "4": 8.0,
+              "5": 9.6,
+              "6": 12.0
+            },
+            "curve_col": "Power Leak"
+          },
+          {
+            "raw": "5层",
+            "max": 5.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击几率",
@@ -137,7 +463,21 @@
       "pua_icon": "0xe40d",
       "category": "passive",
       "ui_trigger": "暴击几率",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "30%",
+            "max": 30.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "能量功率",
@@ -146,7 +486,21 @@
       "pua_icon": "E606",
       "category": "passive",
       "ui_trigger": "能量功率",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "50%",
+            "max": 50.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "近战规避",
@@ -155,7 +509,37 @@
       "pua_icon": "0xe509",
       "category": "passive",
       "ui_trigger": "近战规避",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "35%",
+            "max": 35.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 20.0,
+            "curve": {
+              "1": 20.0,
+              "2": 23.0,
+              "3": 26.0,
+              "4": 29.0,
+              "5": 32.0,
+              "6": 35.0
+            },
+            "curve_col": "Bleed"
+          },
+          {
+            "raw": "2秒",
+            "max": 2.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "消耗（发起重击）",
@@ -164,7 +548,28 @@
       "pua_icon": "E606",
       "category": "passive",
       "ui_trigger": "消耗（发起重击）",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "2秒",
+            "max": 2.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3%",
+            "max": 3.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "消耗（重击命中）",
@@ -173,7 +578,28 @@
       "pua_icon": "E606",
       "category": "passive",
       "ui_trigger": "消耗（重击命中）",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "2秒",
+            "max": 2.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3%",
+            "max": 3.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

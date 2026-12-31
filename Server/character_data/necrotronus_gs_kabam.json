@@ -9,7 +9,52 @@
     "title_en": "Outrage",
     "desc_zh": "泰坦充能最大值提升为40。当势不可挡的力量激活时，暴击伤害增加80.3%",
     "pua_icon": "E906",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "40",
+          "max": 40.0,
+          "unit": "",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "80.3%",
+          "max": 80.3,
+          "unit": "%",
+          "kind": "sig",
+          "min": 1.9,
+          "curve": {
+            "1": 1.9,
+            "5": 5.5,
+            "10": 9.8,
+            "15": 14.0,
+            "20": 18.1,
+            "25": 22.2,
+            "30": 26.2,
+            "35": 30.2,
+            "40": 34.2,
+            "45": 38.1,
+            "50": 42.0,
+            "55": 45.9,
+            "60": 49.8,
+            "65": 53.7,
+            "70": 57.5,
+            "75": 61.3,
+            "80": 65.2,
+            "85": 69.0,
+            "90": 72.8,
+            "95": 76.6,
+            "100": 80.3
+          },
+          "curve_col": "Critical Damage"
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +68,60 @@
           "title_zh": "能量功率",
           "title_en": "Power Rate",
           "desc_zh": "60%概率得到30%的能量功率增益，持续6秒\n技能命中消耗10层泰坦充能",
-          "pua_icon": "E606"
+          "pua_icon": "E606",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "60%",
+                "max": 60.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 10.0,
+                "curve": {
+                  "1": 10.0,
+                  "2": 20.0,
+                  "3": 30.0,
+                  "4": 40.0,
+                  "5": 50.0,
+                  "6": 60.0
+                },
+                "curve_col": "Power Rate Down"
+              },
+              {
+                "raw": "30%",
+                "max": 30.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 5.0,
+                "curve": {
+                  "1": 5.0,
+                  "2": 10.0,
+                  "3": 15.0,
+                  "4": 20.0,
+                  "5": 25.0,
+                  "6": 30.0
+                },
+                "curve_col": "Overwhelming Power Block Deficiency"
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "10层",
+                "max": 10.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "我们将永垂不朽。",
@@ -40,7 +138,42 @@
           "title_zh": "暴击几率",
           "title_en": "Crit Rate",
           "desc_zh": "65%的概率得到20%的暴击几率增益，持续12秒\n技能命中消耗15层泰坦充能",
-          "pua_icon": "E40D"
+          "pua_icon": "E40D",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "65%",
+                "max": 65.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "20%",
+                "max": 20.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "12秒",
+                "max": 12.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "15层",
+                "max": 15.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "无人能挡我等去路。",
@@ -57,7 +190,51 @@
           "title_zh": "流血",
           "title_en": "Bleed",
           "desc_zh": "85%概率施加流血，造成攻击力40%的伤害，持续7秒。\n技能命中消耗20层泰坦充能",
-          "pua_icon": "E401"
+          "pua_icon": "E401",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "85%",
+                "max": 85.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "40%",
+                "max": 40.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 15.0,
+                "curve": {
+                  "1": 15.0,
+                  "2": 20.0,
+                  "3": 25.0,
+                  "4": 27.0,
+                  "5": 30.0,
+                  "6": 40.0
+                },
+                "curve_col": "Bleed"
+              },
+              {
+                "raw": "7秒",
+                "max": 7.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "20层",
+                "max": 20.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "时间尽在我们掌控之中。",
@@ -101,7 +278,44 @@
       "pua_icon": "0xe401",
       "category": "passive",
       "ui_trigger": "流血",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "100%",
+            "max": 100.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "25%",
+            "max": 25.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 5.0,
+            "curve": {
+              "1": 5.0,
+              "2": 10.0,
+              "3": 15.0,
+              "4": 20.0,
+              "5": 25.0,
+              "6": 30.0
+            },
+            "curve_col": "Overwhelming Power Block Deficiency"
+          },
+          {
+            "raw": "6秒",
+            "max": 6.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "能量功率减益",
@@ -110,7 +324,30 @@
       "pua_icon": "E606",
       "category": "passive",
       "ui_trigger": "能量功率减益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "30%",
+            "max": 30.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 5.0,
+            "curve": {
+              "1": 5.0,
+              "2": 10.0,
+              "3": 15.0,
+              "4": 20.0,
+              "5": 25.0,
+              "6": 30.0
+            },
+            "curve_col": "Overwhelming Power Block Deficiency"
+          }
+        ]
+      }
     },
     {
       "title_zh": "泰坦充能",
@@ -119,7 +356,37 @@
       "pua_icon": "E91A",
       "category": "passive",
       "ui_trigger": "泰坦充能",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1.5%",
+            "max": 1.5,
+            "unit": "%",
+            "kind": "rank",
+            "min": 0.5,
+            "curve": {
+              "1": 0.5,
+              "2": 0.8,
+              "3": 1.0,
+              "4": 1.2,
+              "5": 1.3,
+              "6": 1.5
+            },
+            "curve_col": "Titan Charge Attack"
+          }
+        ]
+      }
     },
     {
       "title_zh": "势不可挡的力量",
@@ -128,7 +395,44 @@
       "pua_icon": "E91A",
       "category": "passive",
       "ui_trigger": "势不可挡的力量",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "20层",
+            "max": 20.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "20",
+            "max": 20.0,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "30%",
+            "max": 30.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 5.0,
+            "curve": {
+              "1": 5.0,
+              "2": 10.0,
+              "3": 15.0,
+              "4": 20.0,
+              "5": 25.0,
+              "6": 30.0
+            },
+            "curve_col": "Overwhelming Power Block Deficiency"
+          }
+        ]
+      }
     },
     {
       "title_zh": "不可阻挡",
@@ -137,7 +441,37 @@
       "pua_icon": "0xe915",
       "category": "passive",
       "ui_trigger": "不可阻挡",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "30%",
+            "max": 30.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 5.0,
+            "curve": {
+              "1": 5.0,
+              "2": 10.0,
+              "3": 15.0,
+              "4": 20.0,
+              "5": 25.0,
+              "6": 30.0
+            },
+            "curve_col": "Overwhelming Power Block Deficiency"
+          },
+          {
+            "raw": "0.95秒",
+            "max": 0.95,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击几率",
@@ -146,7 +480,21 @@
       "pua_icon": "0xe40d",
       "category": "passive",
       "ui_trigger": "暴击几率",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1%",
+            "max": 1.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "规避克制",
@@ -155,7 +503,28 @@
       "pua_icon": "",
       "category": "passive",
       "ui_trigger": "规避克制",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "20%",
+            "max": 20.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "20%",
+            "max": 20.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

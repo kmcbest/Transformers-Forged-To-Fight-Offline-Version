@@ -23,7 +23,35 @@
           "title_zh": "眩晕",
           "title_en": "Stun",
           "desc_zh": "40%的概率眩晕对手2.5秒，对手身上的每层震击增加20%的概率",
-          "pua_icon": "E605"
+          "pua_icon": "E605",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "40%",
+                "max": 40,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "2.5秒",
+                "max": 2.5,
+                "unit": "秒",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "20%",
+                "max": 20,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "事半功倍。",
@@ -40,13 +68,59 @@
           "title_zh": "能量获取",
           "title_en": "Power Gain",
           "desc_zh": "根据损失的生命值，最多获取最大能量槽的28.8%。",
-          "pua_icon": "E606"
+          "pua_icon": "E606",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "32%",
+                "max": 32,
+                "unit": "%",
+                "kind": "rank",
+                "min": 18.8,
+                "curve": {
+                  "1": 18.8,
+                  "2": 20,
+                  "3": 23.3,
+                  "4": 25.9,
+                  "5": 28.8,
+                  "6": 32
+                },
+                "curve_col": "Special 2 Power"
+              }
+            ]
+          }
         },
         {
           "title_zh": "回血",
           "title_en": "Repair",
           "desc_zh": "立即修复受到伤害的17%。",
-          "pua_icon": "E503"
+          "pua_icon": "E503",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "18%",
+                "max": 18,
+                "unit": "%",
+                "kind": "rank",
+                "min": 13,
+                "curve": {
+                  "1": 13,
+                  "2": 14,
+                  "3": 15,
+                  "4": 16,
+                  "5": 17,
+                  "6": 18
+                },
+                "curve_col": "Special 2 Repair"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "先帮自己再帮别人吧。",
@@ -63,7 +137,44 @@
           "title_zh": "震击",
           "title_en": "Shock",
           "desc_zh": "100%概率施加震击，施加攻击力97.5%的震击伤害，持续4秒",
-          "pua_icon": "0xe914"
+          "pua_icon": "0xe914",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "97.5%",
+                "max": 97.5,
+                "unit": "%",
+                "kind": "rank",
+                "min": 60,
+                "curve": {
+                  "1": 60,
+                  "2": 67.5,
+                  "3": 75,
+                  "4": 82.5,
+                  "5": 90,
+                  "6": 97.5
+                },
+                "curve_col": "Special 3 Shock"
+              },
+              {
+                "raw": "4秒",
+                "max": 4,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "救护车扫描他的目标以查清他们的要害...和弱点。",
@@ -116,7 +227,42 @@
       "pua_icon": "0xe60e",
       "category": "passive",
       "ui_trigger": "自我诊断",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "50%",
+            "max": 50,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "10秒",
+            "max": 10,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "10.5%",
+            "max": 10.5,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "31%",
+            "max": 31,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "远程震击",
@@ -125,7 +271,51 @@
       "pua_icon": "0xe914",
       "category": "passive",
       "ui_trigger": "远程震击",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "+20%",
+            "max": 20,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "75%",
+            "max": 75,
+            "unit": "%",
+            "kind": "rank",
+            "min": 44,
+            "curve": {
+              "1": 44,
+              "2": 49,
+              "3": 54,
+              "4": 60,
+              "5": 67.5,
+              "6": 75
+            },
+            "curve_col": "Shock"
+          },
+          {
+            "raw": "6.5秒",
+            "max": 6.5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

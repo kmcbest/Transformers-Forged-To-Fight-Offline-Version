@@ -9,7 +9,70 @@
     "title_en": "Premium Model",
     "desc_zh": "当飞毛腿身上的近战增益或护甲增益到期时：\n- 有60%几率获得1层永久的10%近战增益。（最多叠加10层）\n- 有60%几率获得1层永久的10%护甲增益。（最多叠加10层）",
     "pua_icon": "",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "60%",
+          "max": 60.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 10.0
+        },
+        {
+          "raw": "1层",
+          "max": 1.0,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "10%",
+          "max": 10.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "10层",
+          "max": 10.0,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "60%",
+          "max": 60.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 10.0
+        },
+        {
+          "raw": "1层",
+          "max": 1.0,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "10%",
+          "max": 10.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "10层",
+          "max": 10.0,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +86,51 @@
           "title_zh": "状态增益",
           "title_en": "State Buffs",
           "desc_zh": "技能发动时：\n- 如果处于整洁状态，获得4秒的不可阻挡增益\n- 如果处于污损状态，最后一击无法防御\n- 如果两种状态都没有，则会同时获得不可阻挡增益，20%的护甲增益和10%概率的近战规避，均持续4秒。",
-          "pua_icon": ""
+          "pua_icon": "",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "4秒",
+                "max": 4.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "20%",
+                "max": 20.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 8.0,
+                "curve": {
+                  "1": 8.0,
+                  "2": 10.0,
+                  "3": 12.0,
+                  "4": 15.0,
+                  "5": 17.0,
+                  "6": 20.0
+                },
+                "curve_col": "Armor & Melee Buff"
+              },
+              {
+                "raw": "10%",
+                "max": 10.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "4秒",
+                "max": 4.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "一串花拳绣腿固然好看，但一记速踢更中用",
@@ -40,7 +147,74 @@
           "title_zh": "状态增益",
           "title_en": "State Buffs",
           "desc_zh": "技能发动时：\n- 如果处于整洁状态，最后一击无法防御\n- 如果处于污损状态，获得20%的护甲增益和10%概率的近战规避，均持续6秒\n- 如果两种状态都没有，则会同时获得不可阻挡增益，20%的护甲增益和10%概率的近战规避，均持续6秒。",
-          "pua_icon": ""
+          "pua_icon": "",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "20%",
+                "max": 20.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 8.0,
+                "curve": {
+                  "1": 8.0,
+                  "2": 10.0,
+                  "3": 12.0,
+                  "4": 15.0,
+                  "5": 17.0,
+                  "6": 20.0
+                },
+                "curve_col": "Armor & Melee Buff"
+              },
+              {
+                "raw": "10%",
+                "max": 10.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "20%",
+                "max": 20.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 8.0,
+                "curve": {
+                  "1": 8.0,
+                  "2": 10.0,
+                  "3": 12.0,
+                  "4": 15.0,
+                  "5": 17.0,
+                  "6": 20.0
+                },
+                "curve_col": "Armor & Melee Buff"
+              },
+              {
+                "raw": "10%",
+                "max": 10.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "用一次潇洒的肩部加农炮射击改写剧本。",
@@ -57,7 +231,44 @@
           "title_zh": "状态增益",
           "title_en": "State Buffs",
           "desc_zh": "技能结束后，同时获得不可阻挡增益，20%的护甲增益和10%概率的近战规避，均持续6秒。",
-          "pua_icon": ""
+          "pua_icon": "",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "20%",
+                "max": 20.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 8.0,
+                "curve": {
+                  "1": 8.0,
+                  "2": 10.0,
+                  "3": 12.0,
+                  "4": 15.0,
+                  "5": 17.0,
+                  "6": 20.0
+                },
+                "curve_col": "Armor & Melee Buff"
+              },
+              {
+                "raw": "10%",
+                "max": 10.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "用你的风格让对手念念不忘。",
@@ -101,7 +312,28 @@
       "pua_icon": "E608",
       "category": "passive",
       "ui_trigger": "能量获取",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1秒",
+            "max": 1.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "5%",
+            "max": 5.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "近战增益",
@@ -110,7 +342,35 @@
       "pua_icon": "E412",
       "category": "passive",
       "ui_trigger": "近战增益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "30%",
+            "max": 30.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "14%",
+            "max": 14.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "5秒",
+            "max": 5.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "整洁状态",
@@ -119,7 +379,65 @@
       "pua_icon": "E602",
       "category": "passive",
       "ui_trigger": "整洁状态",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "60%",
+            "max": 60.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "10%",
+            "max": 10.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "20%",
+            "max": 20.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 8.0,
+            "curve": {
+              "1": 8.0,
+              "2": 10.0,
+              "3": 12.0,
+              "4": 15.0,
+              "5": 17.0,
+              "6": 20.0
+            },
+            "curve_col": "Armor & Melee Buff"
+          },
+          {
+            "raw": "60%",
+            "max": 60.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "30%",
+            "max": 30.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "30%",
+            "max": 30.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "污损状态",
@@ -128,7 +446,28 @@
       "pua_icon": "E514",
       "category": "passive",
       "ui_trigger": "污损状态",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "40%",
+            "max": 40.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "5秒",
+            "max": 5.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "净化",
@@ -137,7 +476,37 @@
       "pua_icon": "E602",
       "category": "passive",
       "ui_trigger": "净化",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "20%",
+            "max": 20.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 8.0,
+            "curve": {
+              "1": 8.0,
+              "2": 10.0,
+              "3": 12.0,
+              "4": 15.0,
+              "5": 17.0,
+              "6": 20.0
+            },
+            "curve_col": "Armor & Melee Buff"
+          },
+          {
+            "raw": "1个",
+            "max": 1.0,
+            "unit": "个",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

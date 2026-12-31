@@ -9,7 +9,73 @@
     "title_en": "Damage Control",
     "desc_zh": "生命值少于75%时，天火的修复系统处于在线状态。此时按住格挡1秒时，消耗一个能量充能，在0.5秒内修复6%的最大生命值。",
     "pua_icon": "E503",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "75%",
+          "max": 75.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "1秒",
+          "max": 1.0,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "0.5秒",
+          "max": 0.5,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "6%",
+          "max": 6.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 1.8,
+          "curve": {
+            "1": 1.8,
+            "5": 2.0,
+            "10": 2.2,
+            "15": 2.4,
+            "20": 2.6,
+            "25": 2.8,
+            "30": 3.1,
+            "35": 3.3,
+            "40": 3.5,
+            "45": 3.7,
+            "50": 3.9,
+            "55": 4.1,
+            "60": 4.3,
+            "65": 4.5,
+            "70": 4.7,
+            "75": 4.9,
+            "80": 5.2,
+            "85": 5.4,
+            "90": 5.6,
+            "95": 5.8,
+            "100": 6.0
+          },
+          "curve_col": "Repair"
+        },
+        {
+          "raw": "75%",
+          "max": 75.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,13 +89,96 @@
           "title_zh": "远程增益",
           "title_en": "Ranged Buff",
           "desc_zh": "消耗全部能量充能，得到20秒的远程增益，提升射速20%，每层消耗的能量充能提升远程伤害20%。",
-          "pua_icon": "E41B"
+          "pua_icon": "E41B",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "20秒",
+                "max": 20.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "20%",
+                "max": 20.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 10.0,
+                "curve": {
+                  "1": 10.0,
+                  "2": 12.0,
+                  "3": 15.0,
+                  "4": 17.0,
+                  "5": 20.0,
+                  "6": 25.0
+                },
+                "curve_col": "Ranged Buff"
+              },
+              {
+                "raw": "20%",
+                "max": 20.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 10.0,
+                "curve": {
+                  "1": 10.0,
+                  "2": 12.0,
+                  "3": 15.0,
+                  "4": 17.0,
+                  "5": 20.0,
+                  "6": 25.0
+                },
+                "curve_col": "Ranged Buff"
+              }
+            ]
+          }
         },
         {
           "title_zh": "能量锁定",
           "title_en": "Power Lock",
           "desc_zh": "如果这次特殊技消耗5个或更多能量充能，则最后一击命中时100%概率触发能量锁定，阻止对方获得能量，持续8秒",
-          "pua_icon": "0xe523"
+          "pua_icon": "0xe523",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "5个",
+                "max": 5.0,
+                "unit": "个",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 80.0,
+                "curve": {
+                  "1": 80.0,
+                  "2": 85.0,
+                  "3": 90.0,
+                  "4": 95.0,
+                  "5": 100.0,
+                  "6": 120.0
+                },
+                "curve_col": "Reflect Dmg"
+              },
+              {
+                "raw": "8秒",
+                "max": 8.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "“裂解机是经常被误解的设备，请允许我展示它们的理想用途。”",
@@ -46,13 +195,101 @@
           "title_zh": "护盾",
           "title_en": "Shield",
           "desc_zh": "消耗所有能量充能，得到1个20秒的护盾，每层能量充能减少所有伤害的8%",
-          "pua_icon": "E515"
+          "pua_icon": "E515",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1个",
+                "max": 1.0,
+                "unit": "个",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "20秒",
+                "max": 20.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "8%",
+                "max": 8.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 7.0,
+                "curve": {
+                  "1": 7.0,
+                  "2": 7.2,
+                  "3": 7.5,
+                  "4": 7.8,
+                  "5": 8.0,
+                  "6": 9.0
+                },
+                "curve_col": "Shielding"
+              },
+              {
+                "raw": "10个",
+                "max": 10.0,
+                "unit": "个",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "80%",
+                "max": 80.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "修复阻止",
           "title_en": "Repair Block",
           "desc_zh": "如果这次特殊技消耗5个或更多能量充能，则最后一击命中时100%概率触发修复阻止，阻止对方所有回血能力，持续15秒",
-          "pua_icon": "E90C"
+          "pua_icon": "E90C",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "5个",
+                "max": 5.0,
+                "unit": "个",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 80.0,
+                "curve": {
+                  "1": 80.0,
+                  "2": 85.0,
+                  "3": 90.0,
+                  "4": 95.0,
+                  "5": 100.0,
+                  "6": 120.0
+                },
+                "curve_col": "Reflect Dmg"
+              },
+              {
+                "raw": "15秒",
+                "max": 15.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "“在最好的情况下，深空旅行需要强大的防御系统。”",
@@ -69,13 +306,57 @@
           "title_zh": "能量充能",
           "title_en": "Energy Charge",
           "desc_zh": "技能结束后获得3层能量充能。",
-          "pua_icon": "E914"
+          "pua_icon": "E914",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "3层",
+                "max": 3.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "震击",
           "title_en": "Shock",
           "desc_zh": "消耗所有能量充能，转化为同等层数的震击，每层造成攻击力45%的伤害，持续4秒。",
-          "pua_icon": "E914"
+          "pua_icon": "E914",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "45%",
+                "max": 45.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 35.0,
+                "curve": {
+                  "1": 35.0,
+                  "2": 37.5,
+                  "3": 40.0,
+                  "4": 42.5,
+                  "5": 45.0,
+                  "6": 47.5
+                },
+                "curve_col": "Sp3 Shock"
+              },
+              {
+                "raw": "4秒",
+                "max": 4.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "“通过将引擎产生的杂散离子转移到裂解炮上，我发明了一种方法，可以向敌人的系统传送强大的电磁震击。”",
@@ -128,7 +409,37 @@
       "pua_icon": "E911",
       "category": "passive",
       "ui_trigger": "招架护盾",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "100%",
+            "max": 100.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 80.0,
+            "curve": {
+              "1": 80.0,
+              "2": 85.0,
+              "3": 90.0,
+              "4": 95.0,
+              "5": 100.0,
+              "6": 120.0
+            },
+            "curve_col": "Reflect Dmg"
+          },
+          {
+            "raw": "1秒",
+            "max": 1.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "能量充能",
@@ -137,7 +448,28 @@
       "pua_icon": "E914",
       "category": "passive",
       "ui_trigger": "能量充能",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "10层",
+            "max": 10.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "5%",
+            "max": 5.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "震击",
@@ -146,7 +478,37 @@
       "pua_icon": "E914",
       "category": "passive",
       "ui_trigger": "震击",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "90%",
+            "max": 90.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 70.0,
+            "curve": {
+              "1": 70.0,
+              "2": 75.0,
+              "3": 80.0,
+              "4": 85.0,
+              "5": 90.0,
+              "6": 95.0
+            },
+            "curve_col": "Shock"
+          },
+          {
+            "raw": "4秒",
+            "max": 4.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

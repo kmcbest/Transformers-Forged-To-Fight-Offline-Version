@@ -9,7 +9,28 @@
     "title_en": "Heart of Justice",
     "desc_zh": "每损失10%最大生命值，将近战攻击造成伤害的2%转化为自身生命值。// 用例：91-100%不触发，90%开始出现1层绿色E511图标，近战攻击（只限普通攻击，不包含特殊技中任何攻击）伤害的2%变成生命值（跳绿字），80%再叠加1层\n// 回血能力会受“修复阻止”技能影响，可被驱散（艾丽塔）和窃取（G1威震天），一次一层",
     "pua_icon": "E511",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": false,
+      "tokens": [
+        {
+          "raw": "10%",
+          "max": 10,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "2%",
+          "max": 2,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -29,13 +50,48 @@
           "title_zh": "护甲穿透",
           "title_en": "Armor Piercing",
           "desc_zh": "如果消耗了2层充能：技能期间100%护甲穿透。",
-          "pua_icon": "E409"
+          "pua_icon": "E409",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": false,
+            "tokens": [
+              {
+                "raw": "2层",
+                "max": 2,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "不可防御",
           "title_en": "Unblockable",
           "desc_zh": "如果消耗了4层充能：技能无法被防御。// 同时触发2层充能的护甲穿透",
-          "pua_icon": "E41F"
+          "pua_icon": "E41F",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": false,
+            "tokens": [
+              {
+                "raw": "4层",
+                "max": 4,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "星辰之光划破长空，正义之剑从不畏惧任何邪恶。",
@@ -58,19 +114,68 @@
           "title_zh": "护甲穿透",
           "title_en": "Armor Piercing",
           "desc_zh": "如果消耗了2层充能：技能期间100%护甲穿透，最后一击移除对手所有护甲增益。",
-          "pua_icon": "E409"
+          "pua_icon": "E409",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": false,
+            "tokens": [
+              {
+                "raw": "2层",
+                "max": 2,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "不可防御",
           "title_en": "Unblockable",
           "desc_zh": "如果消耗了4层充能：技能无法被防御。// 同时触发2层充能的护甲穿透",
-          "pua_icon": "E41F"
+          "pua_icon": "E41F",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": false,
+            "tokens": [
+              {
+                "raw": "4层",
+                "max": 4,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "暴击",
           "title_en": "Critical Hit",
           "desc_zh": "如果消耗了6层充能：最后一击必定暴击。// 同时触发前面所有效果",
-          "pua_icon": ""
+          "pua_icon": "",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": false,
+            "tokens": [
+              {
+                "raw": "6层",
+                "max": 6,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "汇聚全身星辰能量于一斩，足以撼动整颗星球。",
@@ -143,7 +248,42 @@
       "pua_icon": "E914",
       "category": "passive",
       "ui_trigger": "星辰能量",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": false,
+        "tokens": [
+          {
+            "raw": "10秒",
+            "max": 10,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "6层",
+            "max": 6,
+            "unit": "层",
+            "kind": "const",
+            "min": 3
+          },
+          {
+            "raw": "12.5%",
+            "max": 12.5,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "导弹种类",
@@ -179,7 +319,49 @@
       "pua_icon": "E516",
       "category": "passive",
       "ui_trigger": "破甲",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": false,
+        "tokens": [
+          {
+            "raw": "20%",
+            "max": 20,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "20%",
+            "max": 20,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "8秒",
+            "max": 8,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "护甲增益",
@@ -188,7 +370,35 @@
       "pua_icon": "E517",
       "category": "passive",
       "ui_trigger": "护甲增益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": false,
+        "tokens": [
+          {
+            "raw": "20%",
+            "max": 20,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "40%",
+            "max": 40,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "6秒",
+            "max": 6,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

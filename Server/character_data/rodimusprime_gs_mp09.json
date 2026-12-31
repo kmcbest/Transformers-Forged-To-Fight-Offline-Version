@@ -9,7 +9,83 @@
     "title_en": "Arise Rodimus Prime",
     "desc_zh": "每失去10%生命值，补天士就会获得1层10%的攻击增益。",
     "pua_icon": "E406",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": true,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "10%",
+          "max": 10,
+          "unit": "%",
+          "kind": "const",
+          "min": 5,
+          "curve": {
+            "1": 5,
+            "5": 6.3,
+            "10": 7,
+            "15": 7.4,
+            "20": 7.8,
+            "25": 8,
+            "30": 8.3,
+            "35": 8.5,
+            "40": 8.7,
+            "45": 8.8,
+            "50": 9,
+            "55": 9.1,
+            "60": 9.2,
+            "63": 9.3,
+            "70": 9.4,
+            "75": 9.6,
+            "80": 9.6,
+            "85": 9.7,
+            "90": 9.8,
+            "95": 9.9,
+            "100": 10
+          },
+          "curve_col": "Attack Rating"
+        },
+        {
+          "raw": "1层",
+          "max": 1,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "10%",
+          "max": 10,
+          "unit": "%",
+          "kind": "sig",
+          "min": 5,
+          "curve": {
+            "1": 5,
+            "5": 6.3,
+            "10": 7,
+            "15": 7.4,
+            "20": 7.8,
+            "25": 8,
+            "30": 8.3,
+            "35": 8.5,
+            "40": 8.7,
+            "45": 8.8,
+            "50": 9,
+            "55": 9.1,
+            "60": 9.2,
+            "63": 9.3,
+            "70": 9.4,
+            "75": 9.6,
+            "80": 9.6,
+            "85": 9.7,
+            "90": 9.8,
+            "95": 9.9,
+            "100": 10
+          },
+          "curve_col": "Attack Rating"
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,13 +99,80 @@
           "title_zh": "驱散",
           "title_en": "Nullify",
           "desc_zh": "技能发动时，驱散对手身上的不可阻挡增益。\n技能命中有50%概率驱散对手1个增益",
-          "pua_icon": "E950"
+          "pua_icon": "E950",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "50%",
+                "max": 50,
+                "unit": "%",
+                "kind": "rank",
+                "min": 25,
+                "curve": {
+                  "1": 25,
+                  "2": 30,
+                  "3": 35,
+                  "4": 40,
+                  "5": 45,
+                  "6": 50
+                },
+                "curve_col": "Nullify chance"
+              },
+              {
+                "raw": "1个",
+                "max": 1,
+                "unit": "个",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "护甲增益",
           "title_en": "Armor Buff",
           "desc_zh": "技能结束时如果对手身上有任何增益，获得1层50%的护甲增益，持续8秒。",
-          "pua_icon": "0xe517"
+          "pua_icon": "0xe517",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1层",
+                "max": 1,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "50%",
+                "max": 50,
+                "unit": "%",
+                "kind": "rank",
+                "min": 25,
+                "curve": {
+                  "1": 25,
+                  "2": 30,
+                  "3": 35,
+                  "4": 40,
+                  "5": 45,
+                  "6": 50
+                },
+                "curve_col": "Nullify chance"
+              },
+              {
+                "raw": "8秒",
+                "max": 8,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "一阵空中飞踢击倒对手。",
@@ -46,13 +189,76 @@
           "title_zh": "驱散",
           "title_en": "Nullify",
           "desc_zh": "每1击100%概率驱散对手身上1个近战增益和1个护甲增益",
-          "pua_icon": "E950"
+          "pua_icon": "E950",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1击",
+                "max": 1,
+                "unit": "击",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "1个",
+                "max": 1,
+                "unit": "个",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "1个",
+                "max": 1,
+                "unit": "个",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "修复",
           "title_en": "Repair",
           "desc_zh": "如果技能发动时补天士生命低于5%，则在3秒内修复最大生命值的5%",
-          "pua_icon": "E503"
+          "pua_icon": "E503",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "20%",
+                "max": 20,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "3秒",
+                "max": 3,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "5%",
+                "max": 5,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "使出一连串杂技踢击，最后以一记时间泡泡枪终结。",
@@ -69,13 +275,55 @@
           "title_zh": "修复",
           "title_en": "Repair",
           "desc_zh": "如果技能发动时补天士生命低于10%，则在3秒内修复最大生命值的10%",
-          "pua_icon": "E503"
+          "pua_icon": "E503",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "10%",
+                "max": 10,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "3秒",
+                "max": 3,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "10%",
+                "max": 10,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "护甲穿透",
           "title_en": "Armor Piercing",
           "desc_zh": "100%护甲穿透。",
-          "pua_icon": "E409"
+          "pua_icon": "E409",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "一击必杀。",
@@ -128,7 +376,21 @@
       "pua_icon": "",
       "category": "passive",
       "ui_trigger": "前冲净化",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "70%",
+            "max": 70,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "近战驱散",
@@ -137,7 +399,46 @@
       "pua_icon": "0xe950",
       "category": "passive",
       "ui_trigger": "近战驱散",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "50%",
+            "max": 50,
+            "unit": "%",
+            "kind": "rank",
+            "min": 25,
+            "curve": {
+              "1": 25,
+              "2": 30,
+              "3": 35,
+              "4": 40,
+              "5": 45,
+              "6": 50
+            },
+            "curve_col": "Nullify chance"
+          },
+          {
+            "raw": "50%",
+            "max": 50,
+            "unit": "%",
+            "kind": "rank",
+            "min": 25,
+            "curve": {
+              "1": 25,
+              "2": 30,
+              "3": 35,
+              "4": 40,
+              "5": 45,
+              "6": 50
+            },
+            "curve_col": "Nullify chance"
+          }
+        ]
+      }
     },
     {
       "title_zh": "重击破甲",
@@ -146,7 +447,37 @@
       "pua_icon": "0xe516",
       "category": "passive",
       "ui_trigger": "重击破甲",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "15%",
+            "max": 15,
+            "unit": "%",
+            "kind": "rank",
+            "min": 3,
+            "curve": {
+              "1": 3,
+              "2": 6,
+              "3": 9,
+              "4": 12,
+              "5": 14,
+              "6": 15
+            },
+            "curve_col": "Armor Break"
+          },
+          {
+            "raw": "7秒",
+            "max": 7,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

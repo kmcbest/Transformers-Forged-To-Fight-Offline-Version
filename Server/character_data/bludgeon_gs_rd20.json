@@ -9,7 +9,49 @@
     "title_en": "Metallikato",
     "desc_zh": "当雷震的近战攻击落空时，他摧毁对手的渴望变得更强，下一次暴击命中时增加250%暴击伤害。",
     "pua_icon": "E404",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "250%",
+          "max": 250.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 58.0,
+          "curve": {
+            "1": 58.0,
+            "5": 74.6,
+            "6": 77.9,
+            "7": 81.1,
+            "8": 84.1,
+            "9": 87.1,
+            "10": 89.9,
+            "15": 123.0,
+            "20": 114.8,
+            "25": 125.8,
+            "30": 136.1,
+            "35": 145.9,
+            "40": 155.3,
+            "45": 164.4,
+            "50": 173.1,
+            "55": 181.6,
+            "60": 189.9,
+            "65": 198.0,
+            "70": 225.8,
+            "75": 233.6,
+            "80": 221.1,
+            "85": 228.5,
+            "90": 235.8,
+            "95": 263.0,
+            "100": 250.0
+          },
+          "curve_col": "Critical"
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +65,35 @@
           "title_zh": "流血",
           "title_en": "Bleed",
           "desc_zh": "最后一击有50%的概率施加流血，造成攻击力50%的伤害，持续6秒",
-          "pua_icon": "E401"
+          "pua_icon": "E401",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "50%",
+                "max": 50.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "50%",
+                "max": 50.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "雷震从一个隐蔽位置跳进甲板舱，并拔出了隐藏的利刃。",
@@ -40,7 +110,37 @@
           "title_zh": "眩晕",
           "title_en": "Stun",
           "desc_zh": "最后一击命中时：64%的概率造成眩晕，持续2.5秒。",
-          "pua_icon": "0xe605"
+          "pua_icon": "0xe605",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "64%",
+                "max": 64.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 26.0,
+                "curve": {
+                  "1": 26.0,
+                  "2": 32.0,
+                  "3": 40.0,
+                  "4": 51.0,
+                  "5": 64.0,
+                  "6": 80.0
+                },
+                "curve_col": "Special 2 Stun"
+              },
+              {
+                "raw": "2.5秒",
+                "max": 2.5,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "那些畏惧面对钢铠法的人永远无法取胜。",
@@ -57,7 +157,37 @@
           "title_zh": "眩晕",
           "title_en": "Stun",
           "desc_zh": "最后一击90%的概率造成眩晕，持续3.5秒。",
-          "pua_icon": "0xe605"
+          "pua_icon": "0xe605",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "90%",
+                "max": 90.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 59.0,
+                "curve": {
+                  "1": 59.0,
+                  "2": 65.0,
+                  "3": 73.0,
+                  "4": 81.0,
+                  "5": 90.0,
+                  "6": 100.0
+                },
+                "curve_col": "Special 3 Stun"
+              },
+              {
+                "raw": "3.5秒",
+                "max": 3.5,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "塞伯坦最致命的一轮射击。拉！",
@@ -101,7 +231,67 @@
       "pua_icon": "0xe401",
       "category": "passive",
       "ui_trigger": "暴击流血",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "25%",
+            "max": 25.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "5秒",
+            "max": 5.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "120%",
+            "max": 120.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 78.0,
+            "curve": {
+              "1": 78.0,
+              "2": 87.0,
+              "3": 97.0,
+              "4": 108.0,
+              "5": 120.0,
+              "6": 120.0
+            },
+            "curve_col": "Bleed"
+          },
+          {
+            "raw": "+60%",
+            "max": 60.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 45.0,
+            "curve": {
+              "1": 45.0,
+              "2": 47.0,
+              "3": 50.0,
+              "4": 55.0,
+              "5": 60.0,
+              "6": 65.0
+            },
+            "curve_col": "Armor Buff chance"
+          },
+          {
+            "raw": "85%",
+            "max": 85.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "护甲增益",
@@ -110,7 +300,51 @@
       "pua_icon": "0xe517",
       "category": "passive",
       "ui_trigger": "护甲增益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "60%",
+            "max": 60.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 45.0,
+            "curve": {
+              "1": 45.0,
+              "2": 47.0,
+              "3": 50.0,
+              "4": 55.0,
+              "5": 60.0,
+              "6": 65.0
+            },
+            "curve_col": "Armor Buff chance"
+          },
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "51",
+            "max": 51.0,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "7秒",
+            "max": 7.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "眩晕",
@@ -119,7 +353,28 @@
       "pua_icon": "E605",
       "category": "passive",
       "ui_trigger": "眩晕",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "19%",
+            "max": 19.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1.5秒",
+            "max": 1.5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

@@ -9,7 +9,72 @@
     "title_en": "King of the Road",
     "desc_zh": "每损失最大生命值的20%，得到1层60%的近战增益。",
     "pua_icon": "E412",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "20%",
+          "max": 20.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "1层",
+          "max": 1.0,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "60%",
+          "max": 60.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 19.1,
+          "curve": {
+            "5": 19.1,
+            "10": 22.1,
+            "15": 24.9,
+            "20": 27.4,
+            "25": 29.8,
+            "30": 32.2,
+            "35": 34.4,
+            "40": 36.6,
+            "45": 38.7,
+            "50": 40.8,
+            "55": 42.9,
+            "60": 44.9,
+            "65": 46.9,
+            "70": 48.6,
+            "75": 50.7,
+            "80": 52.6,
+            "85": 54.5,
+            "90": 56.3,
+            "95": 58.2,
+            "100": 60.0
+          },
+          "curve_col": "Melee Buff"
+        },
+        {
+          "raw": "19%",
+          "max": 19.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "4层",
+          "max": 4.0,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +88,21 @@
           "title_zh": "能量燃烧",
           "title_en": "Power Burn",
           "desc_zh": "即时扣除对方最大能量的2%",
-          "pua_icon": "0xe607"
+          "pua_icon": "0xe607",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "2%",
+                "max": 2.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "一次空间金属能量爆炸让对手成了一堆废铁。",
@@ -40,7 +119,37 @@
           "title_zh": "不可阻挡",
           "title_en": "Unstoppable",
           "desc_zh": "特殊技2激活时：获得4.5秒的不可阻挡增益。",
-          "pua_icon": "0xe915"
+          "pua_icon": "0xe915",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "2",
+                "max": 2.0,
+                "unit": "",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "4.5秒",
+                "max": 4.5,
+                "unit": "秒",
+                "kind": "rank",
+                "min": 2.0,
+                "curve": {
+                  "1": 2.0,
+                  "2": 2.5,
+                  "3": 3.0,
+                  "4": 4.0,
+                  "5": 4.5,
+                  "6": 5.0
+                },
+                "curve_col": "SP2 Unstoppable"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "一辆开到最大功率并且渴望收割生命的高级工具车。瞬间治好所有路怒。",
@@ -57,13 +166,110 @@
           "title_zh": "攻击增益",
           "title_en": "Attack Buff",
           "desc_zh": "最后一击伤害增加150%，但同时对自身造成攻击力90%的伤害",
-          "pua_icon": ""
+          "pua_icon": "",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "150%",
+                "max": 150.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "90%",
+                "max": 90.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "1点",
+                "max": 1.0,
+                "unit": "点",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "冲压",
           "title_en": "Ram",
           "desc_zh": "最后一击随机施加6个冲压减益，均持续6秒\n* 21.6%的攻击减益\n* 29.7%的破甲减益\n* 24.3%的能量功率减益",
-          "pua_icon": ""
+          "pua_icon": "",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "6个",
+                "max": 6.0,
+                "unit": "个",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "21.6%",
+                "max": 21.6,
+                "unit": "%",
+                "kind": "rank",
+                "min": 14.0,
+                "curve": {
+                  "1": 14.0,
+                  "2": 15.8,
+                  "3": 17.4,
+                  "4": 19.4,
+                  "5": 21.6,
+                  "6": 24.0
+                },
+                "curve_col": "Attack Debuff"
+              },
+              {
+                "raw": "29.7%",
+                "max": 29.7,
+                "unit": "%",
+                "kind": "rank",
+                "min": 19.4,
+                "curve": {
+                  "1": 19.4,
+                  "2": 21.7,
+                  "3": 23.9,
+                  "4": 26.7,
+                  "5": 29.7,
+                  "6": 33.0
+                },
+                "curve_col": "Armor Break"
+              },
+              {
+                "raw": "24.3%",
+                "max": 24.3,
+                "unit": "%",
+                "kind": "rank",
+                "min": 15.9,
+                "curve": {
+                  "1": 15.9,
+                  "2": 17.8,
+                  "3": 19.6,
+                  "4": 21.8,
+                  "5": 24.3,
+                  "6": 27.0
+                },
+                "curve_col": "Power Rate Debuff"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "他同时具备无坚不摧的力量和稳固如山的防御。",
@@ -125,7 +331,69 @@
       "pua_icon": "",
       "category": "passive",
       "ui_trigger": "重击冲压",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "6秒",
+            "max": 6.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "21.6%",
+            "max": 21.6,
+            "unit": "%",
+            "kind": "rank",
+            "min": 14.0,
+            "curve": {
+              "1": 14.0,
+              "2": 15.8,
+              "3": 17.4,
+              "4": 19.4,
+              "5": 21.6,
+              "6": 24.0
+            },
+            "curve_col": "Attack Debuff"
+          },
+          {
+            "raw": "29.7%",
+            "max": 29.7,
+            "unit": "%",
+            "kind": "rank",
+            "min": 19.4,
+            "curve": {
+              "1": 19.4,
+              "2": 21.7,
+              "3": 23.9,
+              "4": 26.7,
+              "5": 29.7,
+              "6": 33.0
+            },
+            "curve_col": "Armor Break"
+          },
+          {
+            "raw": "24.3%",
+            "max": 24.3,
+            "unit": "%",
+            "kind": "rank",
+            "min": 15.9,
+            "curve": {
+              "1": 15.9,
+              "2": 17.8,
+              "3": 19.6,
+              "4": 21.8,
+              "5": 24.3,
+              "6": 27.0
+            },
+            "curve_col": "Power Rate Debuff"
+          }
+        ]
+      }
     }
   ],
   "abilities": [

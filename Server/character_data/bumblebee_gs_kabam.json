@@ -9,7 +9,53 @@
     "title_en": "Bee Brave",
     "desc_zh": "与敌人处于近战距离时得到能量涌动，每秒自动产生最大能量的1.2%\n同时，得到10%的近战增益",
     "pua_icon": "E608",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "4%",
+          "max": 4.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 1.9,
+          "curve": {
+            "1": 1.9,
+            "5": 2.0,
+            "8": 2.1,
+            "12": 2.2,
+            "17": 2.3,
+            "22": 2.4,
+            "25": 2.5,
+            "31": 2.6,
+            "36": 2.7,
+            "40": 2.8,
+            "45": 2.9,
+            "50": 3.0,
+            "55": 3.1,
+            "60": 3.2,
+            "65": 3.3,
+            "70": 3.0,
+            "75": 3.5,
+            "80": 3.0,
+            "85": 3.0,
+            "90": 3.0,
+            "95": 3.0,
+            "100": 4.0
+          },
+          "curve_col": "Power"
+        },
+        {
+          "raw": "10%",
+          "max": 10.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +69,21 @@
           "title_zh": "暴击伤害",
           "title_en": "Crit Damage",
           "desc_zh": "技能发动过程中暴击伤害提升60%",
-          "pua_icon": "0xe906"
+          "pua_icon": "0xe906",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "60%",
+                "max": 60.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "大黄蜂使出一招旋风踢。",
@@ -40,7 +100,37 @@
           "title_zh": "能量锁定",
           "title_en": "Power Lock",
           "desc_zh": "第一击命中时100%概率触发能量锁定，阻止对方获得能量，持续10秒",
-          "pua_icon": "0xe523"
+          "pua_icon": "0xe523",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 50.0,
+                "curve": {
+                  "1": 50.0,
+                  "2": 60.0,
+                  "3": 70.0,
+                  "4": 80.0,
+                  "5": 90.0,
+                  "6": 100.0
+                },
+                "curve_col": "Shield Break Shock"
+              },
+              {
+                "raw": "10秒",
+                "max": 10.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "大黄蜂在打倒敌人前，用手枪过载轰炸他们的系统。",
@@ -57,7 +147,37 @@
           "title_zh": "暴击几率增益",
           "title_en": "Crit Rate Buff",
           "desc_zh": "技能完成后获得20个暴击几率增益，提升28%的暴击几率，每次小黄蜂命中对手时（无论是否出暴击），消耗一个增益。",
-          "pua_icon": "0xe40d"
+          "pua_icon": "0xe40d",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "20个",
+                "max": 20.0,
+                "unit": "个",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "28%",
+                "max": 28.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 20.0,
+                "curve": {
+                  "1": 20.0,
+                  "2": 22.0,
+                  "3": 24.0,
+                  "4": 26.0,
+                  "5": 28.0,
+                  "6": 30.0
+                },
+                "curve_col": "Crit Rate Buff"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "大黄蜂的轮式战斗与他对远程攻击的狂热相得益彰。",
@@ -110,7 +230,30 @@
       "pua_icon": "0xe509",
       "category": "passive",
       "ui_trigger": "近战规避",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "32%",
+            "max": 32.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 24.0,
+            "curve": {
+              "1": 24.0,
+              "2": 26.0,
+              "3": 28.0,
+              "4": 30.0,
+              "5": 32.0,
+              "6": 34.0
+            },
+            "curve_col": "Evade"
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击几率增益",
@@ -119,7 +262,44 @@
       "pua_icon": "0xe40d",
       "category": "passive",
       "ui_trigger": "暴击几率增益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "28%",
+            "max": 28.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 20.0,
+            "curve": {
+              "1": 20.0,
+              "2": 22.0,
+              "3": 24.0,
+              "4": 26.0,
+              "5": 28.0,
+              "6": 30.0
+            },
+            "curve_col": "Crit Rate Buff"
+          },
+          {
+            "raw": "3层",
+            "max": 3.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "护盾崩解",
@@ -128,7 +308,37 @@
       "pua_icon": "E807",
       "category": "passive",
       "ui_trigger": "护盾崩解",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "90%",
+            "max": 90.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 50.0,
+            "curve": {
+              "1": 50.0,
+              "2": 60.0,
+              "3": 70.0,
+              "4": 80.0,
+              "5": 90.0,
+              "6": 100.0
+            },
+            "curve_col": "Shield Break Shock"
+          },
+          {
+            "raw": "5秒",
+            "max": 5.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

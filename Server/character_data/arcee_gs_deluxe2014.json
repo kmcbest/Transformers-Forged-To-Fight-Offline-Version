@@ -9,7 +9,87 @@
     "title_en": "Guardian's Ferocity",
     "desc_zh": "所有特殊技发动时：80%的概率获得暴击几率增益，提升25%的暴击率，并彻底阻止对手规避，持续10秒。\n特殊攻击2增加10%的概率，特殊攻击3增加20%的概率。",
     "pua_icon": "0xe40d",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": true,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "80%",
+          "max": 80,
+          "unit": "%",
+          "kind": "sig",
+          "min": 41.8,
+          "curve": {
+            "1": 41.8,
+            "5": 45.4,
+            "10": 48.6,
+            "15": 51.2,
+            "20": 53.6,
+            "25": 55.8,
+            "30": 57.9,
+            "35": 59.8,
+            "40": 61.7,
+            "45": 63.4,
+            "50": 65.2,
+            "55": 66.8,
+            "60": 68.4,
+            "65": 70,
+            "70": 71.5,
+            "75": 73,
+            "80": 74.5,
+            "85": 75.9,
+            "90": 77.3,
+            "95": 78.7,
+            "100": 80
+          },
+          "curve_col": "Chance"
+        },
+        {
+          "raw": "25%",
+          "max": 25,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "10秒",
+          "max": 10,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "2",
+          "max": 2,
+          "unit": "",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "10%",
+          "max": 10,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "3",
+          "max": 3,
+          "unit": "",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "20%",
+          "max": 20,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +103,35 @@
           "title_zh": "远程伤害",
           "title_en": "Ranged Damage",
           "desc_zh": "远程伤害提升35%，远程射速提升40%，持续6.5秒",
-          "pua_icon": "0xe41b"
+          "pua_icon": "0xe41b",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "35%",
+                "max": 35,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "40%",
+                "max": 40,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "6.5秒",
+                "max": 6.5,
+                "unit": "秒",
+                "kind": "rank",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "阿尔茜有个值得炫耀的天赋：在空中倒挂时攻击从不落空。",
@@ -40,7 +148,44 @@
           "title_zh": "流血",
           "title_en": "Bleed",
           "desc_zh": "如果暴击，100%触发流血，4秒内造成攻击力108%的伤害。",
-          "pua_icon": "0xe401"
+          "pua_icon": "0xe401",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "4秒",
+                "max": 4,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "108%",
+                "max": 108,
+                "unit": "%",
+                "kind": "rank",
+                "min": 69.3,
+                "curve": {
+                  "1": 69.3,
+                  "2": 77.4,
+                  "3": 86.4,
+                  "4": 97.2,
+                  "5": 108,
+                  "6": 117
+                },
+                "curve_col": "Special 2 Bleed"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "无与伦比的优雅三斩！",
@@ -57,7 +202,69 @@
           "title_zh": "狙击",
           "title_en": "Snipe",
           "desc_zh": "100%概率触发爆头射击，立即造成攻击力135%的伤害，并在9秒内造成攻击力135%的流血伤害。",
-          "pua_icon": "0xe401"
+          "pua_icon": "0xe401",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "135%",
+                "max": 135,
+                "unit": "%",
+                "kind": "rank",
+                "min": 88,
+                "curve": {
+                  "1": 88,
+                  "2": 98,
+                  "3": 109,
+                  "4": 121,
+                  "5": 135,
+                  "6": 150
+                },
+                "curve_col": "Special 3 Bleed / seconds"
+              },
+              {
+                "raw": "9秒",
+                "max": 9,
+                "unit": "秒",
+                "kind": "rank",
+                "min": 5.9,
+                "curve": {
+                  "1": 5.9,
+                  "2": 6.5,
+                  "3": 7.2,
+                  "4": 8.1,
+                  "5": 9,
+                  "6": 10
+                },
+                "curve_col": "Special 3 Bleed / seconds"
+              },
+              {
+                "raw": "135%",
+                "max": 135,
+                "unit": "%",
+                "kind": "rank",
+                "min": 88,
+                "curve": {
+                  "1": 88,
+                  "2": 98,
+                  "3": 109,
+                  "4": 121,
+                  "5": 135,
+                  "6": 150
+                },
+                "curve_col": "Special 3 Bleed / seconds"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "当她瞄准你时，跑是没用的。",
@@ -101,7 +308,30 @@
       "pua_icon": "E518",
       "category": "passive",
       "ui_trigger": "远程规避",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "23%",
+            "max": 23,
+            "unit": "%",
+            "kind": "rank",
+            "min": 13.5,
+            "curve": {
+              "1": 13.5,
+              "2": 15,
+              "3": 16.7,
+              "4": 18.6,
+              "5": 20.7,
+              "6": 23
+            },
+            "curve_col": "Evade"
+          }
+        ]
+      }
     },
     {
       "title_zh": "爆头射击",
@@ -110,7 +340,51 @@
       "pua_icon": "0xe401",
       "category": "passive",
       "ui_trigger": "爆头射击",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "58.5%",
+            "max": 58.5,
+            "unit": "%",
+            "kind": "rank",
+            "min": 25.9,
+            "curve": {
+              "1": 25.9,
+              "2": 25.9,
+              "3": 35.9,
+              "4": 42.2,
+              "5": 49.7,
+              "6": 58.5
+            },
+            "curve_col": "Headshot chance"
+          },
+          {
+            "raw": "60%",
+            "max": 60,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3 秒",
+            "max": 3,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "60%",
+            "max": 60,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "前冲惩罚",
@@ -119,7 +393,30 @@
       "pua_icon": "0xe40d",
       "category": "passive",
       "ui_trigger": "前冲惩罚",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "58%",
+            "max": 58,
+            "unit": "%",
+            "kind": "rank",
+            "min": 30,
+            "curve": {
+              "1": 30,
+              "2": 35,
+              "3": 40,
+              "4": 45,
+              "5": 50,
+              "6": 58
+            },
+            "curve_col": "Critical Rate"
+          }
+        ]
+      }
     },
     {
       "title_zh": "能量获取",
@@ -128,7 +425,21 @@
       "pua_icon": "E608",
       "category": "passive",
       "ui_trigger": "能量获取",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "4%",
+            "max": 4,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

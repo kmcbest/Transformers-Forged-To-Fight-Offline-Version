@@ -9,7 +9,66 @@
     "title_en": "Alacrity",
     "desc_zh": "大黄蜂在远程和近战校准模式之间切换时间缩短16%。\n闪避近战攻击可以获得1层75%的攻击增益，持续5秒。",
     "pua_icon": "E406",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": true,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "16%",
+          "max": 16,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "1层",
+          "max": 1,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "75%",
+          "max": 75,
+          "unit": "%",
+          "kind": "sig",
+          "min": 19.4,
+          "curve": {
+            "5": 19.4,
+            "10": 23.1,
+            "15": 26.5,
+            "20": 29.8,
+            "25": 33,
+            "30": 36.1,
+            "35": 39.1,
+            "40": 42,
+            "45": 45,
+            "50": 47.8,
+            "55": 50.7,
+            "60": 53.5,
+            "65": 56.3,
+            "70": 59,
+            "75": 61.7,
+            "80": 64.4,
+            "85": 67.1,
+            "90": 69.8,
+            "95": 72.4,
+            "99": 74.5,
+            "100": 75
+          },
+          "curve_col": "Attack Buff"
+        },
+        {
+          "raw": "5秒",
+          "max": 5,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +82,51 @@
           "title_zh": "破甲",
           "title_en": "Armor Break",
           "desc_zh": "每一击都有65%的概率施加破甲，移除对方身上一层护甲增益（如果有），并施加1层20%的破甲减益，持续6秒。",
-          "pua_icon": "0xe516"
+          "pua_icon": "0xe516",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "65%",
+                "max": 65,
+                "unit": "%",
+                "kind": "rank",
+                "min": 40,
+                "curve": {
+                  "1": 40,
+                  "2": 45,
+                  "3": 55,
+                  "4": 55,
+                  "5": 60,
+                  "6": 65
+                },
+                "curve_col": "SP1 Armor Break Chance/%"
+              },
+              {
+                "raw": "1层",
+                "max": 1,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "20%",
+                "max": 20,
+                "unit": "%",
+                "kind": "rank",
+                "min": 16
+              },
+              {
+                "raw": "6秒",
+                "max": 6,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "他也许像蝴蝶一样翩翩飞舞，但他的螫刺就像大黄蜂一般锐利。",
@@ -40,7 +143,35 @@
           "title_zh": "震击",
           "title_en": "Shock",
           "desc_zh": "最后一击施加震击，造成攻击力80%的伤害，持续10秒，对方身上如果有护甲，震击伤害增加150%",
-          "pua_icon": "0xe914"
+          "pua_icon": "0xe914",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "80%",
+                "max": 80,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "10秒",
+                "max": 10,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "150%",
+                "max": 150,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "当发动攻击和敌人爆炸时，你依然能从他眼里看见像年轻人那样的兴奋劲。",
@@ -57,7 +188,35 @@
           "title_zh": "震击",
           "title_en": "Shock",
           "desc_zh": "最后一击施加震击，造成攻击力80%的伤害，持续10秒，对方身上如果有护甲，震击伤害增加100%",
-          "pua_icon": "0xe914"
+          "pua_icon": "0xe914",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "80%",
+                "max": 80,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "10秒",
+                "max": 10,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "他近距离的一发上勾拳，造就了敌人生命中最后的体验。",
@@ -110,7 +269,37 @@
       "pua_icon": "0xe509",
       "category": "passive",
       "ui_trigger": "近战校准",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "30%",
+            "max": 30,
+            "unit": "%",
+            "kind": "rank",
+            "min": 13.3,
+            "curve": {
+              "1": 13.3,
+              "2": 15.7,
+              "3": 18.4,
+              "4": 21.7,
+              "5": 25.5,
+              "6": 30
+            },
+            "curve_col": "Melee Calibration Mode"
+          },
+          {
+            "raw": "1.5秒",
+            "max": 1.5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "远程校准",
@@ -119,7 +308,37 @@
       "pua_icon": "0xe518",
       "category": "passive",
       "ui_trigger": "远程校准",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1.5秒",
+            "max": 1.5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "25.5%",
+            "max": 25.5,
+            "unit": "%",
+            "kind": "rank",
+            "min": 11.3,
+            "curve": {
+              "1": 13.3,
+              "2": 15.7,
+              "3": 18.4,
+              "4": 21.7,
+              "5": 25.5,
+              "6": 30
+            },
+            "curve_col": "Melee Calibration Mode"
+          }
+        ]
+      }
     },
     {
       "title_zh": "攻击增益",
@@ -128,7 +347,51 @@
       "pua_icon": "0xe406",
       "category": "passive",
       "ui_trigger": "攻击增益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "15%",
+            "max": 15,
+            "unit": "%",
+            "kind": "rank",
+            "min": 8.8,
+            "curve": {
+              "1": 8.8,
+              "2": 9.8,
+              "3": 10.9,
+              "4": 12.1,
+              "5": 13.5,
+              "6": 15
+            },
+            "curve_col": "Attack Buff"
+          },
+          {
+            "raw": "20层",
+            "max": 20,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "21层",
+            "max": 21,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3秒",
+            "max": 3,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

@@ -9,7 +9,49 @@
     "title_en": "Force Shield",
     "desc_zh": "如果敌人的攻击将千斤顶的生命值降低到75%，50%或25%以下，力量护盾将激活，100%降低敌人攻击造成的所有伤害，持续8秒。",
     "pua_icon": "E515",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "75%",
+          "max": 75.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "50%",
+          "max": 50.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "25%",
+          "max": 25.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "100%",
+          "max": 100.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "8秒",
+          "max": 8.0,
+          "unit": "秒",
+          "kind": "sig",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,19 +65,123 @@
           "title_zh": "震击",
           "title_en": "Shock",
           "desc_zh": "60%概率施加震击，造成攻击力200%的伤害，持续6秒",
-          "pua_icon": "0xe914"
+          "pua_icon": "0xe914",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "60%",
+                "max": 60.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "200%",
+                "max": 200.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 60.0,
+                "curve": {
+                  "1": 60.0,
+                  "2": 80.0,
+                  "3": 100.0,
+                  "4": 120.0,
+                  "5": 140.0,
+                  "6": 200.0
+                },
+                "curve_col": "Shock"
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "能量流失",
           "title_en": "Power Leak",
           "desc_zh": "30%的概率造成能量流失，在3秒内扣除对方一格能量的40%。",
-          "pua_icon": "0xe607"
+          "pua_icon": "0xe607",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "30%",
+                "max": 30.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 15.0,
+                "curve": {
+                  "1": 15.0,
+                  "2": 18.0,
+                  "3": 22.5,
+                  "4": 25.5,
+                  "5": 30.0,
+                  "6": 33.0
+                },
+                "curve_col": "Offensive Upgrade"
+              },
+              {
+                "raw": "3秒",
+                "max": 3.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "40%",
+                "max": 40.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 25.0,
+                "curve": {
+                  "1": 25.0,
+                  "2": 27.0,
+                  "3": 30.0,
+                  "4": 32.0,
+                  "5": 35.0,
+                  "6": 40.0
+                },
+                "curve_col": "Power Leak"
+              }
+            ]
+          }
         },
         {
           "title_zh": "眩晕",
           "title_en": "Stun",
           "desc_zh": "10%的概率造成眩晕，持续3秒",
-          "pua_icon": "0xe605"
+          "pua_icon": "0xe605",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "10%",
+                "max": 10.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "3秒",
+                "max": 3.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "千斤顶对他的最新发明进行了测试。绝无可能出状况的。",
@@ -52,19 +198,123 @@
           "title_zh": "震击",
           "title_en": "Shock",
           "desc_zh": "60%概率施加震击，造成攻击力200%的伤害，持续6秒",
-          "pua_icon": "0xe914"
+          "pua_icon": "0xe914",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "60%",
+                "max": 60.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "200%",
+                "max": 200.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 60.0,
+                "curve": {
+                  "1": 60.0,
+                  "2": 80.0,
+                  "3": 100.0,
+                  "4": 120.0,
+                  "5": 140.0,
+                  "6": 200.0
+                },
+                "curve_col": "Shock"
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "能量流失",
           "title_en": "Power Leak",
           "desc_zh": "30%的概率造成能量流失，在3秒内扣除对方一格能量的40%。",
-          "pua_icon": "0xe607"
+          "pua_icon": "0xe607",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "30%",
+                "max": 30.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 15.0,
+                "curve": {
+                  "1": 15.0,
+                  "2": 18.0,
+                  "3": 22.5,
+                  "4": 25.5,
+                  "5": 30.0,
+                  "6": 33.0
+                },
+                "curve_col": "Offensive Upgrade"
+              },
+              {
+                "raw": "3秒",
+                "max": 3.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "40%",
+                "max": 40.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 25.0,
+                "curve": {
+                  "1": 25.0,
+                  "2": 27.0,
+                  "3": 30.0,
+                  "4": 32.0,
+                  "5": 35.0,
+                  "6": 40.0
+                },
+                "curve_col": "Power Leak"
+              }
+            ]
+          }
         },
         {
           "title_zh": "眩晕",
           "title_en": "Stun",
           "desc_zh": "10%的概率造成眩晕，持续3秒",
-          "pua_icon": "0xe605"
+          "pua_icon": "0xe605",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "10%",
+                "max": 10.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "3秒",
+                "max": 3.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "刷新升级",
@@ -87,19 +337,123 @@
           "title_zh": "震击",
           "title_en": "Shock",
           "desc_zh": "60%概率施加震击，造成攻击力200%的伤害，持续6秒",
-          "pua_icon": "0xe914"
+          "pua_icon": "0xe914",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "60%",
+                "max": 60.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "200%",
+                "max": 200.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 60.0,
+                "curve": {
+                  "1": 60.0,
+                  "2": 80.0,
+                  "3": 100.0,
+                  "4": 120.0,
+                  "5": 140.0,
+                  "6": 200.0
+                },
+                "curve_col": "Shock"
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "能量流失",
           "title_en": "Power Leak",
           "desc_zh": "30%的概率造成能量流失，在3秒内扣除对方一格能量的40%。",
-          "pua_icon": "0xe607"
+          "pua_icon": "0xe607",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "30%",
+                "max": 30.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 15.0,
+                "curve": {
+                  "1": 15.0,
+                  "2": 18.0,
+                  "3": 22.5,
+                  "4": 25.5,
+                  "5": 30.0,
+                  "6": 33.0
+                },
+                "curve_col": "Offensive Upgrade"
+              },
+              {
+                "raw": "3秒",
+                "max": 3.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "40%",
+                "max": 40.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 25.0,
+                "curve": {
+                  "1": 25.0,
+                  "2": 27.0,
+                  "3": 30.0,
+                  "4": 32.0,
+                  "5": 35.0,
+                  "6": 40.0
+                },
+                "curve_col": "Power Leak"
+              }
+            ]
+          }
         },
         {
           "title_zh": "眩晕",
           "title_en": "Stun",
           "desc_zh": "10%的概率造成眩晕，持续3秒",
-          "pua_icon": "0xe605"
+          "pua_icon": "0xe605",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "10%",
+                "max": 10.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "3秒",
+                "max": 3.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "升级对齐",
@@ -167,7 +521,117 @@
       "pua_icon": "E306",
       "category": "passive",
       "ui_trigger": "升级",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "4秒",
+            "max": 4.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "30%",
+            "max": 30.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 15.0,
+            "curve": {
+              "1": 15.0,
+              "2": 18.0,
+              "3": 22.5,
+              "4": 25.5,
+              "5": 30.0,
+              "6": 33.0
+            },
+            "curve_col": "Offensive Upgrade"
+          },
+          {
+            "raw": "20%",
+            "max": 20.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 10.0,
+            "curve": {
+              "1": 10.0,
+              "2": 12.0,
+              "3": 15.0,
+              "4": 17.0,
+              "5": 20.0,
+              "6": 22.0
+            },
+            "curve_col": "Defensive Upgrade"
+          },
+          {
+            "raw": "20%",
+            "max": 20.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 10.0,
+            "curve": {
+              "1": 10.0,
+              "2": 12.0,
+              "3": 15.0,
+              "4": 17.0,
+              "5": 20.0,
+              "6": 22.0
+            },
+            "curve_col": "Defensive Upgrade"
+          },
+          {
+            "raw": "20%",
+            "max": 20.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 10.0,
+            "curve": {
+              "1": 10.0,
+              "2": 12.0,
+              "3": 15.0,
+              "4": 17.0,
+              "5": 20.0,
+              "6": 22.0
+            },
+            "curve_col": "Defensive Upgrade"
+          },
+          {
+            "raw": "20%",
+            "max": 20.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 10.0,
+            "curve": {
+              "1": 10.0,
+              "2": 12.0,
+              "3": 15.0,
+              "4": 17.0,
+              "5": 20.0,
+              "6": 22.0
+            },
+            "curve_col": "Defensive Upgrade"
+          },
+          {
+            "raw": "20%",
+            "max": 20.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 10.0,
+            "curve": {
+              "1": 10.0,
+              "2": 12.0,
+              "3": 15.0,
+              "4": 17.0,
+              "5": 20.0,
+              "6": 22.0
+            },
+            "curve_col": "Defensive Upgrade"
+          }
+        ]
+      }
     },
     {
       "title_zh": "成功",
@@ -176,7 +640,37 @@
       "pua_icon": "E503",
       "category": "passive",
       "ui_trigger": "成功",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "10",
+            "max": 10.0,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "20%",
+            "max": 20.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 10.0,
+            "curve": {
+              "1": 10.0,
+              "2": 12.0,
+              "3": 15.0,
+              "4": 17.0,
+              "5": 20.0,
+              "6": 22.0
+            },
+            "curve_col": "Defensive Upgrade"
+          }
+        ]
+      }
     }
   ],
   "abilities": [

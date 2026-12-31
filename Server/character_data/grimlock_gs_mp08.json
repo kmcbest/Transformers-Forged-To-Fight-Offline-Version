@@ -9,7 +9,88 @@
     "title_en": "Dino Rage",
     "desc_zh": "钢锁在受到伤害减益后1秒净化该减益，并有30%的概率得到一层近战增益，增加近战伤害30%，持续5秒，可叠加。",
     "pua_icon": "E412",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "1秒",
+          "max": 1,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "100%",
+          "max": 100,
+          "unit": "%",
+          "kind": "sig",
+          "min": 8.7,
+          "curve": {
+            "5": 8.7,
+            "10": 11.6,
+            "15": 12.9,
+            "20": 14.1,
+            "25": 15.3,
+            "30": 16.5,
+            "35": 17.6,
+            "40": 18.6,
+            "45": 19.7,
+            "50": 20.7,
+            "55": 21.7,
+            "60": 22.7,
+            "65": 23.6,
+            "70": 24.6,
+            "75": 25.5,
+            "80": 26.4,
+            "85": 27.3,
+            "90": 28.2,
+            "95": 29.1,
+            "100": 30
+          },
+          "curve_col": "Melee buff"
+        },
+        {
+          "raw": "30%",
+          "max": 30,
+          "unit": "%",
+          "kind": "sig",
+          "min": 8.7,
+          "curve": {
+            "5": 8.7,
+            "10": 11.6,
+            "15": 12.9,
+            "20": 14.1,
+            "25": 15.3,
+            "30": 16.5,
+            "35": 17.6,
+            "40": 18.6,
+            "45": 19.7,
+            "50": 20.7,
+            "55": 21.7,
+            "60": 22.7,
+            "65": 23.6,
+            "70": 24.6,
+            "75": 25.5,
+            "80": 26.4,
+            "85": 27.3,
+            "90": 28.2,
+            "95": 29.1,
+            "100": 30
+          },
+          "curve_col": "Melee buff"
+        },
+        {
+          "raw": "5秒",
+          "max": 5,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,13 +104,76 @@
           "title_zh": "近战增益",
           "title_en": "Melee Buff",
           "desc_zh": "100%的概率得到一层近战增益，增加近战伤害12%，持续5秒。",
-          "pua_icon": "E412"
+          "pua_icon": "E412",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "12%",
+                "max": 12,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "5秒",
+                "max": 5,
+                "unit": "秒",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "燃烧",
           "title_en": "Burn",
           "desc_zh": "100%几率造成燃烧，施加攻击力100%的伤害，持续4秒。",
-          "pua_icon": "0xe41d"
+          "pua_icon": "0xe41d",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "4秒",
+                "max": 4,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "一次力量与魔剑的并体攻击。",
@@ -46,7 +190,51 @@
           "title_zh": "近战增益",
           "title_en": "Melee Buff",
           "desc_zh": "100%的概率得到一层近战增益，增加近战伤害18%，持续5秒。",
-          "pua_icon": "E412"
+          "pua_icon": "E412",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "18%",
+                "max": 18,
+                "unit": "%",
+                "kind": "rank",
+                "min": 8,
+                "curve": {
+                  "1": 8,
+                  "2": 9,
+                  "3": 10,
+                  "4": 12,
+                  "5": 14,
+                  "6": 18
+                },
+                "curve_col": "Melee Buff chance/%"
+              },
+              {
+                "raw": "5秒",
+                "max": 5,
+                "unit": "秒",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "一次恐怖的地面扫击造成的震颤波从地面传到了敌人身上。",
@@ -63,13 +251,94 @@
           "title_zh": "近战增益",
           "title_en": "Melee Buff",
           "desc_zh": "100%的概率得到一层近战增益，增加近战伤害30%，持续5秒。",
-          "pua_icon": "E412"
+          "pua_icon": "E412",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "30%",
+                "max": 30,
+                "unit": "%",
+                "kind": "rank",
+                "min": 17.6,
+                "curve": {
+                  "1": 17.6,
+                  "2": 19.6,
+                  "3": 21.8,
+                  "4": 24.3,
+                  "5": 27,
+                  "6": 30
+                },
+                "curve_col": "Special 3 Melee Buff"
+              },
+              {
+                "raw": "5秒",
+                "max": 5,
+                "unit": "秒",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "燃烧",
           "title_en": "Burn",
           "desc_zh": "100%几率造成燃烧，施加攻击力150%的伤害，持续7秒。",
-          "pua_icon": "0xe41d"
+          "pua_icon": "0xe41d",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "150%",
+                "max": 150,
+                "unit": "%",
+                "kind": "rank",
+                "min": 88.5,
+                "curve": {
+                  "1": 88.5,
+                  "2": 98.4,
+                  "3": 109,
+                  "4": 121,
+                  "5": 135,
+                  "6": 150
+                },
+                "curve_col": "Special 3 Burn"
+              },
+              {
+                "raw": "7秒",
+                "max": 7,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "我钢锁不傻，我是王！",
@@ -102,21 +371,110 @@
       "title_en": "Melee Buff",
       "desc_zh": "受到攻击时，有14%的概率得到一层近战增益，增加近战伤害16%，持续5秒，可叠加。\n使用重击和特殊技时全程",
       "pua_icon": "E406",
-      "ui_trigger": "近战增益"
+      "ui_trigger": "近战增益",
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "14%",
+            "max": 14,
+            "unit": "%",
+            "kind": "rank",
+            "min": 8,
+            "curve": {
+              "1": 8,
+              "2": 9,
+              "3": 10,
+              "4": 12,
+              "5": 14,
+              "6": 18
+            },
+            "curve_col": "Melee Buff chance/%"
+          },
+          {
+            "raw": "16%",
+            "max": 16,
+            "unit": "%",
+            "kind": "rank",
+            "min": 9.4,
+            "curve": {
+              "1": 9.4,
+              "2": 10.4,
+              "3": 11.6,
+              "4": 12.9,
+              "5": 14.4,
+              "6": 16
+            },
+            "curve_col": "Melee Buff chance/%"
+          },
+          {
+            "raw": "5秒",
+            "max": 5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "燃烧",
       "title_en": "Burn",
       "desc_zh": "重击命中时有70%几率造成燃烧，施加攻击力50%的伤害，持续2秒。",
       "pua_icon": "E41D",
-      "ui_trigger": "燃烧"
+      "ui_trigger": "燃烧",
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "70%",
+            "max": 70,
+            "unit": "%",
+            "kind": "rank",
+            "min": 41,
+            "curve": {
+              "1": 41,
+              "2": 45.9,
+              "3": 51,
+              "4": 56,
+              "5": 63,
+              "6": 70
+            },
+            "curve_col": "Burn chance/%"
+          },
+          {
+            "raw": "50%",
+            "max": 50,
+            "unit": "%",
+            "kind": "rank",
+            "min": 40
+          },
+          {
+            "raw": "2秒",
+            "max": 2,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "不可阻挡",
       "title_en": "Unstoppable",
       "desc_zh": "重击全程进入不可阻挡状态，并刷新身上所有近战增益的倒计时。",
       "pua_icon": "E915",
-      "ui_trigger": "不可阻挡"
+      "ui_trigger": "不可阻挡",
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": false,
+        "tokens": []
+      }
     }
   ],
   "abilities": [

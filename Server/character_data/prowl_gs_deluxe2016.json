@@ -9,7 +9,67 @@
     "title_en": "Good Cop",
     "desc_zh": "每次近战充能完毕（变橙色图标）时，每层充能获得4%的能量（以满能量槽计算）。",
     "pua_icon": "0xe608",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "4%",
+          "max": 4.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 1.5,
+          "curve": {
+            "1": 1.5,
+            "3": 1.6,
+            "5": 1.7,
+            "10": 1.9,
+            "15": 2.1,
+            "20": 2.2,
+            "25": 2.4,
+            "30": 2.5,
+            "35": 2.6,
+            "40": 2.7,
+            "45": 2.9,
+            "50": 3.0,
+            "55": 3.1,
+            "60": 3.2,
+            "65": 3.3,
+            "70": 3.4,
+            "75": 3.5,
+            "80": 3.6,
+            "85": 3.7,
+            "90": 3.8,
+            "95": 3.9,
+            "100": 4.0
+          },
+          "curve_col": "Power"
+        },
+        {
+          "raw": "10层",
+          "max": 10.0,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "40%",
+          "max": 40.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "1.33格",
+          "max": 1.33,
+          "unit": "格",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +83,60 @@
           "title_zh": "能量燃烧",
           "title_en": "Power Burn",
           "desc_zh": "100%概率触发能量燃烧，0.5秒内扣减对方最大能量（按三格满计）的40.5%",
-          "pua_icon": "0xe607"
+          "pua_icon": "0xe607",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "0.5秒",
+                "max": 0.5,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "40.5%",
+                "max": 40.5,
+                "unit": "%",
+                "kind": "rank",
+                "min": 23.8,
+                "curve": {
+                  "1": 23.8,
+                  "2": 26.5,
+                  "3": 29.5,
+                  "4": 32.8,
+                  "5": 36.4,
+                  "6": 40.5
+                },
+                "curve_col": "Power Burn"
+              },
+              {
+                "raw": "40.5%",
+                "max": 40.5,
+                "unit": "%",
+                "kind": "rank",
+                "min": 23.8,
+                "curve": {
+                  "1": 23.8,
+                  "2": 26.5,
+                  "3": 29.5,
+                  "4": 32.8,
+                  "5": 36.4,
+                  "6": 40.5
+                },
+                "curve_col": "Power Burn"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "他的短保险丝及他们的短路。",
@@ -40,7 +153,53 @@
           "title_zh": "远程伤害",
           "title_en": "Ranged Damage",
           "desc_zh": "远程伤害提升50%，远程射速提升50%，持续6秒",
-          "pua_icon": "0xe41b"
+          "pua_icon": "0xe41b",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "50%",
+                "max": 50.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 29.5,
+                "curve": {
+                  "1": 29.5,
+                  "2": 32.8,
+                  "3": 36.4,
+                  "4": 40.5,
+                  "5": 45.0,
+                  "6": 50.0
+                },
+                "curve_col": "Ranged Buff"
+              },
+              {
+                "raw": "50%",
+                "max": 50.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 29.5,
+                "curve": {
+                  "1": 29.5,
+                  "2": 32.8,
+                  "3": 36.4,
+                  "4": 40.5,
+                  "5": 45.0,
+                  "6": 50.0
+                },
+                "curve_col": "Ranged Buff"
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "锁定，加载，他发动了一次快速射击。小心！",
@@ -57,7 +216,28 @@
           "title_zh": "能量锁定",
           "title_en": "Power Lock",
           "desc_zh": "技能结束时100%概率触发能量锁定，阻止对方获得能量，持续16秒",
-          "pua_icon": "0xe523"
+          "pua_icon": "0xe523",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "16秒",
+                "max": 16.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "乘坐载有霰弹枪的警车绝对是一生唯一的体验。",
@@ -119,7 +299,93 @@
       "pua_icon": "0xe412",
       "category": "passive",
       "ui_trigger": "近战增益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "0.5秒",
+            "max": 0.5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "10层",
+            "max": 10.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "54%",
+            "max": 54.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 35.4,
+            "curve": {
+              "1": 35.4,
+              "2": 39.3,
+              "3": 43.7,
+              "4": 48.6,
+              "5": 54.0,
+              "6": 60.0
+            },
+            "curve_col": "Evade"
+          },
+          {
+            "raw": "10层",
+            "max": 10.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "11%",
+            "max": 11.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "6秒",
+            "max": 6.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "6秒",
+            "max": 6.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "9层",
+            "max": 9.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "9层",
+            "max": 9.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "6秒",
+            "max": 6.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "远程眩晕",
@@ -128,7 +394,35 @@
       "pua_icon": "0xe605",
       "category": "passive",
       "ui_trigger": "远程眩晕",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "10%",
+            "max": 10.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1.5秒",
+            "max": 1.5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "80%",
+            "max": 80.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

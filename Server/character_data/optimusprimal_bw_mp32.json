@@ -9,7 +9,64 @@
     "title_en": "Isn't That Just Prime",
     "desc_zh": "猩猩队长身上每层护甲增益可以让他身上的伤害减益的有效时间减少8%\n如果流血减益在猩猩队长身上过期，他会修复最大生命值的5%。",
     "pua_icon": "E90C",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "8%",
+          "max": 8.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "5%",
+          "max": 5.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 1.8,
+          "curve": {
+            "1": 1.8,
+            "2": 1.9,
+            "5": 2.0,
+            "10": 2.1,
+            "11": 2.2,
+            "15": 2.3,
+            "18": 2.4,
+            "21": 2.5,
+            "24": 2.6,
+            "27": 2.7,
+            "30": 2.8,
+            "34": 2.9,
+            "36": 3.0,
+            "40": 3.1,
+            "42": 3.2,
+            "46": 3.3,
+            "49": 3.4,
+            "52": 3.5,
+            "55": 3.6,
+            "58": 3.7,
+            "61": 3.8,
+            "65": 3.9,
+            "68": 4.0,
+            "71": 4.1,
+            "74": 4.2,
+            "77": 4.3,
+            "80": 4.4,
+            "83": 4.5,
+            "86": 4.6,
+            "90": 4.7,
+            "93": 4.8,
+            "96": 4.9,
+            "99": 5.0
+          },
+          "curve_col": "Repair"
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +80,74 @@
           "title_zh": "血债血偿",
           "title_en": "Revenge Bleed",
           "desc_zh": "如果在战斗中猩猩队长受到任何流血减益，此技能最后1击命中会施加1层流血，造成40%攻击力的伤害，持续4秒。若战斗中每多被施加1层流血减益，那么他施加给对手的流血的强度就增加20%。",
-          "pua_icon": "E401"
+          "pua_icon": "E401",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1击",
+                "max": 1.0,
+                "unit": "击",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "40%",
+                "max": 40.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 30.0,
+                "curve": {
+                  "1": 30.0,
+                  "2": 32.0,
+                  "3": 34.0,
+                  "4": 36.0,
+                  "5": 38.0,
+                  "6": 40.0
+                },
+                "curve_col": "Special 1 Bleed"
+              },
+              {
+                "raw": "4秒",
+                "max": 4.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "20%",
+                "max": 20.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 10.0,
+                "curve": {
+                  "1": 10.0,
+                  "2": 12.0,
+                  "3": 14.0,
+                  "4": 16.0,
+                  "5": 18.0,
+                  "6": 20.0
+                },
+                "curve_col": "Melee Buff"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "猩猩队长跃向空中向他的敌人展示正义。",
@@ -40,7 +164,44 @@
           "title_zh": "流血",
           "title_en": "Bleed",
           "desc_zh": "除第一击外，每一击均有50%的概率施加流血，造成攻击力60%的伤害，持续5秒。",
-          "pua_icon": "0xe401"
+          "pua_icon": "0xe401",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "50%",
+                "max": 50.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "60%",
+                "max": 60.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 40.0,
+                "curve": {
+                  "1": 40.0,
+                  "2": 45.0,
+                  "3": 50.0,
+                  "4": 55.0,
+                  "5": 60.0,
+                  "6": 65.0
+                },
+                "curve_col": "Special 2 Bleed"
+              },
+              {
+                "raw": "5秒",
+                "max": 5.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "最快的和平之路，就是尽快结束战争。",
@@ -57,13 +218,64 @@
           "title_zh": "野兽战士",
           "title_en": "Beast Warrior",
           "desc_zh": "获得10层护甲增益。",
-          "pua_icon": "E517"
+          "pua_icon": "E517",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "10层",
+                "max": 10.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "攻击减益",
           "title_en": "Attack Debuff",
           "desc_zh": "100%的概率施加攻击减益，降低对手攻击力20%，持续32秒",
-          "pua_icon": "E916"
+          "pua_icon": "E916",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "20%",
+                "max": 20.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 10.0,
+                "curve": {
+                  "1": 10.0,
+                  "2": 12.0,
+                  "3": 14.0,
+                  "4": 16.0,
+                  "5": 18.0,
+                  "6": 20.0
+                },
+                "curve_col": "Melee Buff"
+              },
+              {
+                "raw": "32秒",
+                "max": 32.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "当与原始兽打交道时，有时野蛮是最好的选择。",
@@ -107,7 +319,67 @@
       "pua_icon": "0xe517",
       "category": "passive",
       "ui_trigger": "护甲增益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "20%",
+            "max": 20.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 10.0,
+            "curve": {
+              "1": 10.0,
+              "2": 12.0,
+              "3": 14.0,
+              "4": 16.0,
+              "5": 18.0,
+              "6": 20.0
+            },
+            "curve_col": "Melee Buff"
+          },
+          {
+            "raw": "4%",
+            "max": 4.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 2.0,
+            "curve": {
+              "1": 2.0,
+              "2": 2.5,
+              "3": 3.0,
+              "4": 3.5,
+              "5": 4.0,
+              "6": 5.0
+            },
+            "curve_col": "Crit Armor"
+          },
+          {
+            "raw": "10层",
+            "max": 10.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "6秒",
+            "max": 6.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "100%",
+            "max": 100.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "近战增益",
@@ -116,7 +388,51 @@
       "pua_icon": "E412",
       "category": "passive",
       "ui_trigger": "近战增益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "30%",
+            "max": 30.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "18%",
+            "max": 18.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 10.0,
+            "curve": {
+              "1": 10.0,
+              "2": 12.0,
+              "3": 14.0,
+              "4": 16.0,
+              "5": 18.0,
+              "6": 20.0
+            },
+            "curve_col": "Melee Buff"
+          },
+          {
+            "raw": "6秒",
+            "max": 6.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "增益转换",
@@ -125,7 +441,58 @@
       "pua_icon": "E412",
       "category": "passive",
       "ui_trigger": "增益转换",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "18%",
+            "max": 18.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 10.0,
+            "curve": {
+              "1": 10.0,
+              "2": 12.0,
+              "3": 14.0,
+              "4": 16.0,
+              "5": 18.0,
+              "6": 20.0
+            },
+            "curve_col": "Melee Buff"
+          },
+          {
+            "raw": "6秒",
+            "max": 6.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "6层",
+            "max": 6.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "6层",
+            "max": 6.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "108%",
+            "max": 108.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

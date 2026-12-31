@@ -9,7 +9,21 @@
     "title_en": "Bad Cop",
     "desc_zh": "施加的逆火可叠加，持续时间增加70%.",
     "pua_icon": "E901",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "70%",
+          "max": 70,
+          "unit": "%",
+          "kind": "sig",
+          "min": 26
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +37,35 @@
           "title_zh": "逆火",
           "title_en": "Backfire",
           "desc_zh": "最后一击命中，施加1层逆火，持续9秒。在对方使用任意特殊技时，造成路障攻击力100%的瞬时伤害。",
-          "pua_icon": "E901"
+          "pua_icon": "E901",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1层",
+                "max": 1,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "9秒",
+                "max": 9,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "你有权保持沉默。",
@@ -40,7 +82,30 @@
           "title_zh": "能量窃取",
           "title_en": "Power Steal",
           "desc_zh": "最后一击命中时，立即盗取对手当前储存的能量值的36%，并将其转移给自己。",
-          "pua_icon": "E607"
+          "pua_icon": "E607",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "36%",
+                "max": 36,
+                "unit": "%",
+                "kind": "rank",
+                "min": 23,
+                "curve": {
+                  "1": 23,
+                  "2": 26,
+                  "3": 29,
+                  "4": 32,
+                  "5": 36,
+                  "6": 40
+                },
+                "curve_col": "Power Steal"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "使用电击制服对手。",
@@ -57,7 +122,28 @@
           "title_zh": "暴击几率",
           "title_en": "Crit Rate",
           "desc_zh": "技能发动时获得25%的暴击几率增益，持续25秒",
-          "pua_icon": "0xe40d"
+          "pua_icon": "0xe40d",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "25%",
+                "max": 25,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "25秒",
+                "max": 25,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "用双节棍制服你的对手...就是这样。",
@@ -110,7 +196,37 @@
       "pua_icon": "0xe509",
       "category": "passive",
       "ui_trigger": "近战规避",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "85%",
+            "max": 85,
+            "unit": "%",
+            "kind": "rank",
+            "min": 52,
+            "curve": {
+              "1": 52,
+              "2": 61,
+              "3": 80,
+              "4": 72,
+              "5": 85,
+              "6": 92
+            },
+            "curve_col": "Evade"
+          },
+          {
+            "raw": "3秒",
+            "max": 3,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击几率",
@@ -119,7 +235,46 @@
       "pua_icon": "0xe40d",
       "category": "passive",
       "ui_trigger": "暴击几率",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "40%",
+            "max": 40,
+            "unit": "%",
+            "kind": "rank",
+            "min": 26,
+            "curve": {
+              "1": 26,
+              "2": 29,
+              "3": 32,
+              "4": 36,
+              "5": 40,
+              "6": 44
+            },
+            "curve_col": "Critical Rate Buff"
+          },
+          {
+            "raw": "7.5秒",
+            "max": 7.5,
+            "unit": "秒",
+            "kind": "rank",
+            "min": 6,
+            "curve": {
+              "1": 6,
+              "2": 6.25,
+              "3": 6.5,
+              "4": 7,
+              "5": 7.5,
+              "6": 8
+            },
+            "curve_col": "Critical Rate Buff"
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击伤害",
@@ -128,7 +283,21 @@
       "pua_icon": "E906",
       "category": "passive",
       "ui_trigger": "暴击伤害",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "144%",
+            "max": 144,
+            "unit": "%",
+            "kind": "rank",
+            "min": 79
+          }
+        ]
+      }
     },
     {
       "title_zh": "远程规避",
@@ -137,7 +306,37 @@
       "pua_icon": "0xe518",
       "category": "passive",
       "ui_trigger": "远程规避",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "85%",
+            "max": 85,
+            "unit": "%",
+            "kind": "rank",
+            "min": 52,
+            "curve": {
+              "1": 52,
+              "2": 61,
+              "3": 80,
+              "4": 72,
+              "5": 85,
+              "6": 92
+            },
+            "curve_col": "Evade"
+          },
+          {
+            "raw": "3秒",
+            "max": 3,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "逆火",
@@ -146,7 +345,49 @@
       "pua_icon": "E901",
       "category": "passive",
       "ui_trigger": "逆火",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "20%",
+            "max": 20,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "6秒",
+            "max": 6,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

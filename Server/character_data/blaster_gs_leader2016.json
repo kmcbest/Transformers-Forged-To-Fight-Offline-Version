@@ -9,7 +9,35 @@
     "title_en": "Absorption Shield",
     "desc_zh": "护盾状态下，录音机对远程攻击拥有不可阻挡的状态\n护盾额外提供20%的伤害减免",
     "pua_icon": "",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "20%",
+          "max": 20,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "40%",
+          "max": 40,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "17%",
+          "max": 17,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -101,7 +129,35 @@
       "pua_icon": "E118",
       "category": "passive",
       "ui_trigger": "放大充能",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1层",
+            "max": 1,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "10层",
+            "max": 10,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "7%",
+            "max": 7,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "干扰",
@@ -110,7 +166,60 @@
       "pua_icon": "E519",
       "category": "passive",
       "ui_trigger": "干扰",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "85%",
+            "max": 85,
+            "unit": "%",
+            "kind": "rank",
+            "min": 70,
+            "curve": {
+              "1": 70,
+              "2": 72,
+              "3": 75,
+              "4": 77,
+              "5": 80,
+              "6": 85
+            },
+            "curve_col": "Interference Chance/Debuff"
+          },
+          {
+            "raw": "22%",
+            "max": 22,
+            "unit": "%",
+            "kind": "rank",
+            "min": 10,
+            "curve": {
+              "1": 10,
+              "2": 10,
+              "3": 15,
+              "4": 17,
+              "5": 20,
+              "6": 22
+            },
+            "curve_col": "Interference Chance/Debuff"
+          },
+          {
+            "raw": "25%",
+            "max": 25,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "10秒",
+            "max": 10,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "震击",
@@ -119,7 +228,60 @@
       "pua_icon": "0xe914",
       "category": "passive",
       "ui_trigger": "震击",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "33%",
+            "max": 33,
+            "unit": "%",
+            "kind": "rank",
+            "min": 15,
+            "curve": {
+              "1": 15,
+              "2": 18,
+              "3": 22.5,
+              "4": 25.5,
+              "5": 30,
+              "6": 33
+            },
+            "curve_col": "Special 2 Interference"
+          },
+          {
+            "raw": "5秒",
+            "max": 5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "22%",
+            "max": 22,
+            "unit": "%",
+            "kind": "rank",
+            "min": 10,
+            "curve": {
+              "1": 10,
+              "2": 10,
+              "3": 15,
+              "4": 17,
+              "5": 20,
+              "6": 22
+            },
+            "curve_col": "Interference Chance/Debuff"
+          }
+        ]
+      }
     },
     {
       "title_zh": "护盾",
@@ -128,7 +290,35 @@
       "pua_icon": "E515",
       "category": "passive",
       "ui_trigger": "护盾",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "20%",
+            "max": 20,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "0.5秒",
+            "max": 0.5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "0.25秒",
+            "max": 0.25,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

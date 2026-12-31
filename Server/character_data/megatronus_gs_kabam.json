@@ -9,7 +9,70 @@
     "title_en": "Relic of Obedience",
     "desc_zh": "全程降低对手20%增益和减益的强度\n每次充满1格能量，有65%的概率向对手施加顺从遗迹，阻止对方得到增益和施加减益，持续7秒。",
     "pua_icon": "E91A",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "20%",
+          "max": 20.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "50%",
+          "max": 50.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "40%",
+          "max": 40.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "100%",
+          "max": 100.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "80%",
+          "max": 80.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "1格",
+          "max": 1.0,
+          "unit": "格",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "65%",
+          "max": 65.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 12.9
+        },
+        {
+          "raw": "7秒",
+          "max": 7.0,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,13 +86,89 @@
           "title_zh": "破甲",
           "title_en": "Armor Break",
           "desc_zh": "最后一击60%的概率施加破甲，移除对手一层护甲增益，施加30%的破甲减益，持续8秒",
-          "pua_icon": "0xe516"
+          "pua_icon": "0xe516",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "60%",
+                "max": 60.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 30.0,
+                "curve": {
+                  "1": 30.0,
+                  "2": 35.0,
+                  "3": 40.0,
+                  "4": 45.0,
+                  "5": 50.0,
+                  "6": 60.0
+                },
+                "curve_col": "Fury"
+              },
+              {
+                "raw": "30%",
+                "max": 30.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 20.0,
+                "curve": {
+                  "1": 20.0,
+                  "2": 22.0,
+                  "3": 25.0,
+                  "4": 28.0,
+                  "5": 30.0,
+                  "6": 35.0
+                },
+                "curve_col": "Power Steal"
+              },
+              {
+                "raw": "8秒",
+                "max": 8.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "能量窃取",
           "title_en": "Power Steal",
           "desc_zh": "如果狂怒遗迹生效，最后一击有100%的概率窃取对手现有能量的35%",
-          "pua_icon": "0xe607"
+          "pua_icon": "0xe607",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "35%",
+                "max": 35.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 20.0,
+                "curve": {
+                  "1": 20.0,
+                  "2": 22.0,
+                  "3": 25.0,
+                  "4": 28.0,
+                  "5": 30.0,
+                  "6": 35.0
+                },
+                "curve_col": "Power Steal"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "无限之力助燃无限之怒。",
@@ -52,7 +191,69 @@
           "title_zh": "生命窃取",
           "title_en": "Life Steal",
           "desc_zh": "如果保存遗迹生效，第一击有100%概率窃取对手生命，相当于震天尊最大生命值的17.5%",
-          "pua_icon": "E503"
+          "pua_icon": "E503",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "17.5%",
+                "max": 17.5,
+                "unit": "%",
+                "kind": "rank",
+                "min": 6.0,
+                "curve": {
+                  "1": 6.0,
+                  "2": 8.0,
+                  "3": 10.0,
+                  "4": 12.0,
+                  "5": 15.0,
+                  "6": 17.5
+                },
+                "curve_col": "Life Steal"
+              },
+              {
+                "raw": "17.5%",
+                "max": 17.5,
+                "unit": "%",
+                "kind": "rank",
+                "min": 6.0,
+                "curve": {
+                  "1": 6.0,
+                  "2": 8.0,
+                  "3": 10.0,
+                  "4": 12.0,
+                  "5": 15.0,
+                  "6": 17.5
+                },
+                "curve_col": "Life Steal"
+              },
+              {
+                "raw": "17.5%",
+                "max": 17.5,
+                "unit": "%",
+                "kind": "rank",
+                "min": 6.0,
+                "curve": {
+                  "1": 6.0,
+                  "2": 8.0,
+                  "3": 10.0,
+                  "4": 12.0,
+                  "5": 15.0,
+                  "6": 17.5
+                },
+                "curve_col": "Life Steal"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "绝对领袖",
@@ -69,19 +270,150 @@
           "title_zh": "黑暗燃烧",
           "title_en": "Dark Burn",
           "desc_zh": "最后一击100%概率施加黑暗燃烧，造成攻击力200%的即时伤害",
-          "pua_icon": "E810"
+          "pua_icon": "E810",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "200%",
+                "max": 200.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "能量窃取",
           "title_en": "Power Steal",
           "desc_zh": "如果狂怒遗迹生效，第一击有66%的概率窃取对手现有能量的35%",
-          "pua_icon": "0xe607"
+          "pua_icon": "0xe607",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "66%",
+                "max": 66.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 50.0,
+                "curve": {
+                  "1": 50.0,
+                  "2": 54.0,
+                  "3": 58.0,
+                  "4": 62.0,
+                  "5": 64.0,
+                  "6": 66.0
+                },
+                "curve_col": "SP3 Power/Life Steal chance"
+              },
+              {
+                "raw": "35%",
+                "max": 35.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 20.0,
+                "curve": {
+                  "1": 20.0,
+                  "2": 22.0,
+                  "3": 25.0,
+                  "4": 28.0,
+                  "5": 30.0,
+                  "6": 35.0
+                },
+                "curve_col": "Power Steal"
+              }
+            ]
+          }
         },
         {
           "title_zh": "生命窃取",
           "title_en": "Life Steal",
           "desc_zh": "如果保存遗迹生效，第一击有66%概率窃取对手生命，相当于震天尊最大生命值的17.5%",
-          "pua_icon": "E503"
+          "pua_icon": "E503",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "66%",
+                "max": 66.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 50.0,
+                "curve": {
+                  "1": 50.0,
+                  "2": 54.0,
+                  "3": 58.0,
+                  "4": 62.0,
+                  "5": 64.0,
+                  "6": 66.0
+                },
+                "curve_col": "SP3 Power/Life Steal chance"
+              },
+              {
+                "raw": "17.5%",
+                "max": 17.5,
+                "unit": "%",
+                "kind": "rank",
+                "min": 6.0,
+                "curve": {
+                  "1": 6.0,
+                  "2": 8.0,
+                  "3": 10.0,
+                  "4": 12.0,
+                  "5": 15.0,
+                  "6": 17.5
+                },
+                "curve_col": "Life Steal"
+              },
+              {
+                "raw": "17.5%",
+                "max": 17.5,
+                "unit": "%",
+                "kind": "rank",
+                "min": 6.0,
+                "curve": {
+                  "1": 6.0,
+                  "2": 8.0,
+                  "3": 10.0,
+                  "4": 12.0,
+                  "5": 15.0,
+                  "6": 17.5
+                },
+                "curve_col": "Life Steal"
+              },
+              {
+                "raw": "17.5%",
+                "max": 17.5,
+                "unit": "%",
+                "kind": "rank",
+                "min": 6.0,
+                "curve": {
+                  "1": 6.0,
+                  "2": 8.0,
+                  "3": 10.0,
+                  "4": 12.0,
+                  "5": 15.0,
+                  "6": 17.5
+                },
+                "curve_col": "Life Steal"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "你的死期到了。",
@@ -134,7 +466,21 @@
       "pua_icon": "",
       "category": "passive",
       "ui_trigger": "火种源的能量",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1.2%",
+            "max": 1.2,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "狂怒遗迹",
@@ -143,7 +489,37 @@
       "pua_icon": "E91A",
       "category": "passive",
       "ui_trigger": "狂怒遗迹",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "60%",
+            "max": 60.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 30.0,
+            "curve": {
+              "1": 30.0,
+              "2": 35.0,
+              "3": 40.0,
+              "4": 45.0,
+              "5": 50.0,
+              "6": 60.0
+            },
+            "curve_col": "Fury"
+          },
+          {
+            "raw": "20%",
+            "max": 20.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "保存遗迹",
@@ -152,7 +528,37 @@
       "pua_icon": "E91A",
       "category": "passive",
       "ui_trigger": "保存遗迹",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "60%",
+            "max": 60.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 30.0,
+            "curve": {
+              "1": 30.0,
+              "2": 35.0,
+              "3": 40.0,
+              "4": 45.0,
+              "5": 50.0,
+              "6": 60.0
+            },
+            "curve_col": "Fury"
+          },
+          {
+            "raw": "20%",
+            "max": 20.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "不朽遗迹",
@@ -161,7 +567,42 @@
       "pua_icon": "E91A",
       "category": "passive",
       "ui_trigger": "不朽遗迹",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "10%",
+            "max": 10.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "8秒",
+            "max": 8.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "0\n",
+            "max": 0.0,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "10%",
+            "max": 10.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击几率",
@@ -170,7 +611,21 @@
       "pua_icon": "0xe40d",
       "category": "passive",
       "ui_trigger": "暴击几率",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "40%",
+            "max": 40.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "黑暗燃烧",
@@ -179,7 +634,28 @@
       "pua_icon": "E810",
       "category": "passive",
       "ui_trigger": "黑暗燃烧",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "100%",
+            "max": 100.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "40%",
+            "max": 40.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

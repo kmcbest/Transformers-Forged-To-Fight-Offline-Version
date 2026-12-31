@@ -23,7 +23,37 @@
           "title_zh": "能量燃烧",
           "title_en": "Power Burn",
           "desc_zh": "获得9秒能量燃烧状态，普通远程和远程重击命中或被防时立即扣除对手最大能量的8%",
-          "pua_icon": "0xe607"
+          "pua_icon": "0xe607",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "9秒",
+                "max": 9,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "8%",
+                "max": 8,
+                "unit": "%",
+                "kind": "rank",
+                "min": 2,
+                "curve": {
+                  "1": 2,
+                  "2": 4,
+                  "3": 5,
+                  "4": 6,
+                  "5": 7,
+                  "6": 8
+                },
+                "curve_col": "Power Burn"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "奉承者的最后复仇",
@@ -40,7 +70,28 @@
           "title_zh": "修复阻止",
           "title_en": "Repair Block",
           "desc_zh": "最后一击命中时100%概率触发修复阻止，阻止对方所有回血能力，持续12秒",
-          "pua_icon": "E90C"
+          "pua_icon": "E90C",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "12秒",
+                "max": 12,
+                "unit": "秒",
+                "kind": "rank",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "他瞄准你了！",
@@ -57,13 +108,64 @@
           "title_zh": "能量窃取",
           "title_en": "Power Steal",
           "desc_zh": "100%的概率窃取对手最大能量的50%",
-          "pua_icon": "0xe607"
+          "pua_icon": "0xe607",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "50%",
+                "max": 50,
+                "unit": "%",
+                "kind": "rank",
+                "min": 25,
+                "curve": {
+                  "1": 25,
+                  "2": 30,
+                  "3": 35,
+                  "4": 40,
+                  "5": 45,
+                  "6": 50
+                },
+                "curve_col": "Power Steal"
+              }
+            ]
+          }
         },
         {
           "title_zh": "能量涌动",
           "title_en": "Power Flow",
           "desc_zh": "如果能量窃取之后对方能量减为0，则得到一个永久能量涌动增益，提升能量功率15%，只能叠加一层。",
-          "pua_icon": "E608"
+          "pua_icon": "E608",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "0",
+                "max": 0,
+                "unit": "",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "15%",
+                "max": 15,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "消灭掉敌人，才能做到征服。",
@@ -116,7 +218,51 @@
       "pua_icon": "E98F",
       "category": "passive",
       "ui_trigger": "传送充能",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "8秒",
+            "max": 8,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3层",
+            "max": 3,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "25%",
+            "max": 25,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "50%",
+            "max": 50,
+            "unit": "%",
+            "kind": "const",
+            "min": 25,
+            "curve": {
+              "1": 25,
+              "2": 30,
+              "3": 35,
+              "4": 40,
+              "5": 45,
+              "6": 50
+            },
+            "curve_col": "Power Steal"
+          }
+        ]
+      }
     },
     {
       "title_zh": "特殊伤害减益",
@@ -125,7 +271,79 @@
       "pua_icon": "E41C",
       "category": "passive",
       "ui_trigger": "特殊伤害减益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "20%",
+            "max": 20,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "10%",
+            "max": 10,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "5秒",
+            "max": 5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "50%",
+            "max": 50,
+            "unit": "%",
+            "kind": "rank",
+            "min": 25,
+            "curve": {
+              "1": 25,
+              "2": 30,
+              "3": 35,
+              "4": 40,
+              "5": 45,
+              "6": 50
+            },
+            "curve_col": "Power Steal"
+          },
+          {
+            "raw": "1层",
+            "max": 1,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "10%",
+            "max": 10,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "9秒",
+            "max": 9,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "传送攻击",
@@ -134,7 +352,74 @@
       "pua_icon": "E98F",
       "category": "passive",
       "ui_trigger": "传送攻击",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1",
+            "max": 1,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "2",
+            "max": 2,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "27%",
+            "max": 27,
+            "unit": "%",
+            "kind": "rank",
+            "min": 10,
+            "curve": {
+              "1": 10,
+              "2": 14,
+              "3": 17,
+              "4": 21,
+              "5": 24,
+              "6": 27
+            },
+            "curve_col": "Crit Rate"
+          },
+          {
+            "raw": "50%",
+            "max": 50,
+            "unit": "%",
+            "kind": "rank",
+            "min": 25,
+            "curve": {
+              "1": 25,
+              "2": 30,
+              "3": 35,
+              "4": 40,
+              "5": 45,
+              "6": 50
+            },
+            "curve_col": "Power Steal"
+          },
+          {
+            "raw": "8秒",
+            "max": 8,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

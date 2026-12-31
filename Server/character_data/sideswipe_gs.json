@@ -9,7 +9,52 @@
     "title_en": "Maximum Thrust",
     "desc_zh": "开局后得到一个能量获取增益，在12秒内得到最大能量的50%",
     "pua_icon": "E606",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "12秒",
+          "max": 12.0,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "50%",
+          "max": 50.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 7.0,
+          "curve": {
+            "5": 7.0,
+            "10": 10.8,
+            "15": 14.0,
+            "20": 16.9,
+            "25": 19.6,
+            "30": 22.1,
+            "35": 24.5,
+            "40": 26.8,
+            "45": 29.0,
+            "50": 31.2,
+            "55": 33.2,
+            "60": 35.3,
+            "65": 37.2,
+            "70": 39.2,
+            "75": 41.0,
+            "80": 42.9,
+            "85": 44.7,
+            "90": 46.5,
+            "95": 48.3,
+            "99": 49.6,
+            "100": 50.0
+          },
+          "curve_col": "Power"
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,13 +68,57 @@
           "title_zh": "眩晕",
           "title_en": "Stun",
           "desc_zh": "40%的概率击晕对手2.5秒",
-          "pua_icon": "0xe605"
+          "pua_icon": "0xe605",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "40%",
+                "max": 40.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "2.5秒",
+                "max": 2.5,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "暴击几率",
           "title_en": "Crit Rate",
           "desc_zh": "本技能内+25.5%暴击率 //倒计时在技能结束后消失",
-          "pua_icon": "0xe40d"
+          "pua_icon": "0xe40d",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "+25.5%",
+                "max": 25.5,
+                "unit": "%",
+                "kind": "rank",
+                "min": 13.3,
+                "curve": {
+                  "1": 13.3,
+                  "2": 15.6,
+                  "3": 18.4,
+                  "4": 21.6,
+                  "5": 25.5,
+                  "6": 30.0
+                },
+                "curve_col": "Special 1 Crit Rate"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "一串花拳绣腿固然好看，但一记速踢更中用",
@@ -46,13 +135,62 @@
           "title_zh": "燃烧",
           "title_en": "Burn",
           "desc_zh": "最后一击100%几率造成燃烧，施加攻击力80%的伤害，持续6秒。",
-          "pua_icon": "0xe41d"
+          "pua_icon": "0xe41d",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "80%",
+                "max": 80.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "近战规避",
           "title_en": "Melee Evade",
           "desc_zh": "获得8秒的近战规避，35%的概率规避基础近战和SP1/SP2中的近战攻击",
-          "pua_icon": "0xe509"
+          "pua_icon": "0xe509",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "8秒",
+                "max": 8.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "35%",
+                "max": 35.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "用一次潇洒的肩部加农炮射击改写剧本。",
@@ -69,13 +207,55 @@
           "title_zh": "燃烧",
           "title_en": "Burn",
           "desc_zh": "最后一击100%几率造成燃烧，施加攻击力100%的伤害，持续4秒。",
-          "pua_icon": "0xe41d"
+          "pua_icon": "0xe41d",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "4秒",
+                "max": 4.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "驱散",
           "title_en": "Nullify",
           "desc_zh": "除最后一击外，每一击有60%的概率驱散对方一个增益",
-          "pua_icon": "0xe950"
+          "pua_icon": "0xe950",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "60%",
+                "max": 60.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "用你的风格让对手念念不忘。",
@@ -128,7 +308,58 @@
       "pua_icon": "E509",
       "category": "passive",
       "ui_trigger": "近战规避",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "7次",
+            "max": 7.0,
+            "unit": "次",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "38%",
+            "max": 38.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 30.0,
+            "curve": {
+              "1": 30.0,
+              "2": 32.0,
+              "3": 34.0,
+              "4": 36.0,
+              "5": 38.0,
+              "6": 45.0
+            },
+            "curve_col": "Evade"
+          },
+          {
+            "raw": "4秒",
+            "max": 4.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1",
+            "max": 1.0,
+            "unit": "",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "7层",
+            "max": 7.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击率增益",
@@ -137,7 +368,44 @@
       "pua_icon": "E40D",
       "category": "passive",
       "ui_trigger": "暴击率增益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "100%",
+            "max": 100.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3.8%",
+            "max": 3.8,
+            "unit": "%",
+            "kind": "rank",
+            "min": 2.0,
+            "curve": {
+              "1": 2.0,
+              "2": 2.3,
+              "3": 2.7,
+              "4": 3.2,
+              "5": 3.8,
+              "6": 4.5
+            },
+            "curve_col": "Crit Rate Buff"
+          },
+          {
+            "raw": "5层",
+            "max": 5.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "重击净化",
@@ -164,7 +432,37 @@
       "pua_icon": "0xe906",
       "category": "passive",
       "ui_trigger": "暴击伤害",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "108%",
+            "max": 108.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 70.0,
+            "curve": {
+              "1": 70.0,
+              "2": 78.0,
+              "3": 87.0,
+              "4": 97.0,
+              "5": 108.0,
+              "6": 120.0
+            },
+            "curve_col": "Crit Damage"
+          },
+          {
+            "raw": "6秒",
+            "max": 6.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "能量获取",
@@ -173,7 +471,28 @@
       "pua_icon": "E608",
       "category": "passive",
       "ui_trigger": "能量获取",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1秒",
+            "max": 1.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "13%",
+            "max": 13.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

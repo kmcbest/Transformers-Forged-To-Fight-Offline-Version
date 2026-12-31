@@ -9,7 +9,70 @@
     "title_en": "The Kinetic Energy Recovery System generates the following buffs when activating Special Attacks:",
     "desc_zh": "发动不同特殊技得到不同的加成\n\n特殊技1：远程攻击射速提升50%，持续19秒\n特殊技2：近战攻击变得无法防御，持续19秒\n特殊技3：获得90%的攻击加成，持续19秒",
     "pua_icon": "",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "1",
+          "max": 1.0,
+          "unit": "",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "50%",
+          "max": 50.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "19秒",
+          "max": 19.0,
+          "unit": "秒",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "2",
+          "max": 2.0,
+          "unit": "",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "19秒",
+          "max": 19.0,
+          "unit": "秒",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "3",
+          "max": 3.0,
+          "unit": "",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "90%",
+          "max": 90.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "19秒",
+          "max": 19.0,
+          "unit": "秒",
+          "kind": "sig",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +86,37 @@
           "title_zh": "破坏模式",
           "title_en": "Disruption Mode",
           "desc_zh": "进入破坏模式，该模式下远程攻击命中或被防有60%的概率扣除对方最大能量的9%",
-          "pua_icon": "E41B"
+          "pua_icon": "E41B",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "60%",
+                "max": 60.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "9%",
+                "max": 9.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 6.0,
+                "curve": {
+                  "1": 6.0,
+                  "2": 6.5,
+                  "3": 7.2,
+                  "4": 8.1,
+                  "5": 9.0,
+                  "6": 10.0
+                },
+                "curve_col": "Power Burn"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "一次针对敌人核心车库制造爆炸的简短热身。",
@@ -40,7 +133,74 @@
           "title_zh": "失能模式",
           "title_en": "Incapacitation Mode",
           "desc_zh": "进入失能模式，该模式下近战攻击每一击能施加1层攻击减益，降低对方4.75%的攻击力，持续20秒，最多叠加15层\n\n每施加7层攻击减益，眩晕对手1.5秒。",
-          "pua_icon": "E41F"
+          "pua_icon": "E41F",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "4.75%",
+                "max": 4.75,
+                "unit": "%",
+                "kind": "rank",
+                "min": 2.45,
+                "curve": {
+                  "1": 2.45,
+                  "2": 2.89,
+                  "3": 3.4,
+                  "4": 4.0,
+                  "5": 4.75,
+                  "6": 5.0
+                },
+                "curve_col": "Attack Debuff"
+              },
+              {
+                "raw": "20秒",
+                "max": 20.0,
+                "unit": "秒",
+                "kind": "rank",
+                "min": 13.5,
+                "curve": {
+                  "1": 13.5,
+                  "2": 15.0,
+                  "3": 16.5,
+                  "4": 18.0,
+                  "5": 20.0,
+                  "6": 22.0
+                },
+                "curve_col": "Attack Debuff"
+              },
+              {
+                "raw": "15层",
+                "max": 15.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "7层",
+                "max": 7.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "1.5秒",
+                "max": 1.5,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "一次通过科技和伪装来维持新鲜的外观的秘密行动。",
@@ -57,7 +217,28 @@
           "title_zh": "敏捷模式",
           "title_en": "Agility Mode",
           "desc_zh": "进入敏捷模式，每次极限闪避对方攻击时，获得15%的永久攻击增益，最大堆叠20层。",
-          "pua_icon": "E406"
+          "pua_icon": "E406",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "15%",
+                "max": 15.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "20层",
+                "max": 20.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "幻影总能给对手带来惊讶，要么是挑战惯性思维，要么是强力引入200MPH俱乐部。",
@@ -101,7 +282,30 @@
       "pua_icon": "E515",
       "category": "passive",
       "ui_trigger": "护盾",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "90%",
+            "max": 90.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 59.0,
+            "curve": {
+              "1": 59.0,
+              "2": 65.6,
+              "3": 72.9,
+              "4": 81.0,
+              "5": 90.0,
+              "6": 100.0
+            },
+            "curve_col": "Shielding"
+          }
+        ]
+      }
     },
     {
       "title_zh": "能量涌动",
@@ -110,7 +314,35 @@
       "pua_icon": "E608",
       "category": "passive",
       "ui_trigger": "能量涌动",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "30%",
+            "max": 30.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "15秒",
+            "max": 15.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "15秒",
+            "max": 15.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "重击远程穿透",

@@ -9,7 +9,51 @@
     "title_en": "Exhaustion",
     "desc_zh": "对手处于混乱状态时，爵士每次成功闪避对手的任何攻击，都会立即扣除对方最大能量的6%，如果对方因此失去一格能量，则会眩晕1秒。",
     "pua_icon": "E605",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "6%",
+          "max": 6,
+          "unit": "%",
+          "kind": "sig",
+          "min": 1.5,
+          "curve": {
+            "5": 1.5,
+            "10": 1.7,
+            "15": 2,
+            "20": 2.2,
+            "25": 2.4,
+            "30": 2.7,
+            "35": 2.9,
+            "40": 3.2,
+            "45": 3.4,
+            "50": 3.6,
+            "55": 3.9,
+            "60": 4.1,
+            "65": 4.3,
+            "70": 4.6,
+            "75": 4.8,
+            "80": 5.1,
+            "85": 5.3,
+            "90": 5.5,
+            "95": 5.8,
+            "100": 6
+          },
+          "curve_col": "Power Drain"
+        },
+        {
+          "raw": "1秒",
+          "max": 1,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +67,44 @@
           "title_zh": "眩晕",
           "title_en": "Stun",
           "desc_zh": "击中混乱状态下的对手时，每1击有20%的概率眩晕对手，持续3秒。",
-          "pua_icon": "0xe605"
+          "pua_icon": "0xe605",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1击",
+                "max": 1,
+                "unit": "击",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "25%",
+                "max": 25,
+                "unit": "%",
+                "kind": "rank",
+                "min": 12,
+                "curve": {
+                  "1": 12,
+                  "2": 14,
+                  "3": 16,
+                  "4": 18,
+                  "5": 20,
+                  "6": 25
+                },
+                "curve_col": "Confusion Attack Debuff"
+              },
+              {
+                "raw": "3秒",
+                "max": 3,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "爵士使他的计划付诸实施。",
@@ -40,7 +121,42 @@
           "title_zh": "混乱",
           "title_en": "Confused",
           "desc_zh": "100%施加混乱，持续6秒，可以被重击的混乱刷新。\n混乱状态下的对手攻击力减少16%\n混乱状态下的对手使用特殊技的概率提高，使用特殊技则结束混乱状态\n技能命中后锁定对方特殊攻击3，直到混乱状态结束。",
-          "pua_icon": "E91B"
+          "pua_icon": "E91B",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "6秒",
+                "max": 6,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "16%",
+                "max": 16,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "3",
+                "max": 3,
+                "unit": "",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "混乱比比皆是。",
@@ -57,7 +173,28 @@
           "title_zh": "永久逆火",
           "title_en": "Permanent Backfire",
           "desc_zh": "施加1层永久逆火，对方发动特殊技时瞬间承受爵士攻击力100%的震击伤害，并且不能移除逆火减益。",
-          "pua_icon": "0xe901"
+          "pua_icon": "0xe901",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1层",
+                "max": 1,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "压倒性的力量，潇洒兼具。",
@@ -110,7 +247,35 @@
       "pua_icon": "E91B",
       "category": "passive",
       "ui_trigger": "混乱",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "6秒",
+            "max": 6,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "16%",
+            "max": 16,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "规避",
@@ -119,7 +284,35 @@
       "pua_icon": "E509",
       "category": "passive",
       "ui_trigger": "规避",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1击",
+            "max": 1,
+            "unit": "击",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "6秒",
+            "max": 6,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "40%",
+            "max": 40,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击几率",
@@ -128,7 +321,35 @@
       "pua_icon": "0xe40d",
       "category": "passive",
       "ui_trigger": "暴击几率",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "5",
+            "max": 5,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "6%",
+            "max": 6,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

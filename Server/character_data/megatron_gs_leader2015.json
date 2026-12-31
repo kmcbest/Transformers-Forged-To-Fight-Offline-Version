@@ -9,7 +9,60 @@
     "title_en": "No Mercy",
     "desc_zh": "只要对手身上有融合的减益，威震天的近战攻击（打中和被防都算）就有60%的概率从对方身上随机偷走一个增益，持续5秒。\n//偷走意味着对方的没了，威震天这边得到。\n//对方有多层的，威震天一次近战攻击只能偷一层\n//如果对方是永久性的增益，威震天偷过来也会在5秒后过期。",
     "pua_icon": "",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "60%",
+          "max": 60.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 18.3,
+          "curve": {
+            "1": 18.3,
+            "5": 20.0,
+            "8": 21.3,
+            "10": 22.1,
+            "15": 24.2,
+            "20": 26.3,
+            "25": 28.4,
+            "30": 30.5,
+            "35": 32.6,
+            "40": 34.7,
+            "45": 36.8,
+            "50": 39.0,
+            "55": 41.1,
+            "60": 43.2,
+            "65": 45.3,
+            "70": 47.4,
+            "75": 49.5,
+            "80": 51.6,
+            "85": 53.7,
+            "90": 55.8,
+            "95": 57.9,
+            "100": 60.0
+          },
+          "curve_col": "Chance"
+        },
+        {
+          "raw": "5秒",
+          "max": 5.0,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "5秒",
+          "max": 5.0,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,11 +76,48 @@
           "title_zh": "破甲",
           "title_en": "Armor Break",
           "desc_zh": "移除对手身上的护甲并100%的概率施加38%的破甲，持续10秒。",
-          "pua_icon": "0xe516"
+          "pua_icon": "0xe516",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "38%",
+                "max": 38.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 30.0,
+                "curve": {
+                  "1": 30.0,
+                  "2": 32.0,
+                  "3": 34.0,
+                  "4": 36.0,
+                  "5": 38.0,
+                  "6": 40.0
+                },
+                "curve_col": "Armor Break"
+              },
+              {
+                "raw": "10秒",
+                "max": 10.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "经过精心设计的能量晶链锤，面对即便是最强悍机器人的防御也可完美粉碎。",
-      "flavor_en": ""
+      "flavor_en": "The Energon Flail is perfectly designed to shatter the defenses of even the toughest Bots."
     },
     "sp2": {
       "name_zh": "原子弹头",
@@ -40,11 +130,48 @@
           "title_zh": "攻击减益",
           "title_en": "Attack Debuff",
           "desc_zh": "100%的概率施加44%的攻击减益，持续10秒。",
-          "pua_icon": "0xe916"
+          "pua_icon": "0xe916",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "44%",
+                "max": 44.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 36.0,
+                "curve": {
+                  "1": 36.0,
+                  "2": 38.0,
+                  "3": 40.0,
+                  "4": 42.0,
+                  "5": 44.0,
+                  "6": 46.0
+                },
+                "curve_col": "Attack Debuff"
+              },
+              {
+                "raw": "10秒",
+                "max": 10.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "威震天在他的聚合炮上开启了暴力设定。",
-      "flavor_en": ""
+      "flavor_en": "Megatron initiates the brutality setting on his Fusion Cannon."
     },
     "sp3": {
       "name_zh": "小菜一碟",
@@ -57,11 +184,39 @@
           "title_zh": "震击",
           "title_en": "Shock",
           "desc_zh": "100%的概率施加震击，造成攻击300%的伤害，持续20秒。\n融合炮过载：融合炮图标变为绿色，不带数字，本局可无限使用，不消耗。",
-          "pua_icon": "0xe914"
+          "pua_icon": "0xe914",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "300%",
+                "max": 300.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "20秒",
+                "max": 20.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "杀红眼的威震天对敌人造成的巨大伤害没有上限。",
-      "flavor_en": ""
+      "flavor_en": "There is no limits to the carnage Megatron is willing to inflict on his foes."
     }
   },
   "basic_abilities": [
@@ -96,14 +251,95 @@
       "title_en": "Fusion Cannon",
       "desc_zh": "融合炮：每6秒充满一层融合炮，最多三层。//先灰色图标+倒计时，充满一层后显示紫色同样图标，带数字表示层数\n有融合炮增益时，重击飞行速度+50%，伤害+30%，重击命中消耗一层融合炮增益。",
       "pua_icon": "0xe910",
-      "ui_trigger": "融合炮"
+      "ui_trigger": "融合炮",
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "6秒",
+            "max": 6.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "+50%",
+            "max": 50.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "+30%",
+            "max": 30.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 20.0,
+            "curve": {
+              "1": 20.0,
+              "2": 22.0,
+              "3": 25.0,
+              "4": 28.0,
+              "5": 30.0,
+              "6": 35.0
+            },
+            "curve_col": "Full Power"
+          }
+        ]
+      }
     },
     {
       "title_zh": "不可阻挡",
       "title_en": "Unstoppable",
       "desc_zh": "被击倒后，威震天有概率获得3秒的不可阻挡，概率等于损失生命值的百分比乘以0.7 //用例：损失50%的生命，概率为35%",
       "pua_icon": "E915",
-      "ui_trigger": "不可阻挡"
+      "ui_trigger": "不可阻挡",
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "3秒",
+            "max": 3.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "0.7 ",
+            "max": 0.7,
+            "unit": "",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "50%",
+            "max": 50.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "35%",
+            "max": 35.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 20.0,
+            "curve": {
+              "1": 20.0,
+              "2": 22.0,
+              "3": 25.0,
+              "4": 28.0,
+              "5": 30.0,
+              "6": 35.0
+            },
+            "curve_col": "Full Power"
+          }
+        ]
+      }
     },
     {
       "title_zh": "近战刷新",
@@ -160,20 +396,101 @@
     {
       "title_zh": "融合炮",
       "title_en": "Fusion Cannon",
-      "desc_zh": "融合炮：每6秒充满一层融合炮，最多三层。\n有融合炮增益时，重击飞行速度+50%，伤害+30%，重击命中消耗一层融合炮增益。",
+      "desc_zh": "融合炮：每6秒充满一层融合炮，最多三层。//先灰色图标+倒计时，充满一层后显示紫色同样图标，带数字表示层数\n有融合炮增益时，重击飞行速度+50%，伤害+30%，重击命中消耗一层融合炮增益。",
       "pua_icon": "0xe910",
       "category": "passive",
       "ui_trigger": "融合炮",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "6秒",
+            "max": 6.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "+50%",
+            "max": 50.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "+30%",
+            "max": 30.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 20.0,
+            "curve": {
+              "1": 20.0,
+              "2": 22.0,
+              "3": 25.0,
+              "4": 28.0,
+              "5": 30.0,
+              "6": 35.0
+            },
+            "curve_col": "Full Power"
+          }
+        ]
+      }
     },
     {
       "title_zh": "不可阻挡",
       "title_en": "Unstoppable",
-      "desc_zh": "被击倒后，威震天有概率获得3秒的不可阻挡，概率等于损失生命值的百分比乘以0.7",
+      "desc_zh": "被击倒后，威震天有概率获得3秒的不可阻挡，概率等于损失生命值的百分比乘以0.7 //用例：损失50%的生命，概率为35%",
       "pua_icon": "E915",
       "category": "passive",
       "ui_trigger": "不可阻挡",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "3秒",
+            "max": 3.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "0.7 ",
+            "max": 0.7,
+            "unit": "",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "50%",
+            "max": 50.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "35%",
+            "max": 35.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 20.0,
+            "curve": {
+              "1": 20.0,
+              "2": 22.0,
+              "3": 25.0,
+              "4": 28.0,
+              "5": 30.0,
+              "6": 35.0
+            },
+            "curve_col": "Full Power"
+          }
+        ]
+      }
     },
     {
       "title_zh": "近战刷新",

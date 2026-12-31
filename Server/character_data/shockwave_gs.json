@@ -9,7 +9,61 @@
     "title_en": "Undo",
     "desc_zh": "每充满一格能量时，有35%的概率激活回溯，持续4秒。当倒计时结束时，他会立即修复这4秒内受到的全部伤害。",
     "pua_icon": "E81E",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "35%",
+          "max": 35.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 15.5,
+          "curve": {
+            "1": 15.5,
+            "5": 16.8,
+            "6": 17.1,
+            "10": 18.2,
+            "15": 19.4,
+            "20": 20.5,
+            "25": 21.6,
+            "30": 22.6,
+            "35": 23.6,
+            "40": 24.6,
+            "45": 25.6,
+            "50": 26.5,
+            "55": 27.4,
+            "60": 28.3,
+            "65": 29.2,
+            "66": 29.3,
+            "70": 30.0,
+            "75": 30.9,
+            "80": 31.7,
+            "85": 32.5,
+            "90": 33.4,
+            "95": 34.2,
+            "100": 35.0
+          },
+          "curve_col": "Chance"
+        },
+        {
+          "raw": "4秒",
+          "max": 4.0,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "4秒",
+          "max": 4.0,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,13 +77,78 @@
           "title_zh": "能量充能",
           "title_en": "Energy Charge",
           "desc_zh": "技能发动时（无论是否命中），得到3层能量充能，持续6秒",
-          "pua_icon": "E914"
+          "pua_icon": "E914",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "3层",
+                "max": 3.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "震击",
           "title_en": "Shock",
           "desc_zh": "最后一击命中时，每层能量充能施加1层震击减益，造成攻击力85%的伤害，持续4秒\n震击的同时触发能量流失，每秒扣除最大能量的0.87%，直到震击结束或者被净化",
-          "pua_icon": "E914"
+          "pua_icon": "E914",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "85%",
+                "max": 85.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 60.0,
+                "curve": {
+                  "1": 60.0,
+                  "2": 65.0,
+                  "3": 70.0,
+                  "4": 75.0,
+                  "5": 85.0,
+                  "6": 95.0
+                },
+                "curve_col": "Shock"
+              },
+              {
+                "raw": "4秒",
+                "max": 4.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "0.87%",
+                "max": 0.87,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "逻辑推论，当机器人大脑的微芯片直接受到表面冲击时将会炸开。",
@@ -46,13 +165,41 @@
           "title_zh": "护甲穿透",
           "title_en": "Armor Piercing",
           "desc_zh": "技能期间100%护甲穿透",
-          "pua_icon": "E409"
+          "pua_icon": "E409",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "阻止修复",
           "title_en": "Repair Block",
           "desc_zh": "最后一击命中，施加阻止修复，禁用对方所有回血能力，持续6.5秒",
-          "pua_icon": "E90C"
+          "pua_icon": "E90C",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "6.5秒",
+                "max": 6.5,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "当你受到打击时，你会感觉身上的每个分子以光速发生爆炸。",
@@ -69,19 +216,100 @@
           "title_zh": "能量充能",
           "title_en": "Energy Charge",
           "desc_zh": "技能发动时，得到5层能量充能，持续7秒",
-          "pua_icon": ""
+          "pua_icon": "",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "5层",
+                "max": 5.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "7秒",
+                "max": 7.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "震击",
           "title_en": "Shock",
           "desc_zh": "技能完成后，每层能量充能施加1层震击减益，造成攻击力85%的伤害，持续4秒",
-          "pua_icon": "E914"
+          "pua_icon": "E914",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "85%",
+                "max": 85.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 60.0,
+                "curve": {
+                  "1": 60.0,
+                  "2": 65.0,
+                  "3": 70.0,
+                  "4": 75.0,
+                  "5": 85.0,
+                  "6": 95.0
+                },
+                "curve_col": "Shock"
+              },
+              {
+                "raw": "4秒",
+                "max": 4.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "阻止修复",
           "title_en": "Repair Block",
           "desc_zh": "技能完成后，施加阻止修复，禁用对方所有回血能力，持续11秒",
-          "pua_icon": "E90C"
+          "pua_icon": "E90C",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "11秒",
+                "max": 11.0,
+                "unit": "秒",
+                "kind": "rank",
+                "min": 7.0,
+                "curve": {
+                  "1": 7.0,
+                  "2": 8.0,
+                  "3": 9.0,
+                  "4": 10.0,
+                  "5": 11.0,
+                  "6": 13.0
+                },
+                "curve_col": "Special 3 Repair Block"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "跟一把大枪，一把小枪，还有一把瞄准你大脑模块的枪打个招呼吧。",
@@ -125,7 +353,49 @@
       "pua_icon": "E914",
       "category": "passive",
       "ui_trigger": "能量充能",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "6秒",
+            "max": 6.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3层",
+            "max": 3.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3个",
+            "max": 3.0,
+            "unit": "个",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "0",
+            "max": 0.0,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "能量充能",
@@ -134,7 +404,28 @@
       "pua_icon": "E914",
       "category": "passive",
       "ui_trigger": "能量充能",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "3层",
+            "max": 3.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "6秒",
+            "max": 6.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "震击",
@@ -143,7 +434,88 @@
       "pua_icon": "E914",
       "category": "passive",
       "ui_trigger": "震击",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "85%",
+            "max": 85.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 60.0,
+            "curve": {
+              "1": 60.0,
+              "2": 65.0,
+              "3": 70.0,
+              "4": 75.0,
+              "5": 85.0,
+              "6": 95.0
+            },
+            "curve_col": "Shock"
+          },
+          {
+            "raw": "4秒",
+            "max": 4.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "85%",
+            "max": 85.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 60.0,
+            "curve": {
+              "1": 60.0,
+              "2": 65.0,
+              "3": 70.0,
+              "4": 75.0,
+              "5": 85.0,
+              "6": 95.0
+            },
+            "curve_col": "Shock"
+          },
+          {
+            "raw": "4秒",
+            "max": 4.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "0.87%",
+            "max": 0.87,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

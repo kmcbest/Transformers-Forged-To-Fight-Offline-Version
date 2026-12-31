@@ -9,7 +9,93 @@
     "title_en": "I'll Take You All on!",
     "desc_zh": "当生命值低于20%，擎天柱获得1层90%的护甲增益和3层44.4%的近战增益，持续7秒。\n此技能每回合只能触发一次。",
     "pua_icon": "E412",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "20%",
+          "max": 20.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "1层",
+          "max": 1.0,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "90%",
+          "max": 90.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "3层",
+          "max": 3.0,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "44.4%",
+          "max": 44.4,
+          "unit": "%",
+          "kind": "sig",
+          "min": 21.0,
+          "curve": {
+            "1": 21.0,
+            "5": 23.0,
+            "10": 24.9,
+            "15": 26.5,
+            "20": 28.0,
+            "25": 29.3,
+            "30": 30.6,
+            "35": 31.8,
+            "40": 33.0,
+            "45": 34.1,
+            "50": 35.2,
+            "55": 36.2,
+            "60": 37.2,
+            "65": 38.2,
+            "70": 39.2,
+            "75": 40.1,
+            "85": 42.0,
+            "90": 42.9,
+            "95": 43.7,
+            "100": 44.4
+          },
+          "curve_col": "Melee"
+        },
+        {
+          "raw": "7秒",
+          "max": 7.0,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "20%",
+          "max": 20.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "20%",
+          "max": 20.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,13 +109,78 @@
           "title_zh": "流血",
           "title_en": "Bleed",
           "desc_zh": "60%概率施加流血，造成攻击力40%的伤害，持续4秒",
-          "pua_icon": "E401"
+          "pua_icon": "E401",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "60%",
+                "max": 60.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 26.0,
+                "curve": {
+                  "1": 26.0,
+                  "2": 31.0,
+                  "3": 36.0,
+                  "4": 43.0,
+                  "5": 51.0,
+                  "6": 60.0
+                },
+                "curve_col": "Melee Buff"
+              },
+              {
+                "raw": "40%",
+                "max": 40.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "4秒",
+                "max": 4.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "伤害增益",
           "title_en": "Dynamic Damage Boost",
           "desc_zh": "擎天柱失去体力越多，该技能伤害越高，最高增伤150%",
-          "pua_icon": "E406"
+          "pua_icon": "E406",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "150%",
+                "max": 150.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "50%",
+                "max": 50.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "75%",
+                "max": 75.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "两把剑给对手造成了双倍麻烦。",
@@ -46,7 +197,35 @@
           "title_zh": "流血",
           "title_en": "Bleed",
           "desc_zh": "前两击每一击有90%概率施加流血，造成攻击力40%的伤害，持续4秒。",
-          "pua_icon": "E401"
+          "pua_icon": "E401",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "90%",
+                "max": 90.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "40%",
+                "max": 40.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "4秒",
+                "max": 4.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "你必须克服一套强大又野蛮的剑刃连击，才能同擎天柱进行较量。",
@@ -63,7 +242,44 @@
           "title_zh": "流血",
           "title_en": "Bleed",
           "desc_zh": "此技能每一击有60%概率施加流血，造成攻击力40%的伤害，持续4秒。",
-          "pua_icon": "E401"
+          "pua_icon": "E401",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "60%",
+                "max": 60.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 26.0,
+                "curve": {
+                  "1": 26.0,
+                  "2": 31.0,
+                  "3": 36.0,
+                  "4": 43.0,
+                  "5": 51.0,
+                  "6": 60.0
+                },
+                "curve_col": "Melee Buff"
+              },
+              {
+                "raw": "40%",
+                "max": 40.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "4秒",
+                "max": 4.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "合则生，分则死。",
@@ -116,7 +332,44 @@
       "pua_icon": "E517",
       "category": "passive",
       "ui_trigger": "护甲增益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "100%",
+            "max": 100.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "16.5%",
+            "max": 16.5,
+            "unit": "%",
+            "kind": "rank",
+            "min": 9.7,
+            "curve": {
+              "1": 9.7,
+              "2": 10.7,
+              "3": 11.9,
+              "4": 13.3,
+              "5": 15.0,
+              "6": 16.5
+            },
+            "curve_col": "Armor Buff"
+          },
+          {
+            "raw": "7秒",
+            "max": 7.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "近战增益",
@@ -125,7 +378,44 @@
       "pua_icon": "E412",
       "category": "passive",
       "ui_trigger": "近战增益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "10%",
+            "max": 10.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "60%",
+            "max": 60.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 26.0,
+            "curve": {
+              "1": 26.0,
+              "2": 31.0,
+              "3": 36.0,
+              "4": 43.0,
+              "5": 51.0,
+              "6": 60.0
+            },
+            "curve_col": "Melee Buff"
+          },
+          {
+            "raw": "4秒",
+            "max": 4.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "意志力",
@@ -134,7 +424,37 @@
       "pua_icon": "E942",
       "category": "passive",
       "ui_trigger": "意志力",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "35%",
+            "max": 35.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 20.0,
+            "curve": {
+              "1": 20.0,
+              "2": 23.0,
+              "3": 25.5,
+              "4": 28.5,
+              "5": 31.5,
+              "6": 35.0
+            },
+            "curve_col": "Willpower"
+          },
+          {
+            "raw": "10%",
+            "max": 10.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

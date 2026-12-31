@@ -9,7 +9,109 @@
     "title_en": "Concussive Block",
     "desc_zh": "根据当前生命值，最多减少40%的格挡物理攻击的伤害。\n适时的格挡会招架对手的基本近战攻击，将其弹开并造成攻击力40%的伤害，并获得1层特殊伤害或暴击伤害增益。",
     "pua_icon": "",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "40%",
+          "max": 40.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 14.2,
+          "curve": {
+            "5": 14.2,
+            "10": 16.6,
+            "15": 18.6,
+            "20": 20.4,
+            "25": 22.0,
+            "30": 23.5,
+            "35": 25.0,
+            "40": 26.4,
+            "45": 27.7,
+            "50": 29.0,
+            "55": 30.2,
+            "60": 31.4,
+            "65": 32.6,
+            "70": 33.7,
+            "75": 34.8,
+            "80": 35.9,
+            "85": 36.9,
+            "90": 38.0,
+            "95": 39.0,
+            "100": 40.0
+          },
+          "curve_col": "Blocking"
+        },
+        {
+          "raw": "50%",
+          "max": 50.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "20%",
+          "max": 20.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "20%",
+          "max": 20.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "32%",
+          "max": 32.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "40%",
+          "max": 40.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 14.2,
+          "curve": {
+            "5": 14.2,
+            "10": 16.6,
+            "15": 18.6,
+            "20": 20.4,
+            "25": 22.0,
+            "30": 23.5,
+            "35": 25.0,
+            "40": 26.4,
+            "45": 27.7,
+            "50": 29.0,
+            "55": 30.2,
+            "60": 31.4,
+            "65": 32.6,
+            "70": 33.7,
+            "75": 34.8,
+            "80": 35.9,
+            "85": 36.9,
+            "90": 38.0,
+            "95": 39.0,
+            "100": 40.0
+          },
+          "curve_col": "Blocking"
+        },
+        {
+          "raw": "1层",
+          "max": 1.0,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +125,51 @@
           "title_zh": "酸液",
           "title_en": "Acid",
           "desc_zh": "50%概率施加1层酸液减益，造成攻击力80%的伤害，持续10秒",
-          "pua_icon": "E524"
+          "pua_icon": "E524",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "50%",
+                "max": 50.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "80%",
+                "max": 80.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "10秒",
+                "max": 10.0,
+                "unit": "秒",
+                "kind": "rank",
+                "min": 9.0,
+                "curve": {
+                  "1": 9.0,
+                  "2": 8.5,
+                  "3": 9.0,
+                  "4": 9.5,
+                  "5": 10.0,
+                  "6": 12.0
+                },
+                "curve_col": "Acid"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "一份狂怒和两份不可预测性造就了一次强袭猛攻。",
@@ -40,7 +186,44 @@
           "title_zh": "燃烧",
           "title_en": "Burn",
           "desc_zh": "最后一击命中，60%概率造成燃烧，施加攻击力100%的伤害，持续8秒。",
-          "pua_icon": "0xe41d"
+          "pua_icon": "0xe41d",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "60%",
+                "max": 60.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 45.0,
+                "curve": {
+                  "1": 45.0,
+                  "2": 45.0,
+                  "3": 53.0,
+                  "4": 55.0,
+                  "5": 60.0,
+                  "6": 75.0
+                },
+                "curve_col": "Acid"
+              },
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "8秒",
+                "max": 8.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "搅拌者将它提升了一个等级然后……梆！",
@@ -57,13 +240,87 @@
           "title_zh": "燃烧",
           "title_en": "Burn",
           "desc_zh": "70%概率造成燃烧，施加攻击力120%的伤害，持续8秒。",
-          "pua_icon": "0xe41d"
+          "pua_icon": "0xe41d",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "70%",
+                "max": 70.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "120%",
+                "max": 120.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "8秒",
+                "max": 8.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "酸液",
           "title_en": "Acid",
           "desc_zh": "施加1层酸液减益，造成攻击力134%的伤害，持续20秒",
-          "pua_icon": "E524"
+          "pua_icon": "E524",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "134%",
+                "max": 134.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 80.0,
+                "curve": {
+                  "1": 80.0,
+                  "2": 94.0,
+                  "3": 106.0,
+                  "4": 120.0,
+                  "5": 134.0,
+                  "6": 147.0
+                },
+                "curve_col": "Special 3 Acid"
+              },
+              {
+                "raw": "20秒",
+                "max": 20.0,
+                "unit": "秒",
+                "kind": "rank",
+                "min": 12.0,
+                "curve": {
+                  "1": 12.0,
+                  "2": 14.0,
+                  "3": 16.0,
+                  "4": 18.0,
+                  "5": 20.0,
+                  "6": 22.0
+                },
+                "curve_col": "Special 3 Acid"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "搅拌者从底盘追逐中缓了缓，来认真对待他的对手。",
@@ -116,7 +373,56 @@
       "pua_icon": "E524",
       "category": "passive",
       "ui_trigger": "酸液",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1击",
+            "max": 1.0,
+            "unit": "击",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "2击",
+            "max": 2.0,
+            "unit": "击",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "30%",
+            "max": 30.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "45%",
+            "max": 45.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "9秒",
+            "max": 9.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "特殊伤害",
@@ -125,7 +431,58 @@
       "pua_icon": "E41C",
       "category": "passive",
       "ui_trigger": "特殊伤害",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "5秒",
+            "max": 5.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "27%",
+            "max": 27.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 17.4,
+            "curve": {
+              "1": 17.4,
+              "2": 19.2,
+              "3": 21.6,
+              "4": 24.0,
+              "5": 27.0,
+              "6": 33.0
+            },
+            "curve_col": "Special Damage"
+          },
+          {
+            "raw": "6层",
+            "max": 6.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "5秒",
+            "max": 5.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "6层",
+            "max": 6.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击伤害",
@@ -134,7 +491,58 @@
       "pua_icon": "0xe906",
       "category": "passive",
       "ui_trigger": "暴击伤害",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "6层",
+            "max": 6.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "5秒",
+            "max": 5.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "18.9%",
+            "max": 18.9,
+            "unit": "%",
+            "kind": "rank",
+            "min": 13.8,
+            "curve": {
+              "1": 13.8,
+              "2": 14.7,
+              "3": 15.6,
+              "4": 16.9,
+              "5": 18.9,
+              "6": 21.0
+            },
+            "curve_col": "Critical Damage"
+          },
+          {
+            "raw": "6层",
+            "max": 6.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "特殊技消耗",
@@ -152,7 +560,21 @@
       "pua_icon": "0xe40d",
       "category": "passive",
       "ui_trigger": "暴击几率",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "50%",
+            "max": 50.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

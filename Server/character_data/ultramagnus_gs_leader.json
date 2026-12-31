@@ -9,7 +9,28 @@
     "title_en": "All for One",
     "desc_zh": "如果存活的队友比死亡的多，或通天晓孤身一人时，他将获得+20%物理抗性。如果死亡的队友比存活的多或一样时，通天晓获得96.3%攻击评分。如果所有的队友都死了，通天晓将获得全部两种效果。//该招牌只对玩家的通天晓有效",
     "pua_icon": "",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": true,
+      "fandom_synced": false,
+      "tokens": [
+        {
+          "raw": "+20%",
+          "max": 20,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "96.3%",
+          "max": 96.3,
+          "unit": "%",
+          "kind": "sig",
+          "min": 20.6
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,13 +44,48 @@
           "title_zh": "破甲",
           "title_en": "Armor Break",
           "desc_zh": "移除对方身上所有护甲增益，并按护甲层数施加25%的破甲（对方身上如果没有护甲增益，也会施加一层破甲），持续10秒。\n//用例：对方身上有10层护甲增益，则变成10层破甲减益，总计162%的破甲",
-          "pua_icon": "0xe516"
+          "pua_icon": "0xe516",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "25%",
+                "max": 25,
+                "unit": "%",
+                "kind": "rank",
+                "min": 14.5
+              },
+              {
+                "raw": "10秒",
+                "max": 10,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "护甲穿透",
           "title_en": "Armor Piercing",
           "desc_zh": "50%的护甲穿透",
-          "pua_icon": "0xe409"
+          "pua_icon": "0xe409",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "50%",
+                "max": 50,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "当锤子落下时，判决已经生效。",
@@ -46,31 +102,122 @@
           "title_zh": "护甲穿透",
           "title_en": "Armor Piercing",
           "desc_zh": "75%的护甲穿透",
-          "pua_icon": "0xe409"
+          "pua_icon": "0xe409",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "75%",
+                "max": 75,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "燃烧",
           "title_en": "Burn",
           "desc_zh": "最后一击有65%几率造成燃烧，施加攻击力80%的伤害，持续12秒。",
-          "pua_icon": "0xe41d"
+          "pua_icon": "0xe41d",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "65%",
+                "max": 65,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "80%",
+                "max": 80,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "12秒",
+                "max": 12,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "破甲",
           "title_en": "Armor Break",
           "desc_zh": "第一击移除对方身上所有护甲增益，并按护甲增益层数施加25%的破甲（对方身上如果没有护甲增益，也会施加一层破甲），持续10秒。\n//用例：对方身上有10层护甲增益，则变成10层破甲减益，总计162%的破甲",
-          "pua_icon": "0xe516"
+          "pua_icon": "0xe516",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "25%",
+                "max": 25,
+                "unit": "%",
+                "kind": "rank",
+                "min": 14.5
+              },
+              {
+                "raw": "10秒",
+                "max": 10,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "近战增益",
           "title_en": "Melee Bonus",
           "desc_zh": "通天晓身上每层物理抗性为技能增加5%的近战伤害  //即第一击",
-          "pua_icon": ""
+          "pua_icon": "",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": false,
+            "tokens": [
+              {
+                "raw": "5%",
+                "max": 5,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "远程增益",
           "title_en": "Ranged Bonus",
           "desc_zh": "通天晓身上每层能量抗性为技能增加5%的远程伤害   //即第二击",
-          "pua_icon": ""
+          "pua_icon": "",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": false,
+            "tokens": [
+              {
+                "raw": "5%",
+                "max": 5,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "遵守规则或者承受后果。",
@@ -87,13 +234,83 @@
           "title_zh": "燃烧",
           "title_en": "Burn",
           "desc_zh": "第2，3，4击每一击有65%几率造成燃烧，施加攻击力80%的伤害，持续12秒。",
-          "pua_icon": "0xe41d"
+          "pua_icon": "0xe41d",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "2",
+                "max": 2,
+                "unit": "",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "3",
+                "max": 3,
+                "unit": "",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "4击",
+                "max": 4,
+                "unit": "击",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "65%",
+                "max": 65,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "80%",
+                "max": 80,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "12秒",
+                "max": 12,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "破甲",
           "title_en": "Armor Break",
           "desc_zh": "第一击移除对方身上所有护甲增益，并按护甲增益层数施加25%的破甲（对方身上如果没有护甲增益，也会施加一层破甲），持续10秒。\n//用例：对方身上有10层护甲增益，则变成10层破甲减益，总计162%的破甲",
-          "pua_icon": "0xe516"
+          "pua_icon": "0xe516",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "25%",
+                "max": 25,
+                "unit": "%",
+                "kind": "rank",
+                "min": 14.5
+              },
+              {
+                "raw": "10秒",
+                "max": 10,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "毫不犹豫的献身是一个职业士兵的最大荣耀。",
@@ -146,7 +363,35 @@
       "pua_icon": "E41D",
       "category": "passive",
       "ui_trigger": "燃烧",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "65%",
+            "max": 65,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "80%",
+            "max": 80,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "12秒",
+            "max": 12,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "抗性切换",
@@ -155,7 +400,60 @@
       "pua_icon": "E507",
       "category": "passive",
       "ui_trigger": "抗性切换",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "4%",
+            "max": 4,
+            "unit": "%",
+            "kind": "rank",
+            "min": 2.1,
+            "curve": {
+              "1": 2.1,
+              "2": 2.3,
+              "3": 2.6,
+              "4": 3,
+              "5": 3.5,
+              "6": 4
+            },
+            "curve_col": "Physical Resistance"
+          },
+          {
+            "raw": "10层",
+            "max": 10,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3",
+            "max": 3,
+            "unit": "",
+            "kind": "rank",
+            "min": 1.1,
+            "curve": {
+              "1": 1.1,
+              "2": 1.3,
+              "3": 1.6,
+              "4": 2,
+              "5": 2.5,
+              "6": 3
+            },
+            "curve_col": "Energy Resistance"
+          },
+          {
+            "raw": "10层",
+            "max": 10,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "驱散",
@@ -164,7 +462,21 @@
       "pua_icon": "0xe950",
       "category": "passive",
       "ui_trigger": "驱散",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

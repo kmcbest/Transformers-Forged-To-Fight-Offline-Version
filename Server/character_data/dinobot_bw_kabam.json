@@ -9,7 +9,28 @@
     "title_en": "Survival of the Fittest",
     "desc_zh": "如果对手在破甲状态下格挡恐龙勇士的任何攻击，格挡伤害提高20%，并且恐龙勇士的攻击有50%的概率不可防御。//不可防御图标不在战斗中出现",
     "pua_icon": "E41F",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": true,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "20%",
+          "max": 20,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "50%",
+          "max": 50,
+          "unit": "%",
+          "kind": "sig",
+          "min": 15
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +44,67 @@
           "title_zh": "破甲",
           "title_en": "Armor Break",
           "desc_zh": "每1击有90%的概率施加1层30%的破甲减益，持续8秒。//如果对方身上有护甲，同时抵消1层护甲。",
-          "pua_icon": "0xe516"
+          "pua_icon": "0xe516",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1击",
+                "max": 1,
+                "unit": "击",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "90%",
+                "max": 90,
+                "unit": "%",
+                "kind": "rank",
+                "min": 60,
+                "curve": {
+                  "1": 60,
+                  "2": 65,
+                  "3": 70,
+                  "4": 75,
+                  "5": 80,
+                  "6": 90
+                },
+                "curve_col": "Special 1 Armor Break"
+              },
+              {
+                "raw": "1层",
+                "max": 1,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "30%",
+                "max": 30,
+                "unit": "%",
+                "kind": "rank",
+                "min": 15,
+                "curve": {
+                  "1": 15,
+                  "2": 17,
+                  "3": 20,
+                  "4": 22,
+                  "5": 25,
+                  "6": 30
+                },
+                "curve_col": "Special 1 Armor Break"
+              },
+              {
+                "raw": "8秒",
+                "max": 8,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "恐龙勇士和他的对手抛向空中。",
@@ -40,7 +121,37 @@
           "title_zh": "暴击几率",
           "title_en": "Crit Rate",
           "desc_zh": "发动时，得到32%的暴击几率增益，持续9秒。",
-          "pua_icon": "0xe40d"
+          "pua_icon": "0xe40d",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "32%",
+                "max": 32,
+                "unit": "%",
+                "kind": "rank",
+                "min": 20,
+                "curve": {
+                  "1": 15,
+                  "2": 17,
+                  "3": 20,
+                  "4": 22,
+                  "5": 25,
+                  "6": 30
+                },
+                "curve_col": "Special 1 Armor Break"
+              },
+              {
+                "raw": "9秒",
+                "max": 9,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "恐龙勇士对他的对手毫不心慈手软。",
@@ -57,13 +168,106 @@
           "title_zh": "修复",
           "title_en": "Repair",
           "desc_zh": "每次咬击（第2、3、4、5击）有50%的概率得到1层修复，4秒内修复最大生命值的3%  //绿图标",
-          "pua_icon": "E503"
+          "pua_icon": "E503",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "2",
+                "max": 2,
+                "unit": "",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "3",
+                "max": 3,
+                "unit": "",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "4",
+                "max": 4,
+                "unit": "",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "5击",
+                "max": 5,
+                "unit": "击",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "50%",
+                "max": 50,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "1层",
+                "max": 1,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "4秒",
+                "max": 4,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "3%",
+                "max": 3,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "暴击几率",
           "title_en": "Crit Rate",
           "desc_zh": "发动时，得到30%的暴击几率增益，持续16秒。",
-          "pua_icon": "0xe40d"
+          "pua_icon": "0xe40d",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "30%",
+                "max": 30,
+                "unit": "%",
+                "kind": "rank",
+                "min": 20,
+                "curve": {
+                  "1": 15,
+                  "2": 17,
+                  "3": 20,
+                  "4": 22,
+                  "5": 25,
+                  "6": 30
+                },
+                "curve_col": "Special 1 Armor Break"
+              },
+              {
+                "raw": "16秒",
+                "max": 16,
+                "unit": "秒",
+                "kind": "rank",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "恐龙勇士以兽性的愤怒了结他的对手。",
@@ -116,7 +320,37 @@
       "pua_icon": "E409",
       "category": "passive",
       "ui_trigger": "护甲穿透",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "70%",
+            "max": 70,
+            "unit": "%",
+            "kind": "rank",
+            "min": 45,
+            "curve": {
+              "1": 45,
+              "2": 50,
+              "3": 55,
+              "4": 60,
+              "5": 65,
+              "6": 70
+            },
+            "curve_col": "Armor Pierce"
+          },
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "格挡反伤",
@@ -125,7 +359,42 @@
       "pua_icon": "E50F",
       "category": "passive",
       "ui_trigger": "格挡反伤",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "60%",
+            "max": 60,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "10%",
+            "max": 10,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "20%",
+            "max": 20,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "格挡破甲",
@@ -134,7 +403,51 @@
       "pua_icon": "0xe516",
       "category": "passive",
       "ui_trigger": "格挡破甲",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "40%",
+            "max": 40,
+            "unit": "%",
+            "kind": "rank",
+            "min": 25,
+            "curve": {
+              "1": 25,
+              "2": 27,
+              "3": 30,
+              "4": 32,
+              "5": 35,
+              "6": 40
+            },
+            "curve_col": "Armor Break"
+          },
+          {
+            "raw": "9秒",
+            "max": 9,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "格挡精通",
@@ -143,7 +456,21 @@
       "pua_icon": "E501",
       "category": "passive",
       "ui_trigger": "格挡精通",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "50%",
+            "max": 50,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "重击流血",
@@ -152,7 +479,44 @@
       "pua_icon": "0xe401",
       "category": "passive",
       "ui_trigger": "重击流血",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "80%",
+            "max": 80,
+            "unit": "%",
+            "kind": "rank",
+            "min": 60,
+            "curve": {
+              "1": 60,
+              "2": 65,
+              "3": 70,
+              "4": 75,
+              "5": 80,
+              "6": 90
+            },
+            "curve_col": "Special 1 Armor Break"
+          },
+          {
+            "raw": "5秒",
+            "max": 5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

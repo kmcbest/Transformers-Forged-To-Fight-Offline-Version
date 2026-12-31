@@ -9,7 +9,66 @@
     "title_en": "Sonic Shield",
     "desc_zh": "每充满一格能量：声波得到音波护盾，持续9秒，提升对能量攻击35%的抗性，并有90%的概率反射远程攻击（包括远程重击），造成140%的原始伤害。",
     "pua_icon": "E911",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": true,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "9秒",
+          "max": 9,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "35%",
+          "max": 35,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "90%",
+          "max": 90,
+          "unit": "%",
+          "kind": "sig",
+          "min": 20.5,
+          "curve": {
+            "5": 20.5,
+            "10": 25.1,
+            "15": 29.4,
+            "20": 33.5,
+            "25": 37.5,
+            "30": 41.3,
+            "35": 45.1,
+            "40": 48.8,
+            "45": 52.4,
+            "50": 56,
+            "55": 59.6,
+            "60": 63.1,
+            "65": 66.6,
+            "70": 70,
+            "75": 73.4,
+            "80": 76.8,
+            "85": 80.1,
+            "90": 83.4,
+            "95": 86.7,
+            "99": 89.4,
+            "100": 90
+          },
+          "curve_col": "Chance"
+        },
+        {
+          "raw": "140%",
+          "max": 140,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,13 +82,62 @@
           "title_zh": "眩晕",
           "title_en": "Stun",
           "desc_zh": "最后一击命中，60%概率施加眩晕1.5秒。",
-          "pua_icon": "0xe605"
+          "pua_icon": "0xe605",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "60%",
+                "max": 60,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "1.5秒",
+                "max": 1.5,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "能量流失",
           "title_en": "Power Leak",
           "desc_zh": "最后一击命中，85%的概率造成能量流失，在4秒内扣除对方1格能量的90%",
-          "pua_icon": "0xe607"
+          "pua_icon": "0xe607",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "85%",
+                "max": 85,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "4秒",
+                "max": 4,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "30%",
+                "max": 30,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "听听这个你的耳朵会燃起来。",
@@ -46,13 +154,71 @@
           "title_zh": "震击",
           "title_en": "Shock",
           "desc_zh": "最后一击命中，100%的概率施加震击，造成攻击70%的伤害，持续6秒。",
-          "pua_icon": "0xe914"
+          "pua_icon": "0xe914",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": 60,
+                "curve": {
+                  "1": 60,
+                  "2": 65,
+                  "3": 73,
+                  "4": 81,
+                  "5": 90,
+                  "6": 100
+                },
+                "curve_col": "Power Leak"
+              },
+              {
+                "raw": "70%",
+                "max": 70,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "6秒",
+                "max": 6,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "能量涌动",
           "title_en": "Power Flow",
           "desc_zh": "最后一击命中后获得能量涌动增益，每秒产生最大能量的6.7%，直到充满3格能量或者释放特殊技",
-          "pua_icon": "E608"
+          "pua_icon": "E608",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "6.7%",
+                "max": 6.7,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "3格",
+                "max": 3,
+                "unit": "格",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "机器狗。备战。发射！",
@@ -69,19 +235,89 @@
           "title_zh": "震击",
           "title_en": "Shock",
           "desc_zh": "重击命中100%的概率施加震击，造成攻击50%的伤害，持续6秒。",
-          "pua_icon": "0xe914"
+          "pua_icon": "0xe914",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "80%",
+                "max": 80,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "5秒",
+                "max": 5,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "眩晕",
           "title_en": "Stun",
           "desc_zh": "技能完成时，60%概率施加眩晕1.5秒。",
-          "pua_icon": "0xe605"
+          "pua_icon": "0xe605",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "60%",
+                "max": 60,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "1.5秒",
+                "max": 1.5,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "能量锁定",
           "title_en": "Power Lock",
           "desc_zh": "技能完成时70%概率触发能量锁定，阻止对方获得能量，持续8秒",
-          "pua_icon": "0xe523"
+          "pua_icon": "0xe523",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "70%",
+                "max": 70,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "8秒",
+                "max": 8,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "用终极合体将它提升至11，激光鸟和机器狗的功能将会发挥出来。",
@@ -125,7 +361,44 @@
       "pua_icon": "0xe914",
       "category": "passive",
       "ui_trigger": "震击",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "rank",
+            "min": 60,
+            "curve": {
+              "1": 60,
+              "2": 65,
+              "3": 73,
+              "4": 81,
+              "5": 90,
+              "6": 100
+            },
+            "curve_col": "Power Leak"
+          },
+          {
+            "raw": "50%",
+            "max": 50,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "6秒",
+            "max": 6,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "能量涌动",
@@ -134,7 +407,28 @@
       "pua_icon": "E608",
       "category": "passive",
       "ui_trigger": "能量涌动",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "5.7%",
+            "max": 5.7,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "2格",
+            "max": 2,
+            "unit": "格",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

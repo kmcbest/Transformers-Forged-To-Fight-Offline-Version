@@ -9,7 +9,66 @@
     "title_en": "Grim Mockery",
     "desc_zh": "如果敌人处于恐惧状态下，使用近战攻击被挽歌闪避，挽歌得到1层60%的攻击力增益，持续5秒。//不可叠加，可刷新\n触发攻击力增益后，对方驱散恐惧的概率降低10%，直到下一次成功驱散恐惧后恢复。",
     "pua_icon": "E406",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "1层",
+          "max": 1.0,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "60%",
+          "max": 60.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 10.0,
+          "curve": {
+            "1": 10.0,
+            "5": 13.0,
+            "10": 16.1,
+            "15": 19.1,
+            "20": 21.9,
+            "25": 24.6,
+            "30": 27.2,
+            "35": 29.8,
+            "40": 32.3,
+            "45": 24.8,
+            "50": 37.2,
+            "55": 39.6,
+            "60": 42.0,
+            "65": 44.3,
+            "70": 46.6,
+            "75": 48.9,
+            "80": 51.2,
+            "85": 53.4,
+            "90": 55.6,
+            "95": 57.8,
+            "100": 60.0
+          },
+          "curve_col": "Attack"
+        },
+        {
+          "raw": "5秒",
+          "max": 5.0,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "10%",
+          "max": 10.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +82,30 @@
           "title_zh": "特殊伤害",
           "title_en": "Special Damage",
           "desc_zh": "对方处于恐怖状态下时，此技能增加35%的伤害  //如果对方有恐惧，则技能有效期内挽歌侧出现橙色图标",
-          "pua_icon": "E41C"
+          "pua_icon": "E41C",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "35%",
+                "max": 35.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 10.0,
+                "curve": {
+                  "1": 10.0,
+                  "2": 15.0,
+                  "3": 20.0,
+                  "4": 25.0,
+                  "5": 30.0,
+                  "6": 35.0
+                },
+                "curve_col": "SP1 Damage"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "逃吧，躲不过你的末日！",
@@ -40,7 +122,60 @@
           "title_zh": "燃烧",
           "title_en": "Burn",
           "desc_zh": "最后一击命中时施加燃烧，造成攻击力35%的伤害，持续4秒，如果敌人处于恐惧状态下，则造成攻击力70%的伤害，持续8秒",
-          "pua_icon": "0xe41d"
+          "pua_icon": "0xe41d",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "35%",
+                "max": 35.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 10.0,
+                "curve": {
+                  "1": 10.0,
+                  "2": 15.0,
+                  "3": 20.0,
+                  "4": 25.0,
+                  "5": 30.0,
+                  "6": 35.0
+                },
+                "curve_col": "SP1 Damage"
+              },
+              {
+                "raw": "4秒",
+                "max": 4.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "70%",
+                "max": 70.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 20.0,
+                "curve": {
+                  "1": 20.0,
+                  "2": 30.0,
+                  "3": 40.0,
+                  "4": 50.0,
+                  "5": 60.0,
+                  "6": 70.0
+                },
+                "curve_col": "Fear Burn"
+              },
+              {
+                "raw": "8秒",
+                "max": 8.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "你的每一次失误，都在把死亡拉得更近。",
@@ -57,7 +192,35 @@
           "title_zh": "恐惧",
           "title_en": "Fear",
           "desc_zh": "技能完成后施加30秒的恐惧，此期间内恐惧无法被驱散，流血伤害强度翻倍。//灰色图标，30秒倒计时，如果敌人已经有恐惧，则红图标替换为白图标，30秒后恢复红图标，重新按概率计算是否驱散",
-          "pua_icon": "E907"
+          "pua_icon": "E907",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "30秒",
+                "max": 30.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "30秒",
+                "max": 30.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "30秒",
+                "max": 30.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "无路可逃，死亡终将降临每个人。",
@@ -101,7 +264,37 @@
       "pua_icon": "E907",
       "category": "passive",
       "ui_trigger": "恐惧",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "20%",
+            "max": 20.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "40%",
+            "max": 40.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 20.0,
+            "curve": {
+              "1": 20.0,
+              "2": 24.0,
+              "3": 28.0,
+              "4": 32.0,
+              "5": 36.0,
+              "6": 40.0
+            },
+            "curve_col": "Crit Rate"
+          }
+        ]
+      }
     },
     {
       "title_zh": "恐惧阴影",
@@ -110,7 +303,42 @@
       "pua_icon": "E907",
       "category": "passive",
       "ui_trigger": "恐惧阴影",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "3次",
+            "max": 3.0,
+            "unit": "次",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1",
+            "max": 1.0,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3次",
+            "max": 3.0,
+            "unit": "次",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3次",
+            "max": 3.0,
+            "unit": "次",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "恐惧流血",
@@ -119,7 +347,72 @@
       "pua_icon": "E401",
       "category": "passive",
       "ui_trigger": "恐惧流血",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "10秒",
+            "max": 10.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "145%",
+            "max": 145.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 120.0,
+            "curve": {
+              "1": 120.0,
+              "2": 125.0,
+              "3": 130.0,
+              "4": 135.0,
+              "5": 140.0,
+              "6": 145.0
+            },
+            "curve_col": "Bleed"
+          },
+          {
+            "raw": "2秒",
+            "max": 2.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "10秒",
+            "max": 10.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "10秒",
+            "max": 10.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "10秒",
+            "max": 10.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击几率",
@@ -128,7 +421,30 @@
       "pua_icon": "0xe40d",
       "category": "passive",
       "ui_trigger": "暴击几率",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "40%",
+            "max": 40.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 20.0,
+            "curve": {
+              "1": 20.0,
+              "2": 24.0,
+              "3": 28.0,
+              "4": 32.0,
+              "5": 36.0,
+              "6": 40.0
+            },
+            "curve_col": "Crit Rate"
+          }
+        ]
+      }
     },
     {
       "title_zh": "攻击减益",
@@ -137,7 +453,44 @@
       "pua_icon": "0xe916",
       "category": "passive",
       "ui_trigger": "攻击减益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "40%",
+            "max": 40.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 20.0,
+            "curve": {
+              "1": 20.0,
+              "2": 24.0,
+              "3": 28.0,
+              "4": 32.0,
+              "5": 36.0,
+              "6": 40.0
+            },
+            "curve_col": "Crit Rate"
+          },
+          {
+            "raw": "5秒",
+            "max": 5.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击伤害",
@@ -146,7 +499,30 @@
       "pua_icon": "0xe906",
       "category": "passive",
       "ui_trigger": "暴击伤害",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "30%",
+            "max": 30.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 10.0,
+            "curve": {
+              "1": 10.0,
+              "2": 15.0,
+              "3": 20.0,
+              "4": 25.0,
+              "5": 30.0,
+              "6": 35.0
+            },
+            "curve_col": "SP1 Damage"
+          }
+        ]
+      }
     },
     {
       "title_zh": "能量功率",
@@ -155,7 +531,21 @@
       "pua_icon": "E606",
       "category": "passive",
       "ui_trigger": "能量功率",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "10%",
+            "max": 10.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

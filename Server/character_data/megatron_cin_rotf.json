@@ -9,7 +9,65 @@
     "title_en": "All Hail Megaton!",
     "desc_zh": "威震天总会回来的。当生命值降至10%以下时，威震天将在3秒内恢复最大生命值的30%。",
     "pua_icon": "E90C",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "10%",
+          "max": 10.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "3秒",
+          "max": 3.0,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "30%",
+          "max": 30.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 15.8,
+          "curve": {
+            "5": 15.8,
+            "10": 16.5,
+            "15": 17.3,
+            "20": 18.0,
+            "25": 18.8,
+            "30": 19.6,
+            "35": 20.3,
+            "40": 21.1,
+            "45": 21.8,
+            "50": 22.6,
+            "55": 23.4,
+            "60": 24.1,
+            "65": 24.9,
+            "70": 25.6,
+            "75": 26.4,
+            "80": 27.2,
+            "85": 27.9,
+            "90": 28.7,
+            "95": 29.4,
+            "100": 30.2
+          },
+          "curve_col": "Repair"
+        },
+        {
+          "raw": "10%",
+          "max": 10.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +81,21 @@
           "title_zh": "伤害电荷",
           "title_en": "Impair Charge",
           "desc_zh": "施加10层伤害电荷。",
-          "pua_icon": "E81F"
+          "pua_icon": "E81F",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "10层",
+                "max": 10.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "对手被降级成无足轻重的走卒。",
@@ -40,7 +112,37 @@
           "title_zh": "远程增益",
           "title_en": "Ranged Buff",
           "desc_zh": "技能结束后，增加远程攻击速度和40%的远程伤害，持续6秒",
-          "pua_icon": "E41B"
+          "pua_icon": "E41B",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "40%",
+                "max": 40.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 26.5,
+                "curve": {
+                  "1": 26.5,
+                  "2": 29.5,
+                  "3": 32.8,
+                  "4": 36.4,
+                  "5": 40.0,
+                  "6": 45.0
+                },
+                "curve_col": "Ranged Buff"
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "通过征服达到统一。",
@@ -57,7 +159,56 @@
           "title_zh": "伤害电荷",
           "title_en": "Impair Charge",
           "desc_zh": "第一击施加20层伤害电荷。每1层伤害电荷增加5%的暴击几率。\n由于仅SP3施加的伤害电荷已将暴击几率拉满至100%，故最后一击必然暴击，每1层电荷增加2%的暴击伤害",
-          "pua_icon": "E81F"
+          "pua_icon": "E81F",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "20层",
+                "max": 20.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "5%",
+                "max": 5.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "2%",
+                "max": 2.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "屈服于他的力量可活。跟他作对等于找死。",
@@ -92,7 +243,21 @@
       "pua_icon": "",
       "category": "passive",
       "ui_trigger": "天然护甲",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "+10%",
+            "max": 10.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "不可阻挡",
@@ -101,7 +266,60 @@
       "pua_icon": "0xe915",
       "category": "passive",
       "ui_trigger": "不可阻挡",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "80%",
+            "max": 80.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "60%",
+            "max": 60.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "40%",
+            "max": 40.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 26.5,
+            "curve": {
+              "1": 26.5,
+              "2": 29.5,
+              "3": 32.8,
+              "4": 36.4,
+              "5": 40.0,
+              "6": 45.0
+            },
+            "curve_col": "Ranged Buff"
+          },
+          {
+            "raw": "4秒",
+            "max": 4.0,
+            "unit": "秒",
+            "kind": "rank",
+            "min": 2.7,
+            "curve": {
+              "1": 2.7,
+              "2": 2.9,
+              "3": 3.3,
+              "4": 3.7,
+              "5": 4.0,
+              "6": 4.5
+            },
+            "curve_col": "Unstoppable"
+          }
+        ]
+      }
     },
     {
       "title_zh": "攻击增益",
@@ -110,7 +328,37 @@
       "pua_icon": "0xe406",
       "category": "passive",
       "ui_trigger": "攻击增益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "40%",
+            "max": 40.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 26.5,
+            "curve": {
+              "1": 26.5,
+              "2": 29.5,
+              "3": 32.8,
+              "4": 36.4,
+              "5": 40.0,
+              "6": 45.0
+            },
+            "curve_col": "Ranged Buff"
+          },
+          {
+            "raw": "10秒",
+            "max": 10.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "伤害电荷",
@@ -128,7 +376,42 @@
       "pua_icon": "E404",
       "category": "passive",
       "ui_trigger": "电荷消耗",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "5%",
+            "max": 5.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "2%",
+            "max": 2.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

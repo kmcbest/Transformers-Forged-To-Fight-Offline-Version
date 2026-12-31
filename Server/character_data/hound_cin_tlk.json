@@ -9,7 +9,70 @@
     "title_en": "Warrior Ballerina",
     "desc_zh": "当探长极限闪避远程攻击会进行翻滚，并得到1层远程增益，提升200%的远程伤害和40%的远程射速，持续5秒。",
     "pua_icon": "E41B",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "1层",
+          "max": 1.0,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "200%",
+          "max": 200.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 50.0,
+          "curve": {
+            "1": 50.0,
+            "5": 55.9,
+            "6": 57.4,
+            "7": 58.9,
+            "8": 60.4,
+            "9": 62.0,
+            "10": 63.5,
+            "15": 71.1,
+            "20": 78.6,
+            "25": 86.2,
+            "30": 93.8,
+            "35": 101.4,
+            "40": 109.0,
+            "45": 116.6,
+            "50": 124.2,
+            "55": 131.7,
+            "60": 139.3,
+            "65": 146.9,
+            "70": 154.5,
+            "75": 162.1,
+            "80": 169.7,
+            "85": 177.2,
+            "90": 184.8,
+            "95": 192.4,
+            "100": 200.0
+          },
+          "curve_col": "Ranged"
+        },
+        {
+          "raw": "40%",
+          "max": 40.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "5秒",
+          "max": 5.0,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,13 +86,89 @@
           "title_zh": "暴击几率减益",
           "title_en": "Crit Debuff",
           "desc_zh": "如果在精准弹药状态下，最后一击命中向对手施加100%的暴击率减益，持续20秒",
-          "pua_icon": "E40D"
+          "pua_icon": "E40D",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 60.0,
+                "curve": {
+                  "1": 60.0,
+                  "2": 65.0,
+                  "3": 70.0,
+                  "4": 75.0,
+                  "5": 80.0,
+                  "6": 100.0
+                },
+                "curve_col": "Special 1 Burn"
+              },
+              {
+                "raw": "20秒",
+                "max": 20.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "20秒",
+                "max": 20.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "燃烧",
           "title_en": "Burn",
           "desc_zh": "如果在地狱弹药状态下，最后一击命中向对手施加燃烧，造成攻击力80%的伤害，持续8秒",
-          "pua_icon": "0xe41d"
+          "pua_icon": "0xe41d",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "80%",
+                "max": 80.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 60.0,
+                "curve": {
+                  "1": 60.0,
+                  "2": 65.0,
+                  "3": 70.0,
+                  "4": 75.0,
+                  "5": 80.0,
+                  "6": 100.0
+                },
+                "curve_col": "Special 1 Burn"
+              },
+              {
+                "raw": "8秒",
+                "max": 8.0,
+                "unit": "秒",
+                "kind": "rank",
+                "min": 6.0,
+                "curve": {
+                  "1": 6.0,
+                  "2": 6.5,
+                  "3": 7.0,
+                  "4": 7.5,
+                  "5": 8.0,
+                  "6": 8.5
+                },
+                "curve_col": "Crit Resist Debuff"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "男子汉来咯！",
@@ -46,13 +185,87 @@
           "title_zh": "流血",
           "title_en": "Heavy Attacks Bleed",
           "desc_zh": "除最后一击外，每一击50%的概率触发流血，造成攻击力40%的伤害，持续5秒。",
-          "pua_icon": "0xe401"
+          "pua_icon": "0xe401",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "50%",
+                "max": 50.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 30.0,
+                "curve": {
+                  "1": 30.0,
+                  "2": 35.0,
+                  "3": 40.0,
+                  "4": 45.0,
+                  "5": 50.0,
+                  "6": 55.0
+                },
+                "curve_col": "Inferno Ammo Burn"
+              },
+              {
+                "raw": "40%",
+                "max": 40.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "5秒",
+                "max": 5.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "燃烧",
           "title_en": "Burn",
           "desc_zh": "最后一击有50%几率造成燃烧，施加攻击力40%的伤害，持续5秒。",
-          "pua_icon": "E41D"
+          "pua_icon": "E41D",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "50%",
+                "max": 50.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 30.0,
+                "curve": {
+                  "1": 30.0,
+                  "2": 35.0,
+                  "3": 40.0,
+                  "4": 45.0,
+                  "5": 50.0,
+                  "6": 55.0
+                },
+                "curve_col": "Inferno Ammo Burn"
+              },
+              {
+                "raw": "40%",
+                "max": 40.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "5秒",
+                "max": 5.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "用海军旋转加农炮打洞什么的就太棒了。",
@@ -69,13 +282,69 @@
           "title_zh": "护甲增益",
           "title_en": "Armor Buff",
           "desc_zh": "技能结束时，获得1层10%的护甲增益，持续30秒。",
-          "pua_icon": "E517"
+          "pua_icon": "E517",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "10%",
+                "max": 10.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "30秒",
+                "max": 30.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "暴击抗性减益",
           "title_en": "Crit Resistance Debuff",
           "desc_zh": "技能结束时，向对手施加1层暴击抗性减益，在对手身上打出暴击的几率提升40%，持续20秒，从被对手近战攻击击中开始倒计时，否则一直有效。",
-          "pua_icon": "E409"
+          "pua_icon": "E409",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "40%",
+                "max": 40.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "20秒",
+                "max": 20.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "战斗到弹药耗尽那一刻！",
@@ -110,7 +379,28 @@
       "pua_icon": "E14A",
       "category": "passive",
       "ui_trigger": "弹药种类",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "0.6秒",
+            "max": 0.6,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "0.6秒",
+            "max": 0.6,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "地狱弹药",
@@ -119,7 +409,51 @@
       "pua_icon": "E41D",
       "category": "passive",
       "ui_trigger": "地狱弹药",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "35%",
+            "max": 35.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "10秒",
+            "max": 10.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3",
+            "max": 3.0,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "100%",
+            "max": 100.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 60.0,
+            "curve": {
+              "1": 60.0,
+              "2": 65.0,
+              "3": 70.0,
+              "4": 75.0,
+              "5": 80.0,
+              "6": 100.0
+            },
+            "curve_col": "Special 1 Burn"
+          }
+        ]
+      }
     },
     {
       "title_zh": "精准弹药",
@@ -128,7 +462,74 @@
       "pua_icon": "E40D",
       "category": "passive",
       "ui_trigger": "精准弹药",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "50%",
+            "max": 50.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 30.0,
+            "curve": {
+              "1": 30.0,
+              "2": 35.0,
+              "3": 40.0,
+              "4": 45.0,
+              "5": 50.0,
+              "6": 55.0
+            },
+            "curve_col": "Inferno Ammo Burn"
+          },
+          {
+            "raw": "3",
+            "max": 3.0,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "2",
+            "max": 2.0,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "60%",
+            "max": 60.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "3",
+            "max": 3.0,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "80%",
+            "max": 80.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 60.0,
+            "curve": {
+              "1": 60.0,
+              "2": 65.0,
+              "3": 70.0,
+              "4": 75.0,
+              "5": 80.0,
+              "6": 100.0
+            },
+            "curve_col": "Special 1 Burn"
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击伤害",
@@ -137,7 +538,30 @@
       "pua_icon": "0xe906",
       "category": "passive",
       "ui_trigger": "暴击伤害",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "80%",
+            "max": 80.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 60.0,
+            "curve": {
+              "1": 60.0,
+              "2": 65.0,
+              "3": 70.0,
+              "4": 75.0,
+              "5": 80.0,
+              "6": 100.0
+            },
+            "curve_col": "Special 1 Burn"
+          }
+        ]
+      }
     },
     {
       "title_zh": "护甲增益",
@@ -146,7 +570,35 @@
       "pua_icon": "E517",
       "category": "passive",
       "ui_trigger": "护甲增益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "10%",
+            "max": 10.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "6秒",
+            "max": 6.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击抗性减益",
@@ -155,7 +607,69 @@
       "pua_icon": "E409",
       "category": "passive",
       "ui_trigger": "暴击抗性减益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "50%",
+            "max": 50.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 30.0,
+            "curve": {
+              "1": 30.0,
+              "2": 35.0,
+              "3": 40.0,
+              "4": 45.0,
+              "5": 50.0,
+              "6": 55.0
+            },
+            "curve_col": "Inferno Ammo Burn"
+          },
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "27.2%",
+            "max": 27.2,
+            "unit": "%",
+            "kind": "rank",
+            "min": 20.0,
+            "curve": {
+              "1": 20.0,
+              "2": 21.8,
+              "3": 23.6,
+              "4": 25.4,
+              "5": 27.2,
+              "6": 29.0
+            },
+            "curve_col": "Crit Resist Debuff"
+          },
+          {
+            "raw": "8秒",
+            "max": 8.0,
+            "unit": "秒",
+            "kind": "rank",
+            "min": 6.0,
+            "curve": {
+              "1": 6.0,
+              "2": 6.5,
+              "3": 7.0,
+              "4": 7.5,
+              "5": 8.0,
+              "6": 8.5
+            },
+            "curve_col": "Crit Resist Debuff"
+          }
+        ]
+      }
     }
   ],
   "abilities": [

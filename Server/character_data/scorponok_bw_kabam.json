@@ -9,7 +9,44 @@
     "title_en": "Regenerative Toxin",
     "desc_zh": "受到非特殊攻击时，修复65%所造成的伤害。  //用例：敌人一拳1000的伤害，巨蝎勇士回血650，无图标，身上跳绿字\n//身上没有毒液的时候不回血，只对普通攻击（近战，远程）回血",
     "pua_icon": "E511",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": true,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "65%",
+          "max": 65,
+          "unit": "%",
+          "kind": "sig",
+          "min": 34.6,
+          "curve": {
+            "5": 34.6,
+            "10": 37.3,
+            "15": 39.6,
+            "20": 41.7,
+            "25": 43.6,
+            "30": 45.4,
+            "35": 47.1,
+            "40": 48.7,
+            "45": 50.3,
+            "50": 51.8,
+            "55": 53.9,
+            "60": 54.7,
+            "65": 56.1,
+            "70": 57.4,
+            "75": 58.7,
+            "80": 60,
+            "85": 61.3,
+            "90": 62.5,
+            "95": 63.8,
+            "100": 65
+          },
+          "curve_col": "Repair"
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +60,44 @@
           "title_zh": "目眩",
           "title_en": "Daze",
           "desc_zh": "技能命中时施加目眩，敌人的基础远程攻击有60%的概率无法命中，特殊远程攻击100%无法命中，持续9.5秒。",
-          "pua_icon": "E519"
+          "pua_icon": "E519",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "60%",
+                "max": 60,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "9.5秒",
+                "max": 9.5,
+                "unit": "秒",
+                "kind": "rank",
+                "min": 7,
+                "curve": {
+                  "1": 7,
+                  "2": 7.5,
+                  "3": 8,
+                  "4": 8.5,
+                  "5": 9,
+                  "6": 9.5
+                },
+                "curve_col": "Sp1 Dazed"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "电子蜂的毒素恶毒地攻击敌人的神经脉络。",
@@ -40,7 +114,28 @@
           "title_zh": "毒液逆火",
           "title_en": "Venom Backfire",
           "desc_zh": "技能最后1击命中时，将所有毒液充能转化为对应层数的逆火减益，持续12秒。",
-          "pua_icon": "0xe901"
+          "pua_icon": "0xe901",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1击",
+                "max": 1,
+                "unit": "击",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "12秒",
+                "max": 12,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "萨克巨人擅长强加乱入元素。",
@@ -57,7 +152,44 @@
           "title_zh": "目眩",
           "title_en": "Daze",
           "desc_zh": "技能命中时施加目眩，敌人的基础远程攻击有60%的概率无法命中，特殊远程攻击100%无法命中，持续26秒。",
-          "pua_icon": "E519"
+          "pua_icon": "E519",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "60%",
+                "max": 60,
+                "unit": "%",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "26秒",
+                "max": 26,
+                "unit": "秒",
+                "kind": "rank",
+                "min": 16,
+                "curve": {
+                  "1": 16,
+                  "2": 18,
+                  "3": 20,
+                  "4": 22,
+                  "5": 24,
+                  "6": 26
+                },
+                "curve_col": "Sp3 Dazed"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "萨克巨人带来的的原始灾难不会停止。",
@@ -110,7 +242,21 @@
       "pua_icon": "E40A",
       "category": "passive",
       "ui_trigger": "毒液充能",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "20%",
+            "max": 20,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "流血",
@@ -119,7 +265,44 @@
       "pua_icon": "0xe401",
       "category": "passive",
       "ui_trigger": "流血",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "40%",
+            "max": 40,
+            "unit": "%",
+            "kind": "rank",
+            "min": 30,
+            "curve": {
+              "1": 30,
+              "2": 32,
+              "3": 35,
+              "4": 37,
+              "5": 40,
+              "6": 45
+            },
+            "curve_col": "Bleed Chance | Dmg"
+          },
+          {
+            "raw": "60%",
+            "max": 60,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "4秒",
+            "max": 4,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "毒液逆火",
@@ -128,7 +311,72 @@
       "pua_icon": "0xe901",
       "category": "passive",
       "ui_trigger": "毒液逆火",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "12秒",
+            "max": 12,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "153%",
+            "max": 153,
+            "unit": "%",
+            "kind": "rank",
+            "min": 91.8,
+            "curve": {
+              "1": 91.8,
+              "2": 102,
+              "3": 113,
+              "4": 126,
+              "5": 140,
+              "6": 153
+            },
+            "curve_col": "Backfire"
+          },
+          {
+            "raw": "2层",
+            "max": 2,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3秒",
+            "max": 3,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3层",
+            "max": 3,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "500%",
+            "max": 500,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "4秒",
+            "max": 4,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

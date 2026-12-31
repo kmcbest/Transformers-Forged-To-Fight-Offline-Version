@@ -9,7 +9,111 @@
     "title_en": "Ascension",
     "desc_zh": "在没有减益的情况下，每5次连续近战攻击会得到1层17%的近战增益，持续7秒。\n近战攻击有20%的几率净化任何减益。\n在战斗开始时，如果敌人有攻击力增益，获得1层20%的攻击力增益",
     "pua_icon": "",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "5次",
+          "max": 5.0,
+          "unit": "次",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "1层",
+          "max": 1.0,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "17%",
+          "max": 17.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        },
+        {
+          "raw": "7秒",
+          "max": 7.0,
+          "unit": "秒",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "20%",
+          "max": 20.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 5.0,
+          "curve": {
+            "1": 5.0,
+            "5": 5.6,
+            "10": 6.3,
+            "15": 7.1,
+            "20": 7.8,
+            "25": 8.2,
+            "30": 9.4,
+            "35": 10.1,
+            "40": 10.9,
+            "45": 11.6,
+            "50": 12.4,
+            "55": 13.2,
+            "60": 13.9,
+            "65": 14.7,
+            "70": 15.4,
+            "75": 16.2,
+            "80": 17.0,
+            "85": 17.7,
+            "90": 18.5,
+            "95": 19.2,
+            "100": 20.0
+          },
+          "curve_col": "Melee Buff"
+        },
+        {
+          "raw": "1层",
+          "max": 1.0,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "20%",
+          "max": 20.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 5.0,
+          "curve": {
+            "1": 5.0,
+            "5": 5.6,
+            "10": 6.3,
+            "15": 7.1,
+            "20": 7.8,
+            "25": 8.2,
+            "30": 9.4,
+            "35": 10.1,
+            "40": 10.9,
+            "45": 11.6,
+            "50": 12.4,
+            "55": 13.2,
+            "60": 13.9,
+            "65": 14.7,
+            "70": 15.4,
+            "75": 16.2,
+            "80": 17.0,
+            "85": 17.7,
+            "90": 18.5,
+            "95": 19.2,
+            "100": 20.0
+          },
+          "curve_col": "Melee Buff"
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +127,44 @@
           "title_zh": "近战增益",
           "title_en": "Melee Buff",
           "desc_zh": "除第一击外，所有攻击获得1层10%的近战增益，持续2秒",
-          "pua_icon": "E412"
+          "pua_icon": "E412",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "10%",
+                "max": 10.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 3.0,
+                "curve": {
+                  "1": 3.0,
+                  "2": 4.0,
+                  "3": 4.0,
+                  "4": 6.0,
+                  "5": 8.0,
+                  "6": 10.0
+                },
+                "curve_col": "Melee Buff"
+              },
+              {
+                "raw": "2秒",
+                "max": 2.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "奉承者的最后复仇",
@@ -40,7 +181,21 @@
           "title_zh": "特殊伤害",
           "title_en": "Special Damage",
           "desc_zh": "惊天雷身上每层近战增益额外增加2%的特殊伤害",
-          "pua_icon": "E41C"
+          "pua_icon": "E41C",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "2%",
+                "max": 2.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "他瞄准你了！",
@@ -57,7 +212,58 @@
           "title_zh": "震击",
           "title_en": "Shock",
           "desc_zh": "最后一击施加1层震击，造成攻击力110%的伤害，持续6秒\n惊天雷身上每层近战增益额外增加2%的震击伤害\n对手身上身上每层增益额外增加5%的震击伤害",
-          "pua_icon": "E914"
+          "pua_icon": "E914",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "110%",
+                "max": 110.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 60.0,
+                "curve": {
+                  "1": 60.0,
+                  "2": 70.0,
+                  "3": 80.0,
+                  "4": 90.0,
+                  "5": 100.0,
+                  "6": 110.0
+                },
+                "curve_col": "SP3 Shock"
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "2%",
+                "max": 2.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "5%",
+                "max": 5.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "消灭掉敌人，才能做到征服。",
@@ -128,7 +334,21 @@
       "pua_icon": "E915",
       "category": "passive",
       "ui_trigger": "侧闪",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "0.2秒",
+            "max": 0.2,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "净化并燃烧",
@@ -137,7 +357,63 @@
       "pua_icon": "E41D",
       "category": "passive",
       "ui_trigger": "净化并燃烧",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "80%",
+            "max": 80.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "7秒",
+            "max": 7.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3个",
+            "max": 3.0,
+            "unit": "个",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3层",
+            "max": 3.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "近战增益",
@@ -146,7 +422,37 @@
       "pua_icon": "E412",
       "category": "passive",
       "ui_trigger": "近战增益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "10%",
+            "max": 10.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 3.0,
+            "curve": {
+              "1": 3.0,
+              "2": 4.0,
+              "3": 4.0,
+              "4": 6.0,
+              "5": 8.0,
+              "6": 10.0
+            },
+            "curve_col": "Melee Buff"
+          },
+          {
+            "raw": "0.9秒",
+            "max": 0.9,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "格挡宗师",
@@ -155,7 +461,65 @@
       "pua_icon": "E984",
       "category": "passive",
       "ui_trigger": "格挡宗师",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "15%",
+            "max": 15.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "15%",
+            "max": 15.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "15%",
+            "max": 15.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "14%",
+            "max": 14.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "10%",
+            "max": 10.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 3.0,
+            "curve": {
+              "1": 3.0,
+              "2": 4.0,
+              "3": 4.0,
+              "4": 6.0,
+              "5": 8.0,
+              "6": 10.0
+            },
+            "curve_col": "Melee Buff"
+          }
+        ]
+      }
     }
   ],
   "abilities": [

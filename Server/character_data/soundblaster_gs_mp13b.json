@@ -9,7 +9,28 @@
     "title_en": "Signal Scramble",
     "desc_zh": "远程攻击或远程重击命中：施加1层概率减益，使敌人触发增益效果的几率降低10%。",
     "pua_icon": "E909",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "1层",
+          "max": 1.0,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "10%",
+          "max": 10.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,13 +44,71 @@
           "title_zh": "破甲",
           "title_en": "Armor Break",
           "desc_zh": "最后一击命中80%的概率施加20%的破甲减益，持续8秒",
-          "pua_icon": "E516"
+          "pua_icon": "E516",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "80%",
+                "max": 80.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "20%",
+                "max": 20.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 10.0,
+                "curve": {
+                  "1": 10.0,
+                  "2": 12.0,
+                  "3": 14.0,
+                  "4": 16.0,
+                  "5": 18.0,
+                  "6": 20.0
+                },
+                "curve_col": "SP3 Armor Break"
+              },
+              {
+                "raw": "8秒",
+                "max": 8.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "增伤",
           "title_en": "Increase Damage",
           "desc_zh": "连击槽每多20，此技能伤害增加10%。",
-          "pua_icon": "0xe406"
+          "pua_icon": "0xe406",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "20",
+                "max": 20.0,
+                "unit": "",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "10%",
+                "max": 10.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "干脆利落的一二连击，直接把对手轰飞。",
@@ -46,7 +125,49 @@
           "title_zh": "震击",
           "title_en": "Shock",
           "desc_zh": "100%的概率施加震击，造成攻击120%的伤害，持续3秒。\n连击槽每多10，震击时间延长1秒。",
-          "pua_icon": "0xe914"
+          "pua_icon": "0xe914",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "120%",
+                "max": 120.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "3秒",
+                "max": 3.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "10",
+                "max": 10.0,
+                "unit": "",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "1秒",
+                "max": 1.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "悍豹已经准备就绪，是时候执行规矩了。",
@@ -63,13 +184,99 @@
           "title_zh": "增益控制",
           "title_en": "Buff Control",
           "desc_zh": "技能结束时，施加一个增益控制，缩短对手50%的增益有效时间，持续45秒。",
-          "pua_icon": "E50B"
+          "pua_icon": "E50B",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "50%",
+                "max": 50.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "45秒",
+                "max": 45.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "破甲",
           "title_en": "Armor Break",
           "desc_zh": "每1击有5%的概率施加1层20%的破甲减益，持续20秒，连击数每多1，概率提升1%。",
-          "pua_icon": "E516"
+          "pua_icon": "E516",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1击",
+                "max": 1.0,
+                "unit": "击",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "5%",
+                "max": 5.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "20%",
+                "max": 20.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 10.0,
+                "curve": {
+                  "1": 10.0,
+                  "2": 12.0,
+                  "3": 14.0,
+                  "4": 16.0,
+                  "5": 18.0,
+                  "6": 20.0
+                },
+                "curve_col": "SP3 Armor Break"
+              },
+              {
+                "raw": "20秒",
+                "max": 20.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "1",
+                "max": 1.0,
+                "unit": "",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "1%",
+                "max": 1.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "激光鸟与悍豹从旁骚扰，音板趁机彻底扰乱对手的传感器。",
@@ -131,7 +338,44 @@
       "pua_icon": "E950",
       "category": "passive",
       "ui_trigger": "驱散",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "30%",
+            "max": 30.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 15.0,
+            "curve": {
+              "1": 15.0,
+              "2": 18.0,
+              "3": 20.0,
+              "4": 23.0,
+              "5": 26.0,
+              "6": 30.0
+            },
+            "curve_col": "Attack Debuff"
+          },
+          {
+            "raw": "5",
+            "max": 5.0,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "10%",
+            "max": 10.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "眩晕",
@@ -140,7 +384,21 @@
       "pua_icon": "0xe605",
       "category": "passive",
       "ui_trigger": "眩晕",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "2.5秒",
+            "max": 2.5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "攻击增益",
@@ -149,7 +407,28 @@
       "pua_icon": "0xe406",
       "category": "passive",
       "ui_trigger": "攻击增益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "25%",
+            "max": 25.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 12.0
+          },
+          {
+            "raw": "10秒",
+            "max": 10.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "攻击减益",
@@ -158,7 +437,44 @@
       "pua_icon": "E916",
       "category": "passive",
       "ui_trigger": "攻击减益",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "1层",
+            "max": 1.0,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "30%",
+            "max": 30.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 15.0,
+            "curve": {
+              "1": 15.0,
+              "2": 18.0,
+              "3": 20.0,
+              "4": 23.0,
+              "5": 26.0,
+              "6": 30.0
+            },
+            "curve_col": "Attack Debuff"
+          },
+          {
+            "raw": "10秒",
+            "max": 10.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

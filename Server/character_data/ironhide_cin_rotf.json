@@ -9,7 +9,52 @@
     "title_en": "Obliteration",
     "desc_zh": "特殊技有50%的概率造成额外600%的暴击伤害，每场战斗只会触发一次。 \n//在每次特殊技开始的时候Roll概率，如果成功触发，则本次特殊击的callout变成“我要将你撕成碎片！”，本次特殊技所有攻击只要触发暴击，都享受暴击伤害加成。\n//未触发则下次特殊技还可以ROLL。",
     "pua_icon": "",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "50%",
+          "max": 50.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "600%",
+          "max": 600.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 204.0,
+          "curve": {
+            "1": 204.0,
+            "5": 220.0,
+            "10": 240.0,
+            "15": 260.0,
+            "20": 280.0,
+            "25": 300.0,
+            "30": 320.0,
+            "35": 340.0,
+            "40": 360.0,
+            "45": 380.0,
+            "50": 400.0,
+            "55": 420.0,
+            "60": 440.0,
+            "65": 460.0,
+            "70": 480.0,
+            "75": 500.0,
+            "80": 520.0,
+            "85": 540.0,
+            "90": 560.0,
+            "95": 580.0,
+            "100": 600.0
+          },
+          "curve_col": "Crit Damage"
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +68,37 @@
           "title_zh": "眩晕",
           "title_en": "Stun",
           "desc_zh": "最后一击有80%概率造成眩晕，持续2.5秒",
-          "pua_icon": "0xe605"
+          "pua_icon": "0xe605",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "80%",
+                "max": 80.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 47.2,
+                "curve": {
+                  "1": 47.2,
+                  "2": 52.4,
+                  "3": 58.3,
+                  "4": 64.8,
+                  "5": 72.0,
+                  "6": 80.0
+                },
+                "curve_col": "Burn"
+              },
+              {
+                "raw": "2.5秒",
+                "max": 2.5,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "他爱显摆他的加农炮。",
@@ -40,7 +115,53 @@
           "title_zh": "暴击伤害",
           "title_en": "Crit Damage",
           "desc_zh": "有76%的概率获得暴击伤害增益，增加75%的暴击伤害，持续4秒",
-          "pua_icon": ""
+          "pua_icon": "",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "76%",
+                "max": 76.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 54.0,
+                "curve": {
+                  "1": 54.0,
+                  "2": 57.0,
+                  "3": 60.0,
+                  "4": 66.0,
+                  "5": 72.0,
+                  "6": 76.0
+                },
+                "curve_col": "Special 2 chance"
+              },
+              {
+                "raw": "75%",
+                "max": 75.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 44.0,
+                "curve": {
+                  "1": 44.0,
+                  "2": 49.0,
+                  "3": 54.0,
+                  "4": 60.0,
+                  "5": 67.5,
+                  "6": 75.0
+                },
+                "curve_col": "Special 2 Crit"
+              },
+              {
+                "raw": "4秒",
+                "max": 4.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "要是你把武器对准他，他会把你劈成两半。",
@@ -57,7 +178,35 @@
           "title_zh": "燃烧",
           "title_en": "Burn",
           "desc_zh": "最后一击有30%几率造成燃烧，施加攻击力100%的伤害，持续8秒。",
-          "pua_icon": ""
+          "pua_icon": "",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "30%",
+                "max": 30.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "8秒",
+                "max": 8.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "消灭一切。",
@@ -101,7 +250,44 @@
       "pua_icon": "0xe906",
       "category": "passive",
       "ui_trigger": "暴击伤害",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "12%",
+            "max": 12.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "140%",
+            "max": 140.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 82.0,
+            "curve": {
+              "1": 82.0,
+              "2": 91.0,
+              "3": 102.0,
+              "4": 113.0,
+              "5": 126.0,
+              "6": 140.0
+            },
+            "curve_col": "Crit Damage"
+          },
+          {
+            "raw": "8秒",
+            "max": 8.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "燃烧",
@@ -110,7 +296,79 @@
       "pua_icon": "0xe41d",
       "category": "passive",
       "ui_trigger": "燃烧",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "2",
+            "max": 2.0,
+            "unit": "",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "4",
+            "max": 4.0,
+            "unit": "",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "5",
+            "max": 5.0,
+            "unit": "",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "70%",
+            "max": 70.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "80%",
+            "max": 80.0,
+            "unit": "%",
+            "kind": "rank",
+            "min": 47.2,
+            "curve": {
+              "1": 47.2,
+              "2": 52.4,
+              "3": 58.3,
+              "4": 64.8,
+              "5": 72.0,
+              "6": 80.0
+            },
+            "curve_col": "Burn"
+          },
+          {
+            "raw": "4秒",
+            "max": 4.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "4秒",
+            "max": 4.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "30%",
+            "max": 30.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "导弹暴击",
@@ -119,7 +377,42 @@
       "pua_icon": "0xe40d",
       "category": "passive",
       "ui_trigger": "导弹暴击",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "2",
+            "max": 2.0,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "4",
+            "max": 4.0,
+            "unit": "",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "5击",
+            "max": 5.0,
+            "unit": "击",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "+100%",
+            "max": 100.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

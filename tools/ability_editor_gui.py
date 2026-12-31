@@ -26,6 +26,11 @@ import tkinter as tk
 from tkinter import ttk, messagebox, scrolledtext
 from pathlib import Path
 
+_TOOLS_DIR = str(Path(__file__).resolve().parent)
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
+from var_meta_editor import VarMetaEditorFrame
+
 # Force UTF-8 on Windows
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -638,9 +643,9 @@ class AbilityStudioApp(tk.Tk):
         self.notebook.add(self.tab_synergies, text="协同奖励 (Synergies)")
         self._build_synergies_tab(self.tab_synergies)
 
-        # Bottom Action Bar
+        # Bottom Action Bar (packed with side=BOTTOM BEFORE notebook so it is NEVER pushed off-screen!)
         bottom_bar = ttk.Frame(right_frame, padding=6)
-        bottom_bar.pack(fill=tk.X, padx=4, pady=4)
+        bottom_bar.pack(side=tk.BOTTOM, fill=tk.X, padx=4, pady=4, before=self.notebook)
 
         btn_save = ttk.Button(bottom_bar, text="💾 保存当前英雄 (Save)", command=self._save_current_bot)
         btn_save.pack(side=tk.LEFT, padx=4)
@@ -669,7 +674,34 @@ class AbilityStudioApp(tk.Tk):
             self.sp_notebook.add(tab, text=f"特殊技 {idx} (SP{idx})")
             self._build_single_sp_panel(tab, idx)
 
+    def _make_scrollable(self, parent):
+        """Wrap a tab container with a right-edge vertical scrollbar + mouse-wheel scrolling."""
+        canvas = tk.Canvas(parent, highlightthickness=0, borderwidth=0)
+        vsb = ttk.Scrollbar(parent, orient=tk.VERTICAL, command=canvas.yview)
+        inner = ttk.Frame(canvas, padding=(0, 0, 6, 4))
+        win_id = canvas.create_window((0, 0), window=inner, anchor="nw")
+        canvas.configure(yscrollcommand=vsb.set)
+        canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        vsb.pack(side=tk.RIGHT, fill=tk.Y)
+        inner.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(win_id, width=e.width))
+
+        def _on_wheel(event):
+            try:
+                # Don't steal scroll when pointer is inside a Treeview or Text widget
+                w_cls = event.widget.winfo_class() if event.widget else ""
+                if w_cls in ("Treeview", "Text", "Listbox"):
+                    return
+                canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+            except tk.TclError:
+                pass
+
+        canvas.bind("<Enter>", lambda e: canvas.bind_all("<MouseWheel>", _on_wheel))
+        canvas.bind("<Leave>", lambda e: canvas.unbind_all("<MouseWheel>"))
+        return inner
+
     def _build_single_sp_panel(self, parent, sp_idx):
+        parent = self._make_scrollable(parent)
         # 1. 招式官方名称
         f_top = ttk.LabelFrame(parent, text=f"SP{sp_idx} 官方招式名称", padding=6)
         f_top.pack(fill=tk.X, pady=(0, 4))
@@ -715,15 +747,15 @@ class AbilityStudioApp(tk.Tk):
         setattr(self, f"sp{sp_idx}_flavor_zh_var", flavor_zh_var)
         setattr(self, f"sp{sp_idx}_flavor_en_var", flavor_en_var)
 
-        # 2. 效果列表 (Treeview)
+        # 2. 效果列表 (Treeview - compact fixed height so editor & var panel always fit!)
         f_tree = ttk.LabelFrame(parent, text=f"SP{sp_idx} 包含的效果列表 (可配置多重机制，如破甲、能量窃取、生命窃取等)", padding=6)
-        f_tree.pack(fill=tk.BOTH, expand=True, pady=4)
+        f_tree.pack(fill=tk.X, expand=False, pady=4)
 
         t_frame = ttk.Frame(f_tree)
-        t_frame.pack(fill=tk.BOTH, expand=True)
+        t_frame.pack(fill=tk.X, expand=False)
 
         cols = ("idx", "title", "title_en", "pua", "desc_preview")
-        tree = ttk.Treeview(t_frame, columns=cols, show="headings", height=5)
+        tree = ttk.Treeview(t_frame, columns=cols, show="headings", height=4)
         tree.heading("idx", text="#")
         tree.heading("title", text="效果标题 (中文)")
         tree.heading("title_en", text="效果标题 (英文)")
@@ -785,14 +817,24 @@ class AbilityStudioApp(tk.Tk):
         f_e_desc = ttk.Frame(f_edit)
         f_e_desc.pack(fill=tk.BOTH, expand=True, pady=4)
         ttk.Label(f_e_desc, text="效果描述文本:").pack(side=tk.LEFT, anchor=tk.N)
-        eff_desc_text = scrolledtext.ScrolledText(f_e_desc, height=4, font=("Microsoft YaHei", 9), wrap=tk.WORD)
+        eff_desc_text = scrolledtext.ScrolledText(f_e_desc, height=2, font=("Microsoft YaHei", 9), wrap=tk.WORD)
         eff_desc_text.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=4)
         eff_desc_text.bind("<FocusOut>", lambda e, idx=sp_idx: self._on_sp_field_focus_out(idx))
+
+        var_editor = VarMetaEditorFrame(
+            f_edit,
+            title=f"SP{sp_idx} 效果变量审校 (白=常量 / 黄=升阶 / 金=觉醒)",
+            on_change=lambda meta, idx=sp_idx: self._on_sp_var_meta_changed(idx, meta),
+            preview_height=2,
+        )
+        var_editor.pack(fill=tk.X, pady=(4, 0))
+        var_editor.clear("（选中上方效果条目后自动提取数值变量）")
 
         setattr(self, f"sp{sp_idx}_eff_title_var", eff_title_var)
         setattr(self, f"sp{sp_idx}_eff_title_en_var", eff_title_en_var)
         setattr(self, f"sp{sp_idx}_eff_pua_var", eff_pua_var)
         setattr(self, f"sp{sp_idx}_eff_desc_text", eff_desc_text)
+        setattr(self, f"sp{sp_idx}_var_editor", var_editor)
 
     def _refresh_sp_effects_tree(self, sp_idx):
         tree = getattr(self, f"sp{sp_idx}_tree")
@@ -828,8 +870,19 @@ class AbilityStudioApp(tk.Tk):
                 txt.delete("1.0", tk.END)
                 txt.insert("1.0", eff.get("desc_zh", ""))
                 txt.edit_modified(False)
+                ve = getattr(self, f"sp{sp_idx}_var_editor", None)
+                if ve is not None:
+                    ve.load_item(eff.get("desc_zh", ""), f"sp{sp_idx}", eff.get("var_meta"), eff.get("desc_en", ""))
         finally:
             self._is_switching_row = False
+
+    def _on_sp_var_meta_changed(self, sp_idx, meta):
+        idx = self._cur_sp_eff_idx.get(sp_idx)
+        effects = self.sp_effects.get(sp_idx, [])
+        if idx is not None and 0 <= idx < len(effects):
+            effects[idx]["var_meta"] = meta
+            self._mark_dirty()
+            self._schedule_autosave()
 
     def _apply_sp_effect_edit(self, sp_idx, silent=False, target_idx=None, reselect=True):
         tree = getattr(self, f"sp{sp_idx}_tree")
@@ -928,6 +981,7 @@ class AbilityStudioApp(tk.Tk):
     # TAB 2: Signature Ability
     # -------------------------------------------------------------------------
     def _build_signature_tab(self, parent):
+        parent = self._make_scrollable(parent)
         f_top = ttk.Frame(parent)
         f_top.pack(fill=tk.X, pady=4)
 
@@ -960,20 +1014,36 @@ class AbilityStudioApp(tk.Tk):
         ttk.Label(f_tr, text="(推荐保持为'被动', 客户端可精准命中官方汉化)", foreground="#666666").pack(side=tk.LEFT, padx=8)
 
         f_desc = ttk.LabelFrame(parent, text="觉醒技官方描述 (Signature Description)", padding=8)
-        f_desc.pack(fill=tk.BOTH, expand=True, pady=6)
-        self.sig_desc_text = scrolledtext.ScrolledText(f_desc, font=("Microsoft YaHei", 10), wrap=tk.WORD)
+        f_desc.pack(fill=tk.X, expand=False, pady=4)
+        self.sig_desc_text = scrolledtext.ScrolledText(f_desc, font=("Microsoft YaHei", 10), wrap=tk.WORD, height=4)
         self.sig_desc_text.pack(fill=tk.BOTH, expand=True)
         self.sig_desc_text.bind("<FocusOut>", lambda e: self._schedule_autosave())
+
+        self.sig_var_editor = VarMetaEditorFrame(
+            parent,
+            title="觉醒技变量审校 (白=常量 / 黄=升阶 / 金=觉醒)",
+            on_change=self._on_sig_var_meta_changed,
+            preview_height=3,
+        )
+        self.sig_var_editor.pack(fill=tk.X, pady=(4, 2))
+        self.sig_var_editor.clear()
+
+    def _on_sig_var_meta_changed(self, meta):
+        if self.current_bot_data is not None:
+            self.current_bot_data.setdefault("signature", {})["var_meta"] = meta
+            self._mark_dirty()
+            self._schedule_autosave()
 
     # -------------------------------------------------------------------------
     # TAB 3: Abilities Table (Dual-Track, Custom Triggers Supported!)
     # -------------------------------------------------------------------------
     def _build_abilities_tab(self, parent):
+        parent = self._make_scrollable(parent)
         table_frame = ttk.Frame(parent)
-        table_frame.pack(fill=tk.BOTH, expand=True, pady=2)
+        table_frame.pack(fill=tk.X, expand=False, pady=2)
 
         cols = ("idx", "title", "trigger", "pua", "show_main", "desc_preview")
-        self.ab_tree = ttk.Treeview(table_frame, columns=cols, show="headings", height=6)
+        self.ab_tree = ttk.Treeview(table_frame, columns=cols, show="headings", height=5)
         self.ab_tree.heading("idx", text="#")
         self.ab_tree.heading("title", text="能力名称")
         self.ab_tree.heading("trigger", text="所属分类节 (Trigger)")
@@ -1039,7 +1109,7 @@ class AbilityStudioApp(tk.Tk):
         f_desc = ttk.Frame(self.ab_edit_frame)
         f_desc.pack(fill=tk.BOTH, expand=True, pady=4)
         ttk.Label(f_desc, text="描述文本:").pack(side=tk.LEFT, anchor=tk.N)
-        self.cur_ab_desc_text = scrolledtext.ScrolledText(f_desc, height=4, font=("Microsoft YaHei", 9), wrap=tk.WORD)
+        self.cur_ab_desc_text = scrolledtext.ScrolledText(f_desc, height=2, font=("Microsoft YaHei", 9), wrap=tk.WORD)
         self.cur_ab_desc_text.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=4)
         self.cur_ab_desc_text.bind("<FocusOut>", lambda e: self._on_ability_field_focus_out())
 
@@ -1048,6 +1118,22 @@ class AbilityStudioApp(tk.Tk):
         ttk.Label(f_apply_row, text="提示: 触发分类支持手动输入任意自定义节标题，如'暴君重拳'、'减益控制'、'恐惧'等", foreground="#666666").pack(side=tk.LEFT)
         btn_apply_row = ttk.Button(f_apply_row, text="✔ 应用至列表 (Apply Row)", command=self._apply_current_ability_edit)
         btn_apply_row.pack(side=tk.RIGHT)
+
+        self.ab_var_editor = VarMetaEditorFrame(
+            self.ab_edit_frame,
+            title="能力变量审校 (白=常量 / 黄=升阶 / 金=觉醒)",
+            on_change=self._on_ab_var_meta_changed,
+            preview_height=2,
+        )
+        self.ab_var_editor.pack(fill=tk.X, pady=(4, 0))
+        self.ab_var_editor.clear()
+
+    def _on_ab_var_meta_changed(self, meta):
+        abilities = (self.current_bot_data or {}).get("abilities", [])
+        if self._cur_ab_idx is not None and 0 <= self._cur_ab_idx < len(abilities):
+            abilities[self._cur_ab_idx]["var_meta"] = meta
+            self._mark_dirty()
+            self._schedule_autosave()
 
     # -------------------------------------------------------------------------
     # TAB 4: Synergies
@@ -1202,6 +1288,8 @@ class AbilityStudioApp(tk.Tk):
         self.sig_desc_text.delete("1.0", tk.END)
         self.sig_desc_text.insert("1.0", sig.get("desc_zh", ""))
         self.sig_desc_text.edit_modified(False)
+        if hasattr(self, "sig_var_editor"):
+            self.sig_var_editor.load_item(sig.get("desc_zh", ""), "signature", sig.get("var_meta"), sig.get("desc_en", ""))
 
         # Tab 3: Abilities Treeview
         if "basic_abilities" in self.current_bot_data or "game_abilities" in self.current_bot_data:
@@ -1218,7 +1306,7 @@ class AbilityStudioApp(tk.Tk):
                     "show_on_main_screen": True
                 })
             for g in self.current_bot_data.get("game_abilities", []):
-                norm_abs.append({
+                item_g = {
                     "title_zh": g.get("title_zh", ""),
                     "title_en": g.get("title_en", ""),
                     "desc_zh": g.get("desc_zh", ""),
@@ -1226,7 +1314,10 @@ class AbilityStudioApp(tk.Tk):
                     "category": "passive",
                     "ui_trigger": g.get("ui_trigger") or g.get("title_zh", "none"),
                     "show_on_main_screen": False
-                })
+                }
+                if g.get("var_meta"):
+                    item_g["var_meta"] = g["var_meta"]
+                norm_abs.append(item_g)
             self.current_bot_data["abilities"] = norm_abs
         else:
             self.is_dual_track = False
@@ -1286,6 +1377,11 @@ class AbilityStudioApp(tk.Tk):
                 self.cur_ab_desc_text.delete("1.0", tk.END)
                 self.cur_ab_desc_text.insert("1.0", ab.get("desc_zh", ""))
                 self.cur_ab_desc_text.edit_modified(False)
+                if hasattr(self, "ab_var_editor"):
+                    if ab.get("show_on_main_screen", False):
+                        self.ab_var_editor.clear("（主界面基础词条无需变量审校，取消勾选“主界面显示”后可编辑变量）")
+                    else:
+                        self.ab_var_editor.load_item(ab.get("desc_zh", ""), ab.get("category", "passive"), ab.get("var_meta"), ab.get("desc_en", ""))
         finally:
             self._is_switching_row = False
 
@@ -1608,13 +1704,16 @@ class AbilityStudioApp(tk.Tk):
             else:
                 ab["category"] = "passive"
                 tr = ab.get("ui_trigger") or ab.get("title_zh") or "none"
-                game_list.append({
+                item_g = {
                     "title_zh": ab.get("title_zh", "").strip(),
                     "title_en": ab.get("title_en", "").strip(),
                     "desc_zh": ab.get("desc_zh", "").strip(),
                     "pua_icon": ab.get("pua_icon", "").strip(),
                     "ui_trigger": tr.strip()
-                })
+                }
+                if ab.get("var_meta"):
+                    item_g["var_meta"] = ab["var_meta"]
+                game_list.append(item_g)
         self.current_bot_data["basic_abilities"] = basic_list
         self.current_bot_data["game_abilities"] = game_list
 
@@ -1706,21 +1805,31 @@ class AbilityStudioApp(tk.Tk):
                     (sp1_z, sp1_e, sp2_z, sp2_e, sp3_z, sp3_e, bid)
                 )
 
-            # Preserve existing desc_en / status / raw_data_json per (category, title_zh)
+            # Preserve existing desc_en / status / raw_data_json / var_meta_json per (category, title_zh)
+            ab_cols = {r[1] for r in cur.execute("PRAGMA table_info(character_abilities)").fetchall()}
+            has_vm = "var_meta_json" in ab_cols
             prev_meta = {}
-            for old_cat, old_title, old_desc_en, old_status, old_raw in cur.execute(
-                "SELECT category, title_zh, desc_en, status, raw_data_json FROM character_abilities WHERE bot_id=? ORDER BY sort_order, id",
-                (bid,)
-            ).fetchall():
+            sel_sql = (
+                "SELECT category, title_zh, desc_en, status, raw_data_json, var_meta_json FROM character_abilities WHERE bot_id=? ORDER BY sort_order, id"
+                if has_vm else
+                "SELECT category, title_zh, desc_en, status, raw_data_json, '' FROM character_abilities WHERE bot_id=? ORDER BY sort_order, id"
+            )
+            for old_cat, old_title, old_desc_en, old_status, old_raw, old_vm in cur.execute(sel_sql, (bid,)).fetchall():
                 prev_meta.setdefault((old_cat or "", old_title or ""), []).append(
-                    (old_desc_en or "", old_status or "unimplemented", old_raw or "")
+                    (old_desc_en or "", old_status or "unimplemented", old_raw or "", old_vm or "")
                 )
 
             def pop_meta(cat, title):
                 q = prev_meta.get((cat or "", title or ""))
                 if q:
                     return q.pop(0)
-                return ("", "unimplemented", "")
+                return ("", "unimplemented", "", "")
+
+            def resolve_vm(item_dict, fallback_vm):
+                vm = item_dict.get("var_meta") if isinstance(item_dict, dict) else None
+                if isinstance(vm, dict):
+                    return json.dumps(vm, ensure_ascii=False)
+                return fallback_vm or ""
 
             # Rebuild character_abilities for this bot
             cur.execute("DELETE FROM character_abilities WHERE bot_id=?", (bid,))
@@ -1728,11 +1837,18 @@ class AbilityStudioApp(tk.Tk):
             # Signature
             sig = data.get("signature", {})
             if sig.get("title_zh") or sig.get("desc_zh"):
-                m_en, m_st, m_raw = pop_meta("signature", sig.get("title_zh", ""))
-                cur.execute(
-                    "INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, desc_en, pua_icon, status, raw_data_json, sort_order) VALUES (?, 'signature', ?, ?, ?, ?, ?, ?, ?, 1)",
-                    (bid, sig.get("title_zh", ""), sig.get("title_en", ""), sig.get("desc_zh", ""), m_en, sig.get("pua_icon", ""), m_st, m_raw)
-                )
+                m_en, m_st, m_raw, m_vm = pop_meta("signature", sig.get("title_zh", ""))
+                vm_val = resolve_vm(sig, m_vm)
+                if has_vm:
+                    cur.execute(
+                        "INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, desc_en, pua_icon, status, raw_data_json, var_meta_json, sort_order) VALUES (?, 'signature', ?, ?, ?, ?, ?, ?, ?, ?, 1)",
+                        (bid, sig.get("title_zh", ""), sig.get("title_en", ""), sig.get("desc_zh", ""), m_en, sig.get("pua_icon", ""), m_st, m_raw, vm_val)
+                    )
+                else:
+                    cur.execute(
+                        "INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, desc_en, pua_icon, status, raw_data_json, sort_order) VALUES (?, 'signature', ?, ?, ?, ?, ?, ?, ?, 1)",
+                        (bid, sig.get("title_zh", ""), sig.get("title_en", ""), sig.get("desc_zh", ""), m_en, sig.get("pua_icon", ""), m_st, m_raw)
+                    )
 
             # Specials (supports multiple effects!)
             for i in (1, 2, 3):
@@ -1743,18 +1859,32 @@ class AbilityStudioApp(tk.Tk):
                     for eff_i, eff in enumerate(effects):
                         tz = eff.get("title_zh") or sp_item.get("name_zh", "")
                         te = eff.get("title_en") or sp_item.get("name_en", "")
-                        m_en, m_st, m_raw = pop_meta(cat, tz)
-                        cur.execute(
-                            f"INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, desc_en, pua_icon, status, raw_data_json, sort_order) VALUES (?, '{cat}', ?, ?, ?, ?, ?, ?, ?, ?)",
-                            (bid, tz, te, eff.get("desc_zh", ""), m_en, eff.get("pua_icon", ""), m_st, m_raw, i * 10 + eff_i)
-                        )
+                        m_en, m_st, m_raw, m_vm = pop_meta(cat, tz)
+                        vm_val = resolve_vm(eff, m_vm)
+                        if has_vm:
+                            cur.execute(
+                                f"INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, desc_en, pua_icon, status, raw_data_json, var_meta_json, sort_order) VALUES (?, '{cat}', ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                                (bid, tz, te, eff.get("desc_zh", ""), m_en, eff.get("pua_icon", ""), m_st, m_raw, vm_val, i * 10 + eff_i)
+                            )
+                        else:
+                            cur.execute(
+                                f"INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, desc_en, pua_icon, status, raw_data_json, sort_order) VALUES (?, '{cat}', ?, ?, ?, ?, ?, ?, ?, ?)",
+                                (bid, tz, te, eff.get("desc_zh", ""), m_en, eff.get("pua_icon", ""), m_st, m_raw, i * 10 + eff_i)
+                            )
                 else:
                     tz = sp_item.get("name_zh", "")
-                    m_en, m_st, m_raw = pop_meta(cat, tz)
-                    cur.execute(
-                        f"INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, desc_en, pua_icon, status, raw_data_json, sort_order) VALUES (?, '{cat}', ?, ?, ?, ?, ?, ?, ?, ?)",
-                        (bid, tz, sp_item.get("name_en", ""), sp_item.get("desc_zh", ""), m_en, sp_item.get("pua_icon", ""), m_st, m_raw, i + 1)
-                    )
+                    m_en, m_st, m_raw, m_vm = pop_meta(cat, tz)
+                    vm_val = resolve_vm(sp_item, m_vm)
+                    if has_vm:
+                        cur.execute(
+                            f"INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, desc_en, pua_icon, status, raw_data_json, var_meta_json, sort_order) VALUES (?, '{cat}', ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                            (bid, tz, sp_item.get("name_en", ""), sp_item.get("desc_zh", ""), m_en, sp_item.get("pua_icon", ""), m_st, m_raw, vm_val, i + 1)
+                        )
+                    else:
+                        cur.execute(
+                            f"INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, desc_en, pua_icon, status, raw_data_json, sort_order) VALUES (?, '{cat}', ?, ?, ?, ?, ?, ?, ?, ?)",
+                            (bid, tz, sp_item.get("name_en", ""), sp_item.get("desc_zh", ""), m_en, sp_item.get("pua_icon", ""), m_st, m_raw, i + 1)
+                        )
 
             # Abilities (both basic and game)
             abs_list = []
@@ -1768,17 +1898,24 @@ class AbilityStudioApp(tk.Tk):
             for idx, ab in enumerate(abs_list, start=100):
                 cat = ab.get("category", "passive")
                 tz = ab.get("title_zh", "")
-                m_en, m_st, m_raw = pop_meta(cat, tz)
-                cur.execute(
-                    "INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, desc_en, pua_icon, status, raw_data_json, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (bid, cat, tz, ab.get("title_en", ""), ab.get("desc_zh", ""), m_en, ab.get("pua_icon", ""), m_st, m_raw, idx)
-                )
+                m_en, m_st, m_raw, m_vm = pop_meta(cat, tz)
+                vm_val = resolve_vm(ab, m_vm)
+                if has_vm:
+                    cur.execute(
+                        "INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, desc_en, pua_icon, status, raw_data_json, var_meta_json, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (bid, cat, tz, ab.get("title_en", ""), ab.get("desc_zh", ""), m_en, ab.get("pua_icon", ""), m_st, m_raw, vm_val, idx)
+                    )
+                else:
+                    cur.execute(
+                        "INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, desc_en, pua_icon, status, raw_data_json, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (bid, cat, tz, ab.get("title_en", ""), ab.get("desc_zh", ""), m_en, ab.get("pua_icon", ""), m_st, m_raw, idx)
+                    )
 
             # Synergies
             for idx, syn in enumerate(data.get("synergies", []), start=200):
                 b_json = json.dumps(syn.get("bonus_heroes", []))
                 tz = syn.get("title_zh", "")
-                m_en, m_st, m_raw = pop_meta("synergy", tz)
+                m_en, m_st, m_raw, m_vm = pop_meta("synergy", tz)
                 cur.execute(
                     "INSERT INTO character_abilities (bot_id, category, title_zh, title_en, desc_zh, desc_en, pua_icon, synergy_bots, status, raw_data_json, sort_order) VALUES (?, 'synergy', ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (bid, tz, syn.get("title_en", ""), syn.get("desc_zh", ""), m_en, syn.get("pua_icon", ""), b_json, m_st, m_raw, idx)

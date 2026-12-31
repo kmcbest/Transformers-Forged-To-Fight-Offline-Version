@@ -9,7 +9,44 @@
     "title_en": "Dark Servitude",
     "desc_zh": "黑暗场造成的黑暗燃烧伤害提升120%。",
     "pua_icon": "E810",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": true,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "120%",
+          "max": 120,
+          "unit": "%",
+          "kind": "sig",
+          "min": 20,
+          "curve": {
+            "5": 20,
+            "10": 25.3,
+            "15": 30.5,
+            "20": 35.3,
+            "25": 41.1,
+            "30": 46.3,
+            "35": 51.6,
+            "40": 56.9,
+            "45": 62.1,
+            "50": 67.4,
+            "55": 72.6,
+            "60": 77.9,
+            "65": 83.2,
+            "70": 88.4,
+            "75": 93.7,
+            "80": 98.9,
+            "85": 104.2,
+            "90": 109.5,
+            "95": 114.7,
+            "100": 120
+          },
+          "curve_col": "Dark Burn"
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +60,21 @@
           "title_zh": "护甲穿透",
           "title_en": "Armor Piercing",
           "desc_zh": "100%护甲穿透",
-          "pua_icon": "E409"
+          "pua_icon": "E409",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "唯一能与此刀刃匹敌的就只有星辰剑。",
@@ -40,7 +91,13 @@
           "title_zh": "不可防御",
           "title_en": "Unblockable",
           "desc_zh": "技能最后一击不可防御。",
-          "pua_icon": "0xe41f"
+          "pua_icon": "0xe41f",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": false,
+            "tokens": []
+          }
         }
       ],
       "flavor_zh": "宇宙级爆炸。",
@@ -57,7 +114,30 @@
           "title_zh": "黑暗场",
           "title_en": "Dark Field",
           "desc_zh": "狂飙获得黑暗能量，并且在10秒内连续释放黑暗场脉冲。 //每秒放一次，放完黑暗能量图标也消失",
-          "pua_icon": "E90A"
+          "pua_icon": "E90A",
+          "var_meta": {
+            "version": 1,
+            "audited": true,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "10秒",
+                "max": 10,
+                "unit": "秒",
+                "kind": "const",
+                "min": 7,
+                "curve": {
+                  "1": 7,
+                  "2": 7.5,
+                  "3": 8,
+                  "4": 8.5,
+                  "5": 9,
+                  "6": 10
+                },
+                "curve_col": "Physical Resistance"
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "狂飙通过精确计算穿过对手正中心。",
@@ -101,7 +181,37 @@
       "pua_icon": "0xe90a",
       "category": "passive",
       "ui_trigger": "黑暗能量",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "35%",
+            "max": 35,
+            "unit": "%",
+            "kind": "rank",
+            "min": 22,
+            "curve": {
+              "1": 22,
+              "2": 24,
+              "3": 26,
+              "4": 28,
+              "5": 30,
+              "6": 35
+            },
+            "curve_col": "Dark Energy"
+          },
+          {
+            "raw": "6秒",
+            "max": 6,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "黑暗场",
@@ -110,7 +220,42 @@
       "pua_icon": "0xe701",
       "category": "passive",
       "ui_trigger": "黑暗场",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "20%",
+            "max": 20,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "80%",
+            "max": 80,
+            "unit": "%",
+            "kind": "rank",
+            "min": 60
+          },
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1.5秒",
+            "max": 1.5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "训诫1",
@@ -119,7 +264,60 @@
       "pua_icon": "E507",
       "category": "passive",
       "ui_trigger": "训诫1",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "5次",
+            "max": 5,
+            "unit": "次",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "30%",
+            "max": 30,
+            "unit": "%",
+            "kind": "rank",
+            "min": 18,
+            "curve": {
+              "1": 18,
+              "2": 20,
+              "3": 22,
+              "4": 25,
+              "5": 28,
+              "6": 30
+            },
+            "curve_col": "Physical Resistance"
+          },
+          {
+            "raw": "10秒",
+            "max": 10,
+            "unit": "秒",
+            "kind": "rank",
+            "min": 7,
+            "curve": {
+              "1": 7,
+              "2": 7.5,
+              "3": 8,
+              "4": 8.5,
+              "5": 9,
+              "6": 10
+            },
+            "curve_col": "Physical Resistance"
+          }
+        ]
+      }
     },
     {
       "title_zh": "训诫2",
@@ -128,7 +326,67 @@
       "pua_icon": "E41B",
       "category": "passive",
       "ui_trigger": "训诫2",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "6次",
+            "max": 6,
+            "unit": "次",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "25%",
+            "max": 25,
+            "unit": "%",
+            "kind": "rank",
+            "min": 15,
+            "curve": {
+              "1": 15,
+              "2": 18,
+              "3": 20,
+              "4": 22,
+              "5": 25,
+              "6": 30
+            },
+            "curve_col": "Ranged Bonus"
+          },
+          {
+            "raw": "40%",
+            "max": 40,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "8秒",
+            "max": 8,
+            "unit": "秒",
+            "kind": "rank",
+            "min": 5,
+            "curve": {
+              "1": 5,
+              "2": 5.5,
+              "3": 6,
+              "4": 6.5,
+              "5": 7,
+              "6": 8
+            },
+            "curve_col": "Ranged Bonus"
+          }
+        ]
+      }
     },
     {
       "title_zh": "训诫3",
@@ -137,7 +395,60 @@
       "pua_icon": "E412",
       "category": "passive",
       "ui_trigger": "训诫3",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "10次",
+            "max": 10,
+            "unit": "次",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "30%",
+            "max": 30,
+            "unit": "%",
+            "kind": "rank",
+            "min": 15,
+            "curve": {
+              "1": 15,
+              "2": 18,
+              "3": 20,
+              "4": 22,
+              "5": 25,
+              "6": 30
+            },
+            "curve_col": "Ranged Bonus"
+          },
+          {
+            "raw": "7秒",
+            "max": 7,
+            "unit": "秒",
+            "kind": "rank",
+            "min": 5,
+            "curve": {
+              "1": 5,
+              "2": 5.5,
+              "3": 6,
+              "4": 6.5,
+              "5": 7,
+              "6": 8
+            },
+            "curve_col": "Ranged Bonus"
+          }
+        ]
+      }
     }
   ],
   "abilities": [

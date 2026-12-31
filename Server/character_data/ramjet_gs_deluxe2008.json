@@ -9,7 +9,102 @@
     "title_en": "Momentum",
     "desc_zh": "重击命中对手有50%的概率获得1层永久特殊伤害增益，提升10%的特殊技伤害，最大叠加10层。\n每层已有的特殊伤害增益为下次重击命中提升5%的概率。\n每层特殊伤害增益缩短喷气机自己受到的眩晕减益的过期时间10%。",
     "pua_icon": "E41C",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "50%",
+          "max": 50.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "1层",
+          "max": 1.0,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "10%",
+          "max": 10.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 5.0,
+          "curve": {
+            "5": 5.0,
+            "10": 5.1,
+            "15": 5.2,
+            "20": 5.3,
+            "25": 5.5,
+            "30": 5.7,
+            "35": 6.1,
+            "40": 6.1,
+            "45": 6.3,
+            "50": 6.6,
+            "55": 6.9,
+            "60": 7.1,
+            "65": 7.5,
+            "70": 7.8,
+            "75": 8.1,
+            "80": 8.5,
+            "85": 8.8,
+            "90": 9.2,
+            "95": 9.6,
+            "100": 10.0
+          },
+          "curve_col": "Special Damage"
+        },
+        {
+          "raw": "10层",
+          "max": 10.0,
+          "unit": "层",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "5%",
+          "max": 5.0,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "10%",
+          "max": 10.0,
+          "unit": "%",
+          "kind": "sig",
+          "min": 5.0,
+          "curve": {
+            "5": 5.0,
+            "10": 5.1,
+            "15": 5.2,
+            "20": 5.3,
+            "25": 5.5,
+            "30": 5.7,
+            "35": 6.1,
+            "40": 6.1,
+            "45": 6.3,
+            "50": 6.6,
+            "55": 6.9,
+            "60": 7.1,
+            "65": 7.5,
+            "70": 7.8,
+            "75": 8.1,
+            "80": 8.5,
+            "85": 8.8,
+            "90": 9.2,
+            "95": 9.6,
+            "100": 10.0
+          },
+          "curve_col": "Special Damage"
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -23,7 +118,65 @@
           "title_zh": "燃烧",
           "title_en": "Burn",
           "desc_zh": "每一击有60%的概率施加随机1~4层燃烧，每一层施加攻击力35%的伤害，持续6秒。",
-          "pua_icon": "0xe41d"
+          "pua_icon": "0xe41d",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "60%",
+                "max": 60.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 40.0,
+                "curve": {
+                  "1": 40.0,
+                  "2": 45.0,
+                  "3": 50.0,
+                  "4": 55.0,
+                  "5": 60.0,
+                  "6": 65.0
+                },
+                "curve_col": "Special 1 Burn chance/%"
+              },
+              {
+                "raw": "1",
+                "max": 1.0,
+                "unit": "",
+                "kind": "rank",
+                "min": null
+              },
+              {
+                "raw": "4层",
+                "max": 4.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "35%",
+                "max": 35.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 20.0
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "8层",
+                "max": 8.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "喷气机从他的胸腔中释放出一大堆火箭。",
@@ -40,13 +193,87 @@
           "title_zh": "燃烧",
           "title_en": "Burn",
           "desc_zh": "每一击有100%的概率施加燃烧，造成攻击力70%的伤害，持续6秒。",
-          "pua_icon": "0xe41d"
+          "pua_icon": "0xe41d",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "70%",
+                "max": 70.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 50.0,
+                "curve": {
+                  "1": 50.0,
+                  "2": 55.0,
+                  "3": 60.0,
+                  "4": 65.0,
+                  "5": 70.0,
+                  "6": 80.0
+                },
+                "curve_col": "Special 2 Burn"
+              },
+              {
+                "raw": "6秒",
+                "max": 6.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "眩晕",
           "title_en": "Stun",
           "desc_zh": "最后1击80%的概率造成眩晕，持续3.5秒",
-          "pua_icon": "E605"
+          "pua_icon": "E605",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1击",
+                "max": 1.0,
+                "unit": "击",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "80%",
+                "max": 80.0,
+                "unit": "%",
+                "kind": "rank",
+                "min": 50.0,
+                "curve": {
+                  "1": 50.0,
+                  "2": 55.0,
+                  "3": 60.0,
+                  "4": 65.0,
+                  "5": 70.0,
+                  "6": 80.0
+                },
+                "curve_col": "Special 2 Burn"
+              },
+              {
+                "raw": "3.5秒",
+                "max": 3.5,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "突然冲击后爆发出的热量保证让对手头晕目眩。",
@@ -63,13 +290,69 @@
           "title_zh": "眩晕",
           "title_en": "Stun",
           "desc_zh": "技能完成后，100%概率给对手和自己同时施加眩晕，对手眩晕4秒，自己眩晕1秒。",
-          "pua_icon": "0xe605"
+          "pua_icon": "0xe605",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "100%",
+                "max": 100.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "4秒",
+                "max": 4.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "1秒",
+                "max": 1.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         },
         {
           "title_zh": "抗性减益",
           "title_en": "Resistance Debuff",
           "desc_zh": "技能结束后施加1层25%的抗性减益，持续30秒",
-          "pua_icon": "E60A"
+          "pua_icon": "E60A",
+          "var_meta": {
+            "version": 1,
+            "audited": false,
+            "fandom_synced": true,
+            "tokens": [
+              {
+                "raw": "1层",
+                "max": 1.0,
+                "unit": "层",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "25%",
+                "max": 25.0,
+                "unit": "%",
+                "kind": "const",
+                "min": null
+              },
+              {
+                "raw": "30秒",
+                "max": 30.0,
+                "unit": "秒",
+                "kind": "const",
+                "min": null
+              }
+            ]
+          }
         }
       ],
       "flavor_zh": "你可以逃走，但是你无法躲避喷气机的放手一搏。",
@@ -113,7 +396,28 @@
       "pua_icon": "0xe605",
       "category": "passive",
       "ui_trigger": "眩晕",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "100%",
+            "max": 100.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "3秒",
+            "max": 3.0,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "不可阻挡",
@@ -131,7 +435,21 @@
       "pua_icon": "",
       "category": "passive",
       "ui_trigger": "天然护甲",
-      "show_on_main_screen": false
+      "show_on_main_screen": false,
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "+10%",
+            "max": 10.0,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     }
   ],
   "abilities": [

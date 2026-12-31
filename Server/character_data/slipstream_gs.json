@@ -9,7 +9,66 @@
     "title_en": "Exploit Weakness",
     "desc_zh": "基础远程攻击和近战轻攻击（L1~L4）有50%的概率刷新对方身上最快要过期的1个减益。如果对方身上的减益少于4个，额外增加20%的概率。",
     "pua_icon": "",
-    "ui_trigger": "none"
+    "ui_trigger": "none",
+    "var_meta": {
+      "version": 1,
+      "audited": false,
+      "fandom_synced": true,
+      "tokens": [
+        {
+          "raw": "50%",
+          "max": 50,
+          "unit": "%",
+          "kind": "sig",
+          "min": 1,
+          "curve": {
+            "1": 1,
+            "5": 3.8,
+            "10": 6.8,
+            "15": 9.6,
+            "20": 12.4,
+            "25": 15,
+            "30": 17.6,
+            "35": 20.1,
+            "40": 22.5,
+            "45": 25,
+            "50": 27.4,
+            "55": 29.7,
+            "60": 32.1,
+            "65": 34.4,
+            "70": 36.7,
+            "75": 38.9,
+            "80": 41.2,
+            "85": 43.4,
+            "90": 45.6,
+            "95": 47.8,
+            "100": 50
+          },
+          "curve_col": "Chance"
+        },
+        {
+          "raw": "1个",
+          "max": 1,
+          "unit": "个",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "4个",
+          "max": 4,
+          "unit": "个",
+          "kind": "const",
+          "min": null
+        },
+        {
+          "raw": "20%",
+          "max": 20,
+          "unit": "%",
+          "kind": "const",
+          "min": null
+        }
+      ]
+    }
   },
   "special_attacks": {
     "sp1": {
@@ -96,49 +155,296 @@
       "title_en": "Crit Damage",
       "desc_zh": "重击命中获得一个15%的暴击伤害增益，持续7秒",
       "pua_icon": "0xe906",
-      "ui_trigger": "暴击伤害"
+      "ui_trigger": "暴击伤害",
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "15%",
+            "max": 15,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          },
+          {
+            "raw": "7秒",
+            "max": 7,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "远程驱散",
       "title_en": "Ranged Nullify",
       "desc_zh": "基础远程攻击100%概率驱散对手一个护盾类增益",
       "pua_icon": "E950",
-      "ui_trigger": "远程驱散"
+      "ui_trigger": "远程驱散",
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "攻击增益",
       "title_en": "Attack Buff",
       "desc_zh": "基础远程攻击有30%的概率得到20%的攻击增益，持续5秒",
       "pua_icon": "0xe406",
-      "ui_trigger": "攻击增益"
+      "ui_trigger": "攻击增益",
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "30%",
+            "max": 30,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "20%",
+            "max": 20,
+            "unit": "%",
+            "kind": "rank",
+            "min": 10,
+            "curve": {
+              "1": 10,
+              "2": 10,
+              "3": 10,
+              "4": 10,
+              "5": 10,
+              "6": 20
+            },
+            "curve_col": "Crit Rate"
+          },
+          {
+            "raw": "5秒",
+            "max": 5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "净化并震击",
       "title_en": "Purify and Shock",
       "desc_zh": "M2命中时，减化自己所有震击减益，如果成功净化，向对手施加震击，造成攻击力60%的伤害，持续8秒。",
       "pua_icon": "E914",
-      "ui_trigger": "净化并震击"
+      "ui_trigger": "净化并震击",
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "60%",
+            "max": 60,
+            "unit": "%",
+            "kind": "rank",
+            "min": 25,
+            "curve": {
+              "1": 25,
+              "2": 30,
+              "3": 35,
+              "4": 40,
+              "5": 50,
+              "6": 60
+            },
+            "curve_col": "Backstab chance"
+          },
+          {
+            "raw": "8秒",
+            "max": 8,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "暴击几率",
       "title_en": "Crit Rate",
       "desc_zh": "M2命中得到一个10%的暴击几率增益，持续6秒",
       "pua_icon": "0xe40d",
-      "ui_trigger": "暴击几率"
+      "ui_trigger": "暴击几率",
+      "var_meta": {
+        "version": 1,
+        "audited": true,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "20%",
+            "max": 20,
+            "unit": "%",
+            "kind": "rank",
+            "min": 10,
+            "curve": {
+              "1": 10,
+              "2": 10,
+              "3": 10,
+              "4": 10,
+              "5": 10,
+              "6": 20
+            },
+            "curve_col": "Crit Rate"
+          },
+          {
+            "raw": "6秒",
+            "max": 6,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "背刺",
       "title_en": "Backstab",
       "desc_zh": "暴击命中时，60%的概率施加背刺，对方每多一格能量，背刺概率增加12%。\n背刺图标在0.5秒内随机变为以下三个减益之一：\n1. 20%的暴击抗性减益，持续8秒\n2. 30%的能量功率减益，持续8秒\n3. 逆火减益，持续8秒，对手释放特殊技时，受到滑流攻击力100%的即时伤害，并移除逆火减益\n（三个减益都最大只能叠1层。如果已有某个减益，则随机在另两个中间选，如果已有两个，则必然变成第三个，如果三个都有，则刷新随机到的那个）",
       "pua_icon": "E41E",
-      "ui_trigger": "背刺"
+      "ui_trigger": "背刺",
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": true,
+        "tokens": [
+          {
+            "raw": "60%",
+            "max": 60,
+            "unit": "%",
+            "kind": "rank",
+            "min": 25,
+            "curve": {
+              "1": 25,
+              "2": 30,
+              "3": 35,
+              "4": 40,
+              "5": 50,
+              "6": 60
+            },
+            "curve_col": "Backstab chance"
+          },
+          {
+            "raw": "12%",
+            "max": 12,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "0.5秒",
+            "max": 0.5,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "20%",
+            "max": 20,
+            "unit": "%",
+            "kind": "rank",
+            "min": 10,
+            "curve": {
+              "1": 10,
+              "2": 10,
+              "3": 10,
+              "4": 10,
+              "5": 10,
+              "6": 20
+            },
+            "curve_col": "Crit Rate"
+          },
+          {
+            "raw": "8秒",
+            "max": 8,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "30%",
+            "max": 30,
+            "unit": "%",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "8秒",
+            "max": 8,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "8秒",
+            "max": 8,
+            "unit": "秒",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "1层",
+            "max": 1,
+            "unit": "层",
+            "kind": "const",
+            "min": null
+          },
+          {
+            "raw": "100%",
+            "max": 100,
+            "unit": "%",
+            "kind": "rank",
+            "min": null
+          }
+        ]
+      }
     },
     {
       "title_zh": "重击远程穿透",
       "title_en": "Heavy Range Immunue",
       "desc_zh": "重击全程不会被远程普通攻击和远程重击击中。",
       "pua_icon": "0xe518",
-      "ui_trigger": "重击远程穿透"
+      "ui_trigger": "重击远程穿透",
+      "var_meta": {
+        "version": 1,
+        "audited": false,
+        "fandom_synced": false,
+        "tokens": []
+      }
     }
   ],
   "abilities": [
