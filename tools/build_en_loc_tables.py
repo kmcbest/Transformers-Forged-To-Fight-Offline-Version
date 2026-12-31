@@ -27,14 +27,17 @@ TRIGGER_SUBTITLE_EN = {
     "none": "PASSIVE",
     "always": "PASSIVE",
     "onstart": "START OF FIGHT",
+    "onintrostart": "START OF FIGHT",
     "onhit": "ON HIT",
     "onplayerstateenter": "ON STATE",
+    "onspecialactivate": "SPECIAL ATTACKS",
     "onspecial1activate": "SPECIAL 1",
     "onspecial1hit": "SPECIAL 1",
     "onspecial2activate": "SPECIAL 2",
     "onspecial2hit": "SPECIAL 2",
     "onspecial3activate": "SPECIAL 3",
     "onspecial3hit": "SPECIAL 3",
+    "onspecial3expiry": "SPECIAL 3",
     "onheavyhit": "HEAVY ATTACK",
     "oncrit": "CRITICAL HIT",
     "ondash": "DASH",
@@ -165,12 +168,18 @@ def has_zh(s: str) -> bool:
     return bool(s and ZH_RE.search(s))
 
 
+def is_bad_en(e: str) -> bool:
+    return ("{var_" in e) or ("<s>" in e) or ("</s>" in e) or ("//" in e)
+
+
 def add_pair(zh_to_en: dict, zh: str, en: str) -> None:
     if not zh or not en:
         return
     z = zh.strip()
     e = en.strip()
     if not z or not e or not has_zh(z):
+        return
+    if is_bad_en(e):
         return
     if z not in zh_to_en:
         zh_to_en[z] = e
@@ -273,8 +282,12 @@ def main() -> None:
             k, v = raw.split("\t", 1)
             k = k.replace("\\n", "\n").strip()
             v = v.replace("\\n", "\n").strip()
-            if k and v:
+            if k and v and not is_bad_en(v):
                 zh_to_en[k] = v
+
+    bad_out = [k for k, v in zh_to_en.items() if is_bad_en(v)]
+    if bad_out:
+        raise RuntimeError(f"Quality gate failed: {len(bad_out)} entries still contain bad tokens ({{var_}}/<s>///): {bad_out[:3]}")
 
     out_en = REPO / "Server" / "data" / "museum_custom_strings_en.txt"
     out_en.write_text("\n".join(f"{k}\t{en_kv[k]}" for k in sorted(en_kv.keys())) + "\n", encoding="utf-8")

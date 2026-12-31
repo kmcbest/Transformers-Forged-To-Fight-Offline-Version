@@ -1283,6 +1283,15 @@ public class TftfPercentPlacer : MonoBehaviour
         replace_in(fp, "EB/Localizer.cs", "TextAsset[] array2 = Assets.LoadAll<TextAsset>(\"Languages/\" + sparxLanguageCode);",
                    "TftfLanguages.LoadFallbacks(sparxLanguageCode);\n\t\t\tTextAsset[] array2 = Assets.LoadAll<TextAsset>(\"Languages/\" + sparxLanguageCode);", "P60a language fallbacks")
         replace_in(fp, "EB/Dot.cs", "return localization2;", "return TftfLanguages.Story(localization2);", "P60b story titles")
+        replace_in(fp, "EB/Sparx/LocalizationManager.cs", "\t\t\tif (!isCacheKey(localization))\n\t\t\t{\n\t\t\t\treturn localization;\n\t\t\t}", "\t\t\tif (!isCacheKey(localization))\n\t\t\t{\n\t\t\t\treturn TftfLanguages.Story(localization);\n\t\t\t}", "P60b2 LocalizationManager.L story titles")
+        replace_in(main, "AbilityItem.cs", "\t\t\t\t_nameLabel.text = _name;", "\t\t\t\t_nameLabel.text = string.IsNullOrEmpty(_name) ? string.Empty : Localizer.GetString(_name);", "P60e AbilityItem localize ability title")
+        replace_in(main, "AbilityItem.cs", "\t\t\t\t_descriptionLabel.text = _description;", "\t\t\t\t_descriptionLabel.text = string.IsNullOrEmpty(_description) ? string.Empty : Localizer.GetString(_description);", "P60f AbilityItem localize ability description")
+        replace_in(main, "NodeBuffItem.cs", "\t\t_buffTitle.text = _statModAppearance.AbilityTitleID;", "\t\t_buffTitle.text = string.IsNullOrEmpty(_statModAppearance.AbilityTitleID) ? string.Empty : Localizer.GetString(_statModAppearance.AbilityTitleID);", "P60g NodeBuffItem localize tower buff title")
+        replace_in(main, "GachaBotOverlay.cs", "\t\tabilityName.text = ((appearance == null || appearance.AbilityTitleID == null) ? string.Empty : appearance.AbilityTitleID);", "\t\tabilityName.text = ((appearance == null || string.IsNullOrEmpty(appearance.AbilityTitleID)) ? string.Empty : Localizer.GetString(appearance.AbilityTitleID));", "P60h GachaBotOverlay localize ability title")
+        replace_in(main, "CustomRedeemerDisplays/HeroRedeemerDisplay.cs", "\t\t\t\tstring abilityName = ((appearance == null || appearance.AbilityTitleID == null) ? string.Empty : appearance.AbilityTitleID);", "\t\t\t\tstring abilityName = ((appearance == null || string.IsNullOrEmpty(appearance.AbilityTitleID)) ? string.Empty : Localizer.GetString(appearance.AbilityTitleID));", "P60j HeroRedeemerDisplay localize awakened ability title")
+        replace_in(main, "SkillUpItem.cs", "\t\t\t\t_triggerLabel.text = statModAppearance.SimpleStringID;", "\t\t\t\t_triggerLabel.text = string.IsNullOrEmpty(statModAppearance.SimpleStringID) ? string.Empty : Localizer.GetString(statModAppearance.SimpleStringID);", "P60k SkillUpItem localize locked signature description")
+        replace_in(main, "SkillUpItem.cs", "\t\t\t\t_triggerLabel.text = BCGHelper.GetStatModifierActivationTypeString(statMod.UITrigger);", "\t\t\t\t_triggerLabel.text = Localizer.GetString(BCGHelper.GetStatModifierActivationTypeString(statMod.UITrigger));", "P60l SkillUpItem localize unlocked signature trigger")
+        replace_in(main, "StatModifiersInfoPanel.cs", "\t\tforeach (string category in _categories.Keys)", "\t\tList<string> orderedCategories = new List<string>(_categories.Keys);\n\t\tList<string> nonSpecial = new List<string>();\n\t\tList<string> spAny = new List<string>();\n\t\tList<string> sp1 = new List<string>();\n\t\tList<string> sp2 = new List<string>();\n\t\tList<string> sp3 = new List<string>();\n\t\tfor (int cIdx = 0; cIdx < orderedCategories.Count; cIdx++)\n\t\t{\n\t\t\tstring cat = orderedCategories[cIdx];\n\t\t\tstring lower = (cat ?? string.Empty).ToLowerInvariant();\n\t\t\tif (lower.StartsWith(\"onspecial1\")) sp1.Add(cat);\n\t\t\telse if (lower.StartsWith(\"onspecial2\")) sp2.Add(cat);\n\t\t\telse if (lower.StartsWith(\"onspecial3\")) sp3.Add(cat);\n\t\t\telse if (lower.StartsWith(\"onspecial\")) spAny.Add(cat);\n\t\t\telse nonSpecial.Add(cat);\n\t\t}\n\t\torderedCategories.Clear();\n\t\torderedCategories.AddRange(nonSpecial);\n\t\torderedCategories.AddRange(spAny);\n\t\torderedCategories.AddRange(sp1);\n\t\torderedCategories.AddRange(sp2);\n\t\torderedCategories.AddRange(sp3);\n\t\tforeach (string category in orderedCategories)", "P60i StatModifiersInfoPanel sort Special 1/2/3 categories last")
         replace_in(main, "DialoguePresentation.cs", "string text = entry.line;", "string text = TftfLanguages.Story(entry.line);", "P60c story dialogue")
         replace_in(main, "DialoguePresentation.cs", "text = _textFormatter(entry.line);", "text = _textFormatter(text);", "P60d formatted story dialogue")
     # P61 (shell only): the player can wake before Fabric, leaving its cached event manager null: UI sounds were dropped silently
@@ -1832,17 +1841,114 @@ def apply(assets: Path):
                "\t\t\t\t_factionIcon.text = BCGHelper.GetFactionClassSpriteName(_heroData.Faction, _heroData.Generation);\n"
                "\t\t\t}",
                "P_FACTION_ICONS Sharkticon and Mercenary PUA icons in CharacterDetailScreen")
-    # P_AWAY_SENDOFF: AwayTeamPopup close runs CheckAwayTeamState(false) on the very next frame,
-    # often before the async /objectives/refresh response updates ObjectivesModel.Instance.Active.
-    # Re-check via coroutine at 0.35s and 1.0s so the ship liftoff animation plays reliably.
+    replace_in(main, "BCGHelper.cs",
+               "\tinternal static string GetFactionClassSpriteName(TransformersFaction faction, string generation)",
+               "\tinternal static string GetFactionClassSpriteName(HeroData heroData)\n"
+               "\t{\n"
+               "\t\tif (heroData == null)\n"
+               "\t\t{\n"
+               "\t\t\treturn string.Empty;\n"
+               "\t\t}\n"
+               "\t\tstring text = (heroData.blueprintId ?? string.Empty).ToLower();\n"
+               "\t\tif (text.Contains(\"sharkticon\"))\n"
+               "\t\t{\n"
+               "\t\t\treturn \"\\ue99e\";\n"
+               "\t\t}\n"
+               "\t\tif (text.StartsWith(\"dirge_\") || text.StartsWith(\"ramjet_\") || text.StartsWith(\"soundblaster_\") || text.StartsWith(\"thrust_\") || text.StartsWith(\"bugbite_\"))\n"
+               "\t\t{\n"
+               "\t\t\treturn \"\\ue99f\";\n"
+               "\t\t}\n"
+               "\t\treturn GetFactionClassSpriteName(heroData.Faction, heroData.Generation);\n"
+               "\t}\n\n"
+               "\tinternal static string GetFactionClassSpriteName(TransformersFaction faction, string generation)",
+               "P_FACTION_ICONS_2 add BCGHelper.GetFactionClassSpriteName(HeroData) overload")
+    replace_in(main, "HeroStatsWidget.cs",
+               "\t\t\t\tstring factionClassSpriteName = BCGHelper.GetFactionClassSpriteName(_data.Faction, _data.Generation);",
+               "\t\t\t\tstring factionClassSpriteName = BCGHelper.GetFactionClassSpriteName(_data);",
+               "P_FACTION_ICONS_3 use HeroData faction icon in HeroStatsWidget")
+    replace_in(main, "RatingWidget.cs",
+               "\t\tFactionLabel.SafeSetText(BCGHelper.GetFactionClassSpriteName(data.Faction, data.Generation));",
+               "\t\tFactionLabel.SafeSetText(BCGHelper.GetFactionClassSpriteName(data));",
+               "P_FACTION_ICONS_4 use HeroData faction icon in RatingWidget")
+    replace_in(main, "FeaturedHeroFullDisplay.cs",
+               "\t\t_factionIcon.SafeSetText(BCGHelper.GetFactionClassSpriteName(featuredData.Faction, featuredData.Generation));\n\t\t_largeFactionIcon.SafeSetText(BCGHelper.GetFactionClassSpriteName(featuredData.Faction, featuredData.Generation));",
+               "\t\t_factionIcon.SafeSetText(BCGHelper.GetFactionClassSpriteName(featuredData));\n\t\t_largeFactionIcon.SafeSetText(BCGHelper.GetFactionClassSpriteName(featuredData));",
+               "P_FACTION_ICONS_5 use HeroData faction icon in FeaturedHeroFullDisplay")
+    replace_in(main, "FeaturedHeroWidget.cs",
+               "\t\t\t_factionIcon.SafeSetText(BCGHelper.GetFactionClassSpriteName(_featuredHeroData.Faction, _featuredHeroData.Generation));",
+               "\t\t\t_factionIcon.SafeSetText(BCGHelper.GetFactionClassSpriteName(_featuredHeroData));",
+               "P_FACTION_ICONS_6 use HeroData faction icon in FeaturedHeroWidget")
+    replace_in(main, "DialoguePresentation.cs",
+               "\t\t\t\tdialogueAssetSet.botFaction.SafeSetText(BCGHelper.GetFactionClassSpriteName(heroData.Faction, heroData.Generation));",
+               "\t\t\t\tdialogueAssetSet.botFaction.SafeSetText(BCGHelper.GetFactionClassSpriteName(heroData));",
+               "P_FACTION_ICONS_7 use HeroData faction icon in DialoguePresentation")
+    # P_AWAY_SENDOFF:
+    # 1) 9.2.0 buildings.assetbundle has multiple Animation children under AwayTeam (FX_away, base_spaceship, anim_root);
+    #    select the Animation that actually holds "qb_away_team_liftoff_unity" instead of the first child Animation.
+    # 2) AwayTeamPopup close runs CheckAwayTeamState(false) on the very next frame,
+    #    often before the async /objectives/refresh response updates ObjectivesModel.Instance.Active.
+    #    Re-check via coroutine at 0.35s and 1.0s so the ship liftoff animation plays reliably.
     replace_in(main, "BaseBuilding.cs",
-               "\t\t\t\tCoroutines.NextFrame(SafeAction.Wrap(this, () =>\n"
+               "\t\t_AwayTeamAnimation = base.gameObject.GetComponentInChildren<Animation>();",
+               "\t\tAnimation[] awayAnims = base.gameObject.GetComponentsInChildren<Animation>(includeInactive: true);\n"
+               "\t\t_AwayTeamAnimation = null;\n"
+               "\t\tfor (int a = 0; a < awayAnims.Length; a++)\n"
+               "\t\t{\n"
+               "\t\t\tif (awayAnims[a] != null && (awayAnims[a].GetClip(\"qb_away_team_liftoff_unity\") != null || awayAnims[a].gameObject.name == \"anim_root\"))\n"
+               "\t\t\t{\n"
+               "\t\t\t\t_AwayTeamAnimation = awayAnims[a];\n"
+               "\t\t\t\tif (_AwayTeamAnimation.GetClip(\"qb_away_team_liftoff_unity\") != null)\n"
+               "\t\t\t\t{\n"
+               "\t\t\t\t\tbreak;\n"
+               "\t\t\t\t}\n"
+               "\t\t\t}\n"
+               "\t\t}\n"
+               "\t\tif (_AwayTeamAnimation == null)\n"
+               "\t\t{\n"
+               "\t\t\t_AwayTeamAnimation = base.gameObject.GetComponentInChildren<Animation>();\n"
+               "\t\t}\n"
+               "\t\tif (_AwayTeamAnimation != null && _AwayTeamAnimation.GetClip(\"qb_away_team_liftoff_unity\") == null)\n"
+               "\t\t{\n"
+               "\t\t\tAnimationClip[] allClips = Resources.FindObjectsOfTypeAll<AnimationClip>();\n"
+               "\t\t\tAnimationClip liftClip = null;\n"
+               "\t\t\tAnimationClip landClip = null;\n"
+               "\t\t\tfor (int c = 0; c < allClips.Length; c++)\n"
+               "\t\t\t{\n"
+               "\t\t\t\tif (allClips[c] == null)\n"
+               "\t\t\t\t{\n"
+               "\t\t\t\t\tcontinue;\n"
+               "\t\t\t\t}\n"
+               "\t\t\t\tif (allClips[c].name == \"qb_away_team_liftoff_unity\")\n"
+               "\t\t\t\t{\n"
+               "\t\t\t\t\tliftClip = allClips[c];\n"
+               "\t\t\t\t}\n"
+               "\t\t\t\telse if (allClips[c].name == \"qb_away_team_landing_unity\")\n"
+               "\t\t\t\t{\n"
+               "\t\t\t\t\tlandClip = allClips[c];\n"
+               "\t\t\t\t}\n"
+               "\t\t\t}\n"
+               "\t\t\tif (liftClip != null)\n"
+               "\t\t\t{\n"
+               "\t\t\t\t_AwayTeamAnimation.AddClip(liftClip, liftClip.name);\n"
+               "\t\t\t\tif (_AwayTeamAnimation.clip == null)\n"
+               "\t\t\t\t{\n"
+               "\t\t\t\t\t_AwayTeamAnimation.clip = liftClip;\n"
+               "\t\t\t\t}\n"
+               "\t\t\t}\n"
+               "\t\t\tif (landClip != null)\n"
+               "\t\t\t{\n"
+               "\t\t\t\t_AwayTeamAnimation.AddClip(landClip, landClip.name);\n"
+               "\t\t\t}\n"
+               "\t\t}",
+               "P_AWAY_SENDOFF_0 select anim_root and attach liftoff/landing clips for Lv2/Lv3 away buildings")
+    replace_in(main, "BaseBuilding.cs",
+               "\t\t\t\tCoroutines.NextFrame(SafeAction.Wrap(this, delegate\n"
                "\t\t\t\t{\n"
                "\t\t\t\t\tBadgeManager.Instance.RefreshBadges();\n"
                "\t\t\t\t\tSetBadgeCount();\n"
                "\t\t\t\t\tCheckAwayTeamState(before: false);\n"
                "\t\t\t\t}));",
-               "\t\t\t\tCoroutines.NextFrame(SafeAction.Wrap(this, () =>\n"
+               "\t\t\t\tCoroutines.NextFrame(SafeAction.Wrap(this, delegate\n"
                "\t\t\t\t{\n"
                "\t\t\t\t\tBadgeManager.Instance.RefreshBadges();\n"
                "\t\t\t\t\tSetBadgeCount();\n"
@@ -3260,6 +3366,42 @@ def apply(assets: Path):
                "\t\t_itemName.text = item.Title;\n\t\t_itemDescription.text = item.Description;\n\t\t_itemUsesRemaining.color = ((item.Quantity <= 0) ? _noItemCountColour : _itemHasCountColour);",
                "\t\t_itemName.text = item.Title;\n\t\t_itemDescription.text = item.Description;\n\t\t_itemUsesRemaining.text = Localizer.Format(\"ID_UI_INVENTORY_REMAINING\", item.Quantity.ToString());\n\t\t_itemUsesRemaining.color = ((item.Quantity <= 0) ? _noItemCountColour : _itemHasCountColour);",
                "P_ITEM_USE_POPUP_INIT_RACE populate _itemUsesRemaining.text in ItemUseGridItem")
+    # P_LOCALIZER_BEFORE_LOGIN: Set Localizer.Current before Hub.Instance.Login() so fast local Go /account/data
+    # responses (e.g. localized system mails) parse with the active language instead of defaulting to English.
+    replace_in(main, "Setup.cs",
+               "\t\tRegisterMotdTemplates();\n\t\tHub.Instance.Login();",
+               "\t\tRegisterMotdTemplates();\n\t\tLanguage lang = ((Locale != Language.Unknown) ? Locale : EB.Version.GetDefaultLanguageFromLanguageCode());\n\t\tLocalizer.SetCurrentLanguage(lang);\n\t\tHub.Instance.Login();",
+               "P_LOCALIZER_BEFORE_LOGIN_1 set Localizer language before Hub.Instance.Login")
+    replace_in(main, "Setup.cs",
+               "\t\tBenchmarkManager.GlobalLoadTimer.AddLabel(\"Setup\", \"StartSetup\");\n\t\tLanguage lang = ((Locale != Language.Unknown) ? Locale : EB.Version.GetDefaultLanguageFromLanguageCode());\n\t\tLocalizer.SetCurrentLanguage(lang);",
+               "\t\tBenchmarkManager.GlobalLoadTimer.AddLabel(\"Setup\", \"StartSetup\");",
+               "P_LOCALIZER_BEFORE_LOGIN_2 remove duplicate late SetCurrentLanguage")
+    # P_SCI_HIGH_FPS_TIMEOUT: 3.1.0 CreatePresentationSCI capped nested PrefabDiff/SCI waiting at 30 frames
+    # (1.0s at 30fps, but only 0.25s at 120fps!), causing heavy screens like UpgradeScreenPresentation and
+    # ItemUse popups to exit early and hit NullReferenceException on still-loading SCIs. Raise cap to 300 frames.
+    replace_in(fp, "EB/UIUtils.cs",
+               "\t\t\t\tfor (int frame = 0; frame < 30; frame++)",
+               "\t\t\t\tfor (int frame = 0; frame < 300; frame++)",
+               "P_SCI_HIGH_FPS_TIMEOUT_1 raise presentationImpl wait cap to 300 frames")
+    replace_in(fp, "EB/UIUtils.cs",
+               "\t\t\tfor (int i = 0; i < 30; i++)",
+               "\t\t\tfor (int i = 0; i < 300; i++)",
+               "P_SCI_HIGH_FPS_TIMEOUT_2 raise nested PrefabDiff/SCI wait cap to 300 frames")
+    # P_UPGRADE_READY_GUARD: Wait for filter/grid SCIs and null-guard PresentationReady so UpgradeActorScreen never hangs on NRE.
+    replace_in(main, "UpgradeScreenPresentation.cs",
+               "\tpublic virtual void PresentationReady(Window controller, Action onReady)\n\t{\n\t\t_safeWindowClosedNotif = SafeAction.Wrap<WindowManager.WindowInfo>(this, OnWindowClosed);\n\t\t_saturateMat = new Material(_unlockedShader);\n\t\t_desaturateMat = new Material(_lockedShader);\n\t\t_desaturateMat.SetFloat(\"_Saturation\", 0f);\n\t\t_forgeActionButton.Instance.SafeSetOnClickEvent(OnClickActionForge);\n\t\t_getMoreCTA.Instance.SafeSetOnClickEvent(OnGetMoreCTAClicked);\n\t\t_controller = controller;\n\t\t_nextActorButton.SetOnClickEvent(SafeAction.Wrap<GameObject>(this, OnNextActorClicked));\n\t\t_previousActorButton.SetOnClickEvent(SafeAction.Wrap<GameObject>(this, OnPreviousActorClicked));\n\t\t_actorRotator.onDrag = SafeAction.Wrap<GameObject, Vector2>(this, OnDragActorRotator);\n\t\t_actorRotator.onDragEnd = SafeAction.Wrap<GameObject>(this, OnDragActorRotatorEnd);\n\t\t_actorDetailsButton.SetOnClickEvent(SafeAction.Wrap<GameObject>(this, OnClickedHero));\n\t\t_actorRotator.onClick = SafeAction.Wrap<GameObject>(this, OnActorClicked);\n\t\t_filterSortForge.Instance.onSortFilterParamsChanged = SafeAction.Wrap<BCGHelper.SortFilterParams>(this, OnSortFilterParamsChangedForge);\n\t\t_filterSortForge.Instance.Configure(_sortConfigForge);\n\t\t_filterSort.Instance.onSortFilterParamsChanged = SafeAction.Wrap<BCGHelper.SortFilterParams>(this, OnSortFilterParamsChanged);\n\t\t_filterSort.Instance.Configure(_sortConfig);\n\t\t_gridUpdating = true;\n\t\t_updatingScreen = false;\n\t\t_upgradeGrid.Instance.Initialize(onItemClicked: SafeAction.Wrap<IGridItem>(this, OnUpgradeItemClicked), itemPrefab: _upgradeItemPrefab, sortFilterMethod: SafeAction.WrapFunction<IList, BCGHelper.SortFilterParams>(this, OnGetUpgradeItems, null), initialSortFilterParams: _filterSort.Instance.SortFilterParams, onItemInitialized: SafeAction.Wrap<IGridItem>(this, OnInitializeUpgradeItem));\n\t\t_forgeGrid.Instance.Initialize(onItemClicked: SafeAction.Wrap<IGridItem>(this, OnForgeItemClicked), itemPrefab: _forgeItemPrefab, sortFilterMethod: SafeAction.WrapFunction<IList, BCGHelper.SortFilterParams>(this, OnGetForgeItems, null), initialSortFilterParams: _filterSortForge.Instance.SortFilterParams, onItemInitialized: SafeAction.Wrap<IGridItem>(this, OnInitializeForgeItem));\n\t\t_leftAligner.alphaInWidgets = true;\n\t\t_animatingUpgrade = false;\n\t\t_stashButton.Instance.SafeSetOnClickEvent(SafeAction.Wrap<GameObject>(this, OnStashClicked));\n\t\t_selectMaxIsoButton.Instance.SafeSetOnClickEvent(SafeAction.Wrap<GameObject>(this, OnSelectMaxISOClicked));\n\t\t_selectMaxIsoButton.Instance.SafeSetOnDisabledClickEvent(SafeAction.Wrap<GameObject>(this, OnSelectMaxISODisabledClicked));\n\t\t_getMoreIsoButton.Instance.SafeSetOnClickEvent(SafeAction.Wrap<GameObject>(this, OnClickMoreIso));\n\t\t_gotoQuestsButton.Instance.SafeSetFocus(focus: true);\n\t\t_gotoQuestsButton.Instance.SafeSetOnClickEvent(SafeAction.Wrap<GameObject>(this, OnClickGotoQuests));\n\t\tTFormTabsContainer tabManager = _tabManager;\n\t\tAction onReadyCallback = SafeAction.Wrap(this, delegate\n\t\t{\n\t\t\t_tabManager.SetSelectedTab(\"UPGRADE\", base.gameObject, callUpdate: false);\n\t\t\t_tabManager.OnTabClicked = SafeAction.Wrap<string>(this, OnClickedTab);\n\t\t});\n\t\ttabManager.Init(sendDisabledTabClickEvents: false, onReadyCallback);\n\t\tStartCoroutine(WaitOnGrid(onReady));\n\t}",
+               "\tpublic virtual void PresentationReady(Window controller, Action onReady)\n\t{\n\t\tStartCoroutine(DoPresentationReady(controller, onReady));\n\t}\n\n\tprivate IEnumerator DoPresentationReady(Window controller, Action onReady)\n\t{\n\t\tfor (int w = 0; w < 120; w++)\n\t\t{\n\t\t\tbool f1 = _filterSortForge == null || _filterSortForge.Instance != null;\n\t\t\tbool f2 = _filterSort == null || _filterSort.Instance != null;\n\t\t\tbool g1 = _upgradeGrid == null || _upgradeGrid.Instance != null;\n\t\t\tbool g2 = _forgeGrid == null || _forgeGrid.Instance != null;\n\t\t\tif (f1 && f2 && g1 && g2) break;\n\t\t\tyield return null;\n\t\t}\n\t\tShader shUnlocked = (_unlockedShader != null) ? _unlockedShader : Shader.Find(\"EBG/UI/BlendColored\");\n\t\tShader shLocked = (_lockedShader != null) ? _lockedShader : shUnlocked;\n\t\t_safeWindowClosedNotif = SafeAction.Wrap<WindowManager.WindowInfo>(this, OnWindowClosed);\n\t\tif (shUnlocked != null) _saturateMat = new Material(shUnlocked);\n\t\tif (shLocked != null) { _desaturateMat = new Material(shLocked); _desaturateMat.SetFloat(\"_Saturation\", 0f); }\n\t\tif (_forgeActionButton != null) _forgeActionButton.Instance.SafeSetOnClickEvent(OnClickActionForge);\n\t\tif (_getMoreCTA != null) _getMoreCTA.Instance.SafeSetOnClickEvent(OnGetMoreCTAClicked);\n\t\t_controller = controller;\n\t\tif (_nextActorButton != null) _nextActorButton.SetOnClickEvent(SafeAction.Wrap<GameObject>(this, OnNextActorClicked));\n\t\tif (_previousActorButton != null) _previousActorButton.SetOnClickEvent(SafeAction.Wrap<GameObject>(this, OnPreviousActorClicked));\n\t\tif (_actorRotator != null) { _actorRotator.onDrag = SafeAction.Wrap<GameObject, Vector2>(this, OnDragActorRotator); _actorRotator.onDragEnd = SafeAction.Wrap<GameObject>(this, OnDragActorRotatorEnd); _actorRotator.onClick = SafeAction.Wrap<GameObject>(this, OnActorClicked); }\n\t\tif (_actorDetailsButton != null) _actorDetailsButton.SetOnClickEvent(SafeAction.Wrap<GameObject>(this, OnClickedHero));\n\t\tif (_filterSortForge != null && _filterSortForge.Instance != null) { _filterSortForge.Instance.onSortFilterParamsChanged = SafeAction.Wrap<BCGHelper.SortFilterParams>(this, OnSortFilterParamsChangedForge); _filterSortForge.Instance.Configure(_sortConfigForge); } else EB.Debug.LogWarning(\"[UPGRADE_READY] _filterSortForge or Instance is null\");\n\t\tif (_filterSort != null && _filterSort.Instance != null) { _filterSort.Instance.onSortFilterParamsChanged = SafeAction.Wrap<BCGHelper.SortFilterParams>(this, OnSortFilterParamsChanged); _filterSort.Instance.Configure(_sortConfig); } else EB.Debug.LogWarning(\"[UPGRADE_READY] _filterSort or Instance is null\");\n\t\t_gridUpdating = true;\n\t\t_updatingScreen = false;\n\t\tif (_upgradeGrid != null && _upgradeGrid.Instance != null) { BCGHelper.SortFilterParams initUpgrade = ((_filterSort != null && _filterSort.Instance != null) ? _filterSort.Instance.SortFilterParams : default(BCGHelper.SortFilterParams)); _upgradeGrid.Instance.Initialize(onItemClicked: SafeAction.Wrap<IGridItem>(this, OnUpgradeItemClicked), itemPrefab: _upgradeItemPrefab, sortFilterMethod: SafeAction.WrapFunction<IList, BCGHelper.SortFilterParams>(this, OnGetUpgradeItems, null), initialSortFilterParams: initUpgrade, onItemInitialized: SafeAction.Wrap<IGridItem>(this, OnInitializeUpgradeItem)); } else EB.Debug.LogWarning(\"[UPGRADE_READY] _upgradeGrid or Instance is null\");\n\t\tif (_forgeGrid != null && _forgeGrid.Instance != null) { BCGHelper.SortFilterParams initForge = ((_filterSortForge != null && _filterSortForge.Instance != null) ? _filterSortForge.Instance.SortFilterParams : default(BCGHelper.SortFilterParams)); _forgeGrid.Instance.Initialize(onItemClicked: SafeAction.Wrap<IGridItem>(this, OnForgeItemClicked), itemPrefab: _forgeItemPrefab, sortFilterMethod: SafeAction.WrapFunction<IList, BCGHelper.SortFilterParams>(this, OnGetForgeItems, null), initialSortFilterParams: initForge, onItemInitialized: SafeAction.Wrap<IGridItem>(this, OnInitializeForgeItem)); } else EB.Debug.LogWarning(\"[UPGRADE_READY] _forgeGrid or Instance is null\");\n\t\tif (_leftAligner != null) _leftAligner.alphaInWidgets = true;\n\t\t_animatingUpgrade = false;\n\t\tif (_stashButton != null) _stashButton.Instance.SafeSetOnClickEvent(SafeAction.Wrap<GameObject>(this, OnStashClicked));\n\t\tif (_selectMaxIsoButton != null) { _selectMaxIsoButton.Instance.SafeSetOnClickEvent(SafeAction.Wrap<GameObject>(this, OnSelectMaxISOClicked)); _selectMaxIsoButton.Instance.SafeSetOnDisabledClickEvent(SafeAction.Wrap<GameObject>(this, OnSelectMaxISODisabledClicked)); }\n\t\tif (_getMoreIsoButton != null) _getMoreIsoButton.Instance.SafeSetOnClickEvent(SafeAction.Wrap<GameObject>(this, OnClickMoreIso));\n\t\tif (_gotoQuestsButton != null) { _gotoQuestsButton.Instance.SafeSetFocus(focus: true); _gotoQuestsButton.Instance.SafeSetOnClickEvent(SafeAction.Wrap<GameObject>(this, OnClickGotoQuests)); }\n\t\tTFormTabsContainer tabManager = _tabManager;\n\t\tif (tabManager != null) { Action onReadyCallback = SafeAction.Wrap(this, delegate { _tabManager.SetSelectedTab(\"UPGRADE\", base.gameObject, callUpdate: false); _tabManager.OnTabClicked = SafeAction.Wrap<string>(this, OnClickedTab); }); tabManager.Init(sendDisabledTabClickEvents: false, onReadyCallback); }\n\t\tStartCoroutine(WaitOnGrid(onReady));\n\t}",
+               "P_UPGRADE_READY_GUARD wait for SCIs and null-guard UpgradeScreenPresentation.PresentationReady")
+    # P_ITEM_USE_PORTRAIT_ACTIVE: Activate pooled HeroPortrait before SetEnabledItems(11) so its coroutine succeeds on first open.
+    replace_in(main, "ItemUseChooseChampionScreenPresentation.cs",
+               "\t\t\tHeroPortrait heroPortrait = gridItem as HeroPortrait;\n\t\t\theroPortrait.SetEnabledItems(11);",
+               "\t\t\tHeroPortrait heroPortrait = gridItem as HeroPortrait;\n\t\t\tif (heroPortrait != null && !heroPortrait.gameObject.activeSelf)\n\t\t\t{\n\t\t\t\theroPortrait.gameObject.SetActive(value: true);\n\t\t\t}\n\t\t\theroPortrait.SetEnabledItems(11);",
+               "P_ITEM_USE_PORTRAIT_ACTIVE activate pooled HeroPortrait before SetEnabledItems")
+    # P_ITEM_USE_LAYER_REFRESH: Call base.WindowEnter before RefreshModelData and invalidate/refresh UIPanels on GUILayer so ItemUseChampionSelect renders on first open.
+    replace_in(main, "ItemUseChooseChampionScreen.cs",
+               "\t\tif (_model != null)\n\t\t{\n\t\t\t_model.RefreshModelData(parameters);\n\t\t}\n\t\telse\n\t\t{\n\t\t\tEB.Debug.LogError(\"Model missing from choose champion item screen\");\n\t\t\tCloseWindow();\n\t\t}\n\t\tbase.WindowEnter(isFirstEntry);\n\t}",
+               "\t\tbase.WindowEnter(isFirstEntry);\n\t\tif (_model != null)\n\t\t{\n\t\t\tCoroutines.Run(this, RefreshAfterVisible(parameters));\n\t\t}\n\t\telse\n\t\t{\n\t\t\tEB.Debug.LogError(\"Model missing from choose champion item screen\");\n\t\t\tCloseWindow();\n\t\t}\n\t}\n\n\tprivate IEnumerator RefreshAfterVisible(Parameters parameters)\n\t{\n\t\tyield return null;\n\t\tint layer = ((Config != null) ? Config.GUILayer : 8);\n\t\tUtil.SetLayerRecursive(base.gameObject, layer);\n\t\tUIPanel[] panels = Util.FindAllComponents<UIPanel>(base.gameObject);\n\t\tfor (int i = 0; i < panels.Length; i++)\n\t\t{\n\t\t\tif (panels[i] != null)\n\t\t\t{\n\t\t\t\tpanels[i].Invalidate(includeChildren: true);\n\t\t\t\tpanels[i].Refresh();\n\t\t\t}\n\t\t}\n\t\tif (_model != null)\n\t\t{\n\t\t\t_model.RefreshModelData(parameters);\n\t\t}\n\t\tyield return null;\n\t\tyield return null;\n\t\tUtil.SetLayerRecursive(base.gameObject, layer);\n\t\tpanels = Util.FindAllComponents<UIPanel>(base.gameObject);\n\t\tfor (int j = 0; j < panels.Length; j++)\n\t\t{\n\t\t\tif (panels[j] != null)\n\t\t\t{\n\t\t\t\tpanels[j].Invalidate(includeChildren: true);\n\t\t\t\tpanels[j].Refresh();\n\t\t\t}\n\t\t}\n\t}",
+               "P_ITEM_USE_LAYER_REFRESH refresh ItemUseChooseChampionScreen after base.WindowEnter on GUILayer")
     if os.environ.get("TFTF_VR") == "1":
         vr(fp, main)
     log_driven(assets.parent)

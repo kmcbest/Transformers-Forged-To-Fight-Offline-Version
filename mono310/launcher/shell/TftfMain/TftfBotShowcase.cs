@@ -1043,23 +1043,7 @@ public class TftfBotShowcase : MonoBehaviour
 
     private bool IsChineseUI()
     {
-        try
-        {
-            UILabel[] labels = GetComponentsInChildren<UILabel>(true);
-            for (int i = 0; i < labels.Length; i++)
-            {
-                string txt = labels[i] != null ? labels[i].text : null;
-                if (string.IsNullOrEmpty(txt)) continue;
-                for (int c = 0; c < txt.Length; c++)
-                {
-                    if (txt[c] >= '\u4e00' && txt[c] <= '\u9fff') return true;
-                }
-            }
-        }
-        catch { }
-        return Application.systemLanguage == SystemLanguage.Chinese
-            || Application.systemLanguage == SystemLanguage.ChineseSimplified
-            || Application.systemLanguage == SystemLanguage.ChineseTraditional;
+        return TftfMuseumOverlay.IsChinese();
     }
 
     private Font FindScreenFont()

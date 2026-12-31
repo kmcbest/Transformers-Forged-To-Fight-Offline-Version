@@ -17,7 +17,7 @@ public static class TftfMuseumOverlay
     static readonly Dictionary<string, string> _rawFiles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, string> _customStrings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, string> _customStringsEn = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-    static readonly Dictionary<string, string> _zhToEn = new Dictionary<string, string>(StringComparer.Ordinal);
+    static readonly Dictionary<string, string> _zhToEn = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, AssetBundle> _loaded = new Dictionary<string, AssetBundle>(StringComparer.OrdinalIgnoreCase);
 
     static readonly HashSet<string> _sharedArenaBundles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -145,7 +145,16 @@ public static class TftfMuseumOverlay
         if (id.StartsWith(TriggerSubtitlePrefix, StringComparison.Ordinal))
         {
             string sub = id.Substring(TriggerSubtitlePrefix.Length);
-            if (!string.IsNullOrEmpty(sub)) return sub;
+            if (!string.IsNullOrEmpty(sub))
+            {
+                if (!isZh && _zhToEn.Count > 0)
+                {
+                    if (_zhToEn.TryGetValue(sub, out val)) return val;
+                    string trimmed = sub.Trim();
+                    if (trimmed.Length != sub.Length && _zhToEn.TryGetValue(trimmed, out val)) return val;
+                }
+                return sub;
+            }
         }
         if (!id.StartsWith("ID_", StringComparison.Ordinal))
         {
@@ -171,8 +180,11 @@ public static class TftfMuseumOverlay
     public static string LocalizeStoryTitle(string title)
     {
         if (string.IsNullOrEmpty(title)) return title;
-        string lang = EB.Localizer.Current.ToString();
-        if (lang.IndexOf("Chinese", StringComparison.OrdinalIgnoreCase) < 0) return title;
+        if (!IsChinese())
+        {
+            string en = TryLocalize(title);
+            return !string.IsNullOrEmpty(en) ? en : title;
+        }
         switch (title)
         {
             case "Bludgeon's Ambush": return "雷震伏击战";

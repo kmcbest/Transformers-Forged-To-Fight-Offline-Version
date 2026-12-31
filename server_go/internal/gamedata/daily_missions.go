@@ -46,13 +46,15 @@ func DailyScheduleFor(wd time.Weekday) DailyClassSchedule {
 
 // DailyRewardSpec defines one-time-per-day completion & exploration rewards for a daily mission.
 type DailyRewardSpec struct {
-	SetID         string
-	Difficulty    string // "easy", "normal", "hard", "expert"
-	GateClass     string // "" if no class gate
-	Theme         string // "primordial", "ruinedcity", "unicron"
-	TodIndex      int
-	RecommendedPI int
-	CompGold      int
+	SetID          string
+	Difficulty     string // "easy", "normal", "hard", "expert"
+	GateClass      string // "" if no class gate
+	Theme          string // "primordial", "ruinedcity", "unicron"
+	TodIndex       int
+	RecommendedPI  int
+	FriendlyNameEn string
+	DescriptionEn  string
+	CompGold       int
 	CompChips     int
 	CompEvos      map[string]int
 	CompFrags     map[string]int
@@ -754,6 +756,7 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 	type rustDiffDef struct {
 		Key        string
 		LabelZh    string
+		LabelEn    string
 		Difficulty string
 		AI         string
 		Spec       scaledEnemySpec
@@ -764,9 +767,9 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 		Gold       int
 	}
 	rustDiffs := []rustDiffDef{
-		{"easy", "简单", "easy", "Easy", scaledEnemySpec{Star: 2, Rank: 3, Level: 30, SigLvl: 20, FLvl: 0}, 2200, 1, 2, 1, 1500},
-		{"hard", "困难", "hard", "Medium", scaledEnemySpec{Star: 3, Rank: 4, Level: 40, SigLvl: 40, FLvl: 0}, 5800, 2, 3, 2, 4000},
-		{"expert", "专家", "expert", "Hard", scaledEnemySpec{Star: 4, Rank: 5, Level: 50, SigLvl: 60, FLvl: 0}, 14500, 3, 4, 3, 10000},
+		{"easy", "简单", "Easy", "easy", "Easy", scaledEnemySpec{Star: 2, Rank: 3, Level: 30, SigLvl: 20, FLvl: 0}, 2200, 1, 2, 1, 1500},
+		{"hard", "困难", "Hard", "hard", "Medium", scaledEnemySpec{Star: 3, Rank: 4, Level: 40, SigLvl: 40, FLvl: 0}, 5800, 2, 3, 2, 4000},
+		{"expert", "专家", "Expert", "expert", "Hard", scaledEnemySpec{Star: 4, Rank: 5, Level: 50, SigLvl: 60, FLvl: 0}, 14500, 3, 4, 3, 10000},
 	}
 
 	rustQuests := make([]map[string]any, 0, 3)
@@ -780,8 +783,10 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 
 		mName := d.LabelZh
 		mDesc := fmt.Sprintf("左路 3 战无门锁，右路需携带克制职业开启门锁仅 2 战。完成掉落彩色矿石，100%% 探索掉落火种。")
+		mDescEn := "Left path: 3 fights (no gate). Right path: 2 fights (requires counter Class gate). Complete for Class Ores; 100% Explore for Sparks."
 		if sched.IsAllClasses {
 			mDesc = "周日全职业自由日（无职业门锁）。完成掉落通用矿石，100% 探索掉落通用基础火种与 Alpha 火种。"
+			mDescEn = "Sunday All-Classes Free Day (no class gate). Complete for Generic Ores; 100% Explore for Basic & Alpha Sparks."
 		}
 		nodes := buildRustSeaNodes(m1, m2, up, bs, gateBarrierID)
 		cs := compileDailyBoard(qid, "daily_rust_sea", mName, mDesc, rustBossBase, "primordial", 1, 1, i+1, 11, nodes)
@@ -835,16 +840,18 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 			}
 		}
 		rSpec := DailyRewardSpec{
-			SetID:         "daily_rust_sea",
-			Difficulty:    d.Difficulty,
-			GateClass:     sched.GateClass,
-			Theme:         "primordial",
-			TodIndex:      1,
-			RecommendedPI: d.RecPI,
-			CompGold:      d.Gold,
-			CompEvos:      compEvos,
-			ExplEvos:      explEvos,
-			ExplTokens:    explTokens,
+			SetID:          "daily_rust_sea",
+			Difficulty:     d.Difficulty,
+			GateClass:      sched.GateClass,
+			Theme:          "primordial",
+			TodIndex:       1,
+			RecommendedPI:  d.RecPI,
+			FriendlyNameEn: d.LabelEn,
+			DescriptionEn:  mDescEn,
+			CompGold:       d.Gold,
+			CompEvos:       compEvos,
+			ExplEvos:       explEvos,
+			ExplTokens:     explTokens,
 		}
 		dc.Rewards[qid] = rSpec
 		rustQuests = append(rustQuests, e.buildDailyQuestSummaryObj(cs, rSpec, gateBarriers, expiry))
@@ -852,7 +859,9 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 	dc.Sets = append(dc.Sets, buildDailySetObj(
 		"daily_rust_sea",
 		fmt.Sprintf("锈海拾荒（%s）", sched.TitleZh),
+		fmt.Sprintf("Rust Sea Scavenge (%s)", sched.TitleEn),
 		fmt.Sprintf("今日职业：%s。完成得矿石，探索得火种，每日 0 点刷新。", sched.TitleZh),
+		fmt.Sprintf("Today's Classes: %s. Complete for Ores, Explore for Sparks. Resets daily at 00:00.", sched.TitleEn),
 		"fightlanding/DailyRustSea",
 		"normal", "DAILY", expiry, rustQuests,
 	))
@@ -876,6 +885,7 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 
 	hsQID := "daily_hotspot_survey"
 	hsDesc := fmt.Sprintf("动态难度（按主力前 5 机均战力 %d 匹配），双路各 5 战。完成掉落机器人货币，探索掉落 3/4 星水晶碎片。", ds.AvgTop5PI)
+	hsDescEn := fmt.Sprintf("Dynamic difficulty (scaled to your Top-5 average PI: %d), 2 paths of 5 fights. Complete for Bot Chips; Explore for 3★/4★ Crystal Shards.", ds.AvgTop5PI)
 	hsNodes := buildTwoBranchFiveFightNodes(hsLeft, hsRight, hsBoss)
 	hsCS := compileDailyBoard(hsQID, "daily_hot_spot", "热点勘探", hsDesc, hsPicks[8], "ruinedcity", 1, 1, 1, 13, hsNodes)
 	hsRecPI := ds.AvgTop5PI * 5
@@ -883,14 +893,16 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 		hsRecPI = 1500
 	}
 	hsSpec := DailyRewardSpec{
-		SetID:         "daily_hot_spot",
-		Difficulty:    "normal",
-		Theme:         "ruinedcity",
-		TodIndex:      2,
-		RecommendedPI: hsRecPI,
-		CompGold:      3000,
-		CompChips:     750,
-		ExplChips:     500,
+		SetID:          "daily_hot_spot",
+		Difficulty:     "normal",
+		Theme:          "ruinedcity",
+		TodIndex:       2,
+		RecommendedPI:  hsRecPI,
+		FriendlyNameEn: "Hot Spot Survey",
+		DescriptionEn:  hsDescEn,
+		CompGold:       3000,
+		CompChips:      750,
+		ExplChips:      500,
 		ExplFrags: map[string]int{
 			"crystal_3star_bot": 200,
 			"crystal_4star_bot": 75,
@@ -902,7 +914,9 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 	dc.Sets = append(dc.Sets, buildDailySetObj(
 		"daily_hot_spot",
 		"热点勘探",
+		"Hot Spot Survey",
 		"随主力战力自适应的每日勘探任务。完成得机器人货币，探索得 3/4 星水晶碎片。",
+		"Daily survey scaled to your Top-5 Bots. Complete for Bot Chips; Explore for 3★/4★ Crystal Shards.",
 		"fightlanding/DailyHotSpot",
 		"normal", "SURVEY", expiry,
 		[]map[string]any{e.buildDailyQuestSummaryObj(hsCS, hsSpec, nil, expiry)},
@@ -916,6 +930,7 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 	type forgeDiffDef struct {
 		Key        string
 		LabelZh    string
+		LabelEn    string
 		Difficulty string
 		Spec       scaledEnemySpec
 		RecPI      int
@@ -925,9 +940,9 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 		ExplGold   int
 	}
 	forgeDiffs := []forgeDiffDef{
-		{"easy", "简单", "easy", scaledEnemySpec{Star: 2, Rank: 3, Level: 30, SigLvl: 100, FLvl: 100}, 4500, "crystal_2star_shark", "generic_sig_2s", "generic_awaken_2s", 3000},
-		{"hard", "困难", "hard", scaledEnemySpec{Star: 3, Rank: 4, Level: 40, SigLvl: 100, FLvl: 100}, 11000, "crystal_3star_shark", "generic_sig_3s", "generic_awaken_3s", 8000},
-		{"expert", "专家", "expert", scaledEnemySpec{Star: 4, Rank: 5, Level: 50, SigLvl: 100, FLvl: 100}, 24000, "crystal_4star_shark", "generic_sig_4s", "generic_awaken_4s", 20000},
+		{"easy", "简单", "Easy", "easy", scaledEnemySpec{Star: 2, Rank: 3, Level: 30, SigLvl: 100, FLvl: 100}, 4500, "crystal_2star_shark", "generic_sig_2s", "generic_awaken_2s", 3000},
+		{"hard", "困难", "Hard", "hard", scaledEnemySpec{Star: 3, Rank: 4, Level: 40, SigLvl: 100, FLvl: 100}, 11000, "crystal_3star_shark", "generic_sig_3s", "generic_awaken_3s", 8000},
+		{"expert", "专家", "Expert", "expert", scaledEnemySpec{Star: 4, Rank: 5, Level: 50, SigLvl: 100, FLvl: 100}, 24000, "crystal_4star_shark", "generic_sig_4s", "generic_awaken_4s", 20000},
 	}
 
 	forgeQuests := make([]map[string]any, 0, 3)
@@ -942,18 +957,21 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 		fBoss := buildDailyEnemyEntity(fgPicks[8], d.Spec, true, "Hard", "hongkong")
 		mName := d.LabelZh
 		mDesc := fmt.Sprintf("高难锻造试炼（%d星满级满锻 100 觉醒），双路各 5 战。完成掉落 1,000 饿鲨水晶碎片与招牌升级程序，探索掉落觉醒程序。", d.Spec.Star)
+		mDescEn := fmt.Sprintf("High-difficulty forge trial (%d-Star Max Lv / Forge 100 / Sig 100), 2 paths of 5 fights. Complete for 1,000 Sharkticon Shards & Signature Program; Explore for Awakening Program.", d.Spec.Star)
 		nodes := buildTwoBranchFiveFightNodes(fLeft, fRight, fBoss)
 		cs := compileDailyBoard(qid, "daily_forge", mName, mDesc, fgPicks[8], "unicron", 1, 1, i+1, 13, nodes)
 		rSpec := DailyRewardSpec{
-			SetID:         "daily_forge",
-			Difficulty:    d.Difficulty,
-			Theme:         "unicron",
-			TodIndex:      6,
-			RecommendedPI: d.RecPI,
-			CompFrags:     map[string]int{d.SharkTok: 1000},
-			CompProgs:     map[string]int{d.SigProg: 1},
-			ExplProgs:     map[string]int{d.AwkProg: 1},
-			ExplGold:      d.ExplGold,
+			SetID:          "daily_forge",
+			Difficulty:     d.Difficulty,
+			Theme:          "unicron",
+			TodIndex:       6,
+			RecommendedPI:  d.RecPI,
+			FriendlyNameEn: d.LabelEn,
+			DescriptionEn:  mDescEn,
+			CompFrags:      map[string]int{d.SharkTok: 1000},
+			CompProgs:      map[string]int{d.SigProg: 1},
+			ExplProgs:      map[string]int{d.AwkProg: 1},
+			ExplGold:       d.ExplGold,
 		}
 		dc.Stories[qid] = cs
 		dc.Rewards[qid] = rSpec
@@ -963,7 +981,9 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 	dc.Sets = append(dc.Sets, buildDailySetObj(
 		"daily_forge",
 		"铁匠工坊",
+		"Blacksmith's Forge",
 		"高难满锻试炼。完成得饿鲨水晶碎片（2,000 合成）与招牌程序，探索得觉醒程序。",
+		"High-difficulty max-forge trial. Complete for Sharkticon Shards & Signature Programs; Explore for Awakening Programs.",
 		"fightlanding/DailyForge",
 		"hard", "FORGE", expiry, forgeQuests,
 	))
@@ -974,10 +994,19 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 	return dc
 }
 
-func buildDailySetObj(setID, name, desc, imagePath, difficulty, diffLabel string, expiry int64, quests []map[string]any) map[string]any {
+func dailyLocMap(en, zh string) map[string]any {
+	if en == "" {
+		en = zh
+	}
+	return map[string]any{"en": en, "zh-CN": zh}
+}
+
+func buildDailySetObj(setID, name, nameEn, desc, descEn, imagePath, difficulty, diffLabel string, expiry int64, quests []map[string]any) map[string]any {
 	if imagePath == "" {
 		imagePath = "fightlanding/FightEventImgLrg"
 	}
+	nameLoc := dailyLocMap(nameEn, name)
+	descLoc := dailyLocMap(descEn, desc)
 	return map[string]any{
 		"hash":              "h_" + setID + "_" + fmt.Sprintf("%d", expiry),
 		"setId":             setID,
@@ -999,12 +1028,12 @@ func buildDailySetObj(setID, name, desc, imagePath, difficulty, diffLabel string
 		"actCount":          1,
 		"chapterCount":      []int{1, 1},
 		"acts": []map[string]any{
-			{"name": name, "friendlyName": name, "description": desc, "index": 0, "image": imagePath, "act": 0},
-			{"name": name, "friendlyName": name, "description": desc, "index": 1, "image": imagePath, "act": 1},
+			{"name": name, "friendlyName": name, "friendlyName_loc": nameLoc, "description": desc, "description_loc": descLoc, "index": 0, "image": imagePath, "act": 0},
+			{"name": name, "friendlyName": name, "friendlyName_loc": nameLoc, "description": desc, "description_loc": descLoc, "index": 1, "image": imagePath, "act": 1},
 		},
 		"chapters": []map[string]any{
-			{"name": name, "index": 0, "actIndex": 0},
-			{"name": name, "index": 1, "actIndex": 1},
+			{"name": name, "friendlyName": name, "friendlyName_loc": nameLoc, "index": 0, "actIndex": 0},
+			{"name": name, "friendlyName": name, "friendlyName_loc": nameLoc, "index": 1, "actIndex": 1},
 		},
 		"availableQuests": quests,
 	}
@@ -1054,7 +1083,9 @@ func (e *Engine) buildDailyQuestSummaryObj(cs *CompiledStory, spec DailyRewardSp
 		"index":                cs.Meta.Mission,
 		"teamSizeMax":          5,
 		"friendlyName":         cs.Meta.FriendlyName,
+		"friendlyName_loc":     dailyLocMap(spec.FriendlyNameEn, cs.Meta.FriendlyName),
 		"description":          cs.Meta.Description,
+		"description_loc":      dailyLocMap(spec.DescriptionEn, cs.Meta.Description),
 		"category":             "Daily",
 		"difficulty":           spec.Difficulty,
 		"recommendedPartyPI":   recPI,

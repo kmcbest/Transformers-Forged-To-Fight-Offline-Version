@@ -100,6 +100,9 @@ ID_SPECIAL_ATTACK_CHROMIA_GS_2	Axe of Violence
 ID_SPECIAL_ATTACK_CHROMIA_GS_KABAM_0	Bot on a Mission
 ID_SPECIAL_ATTACK_CHROMIA_GS_KABAM_1	Good Chop. Bad Chop
 ID_SPECIAL_ATTACK_CHROMIA_GS_KABAM_2	Axe of Violence
+ID_SPECIAL_ATTACK_CHROMIA_GS_REWORK_0	Bot on a Mission
+ID_SPECIAL_ATTACK_CHROMIA_GS_REWORK_1	Good Chop. Bad Chop
+ID_SPECIAL_ATTACK_CHROMIA_GS_REWORK_2	Axe of Violence
 ID_SPECIAL_ATTACK_CLIFFJUMPER_GS_0	Cracks Start to Form
 ID_SPECIAL_ATTACK_CLIFFJUMPER_GS_1	To The Brittle End
 ID_SPECIAL_ATTACK_CLIFFJUMPER_GS_2	Permanent Fractures
@@ -113,11 +116,17 @@ ID_SPECIAL_ATTACK_CYCLONUS_GS_UW06_0	Cosmic Edge
 ID_SPECIAL_ATTACK_CYCLONUS_GS_UW06_1	Galaxy Gun
 ID_SPECIAL_ATTACK_CYCLONUS_GS_UW06_2	Interstellar Ride
 ID_SPECIAL_ATTACK_DEADEND_GS_0	Exhaustive End
-ID_SPECIAL_ATTACK_DEADEND_GS_1	Special Attack 2
-ID_SPECIAL_ATTACK_DEADEND_GS_2	Special Attack 3
+ID_SPECIAL_ATTACK_DEADEND_GS_1	Stunt Work
+ID_SPECIAL_ATTACK_DEADEND_GS_2	Down the Line
 ID_SPECIAL_ATTACK_DEADEND_GS_DELUXE2015_0	Exhaustive End
-ID_SPECIAL_ATTACK_DEADEND_GS_DELUXE2015_1	Special Attack 2
-ID_SPECIAL_ATTACK_DEADEND_GS_DELUXE2015_2	Special Attack 3
+ID_SPECIAL_ATTACK_DEADEND_GS_DELUXE2015_1	Stunt Work
+ID_SPECIAL_ATTACK_DEADEND_GS_DELUXE2015_2	Down the Line
+ID_SPECIAL_ATTACK_DESCRIPTION_ACIDSTORM_GS_0	A quick taste of something dangerously corrosive.
+ID_SPECIAL_ATTACK_DESCRIPTION_ACIDSTORM_GS_1	When the clouds roll in, no armor lasts long.
+ID_SPECIAL_ATTACK_DESCRIPTION_ACIDSTORM_GS_2	The sky opens up in a relentless acid downpour.
+ID_SPECIAL_ATTACK_DESCRIPTION_ACIDSTORM_GS_LEADER2015_0	A quick taste of something dangerously corrosive.
+ID_SPECIAL_ATTACK_DESCRIPTION_ACIDSTORM_GS_LEADER2015_1	When the clouds roll in, no armor lasts long.
+ID_SPECIAL_ATTACK_DESCRIPTION_ACIDSTORM_GS_LEADER2015_2	The sky opens up in a relentless acid downpour.
 ID_SPECIAL_ATTACK_DESCRIPTION_ARCEE_GS_0	Arcee shows off with a bit of flair; never missing while upside-down in mid-air.
 ID_SPECIAL_ATTACK_DESCRIPTION_ARCEE_GS_1	Slice thrice with unrivaled grace.
 ID_SPECIAL_ATTACK_DESCRIPTION_ARCEE_GS_2	There's no use running when she's got you in her sights.
@@ -130,12 +139,36 @@ ID_SPECIAL_ATTACK_DESCRIPTION_BARRICADE_CIN_2	Subdue your opponent with nunchaku
 ID_SPECIAL_ATTACK_DESCRIPTION_BARRICADE_CIN_DOTM_0	You have the right to remain silent.
 ID_SPECIAL_ATTACK_DESCRIPTION_BARRICADE_CIN_DOTM_1	Taze opponents into submission.
 ID_SPECIAL_ATTACK_DESCRIPTION_BARRICADE_CIN_DOTM_2	Subdue your opponent with nunchakus... permanently.
+ID_SPECIAL_ATTACK_DESCRIPTION_BITSTREAM_GS_0	Signal lost—now, what were you trying to do?
+ID_SPECIAL_ATTACK_DESCRIPTION_BITSTREAM_GS_1	A clever little glitch is all it takes to throw a veteran off balance.
+ID_SPECIAL_ATTACK_DESCRIPTION_BITSTREAM_GS_2	Forced reboot. Cache cleared. Better luck next boot.
+ID_SPECIAL_ATTACK_DESCRIPTION_BITSTREAM_GS_LEADER2015_0	Signal lost—now, what were you trying to do?
+ID_SPECIAL_ATTACK_DESCRIPTION_BITSTREAM_GS_LEADER2015_1	A clever little glitch is all it takes to throw a veteran off balance.
+ID_SPECIAL_ATTACK_DESCRIPTION_BITSTREAM_GS_LEADER2015_2	Forced reboot. Cache cleared. Better luck next boot.
+ID_SPECIAL_ATTACK_DESCRIPTION_BLACKOUT_CIN_0	A devastating blast of pure energy.
+ID_SPECIAL_ATTACK_DESCRIPTION_BLACKOUT_CIN_1	Spinning blades tear into the opponent, leaving grievous wounds.
+ID_SPECIAL_ATTACK_DESCRIPTION_BLACKOUT_CIN_2	Blackout is on a mission, and nothing stands in his way.
+ID_SPECIAL_ATTACK_DESCRIPTION_BLACKOUT_CIN_TF_0	A devastating blast of pure energy.
+ID_SPECIAL_ATTACK_DESCRIPTION_BLACKOUT_CIN_TF_1	Spinning blades tear into the opponent, leaving grievous wounds.
+ID_SPECIAL_ATTACK_DESCRIPTION_BLACKOUT_CIN_TF_2	Blackout is on a mission, and nothing stands in his way.
 ID_SPECIAL_ATTACK_DESCRIPTION_BLASTER_GS_0	Turn up the volume, start the beats.
 ID_SPECIAL_ATTACK_DESCRIPTION_BLASTER_GS_1	Blaster's speakers won't be the only thing roaring.
 ID_SPECIAL_ATTACK_DESCRIPTION_BLASTER_GS_2	The hits just keep on coming.
 ID_SPECIAL_ATTACK_DESCRIPTION_BLASTER_GS_LEADER2016_0	Turn up the volume, start the beats.
 ID_SPECIAL_ATTACK_DESCRIPTION_BLASTER_GS_LEADER2016_1	Blaster's speakers won't be the only thing roaring.
 ID_SPECIAL_ATTACK_DESCRIPTION_BLASTER_GS_LEADER2016_2	The hits just keep on coming.
+ID_SPECIAL_ATTACK_DESCRIPTION_BLASTOFF_0	His arm-mounted ionic cannon charges dark energy to fire a hyper-compressed beam that blasts through defenses.
+ID_SPECIAL_ATTACK_DESCRIPTION_BLASTOFF_1	Firing his supersonic thrusters to dive in, Blast Off strikes hard from above and follows up up close.
+ID_SPECIAL_ATTACK_DESCRIPTION_BLASTOFF_2	Transforming into space shuttle mode, he rains down a devastating ionic barrage from orbit.
+ID_SPECIAL_ATTACK_DESCRIPTION_BLASTOFF_GS_0	His arm-mounted ionic cannon charges dark energy to fire a hyper-compressed beam that blasts through defenses.
+ID_SPECIAL_ATTACK_DESCRIPTION_BLASTOFF_GS_1	Firing his supersonic thrusters to dive in, Blast Off strikes hard from above and follows up up close.
+ID_SPECIAL_ATTACK_DESCRIPTION_BLASTOFF_GS_2	Transforming into space shuttle mode, he rains down a devastating ionic barrage from orbit.
+ID_SPECIAL_ATTACK_DESCRIPTION_BLITZWING_0	Blitzwing never waits for you to get comfortable before throwing off your rhythm.
+ID_SPECIAL_ATTACK_DESCRIPTION_BLITZWING_1	With full firepower hitting from both sides, even he doesn't always know what's coming next.
+ID_SPECIAL_ATTACK_DESCRIPTION_BLITZWING_2	Shifting wildly between jet and tank, he turns the battlefield into a triple-changing storm.
+ID_SPECIAL_ATTACK_DESCRIPTION_BLITZWING_GS_0	Blitzwing never waits for you to get comfortable before throwing off your rhythm.
+ID_SPECIAL_ATTACK_DESCRIPTION_BLITZWING_GS_1	With full firepower hitting from both sides, even he doesn't always know what's coming next.
+ID_SPECIAL_ATTACK_DESCRIPTION_BLITZWING_GS_2	Shifting wildly between jet and tank, he turns the battlefield into a triple-changing storm.
 ID_SPECIAL_ATTACK_DESCRIPTION_BLUDGEON_GS_0	From a crouching position, Bludgeon leaps into a roundhouse to reveal a hidden blade.
 ID_SPECIAL_ATTACK_DESCRIPTION_BLUDGEON_GS_1	Those afraid of breaking Metallikato code don't like to win.
 ID_SPECIAL_ATTACK_DESCRIPTION_BLUDGEON_GS_2	The deadliest round of skeet shooting this side of Cybertron. Pull!
@@ -148,6 +181,24 @@ ID_SPECIAL_ATTACK_DESCRIPTION_BONECRUSHER_CIN_2	There is no nobility in retreat.
 ID_SPECIAL_ATTACK_DESCRIPTION_BONECRUSHER_CIN_ROTF_0	Side effects may include pain, paresthesia, and instant death.
 ID_SPECIAL_ATTACK_DESCRIPTION_BONECRUSHER_CIN_ROTF_1	A savage pirouette of claws and hatred.
 ID_SPECIAL_ATTACK_DESCRIPTION_BONECRUSHER_CIN_ROTF_2	There is no nobility in retreat. No bone will be left uncrushed.
+ID_SPECIAL_ATTACK_DESCRIPTION_BRAWL_0	Slamming the ground with armored arms to unleash a shockwave before charging in to crush his foe.
+ID_SPECIAL_ATTACK_DESCRIPTION_BRAWL_1	Focusing superheated plasma into a point-blank barrage of relentless heavy cannon fire.
+ID_SPECIAL_ATTACK_DESCRIPTION_BRAWL_2	Shifting into heavy tank mode to ram his target, blast them at point-blank range, and flatten them beneath his treads.
+ID_SPECIAL_ATTACK_DESCRIPTION_BRAWL_GS_0	Slamming the ground with armored arms to unleash a shockwave before charging in to crush his foe.
+ID_SPECIAL_ATTACK_DESCRIPTION_BRAWL_GS_1	Focusing superheated plasma into a point-blank barrage of relentless heavy cannon fire.
+ID_SPECIAL_ATTACK_DESCRIPTION_BRAWL_GS_2	Shifting into heavy tank mode to ram his target, blast them at point-blank range, and flatten them beneath his treads.
+ID_SPECIAL_ATTACK_DESCRIPTION_BREAKDOWN_0	Who's staring at me? Doesn't matter—hit first!
+ID_SPECIAL_ATTACK_DESCRIPTION_BREAKDOWN_1	The more paranoid he gets, the harder he hits.
+ID_SPECIAL_ATTACK_DESCRIPTION_BREAKDOWN_2	If nobody's left standing, nobody can plot against him.
+ID_SPECIAL_ATTACK_DESCRIPTION_BREAKDOWN_GS_0	Who's staring at me? Doesn't matter—hit first!
+ID_SPECIAL_ATTACK_DESCRIPTION_BREAKDOWN_GS_1	The more paranoid he gets, the harder he hits.
+ID_SPECIAL_ATTACK_DESCRIPTION_BREAKDOWN_GS_2	If nobody's left standing, nobody can plot against him.
+ID_SPECIAL_ATTACK_DESCRIPTION_BUGBITE_GS_0	Quick like Bumblebee, with twice the malice.
+ID_SPECIAL_ATTACK_DESCRIPTION_BUGBITE_GS_1	Small, vicious, and always aimed right where it hurts.
+ID_SPECIAL_ATTACK_DESCRIPTION_BUGBITE_GS_2	Mercenaries don't fight fair—they just finish the job.
+ID_SPECIAL_ATTACK_DESCRIPTION_BUGBITE_GS_KABAM_0	Quick like Bumblebee, with twice the malice.
+ID_SPECIAL_ATTACK_DESCRIPTION_BUGBITE_GS_KABAM_1	Small, vicious, and always aimed right where it hurts.
+ID_SPECIAL_ATTACK_DESCRIPTION_BUGBITE_GS_KABAM_2	Mercenaries don't fight fair—they just finish the job.
 ID_SPECIAL_ATTACK_DESCRIPTION_BUMBLEBEE_CIN_0	He may float like a butterfly, but he stings like a Bumblebee.
 ID_SPECIAL_ATTACK_DESCRIPTION_BUMBLEBEE_CIN_1	You can still see the youthful joy in his eyes between the kicks and energy blasts.
 ID_SPECIAL_ATTACK_DESCRIPTION_BUMBLEBEE_CIN_2	After giving opponents the trip of a lifetime, he gets up close and personal for an uppercut blast.
@@ -166,6 +217,21 @@ ID_SPECIAL_ATTACK_DESCRIPTION_CHEETOR_BW_2	Faster than a Transwarp bullet.
 ID_SPECIAL_ATTACK_DESCRIPTION_CHEETOR_BW_TRANSMETAL_0	Cheetor gives his opponent the tail end.
 ID_SPECIAL_ATTACK_DESCRIPTION_CHEETOR_BW_TRANSMETAL_1	Blasters set to full power.
 ID_SPECIAL_ATTACK_DESCRIPTION_CHEETOR_BW_TRANSMETAL_2	Faster than a Transwarp bullet.
+ID_SPECIAL_ATTACK_DESCRIPTION_CHROMIA_GS_0	Swift and decisive—neutralize the target first, ask questions later.
+ID_SPECIAL_ATTACK_DESCRIPTION_CHROMIA_GS_1	A good chop to get your attention, and a bad chop to keep you down.
+ID_SPECIAL_ATTACK_DESCRIPTION_CHROMIA_GS_2	When Chromia reaches for her axe, the time for diplomacy is over.
+ID_SPECIAL_ATTACK_DESCRIPTION_CHROMIA_GS_KABAM_0	Swift and decisive—neutralize the target first, ask questions later.
+ID_SPECIAL_ATTACK_DESCRIPTION_CHROMIA_GS_KABAM_1	A good chop to get your attention, and a bad chop to keep you down.
+ID_SPECIAL_ATTACK_DESCRIPTION_CHROMIA_GS_KABAM_2	When Chromia reaches for her axe, the time for diplomacy is over.
+ID_SPECIAL_ATTACK_DESCRIPTION_CHROMIA_GS_REWORK_0	Swift and decisive—neutralize the target first, ask questions later.
+ID_SPECIAL_ATTACK_DESCRIPTION_CHROMIA_GS_REWORK_1	A good chop to get your attention, and a bad chop to keep you down.
+ID_SPECIAL_ATTACK_DESCRIPTION_CHROMIA_GS_REWORK_2	When Chromia reaches for her axe, the time for diplomacy is over.
+ID_SPECIAL_ATTACK_DESCRIPTION_CLIFFJUMPER_GS_0	Cliffjumper’s Glass Gas Cannon whittles away at his opponent’s defenses.
+ID_SPECIAL_ATTACK_DESCRIPTION_CLIFFJUMPER_GS_1	Cliffjumper shows off his weapon expertise with double blasters.
+ID_SPECIAL_ATTACK_DESCRIPTION_CLIFFJUMPER_GS_2	Cliffjumper’s Glass Gas Gun can leave a permanent mark on his opponent.
+ID_SPECIAL_ATTACK_DESCRIPTION_CLIFFJUMPER_GS_KABAM_0	Cliffjumper’s Glass Gas Cannon whittles away at his opponent’s defenses.
+ID_SPECIAL_ATTACK_DESCRIPTION_CLIFFJUMPER_GS_KABAM_1	Cliffjumper shows off his weapon expertise with double blasters.
+ID_SPECIAL_ATTACK_DESCRIPTION_CLIFFJUMPER_GS_KABAM_2	Cliffjumper’s Glass Gas Gun can leave a permanent mark on his opponent.
 ID_SPECIAL_ATTACK_DESCRIPTION_CYCLONUS_GS_0	A blade rivaled only by the Star Saber itself.
 ID_SPECIAL_ATTACK_DESCRIPTION_CYCLONUS_GS_1	A blast of cosmic proportions.
 ID_SPECIAL_ATTACK_DESCRIPTION_CYCLONUS_GS_2	Cyclonus takes a precisely calculated trip through the center of his opponent.
@@ -178,18 +244,36 @@ ID_SPECIAL_ATTACK_DESCRIPTION_DEADEND_GS_2	Play a quick game of catch with Dead 
 ID_SPECIAL_ATTACK_DESCRIPTION_DEADEND_GS_DELUXE2015_0	Dead End swings like there's not tomorrow.
 ID_SPECIAL_ATTACK_DESCRIPTION_DEADEND_GS_DELUXE2015_1	Handle this grenade with care.
 ID_SPECIAL_ATTACK_DESCRIPTION_DEADEND_GS_DELUXE2015_2	Play a quick game of catch with Dead End.
+ID_SPECIAL_ATTACK_DESCRIPTION_DINOBOT_BW_0	Dinobot and his opponent are sent skyward.
+ID_SPECIAL_ATTACK_DESCRIPTION_DINOBOT_BW_1	Dinobot gives his opponent no quarter.
+ID_SPECIAL_ATTACK_DESCRIPTION_DINOBOT_BW_2	Dinobot finishes his opponent off in a fit of primal rage.
+ID_SPECIAL_ATTACK_DESCRIPTION_DINOBOT_BW_KABAM_0	Dinobot and his opponent are sent skyward.
+ID_SPECIAL_ATTACK_DESCRIPTION_DINOBOT_BW_KABAM_1	Dinobot gives his opponent no quarter.
+ID_SPECIAL_ATTACK_DESCRIPTION_DINOBOT_BW_KABAM_2	Dinobot finishes his opponent off in a fit of primal rage.
 ID_SPECIAL_ATTACK_DESCRIPTION_DIRGE_GS_0	Run from your doom!
 ID_SPECIAL_ATTACK_DESCRIPTION_DIRGE_GS_1	Death creeps closer with every mistake.
 ID_SPECIAL_ATTACK_DESCRIPTION_DIRGE_GS_2	No way out, death comes for us all.
 ID_SPECIAL_ATTACK_DESCRIPTION_DIRGE_GS_DELUXE2008_0	Run from your doom!
 ID_SPECIAL_ATTACK_DESCRIPTION_DIRGE_GS_DELUXE2008_1	Death creeps closer with every mistake.
 ID_SPECIAL_ATTACK_DESCRIPTION_DIRGE_GS_DELUXE2008_2	No way out, death comes for us all.
+ID_SPECIAL_ATTACK_DESCRIPTION_DRAGSTRIP_GS_0	So fast he leaves afterimages behind—try keeping up.
+ID_SPECIAL_ATTACK_DESCRIPTION_DRAGSTRIP_GS_1	Winning is everything, and rules were never part of the race.
+ID_SPECIAL_ATTACK_DESCRIPTION_DRAGSTRIP_GS_2	First place is everything; second place is just the first loser.
+ID_SPECIAL_ATTACK_DESCRIPTION_DRAGSTRIP_GS_DELUXE2016_0	So fast he leaves afterimages behind—try keeping up.
+ID_SPECIAL_ATTACK_DESCRIPTION_DRAGSTRIP_GS_DELUXE2016_1	Winning is everything, and rules were never part of the race.
+ID_SPECIAL_ATTACK_DESCRIPTION_DRAGSTRIP_GS_DELUXE2016_2	First place is everything; second place is just the first loser.
 ID_SPECIAL_ATTACK_DESCRIPTION_DRIFT_CIN_0	The heat of battle…
 ID_SPECIAL_ATTACK_DESCRIPTION_DRIFT_CIN_1	…a flurry of ancient swords…
 ID_SPECIAL_ATTACK_DESCRIPTION_DRIFT_CIN_2	…enemies conquered.
 ID_SPECIAL_ATTACK_DESCRIPTION_DRIFT_CIN_AOE_0	The heat of battle…
 ID_SPECIAL_ATTACK_DESCRIPTION_DRIFT_CIN_AOE_1	…a flurry of ancient swords…
 ID_SPECIAL_ATTACK_DESCRIPTION_DRIFT_CIN_AOE_2	…enemies conquered.
+ID_SPECIAL_ATTACK_DESCRIPTION_ELITA_ONE_0	Precise, poised, and relentless—the resistance leader never wastes a shot.
+ID_SPECIAL_ATTACK_DESCRIPTION_ELITA_ONE_1	She weaves through the chaos with effortless grace, leaving enemy defenses in shambles.
+ID_SPECIAL_ATTACK_DESCRIPTION_ELITA_ONE_2	To restore peace, sometimes you have to shut the enemy down completely.
+ID_SPECIAL_ATTACK_DESCRIPTION_ELITA_ONE_GS_0	Precise, poised, and relentless—the resistance leader never wastes a shot.
+ID_SPECIAL_ATTACK_DESCRIPTION_ELITA_ONE_GS_1	She weaves through the chaos with effortless grace, leaving enemy defenses in shambles.
+ID_SPECIAL_ATTACK_DESCRIPTION_ELITA_ONE_GS_2	To restore peace, sometimes you have to shut the enemy down completely.
 ID_SPECIAL_ATTACK_DESCRIPTION_FTE_OPTIMUS_GS_0	Optimus delivers a whirling slash with his Energon Axe to subdue his opponent.
 ID_SPECIAL_ATTACK_DESCRIPTION_FTE_OPTIMUS_GS_1	Say goodbye to the weakest link with a few chops of sharpened Energon.
 ID_SPECIAL_ATTACK_DESCRIPTION_FTE_OPTIMUS_GS_2	One shall stand, one shall fall.
@@ -208,12 +292,24 @@ ID_SPECIAL_ATTACK_DESCRIPTION_GALVATRON_GS_2	Will Galvatron’s enemy withstand 
 ID_SPECIAL_ATTACK_DESCRIPTION_GALVATRON_GS_VOYAGER2016_0	Galvatron uses his Particle Accelerator to leap forward and bash his opponent.
 ID_SPECIAL_ATTACK_DESCRIPTION_GALVATRON_GS_VOYAGER2016_1	Using vast stores of power, Galvatron fires a blast of super-charged particles.
 ID_SPECIAL_ATTACK_DESCRIPTION_GALVATRON_GS_VOYAGER2016_2	Will Galvatron’s enemy withstand the attack? Here’s a hint: Go ask Starscream.
+ID_SPECIAL_ATTACK_DESCRIPTION_GRIMLOCK_GS_0	An energo-sword combination attack.
+ID_SPECIAL_ATTACK_DESCRIPTION_GRIMLOCK_GS_1	An intimidating ground slam sends a tremor through earth and enemy alike.
+ID_SPECIAL_ATTACK_DESCRIPTION_GRIMLOCK_GS_2	Me Grimlock no bozo. Me king!
+ID_SPECIAL_ATTACK_DESCRIPTION_GRIMLOCK_GS_MP08_0	An energo-sword combination attack.
+ID_SPECIAL_ATTACK_DESCRIPTION_GRIMLOCK_GS_MP08_1	An intimidating ground slam sends a tremor through earth and enemy alike.
+ID_SPECIAL_ATTACK_DESCRIPTION_GRIMLOCK_GS_MP08_2	Me Grimlock no bozo. Me king!
 ID_SPECIAL_ATTACK_DESCRIPTION_GRINDOR_CIN_0	Memories of war trigger a physical outburst at the opponent's expense.
 ID_SPECIAL_ATTACK_DESCRIPTION_GRINDOR_CIN_1	Spinning blades chop the edges off opponents to improve their aerodynamics.
 ID_SPECIAL_ATTACK_DESCRIPTION_GRINDOR_CIN_2	Grindor guides the opponent through a high-altitude adventure with gravity as his co-pilot.
 ID_SPECIAL_ATTACK_DESCRIPTION_GRINDOR_CIN_ROTF_0	Memories of war trigger a physical outburst at the opponent's expense.
 ID_SPECIAL_ATTACK_DESCRIPTION_GRINDOR_CIN_ROTF_1	Spinning blades chop the edges off opponents to improve their aerodynamics.
 ID_SPECIAL_ATTACK_DESCRIPTION_GRINDOR_CIN_ROTF_2	Grindor guides the opponent through a high-altitude adventure with gravity as his co-pilot.
+ID_SPECIAL_ATTACK_DESCRIPTION_HOTLINK_GS_0	Skimming low and fast, turning the air itself scorching hot.
+ID_SPECIAL_ATTACK_DESCRIPTION_HOTLINK_GS_1	Hotlink's favorite part of the job: lighting up the battlefield.
+ID_SPECIAL_ATTACK_DESCRIPTION_HOTLINK_GS_2	Full-power plasma heat that turns cover into molten slag.
+ID_SPECIAL_ATTACK_DESCRIPTION_HOTLINK_GS_LEADER2015_0	Skimming low and fast, turning the air itself scorching hot.
+ID_SPECIAL_ATTACK_DESCRIPTION_HOTLINK_GS_LEADER2015_1	Hotlink's favorite part of the job: lighting up the battlefield.
+ID_SPECIAL_ATTACK_DESCRIPTION_HOTLINK_GS_LEADER2015_2	Full-power plasma heat that turns cover into molten slag.
 ID_SPECIAL_ATTACK_DESCRIPTION_HOTROD_CIN_0	A flurry of aerial kicks to knockdown the opponent.
 ID_SPECIAL_ATTACK_DESCRIPTION_HOTROD_CIN_1	Series of acrobatic kicks that ends with a taste of the Time Bubble Gun.
 ID_SPECIAL_ATTACK_DESCRIPTION_HOTROD_CIN_2	A temporal coup de grâce.
@@ -226,6 +322,12 @@ ID_SPECIAL_ATTACK_DESCRIPTION_HOUND_CIN_2	You’re not out of time until you’r
 ID_SPECIAL_ATTACK_DESCRIPTION_HOUND_CIN_TLK_0	Big boy coming through!
 ID_SPECIAL_ATTACK_DESCRIPTION_HOUND_CIN_TLK_1	Nothing makes holes quite like a naval rotary cannon.
 ID_SPECIAL_ATTACK_DESCRIPTION_HOUND_CIN_TLK_2	You’re not out of time until you’re out of ammo!
+ID_SPECIAL_ATTACK_DESCRIPTION_IONSTORM_GS_0	A sharp ionized blast built to rattle any circuit.
+ID_SPECIAL_ATTACK_DESCRIPTION_IONSTORM_GS_1	High winds and surging current leave targeting systems offline.
+ID_SPECIAL_ATTACK_DESCRIPTION_IONSTORM_GS_2	Unleashing a high-altitude EMP tempest across the war zone.
+ID_SPECIAL_ATTACK_DESCRIPTION_IONSTORM_GS_LEADER2015_0	A sharp ionized blast built to rattle any circuit.
+ID_SPECIAL_ATTACK_DESCRIPTION_IONSTORM_GS_LEADER2015_1	High winds and surging current leave targeting systems offline.
+ID_SPECIAL_ATTACK_DESCRIPTION_IONSTORM_GS_LEADER2015_2	Unleashing a high-altitude EMP tempest across the war zone.
 ID_SPECIAL_ATTACK_DESCRIPTION_IRONHIDE_CIN_0	He loves to show off his cannons.
 ID_SPECIAL_ATTACK_DESCRIPTION_IRONHIDE_CIN_1	Point your weapon at him and he'll tear you apart.
 ID_SPECIAL_ATTACK_DESCRIPTION_IRONHIDE_CIN_2	Fire everything.
@@ -256,6 +358,18 @@ ID_SPECIAL_ATTACK_DESCRIPTION_KICKBACK_GS_2	Hope? Kickback ate that first.
 ID_SPECIAL_ATTACK_DESCRIPTION_KICKBACK_GS_KABAM_0	Kickback uses a shocking blast to turn insult to injury.
 ID_SPECIAL_ATTACK_DESCRIPTION_KICKBACK_GS_KABAM_1	Those wings aren’t just for looks.
 ID_SPECIAL_ATTACK_DESCRIPTION_KICKBACK_GS_KABAM_2	Hope? Kickback ate that first.
+ID_SPECIAL_ATTACK_DESCRIPTION_LIFELINE_GS_0	Agile strikes and rapid kicks force the opponent off balance.
+ID_SPECIAL_ATTACK_DESCRIPTION_LIFELINE_GS_1	Powering up her high-voltage defibrillator to deliver an overwhelming shock.
+ID_SPECIAL_ATTACK_DESCRIPTION_LIFELINE_GS_2	Drawing twin blades for a swift, graceful finishing strike.
+ID_SPECIAL_ATTACK_DESCRIPTION_LIFELINE_GS_DELUXE2014_0	Agile strikes and rapid kicks force the opponent off balance.
+ID_SPECIAL_ATTACK_DESCRIPTION_LIFELINE_GS_DELUXE2014_1	Powering up her high-voltage defibrillator to deliver an overwhelming shock.
+ID_SPECIAL_ATTACK_DESCRIPTION_LIFELINE_GS_DELUXE2014_2	Drawing twin blades for a swift, graceful finishing strike.
+ID_SPECIAL_ATTACK_DESCRIPTION_MEGATRONUS_GS_0	Infinite power to fuel infinite wrath.
+ID_SPECIAL_ATTACK_DESCRIPTION_MEGATRONUS_GS_1	All fall before his might.
+ID_SPECIAL_ATTACK_DESCRIPTION_MEGATRONUS_GS_2	Your final days are at hand.
+ID_SPECIAL_ATTACK_DESCRIPTION_MEGATRONUS_GS_KABAM_0	Infinite power to fuel infinite wrath.
+ID_SPECIAL_ATTACK_DESCRIPTION_MEGATRONUS_GS_KABAM_1	All fall before his might.
+ID_SPECIAL_ATTACK_DESCRIPTION_MEGATRONUS_GS_KABAM_2	Your final days are at hand.
 ID_SPECIAL_ATTACK_DESCRIPTION_MEGATRON_CIN_0	Opponents are relegated to insignificant underlings.
 ID_SPECIAL_ATTACK_DESCRIPTION_MEGATRON_CIN_1	Unification through subjugation.
 ID_SPECIAL_ATTACK_DESCRIPTION_MEGATRON_CIN_2	Bow to his might and live. Oppose him and meet your end.
@@ -286,6 +400,12 @@ ID_SPECIAL_ATTACK_DESCRIPTION_MOTORMASTER_GS_2	He's both the unstoppable force a
 ID_SPECIAL_ATTACK_DESCRIPTION_MOTORMASTER_GS_VOYAGER2015_0	A blast of vacuum-metalized energy helps opponents become King of the Junkyard.
 ID_SPECIAL_ATTACK_DESCRIPTION_MOTORMASTER_GS_VOYAGER2015_1	A quality rig pushed to the maximum and tested for life. It's everyday road rage made better.
 ID_SPECIAL_ATTACK_DESCRIPTION_MOTORMASTER_GS_VOYAGER2015_2	He's both the unstoppable force and the immovable object.
+ID_SPECIAL_ATTACK_DESCRIPTION_NAUTICA_0	Who says engineers can't brawl? A well-placed wrench solves more problems than you'd think.
+ID_SPECIAL_ATTACK_DESCRIPTION_NAUTICA_1	A thrown wrench for distraction, followed by a quantum blast as the punchline.
+ID_SPECIAL_ATTACK_DESCRIPTION_NAUTICA_2	Taking lab theory straight to the battlefield—time for a little quantum shock therapy.
+ID_SPECIAL_ATTACK_DESCRIPTION_NAUTICA_GS_0	Who says engineers can't brawl? A well-placed wrench solves more problems than you'd think.
+ID_SPECIAL_ATTACK_DESCRIPTION_NAUTICA_GS_1	A thrown wrench for distraction, followed by a quantum blast as the punchline.
+ID_SPECIAL_ATTACK_DESCRIPTION_NAUTICA_GS_2	Taking lab theory straight to the battlefield—time for a little quantum shock therapy.
 ID_SPECIAL_ATTACK_DESCRIPTION_NECROTRONUS_GS_0	We will be eternal.
 ID_SPECIAL_ATTACK_DESCRIPTION_NECROTRONUS_GS_1	None can stand in our way.
 ID_SPECIAL_ATTACK_DESCRIPTION_NECROTRONUS_GS_2	Time is ours to control.
@@ -298,6 +418,24 @@ ID_SPECIAL_ATTACK_DESCRIPTION_NEMESISPRIME_GS_2	Nemesis Prime is on a mission, a
 ID_SPECIAL_ATTACK_DESCRIPTION_NEMESISPRIME_GS_VOYAGER2015_0	This dark clone comes complete with a cloned Energon Axe.
 ID_SPECIAL_ATTACK_DESCRIPTION_NEMESISPRIME_GS_VOYAGER2015_1	Reverse the polarity of your opponent’s face.
 ID_SPECIAL_ATTACK_DESCRIPTION_NEMESISPRIME_GS_VOYAGER2015_2	Nemesis Prime is on a mission, and nothing will stand in his way.
+ID_SPECIAL_ATTACK_DESCRIPTION_NOVASTAR_0	Slipping through the blind spot to tag her target for what's next.
+ID_SPECIAL_ATTACK_DESCRIPTION_NOVASTAR_1	Countdown complete—data-bombs tear straight through the line.
+ID_SPECIAL_ATTACK_DESCRIPTION_NOVASTAR_2	Coordinates locked. Time to clear the board with precision fire.
+ID_SPECIAL_ATTACK_DESCRIPTION_NOVASTAR_GS_0	Slipping through the blind spot to tag her target for what's next.
+ID_SPECIAL_ATTACK_DESCRIPTION_NOVASTAR_GS_1	Countdown complete—data-bombs tear straight through the line.
+ID_SPECIAL_ATTACK_DESCRIPTION_NOVASTAR_GS_2	Coordinates locked. Time to clear the board with precision fire.
+ID_SPECIAL_ATTACK_DESCRIPTION_NOVASTORM_GS_0	A tight, relentless volley to keep enemies pinned down.
+ID_SPECIAL_ATTACK_DESCRIPTION_NOVASTORM_GS_1	Charged particle fire leaves nothing behind but scorched ground.
+ID_SPECIAL_ATTACK_DESCRIPTION_NOVASTORM_GS_2	A supernova-scale barrage sweeping sky and ground alike.
+ID_SPECIAL_ATTACK_DESCRIPTION_NOVASTORM_GS_LEADER2015_0	A tight, relentless volley to keep enemies pinned down.
+ID_SPECIAL_ATTACK_DESCRIPTION_NOVASTORM_GS_LEADER2015_1	Charged particle fire leaves nothing behind but scorched ground.
+ID_SPECIAL_ATTACK_DESCRIPTION_NOVASTORM_GS_LEADER2015_2	A supernova-scale barrage sweeping sky and ground alike.
+ID_SPECIAL_ATTACK_DESCRIPTION_ONSLAUGHT_0	Raising his forearm rotary cannons to unleash a dense hail of fire that drives targets back.
+ID_SPECIAL_ATTACK_DESCRIPTION_ONSLAUGHT_1	Dual arm cannons and back-mounted missile pods fire in sync for devastating explosive force.
+ID_SPECIAL_ATTACK_DESCRIPTION_ONSLAUGHT_2	Shifting into his armored missile truck to plow ahead before unleashing a full-salvo barrage.
+ID_SPECIAL_ATTACK_DESCRIPTION_ONSLAUGHT_GS_0	Raising his forearm rotary cannons to unleash a dense hail of fire that drives targets back.
+ID_SPECIAL_ATTACK_DESCRIPTION_ONSLAUGHT_GS_1	Dual arm cannons and back-mounted missile pods fire in sync for devastating explosive force.
+ID_SPECIAL_ATTACK_DESCRIPTION_ONSLAUGHT_GS_2	Shifting into his armored missile truck to plow ahead before unleashing a full-salvo barrage.
 ID_SPECIAL_ATTACK_DESCRIPTION_OPTIMUSPRIMAL_BW_0	Optimus Primal launches into the air to bring justice to his foes.
 ID_SPECIAL_ATTACK_DESCRIPTION_OPTIMUSPRIMAL_BW_1	The quickest way to peace, is to end the battle quickly.
 ID_SPECIAL_ATTACK_DESCRIPTION_OPTIMUSPRIMAL_BW_2	When it comes to dealing with Predacons, sometimes brutal is best.
@@ -310,6 +448,12 @@ ID_SPECIAL_ATTACK_DESCRIPTION_OPTIMUSPRIME_CIN_2	Together, stronger. Divided, de
 ID_SPECIAL_ATTACK_DESCRIPTION_OPTIMUSPRIME_CIN_TF_0	Twin swords have opponents seeing double the trouble.
 ID_SPECIAL_ATTACK_DESCRIPTION_OPTIMUSPRIME_CIN_TF_1	You'll have to go through a savage sword combo wielded by a strong will to take Optimus on.
 ID_SPECIAL_ATTACK_DESCRIPTION_OPTIMUSPRIME_CIN_TF_2	Together, stronger. Divided, defeated.
+ID_SPECIAL_ATTACK_DESCRIPTION_OPTIMUSPRIME_SG_0	In the Shattered Glass Universe, his axe never swings for freedom.
+ID_SPECIAL_ATTACK_DESCRIPTION_OPTIMUSPRIME_SG_1	Mercy is for the weak; only obedience earns survival.
+ID_SPECIAL_ATTACK_DESCRIPTION_OPTIMUSPRIME_SG_2	Defy the tyrant, and there is only one outcome.
+ID_SPECIAL_ATTACK_DESCRIPTION_OPTIMUSPRIME_SG_VOYAGER2015_0	In the Shattered Glass Universe, his axe never swings for freedom.
+ID_SPECIAL_ATTACK_DESCRIPTION_OPTIMUSPRIME_SG_VOYAGER2015_1	Mercy is for the weak; only obedience earns survival.
+ID_SPECIAL_ATTACK_DESCRIPTION_OPTIMUSPRIME_SG_VOYAGER2015_2	Defy the tyrant, and there is only one outcome.
 ID_SPECIAL_ATTACK_DESCRIPTION_PROWL_GS_0	His short fuse and their short circuit.
 ID_SPECIAL_ATTACK_DESCRIPTION_PROWL_GS_1	Locked, loaded, and he’s quick on the draw. Watch Out!
 ID_SPECIAL_ATTACK_DESCRIPTION_PROWL_GS_2	Riding shotgun with Prowl is a once-in-a-lifetime experience.
@@ -346,13 +490,42 @@ ID_SPECIAL_ATTACK_DESCRIPTION_SCORPONOK_BW_2	There is no stopping the primal cal
 ID_SPECIAL_ATTACK_DESCRIPTION_SCORPONOK_BW_KABAM_0	The Cyber Bee's toxin viciously attacks the enemy's neural pathways.
 ID_SPECIAL_ATTACK_DESCRIPTION_SCORPONOK_BW_KABAM_1	Scorponok is adapt at forcing the element of surprise.
 ID_SPECIAL_ATTACK_DESCRIPTION_SCORPONOK_BW_KABAM_2	There is no stopping the primal calamity that is Scorponok.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_BRAWLER_0	A physical outburst that makes the opponent pay.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_BRAWLER_1	An unstoppable combo straight from this Brawler Sharkticon.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_BRAWLER_2	These sharks are just as deadly on land.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_DEMOLITION_0	He loves showing off his fin cannon.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_DEMOLITION_1	Dining together in perfect unity.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_DEMOLITION_2	These sharks are just as deadly on land.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_KABAM_0	Wild haymakers that take down even the seasoned pros.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_KABAM_1	Locked, loaded, and firing fast. Watch out!
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_KABAM_2	These sharks are just as deadly on land.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_SCOUT_0	Wild haymakers that take down even the seasoned pros.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_SCOUT_1	Locked, loaded, and firing fast. Watch out!
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_SCOUT_2	These sharks are just as deadly on land.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_TACTICIAN_0	Float like a butterfly, bite like a Sharkticon.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_TACTICIAN_1	Say goodbye to a razor-sharp energy slash.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_TACTICIAN_2	These sharks are just as deadly on land.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_TECH_0	A quick warm-up before blowing up the enemy's core garage.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_TECH_1	A covert maneuver using tech and disguise to keep things fresh.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_TECH_2	These sharks are just as deadly on land.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_WARRIOR_0	Leaping from the shadows in a wide arc to flash hidden blades.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_WARRIOR_1	Dancing amidst a blur of blades.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHARKTICON_GS_WARRIOR_2	These sharks are just as deadly on land.
 ID_SPECIAL_ATTACK_DESCRIPTION_SHOCKWAVE_0	Logic dictates that a cluster of microchips within a Bot's brain module will fry when exposed to sufficient shock.
-ID_SPECIAL_ATTACK_DESCRIPTION_SHOCKWAVE_1	Say hello to a big gun, a small gun, and one aimed right for your brain module.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHOCKWAVE_1	If you get hit, it would feel like every molecule in your body is exploding at the speed of light.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHOCKWAVE_2	Say hello to a big gun, a small gun, and one aimed right for your brain module.
 ID_SPECIAL_ATTACK_DESCRIPTION_SHOCKWAVE_GS_0	Logic dictates that a cluster of microchips within a Bot's brain module will fry when exposed to sufficient shock.
-ID_SPECIAL_ATTACK_DESCRIPTION_SHOCKWAVE_GS_1	Say hello to a big gun, a small gun, and one aimed right for your brain module.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHOCKWAVE_GS_1	If you get hit, it would feel like every molecule in your body is exploding at the speed of light.
+ID_SPECIAL_ATTACK_DESCRIPTION_SHOCKWAVE_GS_2	Say hello to a big gun, a small gun, and one aimed right for your brain module.
 ID_SPECIAL_ATTACK_DESCRIPTION_SIDESWIPE_0	A couple of punches do the trick, but look cooler with a flash kick.
 ID_SPECIAL_ATTACK_DESCRIPTION_SIDESWIPE_1	Flip the script with a stylish shoulder cannon blast.
 ID_SPECIAL_ATTACK_DESCRIPTION_SIDESWIPE_2	Knock sense into your opponents with style.
+ID_SPECIAL_ATTACK_DESCRIPTION_SIDESWIPE_CIN_0	Rolling in fast with an uppercut slash—effortless style, sharp edges.
+ID_SPECIAL_ATTACK_DESCRIPTION_SIDESWIPE_CIN_1	In the flash of twin blades, the outcome is already decided.
+ID_SPECIAL_ATTACK_DESCRIPTION_SIDESWIPE_CIN_2	Damn, he's good—which is bad news for you.
+ID_SPECIAL_ATTACK_DESCRIPTION_SIDESWIPE_CIN_ROTF_0	Rolling in fast with an uppercut slash—effortless style, sharp edges.
+ID_SPECIAL_ATTACK_DESCRIPTION_SIDESWIPE_CIN_ROTF_1	In the flash of twin blades, the outcome is already decided.
+ID_SPECIAL_ATTACK_DESCRIPTION_SIDESWIPE_CIN_ROTF_2	Damn, he's good—which is bad news for you.
 ID_SPECIAL_ATTACK_DESCRIPTION_SIDESWIPE_GS_0	A couple of punches do the trick, but look cooler with a flash kick.
 ID_SPECIAL_ATTACK_DESCRIPTION_SIDESWIPE_GS_1	Flip the script with a stylish shoulder cannon blast.
 ID_SPECIAL_ATTACK_DESCRIPTION_SIDESWIPE_GS_2	Knock sense into your opponents with style.
@@ -368,6 +541,12 @@ ID_SPECIAL_ATTACK_DESCRIPTION_SLIPSTREAM_2	Slipstream’s guile is enhanced by a
 ID_SPECIAL_ATTACK_DESCRIPTION_SLIPSTREAM_GS_0	Attack before the opponent can attack you.
 ID_SPECIAL_ATTACK_DESCRIPTION_SLIPSTREAM_GS_1	Catch the enemy off guard and they won’t stand a chance.
 ID_SPECIAL_ATTACK_DESCRIPTION_SLIPSTREAM_GS_2	Slipstream’s guile is enhanced by an array of weapons.
+ID_SPECIAL_ATTACK_DESCRIPTION_SOLUS_0	Every strike of the master smith carries the weight of the stars.
+ID_SPECIAL_ATTACK_DESCRIPTION_SOLUS_1	Ancient runes burn bright, marking evil for reckoning.
+ID_SPECIAL_ATTACK_DESCRIPTION_SOLUS_2	The final judgment of the Well—ending tyranny once and for all.
+ID_SPECIAL_ATTACK_DESCRIPTION_SOLUS_GS_0	Every strike of the master smith carries the weight of the stars.
+ID_SPECIAL_ATTACK_DESCRIPTION_SOLUS_GS_1	Ancient runes burn bright, marking evil for reckoning.
+ID_SPECIAL_ATTACK_DESCRIPTION_SOLUS_GS_2	The final judgment of the Well—ending tyranny once and for all.
 ID_SPECIAL_ATTACK_DESCRIPTION_SOUNDBLASTER_GS_0	A quick one-two combo to send your opponent flying.
 ID_SPECIAL_ATTACK_DESCRIPTION_SOUNDBLASTER_GS_1	Howlback is ready to lay down the law.
 ID_SPECIAL_ATTACK_DESCRIPTION_SOUNDBLASTER_GS_2	Soundblaster scrambles the opponent’s sensors while Buzzsaw and Howlback run interference.
@@ -380,18 +559,66 @@ ID_SPECIAL_ATTACK_DESCRIPTION_SOUNDWAVE_2	Turn it up to 11 with the ultimate mix
 ID_SPECIAL_ATTACK_DESCRIPTION_SOUNDWAVE_GS_0	Listen to this and your ears will be burning.
 ID_SPECIAL_ATTACK_DESCRIPTION_SOUNDWAVE_GS_1	Ravage. Prepare for battle. Eject!
 ID_SPECIAL_ATTACK_DESCRIPTION_SOUNDWAVE_GS_2	Turn it up to 11 with the ultimate mixtape, featuring appearances by Lazerbeak and Ravage.
+ID_SPECIAL_ATTACK_DESCRIPTION_STARSABER_GS_0	Starlight cleaves the sky—the blade of justice never falters.
+ID_SPECIAL_ATTACK_DESCRIPTION_STARSABER_GS_1	Channeling every spark of energy into a single slash strong enough to shake a planet.
+ID_SPECIAL_ATTACK_DESCRIPTION_STARSABER_GS_2	Purging every shadow and gathering the ultimate light to judge evil in the name of peace!
+ID_SPECIAL_ATTACK_DESCRIPTION_STARSABER_GS_LEADER2014_0	Starlight cleaves the sky—the blade of justice never falters.
+ID_SPECIAL_ATTACK_DESCRIPTION_STARSABER_GS_LEADER2014_1	Channeling every spark of energy into a single slash strong enough to shake a planet.
+ID_SPECIAL_ATTACK_DESCRIPTION_STARSABER_GS_LEADER2014_2	Purging every shadow and gathering the ultimate light to judge evil in the name of peace!
+ID_SPECIAL_ATTACK_DESCRIPTION_STARSCREAM_GHOST_0	Darting forward with ghostly bladework to pierce straight through enemy defenses.
+ID_SPECIAL_ATTACK_DESCRIPTION_STARSCREAM_GHOST_1	Starscream's signature close-range barrage—dual Null-Rays roaring at full power.
+ID_SPECIAL_ATTACK_DESCRIPTION_STARSCREAM_GHOST_2	Driven by undying spite, he rockets skyward and dives down with a carpet of devastating missiles.
+ID_SPECIAL_ATTACK_DESCRIPTION_STARSCREAM_GHOST_GS_0	Darting forward with ghostly bladework to pierce straight through enemy defenses.
+ID_SPECIAL_ATTACK_DESCRIPTION_STARSCREAM_GHOST_GS_1	Starscream's signature close-range barrage—dual Null-Rays roaring at full power.
+ID_SPECIAL_ATTACK_DESCRIPTION_STARSCREAM_GHOST_GS_2	Driven by undying spite, he rockets skyward and dives down with a carpet of devastating missiles.
+ID_SPECIAL_ATTACK_DESCRIPTION_STRONGARM_0	After a stern warning, Strongarm lunges in with her high-voltage stun baton to incapacitate lawbreakers.
+ID_SPECIAL_ATTACK_DESCRIPTION_STRONGARM_1	Drawing her heavy tactical shotgun for a relentless close-range blast that breaks enemy lines.
+ID_SPECIAL_ATTACK_DESCRIPTION_STRONGARM_2	Shifting into patrol truck mode to ram her target before locking them down with high-voltage energy cuffs.
+ID_SPECIAL_ATTACK_DESCRIPTION_STRONGARM_GS_0	After a stern warning, Strongarm lunges in with her high-voltage stun baton to incapacitate lawbreakers.
+ID_SPECIAL_ATTACK_DESCRIPTION_STRONGARM_GS_1	Drawing her heavy tactical shotgun for a relentless close-range blast that breaks enemy lines.
+ID_SPECIAL_ATTACK_DESCRIPTION_STRONGARM_GS_2	Shifting into patrol truck mode to ram her target before locking them down with high-voltage energy cuffs.
+ID_SPECIAL_ATTACK_DESCRIPTION_SUNSTORM_GS_0	Bask in the blinding glare of "sacred" fusion light.
+ID_SPECIAL_ATTACK_DESCRIPTION_SUNSTORM_GS_1	A blinding solar flare hits before the enemy can even blink.
+ID_SPECIAL_ATTACK_DESCRIPTION_SUNSTORM_GS_2	He calls it purifying the cosmos—though it feels awfully like a meltdown.
+ID_SPECIAL_ATTACK_DESCRIPTION_SUNSTORM_GS_LEADER2015_0	Bask in the blinding glare of "sacred" fusion light.
+ID_SPECIAL_ATTACK_DESCRIPTION_SUNSTORM_GS_LEADER2015_1	A blinding solar flare hits before the enemy can even blink.
+ID_SPECIAL_ATTACK_DESCRIPTION_SUNSTORM_GS_LEADER2015_2	He calls it purifying the cosmos—though it feels awfully like a meltdown.
 ID_SPECIAL_ATTACK_DESCRIPTION_SUNSTREAKER_GS_0	Don't scratch Sunstreaker's paint, or you'll be sorry.
 ID_SPECIAL_ATTACK_DESCRIPTION_SUNSTREAKER_GS_1	Sunstreaker shows off his flashy moves and new coat.
 ID_SPECIAL_ATTACK_DESCRIPTION_SUNSTREAKER_GS_2	Sunstreaker has the looks and the skills to impress.
 ID_SPECIAL_ATTACK_DESCRIPTION_SUNSTREAKER_GS_DELUXE2008_0	Don't scratch Sunstreaker's paint, or you'll be sorry.
 ID_SPECIAL_ATTACK_DESCRIPTION_SUNSTREAKER_GS_DELUXE2008_1	Sunstreaker shows off his flashy moves and new coat.
 ID_SPECIAL_ATTACK_DESCRIPTION_SUNSTREAKER_GS_DELUXE2008_2	Sunstreaker has the looks and the skills to impress.
+ID_SPECIAL_ATTACK_DESCRIPTION_SWINDLE_0	Today-only deal—and if you're not buying, you're paying another way.
+ID_SPECIAL_ATTACK_DESCRIPTION_SWINDLE_1	Everything must go—starting with your defenses.
+ID_SPECIAL_ATTACK_DESCRIPTION_SWINDLE_2	Deal's off? No problem—your parts are worth plenty.
+ID_SPECIAL_ATTACK_DESCRIPTION_SWINDLE_GS_0	Today-only deal—and if you're not buying, you're paying another way.
+ID_SPECIAL_ATTACK_DESCRIPTION_SWINDLE_GS_1	Everything must go—starting with your defenses.
+ID_SPECIAL_ATTACK_DESCRIPTION_SWINDLE_GS_2	Deal's off? No problem—your parts are worth plenty.
+ID_SPECIAL_ATTACK_DESCRIPTION_SWOOP_GS_0	The sky belongs to Swoop—by the time you look up, it's too late.
+ID_SPECIAL_ATTACK_DESCRIPTION_SWOOP_GS_1	Diving hard with blazing wings that slice straight through the sky.
+ID_SPECIAL_ATTACK_DESCRIPTION_SWOOP_GS_2	Firing off missiles first before slamming down from the sky to crash straight into his foe.
+ID_SPECIAL_ATTACK_DESCRIPTION_SWOOP_GS_DELUXE2008_0	The sky belongs to Swoop—by the time you look up, it's too late.
+ID_SPECIAL_ATTACK_DESCRIPTION_SWOOP_GS_DELUXE2008_1	Diving hard with blazing wings that slice straight through the sky.
+ID_SPECIAL_ATTACK_DESCRIPTION_SWOOP_GS_DELUXE2008_2	Firing off missiles first before slamming down from the sky to crash straight into his foe.
 ID_SPECIAL_ATTACK_DESCRIPTION_TANTRUM_GS_0	Tantrum is always hot headed.
 ID_SPECIAL_ATTACK_DESCRIPTION_TANTRUM_GS_1	Prepare to be jolted by the impact.
 ID_SPECIAL_ATTACK_DESCRIPTION_TANTRUM_GS_2	Unyielding, unblockable, and completely unstoppable.
 ID_SPECIAL_ATTACK_DESCRIPTION_TANTRUM_GS_KABAM_0	Tantrum is always hot headed.
 ID_SPECIAL_ATTACK_DESCRIPTION_TANTRUM_GS_KABAM_1	Prepare to be jolted by the impact.
 ID_SPECIAL_ATTACK_DESCRIPTION_TANTRUM_GS_KABAM_2	Unyielding, unblockable, and completely unstoppable.
+ID_SPECIAL_ATTACK_DESCRIPTION_TARN_0	Cold, measured, merciless—the D.J.D.'s verdict never misses.
+ID_SPECIAL_ATTACK_DESCRIPTION_TARN_1	Every crushing blow reads out another line of Decepticon law.
+ID_SPECIAL_ATTACK_DESCRIPTION_TARN_2	Hear the calm voice of execution—defiance ends right here.
+ID_SPECIAL_ATTACK_DESCRIPTION_TARN_GS_0	Cold, measured, merciless—the D.J.D.'s verdict never misses.
+ID_SPECIAL_ATTACK_DESCRIPTION_TARN_GS_1	Every crushing blow reads out another line of Decepticon law.
+ID_SPECIAL_ATTACK_DESCRIPTION_TARN_GS_2	Hear the calm voice of execution—defiance ends right here.
+ID_SPECIAL_ATTACK_DESCRIPTION_THRUST_GS_0	Roaring engines knock foes flat before they even spot him.
+ID_SPECIAL_ATTACK_DESCRIPTION_THRUST_GS_1	Screaming overhead in a reckless, roaring strafing run.
+ID_SPECIAL_ATTACK_DESCRIPTION_THRUST_GS_2	Pushing speed to the limit and dropping the shockwave straight on you.
+ID_SPECIAL_ATTACK_DESCRIPTION_THRUST_GS_DELUXE2008_0	Roaring engines knock foes flat before they even spot him.
+ID_SPECIAL_ATTACK_DESCRIPTION_THRUST_GS_DELUXE2008_1	Screaming overhead in a reckless, roaring strafing run.
+ID_SPECIAL_ATTACK_DESCRIPTION_THRUST_GS_DELUXE2008_2	Pushing speed to the limit and dropping the shockwave straight on you.
 ID_SPECIAL_ATTACK_DESCRIPTION_THUNDERCRACKER_GS_0	Vengence comes to those who fight for it.
 ID_SPECIAL_ATTACK_DESCRIPTION_THUNDERCRACKER_GS_1	When your enemies think you're cornered... crush them.
 ID_SPECIAL_ATTACK_DESCRIPTION_THUNDERCRACKER_GS_2	Conquest is made by frying enemy circuits extra-crispy.
@@ -404,12 +631,36 @@ ID_SPECIAL_ATTACK_DESCRIPTION_ULTRAMAGNUS_GS_2	Sacrifice without hesitation is a
 ID_SPECIAL_ATTACK_DESCRIPTION_ULTRAMAGNUS_GS_LEADER_0	When the hammer strikes, judgment has been made.
 ID_SPECIAL_ATTACK_DESCRIPTION_ULTRAMAGNUS_GS_LEADER_1	Follow the rules or suffer the consequences.
 ID_SPECIAL_ATTACK_DESCRIPTION_ULTRAMAGNUS_GS_LEADER_2	Sacrifice without hesitation is a dedicated soldier's greatest legacy.
+ID_SPECIAL_ATTACK_DESCRIPTION_ULTRAMAGNUS_SG_0	This mirror-world enforcer opens fire with zero restraint.
+ID_SPECIAL_ATTACK_DESCRIPTION_ULTRAMAGNUS_SG_1	Cold sights locked tight—one brutal shot to end the debate.
+ID_SPECIAL_ATTACK_DESCRIPTION_ULTRAMAGNUS_SG_2	Rebel against tyranny, and nothing left beneath you survives.
+ID_SPECIAL_ATTACK_DESCRIPTION_ULTRAMAGNUS_SG_LEADER_0	This mirror-world enforcer opens fire with zero restraint.
+ID_SPECIAL_ATTACK_DESCRIPTION_ULTRAMAGNUS_SG_LEADER_1	Cold sights locked tight—one brutal shot to end the debate.
+ID_SPECIAL_ATTACK_DESCRIPTION_ULTRAMAGNUS_SG_LEADER_2	Rebel against tyranny, and nothing left beneath you survives.
+ID_SPECIAL_ATTACK_DESCRIPTION_VORTEX_0	Spinning blades close in fast, leaving only screeching metal.
+ID_SPECIAL_ATTACK_DESCRIPTION_VORTEX_1	Once Vortex gets spinning, there's no such thing as a safe distance.
+ID_SPECIAL_ATTACK_DESCRIPTION_VORTEX_2	Dropping out of the sky like a roaring whirlwind of steel.
+ID_SPECIAL_ATTACK_DESCRIPTION_VORTEX_GS_0	Spinning blades close in fast, leaving only screeching metal.
+ID_SPECIAL_ATTACK_DESCRIPTION_VORTEX_GS_1	Once Vortex gets spinning, there's no such thing as a safe distance.
+ID_SPECIAL_ATTACK_DESCRIPTION_VORTEX_GS_2	Dropping out of the sky like a roaring whirlwind of steel.
 ID_SPECIAL_ATTACK_DESCRIPTION_WASPINATOR_GS_0	Waspinator overloads his optic sensors!
 ID_SPECIAL_ATTACK_DESCRIPTION_WASPINATOR_GS_1	Waspinator use kick then Waspinator use gun.
 ID_SPECIAL_ATTACK_DESCRIPTION_WASPINATOR_GS_2	Now Waspinator has the giant bomb! Now Waspinator is greatest of Predacons!
 ID_SPECIAL_ATTACK_DESCRIPTION_WASPINATOR_GS_DELUXE_0	Waspinator overloads his optic sensors!
 ID_SPECIAL_ATTACK_DESCRIPTION_WASPINATOR_GS_DELUXE_1	Waspinator use kick then Waspinator use gun.
 ID_SPECIAL_ATTACK_DESCRIPTION_WASPINATOR_GS_DELUXE_2	Now Waspinator has the giant bomb! Now Waspinator is greatest of Predacons!
+ID_SPECIAL_ATTACK_DESCRIPTION_WHEELJACK_GS_0	Wheeljack puts his latest invention to the test. What could go wrong?
+ID_SPECIAL_ATTACK_DESCRIPTION_WHEELJACK_GS_1	Some improvements may be prudent.
+ID_SPECIAL_ATTACK_DESCRIPTION_WHEELJACK_GS_2	All outcomes meet the desired metrics for success.
+ID_SPECIAL_ATTACK_DESCRIPTION_WHEELJACK_GS_MP20_0	Wheeljack puts his latest invention to the test. What could go wrong?
+ID_SPECIAL_ATTACK_DESCRIPTION_WHEELJACK_GS_MP20_1	Some improvements may be prudent.
+ID_SPECIAL_ATTACK_DESCRIPTION_WHEELJACK_GS_MP20_2	All outcomes meet the desired metrics for success.
+ID_SPECIAL_ATTACK_DESCRIPTION_WILDRIDER_GS_0	Brakes? He ripped those out miles ago.
+ID_SPECIAL_ATTACK_DESCRIPTION_WILDRIDER_GS_1	The road is his playground—better jump clear fast.
+ID_SPECIAL_ATTACK_DESCRIPTION_WILDRIDER_GS_2	Wreckage flying, engines screaming—pure reckless chaos at top speed!
+ID_SPECIAL_ATTACK_DESCRIPTION_WILDRIDER_GS_DELUXE2016_0	Brakes? He ripped those out miles ago.
+ID_SPECIAL_ATTACK_DESCRIPTION_WILDRIDER_GS_DELUXE2016_1	The road is his playground—better jump clear fast.
+ID_SPECIAL_ATTACK_DESCRIPTION_WILDRIDER_GS_DELUXE2016_2	Wreckage flying, engines screaming—pure reckless chaos at top speed!
 ID_SPECIAL_ATTACK_DESCRIPTION_WINDBLADE_0	An experiment to see what kinds of shockwaves enemies make as they're slammed to the ground.
 ID_SPECIAL_ATTACK_DESCRIPTION_WINDBLADE_1	They'll be awe-struck, and sword-struck.
 ID_SPECIAL_ATTACK_DESCRIPTION_WINDBLADE_2	Blow them apart from every direction.
@@ -590,6 +841,12 @@ ID_SPECIAL_ATTACK_NEMESISPRIME_GS_2	No Matter the Obstacle
 ID_SPECIAL_ATTACK_NEMESISPRIME_GS_VOYAGER2015_0	Dark Energon Chop
 ID_SPECIAL_ATTACK_NEMESISPRIME_GS_VOYAGER2015_1	Axe of Evil
 ID_SPECIAL_ATTACK_NEMESISPRIME_GS_VOYAGER2015_2	No Matter the Obstacle
+ID_SPECIAL_ATTACK_NOVASTAR_0	Breach & Tag
+ID_SPECIAL_ATTACK_NOVASTAR_1	Data-Bomb Salvo
+ID_SPECIAL_ATTACK_NOVASTAR_2	Winged Moon Barrage
+ID_SPECIAL_ATTACK_NOVASTAR_GS_0	Breach & Tag
+ID_SPECIAL_ATTACK_NOVASTAR_GS_1	Data-Bomb Salvo
+ID_SPECIAL_ATTACK_NOVASTAR_GS_2	Winged Moon Barrage
 ID_SPECIAL_ATTACK_NOVASTORM_GS_0	Micro-Salvo
 ID_SPECIAL_ATTACK_NOVASTORM_GS_1	Scorched Earth Blast
 ID_SPECIAL_ATTACK_NOVASTORM_GS_2	Supernova Carpet Blast
@@ -708,11 +965,11 @@ ID_SPECIAL_ATTACK_SLIPSTREAM_GS_0	Make the First Move
 ID_SPECIAL_ATTACK_SLIPSTREAM_GS_1	Don’t Hold Back
 ID_SPECIAL_ATTACK_SLIPSTREAM_GS_2	Sonic Strike
 ID_SPECIAL_ATTACK_SOLUS_0	Forge Strike
-ID_SPECIAL_ATTACK_SOLUS_1	Rune Seal
-ID_SPECIAL_ATTACK_SOLUS_2	Allspark's Call
+ID_SPECIAL_ATTACK_SOLUS_1	Runic Brand
+ID_SPECIAL_ATTACK_SOLUS_2	Return to the Well
 ID_SPECIAL_ATTACK_SOLUS_GS_0	Forge Strike
-ID_SPECIAL_ATTACK_SOLUS_GS_1	Rune Seal
-ID_SPECIAL_ATTACK_SOLUS_GS_2	Allspark's Call
+ID_SPECIAL_ATTACK_SOLUS_GS_1	Runic Brand
+ID_SPECIAL_ATTACK_SOLUS_GS_2	Return to the Well
 ID_SPECIAL_ATTACK_SOUNDBLASTER_GS_0	That Megahertz!
 ID_SPECIAL_ATTACK_SOUNDBLASTER_GS_1	Howlback
 ID_SPECIAL_ATTACK_SOUNDBLASTER_GS_2	Fatal Feedback
@@ -840,31 +1097,14 @@ ID_UI_STAT_ATTRIBUTE_TRIGGER_SUBTITLE_ONCRIT	CRITICAL HIT
 ID_UI_STAT_ATTRIBUTE_TRIGGER_SUBTITLE_ONDASH	DASH
 ID_UI_STAT_ATTRIBUTE_TRIGGER_SUBTITLE_ONHEAVYHIT	HEAVY ATTACK
 ID_UI_STAT_ATTRIBUTE_TRIGGER_SUBTITLE_ONHIT	ON HIT
+ID_UI_STAT_ATTRIBUTE_TRIGGER_SUBTITLE_ONINTROSTART	START OF FIGHT
 ID_UI_STAT_ATTRIBUTE_TRIGGER_SUBTITLE_ONPLAYERSTATEENTER	ON STATE
 ID_UI_STAT_ATTRIBUTE_TRIGGER_SUBTITLE_ONSPECIAL1ACTIVATE	SPECIAL 1
 ID_UI_STAT_ATTRIBUTE_TRIGGER_SUBTITLE_ONSPECIAL1HIT	SPECIAL 1
 ID_UI_STAT_ATTRIBUTE_TRIGGER_SUBTITLE_ONSPECIAL2ACTIVATE	SPECIAL 2
 ID_UI_STAT_ATTRIBUTE_TRIGGER_SUBTITLE_ONSPECIAL2HIT	SPECIAL 2
 ID_UI_STAT_ATTRIBUTE_TRIGGER_SUBTITLE_ONSPECIAL3ACTIVATE	SPECIAL 3
+ID_UI_STAT_ATTRIBUTE_TRIGGER_SUBTITLE_ONSPECIAL3EXPIRY	SPECIAL 3
 ID_UI_STAT_ATTRIBUTE_TRIGGER_SUBTITLE_ONSPECIAL3HIT	SPECIAL 3
+ID_UI_STAT_ATTRIBUTE_TRIGGER_SUBTITLE_ONSPECIALACTIVATE	SPECIAL ATTACKS
 ID_UI_STAT_ATTRIBUTE_TRIGGER_SUBTITLE_ONSTART	START OF FIGHT
-
-ID_SPECIAL_ATTACK_NOVASTAR_0	Blazing Volley
-ID_SPECIAL_ATTACK_NOVASTAR_1	Thermonuclear Burst
-ID_SPECIAL_ATTACK_NOVASTAR_2	Supernova Barrage
-ID_SPECIAL_ATTACK_NOVASTAR_GS_0	Blazing Volley
-ID_SPECIAL_ATTACK_NOVASTAR_GS_1	Thermonuclear Burst
-ID_SPECIAL_ATTACK_NOVASTAR_GS_2	Supernova Barrage
-ID_SPECIAL_ATTACK_SPRINGER_0	Gale Blade Slash
-ID_SPECIAL_ATTACK_SPRINGER_1	Rotor Barrage
-ID_SPECIAL_ATTACK_SPRINGER_2	Triple-Change Assault
-ID_SPECIAL_ATTACK_SPRINGER_GS_0	Gale Blade Slash
-ID_SPECIAL_ATTACK_SPRINGER_GS_1	Rotor Barrage
-ID_SPECIAL_ATTACK_SPRINGER_GS_2	Triple-Change Assault
-ID_SPECIAL_ATTACK_SHADOWSTRIKER_0	Crimson Twin Slash
-ID_SPECIAL_ATTACK_SHADOWSTRIKER_1	Shadow Ambush
-ID_SPECIAL_ATTACK_SHADOWSTRIKER_2	Lethal Flurry
-ID_SPECIAL_ATTACK_SHADOWSTRIKER_GS_0	Crimson Twin Slash
-ID_SPECIAL_ATTACK_SHADOWSTRIKER_GS_1	Shadow Ambush
-ID_SPECIAL_ATTACK_SHADOWSTRIKER_GS_2	Lethal Flurry
-ID_UI_MASTERIES_APPLY	Apply

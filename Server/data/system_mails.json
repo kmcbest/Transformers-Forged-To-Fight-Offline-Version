@@ -59,6 +59,36 @@
           { "t": "hevl", "n": "spark_alpha_t1", "q": 1 }
         ]
       }
+    },
+    {
+      "mid": "nq_newyear_v095_2027",
+      "mtype": "mass_basic",
+      "title": {
+        "en": "New Quintessa New Year Dispatch",
+        "zh-CN": "新昆塔莎跨年急电"
+      },
+      "subject": {
+        "en": "v0.9.5 Year-End Overhaul & 2027 New Year Dispatch: Till All Are One!",
+        "zh-CN": "v0.9.5 岁末整备与 2027 跨年贺电：火种长明，再启新程！"
+      },
+      "short_subject": {
+        "en": "Happy 2027 & v0.9.5",
+        "zh-CN": "2027 跨年贺电 & v0.9.5"
+      },
+      "body": {
+        "zh-CN": "致所有并肩奋战在新昆塔莎的指挥官：\n\n跨越星海的新年钟声即将敲响！在迈入 2027 之际，前线整备部门已完成 v0.9.5 年度收官升级：\n\n• 徽章与档案点亮：补齐全角色中英双语 SP1~SP3 招式描述与未觉醒英文档案；成长版与纪念版同步点亮派系徽章与世代起源，饿鲨与雇佣兵专属阵营徽章正式实装。\n• 锻造与补给升级：锻造等级现已正式提升职业克制加成，且锻造后的狗粮再抽到会恢复原始状态；重做火种水晶奖池并接入每日火种水晶奖励；饿鲨水晶迁入碎片分页；启动器新增副存档软删除功能。\n• 远程任务飞船动画：修复 2/3 级外派基地飞船起飞与返航动画。\n• 战士实战校准：重点修复与校准了眩晕、惊天雷与搅拌大师的实战表现。\n\n旧岁的硝烟化作勋章，新年的钟声宣告新征程开启——2027 年，《百炼为战》的星火还将继续燃烧、愈发精彩！随信送上司令部跨年贺礼：【4星机器人水晶×1、4星通用觉醒程序×1】。指挥官，新年快乐——变形，出发！",
+        "en": "To all Commanders fighting side by side on New Quintessa:\n\nThe bells of a new year are ringing across the stars! As we step into 2027, Command Engineering has deployed our year-end v0.9.5 overhaul:\n\n• Emblems & Archives: Completed bilingual SP1–SP3 flavor lines and unawakened English ability descriptions; restored faction emblems and Origin tags in Progression mode, and added dedicated Sharkticon & Mercenary faction icons.\n• Forge, Crystals & Launcher: Forge level now properly scales Class Advantage bonus, and re-pulled forged fodder resets cleanly to its initial state; revamped Spark Crystal pools with daily Spark Crystal rewards; moved Sharkticon Crystals to the Shards tab; added safe soft-delete for alt profiles.\n• Away Mission Ship Animations: Restored Lv.2/Lv.3 Away Mission ship liftoff and landing animations.\n• Bot Recalibration: Tuned and fixed Blackout, Thundercracker, and Mixmaster in live combat.\n\nAs the New Year chimes ring in 2027, the spark of Forged to Fight burns brighter than ever — our journey together is only getting better! Please accept Command's New Year supply drop: [4-Star Bot Crystal x1, 4-Star Generic Awakening Program x1]. Happy 2027, Commanders — Transform and Roll Out!"
+      },
+      "timestamp": 1798729500,
+      "expiry": -1,
+      "forceShow": false,
+      "gift": {
+        "box": "default",
+        "items": [
+          { "t": "gs", "n": "crystal_4star_bot", "q": 1 },
+          { "t": "inv", "n": "generic_awaken_4s", "q": 1 }
+        ]
+      }
     }
   ]
 }
