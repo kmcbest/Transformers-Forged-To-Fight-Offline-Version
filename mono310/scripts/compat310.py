@@ -2439,8 +2439,8 @@ def apply(assets: Path):
                "P_CUSTOM_ARENA_8 allow mirrors and disable stamina lockout in custom arena")
     replace_in(main, "EditTeamScreenPresentation.cs",
                "\t\tif (_titleLabel != null)\n\t\t{\n\t\t\t_titleLabel.text = ((_config.ActiveSlots <= 1) ? \"ID_UI_TEAM_SELECT_SELECT_HERO\" : \"ID_UI_TEAM_SELECT_EDIT_TEAM\");\n\t\t}",
-               "\t\tif (_titleLabel != null)\n\t\t{\n\t\t\t_titleLabel.text = (TftfCustomArena.IsPickingOpponents ? \"选择敌方阵容 (3人)\" : ((_config.ActiveSlots <= 1) ? \"ID_UI_TEAM_SELECT_SELECT_HERO\" : \"ID_UI_TEAM_SELECT_EDIT_TEAM\"));\n\t\t}",
-               "P_CUSTOM_ARENA_9 show Chinese opponent picker title in Step 2")
+               "\t\tif (_titleLabel != null)\n\t\t{\n\t\t\t_titleLabel.text = (TftfCustomArena.IsPickingOpponents ? (TftfMuseumOverlay.IsChinese() ? \"选择敌方阵容 (3人)\" : \"SELECT OPPONENT SQUAD (3 BOTS)\") : ((_config.ActiveSlots <= 1) ? \"ID_UI_TEAM_SELECT_SELECT_HERO\" : \"ID_UI_TEAM_SELECT_EDIT_TEAM\"));\n\t\t}",
+               "P_CUSTOM_ARENA_9 show localized opponent picker title in Step 2")
     replace_in(main, "EditTeamModel.cs",
                "\t\t_team = new TeamData(parameters.team);",
                "\t\t_team = (TftfCustomArena.IsPickingOpponents ? new TeamData(string.Empty) : new TeamData(parameters.team));",
@@ -3402,6 +3402,24 @@ def apply(assets: Path):
                "\t\tif (_model != null)\n\t\t{\n\t\t\t_model.RefreshModelData(parameters);\n\t\t}\n\t\telse\n\t\t{\n\t\t\tEB.Debug.LogError(\"Model missing from choose champion item screen\");\n\t\t\tCloseWindow();\n\t\t}\n\t\tbase.WindowEnter(isFirstEntry);\n\t}",
                "\t\tbase.WindowEnter(isFirstEntry);\n\t\tif (_model != null)\n\t\t{\n\t\t\tCoroutines.Run(this, RefreshAfterVisible(parameters));\n\t\t}\n\t\telse\n\t\t{\n\t\t\tEB.Debug.LogError(\"Model missing from choose champion item screen\");\n\t\t\tCloseWindow();\n\t\t}\n\t}\n\n\tprivate IEnumerator RefreshAfterVisible(Parameters parameters)\n\t{\n\t\tyield return null;\n\t\tint layer = ((Config != null) ? Config.GUILayer : 8);\n\t\tUtil.SetLayerRecursive(base.gameObject, layer);\n\t\tUIPanel[] panels = Util.FindAllComponents<UIPanel>(base.gameObject);\n\t\tfor (int i = 0; i < panels.Length; i++)\n\t\t{\n\t\t\tif (panels[i] != null)\n\t\t\t{\n\t\t\t\tpanels[i].Invalidate(includeChildren: true);\n\t\t\t\tpanels[i].Refresh();\n\t\t\t}\n\t\t}\n\t\tif (_model != null)\n\t\t{\n\t\t\t_model.RefreshModelData(parameters);\n\t\t}\n\t\tyield return null;\n\t\tyield return null;\n\t\tUtil.SetLayerRecursive(base.gameObject, layer);\n\t\tpanels = Util.FindAllComponents<UIPanel>(base.gameObject);\n\t\tfor (int j = 0; j < panels.Length; j++)\n\t\t{\n\t\t\tif (panels[j] != null)\n\t\t\t{\n\t\t\t\tpanels[j].Invalidate(includeChildren: true);\n\t\t\t\tpanels[j].Refresh();\n\t\t\t}\n\t\t}\n\t}",
                "P_ITEM_USE_LAYER_REFRESH refresh ItemUseChooseChampionScreen after base.WindowEnter on GUILayer")
+    # P_PVP_OPP_NAME_LOC: Localize custom/offline arena opponent squad names when running in English.
+    replace_in(main, "PVPOpponentContestantItem.cs",
+               "\t\t_opponentNameLabel.TruncateWithEllipsis((!string.IsNullOrEmpty(_contestantName)) ? _contestantName : \"ID_UI_PVP_MATCHUP_EMPTY_PLAYER_NAME\");",
+               "\t\tstring dispName = (!string.IsNullOrEmpty(_contestantName)) ? (TftfMuseumOverlay.TryLocalize(_contestantName) ?? _contestantName) : \"ID_UI_PVP_MATCHUP_EMPTY_PLAYER_NAME\";\n\t\t_opponentNameLabel.TruncateWithEllipsis(dispName);",
+               "P_PVP_OPP_NAME_LOC localize custom/offline arena opponent squad names")
+    # P_HERO_PORTRAIT_CLICK_LISTENER: Ensure HeroPortrait/Contents UIEventListener.onClick is bound when onClickCallback or isClickEnabled is set (fixes PVP lineup slots 0 & 2 having null onClick).
+    replace_in(main, "HeroPortrait.cs",
+               "\tpublic EB.Action<IGridItem> onClickCallback\n\t{\n\t\tget\n\t\t{\n\t\t\treturn _onClick;\n\t\t}\n\t\tset\n\t\t{\n\t\t\t_onClick = value;\n\t\t}\n\t}",
+               "\tpublic EB.Action<IGridItem> onClickCallback\n\t{\n\t\tget\n\t\t{\n\t\t\treturn _onClick;\n\t\t}\n\t\tset\n\t\t{\n\t\t\t_onClick = value;\n\t\t\tif (value != null)\n\t\t\t{\n\t\t\t\tEnsureClickListener();\n\t\t\t}\n\t\t}\n\t}",
+               "P_HERO_PORTRAIT_CLICK_LISTENER_1 bind Contents listener on onClickCallback set")
+    replace_in(main, "HeroPortrait.cs",
+               "\tpublic bool isClickEnabled\n\t{\n\t\tget\n\t\t{\n\t\t\treturn !_isClickDisabled;\n\t\t}\n\t\tset\n\t\t{\n\t\t\t_isClickDisabled = !value;\n\t\t\tRefreshClickState();\n\t\t}\n\t}",
+               "\tpublic bool isClickEnabled\n\t{\n\t\tget\n\t\t{\n\t\t\treturn !_isClickDisabled;\n\t\t}\n\t\tset\n\t\t{\n\t\t\t_isClickDisabled = !value;\n\t\t\tif (value)\n\t\t\t{\n\t\t\t\tEnsureClickListener();\n\t\t\t}\n\t\t\tRefreshClickState();\n\t\t}\n\t}",
+               "P_HERO_PORTRAIT_CLICK_LISTENER_2 bind Contents listener on isClickEnabled set")
+    replace_in(main, "HeroPortrait.cs",
+               "\tprivate void onGridItemClicked(GameObject go)\n\t{",
+               "\tprivate void EnsureClickListener()\n\t{\n\t\tTransform contents = base.transform.Find(\"Contents\");\n\t\tif (contents != null)\n\t\t{\n\t\t\tUIEventListener cl = contents.GetComponent<UIEventListener>();\n\t\t\tif (cl != null && (_eventListener == null || (_eventListener != cl && cl.onClick == null)))\n\t\t\t{\n\t\t\t\t_eventListener = cl;\n\t\t\t}\n\t\t}\n\t\tif (_eventListener == null)\n\t\t{\n\t\t\t_eventListener = UIEventListener.Get(base.gameObject);\n\t\t}\n\t\tif (_eventListener != null)\n\t\t{\n\t\t\tif (_eventListener.onClick == null)\n\t\t\t{\n\t\t\t\t_eventListener.onClick = SafeAction.Wrap<GameObject>(this, onGridItemClicked);\n\t\t\t}\n\t\t\tif (_eventListener.onPress == null)\n\t\t\t{\n\t\t\t\t_eventListener.onPress = SafeAction.Wrap<GameObject, bool>(this, onGridItemPressed);\n\t\t\t}\n\t\t}\n\t}\n\n\tprivate void onGridItemClicked(GameObject go)\n\t{",
+               "P_HERO_PORTRAIT_CLICK_LISTENER_3 add EnsureClickListener helper")
     if os.environ.get("TFTF_VR") == "1":
         vr(fp, main)
     log_driven(assets.parent)
