@@ -160,6 +160,7 @@ public sealed class UnitySkillBridge : ISkillBridge
         }
         Instance._lastTickMs = 0;
         _registeredFighters.Clear();
+        TftfCombatWeatherFx.StopImmediate();
         TftfSkillDispatcher.Shared.ResetFight();
         TftfMuseumHacks.ResetFightState();
         Instance._activeSpecialQid = ReadActiveSpecialQuestId();
@@ -270,7 +271,7 @@ public sealed class UnitySkillBridge : ISkillBridge
     {
         if (f == null || f.MoveSequencer == null) return;
         bool alive = !f.IsDead && (f.Attributes == null || f.Attributes.Health > 0f);
-        bool hasBleed = false, hasBurn = false, hasShock = false, hasUnstop = false;
+        bool hasBleed = false, hasBurn = false, hasAcid = false, hasShock = false, hasUnstop = false;
 
         if (alive && f.BuffsController != null && f.BuffsController.Buffs != null)
         {
@@ -282,7 +283,13 @@ public sealed class UnitySkillBridge : ISkillBridge
                 if (string.Equals(b.BuffType, "dmg_bleed", StringComparison.OrdinalIgnoreCase))
                     hasBleed = true;
                 else if (string.Equals(b.BuffType, "dmg_burn", StringComparison.OrdinalIgnoreCase))
-                    hasBurn = true;
+                {
+                    bool isAcid =
+                        (!string.IsNullOrEmpty(b.ID) && b.ID.IndexOf("acid", StringComparison.OrdinalIgnoreCase) >= 0) ||
+                        (!string.IsNullOrEmpty(b.AppearanceID) && b.AppearanceID.IndexOf("acid", StringComparison.OrdinalIgnoreCase) >= 0);
+                    if (isAcid) hasAcid = true;
+                    else hasBurn = true;
+                }
                 else if (string.Equals(b.BuffType, "dmg_shock", StringComparison.OrdinalIgnoreCase))
                     hasShock = true;
                 else if (string.Equals(b.BuffType, "unstoppable", StringComparison.OrdinalIgnoreCase))
@@ -290,11 +297,15 @@ public sealed class UnitySkillBridge : ISkillBridge
             }
         }
         if (alive && IsUnstoppable(p)) hasUnstop = true;
+        // Also corrode the opponent with sizzling acid smoke during Acid Storm's rain weather
+        if (alive && TftfCombatWeatherFx.IsAcidRainActive && TftfCombatWeatherFx.RainOwnerIndex != p)
+            hasAcid = true;
 
         ToggleStatusMove(f.MoveSequencer, "status_bleed", hasBleed, ref _fxBleedActive[p]);
         ToggleStatusMove(f.MoveSequencer, "status_burn", hasBurn, ref _fxBurnActive[p]);
         ToggleStatusMove(f.MoveSequencer, "status_shock", hasShock, ref _fxShockActive[p]);
         ToggleStatusMove(f.MoveSequencer, "status_unstoppable", hasUnstop, ref _fxUnstopActive[p]);
+        TftfCombatWeatherFx.SetBotAcidCorrode(p, hasAcid);
     }
 
     private static void ToggleStatusMove(EB.MoveEditor.MoveSequencer seq, string moveName, bool shouldBeActive, ref bool active)
@@ -657,6 +668,22 @@ public sealed class UnitySkillBridge : ISkillBridge
             }
             TftfSkillDispatcher.Shared.NotifySpecialState(idx, spLevel, entered);
             SyncSkywarpSpecialAnim(pc, idx, spLevel, entered);
+            if (spLevel == 3)
+            {
+                if (entered)
+                {
+                    TftfCombatWeatherFx.SetCutscenePaused(true);
+                }
+                else
+                {
+                    TftfCombatWeatherFx.SetCutscenePaused(false);
+                    string sp3Bid = Instance.GetBotId(idx) ?? "";
+                    if (sp3Bid.IndexOf("acidstorm", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        TftfCombatWeatherFx.StartAcidRain(15f, idx);
+                    }
+                }
+            }
         }
     }
 
