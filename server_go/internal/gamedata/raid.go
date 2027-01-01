@@ -118,14 +118,19 @@ func DisplayName(bid string) string {
 	return strings.ToUpper(token[:1]) + token[1:]
 }
 
-var allowedArenaLevels = []string{"chicago", "hongkong", "rust"}
+var allowedArenaLevels = []string{"chicago", "hongkong", "karnak", "mine", "rust"}
 
-// SanitizeArenaMap remaps temporarily blocked arenas (karnak, mine) whose
-// shaders are not yet tuned onto the verified-good arena pool deterministically.
+// PickRandomArena selects one arena uniformly at random from allowedArenaLevels (1-of-N).
+func PickRandomArena() string {
+	return allowedArenaLevels[rand.Intn(len(allowedArenaLevels))]
+}
+
+// SanitizeArenaMap validates arena map names and deterministically assigns a valid
+// arena from the N-map pool when empty or unknown.
 func SanitizeArenaMap(name string, seed int) string {
 	n := strings.ToLower(strings.TrimSpace(name))
 	switch n {
-	case "chicago", "hongkong", "rust":
+	case "chicago", "hongkong", "karnak", "mine", "rust":
 		return n
 	default:
 		if seed < 0 {
@@ -138,7 +143,7 @@ func SanitizeArenaMap(name string, seed int) string {
 func arenaLevel() string {
 	lvl := strings.ToLower(strings.TrimSpace(os.Getenv("TFTF_ARENA_LEVEL")))
 	switch lvl {
-	case "chicago", "hongkong", "rust":
+	case "chicago", "hongkong", "karnak", "mine", "rust":
 		return lvl
 	default:
 		return "chicago"
@@ -156,9 +161,13 @@ func arenaTodIndex() int {
 func (e *Engine) BuildQuestEnemyFor(mapOverride string, todIndex int, key string, isFinalBoss bool) map[string]any {
 	selectedMap := mapOverride
 	if selectedMap == "" {
-		selectedMap = arenaLevel()
+		selectedMap = strings.ToLower(strings.TrimSpace(os.Getenv("TFTF_ARENA_LEVEL")))
 	}
-	selectedMap = SanitizeArenaMap(selectedMap, len(key))
+	if selectedMap == "" {
+		selectedMap = PickRandomArena()
+	} else {
+		selectedMap = SanitizeArenaMap(selectedMap, len(key))
+	}
 	selectedTod := todIndex
 	if selectedTod < 0 {
 		selectedTod = arenaTodIndex()

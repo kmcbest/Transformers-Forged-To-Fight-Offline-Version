@@ -44,7 +44,7 @@ func (h *Stage1) MissionsConfigPayload() map[string]any {
 						"maxRating":        -1,
 					},
 				},
-				"DisabledLevels": "karnak,hongkong,rust,mine",
+				"DisabledLevels": "",
 			},
 			"ava": map[string]any{
 				"characterExclusivityTeamTypes": []string{"away"},

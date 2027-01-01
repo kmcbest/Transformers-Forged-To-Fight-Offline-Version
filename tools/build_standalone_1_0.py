@@ -555,14 +555,20 @@ def build_apk(new_dex: Path):
                 print(f"INFO: Go server binary not found at {src_so}")
 
         # 3. Embed pre-converted tftf/ payload
+        arena_pack_root_early = Path(os.environ.get("TFTF_ARENA_PACK_SRC", r"E:\Agent\TFTF\extracted_apk\assets\assetpack"))
+        karnak_920_path = arena_pack_root_early / "karnak" / "karnak_merged.assetbundle"
         count = 0
         for p in sorted(payload_tftf.rglob("*")):
             if not p.is_file():
                 continue
             rel = p.relative_to(payload_tftf).as_posix()
             arcname = f"assets/tftf_payload/tftf/{rel}"
-            ctype = zipfile.ZIP_STORED if p.suffix.lower() in STORED_EXTS else zipfile.ZIP_DEFLATED
-            zout.write(p, arcname, compress_type=ctype)
+            src_file = p
+            if rel == "base/assets/karnak/karnak_merged.assetbundle" and karnak_920_path.is_file():
+                src_file = karnak_920_path
+                print(f"Replaced legacy 3.1.0 base/assets/karnak/karnak_merged.assetbundle with 9.2.0 ({src_file.stat().st_size / 1048576:.2f} MB)")
+            ctype = zipfile.ZIP_STORED if src_file.suffix.lower() in STORED_EXTS else zipfile.ZIP_DEFLATED
+            zout.write(src_file, arcname, compress_type=ctype)
             count += 1
 
         # 4. Embed pre-converted asset_cache/odr/ WAD
@@ -673,10 +679,10 @@ def build_apk(new_dex: Path):
         else:
             print(f"WARN: Museum overlay source not found at {overlay_src}; skipping museum_overlay/")
 
-        # 5b. Read-only embed missing 9.2.0 arena bundles (chicago & hongkong) into museum_overlay
+        # 5b. Read-only embed 9.2.0 arena bundles (chicago, hongkong, karnak, mine) into museum_overlay
         arena_pack_root = Path(os.environ.get("TFTF_ARENA_PACK_SRC", r"E:\Agent\TFTF\extracted_apk\assets\assetpack"))
         extra_arenas = 0
-        for arena_name in ("chicago", "hongkong"):
+        for arena_name in ("chicago", "hongkong", "karnak", "mine"):
             ab_name = f"{arena_name}_merged.assetbundle"
             if ab_name.lower() in embedded_overlay_names:
                 continue
@@ -690,7 +696,7 @@ def build_apk(new_dex: Path):
             else:
                 print(f"WARN: Arena bundle not found at {ab_path}")
         if extra_arenas:
-            print(f"Embedded {extra_arenas} extra 9.2.0 arena bundles (chicago/hongkong) into museum_overlay/")
+            print(f"Embedded {extra_arenas} extra 9.2.0 arena bundles (chicago/hongkong/karnak/mine) into museum_overlay/")
 
         # 5b2. Read-only embed Netflix superset character_anim_procedural.assetbundle (519 clips, strict
         # superset of 9.2.0's 500 clips with identical CAB) so Chromia M1 and Dead End idle/victory never sink.

@@ -367,7 +367,7 @@ func (e *Engine) buildMuseumArrivalStory(enemies []string, baseMeta *StoryMeta) 
 						"aiType":           0,
 						"aiString":         "default",
 						"aiPer":            BotAIPersonality(eKey),
-						"mapOverride":      SanitizeArenaMap("", 111+x*13+y*7),
+						"mapOverride":      PickRandomArena(),
 						"todIndex":         0,
 					},
 				},

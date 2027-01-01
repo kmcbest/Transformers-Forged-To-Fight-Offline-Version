@@ -717,7 +717,7 @@ func (e *Engine) EnsureDailyQuests(st *store.Store, now time.Time) *dailyCache {
 	}
 
 	allPool := e.dailyBotPool("")
-	arenas := []string{"rust", "chicago", "hongkong"}
+	arenas := []string{"rust", "chicago", "hongkong", "karnak", "mine"}
 
 	// =========================================================================
 	// Chapter 1: 锈海拾荒 (Rust Sea Scavenge) — 3 difficulties, shared daily roster

@@ -22,7 +22,7 @@ public static class TftfMuseumOverlay
 
     static readonly HashSet<string> _sharedArenaBundles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        "chicago_merged", "hongkong_merged", "rust_merged", "character_anim_procedural", "moves"
+        "chicago_merged", "hongkong_merged", "karnak_merged", "mine_merged", "rust_merged", "character_anim_procedural", "moves"
     };
 
     public static void Init(string tftfRoot, string edition)
