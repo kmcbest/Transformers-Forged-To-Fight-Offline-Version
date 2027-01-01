@@ -10,10 +10,26 @@ namespace Tftf.Skills.Bots
 
         private readonly int[] _charges = new int[2];
         private readonly long[] _lastChargeMs = new long[2];
-        private readonly bool[] _teleportActive = new bool[2];
+        private static readonly bool[] _teleportActive = new bool[2];
         private readonly long[] _lastEvadeSpMs = new long[2];
         private readonly long[] _lastCutAndRunMs = new long[2];
         private readonly bool[] _powerFlowDone = new bool[2];
+
+        public static bool IsTeleportActive(int playerIndex)
+        {
+            return playerIndex >= 0 && playerIndex < 2 && _teleportActive[playerIndex];
+        }
+
+        private void SyncChargeCountdown(int p, long nowMs, ISkillBridge env)
+        {
+            if (env == null || p < 0 || p >= 2) return;
+            env.ConsumeBuff(p, "skywarp_teleport_charge_cd", 99);
+            if (_charges[p] < 3)
+            {
+                _lastChargeMs[p] = nowMs;
+                env.ApplyBuff(p, "skywarp_teleport_charge_cd", 8.0f);
+            }
+        }
 
         private void AddCharge(int p, string reason, ISkillBridge env)
         {
@@ -24,6 +40,8 @@ namespace Tftf.Skills.Bots
                 env.ApplyBuff(p, "skywarp_teleport_charge_start");
                 env.Overlay("[" + (p == 0 ? "闹翻天" : "敌方闹翻天") + "] 获得传送充能 (" + _charges[p] + "/3层)");
                 env.Log(string.Format("SKYWARP_CHARGE_ADD: P{0} charges={1} ({2})", p, _charges[p], reason));
+                if (_charges[p] >= 3)
+                    env.ConsumeBuff(p, "skywarp_teleport_charge_cd", 99);
             }
         }
 
@@ -32,10 +50,13 @@ namespace Tftf.Skills.Bots
             if (p < 0 || p >= 2) return;
             if (_charges[p] > 0)
             {
+                bool wasFull = _charges[p] >= 3;
                 _charges[p]--;
                 env.ConsumeBuff(p, "skywarp_teleport_charge_start", 1);
                 env.Overlay("[" + (p == 0 ? "闹翻天" : "敌方闹翻天") + "] 消耗/丢失传送充能 (剩余" + _charges[p] + "层)");
                 env.Log(string.Format("SKYWARP_CHARGE_LOSE: P{0} charges={1} ({2})", p, _charges[p], reason));
+                if (wasFull)
+                    SyncChargeCountdown(p, env.NowMs(), env);
             }
         }
 
@@ -51,10 +72,13 @@ namespace Tftf.Skills.Bots
             if (env != null)
             {
                 env.ConsumeBuff(playerIndex, "skywarp_teleport_charge_start", 99);
+                env.ConsumeBuff(playerIndex, "skywarp_teleport_charge_cd", 99);
                 env.ConsumeBuff(playerIndex, "skywarp_teleport_crit_rate", 99);
                 env.ConsumeBuff(playerIndex, "skywarp_teleport_unblockable", 99);
                 env.ConsumeBuff(playerIndex, "skywarp_sp1_burn_state", 99);
                 env.ConsumeBuff(playerIndex, "skywarp_sp3_power_flow", 99);
+                if (Matches(env.GetBotId(playerIndex)))
+                    env.ApplyBuff(playerIndex, "skywarp_teleport_charge_cd", 8.0f);
             }
         }
 
@@ -65,16 +89,41 @@ namespace Tftf.Skills.Bots
             {
                 if (!Matches(env.GetBotId(p))) continue;
 
-                if (_lastChargeMs[p] == 0)
+                if (_charges[p] >= 3)
                 {
                     _lastChargeMs[p] = nowMs;
+                    continue;
+                }
+                if (_lastChargeMs[p] == 0)
+                {
+                    SyncChargeCountdown(p, nowMs, env);
+                    continue;
                 }
                 if (nowMs >= _lastChargeMs[p] + 8000)
                 {
                     _lastChargeMs[p] = nowMs;
                     AddCharge(p, "8s_periodic", env);
+                    if (_charges[p] < 3)
+                        SyncChargeCountdown(p, nowMs, env);
+                }
+                else if (!env.HasBuff(p, "skywarp_teleport_charge_cd"))
+                {
+                    float remSec = (float)((_lastChargeMs[p] + 8000) - nowMs) / 1000.0f;
+                    if (remSec > 0.2f)
+                        env.ApplyBuff(p, "skywarp_teleport_charge_cd", remSec);
                 }
             }
+        }
+
+        public override string OnOverrideMoveName(int playerIndex, string moveName, ISkillBridge env)
+        {
+            if (playerIndex < 0 || playerIndex >= 2 || string.IsNullOrEmpty(moveName)) return null;
+            if (_charges[playerIndex] > 0)
+            {
+                if (moveName == "move_skywarp_special_01") return "move_skywarp_special_01_alt";
+                if (moveName == "move_skywarp_special_02") return "move_skywarp_special_02_alt";
+            }
+            return null;
         }
 
         public override void OnSpecialState(int playerIndex, int spLevel, bool entered, ISkillBridge env)

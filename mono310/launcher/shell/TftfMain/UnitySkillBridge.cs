@@ -656,6 +656,55 @@ public sealed class UnitySkillBridge : ISkillBridge
                 TftfSkillDispatcher.Shared.NotifyHitConnected(lastCtx);
             }
             TftfSkillDispatcher.Shared.NotifySpecialState(idx, spLevel, entered);
+            SyncSkywarpSpecialAnim(pc, idx, spLevel, entered);
+        }
+    }
+
+    private static readonly AnimatorOverrideController[] _swAoc = new AnimatorOverrideController[2];
+    private static readonly AnimationClip[] _swOrigSp1 = new AnimationClip[2];
+    private static readonly AnimationClip[] _swOrigSp2 = new AnimationClip[2];
+    private static readonly AnimationClip[] _swAltSp1 = new AnimationClip[2];
+    private static readonly AnimationClip[] _swAltSp2 = new AnimationClip[2];
+
+    private static void SyncSkywarpSpecialAnim(PlayerController pc, int idx, int spLevel, bool entered)
+    {
+        if (pc == null || idx < 0 || idx > 1 || (spLevel != 1 && spLevel != 2)) return;
+        string bid = Instance.GetBotId(idx) ?? "";
+        if (bid.IndexOf("skywarp", StringComparison.OrdinalIgnoreCase) < 0) return;
+        try
+        {
+            Animator anim = pc.Animator;
+            if (anim == null) return;
+            AnimatorOverrideController aoc = anim.runtimeAnimatorController as AnimatorOverrideController;
+            if (aoc == null) return;
+            if (_swAoc[idx] != aoc)
+            {
+                // Clone per-fighter override controller so swapping clips never leaks across instances
+                var cloned = new AnimatorOverrideController(aoc.runtimeAnimatorController);
+                var pairs = new List<KeyValuePair<AnimationClip, AnimationClip>>(aoc.overridesCount);
+                aoc.GetOverrides(pairs);
+                cloned.ApplyOverrides(pairs);
+                anim.runtimeAnimatorController = cloned;
+                aoc = cloned;
+                _swAoc[idx] = aoc;
+                _swOrigSp1[idx] = aoc["char_attackSpecial_01"];
+                _swOrigSp2[idx] = aoc["char_attackSpecial_02"];
+                _swAltSp1[idx] = aoc["char_misc_01"];
+                _swAltSp2[idx] = aoc["char_misc_02"];
+            }
+            bool useAlt = entered && Tftf.Skills.Bots.SkywarpSkill.IsTeleportActive(idx);
+            if (spLevel == 1 && _swAltSp1[idx] != null && _swOrigSp1[idx] != null)
+            {
+                aoc["char_attackSpecial_01"] = useAlt ? _swAltSp1[idx] : _swOrigSp1[idx];
+            }
+            else if (spLevel == 2 && _swAltSp2[idx] != null && _swOrigSp2[idx] != null)
+            {
+                aoc["char_attackSpecial_02"] = useAlt ? _swAltSp2[idx] : _swOrigSp2[idx];
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[SKYWARP_ANIM] SyncSkywarpSpecialAnim failed: " + ex.Message);
         }
     }
 
@@ -1578,20 +1627,44 @@ public sealed class UnitySkillBridge : ISkillBridge
     {
         if (string.Equals(moveName, "blackout_emp_pulse", StringComparison.OrdinalIgnoreCase))
         {
-            SpawnBlackoutEmpPulseFx(playerIndex);
+            SpawnPulseRingFx(playerIndex, "fx_p_blackout_emp_pulse", true);
+        }
+        else if (string.Equals(moveName, "cyclonus_dark_field_pulse", StringComparison.OrdinalIgnoreCase))
+        {
+            SpawnPulseRingFx(playerIndex, "fx_p_cyclonus_black_hole", false);
         }
     }
 
-    private static void SpawnBlackoutEmpPulseFx(int playerIndex)
+    private static GameObject FindPrefabByName(string prefabName)
+    {
+        GameObject proto = TftfRuntimeKitbash.GetClonedPrefab(prefabName);
+        if (proto != null) return proto;
+        GameObject[] all = Resources.FindObjectsOfTypeAll<GameObject>();
+        for (int i = 0; i < all.Length; i++)
+        {
+            GameObject go = all[i];
+            if (go != null && string.Equals(go.name, prefabName, StringComparison.OrdinalIgnoreCase) && !go.scene.IsValid())
+                return go;
+        }
+        for (int i = 0; i < all.Length; i++)
+        {
+            GameObject go = all[i];
+            if (go != null && string.Equals(go.name, prefabName, StringComparison.OrdinalIgnoreCase))
+                return go;
+        }
+        return null;
+    }
+
+    private static void SpawnPulseRingFx(int playerIndex, string prefabName, bool kitbashOnly)
     {
         try
         {
             var f = GetFighter(playerIndex);
             if (f == null) return;
-            GameObject proto = TftfRuntimeKitbash.GetClonedPrefab("fx_p_blackout_emp_pulse");
+            GameObject proto = kitbashOnly ? TftfRuntimeKitbash.GetClonedPrefab(prefabName) : FindPrefabByName(prefabName);
             if (proto == null)
             {
-                Debug.LogWarning("[EMP_FX] fx_p_blackout_emp_pulse prototype not ready");
+                Debug.LogWarning("[RING_FX] " + prefabName + " prototype not ready");
                 return;
             }
             Transform anchor = f.transform;
@@ -1609,7 +1682,7 @@ public sealed class UnitySkillBridge : ISkillBridge
             Quaternion baseRot = cam != null ? cam.transform.rotation : Quaternion.Euler(0f, 90f, 0f);
             Quaternion rot = baseRot * Quaternion.Euler(90f, 0f, 0f);
             GameObject fx = UnityEngine.Object.Instantiate(proto, pos, rot);
-            fx.name = "fx_p_blackout_emp_pulse_inst";
+            fx.name = prefabName + "_inst";
             fx.SetActive(true);
             ParticleSystem[] psList = fx.GetComponentsInChildren<ParticleSystem>(true);
             for (int i = 0; i < psList.Length; i++)
@@ -1624,7 +1697,7 @@ public sealed class UnitySkillBridge : ISkillBridge
         }
         catch (Exception ex)
         {
-            Debug.LogWarning("[EMP_FX] SpawnBlackoutEmpPulseFx failed: " + ex.Message);
+            Debug.LogWarning("[RING_FX] SpawnPulseRingFx(" + prefabName + ") failed: " + ex.Message);
         }
     }
     public void StopBotMove(int playerIndex, string moveName) { }

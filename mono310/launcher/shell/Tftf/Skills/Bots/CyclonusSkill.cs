@@ -31,9 +31,20 @@ namespace Tftf.Skills.Bots
             return env.DispelRandomBuffByMask(tp, DispelMask.All, out rem);
         }
 
+        private const float DarkFieldRadius = 12.5f;
+
         private void FireDarkFieldPulse(int ap, int tp, string reason, ISkillBridge env)
         {
             if (ap < 0 || ap >= 2 || tp < 0 || tp >= 2) return;
+            env.PlayBotMove(ap, "cyclonus_dark_field_pulse");
+
+            float dist = env.GetOpponentDistance(ap);
+            if (dist > 0.01f && !env.IsInMeleeRange(ap) && dist > DarkFieldRadius)
+            {
+                env.Log("CYCLONUS_DARK_FIELD_OUT_OF_RANGE: P" + ap + " " + reason + " dist=" + dist.ToString("0.1"));
+                return;
+            }
+
             float atk = env.GetAttack(ap);
             if (atk <= 0f) atk = 2950f;
             float darkBurnDmg = atk * 0.20f * (env.GetSigLevel(ap) > 0 ? 2.20f : 1.0f);
@@ -44,7 +55,7 @@ namespace Tftf.Skills.Bots
             float nullifyChance = oppUnstop ? 1.0f : 0.70f;
             if (env.RandomFloat() < nullifyChance && DispelOneAny(tp, env))
                 env.ApplyBuff(tp, "cyclonus_dark_field_nullify", 0.5f);
-            env.Log("CYCLONUS_DARK_FIELD: P" + ap + " " + reason + " -> " + darkBurnDmg.ToString("0.0"));
+            env.Log("CYCLONUS_DARK_FIELD: P" + ap + " " + reason + " dist=" + dist.ToString("0.1") + " -> " + darkBurnDmg.ToString("0.0"));
         }
 
         private void GrantDarkEnergy(int p, float durSec, string reason, ISkillBridge env)
