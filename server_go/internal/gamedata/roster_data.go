@@ -71,7 +71,7 @@ func buildRoster(isMuseum bool) []RosterEntry {
 		return base
 	}
 	museum := []RosterEntry{
-		{BID: "acidstorm_gs_leader2015", Faction: "decepticon", Klass: "tech", Star: 5},
+		{BID: "acidstorm_gs_leader2015", Faction: "decepticon", Klass: "tact", Star: 5},
 		{BID: "bitstream_gs_leader2015", Faction: "decepticon", Klass: "tech", Star: 5},
 		{BID: "blackout_cin_tf", Faction: "decepticon", Klass: "demo", Star: 5},
 		{BID: "blastoff_gs", Faction: "decepticon", Klass: "demo", Star: 5},
@@ -82,11 +82,11 @@ func buildRoster(isMuseum bool) []RosterEntry {
 		{BID: "dragstrip_gs_deluxe2016", Faction: "decepticon", Klass: "warr", Star: 5},
 		{BID: "elita_one_gs", Faction: "autobot", Klass: "tact", Star: 5},
 		{BID: "hotlink_gs_leader2015", Faction: "decepticon", Klass: "braw", Star: 5},
-		{BID: "ionstorm_gs_leader2015", Faction: "decepticon", Klass: "tact", Star: 5},
+		{BID: "ionstorm_gs_leader2015", Faction: "decepticon", Klass: "warr", Star: 5},
 		{BID: "lifeline_gs_deluxe2014", Faction: "autobot", Klass: "tech", Star: 5},
 		{BID: "nautica_gs", Faction: "autobot", Klass: "scou", Star: 5},
 		{BID: "novastar_gs", Faction: "autobot", Klass: "demo", Star: 5},
-		{BID: "novastorm_gs_leader2015", Faction: "decepticon", Klass: "demo", Star: 5},
+		{BID: "novastorm_gs_leader2015", Faction: "decepticon", Klass: "braw", Star: 5},
 		{BID: "onslaught_gs", Faction: "decepticon", Klass: "demo", Star: 5},
 		{BID: "optimusprime_sg_voyager2015", Faction: "autobot", Klass: "braw", Star: 5},
 		{BID: "shadowstriker_gs", Faction: "decepticon", Klass: "braw", Star: 5},
@@ -110,7 +110,7 @@ func buildRoster(isMuseum bool) []RosterEntry {
 
 func exactBotStatsTable() map[string]Stats {
 	return map[string]Stats{
-		"acidstorm_gs_leader2015":     {HP: 45022, Atk: 2555},
+		"acidstorm_gs_leader2015":     {HP: 43615, Atk: 2934},
 		"arcee_gs_deluxe2014":         {HP: 36098, Atk: 3488},
 		"barricade_cin_dotm":          {HP: 34882, Atk: 3515},
 		"bitstream_gs_leader2015":     {HP: 45022, Atk: 2555},
@@ -143,7 +143,7 @@ func exactBotStatsTable() map[string]Stats {
 		"hotlink_gs_leader2015":       {HP: 44616, Atk: 3502},
 		"hotrod_cin_tlk":              {HP: 39343, Atk: 3184},
 		"hound_cin_tlk":               {HP: 42994, Atk: 3001},
-		"ionstorm_gs_leader2015":      {HP: 36504, Atk: 2643},
+		"ionstorm_gs_leader2015":      {HP: 39614, Atk: 3021},
 		"ironhide_cin_rotf":           {HP: 42588, Atk: 2914},
 		"ironhide_gs_kabam":           {HP: 45427, Atk: 3427},
 		"jazz_gs_twm05":               {HP: 36504, Atk: 3488},
@@ -161,7 +161,7 @@ func exactBotStatsTable() map[string]Stats {
 		"necrotronus_gs_kabam":        {HP: 45022, Atk: 3245},
 		"nemesisprime_gs_voyager2015": {HP: 44210, Atk: 3001},
 		"novastar_gs":                 {HP: 45200, Atk: 3060},
-		"novastorm_gs_leader2015":     {HP: 42994, Atk: 2914},
+		"novastorm_gs_leader2015":     {HP: 44816, Atk: 3381},
 		"onslaught_gs":                {HP: 42588, Atk: 2914},
 		"optimusprimal_bw_mp32":       {HP: 45022, Atk: 3542},
 		"optimusprime_cin_tf":         {HP: 45427, Atk: 3427},

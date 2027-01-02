@@ -21,6 +21,7 @@ public static class TftfRuntimeKitbash
     private static bool _configLoaded;
     private static Hashtable _configRoot;
     private static readonly Dictionary<string, GameObject> _clonedPrefabs = new Dictionary<string, GameObject>(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<string, GameObject> _clonedSp3Stages = new Dictionary<string, GameObject>(StringComparer.OrdinalIgnoreCase);
 
     public static GameObject GetClonedPrefab(string name)
     {
@@ -79,6 +80,256 @@ public static class TftfRuntimeKitbash
     {
         if (val == null) return fallback;
         try { return Convert.ToInt32(val); } catch { return fallback; }
+    }
+
+    private static bool ToBool(object val)
+    {
+        if (val == null) return false;
+        try { return Convert.ToBoolean(val); } catch { return false; }
+    }
+
+    private static string FindFirstChildMeshName(Transform parent)
+    {
+        if (parent == null) return null;
+        for (int i = 0; i < parent.childCount; i++)
+        {
+            Transform c = parent.GetChild(i);
+            if (c == null) continue;
+            if (c.GetComponent<SkinnedMeshRenderer>() != null || c.GetComponent<MeshRenderer>() != null)
+            {
+                return c.name;
+            }
+        }
+        return null;
+    }
+
+    private static string ReplaceIgnoreCase(string src, string oldVal, string newVal)
+    {
+        if (string.IsNullOrEmpty(src) || string.IsNullOrEmpty(oldVal) || newVal == null) return src;
+        if (string.Equals(oldVal, newVal, StringComparison.OrdinalIgnoreCase)) return src;
+        int idx = src.IndexOf(oldVal, StringComparison.OrdinalIgnoreCase);
+        if (idx < 0) return src;
+        var sb = new System.Text.StringBuilder(src.Length + 64);
+        int pos = 0;
+        while (idx >= 0)
+        {
+            sb.Append(src, pos, idx - pos);
+            sb.Append(newVal);
+            pos = idx + oldVal.Length;
+            idx = src.IndexOf(oldVal, pos, StringComparison.OrdinalIgnoreCase);
+        }
+        sb.Append(src, pos, src.Length - pos);
+        return sb.ToString();
+    }
+
+    private static GameObject CloneAndRetargetSp3Stage(GameObject donorStagePrefab, GameObject donorBotPrefab, GameObject targetGo, string modelId)
+    {
+        if (donorStagePrefab == null || donorBotPrefab == null || targetGo == null) return donorStagePrefab;
+        string cacheKey = modelId + "|" + targetGo.name + "|" + donorStagePrefab.name;
+        GameObject cached;
+        if (_clonedSp3Stages.TryGetValue(cacheKey, out cached) && cached != null)
+        {
+            TFormMatineeStage cst = cached.GetComponent<TFormMatineeStage>();
+            if (cst != null && cst.matineeData != null && !string.IsNullOrEmpty(cst.matineeData.jSONData))
+            {
+                MirrorMissingSp3AttachBones(donorBotPrefab, targetGo, cst.matineeData.jSONData);
+            }
+            return cached;
+        }
+
+        GameObject stageClone = UnityEngine.Object.Instantiate(donorStagePrefab);
+        stageClone.name = donorStagePrefab.name + "_kb_" + modelId;
+        stageClone.SetActive(false);
+        UnityEngine.Object.DontDestroyOnLoad(stageClone);
+
+        TFormMatineeStage st = stageClone.GetComponent<TFormMatineeStage>();
+        if (st != null && st.matineeData != null && !string.IsNullOrEmpty(st.matineeData.jSONData))
+        {
+            st.matineeData = UnityEngine.Object.Instantiate(st.matineeData);
+            string json = st.matineeData.jSONData;
+
+            string donorRoot = donorBotPrefab.name;
+            string targetRoot = targetGo.name;
+            json = ReplaceIgnoreCase(json, "|" + donorRoot + "|Actor0_locator", "|" + targetRoot + "|Actor0_locator");
+
+            Transform dCharModel = donorBotPrefab.transform.Find("character_model");
+            Transform tCharModel = targetGo.transform.Find("character_model");
+            string dRobotMesh = FindFirstChildMeshName(dCharModel);
+            string tRobotMesh = FindFirstChildMeshName(tCharModel);
+            if (!string.IsNullOrEmpty(dRobotMesh) && !string.IsNullOrEmpty(tRobotMesh))
+            {
+                json = ReplaceIgnoreCase(json, dRobotMesh, tRobotMesh);
+            }
+
+            Animator dVeh = FindVehiclePropAnimator(donorBotPrefab);
+            Animator tVeh = FindVehiclePropAnimator(targetGo);
+            string dVehMesh = FindFirstChildMeshName(dVeh != null ? dVeh.transform : null);
+            string tVehMesh = FindFirstChildMeshName(tVeh != null ? tVeh.transform : null);
+            if (!string.IsNullOrEmpty(dVehMesh) && !string.IsNullOrEmpty(tVehMesh))
+            {
+                json = ReplaceIgnoreCase(json, dVehMesh, tVehMesh);
+            }
+
+            st.matineeData.jSONData = json;
+            EB.Debug.Log("[TftfKitbash] Retargeted SP3 stage '" + stageClone.name + "' root=" + donorRoot + "->" + targetRoot +
+                         " robotMesh=" + (dRobotMesh ?? "?") + "->" + (tRobotMesh ?? "?") +
+                         " vehMesh=" + (dVehMesh ?? "?") + "->" + (tVehMesh ?? "?"));
+
+            MirrorMissingSp3AttachBones(donorBotPrefab, targetGo, json);
+        }
+
+        _clonedSp3Stages[cacheKey] = stageClone;
+        return stageClone;
+    }
+
+    private static Transform FindDescendantByName(Transform root, string exactName)
+    {
+        if (root == null || string.IsNullOrEmpty(exactName)) return null;
+        if (string.Equals(root.name, exactName, StringComparison.OrdinalIgnoreCase)) return root;
+        for (int i = 0; i < root.childCount; i++)
+        {
+            Transform r = FindDescendantByName(root.GetChild(i), exactName);
+            if (r != null) return r;
+        }
+        return null;
+    }
+
+    // Mirrors donor-exclusive FX attach bones (e.g. Ramjet's chop1_gun_FX) onto targetGo under the nearest shared ancestor bone (e.g. COG)
+    private static void MirrorMissingSp3AttachBones(GameObject donorBotPrefab, GameObject targetGo, string matineeJson)
+    {
+        if (donorBotPrefab == null || targetGo == null || string.IsNullOrEmpty(matineeJson)) return;
+        try
+        {
+            Hashtable root = EB.JSON.Parse(matineeJson) as Hashtable;
+            Hashtable tracks = root != null ? root["TRACKS"] as Hashtable : null;
+            if (tracks == null) return;
+
+            HashSet<string> needed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (DictionaryEntry tk in tracks)
+            {
+                Hashtable tv = tk.Value as Hashtable;
+                if (tv == null) continue;
+                foreach (DictionaryEntry ek in tv)
+                {
+                    Hashtable ev = ek.Value as Hashtable;
+                    if (ev == null) continue;
+                    string tt = ev["tt"] as string;
+                    if (string.IsNullOrEmpty(tt) || tt.IndexOf("AttachToTransform", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    string pn = ev["pn"] as string;
+                    string tn = ev["tn"] as string;
+                    if (string.Equals(pn, "Actor0_locator", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(tn))
+                    {
+                        needed.Add(tn);
+                    }
+                }
+            }
+
+            foreach (string boneName in needed)
+            {
+                if (FindDescendantByName(targetGo.transform, boneName) != null) continue;
+                Transform dNode = FindDescendantByName(donorBotPrefab.transform, boneName);
+                if (dNode == null) continue;
+
+                // Walk up donor hierarchy to find nearest shared ancestor bone on targetGo
+                Transform dAnc = dNode.parent;
+                Transform tAnc = null;
+                while (dAnc != null)
+                {
+                    tAnc = FindDescendantByName(targetGo.transform, dAnc.name);
+                    if (tAnc != null) break;
+                    dAnc = dAnc.parent;
+                }
+                if (dAnc == null || tAnc == null) continue;
+
+                GameObject proxy = new GameObject(boneName);
+                proxy.transform.SetParent(tAnc, false);
+                proxy.transform.localPosition = dAnc.InverseTransformPoint(dNode.position);
+                proxy.transform.localRotation = Quaternion.Inverse(dAnc.rotation) * dNode.rotation;
+                proxy.transform.localScale = Vector3.one;
+                EB.Debug.Log("[TftfKitbash] Mirrored SP3 attach bone '" + boneName + "' under shared ancestor '" + tAnc.name + "'");
+            }
+        }
+        catch (Exception ex)
+        {
+            EB.Debug.LogWarning("[TftfKitbash] MirrorMissingSp3AttachBones failed: " + ex.Message);
+        }
+    }
+
+    private static Animator FindVehiclePropAnimator(GameObject root)
+    {
+        if (root == null) return null;
+        Animator[] anims = root.GetComponentsInChildren<Animator>(true);
+        for (int i = 0; i < anims.Length; i++)
+        {
+            Animator a = anims[i];
+            if (a == null || a.gameObject == root) continue;
+            string n = a.gameObject.name;
+            if (string.Equals(n, "transformed", StringComparison.OrdinalIgnoreCase) ||
+                n.IndexOf("vehicle", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return a;
+            }
+        }
+        return null;
+    }
+
+    private static void SwapVehiclePropClips(GameObject targetGo, GameObject donorPrefab, string animMatch)
+    {
+        if (targetGo == null || donorPrefab == null || string.IsNullOrEmpty(animMatch)) return;
+        Animator tVeh = FindVehiclePropAnimator(targetGo);
+        Animator dVeh = FindVehiclePropAnimator(donorPrefab);
+        if (tVeh == null || dVeh == null) return;
+        AnimatorOverrideController tOrig = tVeh.runtimeAnimatorController as AnimatorOverrideController;
+        AnimatorOverrideController dOrig = dVeh.runtimeAnimatorController as AnimatorOverrideController;
+        if (tOrig == null || dOrig == null) return;
+
+        List<KeyValuePair<AnimationClip, AnimationClip>> dOv = new List<KeyValuePair<AnimationClip, AnimationClip>>(dOrig.overridesCount);
+        dOrig.GetOverrides(dOv);
+        AnimationClip donorClip = null;
+        for (int i = 0; i < dOv.Count; i++)
+        {
+            AnimationClip dk = dOv[i].Key;
+            AnimationClip dv = dOv[i].Value;
+            AnimationClip eff = dv != null ? dv : dk;
+            if (eff == null) continue;
+            string kn = dk != null ? dk.name : string.Empty;
+            if (kn.IndexOf("reaction", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                eff.name.IndexOf("reaction", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+            if (kn.IndexOf(animMatch, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                eff.name.IndexOf(animMatch, StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                donorClip = eff;
+                break;
+            }
+        }
+        if (donorClip == null) return;
+
+        AnimatorOverrideController cloned = new AnimatorOverrideController(tOrig.runtimeAnimatorController);
+        List<KeyValuePair<AnimationClip, AnimationClip>> tOv = new List<KeyValuePair<AnimationClip, AnimationClip>>(tOrig.overridesCount);
+        tOrig.GetOverrides(tOv);
+        bool dirty = false;
+        for (int i = 0; i < tOv.Count; i++)
+        {
+            AnimationClip tk = tOv[i].Key;
+            AnimationClip tv = tOv[i].Value;
+            string tkn = tk != null ? tk.name : string.Empty;
+            string tvn = tv != null ? tv.name : string.Empty;
+            if (tkn.IndexOf("reaction", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                tvn.IndexOf("reaction", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+            if (tkn.IndexOf(animMatch, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                tvn.IndexOf(animMatch, StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                tOv[i] = new KeyValuePair<AnimationClip, AnimationClip>(tk, donorClip);
+                dirty = true;
+                EB.Debug.Log("[TftfKitbash] Swapped Vehicle AnimClip [" + tkn + "] -> " + donorClip.name);
+            }
+        }
+        if (dirty)
+        {
+            cloned.ApplyOverrides(tOv);
+            tVeh.runtimeAnimatorController = cloned;
+            tVeh.Rebind();
+        }
     }
 
     private static bool TryParseVec3(object obj, out Vector3 v)
@@ -339,6 +590,16 @@ public static class TftfRuntimeKitbash
             clone.name = newName;
             clone.SetActive(false);
             UnityEngine.Object.DontDestroyOnLoad(clone);
+
+            bool hideMeshes = pc.ContainsKey("hide_meshes") && ToBool(pc["hide_meshes"]);
+            if (hideMeshes)
+            {
+                TftfHideMeshesRuntime.HideNow(clone);
+                if (clone.GetComponent<TftfHideMeshesRuntime>() == null)
+                {
+                    clone.AddComponent<TftfHideMeshesRuntime>();
+                }
+            }
 
             string tintHex = pc["tint"] as string;
             if (!string.IsNullOrEmpty(tintHex))
@@ -794,6 +1055,7 @@ public static class TftfRuntimeKitbash
             }
         }
         string victoryDonor = cfg["victory_stage_donor"] as string;
+        string specialDonor = cfg["special_stage_donor"] as string;
         if (!string.IsNullOrEmpty(victoryDonor)) donorIds.Add(victoryDonor);
         ArrayList propClones = cfg["prop_clones"] as ArrayList;
         if (propClones != null)
@@ -918,6 +1180,25 @@ public static class TftfRuntimeKitbash
             }
         }
 
+        // 2.75 Optional special_stage_donor (clone & retarget SpecialStagePrefab + vehicle Special_03 clip)
+        if (!string.IsNullOrEmpty(specialDonor))
+        {
+            GameObject sDonorPrefab;
+            if (donorPrefabs.TryGetValue(specialDonor, out sDonorPrefab) && sDonorPrefab != null)
+            {
+                PlayerReferences tRef = targetGo.GetComponent<PlayerReferences>();
+                if (tRef == null) tRef = targetGo.GetComponentInChildren<PlayerReferences>(true);
+                PlayerReferences dRef = sDonorPrefab.GetComponent<PlayerReferences>();
+                if (dRef == null) dRef = sDonorPrefab.GetComponentInChildren<PlayerReferences>(true);
+                if (tRef != null && dRef != null && dRef.SpecialStagePrefab != null)
+                {
+                    tRef.SpecialStagePrefab = CloneAndRetargetSp3Stage(dRef.SpecialStagePrefab, sDonorPrefab, targetGo, modelId);
+                    EB.Debug.Log("[TftfKitbash] Swapped SpecialStagePrefab -> " + specialDonor + " (" + tRef.SpecialStagePrefab.name + ")");
+                }
+                SwapVehiclePropClips(targetGo, sDonorPrefab, "Special_03");
+            }
+        }
+
         MoveSet moveSet = targetGo.GetComponent<MoveSet>();
         Animator targetAnim = targetGo.GetComponent<Animator>();
         if (targetAnim == null) targetAnim = targetGo.GetComponentInChildren<Animator>();
@@ -928,13 +1209,74 @@ public static class TftfRuntimeKitbash
         List<KeyValuePair<AnimationClip, AnimationClip>> targetOverrides = null;
         bool aocDirty = false;
 
-        if (((moveSwaps != null && moveSwaps.Count > 0) || (stitchedMoves != null && stitchedMoves.Count > 0))
+        if (((moveSwaps != null && moveSwaps.Count > 0) || (stitchedMoves != null && stitchedMoves.Count > 0) || !string.IsNullOrEmpty(specialDonor))
             && targetAnim != null && targetAnim.runtimeAnimatorController is AnimatorOverrideController origAoc)
         {
             clonedAoc = new AnimatorOverrideController(origAoc.runtimeAnimatorController);
             targetOverrides = new List<KeyValuePair<AnimationClip, AnimationClip>>(origAoc.overridesCount);
             origAoc.GetOverrides(targetOverrides);
             clonedAoc.ApplyOverrides(targetOverrides);
+        }
+
+        if (!string.IsNullOrEmpty(specialDonor) && clonedAoc != null && targetOverrides != null)
+        {
+            GameObject sDonorPrefab;
+            if (donorPrefabs.TryGetValue(specialDonor, out sDonorPrefab) && sDonorPrefab != null)
+            {
+                Animator dAnim = sDonorPrefab.GetComponent<Animator>();
+                if (dAnim == null) dAnim = sDonorPrefab.GetComponentInChildren<Animator>(true);
+                AnimatorOverrideController dAoc = dAnim != null ? dAnim.runtimeAnimatorController as AnimatorOverrideController : null;
+                if (dAoc != null)
+                {
+                    List<KeyValuePair<AnimationClip, AnimationClip>> dOv = new List<KeyValuePair<AnimationClip, AnimationClip>>(dAoc.overridesCount);
+                    dAoc.GetOverrides(dOv);
+                    AnimationClip donorSp3Atk = null;
+                    AnimationClip donorSp3React = null;
+                    for (int d = 0; d < dOv.Count; d++)
+                    {
+                        AnimationClip dk = dOv[d].Key;
+                        AnimationClip dv = dOv[d].Value;
+                        AnimationClip eff = dv != null ? dv : dk;
+                        if (eff == null) continue;
+                        string kn = dk != null ? dk.name : string.Empty;
+                        string en = eff.name;
+                        bool isSp3 = kn.IndexOf("Special_03", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                     en.IndexOf("Special_03", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                     en.IndexOf("Special03", StringComparison.OrdinalIgnoreCase) >= 0;
+                        if (!isSp3) continue;
+                        bool isReact = kn.IndexOf("reaction", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                       en.IndexOf("reaction", StringComparison.OrdinalIgnoreCase) >= 0;
+                        if (isReact)
+                        {
+                            if (donorSp3React == null) donorSp3React = eff;
+                        }
+                        else
+                        {
+                            if (donorSp3Atk == null) donorSp3Atk = eff;
+                        }
+                    }
+                    for (int ti = 0; ti < targetOverrides.Count; ti++)
+                    {
+                        AnimationClip tk = targetOverrides[ti].Key;
+                        if (tk == null) continue;
+                        bool isSp3 = tk.name.IndexOf("Special_03", StringComparison.OrdinalIgnoreCase) >= 0;
+                        if (!isSp3) continue;
+                        bool isReact = tk.name.IndexOf("reaction", StringComparison.OrdinalIgnoreCase) >= 0;
+                        if (!isReact && donorSp3Atk != null)
+                        {
+                            targetOverrides[ti] = new KeyValuePair<AnimationClip, AnimationClip>(tk, donorSp3Atk);
+                            aocDirty = true;
+                            EB.Debug.Log("[TftfKitbash] Swapped SP3 Attacker AnimClip [" + tk.name + "] -> " + donorSp3Atk.name);
+                        }
+                        else if (isReact && donorSp3React != null)
+                        {
+                            targetOverrides[ti] = new KeyValuePair<AnimationClip, AnimationClip>(tk, donorSp3React);
+                            aocDirty = true;
+                            EB.Debug.Log("[TftfKitbash] Swapped SP3 Reaction AnimClip [" + tk.name + "] -> " + donorSp3React.name);
+                        }
+                    }
+                }
+            }
         }
 
         if (moveSwaps != null && moveSwaps.Count > 0)
@@ -1127,6 +1469,10 @@ public static class TftfRuntimeKitbash
                             if (clipSwapped == 0)
                             {
                                 EB.Debug.LogWarning("[TftfKitbash] No AnimationClip matched target='" + targetAnimMatch + "' donor='" + donorId + ":" + donorAnimMatch + "' on " + modelId);
+                            }
+                            if (ms.ContainsKey("swap_vehicle_anim") && ToBool(ms["swap_vehicle_anim"]))
+                            {
+                                SwapVehiclePropClips(targetGo, donorPrefab, donorAnimMatch);
                             }
                         }
                     }
@@ -1588,5 +1934,46 @@ public class TftfSubmeshHider : MonoBehaviour
             UnityEngine.Object.Destroy(_runtimeMesh);
             _runtimeMesh = null;
         }
+    }
+}
+
+/// <summary>
+/// Keeps all MeshRenderer / SkinnedMeshRenderer components hidden on a cloned projectile/FX prefab
+/// (even when ObjectPool or Prop components re-enable renderers on spawn), while leaving
+/// ParticleSystemRenderer intact (e.g., Mixmaster acid trail without the grenade canister mesh).
+/// </summary>
+public class TftfHideMeshesRuntime : MonoBehaviour
+{
+    public static void HideNow(GameObject go)
+    {
+        if (go == null) return;
+        MeshRenderer[] mrs = go.GetComponentsInChildren<MeshRenderer>(true);
+        for (int i = 0; i < mrs.Length; i++)
+        {
+            if (mrs[i] != null)
+            {
+                mrs[i].forceRenderingOff = true;
+                mrs[i].enabled = false;
+            }
+        }
+        SkinnedMeshRenderer[] smrs = go.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        for (int i = 0; i < smrs.Length; i++)
+        {
+            if (smrs[i] != null)
+            {
+                smrs[i].forceRenderingOff = true;
+                smrs[i].enabled = false;
+            }
+        }
+    }
+
+    private void OnEnable()
+    {
+        HideNow(gameObject);
+    }
+
+    private void LateUpdate()
+    {
+        HideNow(gameObject);
     }
 }
